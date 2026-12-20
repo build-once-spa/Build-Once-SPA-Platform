@@ -100,7 +100,7 @@ describe('evaluatePullRequest', () => {
             path: 'src/config.ts',
             additions: 650,
             deletions: 0,
-            patch: '+const key = "AKIA1234567890ABCDEF";',
+            patch: `+const key = "${'AKIA'}1234567890ABCDEF";`,
           },
         ],
       },

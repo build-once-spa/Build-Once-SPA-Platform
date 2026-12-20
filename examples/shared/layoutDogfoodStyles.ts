@@ -5,7 +5,7 @@ export const LAYOUT_DOGFOOD_STYLES = `${GUIDED_TOUR_STYLES}
   .dogfood-trigger {
     min-height: 36px; padding: 0.34rem 0.68rem; font-size: 0.76rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.02em;
-    border-color: var(--rim-strong); background: rgba(255, 255, 255, 0.03); color: var(--text-muted);
+    border-color: var(--rim-strong); background: var(--demo-w-030, rgba(255, 255, 255, 0.03)); color: var(--text-muted);
   }
   .dogfood-trigger:hover, .dogfood-trigger[aria-expanded="true"] {
     color: var(--text); border-color: var(--accent); background: var(--accent-soft);
@@ -84,10 +84,10 @@ export const LAYOUT_DOGFOOD_STYLES = `${GUIDED_TOUR_STYLES}
   .hero-lens-pills { display: flex; align-items: center; gap: 0.34rem; flex-wrap: wrap; min-width: 0; }
   .hero-lens-btn {
     min-height: 32px; padding: 0.24rem 0.62rem; border-radius: 999px; font-size: 0.75rem; font-weight: 500;
-    border: 1px solid var(--rim); background: rgba(255, 255, 255, 0.03); color: var(--text-muted);
+    border: 1px solid var(--rim); background: var(--demo-w-030, rgba(255, 255, 255, 0.03)); color: var(--text-muted);
     box-shadow: none; white-space: nowrap;
   }
-  .hero-lens-btn:hover { color: var(--text); border-color: var(--rim-strong); background: rgba(255, 255, 255, 0.07); }
+  .hero-lens-btn:hover { color: var(--text); border-color: var(--rim-strong); background: var(--demo-w-070, rgba(255, 255, 255, 0.07)); }
   .hero-lens-btn.active {
     background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 650; box-shadow: none;
   }

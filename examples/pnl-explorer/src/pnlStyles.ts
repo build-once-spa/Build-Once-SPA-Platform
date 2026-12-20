@@ -46,8 +46,8 @@ export const PNL_EXPLORER_STYLES = `${PNL_BASE_STYLES}
   .vgrid-viewport { height: 340px; overflow-y: auto; position: relative; }
   .vgrid-spacer { position: relative; width: 100%; }
   .vgrid-rows-layer { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
-  .vgrid-row { height: 34px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.79rem; color: var(--text); }
-  .vgrid-row:hover { background: rgba(255, 255, 255, 0.03); }
+  .vgrid-row { height: 34px; border-bottom: 1px solid var(--demo-w-050, rgba(255, 255, 255, 0.05)); font-size: 0.79rem; color: var(--text); }
+  .vgrid-row:hover { background: var(--demo-w-030, rgba(255, 255, 255, 0.03)); }
   .vcell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vcell.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
   .vcell.num { text-align: right; }

@@ -81,7 +81,7 @@ export const CLINICAL_BASE_STYLES = `
     color: var(--text-muted); text-decoration: none; font-size: 0.8rem; font-weight: 500;
     white-space: nowrap; flex-shrink: 0; touch-action: manipulation; transition: color 180ms ease, background 180ms ease;
   }
-  .topnav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+  .topnav a:hover { color: var(--text); background: var(--demo-w-050, rgba(255, 255, 255, 0.05)); }
   .topbar-actions { display: inline-flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
   .nav-toggle { display: none; padding: 0.45rem 0.6rem; min-width: 40px; justify-content: center; }
   .drawer-backdrop {
@@ -118,10 +118,10 @@ export const CLINICAL_BASE_STYLES = `
   .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; overflow: visible; }
   button {
     display: inline-flex; align-items: center; gap: 0.42rem; min-height: 40px; padding: 0.5rem 0.9rem; border-radius: 9px;
-    border: 1px solid var(--rim-strong); background: rgba(255, 255, 255, 0.035); color: var(--text); font-weight: 500; font-size: 0.83rem; cursor: pointer; touch-action: manipulation;
+    border: 1px solid var(--rim-strong); background: var(--demo-w-035, rgba(255, 255, 255, 0.035)); color: var(--text); font-weight: 500; font-size: 0.83rem; cursor: pointer; touch-action: manipulation;
     transition: background 180ms ease, border-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  button:hover { background: var(--surface-hover); border-color: rgba(255, 255, 255, 0.24); }
+  button:hover { background: var(--surface-hover); border-color: var(--demo-w-240, rgba(255, 255, 255, 0.24)); }
   button.active, button.primary { background: #f8fafc; color: #090a0f; border-color: #f8fafc; font-weight: 600; }
   button.active:hover, button.primary:hover { background: #e2e8f0; border-color: #e2e8f0; }
   .ui-ico { width: 15px; height: 15px; flex-shrink: 0; }

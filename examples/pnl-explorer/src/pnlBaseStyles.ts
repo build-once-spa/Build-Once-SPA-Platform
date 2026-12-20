@@ -72,7 +72,7 @@ export const PNL_BASE_STYLES = `
     color: var(--text-muted); text-decoration: none; font-size: 0.8rem; font-weight: 500;
     white-space: nowrap; flex-shrink: 0; transition: color 160ms ease, background 160ms ease;
   }
-  .topnav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+  .topnav a:hover { color: var(--text); background: var(--demo-w-050, rgba(255, 255, 255, 0.05)); }
   .topbar-actions { display: inline-flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
   .nav-toggle { display: none; padding: 0.45rem 0.6rem; min-width: 40px; justify-content: center; }
   .drawer-backdrop {
@@ -105,10 +105,10 @@ export const PNL_BASE_STYLES = `
   .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; overflow: visible; }
   button {
     display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0.48rem 0.86rem; border-radius: 9px;
-    border: 1px solid var(--rim-strong); background: rgba(255, 255, 255, 0.035); color: var(--text); font-weight: 500; font-size: 0.82rem; cursor: pointer; touch-action: manipulation;
+    border: 1px solid var(--rim-strong); background: var(--demo-w-035, rgba(255, 255, 255, 0.035)); color: var(--text); font-weight: 500; font-size: 0.82rem; cursor: pointer; touch-action: manipulation;
     transition: background 160ms ease, border-color 160ms ease;
   }
-  button:hover { background: var(--surface-hover); border-color: rgba(255, 255, 255, 0.24); }
+  button:hover { background: var(--surface-hover); border-color: var(--demo-w-240, rgba(255, 255, 255, 0.24)); }
   button.active, button.primary { background: #f8fafc; color: #090a0f; border-color: #f8fafc; font-weight: 600; }
   button.active:hover, button.primary:hover { background: #e2e8f0; border-color: #e2e8f0; }
   .ui-ico { width: 15px; height: 15px; flex-shrink: 0; }
@@ -120,7 +120,7 @@ export const PNL_BASE_STYLES = `
     padding: 0.26rem 0.68rem; text-decoration: none; max-width: 100%;
   }
   .pill { background: var(--accent-soft); border: 1px solid rgba(16, 185, 129, 0.28); color: #6ee7b7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .http-pill { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--rim); color: var(--text-muted); border-radius: 6px; white-space: normal; overflow-wrap: anywhere; }
+  .http-pill { background: var(--demo-w-060, rgba(255, 255, 255, 0.06)); border: 1px solid var(--rim); color: var(--text-muted); border-radius: 6px; white-space: normal; overflow-wrap: anywhere; }
   a { color: #6ee7b7; text-decoration-color: rgba(110, 231, 183, 0.35); text-underline-offset: 3px; }
   a:hover { color: #a7f3d0; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; color: #e2e8f0; }

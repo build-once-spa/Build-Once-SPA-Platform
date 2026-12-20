@@ -19,13 +19,13 @@ export const MISSION_FMV_STYLES = `
   }
   .fmv-top-badge {
     display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.22rem 0.58rem; border-radius: 999px;
-    background: rgba(6, 8, 12, 0.72); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px);
+    background: rgba(6, 8, 12, 0.72); border: 1px solid var(--demo-w-140, rgba(255, 255, 255, 0.14)); backdrop-filter: blur(8px);
     font: 600 0.7rem ui-monospace, SFMono-Regular, Menlo, monospace; color: #f3f5f8;
     max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .fmv-live-dot { width: 7px; height: 7px; border-radius: 999px; background: #10b981; flex-shrink: 0; }
   .fmv-kbd-hint {
-    padding: 0.2rem 0.5rem; border-radius: 6px; background: rgba(6, 8, 12, 0.65); border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0.2rem 0.5rem; border-radius: 6px; background: rgba(6, 8, 12, 0.65); border: 1px solid var(--demo-w-120, rgba(255, 255, 255, 0.12));
     font: 500 0.66rem ui-monospace, SFMono-Regular, Menlo, monospace; color: #cbd5e1; white-space: nowrap;
   }
   .fmv-hud {
@@ -51,7 +51,7 @@ export const MISSION_FMV_STYLES = `
   .fmv-hud-group { display: flex; align-items: center; gap: 0.28rem; min-width: 0; }
   .fmv-hud-btn {
     min-width: 36px; min-height: 36px; padding: 0.28rem 0.5rem; border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(9, 12, 18, 0.74); color: #f8fafc;
+    border: 1px solid var(--demo-w-160, rgba(255, 255, 255, 0.16)); background: rgba(9, 12, 18, 0.74); color: #f8fafc;
     font: 600 0.72rem ui-monospace, SFMono-Regular, Menlo, monospace; display: inline-flex; align-items: center;
     justify-content: center; gap: 0.28rem; flex-shrink: 0; backdrop-filter: blur(6px);
   }
@@ -59,7 +59,7 @@ export const MISSION_FMV_STYLES = `
   .fmv-hud-btn.primary { background: rgba(212, 168, 67, 0.92); border-color: rgba(253, 230, 138, 0.8); color: #0b0d12; }
   .fmv-hud-select {
     min-height: 36px; padding: 0.2rem 0.42rem; border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(9, 12, 18, 0.78); color: #f8fafc;
+    border: 1px solid var(--demo-w-160, rgba(255, 255, 255, 0.16)); background: rgba(9, 12, 18, 0.78); color: #f8fafc;
     font: 600 0.72rem ui-monospace, SFMono-Regular, Menlo, monospace; cursor: pointer; flex-shrink: 0;
   }
   .fmv-debrief-strip {

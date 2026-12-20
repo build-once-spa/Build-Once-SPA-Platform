@@ -3,7 +3,7 @@ export const DEMO_LIGHT_THEME_STYLES = `
   .theme-toggle-btn {
     min-width: 36px; width: 36px; min-height: 36px; height: 36px; padding: 0;
     border-radius: 9px; justify-content: center; align-items: center; flex-shrink: 0;
-    border: 1px solid var(--rim-strong); background: rgba(255, 255, 255, 0.05); color: var(--text-muted);
+    border: 1px solid var(--rim-strong); background: var(--demo-w-050, rgba(255, 255, 255, 0.05)); color: var(--text-muted);
     cursor: pointer; display: inline-flex; transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
   }
   .theme-toggle-btn:hover { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }

@@ -121,6 +121,17 @@ export function parseViolationLocation(violation: string): {
   };
 }
 
+/**
+ * True when the line directly above carries `rfc-allow <RULE-ID>: <non-empty reason>` for this rule.
+ * Scope is exactly the next line; an empty reason never suppresses.
+ */
+export function isLineAllowed(ruleId: string, previousLine: string | undefined): boolean {
+  if (previousLine === undefined) return false;
+
+  const match = /rfc-allow\s+([A-Z0-9-]+)\s*:\s*(\S.*)$/.exec(previousLine);
+  return match !== null && match[1] === ruleId;
+}
+
 export function evaluateNonAstRuleOnFile(
   rule: RfcRuleSpec,
   relPath: string,
@@ -160,6 +171,7 @@ export function evaluateNonAstRuleOnFile(
     for (let i = 0; i < lines.length; i += 1) {
       regex.lastIndex = 0;
       if (!regex.test(lines[i] ?? '')) continue;
+      if (isLineAllowed(rule.id, lines[i - 1])) continue;
 
       findings.push({
         ruleId: rule.id,

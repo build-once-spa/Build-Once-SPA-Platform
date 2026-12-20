@@ -123,7 +123,7 @@ describe('validateProductSpecContract (RFC-005 opt-in thin product contract)', (
     assert.match(joined, /does not contain testTag "SPEC-INT-999"/);
     assert.match(joined, /escapes repository root/);
     assert.match(joined, /must specify verification\.testFile/);
-    assert.match(joined, /valid SPEC-\(VIS\|INT\|BIZ\|PERF\)-\* id/);
+    assert.match(joined, /valid SPEC-\(VIS\|INT\|BIZ\|PERF\|LAY\|MED\)-\* id/);
   });
 
   it('should wire opt-in RFC-005 violations into runRfcScore only when spec/product-spec.json exists', async () => {

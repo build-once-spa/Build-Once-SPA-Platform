@@ -51,7 +51,7 @@ ${MISSION_FMV_STYLES}
   .matrix-meta { font-size: 0.77rem; color: var(--text-muted); word-break: break-word; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .badge-chip {
     font: 600 0.69rem ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; padding: 0.18rem 0.54rem;
-    border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--rim); color: var(--text-muted);
+    border-radius: 999px; background: var(--demo-w-060, rgba(255, 255, 255, 0.06)); border: 1px solid var(--rim); color: var(--text-muted);
   }
   .audit-stack { display: grid; gap: 0.58rem; min-width: 0; }
   .pm-scorecard {
@@ -67,7 +67,7 @@ ${MISSION_FMV_STYLES}
   }
   .audit-pass-badge { background: var(--ok-soft); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; }
   .audit-protected-badge { background: rgba(20, 184, 166, 0.16); border: 1px solid rgba(20, 184, 166, 0.35); color: #5eead4; }
-  .http-pill { font: 600 0.68rem ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; padding: 0.18rem 0.48rem; border-radius: 6px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--rim); color: var(--text-muted); }
+  .http-pill { font: 600 0.68rem ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; padding: 0.18rem 0.48rem; border-radius: 6px; background: var(--demo-w-060, rgba(255, 255, 255, 0.06)); border: 1px solid var(--rim); color: var(--text-muted); }
   .audit-item { border-radius: 10px; padding: 0.78rem 0.92rem; font-size: 0.82rem; display: grid; gap: 0.32rem; border: 1px solid var(--rim); min-width: 0; }
   .audit-ok { background: rgba(16, 185, 129, 0.07); border-inline-start: 3px solid var(--ok); }
   .audit-protected { background: rgba(20, 184, 166, 0.07); border-inline-start: 3px solid #14b8a6; }

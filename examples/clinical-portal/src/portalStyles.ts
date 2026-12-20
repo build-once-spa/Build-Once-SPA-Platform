@@ -29,7 +29,7 @@ export const CLINICAL_PORTAL_STYLES = `${CLINICAL_BASE_STYLES}
   .case-id { font: 600 0.78rem ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: #6ee7b7; margin-inline-end: 0.55rem; }
   .badge {
     font: 600 0.7rem ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; padding: 0.2rem 0.56rem;
-    border-radius: 999px; text-transform: uppercase; background: rgba(255, 255, 255, 0.07); color: var(--text-muted);
+    border-radius: 999px; text-transform: uppercase; background: var(--demo-w-070, rgba(255, 255, 255, 0.07)); color: var(--text-muted);
   }
   .badge.completed { background: var(--accent-soft); color: #6ee7b7; }
   .badge.protected { background: rgba(20, 184, 166, 0.16); border: 1px solid rgba(20, 184, 166, 0.35); color: #5eead4; }
@@ -37,7 +37,7 @@ export const CLINICAL_PORTAL_STYLES = `${CLINICAL_BASE_STYLES}
   .badge.denied { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
   .http-pill {
     font: 600 0.68rem ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; padding: 0.18rem 0.48rem;
-    border-radius: 6px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--rim); color: var(--text-muted);
+    border-radius: 6px; background: var(--demo-w-060, rgba(255, 255, 255, 0.06)); border: 1px solid var(--rim); color: var(--text-muted);
   }
   .subhead-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; min-width: 0; }
   .subhead-row h3 { margin: 0; font-size: 0.92rem; font-weight: 600; color: var(--text); }
@@ -51,7 +51,7 @@ export const CLINICAL_PORTAL_STYLES = `${CLINICAL_BASE_STYLES}
   .matrix-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.88rem; }
   .matrix-meta { font-size: 0.78rem; color: var(--text-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .pk-tag {
-    background: rgba(255, 255, 255, 0.06); color: #cbd5e1; padding: 0.14rem 0.42rem; border-radius: 5px;
+    background: var(--demo-w-060, rgba(255, 255, 255, 0.06)); color: #cbd5e1; padding: 0.14rem 0.42rem; border-radius: 5px;
     font: 500 0.73rem ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   .policy-box {

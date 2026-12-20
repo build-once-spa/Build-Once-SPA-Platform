@@ -65,6 +65,7 @@ export class CodeArtifactRegistryConstruct extends Construct {
     const bearerTokenStatement = new iam.PolicyStatement({
       sid: 'AllowCodeArtifactServiceBearerToken',
       actions: ['sts:GetServiceBearerToken'],
+      // rfc-allow RFC-003-NO-WILDCARD-IAM: AWS requires Resource * for sts:GetServiceBearerToken; scoped by sts:AWSServiceName condition
       resources: ['*'],
       conditions: {
         StringEquals: { 'sts:AWSServiceName': 'codeartifact.amazonaws.com' },

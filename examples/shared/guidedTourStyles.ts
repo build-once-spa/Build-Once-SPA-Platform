@@ -3,7 +3,7 @@ export const GUIDED_TOUR_STYLES = `
   .tour-restore-row { display: flex; justify-content: flex-end; }
   .tour-restore-btn {
     min-height: 36px; padding: 0.34rem 0.72rem; font-size: 0.76rem;
-    background: rgba(255, 255, 255, 0.03); border-color: var(--rim-strong); color: var(--text-muted);
+    background: var(--demo-w-030, rgba(255, 255, 255, 0.03)); border-color: var(--rim-strong); color: var(--text-muted);
   }
   .tour-bar {
     background: linear-gradient(180deg, rgba(18, 22, 32, 0.94), rgba(11, 13, 20, 0.94));
@@ -37,7 +37,7 @@ export const GUIDED_TOUR_STYLES = `
     width: 22px; height: 22px; flex: 0 0 22px; border-radius: 999px;
     display: inline-flex; align-items: center; justify-content: center;
     font: 700 0.7rem ui-monospace, SFMono-Regular, Menlo, monospace;
-    border: 1px solid var(--rim-strong); color: var(--text-muted); background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--rim-strong); color: var(--text-muted); background: var(--demo-w-040, rgba(255, 255, 255, 0.04));
   }
   .tour-step.done .tour-badge { border-color: rgba(16, 185, 129, 0.7); background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
   .tour-step-prompt { font-size: 0.8rem; font-weight: 600; color: var(--text); line-height: 1.32; overflow-wrap: anywhere; }

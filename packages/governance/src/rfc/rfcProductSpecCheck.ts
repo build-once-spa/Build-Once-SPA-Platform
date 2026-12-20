@@ -3,9 +3,14 @@ import path from 'node:path';
 
 const DEFAULT_SPEC_PATH = 'spec/product-spec.json';
 const RULE_ID = 'RFC-005-PRODUCT-SPEC-CONTRACT';
-const INVARIANT_ID_RE = /^SPEC-(VIS|INT|BIZ|PERF)-[A-Z0-9-]+$/;
+const INVARIANT_ID_RE = /^SPEC-(VIS|INT|BIZ|PERF|LAY|MED)-[A-Z0-9-]+$/;
 const PREFIX_TO_CATEGORY: Readonly<Record<string, string>> = Object.freeze({
-  VIS: 'visual', INT: 'interaction', BIZ: 'business', PERF: 'performance',
+  VIS: 'visual', INT: 'interaction', BIZ: 'business', PERF: 'performance', LAY: 'layout', MED: 'media',
+});
+
+/** @deprecated Legacy category spellings still accepted; sunset at @build-once-spa/governance 0.2.0 (use the canonical value). */
+const DEPRECATED_CATEGORY_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  'business-logic': 'business',
 });
 
 /** Single schema or test-binding violation detected in an opt-in RFC-005 product spec. */
@@ -76,7 +81,7 @@ function validateInvariantEntry(
   cache: Map<string, string | null>,
 ): { readonly checked: boolean; readonly violations: readonly ProductSpecViolation[] } {
   if (!isRecord(entry) || typeof entry['id'] !== 'string' || !INVARIANT_ID_RE.test(entry['id'].trim())) {
-    return { checked: false, violations: [fail(`invariants[${index}] must include a valid SPEC-(VIS|INT|BIZ|PERF)-* id.`)] };
+    return { checked: false, violations: [fail(`invariants[${index}] must include a valid SPEC-(VIS|INT|BIZ|PERF|LAY|MED)-* id.`)] };
   }
 
   const id = entry['id'].trim();
@@ -86,8 +91,10 @@ function validateInvariantEntry(
   const out: ProductSpecViolation[] = [];
   const prefix = INVARIANT_ID_RE.exec(id)?.[1];
   const expectedCat = prefix ? PREFIX_TO_CATEGORY[prefix] : undefined;
-  if (typeof entry['category'] === 'string' && expectedCat && entry['category'] !== expectedCat) {
-    out.push(fail(`${id}: category "${entry['category']}" mismatches expected "${expectedCat}".`, { invariantId: id }));
+  const rawCat = typeof entry['category'] === 'string' ? entry['category'] : undefined;
+  const category = rawCat === undefined ? undefined : DEPRECATED_CATEGORY_ALIASES[rawCat] ?? rawCat;
+  if (category !== undefined && expectedCat && category !== expectedCat) {
+    out.push(fail(`${id}: category "${rawCat}" mismatches expected "${expectedCat}".`, { invariantId: id }));
   }
 
   const ver = isRecord(entry['verification']) ? entry['verification'] : undefined;
