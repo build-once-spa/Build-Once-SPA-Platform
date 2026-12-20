@@ -9,7 +9,7 @@
 [![Node >= 22.18](https://img.shields.io/badge/Node-%3E%3D22.18-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Packages: 8](https://img.shields.io/badge/Packages-8%20%40build--once--spa%2F*-0ea5e9.svg)](#2-packages--drop-in-guide)
-[![Tests: 206 Passing](https://img.shields.io/badge/Tests-206%20Unit%2FInt%20%2B%206%20CDK-22c55e.svg)](#4-quick-start--local-verification)
+[![Tests: 242 Passing](https://img.shields.io/badge/Tests-242%20Unit%2FInt%20%2B%206%20CDK-22c55e.svg)](#4-quick-start--local-verification)
 [![Coverage Gate](https://img.shields.io/badge/Coverage-94.0%25%20L%20%7C%2083.0%25%20B%20%7C%2088.2%25%20F-10b981.svg)](#4-quick-start--local-verification)
 
 **Jump to:** &nbsp; [**🧰 Full Stack Onboarding ↗**](https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/TECH_STACK_ONBOARDING.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**📦 Packages →**](#2-packages--drop-in-guide) &nbsp;·&nbsp; [**🏗️ Architecture →**](#3-architecture-overview) &nbsp;·&nbsp; [**🔒 Security Policy →**](./SECURITY.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)

@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../../LICENSE)
 [![Node >= 22.18](https://img.shields.io/badge/Node-%3E%3D22.18-brightgreen.svg)](../../.nvmrc)
 
-**Jump to:** [**Quickstart →**](#quickstart) · [**Polyglot `[0, 1]` Typing Topology & SARIF →**](#polyglot-language-runtime-matrix-continuous-0-1-typing-topology--sarif-210) · [**Bring Your Own RFCs →**](#bring-your-own-rfcs-swapping-out-rfc-docs) · [**Config Discovery & Precedence →**](#configuration-discovery--precedence) · [**Full Schema Reference →**](#governanceconfig-data-contract) · [**RFC-005 Opt-In Product Spec →**](#opt-in-rfc-005-product-spec-contract-specproduct-specjson) · [**5-State Delivery FSM →**](#deterministic-5-state-ticket-delivery-lifecycle-fsm-ticket-delivery) · [**Presets Matrix →**](#built-in-preset-expansions) · [**CLI Reference →**](#cli-commands-flags--env-vars) · [**Adapter Contract →**](#issuetrackeradapter-contract)
+**Jump to:** [**Quickstart →**](#quickstart) · [**Polyglot `[0, 1]` Typing Topology & SARIF →**](#polyglot-language-runtime-matrix-continuous-0-1-typing-topology--sarif-210) · [**Bring Your Own RFCs →**](#bring-your-own-rfcs-swapping-out-rfc-docs) · [**Config Discovery & Precedence →**](#configuration-discovery--precedence) · [**Full Schema Reference →**](#governanceconfig-data-contract) · [**RFC-005 Opt-In Product Spec →**](#opt-in-rfc-005-product-spec-contract-specproduct-specjson) · [**5-State Delivery FSM →**](#deterministic-5-state-ticket-delivery-lifecycle-fsm-ticket-delivery) · [**Presets Matrix →**](#built-in-preset-expansions) · [**CLI Reference →**](#cli-commands-flags--env-vars) · [**Adapter Contract →**](#issuetrackeradapter-contract) · [**Portable AI Context →**](#aicontext-aicontextconfig)
 
 </div>
 
@@ -125,6 +125,7 @@ All TypeScript interfaces are exported directly from `@build-once-spa/governance
 | `rfcScore` | `RfcScoreConfig` | `bbcawodu/engineering-rfcs@v2.17` | Deep merge | Executable RFC manifest coordinates, thresholds, and optional non-blocking AI advisory. |
 | `prPolicy` | `PrPolicyConfig` | `DEFAULT_PR_POLICY` | Deep merge | PR template, body sections, Conventional Commit titles, diff budgets, publish safety, and ticket linkage. |
 | `ticketSync` | `TicketSyncConfig` | `DEFAULT_TICKET_SYNC_POLICY` | Deep merge | Issue tracker API coordinates, parent Epic rollup, Projects v2 sync, and weekly drift audit. |
+| `aiContext` | `AiContextConfig` | `DEFAULT_AI_CONTEXT_CONFIG` | Deep merge | Portable AI context pack (`context init\|sync\|check\|handoff`). Additive: configs without it behave identically. |
 
 ### `lint` (`LintConfig`)
 
@@ -226,6 +227,44 @@ All TypeScript interfaces are exported directly from `@build-once-spa/governance
 | `ticketSync.driftAudit.maxOpenHoursAfterMerge` | `number` | `24` | Replace | Grace window (hours) before an open issue with a merged linked PR flags `OPEN_ISSUE_WITH_MERGED_PR`. |
 | `ticketSync.driftAudit.ignoreRepos` | `readonly string[]` | `[]` | Union (dedupe) | `owner/repo` slugs skipped during org-wide drift audits. |
 | `ticketSync.driftAudit.ignoreLabels` | `readonly string[]` | `['chore:no-ticket', 'hotfix', 'dependencies']` | Union (dedupe) | PR/issue labels excluded from drift anomaly reporting. |
+
+### `aiContext` (`AiContextConfig`)
+
+**1. Purpose.** Keep one source of AI agent instructions in `.ai/` and generate every vendor adapter (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, ...) from it, with RFC versions pinned from the manifest and a hard size budget on the always-loaded layer. Problem-first background and measured numbers: [AI context portability](../../docs/ai-context-portability.md).
+
+**2. Schema.**
+
+| Field | Type | Default | Merge | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `aiContext.sourceDir` | `string` | `'.ai'` | Replace | Directory holding the single source. |
+| `aiContext.coreFile` | `string` | `'core.md'` | Replace | Always-loaded core (L0), relative to `sourceDir`. |
+| `aiContext.modulesDir` | `string` | `'modules'` | Replace | On-demand modules; each needs a one-line `description:` front matter, indexed into L0. |
+| `aiContext.environmentFile` | `string` | `'modules/environment.md'` | Replace | Dated environment facts, one bullet each with `(verifiedAt: YYYY-MM-DD)`. |
+| `aiContext.targets` | `readonly { kind, path }[]` | `[{ kind: 'agents-md', path: 'AGENTS.md' }]` | Replace | Adapters to generate. `kind`: `agents-md \| gemini-md \| claude-md \| copilot-instructions \| cursor-rules \| portable-profile \| custom`. Absolute paths allowed (exempt from the local-path rule). |
+| `aiContext.budgets.alwaysLoadedBytes` | `number` | `16384` | Replace | Maximum bytes of a rendered adapter; `16385` fails. |
+| `aiContext.rfc.manifestPath` | `string \| undefined` | `undefined` | Replace | Local path or URL of the RFC manifest used for pins (same loader and offline fallback as `rfcScore`). |
+| `aiContext.rfc.ref` | `string \| undefined` | `rfcScore.rfcRef` | Replace | Manifest tag used when no `manifestPath` is given. |
+| `aiContext.handoff.path` | `string` | `'.ai/handoff.md'` | Replace | Ledger location (L4, gitignored, never in L0). |
+| `aiContext.handoff.repos` | `readonly string[]` | `[]` | Replace | `owner/repo` slugs whose open PRs are listed via `gh`. |
+| `aiContext.handoff.staleEnvDays` | `number` | `30` | Replace | Environment facts older than this produce a warning, never a failure. |
+
+**3. Example.**
+
+```ts
+export default defineGovernanceConfig({
+  aiContext: {
+    targets: [
+      { kind: 'agents-md', path: 'AGENTS.md' },
+      { kind: 'claude-md', path: 'CLAUDE.md' },
+      { kind: 'gemini-md', path: 'GEMINI.md' },
+    ],
+  },
+});
+```
+
+**4. Behavior and exit codes.** `build-once-gov context init|sync|check|handoff` accepts `--root`, `--config`, `--dry-run`, `--report` (per-layer bytes and estimated tokens, bytes / 4, labelled an estimate), `--json`, `--force` (init), and `--notes <file>` (handoff). Exit `0` ok (warnings allowed), `1` findings, `2` usage or config error. `check` reports `adapter-missing`, `adapter-drift`, `budget-exceeded`, `pin-missing`, `pin-stale`, `hand-typed-pin`, `absolute-path`, `secret-like`, `source-missing` (errors) and `stale-env-fact` (warning).
+
+**5. Where not to use it.** A single small hand-written `AGENTS.md` does not need a generator; leave `aiContext` unset and nothing changes.
 
 ---
 
@@ -410,6 +449,7 @@ Every `build-once-gov <command>` accepts `--root <dir>` (defaults to `process.cw
 | `audit-ticket-drift` | `--repos <owner/repo,...>` *(required)*, `--lookback-days <n>`, `--format <json\|markdown>`, `--token`, `--app-id`, `--api-base-url`, `--root`, `--config` | Exits `422` when any `DriftAnomaly` is detected. |
 | `ticket-delivery` | `--event <pr-opened\|pr-merged\|verification-failed\|fix-pr-opened\|live-verified>` *(required)*, `--repo <owner/repo>` *(required)*, `--issues <1,2>` *(or `--text <str>`)*, `--sha <sha>`, `--run-url <url>`, `--live-url <url>`, `--package <spec>`, `--reason <text>`, `--dry-run`, `--token`, `--app-id`, `--api-base-url`, `--root`, `--config` | Enforces single-state `delivery:*` label mutual exclusion, auto-ensures labels, reopens closed issues on `verification-failed`, and closes open issues on `live-verified`. Exits `200` on success, `400` on missing/invalid flags. |
 | `setup-app-secrets` | `--app-id <id>` *(required)*, `--orgs <csv>`, `--repos <csv>`, `--pem <path>`, `--vault-dir <dir>`, `--visibility <all\|private\|selected>`, `--app-id-secret <name>`, `--key-secret <name>`, `--vault`, `--cleanup-pem`, `--dry-run` | Requires at least one `--orgs` or `--repos` target. `--visibility` defaults to `all`. Searches `~/.config/build-once-spa/keys/` before `~/Downloads/`. |
+| `context` | `<init\|sync\|check\|handoff>` *(required)*, `--root`, `--config`, `--dry-run`, `--report`, `--json`, `--force` *(init)*, `--notes <file>` *(handoff)* | Reads `config.aiContext`. Exit `0` ok (warnings allowed), `1` findings, `2` usage or config error. See [`aiContext`](#aicontext-aicontextconfig). |
 
 ---
 

@@ -25,6 +25,9 @@ async function main() {
     }
     process.exitCode = 1;
   }
+
+  // Commands that declare an explicit exit-code contract (e.g. `context`: 0/1/2) win over the default.
+  if (response.exitCode !== undefined) process.exitCode = response.exitCode;
 }
 
 main().catch((err) => {

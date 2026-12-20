@@ -133,6 +133,47 @@ export interface TicketSyncConfig {
   readonly driftAudit?: DriftAuditPolicyConfig;
 }
 
+/** Vendor adapter kinds that `context sync` can generate from the single `.ai/` source. */
+export type AiContextTargetKind =
+  | 'agents-md'
+  | 'gemini-md'
+  | 'claude-md'
+  | 'copilot-instructions'
+  | 'cursor-rules'
+  | 'portable-profile'
+  | 'custom';
+
+/** One generated adapter output; absolute paths are allowed for outside-the-repo profiles. */
+export interface AiContextTarget {
+  readonly kind: AiContextTargetKind;
+  readonly path: string;
+}
+
+/** RFC pin source for generated adapters (reuses rfcScore repo and ref resolution). */
+export interface AiContextRfcConfig {
+  readonly manifestPath?: string;
+  readonly ref?: string;
+}
+
+/** Handoff ledger settings (volatile layer L4, never part of the always-loaded core). */
+export interface AiContextHandoffConfig {
+  readonly path?: string;
+  readonly repos?: readonly string[];
+  readonly staleEnvDays?: number;
+}
+
+/** Portable AI context pack configuration (RFC-006): one source, generated vendor adapters. */
+export interface AiContextConfig {
+  readonly sourceDir?: string;
+  readonly coreFile?: string;
+  readonly modulesDir?: string;
+  readonly environmentFile?: string;
+  readonly targets?: readonly AiContextTarget[];
+  readonly budgets?: { readonly alwaysLoadedBytes?: number };
+  readonly rfc?: AiContextRfcConfig;
+  readonly handoff?: AiContextHandoffConfig;
+}
+
 /** User-authored governance configuration loaded from `.ts`, `.json`, or `package.json`. */
 export interface GovernanceConfig {
   readonly extends?: string;
@@ -144,4 +185,5 @@ export interface GovernanceConfig {
   readonly rfcScore?: RfcScoreConfig;
   readonly prPolicy?: PrPolicyConfig;
   readonly ticketSync?: TicketSyncConfig;
+  readonly aiContext?: AiContextConfig;
 }

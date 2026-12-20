@@ -104,6 +104,18 @@ export const DEFAULT_TICKET_SYNC_POLICY: ResolvedGovernanceConfig['ticketSync'] 
   },
 };
 
+/** Default portable AI context layout (RFC-006): 16,384-byte always-loaded budget, AGENTS.md as canonical adapter. */
+export const DEFAULT_AI_CONTEXT_CONFIG: ResolvedGovernanceConfig['aiContext'] = {
+  sourceDir: '.ai',
+  coreFile: 'core.md',
+  modulesDir: 'modules',
+  environmentFile: 'modules/environment.md',
+  targets: [{ kind: 'agents-md', path: 'AGENTS.md' }],
+  budgets: { alwaysLoadedBytes: 16384 },
+  rfc: {},
+  handoff: { path: '.ai/handoff.md', repos: [], staleEnvDays: 30 },
+};
+
 /** Fully populated baseline governance configuration merged under user presets and overrides. */
 export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
   presets: ['rfc-001'],
@@ -134,4 +146,5 @@ export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
   },
   prPolicy: DEFAULT_PR_POLICY,
   ticketSync: DEFAULT_TICKET_SYNC_POLICY,
+  aiContext: DEFAULT_AI_CONTEXT_CONFIG,
 };

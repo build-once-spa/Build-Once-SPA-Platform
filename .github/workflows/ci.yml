@@ -30,6 +30,9 @@ jobs:
       - name: Enforce repository quality contract
         run: npm run quality:check
 
+      - name: Verify portable AI context has zero adapter drift
+        run: npm run context:check
+
       - name: Validate Changesets & package publish readiness
         run: npm run release:check
 

@@ -1,0 +1,47 @@
+export { checkContext } from './contextCheck.ts';
+export type { ContextCheckInput, ContextCheckResult } from './contextCheck.ts';
+export {
+  scanAbsolutePaths,
+  scanHandTypedPins,
+  scanSecrets,
+  scanStaleEnvFacts,
+} from './contextFindings.ts';
+export {
+  HANDOFF_SECTIONS,
+  buildHandoff,
+  parseHandoffNotes,
+  writeHandoff,
+} from './contextHandoff.ts';
+export { defaultHandoffProbe } from './contextHandoffProbe.ts';
+export type { HandoffPr, HandoffProbe } from './contextHandoffProbe.ts';
+export { initContext } from './contextInit.ts';
+export type { ContextInitAction } from './contextInit.ts';
+export { pinFromManifest, resolveRfcPin } from './contextPins.ts';
+export type { ManifestLoader } from './contextPins.ts';
+export {
+  GENERATED_HEADER,
+  PIN_COMMENT,
+  renderContextBody,
+  renderForKind,
+  renderTargets,
+} from './contextRender.ts';
+export { buildContextReport, formatContextReport } from './contextReport.ts';
+export type { ContextLayerRow, ContextReport } from './contextReport.ts';
+export {
+  loadContextSources,
+  parseEnvironmentFacts,
+  parseModuleDescription,
+} from './contextSource.ts';
+export { syncContext } from './contextSync.ts';
+export type { ContextSyncEntry, ContextSyncResult } from './contextSync.ts';
+export type {
+  AiContextSettings,
+  ContextFinding,
+  ContextFindingCode,
+  ContextFindingSeverity,
+  ContextModule,
+  ContextSources,
+  EnvironmentFact,
+  RenderedTarget,
+  RfcPin,
+} from './contextTypes.ts';

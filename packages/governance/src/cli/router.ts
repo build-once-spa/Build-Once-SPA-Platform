@@ -11,6 +11,7 @@ import {
   syncParentIssue,
 } from '../tracker/index.ts';
 import { handleSetupAppSecrets } from './appSecretsController.ts';
+import { handleContext } from './contextController.ts';
 import { handleTicketDelivery } from './deliveryController.ts';
 import {
   handleCheckQuality,
@@ -87,6 +88,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'audit-ticket-drift': handleAuditTicketDrift,
   'ticket-delivery': handleTicketDelivery,
   'setup-app-secrets': handleSetupAppSecrets,
+  context: handleContext,
 };
 
 /** Dispatches a `build-once-gov` command invocation with injected services. */
@@ -97,6 +99,8 @@ export async function dispatchGovernanceCli(
   const [rawCommand, ...rest] = argv;
   const command = rawCommand ?? 'help';
   const handler = COMMAND_HANDLERS[command];
+  const firstRest = rest[0];
+  const args = firstRest !== undefined && !firstRest.startsWith('--') ? [firstRest] : [];
 
   if (!handler) {
     return createGovFailure(
@@ -108,7 +112,8 @@ export async function dispatchGovernanceCli(
 
   return handler({
     command,
-    flags: parseGovernanceFlags(rest),
+    flags: parseGovernanceFlags(args.length > 0 ? rest.slice(1) : rest),
+    args,
     cwd: options.cwd ?? process.cwd(),
     services: createGovernanceServices(options.serviceOverrides),
   });

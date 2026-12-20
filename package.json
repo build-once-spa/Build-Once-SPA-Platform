@@ -14,6 +14,8 @@
     "dev:edge": "node tools/local-edge-server/server.ts",
     "quality:check": "node packages/governance/bin/cli.mjs check-quality --root .",
     "gov:setup-app": "node packages/governance/bin/cli.mjs setup-app-secrets --orgs build-once-spa,openwebclient --repos bbcawodu/portfolio,bbcawodu/engineering-rfcs --vault",
+    "context:sync": "node packages/governance/bin/cli.mjs context sync --root .",
+    "context:check": "node packages/governance/bin/cli.mjs context check --root . --report",
     "lint": "node packages/governance/bin/cli.mjs lint --root .",
     "rfc:score": "node packages/governance/bin/cli.mjs rfc-score --root . --ref v2.17 --base origin/main --format markdown",
     "docs:pdf": "node tools/render-docs-pdf.ts",

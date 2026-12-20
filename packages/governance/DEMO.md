@@ -200,6 +200,56 @@ npx build-once-gov sync-parent-issue \
 }
 ```
 
+### 5. Portable AI Context (`context init|sync|check|handoff`)
+
+Plain English: keep one set of AI agent instructions in `.ai/` and generate every vendor file from it, so a model switch never silently drops rules. Problem-first background: [AI context portability](../../docs/ai-context-portability.md).
+
+**Before** — this repo's hand-written `AGENTS.md` (3,631 B) pinned `RFC-001 v2.6`, `RFC-003 v1.5`, and `RFC-004 v1.0` by hand, while manifest `v2.17` describes `RFC-001 v2.12`, `RFC-003 v1.7`, and `RFC-004 v1.1` (3 of 3 verifiable pins stale). First `context check` after adding `.ai/`:
+
+```text
+ERROR pin-missing AGENTS.md: Adapter has no generated RFC pin; run `context sync`.
+ERROR adapter-drift AGENTS.md: Adapter differs from generated output; run `context sync`.
+ERROR adapter-missing CLAUDE.md: Generated adapter is missing; run `context sync`.
+ERROR adapter-missing GEMINI.md: Generated adapter is missing; run `context sync`.
+```
+
+**After** — `context sync` then `context check --report` (token counts are an estimate: bytes / 4):
+
+```text
+$ build-once-gov context sync --root .
+updated AGENTS.md
+created CLAUDE.md
+created GEMINI.md
+$ build-once-gov context check --root . --report
+context check: 0 findings, 0 drift.
+Context size report (tokens are an estimate: bytes/4)
+  L0 core (.ai/core.md)                       4074 B  ~ 1019 tok (estimate)  [always]
+  L0 header + module index + RFC pins          550 B  ~  138 tok (estimate)  [always]
+  On-demand modules                            800 B  ~  200 tok (estimate)  [on-demand]
+  L3 environment facts                         363 B  ~   91 tok (estimate)  [on-demand]
+  L4 handoff ledger                              0 B  ~    0 tok (estimate)  [never-in-L0]
+  Always-loaded L0 total: 4624 B of 16384 B budget (28%)
+```
+
+**Sad path** — a hand edit to a generated adapter is caught (exit `1`), `sync` repairs it, and a bad subcommand exits `2`:
+
+```text
+$ echo "hand edit" >> GEMINI.md
+$ build-once-gov context check --root .
+ERROR adapter-drift GEMINI.md: Adapter differs from generated output; run `context sync`.
+exit=1
+$ build-once-gov context sync --root .
+unchanged AGENTS.md
+unchanged CLAUDE.md
+updated GEMINI.md
+$ build-once-gov context check --root .
+context check: 0 findings, 0 drift.
+exit=0
+$ build-once-gov context bogus
+Usage: build-once-gov context <init|sync|check|handoff> [--config <path>] [--dry-run] [--report] [--json]
+exit=2
+```
+
 ---
 
 ## Sad Paths & Guardrails

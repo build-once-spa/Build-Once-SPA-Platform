@@ -1,4 +1,5 @@
 import { resolveTargetSpec } from '../polyglot/targetMatrix.ts';
+import { mergeAiContext } from './mergeAiContext.ts';
 import type {
   ConventionalTitleConfig,
   GovernanceConfig,
@@ -141,5 +142,6 @@ export function mergeGovernanceConfig(
         ignoreLabels: dedupeStrings(base.ticketSync.driftAudit.ignoreLabels, override.ticketSync?.driftAudit?.ignoreLabels),
       },
     },
+    aiContext: mergeAiContext(base.aiContext, override.aiContext),
   };
 }

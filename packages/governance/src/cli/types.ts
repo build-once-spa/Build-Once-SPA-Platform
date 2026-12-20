@@ -1,4 +1,6 @@
 import type { loadGovernanceConfig } from '../config/loader.ts';
+import type { HandoffProbe } from '../context/contextHandoffProbe.ts';
+import type { ManifestLoader } from '../context/contextPins.ts';
 import type { runCoverageGate } from '../coverage-gate/coverageGate.ts';
 import type { runRfcLint } from '../lint/rfcLint.ts';
 import type { checkRepoQualityContract, evaluatePullRequest } from '../pr/index.ts';
@@ -30,6 +32,12 @@ export interface GovernanceCliServices {
   readonly setupGitHubAppSecrets: typeof setupGitHubAppSecrets;
   readonly trackerAdapter?: IssueTrackerAdapter;
   readonly resolveEnv: (name: string) => string | undefined;
+  /** Optional injected RFC manifest loader used by `context` (offline tests). */
+  readonly contextManifestLoader?: ManifestLoader;
+  /** Optional injected git/gh probe used by `context handoff`. */
+  readonly handoffProbe?: HandoffProbe;
+  /** Optional clock for deterministic `context` output. */
+  readonly now?: () => Date;
 }
 
 /** Structured JSON payload emitted inside every CLI response envelope. */
@@ -45,6 +53,8 @@ export interface GovernanceCliResponse<T = unknown> {
   readonly statusCode: number;
   readonly ok: boolean;
   readonly rawText?: string;
+  /** Optional explicit process exit code (e.g. `context` usage errors exit 2). */
+  readonly exitCode?: number;
   readonly body: GovernanceCliResponseBody<T>;
 }
 
@@ -52,6 +62,8 @@ export interface GovernanceCliResponse<T = unknown> {
 export interface GovernanceCliEvent {
   readonly command: string;
   readonly flags: GovernanceCliFlags;
+  /** Leading positional arguments (e.g. the `context` subcommand). */
+  readonly args?: readonly string[];
   readonly cwd: string;
   readonly services: GovernanceCliServices;
 }

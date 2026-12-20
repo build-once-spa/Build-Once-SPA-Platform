@@ -1,4 +1,5 @@
 export {
+  DEFAULT_AI_CONTEXT_CONFIG,
   DEFAULT_COVERAGE_THRESHOLDS,
   DEFAULT_GOVERNANCE_CONFIG,
   DEFAULT_LINT_CONFIG,
@@ -14,6 +15,11 @@ export {
 export type { LoadedGovernanceConfig } from './loader.ts';
 export { GOVERNANCE_PRESETS, mergeGovernanceConfig } from './presets.ts';
 export type {
+  AiContextConfig,
+  AiContextHandoffConfig,
+  AiContextRfcConfig,
+  AiContextTarget,
+  AiContextTargetKind,
   ConventionalTitleConfig,
   CoverageConfig,
   DiffSizeBudgetConfig,
