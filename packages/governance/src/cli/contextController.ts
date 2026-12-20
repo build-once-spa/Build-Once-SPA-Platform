@@ -1,0 +1,108 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  buildContextReport,
+  formatContextReport,
+  type ContextReport,
+} from '../context/contextReport.ts';
+import { checkContext } from '../context/contextCheck.ts';
+import { buildHandoff, writeHandoff } from '../context/contextHandoff.ts';
+import { initContext } from '../context/contextInit.ts';
+import { renderContextBody, renderForKind } from '../context/contextRender.ts';
+import { resolveRfcPin } from '../context/contextPins.ts';
+import { loadContextSources } from '../context/contextSource.ts';
+import { syncContext } from '../context/contextSync.ts';
+import { getOptionalFlag } from './flagUtils.ts';
+import { createGovFailure, createGovSuccess } from './responses.ts';
+import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
+
+const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff'] as const;
+
+/** Exit code contract for `context`: 0 ok, 1 findings, 2 usage/config error. */
+const usageError = (message: string): GovernanceCliResponse => ({
+  ...createGovFailure('Context Usage Error', message, 400),
+  exitCode: 2,
+});
+
+const withExit = (response: GovernanceCliResponse, exitCode: number): GovernanceCliResponse => ({ ...response, exitCode });
+
+async function buildReport(event: GovernanceCliEvent, rootDir: string, loaded: Awaited<ReturnType<GovernanceCliEvent['services']['loadGovernanceConfig']>>): Promise<ContextReport | null> {
+  const settings = loaded.config.aiContext;
+  const sources = loadContextSources(rootDir, settings);
+  if (!sources) return null;
+
+  const pin = await resolveRfcPin(rootDir, settings, loaded.config.rfcScore.rfcRef, event.services.contextManifestLoader);
+  const l0 = Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin)), 'utf8');
+
+  return buildContextReport(rootDir, settings, sources, l0);
+}
+
+function formatFindings(findings: readonly { severity: string; code: string; path: string; message: string }[]): string {
+  if (findings.length === 0) return 'context check: 0 findings, 0 drift.';
+
+  return findings.map((f) => `${f.severity.toUpperCase()} ${f.code} ${f.path}: ${f.message}`).join('\n');
+}
+
+/** Handles `build-once-gov context init|sync|check|handoff`. */
+export async function handleContext(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const sub = event.args?.[0];
+  if (!sub || !(SUBCOMMANDS as readonly string[]).includes(sub)) {
+    return usageError(`Usage: build-once-gov context <${SUBCOMMANDS.join('|')}> [--config <path>] [--dry-run] [--report] [--json]`);
+  }
+
+  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const json = Boolean(event.flags['json']);
+  const dryRun = Boolean(event.flags['dry-run']);
+
+  try {
+    const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+    const settings = loaded.config.aiContext;
+    const refs = { rootDir, settings, rfcScoreRef: loaded.config.rfcScore.rfcRef };
+
+    const text = (value: string): string | undefined => (json ? undefined : value);
+    const wantsReport = Boolean(event.flags['report']);
+    const report = wantsReport ? await buildReport(event, rootDir, loaded) : null;
+    const reportText = report ? `\n${formatContextReport(report)}` : '';
+
+    if (sub === 'init') {
+      const actions = initContext({ rootDir, settings, force: Boolean(event.flags['force']), dryRun });
+
+      return createGovSuccess('Context scaffold', { actions, dryRun }, 200, text(actions.map((a) => `${a.status} ${a.path}`).join('\n')));
+    }
+
+    if (sub === 'sync') {
+      const result = await syncContext({ ...refs, dryRun, loadManifest: event.services.contextManifestLoader });
+      if (result.sourceMissing) return usageError('No .ai/core.md found; run `build-once-gov context init` first.');
+      const lines = result.entries.map((e) => `${e.status} ${e.path}`).join('\n');
+
+      return createGovSuccess('Context synced', { ...result, report }, 200, text(`${lines}${reportText}`));
+    }
+
+    if (sub === 'check') {
+      const result = await checkContext({ ...refs, loadManifest: event.services.contextManifestLoader, now: event.services.now?.() });
+      const body = text(`${formatFindings(result.findings)}${reportText}`);
+      if (result.findings.some((f) => f.code === 'source-missing')) return withExit(createGovFailure('Context Source Missing', 'No .ai/core.md found; run `context init`.', 400, { ...result, report }, body), 2);
+      if (!result.ok) return withExit(createGovFailure('Context Check Failed', 'Context check found errors.', 422, { ...result, report }, body), 1);
+
+      return createGovSuccess('Context check passed', { ...result, report }, 200, body);
+    }
+
+    const notesFlag = getOptionalFlag(event.flags, 'notes');
+    const notesPath = notesFlag ? path.resolve(rootDir, notesFlag) : undefined;
+    if (notesPath && !fs.existsSync(notesPath)) return usageError(`Notes file not found: ${notesFlag}`);
+
+    const markdown = await buildHandoff({
+      rootDir,
+      settings,
+      sources: loadContextSources(rootDir, settings),
+      notes: notesPath ? fs.readFileSync(notesPath, 'utf8') : undefined,
+      now: event.services.now?.(),
+      probe: event.services.handoffProbe,
+    });
+    const written = dryRun ? null : writeHandoff(rootDir, settings, markdown);
+
+    return createGovSuccess('Handoff ledger', { dryRun, written: written ? settings.handoff.path : null, markdown }, 200, text(dryRun ? markdown : `wrote ${settings.handoff.path}`));
+  } catch (err) {
+    return usageError(err instanceof Error ? err.message : String(err));
+  }
+}

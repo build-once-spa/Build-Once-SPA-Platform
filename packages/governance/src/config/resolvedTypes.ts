@@ -1,5 +1,5 @@
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
-import type { GovernancePresetName, ProjectBoardSyncConfig } from './types.ts';
+import type { AiContextTarget, GovernancePresetName, ProjectBoardSyncConfig } from './types.ts';
 
 /** Fully resolved governance configuration with every nested field guaranteed present. */
 export interface ResolvedGovernanceConfig {
@@ -87,6 +87,20 @@ export interface ResolvedGovernanceConfig {
       readonly maxOpenHoursAfterMerge: number;
       readonly ignoreRepos: readonly string[];
       readonly ignoreLabels: readonly string[];
+    };
+  };
+  readonly aiContext: {
+    readonly sourceDir: string;
+    readonly coreFile: string;
+    readonly modulesDir: string;
+    readonly environmentFile: string;
+    readonly targets: readonly AiContextTarget[];
+    readonly budgets: { readonly alwaysLoadedBytes: number };
+    readonly rfc: { readonly manifestPath?: string; readonly ref?: string };
+    readonly handoff: {
+      readonly path: string;
+      readonly repos: readonly string[];
+      readonly staleEnvDays: number;
     };
   };
 }

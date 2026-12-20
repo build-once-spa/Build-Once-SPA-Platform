@@ -28,4 +28,11 @@ export default defineGovernanceConfig({
     failUnder: 85,
     warnUnder: 95,
   },
+  aiContext: {
+    targets: [
+      { kind: 'agents-md', path: 'AGENTS.md' },
+      { kind: 'claude-md', path: 'CLAUDE.md' },
+      { kind: 'gemini-md', path: 'GEMINI.md' },
+    ],
+  },
 });
