@@ -26,7 +26,7 @@
     "test:coverage": "node --test --experimental-test-coverage '--test-coverage-include=packages/*/src/**' '--test-coverage-exclude=**/__tests__/**' packages/runtime-base-path/src/__tests__/*.test.ts packages/vite-adapter/src/__tests__/*.test.ts packages/cdk-spa-preview/src/__tests__/*.test.ts packages/governance/src/__tests__/*.test.ts packages/deploy-cli/src/__tests__/*.test.ts packages/npm-publisher/src/__tests__/*.test.ts tests/integration/*.test.ts",
     "test:coverage:gate": "node packages/governance/bin/cli.mjs coverage-gate --root .",
     "changeset": "npx --yes @changesets/cli",
-    "version-packages": "npx --yes @changesets/cli version",
+    "version-packages": "npx --yes @changesets/cli version && npm install --package-lock-only --ignore-scripts",
     "release": "npm run build && npx --yes @changesets/cli publish",
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "node --test --test-reporter=spec packages/runtime-base-path/src/__tests__/*.test.ts packages/vite-adapter/src/__tests__/*.test.ts packages/cdk-spa-preview/src/__tests__/*.test.ts packages/governance/src/__tests__/*.test.ts packages/deploy-cli/src/__tests__/*.test.ts packages/npm-publisher/src/__tests__/*.test.ts examples/cdk-app/test/parseStackConfig.test.ts",
