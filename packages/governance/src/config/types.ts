@@ -71,7 +71,30 @@ export interface ConventionalTitleConfig {
 export interface DiffSizeBudgetConfig {
   readonly warnLines?: number;
   readonly maxLines?: number;
+  readonly exemptLabels?: readonly string[];
   readonly excludeGlobs?: readonly string[];
+}
+
+/** Diff-scoped RFC-005 §2.6 Before & After Visual Evidence policy for UI pull requests. */
+export interface VisualEvidencePolicyConfig {
+  readonly enabled?: boolean;
+  readonly uiGlobs?: readonly string[];
+  readonly excludeGlobs?: readonly string[];
+  readonly exemptLabels?: readonly string[];
+}
+
+/** Diff-scoped context domain identifiers for the Operational Readiness Checklist. */
+export type OperationalChecklistDomain =
+  | 'ui-surface'
+  | 'edge-or-routing'
+  | 'smart-tv-or-player'
+  | 'cloud-iam-or-backend'
+  | 'published-package-or-config';
+
+/** Universal floor plus context-driven Operational Readiness Checklist policy. */
+export interface OperationalChecklistPolicyConfig {
+  readonly enabled?: boolean;
+  readonly mode?: 'warn' | 'error';
 }
 
 /** Pre-publish hygiene rules guarding against secrets, local paths, and OS junk files. */
@@ -91,7 +114,7 @@ export interface TicketLinkPolicyConfig {
   readonly allowCrossRepo?: boolean;
 }
 
-/** Unified PR template, body, title, ticket-link, size, and safety policy. */
+/** Unified PR template, body, title, ticket-link, size, visual evidence, checklist, and safety policy. */
 export interface PrPolicyConfig {
   readonly templatePaths?: readonly string[];
   readonly requiredTemplateSections?: readonly string[];
@@ -100,6 +123,8 @@ export interface PrPolicyConfig {
   readonly previewRetentionDays?: number;
   readonly conventionalTitle?: boolean | ConventionalTitleConfig;
   readonly diffSizeBudget?: DiffSizeBudgetConfig;
+  readonly visualEvidence?: VisualEvidencePolicyConfig;
+  readonly operationalChecklist?: OperationalChecklistPolicyConfig;
   readonly publishSafety?: PublishSafetyConfig;
   readonly ticketPolicy?: TicketLinkPolicyConfig;
 }

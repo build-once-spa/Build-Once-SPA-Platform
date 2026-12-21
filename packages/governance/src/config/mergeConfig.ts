@@ -65,7 +65,18 @@ function mergePrPolicy(
     diffSizeBudget: {
       warnLines: override.diffSizeBudget?.warnLines ?? base.diffSizeBudget.warnLines,
       maxLines: override.diffSizeBudget?.maxLines ?? base.diffSizeBudget.maxLines,
+      exemptLabels: dedupeStrings(base.diffSizeBudget.exemptLabels, override.diffSizeBudget?.exemptLabels),
       excludeGlobs: dedupeStrings(base.diffSizeBudget.excludeGlobs, override.diffSizeBudget?.excludeGlobs),
+    },
+    visualEvidence: {
+      enabled: override.visualEvidence?.enabled ?? base.visualEvidence.enabled,
+      uiGlobs: override.visualEvidence?.uiGlobs ?? base.visualEvidence.uiGlobs,
+      excludeGlobs: dedupeStrings(base.visualEvidence.excludeGlobs, override.visualEvidence?.excludeGlobs),
+      exemptLabels: dedupeStrings(base.visualEvidence.exemptLabels, override.visualEvidence?.exemptLabels),
+    },
+    operationalChecklist: {
+      enabled: override.operationalChecklist?.enabled ?? base.operationalChecklist.enabled,
+      mode: override.operationalChecklist?.mode ?? base.operationalChecklist.mode,
     },
     publishSafety: {
       enabled: override.publishSafety?.enabled ?? base.publishSafety.enabled,

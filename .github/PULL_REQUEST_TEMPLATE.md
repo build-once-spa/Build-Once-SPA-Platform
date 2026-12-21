@@ -58,17 +58,28 @@ Longer engineering write-up covering:
 2. Expected error handling / guardrail behavior:
    - ...
 
+## Before & After Visual Evidence *(UI PRs Only — RFC-005 §2.6)*
+
+<!--
+Required when changing UI files (CSS, HTML, *Styles.ts, *Render*.ts, packages/ui-*, examples/*/src).
+Use hosted https:// image URLs (never commit relative .png/.jpg/.webp paths).
+For non-visual UI refactors, replace this block with:
+No visual change: <concise reason>
+-->
+
 ## Operational Readiness Checklist
 
-> Run against the deployed ephemeral preview URL (or local edge simulator `npm run dev:edge` for pre-cloud verification):
+> Generate diff-scoped context items automatically with `npx build-once-gov render-checklist --base origin/main`.
 
-- [ ] **Root & Deep-Link Parity:** Hard-refreshing `/` and `/items/99` returns `200 text/html` with short revalidated cache (`max-age=300`) and zero browser console errors.
-- [ ] **Bare Subpath Normalization:** Visiting `/previews/pr-<number>` (no trailing slash) returns `302 -> /previews/pr-<number>/`.
-- [ ] **Subpath Deep Link & Async Chunks:** Hard-refreshing `/previews/pr-<number>/items/99` resolves `resolveBasePath()` and `__webpack_public_path__` cleanly; lazy async chunks and static assets load from `/previews/pr-<number>/` with zero `404`s.
-- [ ] **Missing Static Asset Guardrail:** Requesting a nonexistent file (`/previews/pr-<number>/assets/does-not-exist.js`) returns a clean `404` (never rewrites to `index.html`).
-- [ ] **Provenance Verification (`version.json`):** `deploy-cli verify --url <preview-url> --expected-sha <head-sha>` passes all checks (and fails cleanly on a mismatched SHA).
-- [ ] **Preview Access Gating *(if enabled)*:** Unauthenticated `/previews/*` requests return `403` with `Cache-Control: no-store`; valid `?preview_token` sets `HttpOnly; Secure; SameSite=Lax` cookie and `302`s with the token stripped; public `/` and `/releases/*` stay unaffected.
-- [ ] **Canary Cache-Key Isolation *(if enabled)*:** `?release=canary` and `?release=stable` deterministically switch manifests at `/` without hijacking `/previews/*`, and CloudFront `HtmlEntryCachePolicy` varies on `spa_release_channel` cookie and `release` query param.
-- [ ] **Packaged Smart TV & Legacy Engine Safety *(if `runtime-base-path` changed)*:** `file://` relative `./` asset fallback and `#/` hash redirects pass, and `dist-legacy/` ES2017 build compiles without assuming `globalThis`.
-- [ ] **Automated Quality & Verification Gates:** `npm run quality:check`, `npm run build`, `npm run typecheck`, `npm test`, and `npm run test:cdk` all pass with zero failures.
-- [ ] **AI-Assisted Review & Verification (`RFC-004`):** Any AI-assisted code was reviewed line-by-line by the PR author, verified post-edit, and contains zero leaked secrets, fabricated claims, or placeholder stubs.
+### Universal Floor
+- [ ] **Rollback / Revert Path:** Revert PR or roll back deployment/version cleanly without data loss.
+- [ ] **Compatibility & SemVer:** Backward compatibility, additive evolution, SemVer/changeset, or planned sunset verified.
+- [ ] **Monitoring & Post-Merge Verification:** Post-merge CI, live verification, or smoke checks green after merge.
+- [ ] **Deterministic Gates & Safety:** Deterministic gates (`typecheck`, `lint`, `build`, `test`, `quality:check`), publish safety, post-edit verification, and AI-assisted review (`RFC-004`) completed.
+
+### Context Extensions *(include sections matching your diff)*
+- [ ] **UI Surface** *(CSS/HTML/views/components)*: Zero console errors, responsive `0px` overflow, and RFC-005 visual evidence verified.
+- [ ] **Edge / Routing** *(`runtime-base-path`, `deploy-cli`, preview/hosting)*: Root & subpath deep-link parity, bare subpath `302` normalization, `404` static asset guardrail, and `version.json` provenance verified.
+- [ ] **Smart TV / Player** *(`ui-player`, `platform/`, DRM/EME, `dist-legacy`)*: Legacy ES2017 / `file://` runtime safety, remote focus navigation, and DRM/EME or memory reclamation verified.
+- [ ] **Cloud IAM / Backend** *(`cdk-*`, `infra/`, IAM/KMS/security)*: Least-privilege IAM/KMS policies, CDK synthesis/assertions (`npm run test:cdk`), and security boundaries verified.
+- [ ] **Published Package / Config** *(`packages/*/package.json`, `src/index.ts`, `config/`)*: SemVer changeset, exported API / config data contract, and `npm run release:check` / publish safety verified.

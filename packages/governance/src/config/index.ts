@@ -28,6 +28,8 @@ export type {
   GovernancePresetName,
   LintBoundaryDirsConfig,
   LintConfig,
+  OperationalChecklistDomain,
+  OperationalChecklistPolicyConfig,
   ProjectBoardSyncConfig,
   PrPolicyConfig,
   PublishSafetyConfig,
@@ -36,4 +38,5 @@ export type {
   RfcScoreConfig,
   TicketLinkPolicyConfig,
   TicketSyncConfig,
+  VisualEvidencePolicyConfig,
 } from './types.ts';

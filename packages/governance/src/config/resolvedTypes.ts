@@ -58,7 +58,18 @@ export interface ResolvedGovernanceConfig {
     readonly diffSizeBudget: {
       readonly warnLines: number;
       readonly maxLines?: number;
+      readonly exemptLabels: readonly string[];
       readonly excludeGlobs: readonly string[];
+    };
+    readonly visualEvidence: {
+      readonly enabled: boolean;
+      readonly uiGlobs: readonly string[];
+      readonly excludeGlobs: readonly string[];
+      readonly exemptLabels: readonly string[];
+    };
+    readonly operationalChecklist: {
+      readonly enabled: boolean;
+      readonly mode: 'warn' | 'error';
     };
     readonly publishSafety: {
       readonly enabled: boolean;

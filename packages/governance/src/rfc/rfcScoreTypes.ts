@@ -27,7 +27,7 @@ export interface RfcRuleSpec {
   readonly engine: RfcRuleEngine;
   readonly astRule?: string;
   readonly graphRule?: 'no-cycles';
-  readonly metric?: 'max-loc';
+  readonly metric?: 'max-loc' | 'max-words';
   readonly threshold?: number;
   readonly pattern?: string;
   readonly rubric?: string;

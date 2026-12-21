@@ -163,6 +163,30 @@ export function evaluateNonAstRuleOnFile(
     ];
   }
 
+  if (rule.engine === 'file-metric' && rule.metric === 'max-words' && rule.threshold) {
+    const trimmed = content.trim();
+    const words = trimmed === '' ? 0 : trimmed.split(/\s+/).length;
+    if (words <= rule.threshold) return [];
+
+    return [
+      {
+        ruleId: rule.id,
+        rfc: rule.rfc,
+        section: rule.section,
+        tier: rule.tier,
+        engine: rule.engine,
+        blocking: !warnOnly && rule.tier === 'MUST',
+        file: relPath,
+        line: 1,
+        message: `${relPath} has ${words} words (exceeds ${rule.threshold} words ${rule.tier} limit).`,
+        why: rule.why,
+        fixSuggestion: rule.fixSuggestion,
+        docUrl: rule.docUrl,
+        penalty: rule.weight,
+      },
+    ];
+  }
+
   if (rule.engine === 'pattern' && rule.pattern) {
     const findings: RfcScoreFinding[] = [];
     const regex = new RegExp(rule.pattern, 'gm');
