@@ -17,4 +17,4 @@ When a PR changes any publishable package, record a changeset before merging:
 npm run changeset
 ```
 
-Merging to `main` triggers `.github/workflows/release.yml`, which opens (or updates) a Release PR bumping package versions and `CHANGELOG.md` files. Merging that Release PR publishes updated packages to npm (or GitHub Packages when dispatched with `registry=github`).
+Merging to `main` triggers `.github/workflows/release.yml`, which opens (or updates) a Release PR bumping package versions and `CHANGELOG.md` files. Merging that Release PR changes `packages/*/package.json` on `main`, which triggers `publish-packages.yml` to publish to npm; this merge is the human approval gate. A manual dispatch of `release.yml` remains for dry runs and GitHub Packages (`registry=github`).
