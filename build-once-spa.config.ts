@@ -28,6 +28,11 @@ export default defineGovernanceConfig({
     failUnder: 85,
     warnUnder: 95,
   },
+  prPolicy: {
+    operationalChecklist: {
+      mode: 'error',
+    },
+  },
   aiContext: {
     targets: [
       { kind: 'agents-md', path: 'AGENTS.md' },

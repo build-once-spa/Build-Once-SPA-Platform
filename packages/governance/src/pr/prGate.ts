@@ -1,7 +1,9 @@
 import { DEFAULT_PR_POLICY } from '../config/defaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
+import { validateOperationalChecklist } from './operationalChecklist.ts';
 import { validatePrTemplateContent } from './prContract.ts';
+import { evaluateVisualEvidence } from './visualEvidenceCheck.ts';
 
 /** Changed file metadata evaluated for diff-size budgets and publish-safety hygiene. */
 export interface PrChangedFileInput {
@@ -31,7 +33,11 @@ export interface PrGateFinding {
     | 'DIFF_SIZE_WARN'
     | 'DIFF_SIZE_MAX'
     | 'FORBIDDEN_FILE'
-    | 'FORBIDDEN_CONTENT';
+    | 'FORBIDDEN_CONTENT'
+    | 'MISSING_VISUAL_EVIDENCE'
+    | 'RELATIVE_VISUAL_EVIDENCE_PATH'
+    | 'OPERATIONAL_CHECKLIST_WARN'
+    | 'OPERATIONAL_CHECKLIST_ERROR';
   readonly severity: 'error' | 'warn';
   readonly message: string;
 }
@@ -108,6 +114,7 @@ function checkConventionalTitle(
 
 function checkChangedFiles(
   changedFiles: readonly PrChangedFileInput[],
+  labels: readonly string[],
   policy: ResolvedGovernanceConfig['prPolicy'],
   findings: PrGateFinding[],
 ): number {
@@ -148,11 +155,24 @@ function checkChangedFiles(
   }
 
   if (policy.diffSizeBudget.maxLines && countedLines > policy.diffSizeBudget.maxLines) {
-    findings.push({
-      code: 'DIFF_SIZE_MAX',
-      severity: 'error',
-      message: `PR diff size (${countedLines} lines) exceeds hard ceiling (${policy.diffSizeBudget.maxLines}).`,
-    });
+    const lowerLabels = labels.map((l) => l.toLowerCase());
+    const exemptLabel = policy.diffSizeBudget.exemptLabels.find((ex) =>
+      lowerLabels.includes(ex.toLowerCase()),
+    );
+
+    findings.push(
+      exemptLabel
+        ? {
+            code: 'DIFF_SIZE_WARN',
+            severity: 'warn',
+            message: `PR diff size (${countedLines} lines) exceeds ceiling (${policy.diffSizeBudget.maxLines}), downgraded to warning via exempt label "${exemptLabel}".`,
+          }
+        : {
+            code: 'DIFF_SIZE_MAX',
+            severity: 'error',
+            message: `PR diff size (${countedLines} lines) exceeds hard ceiling (${policy.diffSizeBudget.maxLines}).`,
+          },
+    );
   } else if (countedLines > policy.diffSizeBudget.warnLines) {
     findings.push({
       code: 'DIFF_SIZE_WARN',
@@ -199,7 +219,24 @@ export function evaluatePullRequest(
     });
   }
 
-  const countedDiffLines = checkChangedFiles(input.changedFiles ?? [], policy, findings);
+  const changedFiles = input.changedFiles ?? [];
+  const changedPaths = changedFiles.map((f) => f.path);
+  const countedDiffLines = checkChangedFiles(changedFiles, input.labels ?? [], policy, findings);
+
+  findings.push(
+    ...evaluateVisualEvidence(
+      { body: input.body, labels: input.labels, changedPaths },
+      policy.visualEvidence,
+    ),
+  );
+
+  const checklistResult = validateOperationalChecklist(
+    input.body,
+    changedPaths,
+    policy.operationalChecklist,
+  );
+  findings.push(...checklistResult.findings);
+
   const ok = !findings.some((f) => f.severity === 'error');
 
   return {

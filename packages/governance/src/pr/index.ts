@@ -1,4 +1,16 @@
 export {
+  UNIVERSAL_FLOOR_ITEMS,
+  renderOperationalChecklistMarkdown,
+  resolveOperationalChecklist,
+  validateOperationalChecklist,
+} from './operationalChecklist.ts';
+export type {
+  OperationalChecklistFinding,
+  OperationalChecklistItem,
+  OperationalChecklistValidationResult,
+  ResolvedOperationalChecklist,
+} from './operationalChecklist.ts';
+export {
   PR_COMMENT_MARKER,
   REQUIRED_PR_TEMPLATE_SECTIONS,
   checkRepoQualityContract,
@@ -18,3 +30,5 @@ export type {
   PrGateInput,
   PrGateReport,
 } from './prGate.ts';
+export { evaluateVisualEvidence } from './visualEvidenceCheck.ts';
+export type { VisualEvidenceFinding, VisualEvidenceInput } from './visualEvidenceCheck.ts';

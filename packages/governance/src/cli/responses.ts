@@ -8,6 +8,7 @@ Commands:
   rfc-score          [--root <dir>] [--config <path>] [--rfc-source <path|url>] [--rfc-repo <owner/repo>] [--ref <tag>] [--base <gitRef>] [--all] [--language <lang>] [--runtime <rt>] [--typing-strictness <0..1|alias>] [--sarif-in <paths>] [--fail-under 85] [--warn-under 95] [--warn-only] [--allow-floating-ref] [--strict-remote] [--ai-advisory] [--format json|markdown] [--markdown-out <file>] [--sarif-out <file>]
   check-quality      [--root <dir>] [--config <path>]
   check-pr           [--root <dir>] [--config <path>] [--title <str>] [--body <str>] [--body-file <path>] [--author <login>] [--head-branch <name>] [--labels <a,b>] [--repo <owner/repo> --pr <num>] [--no-ticket-required]
+  render-checklist   [--root <dir>] [--config <path>] [--files <a,b>] [--base <gitRef>] [--format markdown|json]
   sync-parent-issue  --repo <owner/repo> --issue <num> [--root <dir>] [--config <path>] [--dry-run]
   audit-ticket-drift --repos <owner/repo,...> [--root <dir>] [--config <path>] [--lookback-days 7] [--format json|markdown]
   ticket-delivery    --event <pr-opened|pr-merged|verification-failed|fix-pr-opened|live-verified> --repo <owner/repo> --issues <1,2> [--text <str>] [--sha <sha>] [--run-url <url>] [--live-url <url>] [--package <spec>] [--reason <text>] [--dry-run]

@@ -11,6 +11,7 @@ import {
   syncParentIssue,
 } from '../tracker/index.ts';
 import { handleSetupAppSecrets } from './appSecretsController.ts';
+import { handleRenderChecklist } from './checklistController.ts';
 import { handleContext } from './contextController.ts';
 import { handleTicketDelivery } from './deliveryController.ts';
 import {
@@ -84,6 +85,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'rfc-score': handleRfcScore,
   'check-quality': handleCheckQuality,
   'check-pr': handleCheckPr,
+  'render-checklist': handleRenderChecklist,
   'sync-parent-issue': handleSyncParentIssue,
   'audit-ticket-drift': handleAuditTicketDrift,
   'ticket-delivery': handleTicketDelivery,

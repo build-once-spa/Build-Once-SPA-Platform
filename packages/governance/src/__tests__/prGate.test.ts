@@ -19,7 +19,10 @@ Closes #42
 1. Run npm test.
 
 ## Operational Readiness Checklist
-- [x] Verified
+- [x] Rollback: revert PR cleanly
+- [x] Backward compatibility: additive change verified
+- [x] Monitoring: post-merge smoke check green
+- [x] Safety: deterministic gates and publish safety verified
 `;
 
 describe('extractClosingTicketRefs', () => {

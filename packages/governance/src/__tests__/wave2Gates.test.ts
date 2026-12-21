@@ -1,0 +1,283 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+
+import {
+  DEFAULT_PR_POLICY,
+  dispatchGovernanceCli,
+  evaluateNonAstRuleOnFile,
+  evaluatePullRequest,
+  renderOperationalChecklistMarkdown,
+  resolveOperationalChecklist,
+  validateOperationalChecklist,
+  type RfcRuleSpec,
+} from '../index.ts';
+
+const FLOOR_BODY = `## Overview
+Implements Wave 2 governance checks.
+
+Closes #69
+
+## Description
+- Adds diff-scoped checks.
+
+## Testing Instructions
+1. Run npm test.
+
+## Operational Readiness Checklist
+- [x] Rollback: revert PR cleanly
+- [x] Backward compatibility: additive SemVer patch
+- [x] Monitoring: post-merge smoke verification green
+- [x] Safety: deterministic gates and publish safety verified
+`;
+
+const MAX_WORDS_RULE: RfcRuleSpec = {
+  id: 'RFC-DOC-MAX-WORDS',
+  rfc: 'RFC-002',
+  section: '§3.1',
+  title: 'Keep Markdown docs concise',
+  docUrl: 'https://example.com/rfc-002',
+  tier: 'MUST',
+  weight: 10,
+  appliesTo: ['**/*.md'],
+  exclude: ['CHANGELOG.md'],
+  engine: 'file-metric',
+  metric: 'max-words',
+  threshold: 5,
+  why: 'Long docs slow down onboarding.',
+  fixSuggestion: 'Split into focused sibling docs.',
+};
+
+describe('max-words file-metric engine', () => {
+  it('should pass when file is empty, within word threshold, or excluded by glob', () => {
+    assert.deepEqual(evaluateNonAstRuleOnFile(MAX_WORDS_RULE, 'docs/guide.md', '   \n\t ', false), []);
+    assert.deepEqual(evaluateNonAstRuleOnFile(MAX_WORDS_RULE, 'docs/guide.md', 'one two three four five', false), []);
+    assert.deepEqual(evaluateNonAstRuleOnFile(MAX_WORDS_RULE, 'CHANGELOG.md', 'a b c d e f g h', false), []);
+    assert.deepEqual(evaluateNonAstRuleOnFile(MAX_WORDS_RULE, 'src/index.ts', 'a b c d e f g h', false), []);
+  });
+
+  it('should emit a blocking finding when word count exceeds threshold', () => {
+    const findings = evaluateNonAstRuleOnFile(MAX_WORDS_RULE, 'docs/guide.md', 'one two three four five six', false);
+
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0]?.ruleId, 'RFC-DOC-MAX-WORDS');
+    assert.equal(findings[0]?.blocking, true);
+    assert.match(findings[0]?.message ?? '', /6 words \(exceeds 5 words MUST limit\)/);
+  });
+});
+
+describe('atomic PR diff size ceiling and exempt labels', () => {
+  it('should fail with DIFF_SIZE_MAX above 1000 lines and exclude Cargo.lock and dist artifacts', () => {
+    const report = evaluatePullRequest({
+      title: 'feat(governance): enforce atomic diff ceiling',
+      body: FLOOR_BODY,
+      changedFiles: [
+        { path: 'Cargo.lock', additions: 3000, deletions: 0 },
+        { path: 'packages/governance/dist/index.js', additions: 2000, deletions: 0 },
+        { path: 'packages/governance/src/pr/prGate.ts', additions: 1001, deletions: 0 },
+      ],
+    });
+
+    assert.equal(report.ok, false);
+    assert.equal(report.countedDiffLines, 1001);
+    assert.ok(report.findings.some((f) => f.code === 'DIFF_SIZE_MAX' && f.severity === 'error'));
+  });
+
+  it('should downgrade DIFF_SIZE_MAX to DIFF_SIZE_WARN when chore:large-diff-approved label is present', () => {
+    const report = evaluatePullRequest({
+      title: 'feat(governance): large approved migration',
+      body: FLOOR_BODY,
+      labels: ['chore:large-diff-approved'],
+      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 1200, deletions: 0 }],
+    });
+
+    assert.equal(report.ok, true);
+    assert.ok(report.findings.some((f) => f.code === 'DIFF_SIZE_WARN' && f.severity === 'warn'));
+    assert.ok(!report.findings.some((f) => f.code === 'DIFF_SIZE_MAX'));
+  });
+});
+
+describe('diff-scoped RFC-005 visual evidence gate', () => {
+  it('should pass with zero visual ceremony when PR touches only non-UI files', () => {
+    const report = evaluatePullRequest({
+      title: 'feat(cli): add backend helper',
+      body: FLOOR_BODY,
+      changedFiles: [
+        { path: 'packages/governance/src/cli/router.ts', additions: 10, deletions: 2 },
+        { path: 'src/views/button.test.ts', additions: 20, deletions: 0 },
+      ],
+    });
+
+    assert.equal(report.ok, true);
+    assert.equal(report.findings.length, 0);
+  });
+
+  it('should fail when UI files change without visual evidence or exemption', () => {
+    const report = evaluatePullRequest({
+      title: 'feat(ui): update hero styles',
+      body: FLOOR_BODY,
+      changedFiles: [{ path: 'src/components/heroStyles.ts', additions: 25, deletions: 5 }],
+    });
+
+    assert.equal(report.ok, false);
+    assert.ok(report.findings.some((f) => f.code === 'MISSING_VISUAL_EVIDENCE'));
+  });
+
+  it('should pass UI diffs with >=2 hosted https images, No visual change line, or exempt label', () => {
+    const withImages = `${FLOOR_BODY}
+## Before & After Visual Evidence
+![Before](https://example.com/before.png)
+<img src="https://example.com/after.webp" alt="After" />
+`;
+    const imgReport = evaluatePullRequest({
+      title: 'feat(ui): polish hero spacing',
+      body: withImages,
+      changedFiles: [{ path: 'packages/ui-kit/src/button.css', additions: 12, deletions: 4 }],
+    });
+    assert.equal(imgReport.ok, true);
+
+    const noChangeReport = evaluatePullRequest({
+      title: 'refactor(ui): rename internal CSS custom prop',
+      body: `${FLOOR_BODY}\nNo visual change: internal token rename with identical computed styles.\n`,
+      changedFiles: [{ path: 'packages/ui-kit/src/tokens.css', additions: 5, deletions: 5 }],
+    });
+    assert.equal(noChangeReport.ok, true);
+
+    const labelReport = evaluatePullRequest({
+      title: 'refactor(ui): dead code cleanup',
+      body: FLOOR_BODY,
+      labels: ['chore:no-ui-visual-change'],
+      changedFiles: [{ path: 'examples/demo/src/app.ts', additions: 3, deletions: 8 }],
+    });
+    assert.equal(labelReport.ok, true);
+  });
+
+  it('should reject relative repo image paths in PR body when UI files change', () => {
+    const relativeBody = `${FLOOR_BODY}
+## Before & After Visual Evidence
+![Before](./docs/before.png)
+![After](https://example.com/after.png)
+![After2](https://example.com/after2.png)
+`;
+    const report = evaluatePullRequest({
+      title: 'feat(ui): update card',
+      body: relativeBody,
+      changedFiles: [{ path: 'src/views/cardRender.ts', additions: 10, deletions: 2 }],
+    });
+
+    assert.equal(report.ok, false);
+    assert.ok(report.findings.some((f) => f.code === 'RELATIVE_VISUAL_EVIDENCE_PATH'));
+  });
+});
+
+describe('operational readiness checklist and render-checklist CLI', () => {
+  it('should resolve all 5 diff-scoped context domains accurately', () => {
+    const resolved = resolveOperationalChecklist([
+      'packages/ui-kit/src/button.css',
+      'packages/runtime-base-path/src/index.ts',
+      'packages/ui-player/src/drmAdapter.ts',
+      'packages/cdk-spa-preview/src/iamPolicy.ts',
+      'packages/governance/package.json',
+    ]);
+
+    assert.deepEqual(resolved.domains, [
+      'ui-surface',
+      'edge-or-routing',
+      'smart-tv-or-player',
+      'cloud-iam-or-backend',
+      'published-package-or-config',
+    ]);
+    assert.equal(resolved.floorItems.length, 4);
+  });
+
+  it('should validate Universal Floor and triggered context domains in warn and error modes', () => {
+    const warnResult = validateOperationalChecklist(
+      '## Operational Readiness Checklist\n- [x] Done\n',
+      ['packages/governance/package.json'],
+      { enabled: true, mode: 'warn' },
+    );
+    assert.equal(warnResult.ok, true);
+    assert.equal(warnResult.missingFloorIds.length, 4);
+    assert.deepEqual(warnResult.missingDomains, ['published-package-or-config']);
+    assert.equal(warnResult.findings[0]?.code, 'OPERATIONAL_CHECKLIST_WARN');
+
+    const errorResult = validateOperationalChecklist(
+      '## Operational Readiness Checklist\n- [x] Done\n',
+      ['packages/governance/package.json'],
+      { enabled: true, mode: 'error' },
+    );
+    assert.equal(errorResult.ok, false);
+    assert.equal(errorResult.findings[0]?.code, 'OPERATIONAL_CHECKLIST_ERROR');
+
+    const rendered = renderOperationalChecklistMarkdown(['packages/governance/package.json']);
+    const passResult = validateOperationalChecklist(rendered, ['packages/governance/package.json'], {
+      enabled: true,
+      mode: 'error',
+    });
+    assert.equal(passResult.ok, true);
+    assert.equal(passResult.findings.length, 0);
+  });
+
+  it('should render checklist markdown and JSON via build-once-gov render-checklist CLI', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gov-cli-checklist-'));
+
+    try {
+      const mdRes = await dispatchGovernanceCli(
+        ['render-checklist', '--root', dir, '--files', 'packages/cdk-spa-preview/src/stack.ts,packages/governance/package.json'],
+        { cwd: dir },
+      );
+      assert.equal(mdRes.ok, true);
+      assert.match(mdRes.rawText ?? '', /## Operational Readiness Checklist/);
+      assert.match(mdRes.rawText ?? '', /Cloud IAM \/ Backend/);
+      assert.match(mdRes.rawText ?? '', /Published Package \/ Config/);
+
+      const jsonRes = await dispatchGovernanceCli(
+        ['render-checklist', '--root', dir, '--files', 'packages/deploy-cli/src/preview.ts', '--format', 'json'],
+        { cwd: dir },
+      );
+      assert.equal(jsonRes.ok, true);
+      assert.equal(jsonRes.rawText, undefined);
+      const data = jsonRes.body.data as { domains: readonly string[] };
+      assert.deepEqual(data.domains, ['edge-or-routing']);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('should pass evaluatePullRequest with mode error on release.yml release-pr-body template', () => {
+    const releaseBody = `## Overview
+Automated version bump and changelog from pending changesets.
+
+## Description
+Generated by \`.github/workflows/release.yml\`.
+
+No visual change: version bump + changelog.
+
+## Testing Instructions
+Review the version bumps and \`CHANGELOG.md\` entries. CI runs on this PR like any other.
+
+## Operational Readiness Checklist
+- [ ] Compatibility & SemVer: version bumps match intent (SemVer) and preserve backward compatibility
+- [ ] Rollback: publish a follow-up patch or \`npm deprecate\` the bad version
+- [ ] Monitoring: \`publish-packages.yml\` run is green after merge
+- [ ] Safety & Release Notes: deterministic gates pass in CI and \`CHANGELOG.md\` release notes match the changesets
+`;
+    const report = evaluatePullRequest(
+      {
+        title: 'chore(release): version packages',
+        body: releaseBody,
+        labels: ['chore:no-ticket'],
+        changedFiles: [{ path: 'packages/governance/package.json', additions: 1, deletions: 1 }],
+      },
+      {
+        ...DEFAULT_PR_POLICY,
+        operationalChecklist: { enabled: true, mode: 'error' },
+      },
+    );
+
+    assert.equal(report.ok, true);
+    assert.equal(report.findings.length, 0);
+  });
+});
