@@ -1,5 +1,11 @@
+import {
+  DEFAULT_PREVIEW_CLIENT_GLOBS,
+  DEFAULT_PREVIEW_EXCLUDE_GLOBS,
+} from '../config/changesetPolicyTypes.ts';
 import type { ResolvedGovernanceConfig } from '../config/types.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
+
+export { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS };
 
 /** Finding emitted by the diff-scoped RFC-001 §10.4 deployed sandbox preview testing check. */
 export interface PreviewTestingFinding {
@@ -21,45 +27,6 @@ export interface InjectPreviewUrlResult {
   readonly body: string;
   readonly updated: boolean;
 }
-
-/** Default client-side path globs triggering deployed sandbox preview testing instructions. */
-export const DEFAULT_PREVIEW_CLIENT_GLOBS: readonly string[] = Object.freeze([
-  'src/**',
-  'public/**',
-  '**/*.css',
-  '**/*.html',
-  'packages/ui-*/**',
-  'packages/platform/**',
-  'packages/runtime-base-path/**',
-  'packages/vite-adapter/**',
-  'packages/react-adapter/**',
-  'packages/vue-adapter/**',
-  'workbench/**',
-  'examples/*/src/**',
-  'examples/*/public/**',
-  'examples/*/index.html',
-  'examples/shared/**',
-  'apps/*/src/**',
-  'apps/*/public/**',
-  'apps/*/index.html',
-]);
-
-/** Default non-client, test, docs, and package-metadata exclusions for preview testing checks. */
-export const DEFAULT_PREVIEW_EXCLUDE_GLOBS: readonly string[] = Object.freeze([
-  '**/*.test.ts',
-  '**/*.spec.ts',
-  '**/__tests__/**',
-  '**/__fixtures__/**',
-  'tests/**',
-  '**/*.md',
-  '**/package.json',
-  '**/package-lock.json',
-  'packages/governance/**',
-  'packages/agentic/**',
-  'packages/npm-publisher/**',
-  'packages/cdk-*/**',
-  'packages/deploy-cli/**',
-]);
 
 const TESTING_HEADING_RE = /^##\s+Testing\s+Instructions\b.*$/mi;
 const NO_PREVIEW_RE = /^\s*(?:[-*]\s*)?(?:\*\*)?No deployed preview(?:\*\*)?\s*:\s*\S.+$/mi;

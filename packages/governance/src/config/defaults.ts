@@ -1,4 +1,4 @@
-import { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS } from '../pr/previewTestingCheck.ts';
+import { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS } from './changesetPolicyTypes.ts';
 import type { ResolvedGovernanceConfig } from './types.ts';
 
 /** Default injectable RFC manifest coordinates and GitHub Models advisory endpoint. */
