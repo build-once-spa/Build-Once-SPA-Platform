@@ -1,6 +1,7 @@
 import { computeDeliveryTransition, resolveCurrentDeliveryState } from './deliveryFsm.ts';
 import { adfToText, isJiraClosedStatus, textToAdf } from './jiraAdf.ts';
 import type { JiraStatusShape } from './jiraAdf.ts';
+import { isTieredLedgerActive, resolveVerificationLedgerUpdate } from './ledgerSync.ts';
 import type {
   DriftCandidateSet, KeyedWorkItemRef, TaskTrackerAdapter, WorkItemHierarchy,
   WorkItemNode, WorkItemRef, WorkItemTransitionContext, WorkItemTransitionResult,
@@ -92,10 +93,18 @@ export function createJiraTaskTrackerAdapter(options: JiraTaskTrackerAdapterOpti
       if (!raw) throw new Error(`Jira issue ${jiraRef.key} not found.`);
 
       const labels = raw.fields?.labels ?? [];
+      const ledgerUpdate = isTieredLedgerActive(event, context)
+        ? await resolveVerificationLedgerUpdate(event, context, async () => {
+            const list = await jiraRequest<{ readonly comments?: ReadonlyArray<{ readonly id: string; readonly body?: unknown }> }>('GET', `/rest/api/3/issue/${key}/comment`);
+            return (list?.comments ?? []).map((c) => ({ id: c.id, body: adfToText(c.body) }));
+          })
+        : undefined;
       const plan = computeDeliveryTransition({
         currentState: resolveCurrentDeliveryState(labels), event, issueWasClosed: isJiraClosedStatus(raw.fields?.status),
         commitSha: context.commitSha, runUrl: context.runUrl, liveUrl: context.liveUrl,
         packageSpec: context.packageSpec, failureReason: context.failureReason,
+        verificationTier: context.verificationTier, verificationStage: context.verificationStage,
+        verifier: context.verifier, verificationFloor: context.verificationFloor, verificationEvaluation: ledgerUpdate?.evaluation,
       });
 
       if (!context.dryRun) {
@@ -108,10 +117,17 @@ export function createJiraTaskTrackerAdapter(options: JiraTaskTrackerAdapterOpti
           if (target) await jiraRequest('POST', `/rest/api/3/issue/${key}/transitions`, { transition: { id: target.id } });
         }
 
-        if (plan.commentBody) await jiraRequest('POST', `/rest/api/3/issue/${key}/comment`, { body: textToAdf(plan.commentBody) });
+        if (ledgerUpdate) {
+          const targetPath = ledgerUpdate.existingCommentId
+            ? `/rest/api/3/issue/${key}/comment/${encodeURIComponent(ledgerUpdate.existingCommentId)}`
+            : `/rest/api/3/issue/${key}/comment`;
+          await jiraRequest(ledgerUpdate.existingCommentId ? 'PUT' : 'POST', targetPath, { body: textToAdf(ledgerUpdate.commentBody) });
+        } else if (plan.commentBody) {
+          await jiraRequest('POST', `/rest/api/3/issue/${key}/comment`, { body: textToAdf(plan.commentBody) });
+        }
       }
 
-      return { ref: jiraRef, plan, mutated: !context.dryRun, syncedBoards: 0 };
+      return { ref: jiraRef, plan, mutated: !context.dryRun, syncedBoards: 0, ...(ledgerUpdate ? { verification: ledgerUpdate.evaluation } : {}) };
     },
 
     async upsertIdempotentComment(ref: WorkItemRef, marker: string, body: string): Promise<void> {

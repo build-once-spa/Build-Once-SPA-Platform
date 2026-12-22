@@ -1,4 +1,5 @@
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
+import type { VerificationFloor } from '../tracker/verificationLedger.ts';
 import type {
   AiContextTarget,
   GovernancePresetName,
@@ -106,6 +107,14 @@ export interface ResolvedGovernanceConfig {
       readonly maxOpenHoursAfterMerge: number;
       readonly ignoreRepos: readonly string[];
       readonly ignoreLabels: readonly string[];
+    };
+  };
+  readonly delivery: {
+    readonly verification: {
+      readonly floor: VerificationFloor;
+      readonly preProdFloor: VerificationFloor;
+      readonly postProdFloor: VerificationFloor;
+      readonly ledgerCommentMarker: string;
     };
   };
   readonly aiContext: {

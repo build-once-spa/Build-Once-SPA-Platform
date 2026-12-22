@@ -16,6 +16,7 @@ export interface SyncIssueProjectV2StatusOptions {
   readonly repo: string;
   readonly issueNumber: number;
   readonly nextState: DeliveryState;
+  readonly verificationOption?: string;
   readonly token?: string;
   readonly apiBaseUrl?: string;
   readonly graphqlUrl?: string;
@@ -34,6 +35,7 @@ interface ProjectV2ItemNode {
   readonly project?: {
     readonly id?: string;
     readonly field?: { readonly id?: string; readonly options?: ReadonlyArray<{ readonly id?: string; readonly name?: string }> } | null;
+    readonly verificationField?: { readonly id?: string; readonly options?: ReadonlyArray<{ readonly id?: string; readonly name?: string }> } | null;
   } | null;
 }
 
@@ -47,7 +49,7 @@ interface GraphQlResponsePayload {
 }
 
 const PROJECT_ITEMS_QUERY =
-  'query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){issue(number:$number){projectItems(first:10){nodes{id project{id field(name:"Status"){... on ProjectV2SingleSelectField{id options{id name}}}}}}}}}';
+  'query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){issue(number:$number){projectItems(first:10){nodes{id project{id field(name:"Status"){... on ProjectV2SingleSelectField{id options{id name}}} verificationField:field(name:"Verification"){... on ProjectV2SingleSelectField{id options{id name}}}}}}}}}';
 
 const UPDATE_STATUS_MUTATION =
   'mutation($projectId:ID!,$itemId:ID!,$fieldId:ID!,$optionId:String!){updateProjectV2ItemFieldValue(input:{projectId:$projectId,itemId:$itemId,fieldId:$fieldId,value:{singleSelectOptionId:$optionId}}){projectV2Item{id}}}';
@@ -133,6 +135,16 @@ export async function syncIssueProjectV2Status(
 
     const mutScope = detectScopeError(mutRes.payload.errors);
     if (mutScope) return { syncedProjects, skippedReason: `GitHub Projects v2 mutation skipped (${mutScope}).` };
+
+    if (options.verificationOption) {
+      const vFieldId = node?.project?.verificationField?.id;
+      const vOpt = node?.project?.verificationField?.options?.find((o) => o.name === options.verificationOption);
+      if (vFieldId && vOpt?.id) {
+        await postGraphQl(fetchImpl, graphqlUrl, options.token, timeoutMs, UPDATE_STATUS_MUTATION, {
+          projectId, itemId, fieldId: vFieldId, optionId: vOpt.id,
+        });
+      }
+    }
 
     syncedProjects += 1;
   }

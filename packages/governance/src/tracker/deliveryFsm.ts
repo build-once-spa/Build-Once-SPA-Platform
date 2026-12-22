@@ -6,6 +6,8 @@ import type {
   DeliveryTransitionInput,
   DeliveryTransitionPlan,
 } from './deliveryTypes.ts';
+import { evaluateVerificationFloor } from './verificationLedger.ts';
+import type { VerificationFloorEvaluation } from './verificationLedger.ts';
 
 export { DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_STATES };
 export type {
@@ -17,10 +19,14 @@ export type {
 };
 
 function formatVerificationFailedComment(input: DeliveryTransitionInput): string {
+  const tierLine = input.verificationTier
+    ? [`- **Tier:** \`${input.verificationTier}\`${input.verifier ? ` (by \`${input.verifier}\`)` : ''}`]
+    : [];
   const lines = [
     '### 🚨 Post-Deploy Verification Failed (`delivery:verification-failed`)',
     '',
     `- **Commit:** \`${input.commitSha ?? 'unknown'}\``,
+    ...tierLine,
     ...(input.liveUrl ? [`- **Live URL:** ${input.liveUrl}`] : []),
     ...(input.packageSpec ? [`- **Package:** \`${input.packageSpec}\``] : []),
     `- **Reason:** ${input.failureReason?.trim() || 'Live regression check failed.'}`,
@@ -31,11 +37,18 @@ function formatVerificationFailedComment(input: DeliveryTransitionInput): string
   return lines.join('\n');
 }
 
-function formatLiveVerifiedComment(input: DeliveryTransitionInput): string {
+function formatLiveVerifiedComment(
+  input: DeliveryTransitionInput,
+  evaluation?: VerificationFloorEvaluation,
+): string {
+  const tierLine = evaluation
+    ? [`- **Verification Floor (\`${evaluation.floor}\`):** passed \`${evaluation.passedTiers.join(', ')}\``]
+    : [];
   const lines = [
     '### ✅ Live Delivery Verified (`delivery:live-verified`)',
     '',
     `- **Commit:** \`${input.commitSha ?? 'unknown'}\``,
+    ...tierLine,
     ...(input.liveUrl ? [`- **Live URL:** ${input.liveUrl}`] : []),
     ...(input.packageSpec ? [`- **Package:** \`${input.packageSpec}\``] : []),
     ...(input.runUrl ? [`- **CI Run:** ${input.runUrl}`] : []),
@@ -43,6 +56,22 @@ function formatLiveVerifiedComment(input: DeliveryTransitionInput): string {
     'Post-deploy live verification succeeded; transitioning ticket to `delivery:live-verified` and closing.',
   ];
   return lines.join('\n');
+}
+
+function formatPendingTierComment(
+  input: DeliveryTransitionInput,
+  evaluation: VerificationFloorEvaluation,
+): string {
+  return [
+    `### ⏳ Verification Tier Recorded (\`${evaluation.stage}\` · awaiting floor \`${evaluation.floor}\`)`,
+    '',
+    `- **Commit:** \`${evaluation.commitSha}\``,
+    `- **Passed Tiers:** ${evaluation.passedTiers.join(', ') || 'none'}`,
+    `- **Remaining Required Tiers:** ${evaluation.missingTiers.join(', ') || 'none'}`,
+    ...(input.liveUrl ? [`- **Live URL:** ${input.liveUrl}`] : []),
+    '',
+    'Ticket remains open in `delivery:merged-pending-prod` until all required verification tiers pass.',
+  ].join('\n');
 }
 
 /** Extracts deduplicated, ascending GitHub issue numbers from `Closes/Fixes/Resolves/Refs #N` text. */
@@ -67,11 +96,14 @@ export function resolveCurrentDeliveryState(
   return found as DeliveryState | undefined;
 }
 
-/** Pure deterministic 5-state FSM transition planner enforcing single-state label exclusion. */
+/** Pure deterministic 5-state FSM transition planner enforcing single-state label exclusion and tiered floors. */
 export function computeDeliveryTransition(
   input: DeliveryTransitionInput,
 ): DeliveryTransitionPlan {
+  let verification = input.verificationEvaluation;
   let nextState: DeliveryState;
+  let commentBody: string | undefined;
+
   if (input.event === 'pr-opened') {
     nextState =
       input.currentState === 'delivery:verification-failed'
@@ -83,22 +115,33 @@ export function computeDeliveryTransition(
     nextState = 'delivery:merged-pending-prod';
   } else if (input.event === 'verification-failed') {
     nextState = 'delivery:verification-failed';
+    commentBody = formatVerificationFailedComment(input);
   } else {
-    nextState = 'delivery:live-verified';
+    const stage = input.verificationStage ?? 'post-prod';
+    const floor = input.verificationFloor ?? 'agentic';
+    const tier = input.verificationTier ?? 'agentic';
+    const commitSha = input.commitSha ?? 'unknown';
+    verification =
+      verification ??
+      evaluateVerificationFloor(
+        { entries: [{ stage, tier, status: 'pass', commitSha, verifier: input.verifier ?? 'ci', recordedAt: '' }] },
+        { stage, commitSha, floor },
+      );
+
+    if (stage === 'pre-prod') {
+      nextState = input.currentState ?? 'delivery:in-progress';
+    } else if (!verification.satisfied) {
+      nextState = 'delivery:merged-pending-prod';
+      commentBody = formatPendingTierComment(input, verification);
+    } else {
+      nextState = 'delivery:live-verified';
+      commentBody = formatLiveVerifiedComment(input, input.verificationFloor || input.verificationEvaluation ? verification : undefined);
+    }
   }
 
   const labelsToRemove = DELIVERY_STATES.filter((state) => state !== nextState);
-  const reopenIssue =
-    nextState === 'delivery:verification-failed' && Boolean(input.issueWasClosed);
-  const closeIssue =
-    nextState === 'delivery:live-verified' && !input.issueWasClosed;
-
-  let commentBody: string | undefined;
-  if (nextState === 'delivery:verification-failed') {
-    commentBody = formatVerificationFailedComment(input);
-  } else if (nextState === 'delivery:live-verified') {
-    commentBody = formatLiveVerifiedComment(input);
-  }
+  const reopenIssue = nextState === 'delivery:verification-failed' && Boolean(input.issueWasClosed);
+  const closeIssue = nextState === 'delivery:live-verified' && !input.issueWasClosed;
 
   return {
     previousState: input.currentState,
@@ -108,5 +151,6 @@ export function computeDeliveryTransition(
     reopenIssue,
     closeIssue,
     commentBody,
+    ...(verification ? { verification } : {}),
   };
 }

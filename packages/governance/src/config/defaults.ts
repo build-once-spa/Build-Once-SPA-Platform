@@ -146,6 +146,16 @@ export const DEFAULT_TICKET_SYNC_POLICY: ResolvedGovernanceConfig['ticketSync'] 
   },
 };
 
+/** Default tiered verification floor policy (`agentic` default for 100% backwards compatibility). */
+export const DEFAULT_DELIVERY_CONFIG: ResolvedGovernanceConfig['delivery'] = {
+  verification: {
+    floor: 'agentic',
+    preProdFloor: 'agentic',
+    postProdFloor: 'agentic',
+    ledgerCommentMarker: '<!-- bos-verification-ledger -->',
+  },
+};
+
 /** Default portable AI context layout (RFC-006): 16,384-byte always-loaded budget, AGENTS.md as canonical adapter. */
 export const DEFAULT_AI_CONTEXT_CONFIG: ResolvedGovernanceConfig['aiContext'] = {
   sourceDir: '.ai',
@@ -189,5 +199,6 @@ export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
   prPolicy: DEFAULT_CHANGESET_POLICY,
   changesetPolicy: DEFAULT_CHANGESET_POLICY,
   ticketSync: DEFAULT_TICKET_SYNC_POLICY,
+  delivery: DEFAULT_DELIVERY_CONFIG,
   aiContext: DEFAULT_AI_CONTEXT_CONFIG,
 };

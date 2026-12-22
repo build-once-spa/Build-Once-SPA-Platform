@@ -1,4 +1,10 @@
 import type { DeliveryEvent, DeliveryState, DeliveryTransitionPlan } from './deliveryTypes.ts';
+import type {
+  VerificationFloor,
+  VerificationFloorEvaluation,
+  VerificationStage,
+  VerificationTier,
+} from './verificationLedger.ts';
 
 /** Supported provider identifiers for the canonical `TaskTrackerAdapter` port. */
 export type TaskTrackerProvider = 'github' | 'jira';
@@ -51,6 +57,11 @@ export interface WorkItemTransitionContext {
   readonly liveUrl?: string;
   readonly packageSpec?: string;
   readonly failureReason?: string;
+  readonly verificationTier?: VerificationTier;
+  readonly verificationStage?: VerificationStage;
+  readonly verifier?: string;
+  readonly verificationFloor?: VerificationFloor;
+  readonly ledgerCommentMarker?: string;
   readonly dryRun?: boolean;
   readonly syncBoards?: boolean;
 }
@@ -61,6 +72,7 @@ export interface WorkItemTransitionResult {
   readonly plan: DeliveryTransitionPlan;
   readonly mutated: boolean;
   readonly syncedBoards: number;
+  readonly verification?: VerificationFloorEvaluation;
 }
 
 /** Open work item candidate inspected during cross-provider ticket drift audits. */

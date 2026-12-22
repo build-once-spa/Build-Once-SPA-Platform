@@ -1,5 +1,11 @@
 import type { GitHubTokenProvider } from './githubAppAuth.ts';
 import type { TrackerFetchLike } from './types.ts';
+import type {
+  VerificationFloor,
+  VerificationFloorEvaluation,
+  VerificationStage,
+  VerificationTier,
+} from './verificationLedger.ts';
 
 /** Canonical ordered list of the 5 mutually exclusive ticket delivery lifecycle states. */
 export const DELIVERY_STATES = [
@@ -71,6 +77,11 @@ export interface DeliveryTransitionInput {
   readonly liveUrl?: string;
   readonly packageSpec?: string;
   readonly failureReason?: string;
+  readonly verificationTier?: VerificationTier;
+  readonly verificationStage?: VerificationStage;
+  readonly verifier?: string;
+  readonly verificationFloor?: VerificationFloor;
+  readonly verificationEvaluation?: VerificationFloorEvaluation;
 }
 
 /** Deterministic mutation plan produced by `computeDeliveryTransition`. */
@@ -82,6 +93,7 @@ export interface DeliveryTransitionPlan {
   readonly reopenIssue: boolean;
   readonly closeIssue: boolean;
   readonly commentBody?: string;
+  readonly verification?: VerificationFloorEvaluation;
 }
 
 /** Parameters for applying a deterministic delivery lifecycle transition to GitHub issues. */
@@ -96,6 +108,11 @@ export interface ApplyDeliveryTransitionOptions {
   readonly liveUrl?: string;
   readonly packageSpec?: string;
   readonly failureReason?: string;
+  readonly verificationTier?: VerificationTier;
+  readonly verificationStage?: VerificationStage;
+  readonly verifier?: string;
+  readonly verificationFloor?: VerificationFloor;
+  readonly ledgerCommentMarker?: string;
   readonly dryRun?: boolean;
   readonly syncProjects?: boolean;
   readonly token?: string;
@@ -112,6 +129,7 @@ export interface DeliveryIssueActionResult {
   readonly plan: DeliveryTransitionPlan;
   readonly mutated: boolean;
   readonly syncedProjects?: number;
+  readonly verification?: VerificationFloorEvaluation;
 }
 
 /** Aggregated report returned by `applyDeliveryTransitionToGithub`. */
