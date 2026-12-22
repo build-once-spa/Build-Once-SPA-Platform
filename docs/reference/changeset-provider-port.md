@@ -89,5 +89,5 @@ Exit codes: `0` (`200 OK`), `1` (`400` invalid flags or `422` policy gate failur
 
 ## Where to Go Next
 
-- Governance package overview: [`../packages/governance/README.md`](../packages/governance/README.md)
-- Topology & sunset ADR: [`./adr/0001-agentic-package-and-repo-topology.md`](./adr/0001-agentic-package-and-repo-topology.md)
+- Governance package overview: [`../../packages/governance/README.md`](../../packages/governance/README.md)
+- Topology & sunset ADR: [`../adr/0001-agentic-package-and-repo-topology.md`](../adr/0001-agentic-package-and-repo-topology.md)

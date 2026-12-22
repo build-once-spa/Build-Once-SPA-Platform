@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../../LICENSE)
 [![Node >= 22.18](https://img.shields.io/badge/Node-%3E%3D22.18-brightgreen.svg)](../../.nvmrc)
 
-**Jump to:** [**Quickstart →**](#quickstart) · [**Config & Contracts →**](#configuration--subsystem-contracts) · [**CLI Reference →**](#cli-commands-flags--env-vars) · [**Delivery FSM & Ports →**](#deterministic-5-state-ticket-delivery-lifecycle-fsm--provider-ports) · [**Full Config Schema →**](../../docs/governance-config-contract.md) · [**Polyglot & BYO RFCs →**](../../docs/governance-polyglot-and-byo-rfcs.md)
+**Jump to:** [**Quickstart →**](#quickstart) · [**Config & Contracts →**](#configuration--subsystem-contracts) · [**CLI Reference →**](#cli-commands-flags--env-vars) · [**Delivery FSM & Ports →**](#deterministic-5-state-ticket-delivery-lifecycle-fsm--provider-ports) · [**Full Config Schema →**](../../docs/reference/governance-config-contract.md) · [**Polyglot & BYO RFCs →**](../../docs/reference/governance-polyglot-and-byo-rfcs.md)
 
 </div>
 
@@ -49,11 +49,11 @@ Resolution precedence: **CLI flags > Env vars > `--config <path>` > root config 
 
 | Top-Level Section | Default | Full Reference Contract |
 | :--- | :--- | :--- |
-| `target` & `typingStrictness` | `typescript` / `browser-modern` / `1.0` | [`docs/governance-polyglot-and-byo-rfcs.md`](../../docs/governance-polyglot-and-byo-rfcs.md) |
-| `lint`, `coverage`, `rfcScore`, `presets`, `aiContext` | `80/75/80`, `bbcawodu/engineering-rfcs`, `['rfc-001']` | [`docs/governance-config-contract.md`](../../docs/governance-config-contract.md) |
-| `changesetPolicy` *(alias `prPolicy`, sunset `0.2.0`)* | Universal checklist, `1000`-line cap, `2×N` visual gate | [`docs/changeset-provider-port.md`](../../docs/changeset-provider-port.md) |
-| `ticketSync` & 5-op `TaskTrackerAdapter` | GitHub Issues/Projects v2 & Jira Cloud REST v3 | [`docs/task-tracker-provider-port.md`](../../docs/task-tracker-provider-port.md) |
-| `delivery.verification` (`QA > dev > agentic`) | `floor: 'agentic'` (up to `'all'`/`'qa'` Gold Standard) | [`docs/tiered-verification-delivery-fsm.md`](../../docs/tiered-verification-delivery-fsm.md) |
+| `target` & `typingStrictness` | `typescript` / `browser-modern` / `1.0` | [`docs/reference/governance-polyglot-and-byo-rfcs.md`](../../docs/reference/governance-polyglot-and-byo-rfcs.md) |
+| `lint`, `coverage`, `rfcScore`, `presets`, `aiContext` | `80/75/80`, `bbcawodu/engineering-rfcs`, `['rfc-001']` | [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) |
+| `changesetPolicy` *(alias `prPolicy`, sunset `0.2.0`)* | Universal checklist, `1000`-line cap, `2×N` visual gate | [`docs/reference/changeset-provider-port.md`](../../docs/reference/changeset-provider-port.md) |
+| `ticketSync` & 5-op `TaskTrackerAdapter` | GitHub Issues/Projects v2 & Jira Cloud REST v3 | [`docs/reference/task-tracker-provider-port.md`](../../docs/reference/task-tracker-provider-port.md) |
+| `delivery.verification` (`QA > dev > agentic`) | `floor: 'agentic'` (up to `'all'`/`'qa'` Gold Standard) | [`docs/explanation/tiered-verification-delivery-fsm.md`](../../docs/explanation/tiered-verification-delivery-fsm.md) |
 
 ---
 
@@ -98,14 +98,14 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 
 - **Trade-offs & Where NOT to Adopt:** Adds ~60–180s post-deploy CI runtime and requires `issues: write`; skip for disposable solo prototypes without an automated post-deploy/publish probe.
 - **Multi-Org GitHub App Auth:** Register one GitHub App (`Issues: R/W`, `Pull requests: R`, zero code-write), store `GOV_APP_ID` + `GOV_APP_PRIVATE_KEY` via `setup-app-secrets`, and `createGitHubAppTokenProvider` mints cached 1-hour per-owner installation tokens (`SYNC_TOKEN` / `GITHUB_TOKEN` fallback).
-- **Provider-Agnostic Ports:** See [`docs/changeset-provider-port.md`](../../docs/changeset-provider-port.md) (`ChangesetAdapter`) and [`docs/task-tracker-provider-port.md`](../../docs/task-tracker-provider-port.md) (5-op `TaskTrackerAdapter` for GitHub & Jira Cloud; legacy `IssueTrackerAdapter` deprecated until `0.2.0`).
+- **Provider-Agnostic Ports:** See [`docs/reference/changeset-provider-port.md`](../../docs/reference/changeset-provider-port.md) (`ChangesetAdapter`) and [`docs/reference/task-tracker-provider-port.md`](../../docs/reference/task-tracker-provider-port.md) (5-op `TaskTrackerAdapter` for GitHub & Jira Cloud; legacy `IssueTrackerAdapter` deprecated until `0.2.0`).
 
 ---
 
 ## Where to Go Next
 
 - [← Platform Monorepo Hub](../../README.md)
-- [`docs/governance-config-contract.md`](../../docs/governance-config-contract.md) — Full `GovernanceConfig` schema & preset expansions
-- [`docs/governance-polyglot-and-byo-rfcs.md`](../../docs/governance-polyglot-and-byo-rfcs.md) — Polyglot `[0, 1]` typing topology, SARIF 2.1.0 & BYO RFC manifest contract
+- [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) — Full `GovernanceConfig` schema & preset expansions
+- [`docs/reference/governance-polyglot-and-byo-rfcs.md`](../../docs/reference/governance-polyglot-and-byo-rfcs.md) — Polyglot `[0, 1]` typing topology, SARIF 2.1.0 & BYO RFC manifest contract
 - [`@build-once-spa/deploy-cli`](../deploy-cli/README.md) — Immutable `version.json` stamping, static host adapters & live Chromium smoke verification
 - [`bbcawodu/engineering-rfcs`](https://github.com/bbcawodu/engineering-rfcs) — Executable RFC-001 through RFC-006 specifications

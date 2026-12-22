@@ -4,7 +4,7 @@
 
 **One source of truth for AI agent instructions: generated vendor adapters, a hard size budget, pinned RFC versions, and a handoff ledger, all checked by one command.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../../LICENSE)
 [![CI](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/ci.yml)
 
 **Jump to:** [**Problems →**](#the-problems) · [**How it works →**](#how-it-works) · [**Before vs After →**](#before-vs-after) · [**Where not to adopt →**](#where-not-to-adopt) · [**Perspectives →**](#perspectives) · [**Where to Go Next →**](#where-to-go-next)
@@ -53,7 +53,7 @@ flowchart LR
 - `context check` exits `0` when clean (warnings do not fail), `1` on findings, `2` on a usage or config error. `--report` prints per-layer bytes and estimated tokens (bytes / 4, labelled an estimate).
 - `context handoff [--notes <file>]` writes the 7-section ledger: in-flight work, pending decisions and owner, decisions made, known failures and workarounds, verified environment facts delta, next steps, never-do constraints.
 
-The full config schema is in the [governance README](../packages/governance/README.md#aicontext-aicontextconfig).
+The full config schema is in the [governance README](../../packages/governance/README.md#aicontext-aicontextconfig).
 
 ## Before vs After
 
@@ -89,6 +89,6 @@ Cost dimensions this touches (11 in total, defined in RFC-006): always-loaded to
 
 ## Where to Go Next
 
-- [Governance README: `aiContext` data contract](../packages/governance/README.md#aicontext-aicontextconfig)
-- [Governance DEMO: real captured `context` output](../packages/governance/DEMO.md#5-portable-ai-context-context-initsynccheckhandoff)
-- [Platform README](../README.md)
+- [Governance README: `aiContext` data contract](../../packages/governance/README.md#aicontext-aicontextconfig)
+- [Governance DEMO: real captured `context` output](../../packages/governance/DEMO.md#5-portable-ai-context-context-initsynccheckhandoff)
+- [Platform README](../../README.md)

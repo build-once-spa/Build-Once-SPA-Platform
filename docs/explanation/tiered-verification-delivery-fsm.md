@@ -62,5 +62,5 @@ Resolution precedence (highest to lowest): **CLI flags (`--floor`, `--tier`, `--
 
 ## Where to Go Next
 
-- TaskTracker 5-op port contract: [`./task-tracker-provider-port.md`](./task-tracker-provider-port.md)
-- Governance package overview: [`../packages/governance/README.md`](../packages/governance/README.md)
+- TaskTracker 5-op port contract: [`../reference/task-tracker-provider-port.md`](../reference/task-tracker-provider-port.md)
+- Governance package overview: [`../../packages/governance/README.md`](../../packages/governance/README.md)
