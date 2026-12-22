@@ -196,14 +196,18 @@ async function runCdpCraftProbe(chrome: string, url: string, width: number, heig
       const emojiRe = /[\\u23F8\\u23EE\\u23ED\\u2B07\\u{1F300}-\\u{1FAFF}]/u;
       const emojiButtons = Array.from(document.querySelectorAll('button')).map((b) => b.textContent || '').filter((t) => emojiRe.test(t));
 
-      const tablist = document.querySelector('[role="tablist"]');
+      const findVisibleTablist = () =>
+        Array.from(document.querySelectorAll('[role="tablist"]')).find((el) => !el.closest('details:not([open])')) ??
+        document.querySelector('[role="tablist"]');
+      const tablist = findVisibleTablist();
       const tabs = tablist ? Array.from(tablist.querySelectorAll('[role="tab"]')) : [];
       let rovingNextActive = false;
       let rovingFocusRetained = false;
       if (tabs.length >= 2) {
         tabs[0].focus();
         tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-        const updatedTabs = Array.from(document.querySelector('[role="tablist"]').querySelectorAll('[role="tab"]'));
+        const updatedTablist = findVisibleTablist();
+        const updatedTabs = updatedTablist ? Array.from(updatedTablist.querySelectorAll('[role="tab"]')) : [];
         rovingNextActive = updatedTabs[1]?.getAttribute('aria-selected') === 'true';
         rovingFocusRetained = document.activeElement === updatedTabs[1];
       }
@@ -595,14 +599,21 @@ const HEADER_THEME_LENS_EXPR = `(() => {
   let heroLensCalloutSynced = false;
   let bottomRoleTabSynced = false;
   let heroLensSyncedFromBottom = false;
-  const heroCto = document.querySelector('button[data-hero-lens-tab="cto"]');
-  if (heroCto instanceof HTMLElement) {
-    heroCto.click();
-    heroLensUrlSynced = window.location.search.includes('lens=cto');
-    heroLensCalloutSynced = (document.querySelector('#hero-lens-callout')?.textContent || '').includes('Why this matters to a CTO:');
-    bottomRoleTabSynced = document.querySelector('button[data-role-tab="cto"]')?.getAttribute('aria-selected') === 'true';
-    document.querySelector('button[data-role-tab="academic-researcher"]')?.click();
-    heroLensSyncedFromBottom = document.querySelector('button[data-hero-lens-tab="academic-researcher"]')?.getAttribute('aria-selected') === 'true';
+  const roleDetails = document.querySelector('#role-perspectives');
+  const roleSummary = roleDetails?.querySelector('summary');
+  if (roleDetails instanceof HTMLDetailsElement && roleSummary instanceof HTMLElement) {
+    if (!roleDetails.open) roleSummary.click();
+    const ctoBtn = document.querySelector('button[data-role-tab="cto"]');
+    if (ctoBtn instanceof HTMLElement) {
+      ctoBtn.click();
+      heroLensUrlSynced = window.location.search.includes('lens=cto');
+      heroLensCalloutSynced = (document.querySelector('#role-perspectives summary')?.textContent || '').includes('CTO');
+      bottomRoleTabSynced = document.querySelector('button[data-role-tab="cto"]')?.getAttribute('aria-selected') === 'true';
+      document.querySelector('button[data-role-tab="academic-researcher"]')?.click();
+      heroLensSyncedFromBottom =
+        document.querySelector('button[data-role-tab="academic-researcher"]')?.getAttribute('aria-selected') === 'true' &&
+        Boolean(document.querySelector('#role-perspectives')?.hasAttribute('open'));
+    }
   }
 
   let sliderSameNode = true;
@@ -610,8 +621,13 @@ const HEADER_THEME_LENS_EXPR = `(() => {
   const sliderWidths = [];
   if (window.innerWidth >= 1024) {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'D', shiftKey: true, bubbles: true, cancelable: true }));
+    const lockedSlider = document.querySelector('#dogfood-scale');
+    if (!(lockedSlider instanceof HTMLInputElement) || !lockedSlider.disabled || lockedSlider.getAttribute('aria-disabled') !== 'true') {
+      sliderSameNode = false;
+    }
+    document.querySelector('#btn-dogfood-strict')?.click();
     const sliderBefore = document.querySelector('#dogfood-scale');
-    if (sliderBefore instanceof HTMLInputElement) {
+    if (sliderBefore instanceof HTMLInputElement && !sliderBefore.disabled) {
       for (const nextVal of ['0.1', '0.5', '0.9']) {
         sliderBefore.value = nextVal;
         sliderBefore.dispatchEvent(new Event('input', { bubbles: true }));
@@ -786,7 +802,7 @@ async function runCdpHeaderThemeLensProbe(
 
     for (let attempt = 0; attempt < 40; attempt += 1) {
       const readyRes = await send('Runtime.evaluate', {
-        expression: `Boolean(document.querySelector('#theme-toggle') && document.querySelector('[data-hero-lens-tab]'))`,
+        expression: `Boolean(document.querySelector('#theme-toggle') && document.querySelector('#role-perspectives'))`,
         returnByValue: true,
       });
       if ((readyRes['result'] as { value?: boolean } | undefined)?.value === true) break;

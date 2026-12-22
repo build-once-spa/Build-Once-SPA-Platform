@@ -10,7 +10,8 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
-    "@build-once-spa/runtime-base-path": "0.1.0"
+    "@build-once-spa/runtime-base-path": "0.1.0",
+    "@openwebclient/ui-kit": "^0.1.14"
   },
   "devDependencies": {
     "@build-once-spa/deploy-cli": "^0.1.5",

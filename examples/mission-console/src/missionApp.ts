@@ -1,10 +1,11 @@
 import { resolveBasePath, resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import {
   applyDemoTheme,
+  attachDemoGlossary,
   bindContainerDisplayMatrix,
   bindDemoThemeToggle,
   bindGuidedTourBar,
-  bindHeroLensStrip,
+  bindInPageSectionNav,
   bindLayoutDogfoodDrawer,
   bindRolePerspectiveTabs,
   createGuidedTourState,
@@ -21,6 +22,7 @@ import { runMissionNetworkProbe, type MissionNetworkProof } from './liveNetworkP
 import { bindMissionEnclaveActions, bindRoiCalculator, buildEnclaveBrowserPath } from './missionActionBindings.ts';
 import { bindFmvTransport, updateTelemetryDom, type MissionConsoleState } from './missionControls.ts';
 import { ENCLAVE_PROFILES, FMV_SOURCE_TABS } from './missionData.ts';
+import { MISSION_GLOSSARY_DICT } from './missionGlossary.ts';
 import { bindMissionDrawerAndEscape, bindMissionRovingTablists } from './missionInteractions.ts';
 import { renderMissionConsoleHtml } from './missionRender.ts';
 import { MISSION_CONSOLE_STYLES } from './missionStyles.ts';
@@ -53,6 +55,7 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
   const dogfood = createInitialDogfoodState();
   const tour = createGuidedTourState();
   let activeRole: RolePerspectiveId = resolveInitialDemoLens();
+  let rolePerspectiveOpen = false;
 
   const state = createInitialState();
   const realBasePath = resolveBasePath();
@@ -98,7 +101,7 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
       resolvedBasePath: simulatedBase, browserPathname, assetUrl, versionSha: state.versionSha, networkProof,
       previewUnlocked: state.previewUnlocked, activeSourceId: state.activeSourceId, activeClipLabel: state.activeClipLabel,
       isPlaying: state.isPlaying, isMuted: state.isMuted, markers: state.markers, calcEnclaves: state.calcEnclaves, calcReleasesPerMonth: state.calcReleasesPerMonth,
-      activeRole, layout: displayCtrl.getLayout(), dogfood, tour,
+      activeRole, rolePerspectiveOpen, layout: displayCtrl.getLayout(), dogfood, tour,
     });
 
     const canvas = rootEl.querySelector('#fmv-canvas') as HTMLCanvasElement | null;
@@ -153,8 +156,14 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
     bindGuidedTourBar(rootEl, tour, render);
 
     const onRoleChange = (nextRole: RolePerspectiveId): void => { activeRole = nextRole; render(); };
-    bindHeroLensStrip(rootEl, onRoleChange, (sel) => { pendingFocusSelector = sel; });
-    bindRolePerspectiveTabs(rootEl, onRoleChange, (sel) => { pendingFocusSelector = sel; });
+    bindRolePerspectiveTabs(
+      rootEl,
+      onRoleChange,
+      (sel) => { pendingFocusSelector = sel; },
+      (open) => { rolePerspectiveOpen = open; },
+    );
+    bindInPageSectionNav(rootEl);
+    attachDemoGlossary(rootEl, MISSION_GLOSSARY_DICT);
     bindMissionRovingTablists(rootEl, (sel) => { pendingFocusSelector = sel; });
 
     cleanupDrawer = bindMissionDrawerAndEscape(rootEl);

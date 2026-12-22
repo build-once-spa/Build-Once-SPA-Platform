@@ -1,11 +1,12 @@
 import {
+  CLINICAL_GLOSSARY,
   CLINICAL_PERSPECTIVES,
   createGuidedTourState,
   createInitialDogfoodState,
+  renderDemoGlossaryPanel,
   renderDemoThemeToggleButton,
   renderDogfoodTriggerButton,
   renderGuidedTourBar,
-  renderHeroLensStrip,
   renderLayoutDogfoodDrawer,
   renderRolePerspectiveSection,
   resolveDisplayLayout,
@@ -38,6 +39,7 @@ export interface PortalViewModel {
   calcTenants: number;
   calcSeats: number;
   activeRole?: RolePerspectiveId;
+  rolePerspectiveOpen?: boolean;
   layout?: ResolvedDisplayLayout;
   dogfood?: DogfoodDrawerState;
   tour?: GuidedTourState;
@@ -119,7 +121,13 @@ export function renderClinicalPortalHtml(vm: PortalViewModel): string {
         </div>
         <button type="button" class="primary" id="btn-cold-start-proof">${vm.suiteSummary ? 'Re-Run 7-Probe Proof (7/7 Passed)' : 'Run 7-Probe Proof Now'}</button>
       </header>
-      ${renderHeroLensStrip(CLINICAL_PERSPECTIVES, vm.activeRole ?? 'staff')}
+      ${renderRolePerspectiveSection(
+        CLINICAL_PERSPECTIVES,
+        vm.activeRole ?? 'staff',
+        '6-Role Stakeholder Deep Dive',
+        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect build-once SHA parity, IAM LeadingKeys isolation, and private AWS hosting.',
+        Boolean(vm.rolePerspectiveOpen),
+      )}
       ${renderGuidedTourBar('Verify Build-Once HIPAA Isolation in 3 Clicks', CLINICAL_TOUR_STEPS, tour)}
       <section class="cold-start-strip" aria-label="30-Second Guided Walk-In Proof">
         <div class="subhead-row">
@@ -184,11 +192,10 @@ export function renderClinicalPortalHtml(vm: PortalViewModel): string {
           <div class="kv-box"><span class="kv-label">Source &amp; Portfolio</span><span class="kv-val"><a href="https://github.com/build-once-spa/Build-Once-SPA-Platform" target="_blank" rel="noopener">Build-Once-SPA-Platform ↗</a> · <a href="https://bbcawodu.github.io/" target="_blank" rel="noopener">Bradley Awodu ↗</a></span></div>
         </div>
       </section>
-      ${renderRolePerspectiveSection(
-        CLINICAL_PERSPECTIVES,
-        vm.activeRole ?? 'staff',
-        '4. 6-Role Deep Dive & Cost-Benefit Analysis',
-        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect build-once SHA parity, IAM LeadingKeys isolation, and private AWS hosting.',
+      ${renderDemoGlossaryPanel(
+        CLINICAL_GLOSSARY,
+        'Terminology & Plain-English Reference',
+        'Formal expansions & plain-English meanings for Build-Once SPA, IAM ABAC & AWS residency',
       )}
     </main>
     ${renderLayoutDogfoodDrawer(layout, dogfood)}

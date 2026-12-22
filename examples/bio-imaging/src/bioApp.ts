@@ -1,10 +1,12 @@
 import { resolveBasePath, resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import {
+  BIO_GLOSSARY,
   applyDemoTheme,
+  attachDemoGlossary,
   bindContainerDisplayMatrix,
   bindDemoThemeToggle,
   bindGuidedTourBar,
-  bindHeroLensStrip,
+  bindInPageSectionNav,
   bindLayoutDogfoodDrawer,
   bindRolePerspectiveTabs,
   createGuidedTourState,
@@ -53,6 +55,7 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
   let benchmark = runDna2BitBenchmark(DEFAULT_BENCHMARK_BASES, 'GATTACA', 4);
 
   let activeRole: RolePerspectiveId = resolveInitialDemoLens();
+  let rolePerspectiveOpen = false;
   let versionSha = 'loading version.json...';
   let sliceBackend: 'webgl' | 'canvas-2d' = 'webgl';
   let helixBackend: 'webgl' | 'canvas-2d' = 'webgl';
@@ -83,7 +86,7 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
     const browserPathname = typeof location !== 'undefined' ? location.pathname : realBasePath;
     rootEl.innerHTML = renderBioWorkbenchHtml({
       sliceSettings, sliceBackend, helixBackend, mutation, activePresetId,
-      benchmark, networkProof, browserPathname, versionSha, activeRole,
+      benchmark, networkProof, browserPathname, versionSha, activeRole, rolePerspectiveOpen,
       layout: displayCtrl.getLayout(), dogfood, tour,
     });
 
@@ -141,9 +144,15 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
       markTourStepComplete(tour, 'switch-role');
       render();
     };
-    bindHeroLensStrip(rootEl, onRoleChange, (sel) => { pendingFocusSelector = sel; });
-    bindRolePerspectiveTabs(rootEl, onRoleChange, (sel) => { pendingFocusSelector = sel; });
+    bindRolePerspectiveTabs(
+      rootEl,
+      onRoleChange,
+      (sel) => { pendingFocusSelector = sel; },
+      (open) => { rolePerspectiveOpen = open; },
+    );
 
+    bindInPageSectionNav(rootEl);
+    attachDemoGlossary(rootEl, BIO_GLOSSARY);
     bindBioRovingTablists(rootEl, (sel) => { pendingFocusSelector = sel; });
     cleanupDrawer = bindBioMobileDrawer(rootEl);
     cleanupDogfood = bindLayoutDogfoodDrawer(rootEl, displayCtrl, dogfood, render);

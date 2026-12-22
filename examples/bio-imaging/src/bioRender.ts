@@ -1,10 +1,11 @@
 import { BIO_PERSPECTIVES } from '../../shared/perspectivePresetsBio.ts';
 import {
+  BIO_GLOSSARY,
   createGuidedTourState,
+  renderDemoGlossaryPanel,
   renderDemoThemeToggleButton,
   renderDogfoodTriggerButton,
   renderGuidedTourBar,
-  renderHeroLensStrip,
   renderLayoutDogfoodDrawer,
   renderRolePerspectiveSection,
   type DogfoodDrawerState,
@@ -38,6 +39,7 @@ export interface BioWorkbenchViewModel {
   readonly browserPathname: string;
   readonly versionSha: string;
   readonly activeRole: RolePerspectiveId;
+  readonly rolePerspectiveOpen?: boolean;
   readonly layout: ResolvedDisplayLayout;
   readonly dogfood: DogfoodDrawerState;
   readonly tour?: GuidedTourState;
@@ -109,16 +111,21 @@ export function renderBioWorkbenchHtml(vm: BioWorkbenchViewModel): string {
         </div>
         <button type="button" class="btn primary race-btn" id="btn-hero-race">${BIO_ICONS['zap']}<span>Run 100K-Base Speed Race</span></button>
       </header>
-      ${renderHeroLensStrip(BIO_PERSPECTIVES, vm.activeRole)}
+      ${renderRolePerspectiveSection(
+        BIO_PERSPECTIVES,
+        vm.activeRole,
+        '6-Role Stakeholder Deep Dive',
+        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect zero-bloat WebGL shaders, 2-bit genetic codecs, and polyglot RFC governance.',
+        Boolean(vm.rolePerspectiveOpen),
+      )}
       ${renderGuidedTourBar('Explore Medical Shaders, 3D DNA & 4.00× Compression in 4 Steps', BIO_TOUR_STEPS, tour)}
       ${renderSliceViewerSection(vm.sliceSettings, vm.sliceBackend)}
       ${renderHelixAndMutationSection(vm.mutation, vm.activePresetId, vm.helixBackend)}
       ${renderBenchmarkAndProofSection(vm.benchmark, vm.networkProof, vm.browserPathname, vm.versionSha)}
-      ${renderRolePerspectiveSection(
-        BIO_PERSPECTIVES,
-        vm.activeRole,
-        '4. 6-Role Deep Dive & Scientific Systems Impact',
-        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect zero-bloat WebGL shaders, 2-bit genetic codecs, and polyglot RFC governance.',
+      ${renderDemoGlossaryPanel(
+        BIO_GLOSSARY,
+        'Terminology & Plain-English Reference',
+        'Formal expansions & clear meanings for WebGL GLSL shaders, medical phantoms & 2-bit genomics',
       )}
     </main>
     ${renderLayoutDogfoodDrawer(vm.layout, vm.dogfood)}

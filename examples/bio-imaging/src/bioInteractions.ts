@@ -59,7 +59,7 @@ export function bindBioMobileDrawer(rootEl: HTMLElement): () => void {
     else if (restoreFocus) openBtn.focus();
   };
 
-  openBtn.addEventListener('click', () => setOpen(drawer.hidden, false));
+  openBtn.addEventListener('click', () => setOpen(Boolean(drawer.hidden), false));
   closeBtn?.addEventListener('click', () => setOpen(false, true));
   backdrop.addEventListener('click', () => setOpen(false, true));
   drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false, false)));

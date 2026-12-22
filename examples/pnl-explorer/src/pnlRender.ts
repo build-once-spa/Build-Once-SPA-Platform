@@ -1,10 +1,11 @@
 import {
+  FINANCE_GLOSSARY,
   FINANCE_PERSPECTIVES,
   createGuidedTourState,
+  renderDemoGlossaryPanel,
   renderDemoThemeToggleButton,
   renderDogfoodTriggerButton,
   renderGuidedTourBar,
-  renderHeroLensStrip,
   renderLayoutDogfoodDrawer,
   renderRolePerspectiveSection,
   type DogfoodDrawerState,
@@ -44,6 +45,7 @@ export interface PnlExplorerViewModel {
   readonly browserPathname: string;
   readonly versionSha: string;
   readonly activeRole: RolePerspectiveId;
+  readonly rolePerspectiveOpen?: boolean;
   readonly layout: ResolvedDisplayLayout;
   readonly dogfood: DogfoodDrawerState;
   readonly tour?: GuidedTourState;
@@ -116,7 +118,13 @@ export function renderPnlExplorerHtml(vm: PnlExplorerViewModel): string {
         </div>
         <button type="button" class="primary" id="btn-hero-benchmark">${PNL_ICONS['zap']}<span>Run Live 50K Benchmark</span></button>
       </header>
-      ${renderHeroLensStrip(FINANCE_PERSPECTIVES, vm.activeRole)}
+      ${renderRolePerspectiveSection(
+        FINANCE_PERSPECTIVES,
+        vm.activeRole,
+        '6-Role Stakeholder Deep Dive',
+        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect columnar TypedArrays, 60fps virtualization, and build-once edge FinOps.',
+        Boolean(vm.rolePerspectiveOpen),
+      )}
       ${renderGuidedTourBar('Explore 50,000 Ticks & TypedArray Speed in 3 Clicks', PNL_TOUR_STEPS, tour)}
       <section class="cold-start-strip" aria-label="30-Second Guided Walk-In Proof">
         <div class="subhead-row">
@@ -155,11 +163,10 @@ export function renderPnlExplorerHtml(vm: PnlExplorerViewModel): string {
       </section>
       ${renderChartsSection(vm.aggregation, vm.chartMode)}
       ${renderBenchmarkAndProofSection(vm.benchmark, vm.networkProof, vm.browserPathname, vm.versionSha)}
-      ${renderRolePerspectiveSection(
-        FINANCE_PERSPECTIVES,
-        vm.activeRole,
-        '4. 6-Role Deep Dive & Cost-Benefit Analysis',
-        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect columnar TypedArrays, 60fps virtualization, and build-once edge FinOps.',
+      ${renderDemoGlossaryPanel(
+        FINANCE_GLOSSARY,
+        'Terminology & Plain-English Reference',
+        'Formal expansions & clear meanings for PnL, columnar TypedArrays & forecast calibration',
       )}
     </main>
     ${renderLayoutDogfoodDrawer(vm.layout, vm.dogfood)}

@@ -1,10 +1,12 @@
 import { resolveBasePath, resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import {
+  FINANCE_GLOSSARY,
   applyDemoTheme,
+  attachDemoGlossary,
   bindContainerDisplayMatrix,
   bindDemoThemeToggle,
   bindGuidedTourBar,
-  bindHeroLensStrip,
+  bindInPageSectionNav,
   bindLayoutDogfoodDrawer,
   bindRolePerspectiveTabs,
   createGuidedTourState,
@@ -54,6 +56,7 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
 
   let chartMode: ChartViewMode = 'split';
   let activeRole: RolePerspectiveId = resolveInitialDemoLens();
+  let rolePerspectiveOpen = false;
   let benchmark = runLivePnlBenchmark(dataset.rows, dataset.columnar, 4);
   let versionSha = 'loading version.json...';
 
@@ -93,6 +96,7 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
       browserPathname,
       versionSha,
       activeRole,
+      rolePerspectiveOpen,
       layout: displayCtrl.getLayout(),
       dogfood,
       tour,
@@ -134,9 +138,15 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
 
     bindGuidedTourBar(rootEl, tour, render);
     const onRoleChange = (nextRole: RolePerspectiveId): void => { activeRole = nextRole; render(); };
-    bindHeroLensStrip(rootEl, onRoleChange, (sel) => { pendingFocusSelector = sel; });
-    bindRolePerspectiveTabs(rootEl, onRoleChange, (sel) => { pendingFocusSelector = sel; });
+    bindRolePerspectiveTabs(
+      rootEl,
+      onRoleChange,
+      (sel) => { pendingFocusSelector = sel; },
+      (open) => { rolePerspectiveOpen = open; },
+    );
 
+    bindInPageSectionNav(rootEl);
+    attachDemoGlossary(rootEl, FINANCE_GLOSSARY);
     bindPnlRovingTablists(rootEl, (sel) => { pendingFocusSelector = sel; });
     cleanupDrawer = bindPnlMobileDrawer(rootEl);
     cleanupDogfood = bindLayoutDogfoodDrawer(rootEl, displayCtrl, dogfood, render);

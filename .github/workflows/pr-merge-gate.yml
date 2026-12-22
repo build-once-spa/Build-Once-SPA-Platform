@@ -11,6 +11,10 @@ permissions:
   contents: read
   pull-requests: read
 
+concurrency:
+  group: pr-gate-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   typecheck-and-lint:
     name: typecheck-and-lint
