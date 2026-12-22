@@ -2,13 +2,13 @@
 
 # Build-Once SPA Platform
 
-**Build-once, deploy-anywhere SPA platform for general constrained-app parity—spanning Smart TVs, Healthcare/HIPAA portals, embedded kiosks, and regulated enterprise AWS**
+**Build-once, deploy-anywhere SPA platform for constrained-app parity—Smart TVs, Healthcare/HIPAA portals, kiosks, and multi-cloud hosting (GCP Firebase Spark $0/mo, AWS, Cloudflare, GitHub Pages)**
 
 [![CI](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node >= 22.18](https://img.shields.io/badge/Node-%3E%3D22.18-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Packages: 8](https://img.shields.io/badge/Packages-8%20%40build--once--spa%2F*-0ea5e9.svg)](#2-packages--drop-in-guide)
+[![Packages: 9](https://img.shields.io/badge/Packages-9%20%40build--once--spa%2F*-0ea5e9.svg)](#2-packages--drop-in-guide)
 [![Tests: 242 Passing](https://img.shields.io/badge/Tests-242%20Unit%2FInt%20%2B%206%20CDK-22c55e.svg)](#4-quick-start--local-verification)
 [![Coverage Gate](https://img.shields.io/badge/Coverage-94.0%25%20L%20%7C%2083.0%25%20B%20%7C%2088.2%25%20F-10b981.svg)](#4-quick-start--local-verification)
 
@@ -64,7 +64,7 @@ All four production demos are compiled **once** with `@build-once-spa/vite` + `@
 | Constraint Dimension | Smart TV & Embedded Clients | Healthcare & Regulated Clinical Apps | Platform Primitive Solving Both |
 | :--- | :--- | :--- | :--- |
 | **Runtime & Container** | Packaged `file://` containers (Tizen `.wgt` / webOS `.ipk`), legacy Chromium 53–70 lacking `globalThis`, low-RAM SoCs | Locked-down hospital workstations, clinical kiosks, embedded EHR WebViews, reverse-proxy hospital subpaths (`/ehr/portal/`) | `@build-once-spa/runtime-base-path` (`./legacy` ES2017, `file://` + `#/` fallback) + `@build-once-spa/vite` / `react` / `vue` |
-| **Data Residency & Hosting** | Studio DRM/EME contracts, regional WAF/geo-blocking, custom TLS ciphers; SaaS hosts (Vercel/Netlify) blocked | HIPAA / PHI compliance & BAA boundaries; zero third-party SaaS hosting allowed; strict preview access control | `@build-once-spa/cdk-spa-preview` (private versioned S3 `BLOCK_ALL`, CloudFront OAC, `403` preview gate, 14-day expiry) |
+| **Data Residency & Hosting** | Studio DRM/EME, WAF, custom TLS; PaaS blocked | HIPAA/PHI BAA & strict preview gating | Multi-cloud ([GCP Firebase Spark `$0/mo` + OIDC WIF](./docs/gcp-firebase-spark-bootstrap-runbook.md), AWS S3 OAC + CloudFront, Cloudflare Pages, GitHub Pages — [matrix](./docs/cloud-hosting-provider-adapters.md)) & `ChangesetPort` (GitHub/GitLab) / `TaskTrackerPort` (Projects/Jira) |
 | **Release Parity & Auditability** | Identical bits from PR preview → QA TV → OEM-pinned `/releases/<tag>/` without rebuilding | Validated build-once promotion across dev → clinical UAT → prod with SHA-pinned `version.json` audit trails & instant rollback | `@build-once-spa/cdk-spa-preview` + `@build-once-spa/deploy-cli` (`stamp`, `verify --browser`, deterministic canary split) |
 | **Supply-Chain & Registry Control** | Private internal SDKs & component packages across Verdaccio / GitHub Packages / AWS CodeArtifact | Air-gapped or VPC-bound enterprise artifact registries (AWS CodeArtifact / Artifactory) with strict manifest & dependency hygiene | `@build-once-spa/npm-publisher` + `CodeArtifactRegistryConstruct` |
 
