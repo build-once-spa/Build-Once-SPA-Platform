@@ -74,18 +74,18 @@ export const ABAC_PRINCIPALS: ReadonlyArray<AbacPrincipalProfile> = Object.freez
     allowedLeadingKeys: ['TENANT#clinic-west'],
     canWrite: true,
     canApprove: false,
-    summary: 'Isolated strictly to PK = TENANT#clinic-west; zero access to Northshore or GovCloud.',
+    summary: 'Isolated strictly to PK = TENANT#clinic-west; zero access to Northshore or Sovereign Enclave.',
   },
   {
     id: 'gov-auditor',
-    label: 'GovCloud Mission Auditor (Read-Only)',
+    label: 'Sovereign Mission Auditor (Read-Only)',
     siteId: 'govcloud-enclave',
     group: 'mission-assurance',
     role: 'auditor',
     allowedLeadingKeys: ['TENANT#govcloud-enclave'],
     canWrite: false,
     canApprove: false,
-    summary: 'Read-only access to PK = TENANT#govcloud-enclave; all mutations denied by IAM action policy.',
+    summary: 'Read-only access to PK = TENANT#govcloud-enclave; all mutations denied by infrastructure action policy.',
   },
   {
     id: 'pr-unauth',
@@ -96,27 +96,27 @@ export const ABAC_PRINCIPALS: ReadonlyArray<AbacPrincipalProfile> = Object.freez
     allowedLeadingKeys: [],
     canWrite: false,
     canApprove: false,
-    summary: 'Blocked at CloudFront Function edge (HTTP 403) before reaching S3 or DynamoDB.',
+    summary: 'Blocked at CDN Edge Function (HTTP 403) before reaching origin storage or KV store.',
   },
 ]);
 
-/** Formats the exact AWS IAM policy Condition snippet active for a given principal. */
+/** Formats the exact infrastructure policy Condition snippet active for a given principal. */
 export function formatIamLeadingKeysPolicy(principal: AbacPrincipalProfile): string {
   if (principal.role === 'unauthenticated-viewer') {
-    return 'Edge Policy: CloudFront Function blocks request (HTTP 403 no-store) — zero IAM credentials issued.';
+    return 'Edge Policy: Edge Function blocks request (HTTP 403 no-store) — zero session credentials issued.';
   }
 
   const actions = principal.canApprove
-    ? '["dynamodb:GetItem", "dynamodb:Query", "dynamodb:PutItem", "dynamodb:UpdateItem"]'
+    ? '["kv:GetItem", "kv:Query", "kv:PutItem", "kv:UpdateItem"]'
     : principal.canWrite
-      ? '["dynamodb:GetItem", "dynamodb:Query", "dynamodb:PutItem"]'
-      : '["dynamodb:GetItem", "dynamodb:Query"]';
+      ? '["kv:GetItem", "kv:Query", "kv:PutItem"]'
+      : '["kv:GetItem", "kv:Query"]';
   const keys = JSON.stringify(principal.allowedLeadingKeys);
 
-  return `Action: ${actions} | Condition: { "ForAllValues:StringLike": { "dynamodb:LeadingKeys": ${keys} } }`;
+  return `Action: ${actions} | Condition: { "ForAllValues:StringLike": { "storage:PartitionPrefix": ${keys} } }`;
 }
 
-/** Evaluates a concrete DynamoDB/Edge operation against the active principal's IAM LeadingKeys & role. */
+/** Evaluates a concrete partitioned-KV / edge operation against the active principal's row-prefix ABAC & role. */
 export function evaluateAbacAccess(
   principal: AbacPrincipalProfile,
   targetCase: Pick<SyntheticIntakeCase, 'caseId' | 'institutionId'>,
@@ -130,7 +130,7 @@ export function evaluateAbacAccess(
       allowed: false,
       httpStatus: 403,
       code: 'EDGE_PREVIEW_403',
-      enforcementLayer: 'CloudFront Function JS 2.0 Edge Gate',
+      enforcementLayer: 'CDN Edge Function Signed-Cookie Gate',
       callerLabel: principal.label,
       targetPk,
       targetCaseId: targetCase.caseId,
@@ -151,13 +151,13 @@ export function evaluateAbacAccess(
       allowed: false,
       httpStatus: 403,
       code: 'IAM_LEADING_KEYS_DENY',
-      enforcementLayer: 'AWS IAM Policy (dynamodb:LeadingKeys ABAC)',
+      enforcementLayer: 'Infrastructure Policy (Row-Prefix ABAC)',
       callerLabel: principal.label,
       targetPk,
       targetCaseId: targetCase.caseId,
       action,
       evaluatedCondition: `Requested PK "${targetPk}" ∉ Allowed ${JSON.stringify(principal.allowedLeadingKeys)}`,
-      plainExplanation: 'Even if app code forgot a WHERE tenant_id filter, AWS IAM physically blocks this cross-tenant query.',
+      plainExplanation: 'Even if app code forgot a WHERE tenant_id filter, infrastructure row-prefix ABAC physically blocks this cross-tenant query.',
       scenarioPlain,
       businessImpact: describeAbacBusinessImpact('IAM_LEADING_KEYS_DENY', principal, targetCase, action),
     };
@@ -168,12 +168,12 @@ export function evaluateAbacAccess(
       allowed: false,
       httpStatus: 403,
       code: 'RBAC_ROLE_DENY',
-      enforcementLayer: 'AWS IAM Least-Privilege Action Boundary',
+      enforcementLayer: 'Infrastructure Least-Privilege Action Boundary',
       callerLabel: principal.label,
       targetPk,
       targetCaseId: targetCase.caseId,
       action,
-      evaluatedCondition: `Role "${principal.role}" lacks dynamodb:PutItem permission`,
+      evaluatedCondition: `Role "${principal.role}" lacks kv:PutItem permission`,
       plainExplanation: 'Read-only auditors can inspect records in their enclave but cannot write or mutate state.',
       scenarioPlain,
       businessImpact: describeAbacBusinessImpact('RBAC_ROLE_DENY', principal, targetCase, action),
@@ -185,12 +185,12 @@ export function evaluateAbacAccess(
       allowed: false,
       httpStatus: 403,
       code: 'RBAC_ROLE_DENY',
-      enforcementLayer: 'AWS IAM Least-Privilege Action Boundary',
+      enforcementLayer: 'Infrastructure Least-Privilege Action Boundary',
       callerLabel: principal.label,
       targetPk,
       targetCaseId: targetCase.caseId,
       action,
-      evaluatedCondition: `Role "${principal.role}" (${principal.group}) lacks dynamodb:UpdateItem approval grant`,
+      evaluatedCondition: `Role "${principal.role}" (${principal.group}) lacks kv:UpdateItem approval grant`,
       plainExplanation: 'Coordinators can create intake items in their site, but only Site Admins can promote/approve records.',
       scenarioPlain,
       businessImpact: describeAbacBusinessImpact('RBAC_ROLE_DENY', principal, targetCase, action),
@@ -201,7 +201,7 @@ export function evaluateAbacAccess(
     allowed: true,
     httpStatus: 200,
     code: 'ALLOW',
-    enforcementLayer: 'AWS IAM Policy (dynamodb:LeadingKeys + Role Action Match)',
+    enforcementLayer: 'Infrastructure Policy (Row-Prefix ABAC + Role Action Match)',
     callerLabel: principal.label,
     targetPk,
     targetCaseId: targetCase.caseId,

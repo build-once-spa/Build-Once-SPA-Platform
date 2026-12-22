@@ -23,10 +23,10 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
     id: 'staff',
     label: 'Staff Engineer',
     focusTag: 'Low-to-High ATO · file:// Parity',
-    headline: 'One Cryptographic SHA Promoted From NIPR → GovCloud → SCIF → file:// Rig',
+    headline: 'One Cryptographic SHA Promoted From NIPR → Sovereign IL4/5 → SCIF → file:// Rig',
     bullets: [
       '<strong>Zero High-Side Rebuilds:</strong> Runtime base-path detection handles HTTPS subpaths (/govcloud/previews/pr-142/), SCIF mounts, and air-gapped file:// relative ./ resolution cleanly.',
-      '<strong>Preserved ATO Hash Chain:</strong> The exact SHA-256 verified on NIPR ships bit-for-bit into GovCloud IL4/5 and SCIF—eliminating re-accreditation drift.',
+      '<strong>Preserved ATO Hash Chain:</strong> The exact SHA-256 verified on NIPR ships bit-for-bit into Sovereign IL4/5 and SCIF—eliminating re-accreditation drift.',
       '<strong>Zero External Egress & Zero NAT:</strong> No SaaS CDNs, no Google Fonts, no external JS trackers—passes strict air-gap network capture audits out of the box.',
       '<strong>Hardened Client Invariants:</strong> Guarded keyboard shortcuts (ignoring inputs/IME), clean requestAnimationFrame teardown, and automated CDP box-containment E2E gates.',
     ],
@@ -42,13 +42,13 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
     focusTag: 'ATO Velocity · 4-Enclave Audit',
     headline: 'Cut Enclave Promotion Friction & Ship Verifiable Mission Evidence Faster',
     bullets: [
-      '<strong>1-Click 4-Enclave Boundary Audit:</strong> Program leads verify NIPR, GovCloud HTTP 403 preview gate, SCIF 0-egress, and offline file:// parity in one plain-English scorecard.',
+      '<strong>1-Click 4-Enclave Boundary Audit:</strong> Program leads verify NIPR, Sovereign HTTP 403 preview gate, SCIF 0-egress, and offline file:// parity in one plain-English scorecard.',
       '<strong>Reproducible Anomaly Tagging:</strong> Flight-test operators drop frame-accurate timestamped anomaly markers and export structured JSON without backend dependencies.',
       '<strong>Eliminate Rebuild Triage Loops:</strong> Ends "worked on NIPR, broke on IL5" regressions caused by diverging environment-specific bundler flags.',
       '<strong>Interactive Enclave ROI Modeling:</strong> Transparent sliders show exact engineering hours saved per enclave and monthly release cadence.',
     ],
     metrics: [
-      { label: 'Enclave Audits', value: '4 / 4 Live', delta: 'NIPR · GovCloud IL4/5 · SCIF · file:// rig' },
+      { label: 'Enclave Audits', value: '4 / 4 Live', delta: 'NIPR · Sovereign IL4/5 · SCIF · file:// rig' },
       { label: 'Release Rework', value: '–34 hrs/mo', delta: 'Zero per-enclave rebuild drift debugging' },
       { label: 'Export Fidelity', value: 'JSON + SHA', delta: 'Timestamped flight-test anomaly ledger' },
     ],
@@ -56,11 +56,11 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   {
     id: 'cto',
     label: 'CTO',
-    focusTag: 'GovCloud Economics · Zero Vendor Lock',
+    focusTag: 'Sovereign Economics · Zero Vendor Lock',
     headline: 'Sovereign Cloud-Agnostic Architecture Without SaaS Lock-In or NAT Bloat',
     bullets: [
-      '<strong>Zero External PaaS & Zero NAT Gateways:</strong> Runs in AWS GovCloud S3 OAC + CloudFront, Cloudflare Pages, or air-gapped NGINX from one vendor-neutral SpaHostingSpec.',
-      '<strong>Automated Supply-Chain Governance:</strong> Pinned engineering-rfcs@v2.17 (42 rules) enforces strict TS, zero wildcard IAM, and polyglot C++/Python/C# safety via SARIF 2.1.0.',
+      '<strong>Zero External PaaS & Zero NAT Gateways:</strong> Runs across private origin gates, edge CDNs, or air-gapped NGINX from one vendor-neutral SpaHostingSpec.',
+      '<strong>Automated Supply-Chain Governance:</strong> Pinned engineering-rfcs@v2.29 (71 rules) enforces strict TS, zero wildcard IAM, and polyglot C++/Python/C# safety via SARIF 2.1.0.',
       '<strong>Predictable Low-Maintenance Stack:</strong> Zero external charting or framework runtime dependencies keeps CVE surface minimal for long-lived defense programs.',
       '<strong>Multi-Surface Reuse:</strong> The exact same runtime-base-path, deploy-cli, and governance packages serve Healthcare, Defense, Fintech, and Bio-Imaging portals identically.',
     ],
@@ -74,7 +74,7 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
     id: 'founder-ceo',
     label: 'Founder / CEO',
     focusTag: 'GovTech Readiness · SBIR / ATO Speed',
-    headline: 'Demo Air-Gapped & GovCloud Readiness in Live Buyer Meetings Without Months of Re-Engineering',
+    headline: 'Demo Air-Gapped & Sovereign Readiness in Live Buyer Meetings Without Months of Re-Engineering',
     bullets: [
       '<strong>Shorten ATO & Authority-to-Test Cycles:</strong> Delivering one signed SHA artifact across NIPR, IL4/5, and SCIF removes a primary bottleneck in defense software procurement.',
       '<strong>Zero External Vendor Exposure:</strong> Eliminates foreign/third-party CDN and PaaS sub-processors from your System Security Plan (SSP) on day one.',
@@ -82,9 +82,9 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
       '<strong>Capital-Efficient Multi-Program Scaling:</strong> Reuse one audited platform foundation across commercial and federal contracts instead of maintaining forked stacks.',
     ],
     metrics: [
-      { label: 'SSP Sub-Processors', value: '0 External', delta: 'Pure AWS GovCloud / air-gapped artifact' },
+      { label: 'SSP Sub-Processors', value: '0 External', delta: 'Pure sovereign cloud / air-gapped artifact' },
       { label: 'Offline Demo Boot', value: 'file:// USB', delta: 'Zero Wi-Fi or SaaS required in briefings' },
-      { label: 'Codebase Forking', value: '0 Forks', delta: 'Same artifact across commercial & GovCloud' },
+      { label: 'Codebase Forking', value: '0 Forks', delta: 'Same artifact across commercial & sovereign' },
     ],
   },
   {

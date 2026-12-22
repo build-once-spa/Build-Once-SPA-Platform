@@ -15,9 +15,9 @@ export const MISSION_GLOSSARY_TERMS: ReadonlyArray<MissionGlossaryTerm> = Object
     plainLanguage: 'Standard unclassified development and corporate network where teams write and compile code first.',
   },
   {
-    term: 'GovCloud IL4 / IL5',
-    formalExpansion: 'AWS GovCloud Impact Level 4 / 5',
-    plainLanguage: 'Isolated US-sovereign AWS cloud regions cleared for Controlled Unclassified Information (CUI) and national-security workloads.',
+    term: 'Sovereign Cloud IL4 / IL5',
+    formalExpansion: 'US-Sovereign Impact Level 4 / 5 Enclaves',
+    plainLanguage: 'Isolated US-sovereign cloud regions (across AWS GovCloud, GCP Assured Workloads, or Azure Government) cleared for Controlled Unclassified Information (CUI) and national-security workloads.',
   },
   {
     term: 'SCIF (Air-Gapped High-Side)',
@@ -45,14 +45,14 @@ export const MISSION_GLOSSARY_TERMS: ReadonlyArray<MissionGlossaryTerm> = Object
     plainLanguage: 'Daylight optical camera feeds (EO) and heat-signature thermal camera feeds (IR / FLIR) mounted on aircraft gimbals.',
   },
   {
-    term: 'S3 OAC',
-    formalExpansion: 'Amazon S3 Origin Access Control',
-    plainLanguage: 'Locks an S3 storage bucket completely private so only your signed CloudFront CDN can read files — never exposed to the public internet.',
+    term: 'Private Origin Gate',
+    formalExpansion: 'Origin Access Control / Signed Edge Ingress',
+    plainLanguage: 'Locks private object storage so only an authenticated CDN edge can read files — never exposed to the public internet.',
   },
   {
     term: 'NAT Gateway',
     formalExpansion: 'Network Address Translation Gateway',
-    plainLanguage: 'A fixed-cost AWS VPC router (~$32–$45/mo per availability zone before traffic) that static S3/CloudFront sites avoid completely.',
+    plainLanguage: 'A fixed-cost VPC router (~$32–$45/mo per availability zone before traffic) that static object-storage and edge CDN sites avoid completely.',
   },
   {
     term: 'Zero-Egress / Zero-Iframe',
@@ -69,6 +69,6 @@ export function renderMissionGlossaryHtml(): string {
   return renderDemoGlossaryPanel(
     MISSION_GLOSSARY_DICT,
     'Terminology & Plain-English Reference',
-    'Formal expansions & clear meanings for defense, GovCloud & flight-test terms',
+    'Formal expansions & clear meanings for defense, sovereign cloud & flight-test terms',
   );
 }

@@ -60,13 +60,13 @@ export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
     headline: 'Institutional Performance, Zero-Rebuild Compliance & Pennies-Per-Month Hosting',
     bullets: [
       '<strong>Multi-Vertical Single Platform:</strong> One build-once architecture powers Healthcare (/), Defense (/defense/), Quant Finance (/finance/), and Bio-Imaging (/bio/) with shared governance.',
-      '<strong>Predictable Edge FinOps:</strong> Private AWS S3 OAC + CloudFront JS 2.0 delivers sub-ms routing and token-gated previews at $0.05–$1.50/mo vs. $30K–$54K/yr Enterprise PaaS.',
+      '<strong>Predictable Edge FinOps:</strong> Cloud-agnostic Private Origin Gate + Edge CDN delivers sub-ms routing and token-gated previews at $0–$1.50/mo vs. $30K–$54K/yr Enterprise PaaS.',
       '<strong>Polyglot Quant Governance:</strong> Govern Python research pipelines (`mypy`/`ruff`) alongside TypeScript UIs and C++ execution engines via one unified `[0, 1]` typing topology.',
       '<strong>Auditable Supply Chain:</strong> Every live subpath serves a stamped version.json SHA verified automatically after deploy by @build-once-spa/deploy-cli.',
     ],
     metrics: [
       { label: 'Subpath Rollout', value: '4 Live Apps', delta: '/ · /defense/ · /finance/ · /bio/ on 1 platform' },
-      { label: 'Edge Hosting Floor', value: '$0.05–$1.50/mo', delta: 'AWS free-tier floor ($0.00 on GH Pages)' },
+      { label: 'Edge Hosting Floor', value: '$0 – $1.50/mo', delta: 'Cloud-agnostic static edge / private cloud floor' },
       { label: 'RFC Governance', value: '42 Rules v2.17', delta: 'Pinned immutable manifest + SARIF 2.1.0' },
     ],
   },

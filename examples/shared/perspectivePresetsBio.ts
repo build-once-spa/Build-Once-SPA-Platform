@@ -61,8 +61,8 @@ export const BIO_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
     bullets: [
       '<strong>Polyglot [0, 1] Governance:</strong> Enforce `@build-once-spa/governance@0.1.5` across Python (`data-ml-pipeline`, `mypy`/`ruff` SARIF), C++ (`clang-tidy` SARIF), and TypeScript WebGL portals.',
       '<strong>Zero-Bloat Bundle Discipline:</strong> Delivering custom WebGL 2D/3D scientific visualization in <= 35 kB gzip avoids 600+ kB framework/Three.js cold-start penalties on hospital networks.',
-      '<strong>Strict In-Account Security:</strong> Zero external API calls, zero telemetry leakage, and full AWS S3 OAC + CloudFront residency for regulated life-sciences environments.',
-      '<strong>Multi-Vertical Proof:</strong> Demonstrates one lean platform powering Regulated Healthcare, Defense GovCloud, Institutional Finance, and Computational Biology.',
+      '<strong>Strict In-Account Security:</strong> Zero external API calls, zero telemetry leakage, and full in-account Private Origin Gate + Edge CDN residency for regulated life-sciences environments.',
+      '<strong>Multi-Vertical Proof:</strong> Demonstrates one lean platform powering Regulated Healthcare, Sovereign Defense Enclaves, Institutional Finance, and Computational Biology.',
     ],
     metrics: [
       { label: 'Polyglot Targets', value: '5 Languages', delta: 'TS · JS · Python · C#/ASP.NET · C++' },
@@ -79,7 +79,7 @@ export const BIO_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
       '<strong>Instant "Aha" in Partner Meetings:</strong> Let pharma and hospital buyers scrub a live 16-bit medical scan, orbit a 3D DNA helix, and trigger real point mutations right in their browser.',
       '<strong>Zero Cloud GPU Burn for Demos:</strong> Static client-side WebGL handles unlimited concurrent investor and conference traffic at pennies per month.',
       '<strong>Clean-Room IP Safety:</strong> 100% procedural Shepp-Logan phantom and synthetic DNA sequences ensure zero patient PHI exposure during public showcases.',
-      '<strong>Enterprise-Ready Architecture Underneath:</strong> Same AWS private residency, token-gated PR previews, and SHA provenance ready when pilots convert to production.',
+      '<strong>Enterprise-Ready Architecture Underneath:</strong> Same cloud-agnostic private residency, token-gated PR previews, and SHA provenance ready when pilots convert to production.',
     ],
     metrics: [
       { label: 'Demo Infra Bill', value: '$0.00–$1.50/mo', delta: 'Unlimited client-side WebGL traffic' },

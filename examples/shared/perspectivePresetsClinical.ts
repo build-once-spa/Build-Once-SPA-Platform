@@ -22,18 +22,18 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   {
     id: 'staff',
     label: 'Staff Engineer',
-    focusTag: 'Zero-Rebuild SHA · IAM LeadingKeys',
+    focusTag: 'Zero-Rebuild SHA · Row-Prefix ABAC',
     headline: 'Cryptographic Build-Once Parity Paired with Engine-Level Tenant Isolation',
     bullets: [
       '<strong>Runtime Base-Path Resolution:</strong> One Vite artifact boots under /hospital-north, /clinic-west, or /previews/pr-142 with live Web Crypto SHA-256 verification and 0 rebuilds.',
-      '<strong>IAM dynamodb:LeadingKeys Enforcement:</strong> Cross-hospital reads fail at AWS IAM (HTTP 403) before reaching application code—eliminating filter-forgotten tenant leaks.',
+      '<strong>Row-Prefix ABAC Enforcement:</strong> Cross-hospital reads fail at the infrastructure policy layer (HTTP 403) before reaching application code—eliminating filter-forgotten tenant leaks.',
       '<strong>Strict TypeScript + Polyglot Governance:</strong> Zero any escapes, <= 150 LOC cohesive modules, acyclic DAG checks, and live headless Chrome CDP E2E assertions.',
-      '<strong>Cloud-Agnostic Edge Contract:</strong> Identical subpath + preview-gate semantics run locally (dev:edge), on GitHub Pages (stamp-static), and on AWS CloudFront Functions JS 2.0.',
+      '<strong>Cloud-Agnostic Edge Contract:</strong> Identical subpath + preview-gate semantics run locally (dev:edge), on static edge CDNs ($0/mo floor), and on private cloud edge functions.',
     ],
     metrics: [
       { label: 'CI Rebuilds / Env', value: '1 Build', delta: 'Down from 4–5 per-hospital rebuilds (–80% CI)' },
-      { label: 'Cross-Tenant Blast', value: '0% Leak', delta: '7/7 live probes enforced at IAM condition layer' },
-      { label: 'RFC-001..005 Gate', value: '100 / 100', delta: 'Pinned engineering-rfcs@v2.17 (42 rules)' },
+      { label: 'Cross-Tenant Blast', value: '0% Leak', delta: '7/7 live probes enforced at policy condition layer' },
+      { label: 'RFC-001..007 Gate', value: '100 / 100', delta: 'Pinned engineering-rfcs@v2.29 (71 rules)' },
     ],
   },
   {
@@ -56,10 +56,10 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   {
     id: 'cto',
     label: 'CTO',
-    focusTag: 'AWS Residency · Unit Economics',
-    headline: '100% In-Account HIPAA Residency at $0.05–$1.50/mo Instead of $30K–$54K/yr PaaS',
+    focusTag: 'Private Cloud Residency · Unit Economics',
+    headline: '100% In-Account HIPAA Residency at $0–$1.50/mo Instead of $30K–$54K/yr PaaS',
     bullets: [
-      '<strong>Zero Third-Party SaaS Transit:</strong> Private S3 (BLOCK_ALL) + CloudFront OAC + JS 2.0 edge functions keep 100% of TLS, WAF, logs, and clinical assets inside your AWS account.',
+      '<strong>Zero Third-Party SaaS Transit:</strong> Private Origin Gate + Edge Functions keep 100% of TLS, WAF, logs, and clinical assets inside your own cloud account.',
       '<strong>Zero NAT Gateways & Zero Per-Seat Tax:</strong> Replaces $30K–$54K/yr Enterprise PaaS + HIPAA BAA add-ons with pennies-per-month serverless edge delivery.',
       '<strong>Polyglot [0, 1] AI Governance:</strong> Governs JS, TS, Python, C#, and C++ repos across a continuous strictness dial with SARIF 2.1.0 ingestion and zero flaky LLM judges.',
       '<strong>Conservative 3-Year ROI (12-Eng Baseline):</strong> Retains ~$105K–$190K direct cash and reclaims ~5,150+ engineering hours across CI, hosting, staging, and PR governance.',
@@ -67,7 +67,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
     metrics: [
       { label: 'Hosting Cost Floor', value: '$0.05–$1.50/mo', delta: 'vs. $2,500–$4,500/mo Enterprise PaaS + BAA' },
       { label: 'Year-1 Direct Savings', value: '$35K–$63K/yr', delta: '12-eng baseline ($100/hr blended, 5 envs)' },
-      { label: 'Data Residency', value: '100% AWS', delta: '0 external SaaS hosts · 14d preview auto-expiry' },
+      { label: 'Data Residency', value: '100% Private', delta: '0 external SaaS hosts · 14d preview auto-expiry' },
     ],
   },
   {
@@ -76,7 +76,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
     focusTag: 'Enterprise Deals · Runway Preservation',
     headline: 'Pass Hospital Security Questionnaires on Day 1 Without Burning Seed Runway',
     bullets: [
-      '<strong>Unblock Regulated Enterprise Contracts:</strong> Answer "Where does patient data live?" with 100% single-tenant AWS residency + provable IAM tenant isolation instead of 6-month PaaS BAA delays.',
+      '<strong>Unblock Regulated Enterprise Contracts:</strong> Answer "Where does patient data live?" with 100% single-tenant private cloud residency + provable row-prefix ABAC isolation instead of 6-month PaaS BAA delays.',
       '<strong>Zero Per-Seat Vendor Escalation:</strong> Scaling from 5 to 50 engineers adds $0 in frontend hosting seat taxes, keeping gross margins > 85% from Seed to Series B.',
       '<strong>Live Customer-Ready Proof:</strong> Share isolated /previews/pr-N/ links with hospital champions under time-limited tokens to close pilots weeks faster.',
       '<strong>Built-In Technical Due Diligence:</strong> Automated SHA provenance, 100/100 RFC scorecards, and live post-deploy regression checks de-risk SOC 2 / HIPAA audits.',
@@ -94,7 +94,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
     headline: 'Executable Formal Contracts: ABAC Predicates, SHA Provenance & Monotone Rule Lattices',
     bullets: [
       '<strong>Cryptographic Artifact Equivalence:</strong> Decouples build-time asset graphs from mount topology so one digest H(bundle) holds invariant across arbitrary path prefixes.',
-      '<strong>Capability-Based Row Isolation:</strong> Models DynamoDB LeadingKeys ABAC as a decidable predicate P(principal, resource, action) evaluated prior to application memory access.',
+      '<strong>Capability-Based Row Isolation:</strong> Models row-prefix ABAC as a decidable predicate P(principal, resource, action) evaluated prior to application memory access.',
       '<strong>Continuous [0, 1] Monotone Filtration:</strong> Governance rules activate monotonically by threshold tau <= effectiveLevel(path), forming a partial order over monorepo zones with lookahead horizons.',
       '<strong>Reproducible Empirical Verification:</strong> Zero mocked metrics—every browser SHA-256 digest, containment sweep, and 7-probe matrix executes deterministically in open source.',
     ],
