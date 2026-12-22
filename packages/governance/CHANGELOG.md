@@ -1,5 +1,18 @@
 # @build-once-spa/governance
 
+## 0.1.11
+
+### Patch Changes
+
+- 7ed779f: What Changed & Why It Matters:
+  - Adds the provider-agnostic 5-operation `TaskTrackerAdapter` port and canonical `WorkItemRef` (`owner/repo#42` and Jira `PROJ-123`) so teams can compose `GitHub + Jira` or `GitLab + Jira` delivery workflows before implementing Tiered Verification FSM (`D7 #56`).
+  - Ships `createGitHubTaskTrackerAdapter` (Issues + Projects v2 `boardSync: true`), `createJiraTaskTrackerAdapter` (Jira Cloud REST v3 + ADF comments + `boardSync: false`), `--work-items` / `--work-item` / `--jira-url` CLI flags, dual-mode wire tests (`JIRA_LIVE_URL`), and `@deprecated` `0.2.0` sunset aliases for `IssueRef` / `IssueTrackerAdapter` / `createGitHubTrackerAdapter`.
+- 5bc140d: ### What Changed & Why It Matters
+  
+  Previously, `delivery:live-verified` treated automated CI checks, developer walkthroughs, and dedicated QA sign-off as one undifferentiated boolean. Teams had to choose between frictionless automated closing or manual spreadsheet tracking.
+  
+  `@build-once-spa/governance` now ships **Delivery FSM v2** with a trust-ordered verification hierarchy (`QA > dev > agentic`), a SHA-bound idempotent **Verification Ledger** comment (`<!-- bos-verification-ledger -->`) persisted across both GitHub Issues and Jira Cloud via the 5-op `TaskTrackerAdapter`, and configurable `delivery.verification.floor` (`'agentic'` default for 100% backwards compatibility; `'dev'`, `'qa'`, or `'all'` for 3-tier pre-prod and post-prod Gold Standard gates) while strictly preserving the single-active `delivery:*` label invariant.
+
 ## 0.1.10
 
 ### Patch Changes
