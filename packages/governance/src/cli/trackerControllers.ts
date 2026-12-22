@@ -10,8 +10,9 @@ import { parseWorkItemRef, syncParentWorkItem } from '../tracker/workItemRefs.ts
 import { handleCheckChangeset } from './changesetController.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
-import { createTaskTrackerFromCli } from './taskTrackerFactory.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
+
+export { handleSyncParentIssue } from './parentSyncController.ts';
 
 function buildTrackerAdapter(
   event: GovernanceCliEvent,
@@ -99,49 +100,6 @@ export async function handleCheckPr(event: GovernanceCliEvent): Promise<Governan
   }
 
   return createGovSuccess('PR governance gate passed', report);
-}
-
-export async function handleSyncParentIssue(
-  event: GovernanceCliEvent,
-): Promise<GovernanceCliResponse> {
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
-  const workItemFlag = getOptionalFlag(event.flags, 'work-item');
-  const repoSlug = getOptionalFlag(event.flags, 'repo');
-
-  if (workItemFlag) {
-    const parsedRepo = repoSlug ? parseRepoSlug(repoSlug) : null;
-    const ref = parseWorkItemRef(workItemFlag, parsedRepo ?? undefined);
-    if (!ref) return createGovFailure('Invalid Work Item', `Cannot parse work item "${workItemFlag}".`, 400);
-
-    const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
-    const built = createTaskTrackerFromCli(event, loaded.config.ticketSync, ref.provider);
-    if (built.error || !built.adapter) return built.error!;
-
-    const result = await syncParentWorkItem(built.adapter, ref, loaded.config.ticketSync, Boolean(event.flags['dry-run']));
-    return createGovSuccess(result.summary, result);
-  }
-
-  const issueNum = getOptionalNumberFlag(event.flags, 'issue');
-  if (!repoSlug || issueNum === undefined) {
-    return createGovFailure('Missing Required Flag', 'sync-parent-issue requires --repo <owner/repo> --issue <num> or --work-item <PROJ-123>.', 400);
-  }
-
-  const parsed = parseRepoSlug(repoSlug);
-  if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoSlug}".`, 400);
-
-  const loaded = await event.services.loadGovernanceConfig(
-    rootDir,
-    getOptionalFlag(event.flags, 'config'),
-  );
-  const adapter = buildTrackerAdapter(event, loaded.config.ticketSync);
-  const result = await event.services.syncParentIssue(
-    adapter,
-    { owner: parsed.owner, repo: parsed.repo, number: issueNum },
-    loaded.config.ticketSync,
-    Boolean(event.flags['dry-run']),
-  );
-
-  return createGovSuccess(result.summary, result);
 }
 
 export async function handleAuditTicketDrift(

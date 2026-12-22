@@ -1,0 +1,108 @@
+import type { ResolvedGovernanceConfig } from '../config/types.ts';
+import { reconcileRepositoryTicketsAndBoards } from '../tracker/boardReconciler.ts';
+import { createGitHubAppTokenProvider } from '../tracker/githubAppAuth.ts';
+import { reconcileProjectV2BoardsById } from '../tracker/projectBoardDirectSync.ts';
+import type { IssueTrackerAdapter } from '../tracker/types.ts';
+import { parseWorkItemRef, syncParentWorkItem } from '../tracker/workItemRefs.ts';
+import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from './flagUtils.ts';
+import { createGovFailure, createGovSuccess } from './responses.ts';
+import { createTaskTrackerFromCli } from './taskTrackerFactory.ts';
+import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
+
+function resolveProjectIds(event: GovernanceCliEvent, cfg: ResolvedGovernanceConfig['ticketSync']): readonly string[] {
+  const fromFlag = getCsvFlag(event.flags, 'project-ids') ?? [];
+  const envRaw = event.services.resolveEnv('GOV_PROJECT_IDS') ?? '';
+  const fromEnv = envRaw.split(',').map((s) => s.trim()).filter(Boolean);
+  const fromCfg = cfg.projectBoard?.projectId ? [cfg.projectBoard.projectId] : [];
+  return [...new Set([...fromFlag, ...fromEnv, ...fromCfg])];
+}
+
+function resolveSyncAuth(event: GovernanceCliEvent, cfg: ResolvedGovernanceConfig['ticketSync']) {
+  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? cfg.apiBaseUrl;
+  const explicitToken = getOptionalFlag(event.flags, 'token');
+  const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
+  const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+
+  const getToken = !explicitToken && appId && appKey
+    ? createGitHubAppTokenProvider({ appId, privateKeyPem: appKey, apiBaseUrl, timeoutMs: cfg.timeoutMs })
+    : undefined;
+  const fallbackToken =
+    explicitToken ??
+    event.services.resolveEnv('SYNC_TOKEN') ??
+    event.services.resolveEnv('GH_TOKEN') ??
+    event.services.resolveEnv('GITHUB_TOKEN');
+  const extraProjectIds = resolveProjectIds(event, cfg);
+
+  return { token: getToken ? undefined : fallbackToken, fallbackToken, extraProjectIds, getToken, apiBaseUrl, graphqlUrl: cfg.graphqlUrl, timeoutMs: cfg.timeoutMs };
+}
+
+function buildAdapter(event: GovernanceCliEvent, cfg: ResolvedGovernanceConfig['ticketSync']): IssueTrackerAdapter {
+  if (event.services.trackerAdapter) return event.services.trackerAdapter;
+  const auth = resolveSyncAuth(event, cfg);
+  return event.services.createGitHubTrackerAdapter({
+    token: auth.token, getToken: auth.getToken, apiBaseUrl: auth.apiBaseUrl, graphqlUrl: auth.graphqlUrl, timeoutMs: auth.timeoutMs,
+  });
+}
+
+/** Handles `build-once-gov sync-parent-issue` across single issues, Epics, multi-repo reconciles, and ProjectV2 IDs. */
+export async function handleSyncParentIssue(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const workItemFlag = getOptionalFlag(event.flags, 'work-item');
+  const reposCsv = getCsvFlag(event.flags, 'repos');
+  const projectIdsCsv = getCsvFlag(event.flags, 'project-ids');
+  const repoSlug = getOptionalFlag(event.flags, 'repo');
+
+  if ((reposCsv && reposCsv.length > 0) || (projectIdsCsv && projectIdsCsv.length > 0)) {
+    const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+    const auth = resolveSyncAuth(event, loaded.config.ticketSync);
+    const dryRun = Boolean(event.flags['dry-run']);
+
+    const repoReport = reposCsv && reposCsv.length > 0
+      ? await reconcileRepositoryTicketsAndBoards({
+          repos: reposCsv, reconcileBoards: Boolean(event.flags['reconcile-boards']), dryRun,
+          policy: loaded.config.ticketSync, ...auth,
+        })
+      : undefined;
+
+    const targetProjects = projectIdsCsv && projectIdsCsv.length > 0 ? projectIdsCsv : auth.extraProjectIds;
+    const directBoards = targetProjects.length > 0
+      ? await reconcileProjectV2BoardsById({ projectIds: targetProjects, ...auth, dryRun })
+      : undefined;
+
+    return createGovSuccess(
+      `Reconciled ${repoReport?.epicsSynced.length ?? 0} Epic(s), ${repoReport?.leafItemsReconciled ?? 0} leaf item(s), and ${directBoards?.itemsUpdated ?? 0} direct ProjectV2 card(s)`,
+      { ...(repoReport ? { repoReport } : {}), ...(directBoards ? { directBoards } : {}) },
+    );
+  }
+
+  if (workItemFlag) {
+    const parsedRepo = repoSlug ? parseRepoSlug(repoSlug) : null;
+    const ref = parseWorkItemRef(workItemFlag, parsedRepo ?? undefined);
+    if (!ref) return createGovFailure('Invalid Work Item', `Cannot parse work item "${workItemFlag}".`, 400);
+
+    const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+    const built = createTaskTrackerFromCli(event, loaded.config.ticketSync, ref.provider);
+    if (built.error || !built.adapter) return built.error!;
+
+    const result = await syncParentWorkItem(built.adapter, ref, loaded.config.ticketSync, Boolean(event.flags['dry-run']));
+    return createGovSuccess(result.summary, result);
+  }
+
+  const issueNum = getOptionalNumberFlag(event.flags, 'issue');
+  if (!repoSlug || issueNum === undefined) {
+    return createGovFailure('Missing Required Flag', 'sync-parent-issue requires --repo <owner/repo> --issue <num>, --repos <o/r,...>, --project-ids <PVT_...>, or --work-item <PROJ-123>.', 400);
+  }
+
+  const parsed = parseRepoSlug(repoSlug);
+  if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoSlug}".`, 400);
+
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+  const adapter = buildAdapter(event, loaded.config.ticketSync);
+  const mutationAuth = event.services.trackerAdapter ? undefined : resolveSyncAuth(event, loaded.config.ticketSync);
+
+  const result = await event.services.syncParentIssue(
+    adapter, { owner: parsed.owner, repo: parsed.repo, number: issueNum },
+    loaded.config.ticketSync, Boolean(event.flags['dry-run']), mutationAuth,
+  );
+  return createGovSuccess(result.summary, result);
+}

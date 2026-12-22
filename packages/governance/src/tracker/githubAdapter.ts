@@ -39,11 +39,13 @@ function parseRepoFromUrl(repoUrl: string | undefined, fallback: IssueRef): { ow
 
 function toSubIssueNode(raw: RawGitHubIssue, fallback: IssueRef): SubIssueNode {
   const { owner, repo } = parseRepoFromUrl(raw.repository_url, fallback);
+  const labels = (raw.labels ?? []).map((l) => l.name ?? '').filter(Boolean);
   return {
     ref: { owner, repo, number: raw.number },
     title: raw.title,
     state: raw.state.toUpperCase() === 'CLOSED' ? 'CLOSED' : 'OPEN',
     url: raw.html_url,
+    labels,
   };
 }
 
@@ -134,7 +136,15 @@ export function createGitHubTrackerAdapter(
         `/repos/${ref.owner}/${ref.repo}/issues/${ref.number}/parent`,
       );
       if (!parentRes.data) {
-        return { issue: toSubIssueNode(issueRes.data, ref), parent: null };
+        const directTotal = issueRes.data.sub_issues_summary?.total ?? 0;
+        if (directTotal <= 0) return { issue: toSubIssueNode(issueRes.data, ref), parent: null };
+        const directRes = await requestJson<readonly RawGitHubIssue[]>(
+          'GET',
+          `/repos/${ref.owner}/${ref.repo}/issues/${ref.number}/sub_issues?per_page=100`,
+        );
+        const directSubs = (directRes.data ?? []).map((item) => toSubIssueNode(item, ref));
+        const selfNode = toSubIssueNode(issueRes.data, ref);
+        return { issue: selfNode, parent: directSubs.length > 0 ? { ...selfNode, subIssues: directSubs } : null };
       }
 
       const parentNode = toSubIssueNode(parentRes.data, ref);

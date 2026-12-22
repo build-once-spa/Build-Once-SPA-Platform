@@ -1,6 +1,7 @@
 import { DEFAULT_PR_POLICY, DEFAULT_TICKET_SYNC_POLICY } from '../config/defaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types.ts';
 import { extractClosingTicketRefs } from '../pr/prGate.ts';
+import { resolveCurrentDeliveryState } from './deliveryFsm.ts';
 import type { DriftAnomaly, DriftAuditReport, IssueTrackerAdapter } from './types.ts';
 
 function parseOwnerRepo(slug: string): { owner: string; repo: string } | null {
@@ -67,6 +68,19 @@ export async function auditTicketDrift(
           title: issue.title,
           url: issue.url,
           detail: `Epic remains open even though ${issue.closedSubIssueCount}/${issue.subIssueCount} sub-issues are closed.`,
+        });
+      } else if (
+        issue.subIssueCount > 0 &&
+        issue.closedSubIssueCount > 0 &&
+        !resolveCurrentDeliveryState(issue.labels)
+      ) {
+        anomalies.push({
+          kind: 'EPIC_STATUS_MISMATCH',
+          repo: slug,
+          number: issue.ref.number,
+          title: issue.title,
+          url: issue.url,
+          detail: `Epic has ${issue.closedSubIssueCount}/${issue.subIssueCount} closed sub-issues but lacks an active delivery:* label (expected delivery:in-progress).`,
         });
       }
 

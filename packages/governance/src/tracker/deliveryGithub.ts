@@ -3,8 +3,10 @@ import { computeDeliveryTransition, extractDeliveryIssueNumbers, resolveCurrentD
 import { syncIssueProjectV2Status } from './deliveryProjectSync.ts';
 import { DELIVERY_LABEL_SPECS } from './deliveryTypes.ts';
 import type { ApplyDeliveryTransitionOptions, ApplyDeliveryTransitionReport, DeliveryIssueActionResult, DeliveryTransitionPlan } from './deliveryTypes.ts';
+import { createGitHubTrackerAdapter } from './githubAdapter.ts';
 import { isTieredLedgerActive, resolveVerificationLedgerUpdate } from './ledgerSync.ts';
-import type { TrackerFetchLike } from './types.ts';
+import { syncParentIssue } from './syncParentIssue.ts';
+import type { ParentSyncResult, TrackerFetchLike } from './types.ts';
 import { formatVerificationBoardOption } from './verificationLedger.ts';
 
 export type { ApplyDeliveryTransitionOptions, ApplyDeliveryTransitionReport, DeliveryIssueActionResult };
@@ -163,7 +165,7 @@ export async function applyDeliveryTransitionToGithub(
         const proj = await syncIssueProjectV2Status({
           owner: options.owner, repo: options.repo, issueNumber, nextState: plan.nextState,
           verificationOption: ledgerUpdate ? formatVerificationBoardOption(ledgerUpdate.evaluation) : undefined,
-          token, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl,
+          token, fallbackToken: options.fallbackToken, extraProjectIds: options.extraProjectIds, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl,
         });
         syncedProjects = proj.syncedProjects;
       }
@@ -176,5 +178,31 @@ export async function applyDeliveryTransitionToGithub(
     });
   }
 
-  return { ok: true, repo: `${options.owner}/${options.repo}`, event: options.event, dryRun, results };
+  let parentRollups: ParentSyncResult[] | undefined;
+  if (!dryRun && options.cascadeParentRollup !== false && issueNumbers.length > 0) {
+    const adapter = createGitHubTrackerAdapter({ token: options.token, getToken: options.getToken, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl });
+    const mutationAuth = { token: options.token, fallbackToken: options.fallbackToken, extraProjectIds: options.extraProjectIds, getToken: options.getToken, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl };
+    const seenParents = new Set<string>();
+    const syncedParents: ParentSyncResult[] = [];
+
+    for (const issueNumber of issueNumbers) {
+      try {
+        const hier = await adapter.getIssueHierarchy({ owner: options.owner, repo: options.repo, number: issueNumber });
+        if (!hier.parent) continue;
+        const pKey = `${hier.parent.ref.owner}/${hier.parent.ref.repo}#${hier.parent.ref.number}`;
+        if (seenParents.has(pKey)) continue;
+        seenParents.add(pKey);
+        syncedParents.push(await syncParentIssue(adapter, hier.parent.ref, undefined, false, mutationAuth));
+      } catch (err) {
+        void err;
+      }
+    }
+
+    if (syncedParents.length > 0) parentRollups = syncedParents;
+  }
+
+  return {
+    ok: true, repo: `${options.owner}/${options.repo}`, event: options.event, dryRun, results,
+    ...(parentRollups ? { parentRollups } : {}),
+  };
 }
