@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/npm-publisher",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Registry-agnostic, topological npm package publisher, .npmrc renderer, and consumer dependency integrator for multi-package component libraries and SPA platforms.",
   "type": "module",
   "main": "./dist/index.js",
