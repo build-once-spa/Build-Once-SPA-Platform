@@ -1,0 +1,42 @@
+import type {
+  HandoffProbe,
+  ManifestLoader,
+  loadGovernanceConfig,
+} from '@build-once-spa/governance';
+
+/** Parsed CLI flags map mapping `--flag` names to string values or boolean presence. */
+export type AgenticCliFlags = Record<string, string | boolean>;
+
+/** Injectable domain service table passed into `build-once-agentic` CLI controllers. */
+export interface AgenticCliServices {
+  readonly loadGovernanceConfig: typeof loadGovernanceConfig;
+  readonly contextManifestLoader?: ManifestLoader;
+  readonly handoffProbe?: HandoffProbe;
+  readonly now?: () => Date;
+}
+
+/** Structured JSON payload emitted inside every agentic CLI response envelope. */
+export interface AgenticCliResponseBody<T = unknown> {
+  readonly code: number;
+  readonly type: string;
+  readonly message: string;
+  readonly data?: T;
+}
+
+/** Uniform CLI execution result separating status, raw output, exit code, and structured data. */
+export interface AgenticCliResponse<T = unknown> {
+  readonly statusCode: number;
+  readonly ok: boolean;
+  readonly rawText?: string;
+  readonly exitCode?: number;
+  readonly body: AgenticCliResponseBody<T>;
+}
+
+/** Dispatched agentic CLI command event carrying parsed flags and injected services. */
+export interface AgenticCliEvent {
+  readonly command: string;
+  readonly flags: AgenticCliFlags;
+  readonly args?: readonly string[];
+  readonly cwd: string;
+  readonly services: AgenticCliServices;
+}

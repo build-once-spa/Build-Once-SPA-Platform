@@ -74,6 +74,7 @@ export function createGovernanceServices(
     applyDeliveryTransitionToGithub,
     setupGitHubAppSecrets,
     resolveEnv: (name: string) => process.env[name],
+    warn: (message: string) => { process.stderr.write(`${message}\n`); },
     ...overrides,
   };
 }

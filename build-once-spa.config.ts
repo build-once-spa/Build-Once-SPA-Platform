@@ -16,6 +16,7 @@ export default defineGovernanceConfig({
       'packages/vite-adapter/src/__tests__/*.test.ts',
       'packages/cdk-spa-preview/src/__tests__/*.test.ts',
       'packages/governance/src/__tests__/*.test.ts',
+      'packages/agentic/src/__tests__/*.test.ts',
       'packages/deploy-cli/src/__tests__/*.test.ts',
       'packages/npm-publisher/src/__tests__/*.test.ts',
       'tests/integration/*.test.ts',

@@ -8,7 +8,8 @@ import { dispatchGovernanceCli } from '../index.ts';
 import { cleanup, makeContextRepo } from './contextFixtures.ts';
 
 const NOW = new Date('2026-12-18T00:00:00Z');
-const OPTS = (dir: string) => ({ cwd: dir, serviceOverrides: { now: () => NOW } });
+const noopWarn = (): void => {};
+const OPTS = (dir: string) => ({ cwd: dir, serviceOverrides: { now: () => NOW, warn: noopWarn } });
 
 function writeConfig(dir: string): void {
   fs.writeFileSync(
@@ -18,11 +19,16 @@ function writeConfig(dir: string): void {
 }
 
 describe('context CLI', () => {
-  it('should exit 2 with usage when the subcommand is missing or unknown', async () => {
-    const missing = await dispatchGovernanceCli(['context']);
+  it('should exit 2 with usage when the subcommand is missing or unknown and emit a 0.2.0 deprecation warning', async () => {
+    const warnings: string[] = [];
+    const warn = (msg: string): void => { warnings.push(msg); };
+    const missing = await dispatchGovernanceCli(['context'], { serviceOverrides: { warn } });
     assert.equal(missing.exitCode, 2);
-    const unknown = await dispatchGovernanceCli(['context', 'bogus']);
+    const unknown = await dispatchGovernanceCli(['context', 'bogus'], { serviceOverrides: { warn } });
     assert.equal(unknown.exitCode, 2);
+    assert.equal(warnings.length, 2);
+    assert.match(warnings[0] ?? '', /@build-once-spa\/agentic/);
+    assert.match(warnings[0] ?? '', /0\.2\.0/);
   });
 
   it('should exit 2 on sync when no sources exist yet', async () => {
@@ -74,7 +80,7 @@ describe('context CLI', () => {
     try {
       writeConfig(dir);
       const probe = { currentBranch: () => 'b', headSha: () => 's', isDirty: () => false, listOpenPrs: () => [] };
-      const res = await dispatchGovernanceCli(['context', 'handoff'], { cwd: dir, serviceOverrides: { now: () => NOW, handoffProbe: probe } });
+      const res = await dispatchGovernanceCli(['context', 'handoff'], { cwd: dir, serviceOverrides: { now: () => NOW, handoffProbe: probe, warn: noopWarn } });
       assert.equal(res.ok, true);
       assert.match(fs.readFileSync(path.join(dir, '.ai', 'handoff.md'), 'utf8'), /## Never-do constraints/);
     } finally {
