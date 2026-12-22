@@ -8,6 +8,7 @@ import type { runRfcScore } from '../rfc/rfcScoreEngine.ts';
 import type {
   IssueTrackerAdapter,
   applyDeliveryTransitionToGithub,
+  auditRepoHygiene,
   auditTicketDrift,
   createGitHubTrackerAdapter,
   setupGitHubAppSecrets,
@@ -28,6 +29,7 @@ export interface GovernanceCliServices {
   readonly createGitHubTrackerAdapter: typeof createGitHubTrackerAdapter;
   readonly syncParentIssue: typeof syncParentIssue;
   readonly auditTicketDrift: typeof auditTicketDrift;
+  readonly auditRepoHygiene: typeof auditRepoHygiene;
   readonly applyDeliveryTransitionToGithub: typeof applyDeliveryTransitionToGithub;
   readonly setupGitHubAppSecrets: typeof setupGitHubAppSecrets;
   readonly trackerAdapter?: IssueTrackerAdapter;

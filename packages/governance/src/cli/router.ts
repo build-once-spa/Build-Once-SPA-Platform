@@ -5,6 +5,7 @@ import { checkRepoQualityContract, evaluatePullRequest } from '../pr/index.ts';
 import { runRfcScore } from '../rfc/rfcScoreEngine.ts';
 import {
   applyDeliveryTransitionToGithub,
+  auditRepoHygiene,
   auditTicketDrift,
   createGitHubTrackerAdapter,
   setupGitHubAppSecrets,
@@ -22,6 +23,7 @@ import {
 } from './governanceControllers.ts';
 import { GOVERNANCE_CLI_USAGE, createGovFailure, createGovSuccess } from './responses.ts';
 import {
+  handleAuditRepoHygiene,
   handleAuditTicketDrift,
   handleCheckPr,
   handleSyncParentIssue,
@@ -68,6 +70,7 @@ export function createGovernanceServices(
     createGitHubTrackerAdapter,
     syncParentIssue,
     auditTicketDrift,
+    auditRepoHygiene,
     applyDeliveryTransitionToGithub,
     setupGitHubAppSecrets,
     resolveEnv: (name: string) => process.env[name],
@@ -88,6 +91,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'render-checklist': handleRenderChecklist,
   'sync-parent-issue': handleSyncParentIssue,
   'audit-ticket-drift': handleAuditTicketDrift,
+  'audit-repo-hygiene': handleAuditRepoHygiene,
   'ticket-delivery': handleTicketDelivery,
   'setup-app-secrets': handleSetupAppSecrets,
   context: handleContext,

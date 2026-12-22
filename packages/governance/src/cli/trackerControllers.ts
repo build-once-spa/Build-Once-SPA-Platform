@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ResolvedGovernanceConfig } from '../config/types.ts';
 import type { PrGateInput } from '../pr/prGate.ts';
+import { formatRepoHygieneMarkdown } from '../tracker/auditRepoHygiene.ts';
 import { formatDriftAuditMarkdown } from '../tracker/auditTicketDrift.ts';
 import { createGitHubAppTokenProvider } from '../tracker/githubAppAuth.ts';
 import type { IssueTrackerAdapter } from '../tracker/types.ts';
@@ -161,4 +162,41 @@ export async function handleAuditTicketDrift(
   }
 
   return createGovSuccess('Zero ticket drift anomalies detected', report, 200, rawText);
+}
+
+/** Audits repositories for uniform `delete_branch_on_merge=true` and `Protect main` ruleset hygiene (`PM-004`). */
+export async function handleAuditRepoHygiene(
+  event: GovernanceCliEvent,
+): Promise<GovernanceCliResponse> {
+  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const repos = getCsvFlag(event.flags, 'repos') ?? [];
+  if (repos.length === 0) {
+    return createGovFailure('Missing Required Flag', 'audit-repo-hygiene requires --repos <owner/repo,...>.', 400);
+  }
+
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? loaded.config.ticketSync.apiBaseUrl;
+  const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
+  const appPrivateKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+  const explicitToken = getOptionalFlag(event.flags, 'token');
+  const getToken =
+    !explicitToken && appId && appPrivateKey
+      ? createGitHubAppTokenProvider({ appId, privateKeyPem: appPrivateKey, apiBaseUrl, timeoutMs: loaded.config.ticketSync.timeoutMs })
+      : undefined;
+
+  const token =
+    explicitToken ??
+    event.services.resolveEnv('GH_TOKEN') ??
+    event.services.resolveEnv('SYNC_TOKEN') ??
+    event.services.resolveEnv('GITHUB_TOKEN');
+
+  const report = await event.services.auditRepoHygiene({ repos, apiBaseUrl, token, getToken });
+  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const rawText = format === 'markdown' ? formatRepoHygieneMarkdown(report) : undefined;
+
+  if (!report.ok) {
+    return createGovFailure('Repo Hygiene Drift', `Detected ${report.findingCount} repo hygiene finding(s).`, 422, report, rawText);
+  }
+
+  return createGovSuccess(`Repo hygiene verified across ${report.reposChecked} repo(s)`, report, 200, rawText);
 }

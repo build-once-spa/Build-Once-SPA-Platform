@@ -41,6 +41,13 @@ export type {
 } from './deliveryProjectSync.ts';
 export { auditTicketDrift, formatDriftAuditMarkdown } from './auditTicketDrift.ts';
 export {
+  auditRepoHygiene,
+  formatRepoHygieneMarkdown,
+  type AuditRepoHygieneOptions,
+  type RepoHygieneAuditReport,
+  type RepoHygieneRecord,
+} from './auditRepoHygiene.ts';
+export {
   createGitHubAppJwt,
   createGitHubAppTokenProvider,
   normalizePrivateKeyPem,
