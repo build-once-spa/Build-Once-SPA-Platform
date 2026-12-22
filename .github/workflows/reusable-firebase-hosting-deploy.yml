@@ -122,24 +122,103 @@ jobs:
             throw new Error(`Firebase Hosting site check failed (${getRes.status}): ${await getRes.text()}`);
           }
           EOF
-      - name: Deploy to Firebase Hosting (Spark / Blaze)
+      - name: Deploy to Firebase Hosting (Spark / Blaze, REST v1beta1)
         id: fb-deploy
         env:
           GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
+          DIST_DIR: ${{ inputs.dist-dir }}
+          FIREBASE_SITE_ID: ${{ inputs.firebase-site-id }}
+          CHANNEL_ID: ${{ inputs.channel-id }}
+          PREVIEW_EXPIRES: ${{ inputs.preview-expires }}
         run: |
-          cd "${{ inputs.dist-dir }}"
-          if [ "${{ inputs.channel-id }}" = "live" ]; then
-            npx --yes firebase-tools deploy --only "hosting:${{ inputs.firebase-site-id }}" --project "${{ inputs.gcp-project-id }}" --message "sha:$GITHUB_SHA" --non-interactive
-            echo "url=https://${{ inputs.firebase-site-id }}.web.app/" >> "$GITHUB_OUTPUT"
-          else
-            OUT="$(npx --yes firebase-tools hosting:channel:deploy "${{ inputs.channel-id }}" --only "${{ inputs.firebase-site-id }}" --project "${{ inputs.gcp-project-id }}" --expires "${{ inputs.preview-expires }}" --json --non-interactive)"
-            URL="$(node -e "const d = JSON.parse(process.argv[1]); const first = Object.values(d.result || {})[0]; console.log((first && first.url ? first.url : '').replace(/\/+$/, '') + '/');" "$OUT")"
-            if [ -z "$URL" ] || [ "$URL" = "/" ]; then
-              URL="https://${{ inputs.firebase-site-id }}--${{ inputs.channel-id }}.web.app/"
-            fi
-            echo "url=$URL" >> "$GITHUB_OUTPUT"
-            echo "Preview URL: $URL"
-          fi
+          node --input-type=module <<'EOF'
+          import crypto from 'node:crypto';
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          import zlib from 'node:zlib';
+
+          const distDir = path.resolve(process.env.DIST_DIR);
+          const siteId = process.env.FIREBASE_SITE_ID.trim();
+          const channelId = (process.env.CHANNEL_ID || 'live').trim();
+          const token = process.env.GOOGLE_OAUTH_ACCESS_TOKEN;
+          const apiBase = 'https://firebasehosting.googleapis.com';
+          const sha = process.env.GITHUB_SHA || 'local';
+
+          async function apiJson(method, endpoint, body) {
+            const headers = { Accept: 'application/json', Authorization: `Bearer ${token}` };
+            if (body !== undefined) headers['Content-Type'] = 'application/json';
+            const res = await fetch(`${apiBase}${endpoint}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+            const text = await res.text();
+            if (!res.ok) throw new Error(`Firebase Hosting API ${method} ${endpoint} failed (${res.status}): ${text.slice(0, 400)}`);
+            return text ? JSON.parse(text) : {};
+          }
+
+          async function collectFiles(dir, prefix = '') {
+            const out = [];
+            for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+              if (entry.name.startsWith('.') || entry.name === 'firebase.json' || entry.name === 'node_modules') continue;
+              const full = path.join(dir, entry.name);
+              const rel = `${prefix}/${entry.name}`;
+              if (entry.isDirectory()) out.push(...(await collectFiles(full, rel)));
+              else out.push({ urlPath: rel, full });
+            }
+            return out;
+          }
+
+          const fbCfg = JSON.parse(await fs.readFile(path.join(distDir, 'firebase.json'), 'utf8'));
+          const site = encodeURIComponent(siteId);
+          const restRewrites = (fbCfg.hosting.rewrites || []).map((r) => ({ glob: r.source, path: r.destination }));
+          const restHeaders = (fbCfg.hosting.headers || []).map((h) => ({
+            glob: h.source,
+            headers: Object.fromEntries((h.headers || []).map((kv) => [kv.key, kv.value])),
+          }));
+          const version = await apiJson('POST', `/v1beta1/sites/${site}/versions`, {
+            config: { rewrites: restRewrites, headers: restHeaders },
+          });
+
+          const rawFiles = await collectFiles(distDir);
+          const filesMap = {};
+          const byHash = new Map();
+          for (const item of rawFiles) {
+            const gz = zlib.gzipSync(await fs.readFile(item.full));
+            const hash = crypto.createHash('sha256').update(gz).digest('hex');
+            filesMap[item.urlPath] = hash;
+            if (!byHash.has(hash)) byHash.set(hash, gz);
+          }
+
+          const pop = await apiJson('POST', `/v1beta1/${version.name}:populateFiles`, { files: filesMap });
+          const required = pop.uploadRequiredHashes || [];
+          for (const hash of required) {
+            const up = await fetch(`${pop.uploadUrl}/${hash}`, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' },
+              body: new Uint8Array(byHash.get(hash)),
+            });
+            if (!up.ok) throw new Error(`Upload failed for hash ${hash} (${up.status}): ${await up.text()}`);
+          }
+
+          await apiJson('PATCH', `/v1beta1/${version.name}?update_mask=status`, { status: 'FINALIZED' });
+
+          let liveUrl = `https://${siteId}.web.app/`;
+          if (channelId === 'live') {
+            await apiJson('POST', `/v1beta1/sites/${site}/releases?versionName=${encodeURIComponent(version.name)}`, { message: `sha:${sha}` });
+          } else {
+            const chan = encodeURIComponent(channelId);
+            const daysMatch = /^(\d+)d$/i.exec((process.env.PREVIEW_EXPIRES || '14d').trim());
+            const ttlSec = daysMatch ? Number(daysMatch[1]) * 86400 : 1209600;
+            let channelObj;
+            try {
+              channelObj = await apiJson('POST', `/v1beta1/sites/${site}/channels?channelId=${chan}`, { ttl: `${ttlSec}s` });
+            } catch {
+              channelObj = await apiJson('PATCH', `/v1beta1/sites/${site}/channels/${chan}?updateMask=ttl`, { ttl: `${ttlSec}s` });
+            }
+            await apiJson('POST', `/v1beta1/sites/${site}/channels/${chan}/releases?versionName=${encodeURIComponent(version.name)}`, { message: `sha:${sha}` });
+            if (channelObj.url) liveUrl = `${channelObj.url.replace(/\/+$/, '')}/`;
+          }
+
+          await fs.appendFile(process.env.GITHUB_OUTPUT, `url=${liveUrl}\n`);
+          console.log(`Deployed ${rawFiles.length} files (${required.length} uploaded) -> ${liveUrl}`);
+          EOF
       - name: Post-deploy live HTTP + headless Chromium regression
         id: live-verify
         continue-on-error: true
