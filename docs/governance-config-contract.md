@@ -1,0 +1,128 @@
+<div align="center">
+
+# Governance: `GovernanceConfig` Schema & Preset Expansion Contract
+
+**Complete source-verified data contract for `build-once-spa.config.ts` (`lint`, `coverage`, `rfcScore`, `spec/product-spec.json`, `changesetPolicy`, `ticketSync`, `delivery`, `aiContext`) and all 5 composable presets.**
+
+[![RFC-001 §10.10](https://img.shields.io/badge/RFC--001-10.10_Data_Contract-22c55e.svg)](#governanceconfig-data-contract)
+[![Zero Black-Box Presets](https://img.shields.io/badge/Presets-5_Explicit_Overlays-0ea5e9.svg)](#built-in-preset-expansions)
+
+**Jump to:** [**← Governance Hub**](../packages/governance/README.md) · [**Discovery & Precedence →**](#configuration-discovery--precedence) · [**Schema Reference →**](#governanceconfig-data-contract) · [**RFC-005 Product Spec →**](#opt-in-rfc-005-product-spec-contract-specproduct-specjson) · [**Presets Matrix →**](#built-in-preset-expansions)
+
+</div>
+
+---
+
+## Configuration Discovery & Precedence
+
+`loadGovernanceConfig(rootDir, explicitPath?)` resolves configuration deterministically from highest to lowest priority:
+
+1. **CLI flags** (`--min-lines`, `--ref`, `--language`, `--typing-strictness`, `--sarif-in`, `--floor`, `--no-ticket-required`)
+2. **Environment variables** (`GOV_APP_ID`, `GOV_APP_PRIVATE_KEY`, `SYNC_TOKEN`, `GITHUB_TOKEN`, `JIRA_LIVE_URL`, `GITLAB_TOKEN`, `PR_TITLE`, `PR_BODY`, `PR_AUTHOR`, `PR_HEAD_BRANCH`)
+3. **Explicit `--config <path>`**
+4. **Auto-discovered root file** (first match wins): `build-once-spa.config.ts` → `build-once-spa.config.mjs` → `build-once-spa.config.json` → `package.json` `"buildOnceSpa"`
+5. **`presets: [...]`** applied left-to-right on top of `extends`
+6. **`extends: "<path-or-pkg>"`** resolved recursively (cycles throw)
+7. **Built-in `DEFAULT_GOVERNANCE_CONFIG`**
+
+> **Array Merge Semantics:** **Union (dedupe)** appends and deduplicates child arrays; **Replace** overwrites the parent array.
+
+---
+
+## `GovernanceConfig` Data Contract
+
+All TypeScript interfaces are exported from `@build-once-spa/governance` (`src/config/types.ts`).
+
+### `lint` (`LintConfig`)
+
+| Field | Type | Default | Merge | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `lint.skipDirs` | `readonly string[]` | `['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage']` | Union (dedupe) | Directory basenames skipped during recursive lint traversal. |
+| `lint.allowedCastFiles` | `readonly string[]` | `[]` | Union (dedupe) | File basenames permitted narrow DOM/adapter casts. |
+| `lint.forbiddenImports` | `readonly string[]` | `[]` | Union (dedupe) | Package/module specifiers banned from `import`/`require`. |
+| `lint.boundaryDirs.{platform,selectors,controllers}` | `readonly string[]` | `['platform']` / `['selectors', 'store']` / `['controllers']` | Replace | Folders allowed UA/vendor globals, nested store reads, or forbidden raw `process.env.*`. |
+| `lint.readability.{maxBlockStatements,minStatementsForSpanCheck,maxBlockLines,requireExportedJsDoc}` | `number \| boolean` | `7` / `4` / `12` / `true` | Replace | RFC-001 §7.5 semantic blank-line phase breaks and exported contract JSDoc enforcement. |
+
+### `coverage` (`CoverageConfig`)
+
+| Field | Type | Default | Merge | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `coverage.{minLines,minBranches,minFuncs}` | `number` | `80` / `75` / `80` | Replace | Minimum coverage floor percentages (`0`–`100`). |
+| `coverage.includes` / `coverage.excludes` | `readonly string[]` | `[]` / `['**/__tests__/**']` | Replace / Union | Globs passed to Node `--test-coverage-{include,exclude}`. |
+| `coverage.tests` | `readonly string[]` | `[]` | Replace | Default test file paths/globs when `--tests` is omitted. |
+
+### `rfcScore` (`RfcScoreConfig`)
+
+| Field | Type | Default | Merge | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `rfcScore.{rfcRepo,rfcRef,rawBaseUrl,manifestPath}` | `string` | `'bbcawodu/engineering-rfcs'` / `'v2.17'` / `'https://raw.githubusercontent.com'` / `'rules/rfc-manifest.json'` | Replace | Executable RFC manifest source coordinates (`FM-1` blocks floating refs). |
+| `rfcScore.{baseRef,failUnder,warnUnder,failOnMust}` | `string \| number \| boolean` | `'origin/main'` / `85` / `95` / `true` | Replace | Diff scope base ref, blocking score floor (`422`), warning threshold, and `MUST` gate. |
+| `rfcScore.{floatingRefs,fetchTimeoutMs,aiEndpoint,aiModel}` | `string[] \| number \| string` | `['main','master','head','develop']` / `5000` / GitHub Models / `'openai/gpt-4o-mini'` | Replace | Blocked floating refs, remote timeout before offline fallback (`FM-4`), and non-blocking `--ai-advisory` endpoint (`FM-2`). |
+
+### Opt-In RFC-005 Product Spec Contract (`spec/product-spec.json`)
+
+`runRfcScore` runs `validateProductSpecContract(rootDir)` **only when `spec/product-spec.json` exists** (`0ms` skip otherwise; `<50ms` static binding check emitting `RFC-005-PRODUCT-SPEC-CONTRACT` `MUST` penalty `15` on violations):
+
+| Field | Type | Required | Default | Constraints & Semantics |
+| :--- | :--- | :---: | :--- | :--- |
+| `schemaVersion` | `'1.0'` | Yes | — | Exact literal `'1.0'`. |
+| `product` / `surfaces` | `string` / `string[]` | Recommended | — | Surface name and targets (`desktop-web`, `mobile-web`, `smart-tv`, `demo`). |
+| `invariants[].id` / `category` | `string` / `'visual'\|'interaction'\|'business'\|'performance'` | Yes / Rec. | — | Unique ID matching `/^SPEC-(VIS\|INT\|BIZ\|PERF)-[A-Z0-9-]+$/` aligned with `category`. |
+| `invariants[].blocking` | `boolean` | No | `true` | When `false` and `testFile` is omitted, binding check is advisory. |
+| `invariants[].verification.{testFile,testTag}` | `string` | Yes *(blocking)* / No | — / `id` | Repo-relative test path (traversal rejected) containing `testTag` (flat `testFile`/`testTag` shorthands accepted). |
+
+### `changesetPolicy` (`ChangesetPolicyConfig`, deprecated alias `prPolicy` sunset `0.2.0`)
+
+| Field | Type | Default | Merge | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `templatePaths` | `readonly string[]` | `.github/PULL_REQUEST_TEMPLATE.md`, `.gitlab/merge_request_templates/Default.md`, ... | Replace | Candidate changeset templates verified by `check-quality`. |
+| `requiredTemplateSections` / `requiredPrBodySections` | `readonly string[]` | `['PR Checklist','Overview','Description','Reviewer Roles','Testing Instructions','Operational Readiness Checklist']` / last 4 | Replace | Headings enforced in templates and changeset descriptions. |
+| `previewCommentMarker` / `previewRetentionDays` | `string` / `number` | `'<!-- build-once-spa-preview-comment -->'` / `14` | Replace | Idempotent preview comment marker and retention days. |
+| `conventionalTitle` | `boolean \| ConventionalTitleConfig` | `{ enabled: true, types: ['feat','fix','refactor','docs','chore','ci','test','perf','build','revert'], requireScope: false }` | Merge | Conventional Commit title enforcement. |
+| `diffSizeBudget.{warnLines,maxLines,exemptLabels,excludeGlobs}` | `number \| string[]` | `400` / `1000` / `['chore:large-diff-approved']` / lockfiles + `dist/**` | Replace / Union | PR diff size soft warn and hard ceiling (downgraded to warn with exempt label). |
+| `visualEvidence.{enabled,uiGlobs,excludeGlobs,exemptLabels,surfaces,sharedUiGlobs}` | `boolean \| string[] \| Surface[]` | `true`, UI globs, `['chore:no-ui-visual-change']`, `[]`, `[]` | Replace / Union | Diff-scoped RFC-005 §2.6 `2×N` Before & After visual evidence enforcement (`PM-003`). |
+| `operationalChecklist.{enabled,mode}` | `boolean` / `'warn'\|'error'` | `true` / `'warn'` | Replace | Universal Floor (4 items) + 5 diff-scoped context domains (`render-checklist`). |
+| `publishSafety.{enabled,forbiddenFiles,forbiddenContentPatterns}` | `boolean \| string[]` | `true`, `.env`/`.DS_Store`/`*.pem`/`*.key`, AWS/private-key regexes | Replace / Union | Pre-publish secret and forbidden-file scanner. |
+| `ticketPolicy.{required,closingKeywords,exemptLabels,exemptActors,exemptBranches,allowCrossRepo}` | `boolean \| string[]` | `true`, `close/fix/resolve*`, `['chore:no-ticket','hotfix','dependencies']`, bots, `['release/*']`, `true` | Replace / Union | Closing ticket linkage (`#N`, `owner/repo#N`, `PROJ-123`) and zero-friction exemptions. |
+
+### `ticketSync` (`TicketSyncConfig`) & `delivery` (`DeliveryConfig`)
+
+| Field | Type | Default | Merge | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `ticketSync.{apiBaseUrl,graphqlUrl,timeoutMs}` | `string \| number` | `'https://api.github.com'` / `.../graphql` / `10000` | Replace | Tracker API endpoints and `AbortSignal` timeout. |
+| `ticketSync.{autoCloseParent,idempotentProgressComment,progressCommentMarker}` | `boolean \| string` | `true` / `true` / `'<!-- bos-parent-issue-sync -->'` | Replace | Parent Epic auto-close on `100%` sub-item completion and idempotent rollup comment. |
+| `ticketSync.projectBoard` | `ProjectBoardSyncConfig \| undefined` | `undefined` | Shallow merge | Optional Projects v2 coordinates (`projectId`, `statusFieldId`, option IDs). |
+| `ticketSync.driftAudit.{lookbackDays,maxOpenHoursAfterMerge,ignoreRepos,ignoreLabels}` | `number \| string[]` | `7` / `24` / `[]` / `['chore:no-ticket','hotfix','dependencies']` | Replace / Union | Weekly ticket drift audit thresholds and exclusions. |
+| `delivery.verification.{floor,preProdFloor,postProdFloor,ledgerCommentMarker}` | `VerificationFloor \| string` | `'agentic'` / inherits `floor` / `'<!-- bos-verification-ledger -->'` | Replace | Tiered verification policy (`agentic < dev < qa`, Gold Standard `'all'`/`'qa'`). Full contract: [`./tiered-verification-delivery-fsm.md`](./tiered-verification-delivery-fsm.md). |
+
+### `aiContext` (`AiContextConfig`)
+
+Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, etc.) with `16,384 B` always-loaded budget and manifest RFC pins (canonical CLI: `@build-once-spa/agentic`, deprecated shim `build-once-gov context` sunset `0.2.0`). Background: [`./ai-context-portability.md`](./ai-context-portability.md).
+
+| Field | Type | Default | Merge | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `aiContext.{sourceDir,coreFile,modulesDir,environmentFile}` | `string` | `'.ai'` / `'core.md'` / `'modules'` / `'modules/environment.md'` | Replace | Single-source layout (`L0` core, indexed modules, dated `L3` env facts). |
+| `aiContext.targets` | `readonly { kind, path }[]` | `[{ kind: 'agents-md', path: 'AGENTS.md' }]` | Replace | Generated adapters (`agents-md \| gemini-md \| claude-md \| copilot-instructions \| cursor-rules \| portable-profile \| custom`). |
+| `aiContext.budgets.alwaysLoadedBytes` | `number` | `16384` | Replace | Maximum always-loaded bytes per rendered adapter. |
+| `aiContext.rfc.{manifestPath,ref}` | `string \| undefined` | `undefined` / `rfcScore.rfcRef` | Replace | Manifest source for generated RFC version pins. |
+| `aiContext.handoff.{path,repos,staleEnvDays}` | `string \| string[] \| number` | `'.ai/handoff.md'` / `[]` / `30` | Replace | Volatile `L4` ledger path, tracked repos, and stale-fact warning threshold. |
+
+---
+
+## Built-In Preset Expansions
+
+| Preset Name | Exact Expanded Settings (`src/config/presets.ts`) |
+| :--- | :--- |
+| `'rfc-001'` | `coverage: { minLines: 80, minBranches: 75, minFuncs: 80 }`, `rfcScore: { failUnder: 85, warnUnder: 95, failOnMust: true }` |
+| `'zero-framework'` | `lint: { forbiddenImports: ['react', 'vue', '@angular/core', 'svelte'] }` |
+| `'spa-app'` | `lint: { skipDirs: ['dist', 'dist-lib', 'dist-legacy', 'dist-workbench'] }`, `changesetPolicy: { diffSizeBudget: { warnLines: 750 } }` |
+| `'backend-service'` | `lint: { boundaryDirs: { controllers: ['controllers', 'handlers'] } }`, `coverage: { minLines: 80, minBranches: 75, minFuncs: 80 }` |
+| `'docs-only'` | `coverage: { minLines: 0, minBranches: 0, minFuncs: 0 }`, `changesetPolicy: { conventionalTitle: true, ticketPolicy: { required: true }, publishSafety: { enabled: true } }` |
+
+---
+
+## Where to Go Next
+
+- Governance hub & CLI quickstart: [`../packages/governance/README.md`](../packages/governance/README.md)
+- Polyglot `[0, 1]` typing topology & BYO RFCs: [`./governance-polyglot-and-byo-rfcs.md`](./governance-polyglot-and-byo-rfcs.md)
+- Provider ports: [`./changeset-provider-port.md`](./changeset-provider-port.md) · [`./task-tracker-provider-port.md`](./task-tracker-provider-port.md) · [`./tiered-verification-delivery-fsm.md`](./tiered-verification-delivery-fsm.md)
