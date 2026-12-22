@@ -12,6 +12,7 @@ import {
   syncParentIssue,
 } from '../tracker/index.ts';
 import { handleSetupAppSecrets } from './appSecretsController.ts';
+import { handleCheckChangeset } from './changesetController.ts';
 import { handleRenderChecklist } from './checklistController.ts';
 import { handleContext } from './contextController.ts';
 import { handleTicketDelivery } from './deliveryController.ts';
@@ -88,6 +89,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'coverage-gate': handleCoverageGate,
   'rfc-score': handleRfcScore,
   'check-quality': handleCheckQuality,
+  'check-changeset': handleCheckChangeset,
   'check-pr': handleCheckPr,
   'render-checklist': handleRenderChecklist,
   'sync-parent-issue': handleSyncParentIssue,

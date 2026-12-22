@@ -124,8 +124,8 @@ export interface TicketLinkPolicyConfig {
   readonly allowCrossRepo?: boolean;
 }
 
-/** Unified PR template, body, title, ticket-link, size, visual evidence, checklist, and safety policy. */
-export interface PrPolicyConfig {
+/** Unified changeset template, body, title, ticket-link, size, visual evidence, checklist, and safety policy. */
+export interface ChangesetPolicyConfig {
   readonly templatePaths?: readonly string[];
   readonly requiredTemplateSections?: readonly string[];
   readonly requiredPrBodySections?: readonly string[];
@@ -138,6 +138,9 @@ export interface PrPolicyConfig {
   readonly publishSafety?: PublishSafetyConfig;
   readonly ticketPolicy?: TicketLinkPolicyConfig;
 }
+
+/** @deprecated Use `ChangesetPolicyConfig` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
+export type PrPolicyConfig = ChangesetPolicyConfig;
 
 /** Optional GitHub Projects v2 field coordinates for automated status transitions. */
 export interface ProjectBoardSyncConfig {
@@ -218,6 +221,8 @@ export interface GovernanceConfig {
   readonly lint?: LintConfig;
   readonly coverage?: CoverageConfig;
   readonly rfcScore?: RfcScoreConfig;
+  readonly changesetPolicy?: ChangesetPolicyConfig;
+  /** @deprecated Use `changesetPolicy` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
   readonly prPolicy?: PrPolicyConfig;
   readonly ticketSync?: TicketSyncConfig;
   readonly aiContext?: AiContextConfig;

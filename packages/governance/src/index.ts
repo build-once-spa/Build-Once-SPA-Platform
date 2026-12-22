@@ -1,3 +1,4 @@
+export * from './changeset/index.ts';
 export * from './cli/index.ts';
 export * from './config/index.ts';
 export * from './context/index.ts';

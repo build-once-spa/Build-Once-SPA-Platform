@@ -6,6 +6,51 @@ import type {
   VisualEvidenceSurfaceConfig,
 } from './types.ts';
 
+/** Fully resolved changeset/PR gate policy with every nested field guaranteed present. */
+export interface ResolvedChangesetPolicyConfig {
+  readonly templatePaths: readonly string[];
+  readonly requiredTemplateSections: readonly string[];
+  readonly requiredPrBodySections: readonly string[];
+  readonly previewCommentMarker: string;
+  readonly previewRetentionDays: number;
+  readonly conventionalTitle: {
+    readonly enabled: boolean;
+    readonly types: readonly string[];
+    readonly requireScope: boolean;
+  };
+  readonly diffSizeBudget: {
+    readonly warnLines: number;
+    readonly maxLines?: number;
+    readonly exemptLabels: readonly string[];
+    readonly excludeGlobs: readonly string[];
+  };
+  readonly visualEvidence: {
+    readonly enabled: boolean;
+    readonly uiGlobs: readonly string[];
+    readonly excludeGlobs: readonly string[];
+    readonly exemptLabels: readonly string[];
+    readonly surfaces: readonly VisualEvidenceSurfaceConfig[];
+    readonly sharedUiGlobs: readonly string[];
+  };
+  readonly operationalChecklist: {
+    readonly enabled: boolean;
+    readonly mode: 'warn' | 'error';
+  };
+  readonly publishSafety: {
+    readonly enabled: boolean;
+    readonly forbiddenFiles: readonly string[];
+    readonly forbiddenContentPatterns: readonly string[];
+  };
+  readonly ticketPolicy: {
+    readonly required: boolean;
+    readonly closingKeywords: readonly string[];
+    readonly exemptLabels: readonly string[];
+    readonly exemptActors: readonly string[];
+    readonly exemptBranches: readonly string[];
+    readonly allowCrossRepo: boolean;
+  };
+}
+
 /** Fully resolved governance configuration with every nested field guaranteed present. */
 export interface ResolvedGovernanceConfig {
   readonly presets: readonly GovernancePresetName[];
@@ -49,49 +94,8 @@ export interface ResolvedGovernanceConfig {
     readonly aiEndpoint: string;
     readonly aiModel: string;
   };
-  readonly prPolicy: {
-    readonly templatePaths: readonly string[];
-    readonly requiredTemplateSections: readonly string[];
-    readonly requiredPrBodySections: readonly string[];
-    readonly previewCommentMarker: string;
-    readonly previewRetentionDays: number;
-    readonly conventionalTitle: {
-      readonly enabled: boolean;
-      readonly types: readonly string[];
-      readonly requireScope: boolean;
-    };
-    readonly diffSizeBudget: {
-      readonly warnLines: number;
-      readonly maxLines?: number;
-      readonly exemptLabels: readonly string[];
-      readonly excludeGlobs: readonly string[];
-    };
-    readonly visualEvidence: {
-      readonly enabled: boolean;
-      readonly uiGlobs: readonly string[];
-      readonly excludeGlobs: readonly string[];
-      readonly exemptLabels: readonly string[];
-      readonly surfaces: readonly VisualEvidenceSurfaceConfig[];
-      readonly sharedUiGlobs: readonly string[];
-    };
-    readonly operationalChecklist: {
-      readonly enabled: boolean;
-      readonly mode: 'warn' | 'error';
-    };
-    readonly publishSafety: {
-      readonly enabled: boolean;
-      readonly forbiddenFiles: readonly string[];
-      readonly forbiddenContentPatterns: readonly string[];
-    };
-    readonly ticketPolicy: {
-      readonly required: boolean;
-      readonly closingKeywords: readonly string[];
-      readonly exemptLabels: readonly string[];
-      readonly exemptActors: readonly string[];
-      readonly exemptBranches: readonly string[];
-      readonly allowCrossRepo: boolean;
-    };
-  };
+  readonly prPolicy: ResolvedChangesetPolicyConfig;
+  readonly changesetPolicy: ResolvedChangesetPolicyConfig;
   readonly ticketSync: {
     readonly apiBaseUrl: string;
     readonly graphqlUrl: string;

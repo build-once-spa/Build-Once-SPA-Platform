@@ -2,23 +2,30 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { DEFAULT_PR_POLICY } from '../config/defaults.ts';
 
-/** Default HTML comment marker used for idempotent live PR preview comments. */
-export const PR_COMMENT_MARKER = DEFAULT_PR_POLICY.previewCommentMarker;
+/** Default HTML comment marker used for idempotent live changeset preview comments. */
+export const CHANGESET_COMMENT_MARKER = DEFAULT_PR_POLICY.previewCommentMarker;
 
-/** Default required markdown sections verified inside `.github/PULL_REQUEST_TEMPLATE.md`. */
+/** @deprecated Use `CHANGESET_COMMENT_MARKER` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
+export const PR_COMMENT_MARKER = CHANGESET_COMMENT_MARKER;
+
+/** Default required markdown sections verified inside repository PR/MR templates. */
 export const REQUIRED_PR_TEMPLATE_SECTIONS: readonly string[] = Object.freeze([
   ...DEFAULT_PR_POLICY.requiredTemplateSections,
 ]);
 
-/** Deployment metadata rendered into an idempotent GitHub PR preview status comment. */
-export interface RenderPrCommentInput {
+/** Deployment metadata rendered into an idempotent changeset preview status comment. */
+export interface RenderChangesetCommentInput {
   readonly previewUrl: string;
   readonly manifestUrl: string;
   readonly commitSha: string;
   readonly retentionDays?: number;
+  readonly retentionMechanism?: string;
   readonly verified?: boolean;
   readonly commentMarker?: string;
 }
+
+/** @deprecated Use `RenderChangesetCommentInput` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
+export type RenderPrCommentInput = RenderChangesetCommentInput;
 
 /** Outcome of checking a PR template or PR body against required section headings. */
 export interface PrTemplateValidationResult {
@@ -39,9 +46,11 @@ export interface RepoQualityContractResult {
   readonly missingSections: readonly string[];
 }
 
-export function renderPrPreviewComment(input: RenderPrCommentInput): string {
+/** Renders a provider-neutral live preview status comment for a GitHub PR or GitLab MR. */
+export function renderChangesetPreviewComment(input: RenderChangesetCommentInput): string {
   const retentionDays = input.retentionDays ?? DEFAULT_PR_POLICY.previewRetentionDays;
-  const marker = input.commentMarker ?? PR_COMMENT_MARKER;
+  const retentionMechanism = input.retentionMechanism ?? 'configured storage lifecycle policy';
+  const marker = input.commentMarker ?? CHANGESET_COMMENT_MARKER;
   const statusLine =
     input.verified === undefined
       ? '- **Smoke Verification:** Pending'
@@ -51,14 +60,19 @@ export function renderPrPreviewComment(input: RenderPrCommentInput): string {
 
   return [
     marker,
-    '### Live PR Preview Deployed',
+    '### Live Changeset Preview Deployed',
     '',
     `- **Preview URL:** ${input.previewUrl}`,
     `- **Build Manifest:** ${input.manifestUrl}`,
     `- **Commit:** \`${input.commitSha.slice(0, 8)}\``,
     statusLine,
-    `- **Retention:** Automatically expires ${retentionDays} days after last update via S3 lifecycle rule.`,
+    `- **Retention:** Automatically expires ${retentionDays} days after last update via ${retentionMechanism}.`,
   ].join('\n');
+}
+
+/** @deprecated Use `renderChangesetPreviewComment` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
+export function renderPrPreviewComment(input: RenderPrCommentInput): string {
+  return renderChangesetPreviewComment(input);
 }
 
 export function validatePrTemplateContent(
