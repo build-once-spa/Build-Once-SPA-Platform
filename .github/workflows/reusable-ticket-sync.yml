@@ -74,7 +74,7 @@ on:
       gov-cli:
         description: Command prefix invoking @build-once-spa/governance CLI
         type: string
-        default: npx --yes @build-once-spa/governance@0.1.11
+        default: npx --yes @build-once-spa/governance@0.1.12
     secrets:
       GOV_APP_ID:
         description: Optional GitHub App ID or Client ID for dynamic per-owner 1-hour tokens

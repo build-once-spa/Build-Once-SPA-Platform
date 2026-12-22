@@ -160,10 +160,16 @@ export async function handleTicketDelivery(
   const explicitToken = getOptionalFlag(event.flags, 'token');
   const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
   const appPrivateKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+
   const getToken = !explicitToken && appId && appPrivateKey
     ? createGitHubAppTokenProvider({ appId, privateKeyPem: appPrivateKey, apiBaseUrl, timeoutMs: cfg.timeoutMs })
     : undefined;
-  const token = getToken ? undefined : (explicitToken ?? event.services.resolveEnv('SYNC_TOKEN') ?? event.services.resolveEnv('GITHUB_TOKEN'));
+  const fallbackToken =
+    explicitToken ??
+    event.services.resolveEnv('SYNC_TOKEN') ??
+    event.services.resolveEnv('GH_TOKEN') ??
+    event.services.resolveEnv('GITHUB_TOKEN');
+  const token = getToken ? undefined : fallbackToken;
 
   const cfgFloor = verificationStage === 'pre-prod'
     ? loaded.config.delivery.verification.preProdFloor
@@ -177,7 +183,7 @@ export async function handleTicketDelivery(
     failureReason: getOptionalFlag(event.flags, 'reason'), verificationTier, verificationStage,
     verifier: verifierFlag, verificationFloor,
     ledgerCommentMarker: loaded.config.delivery.verification.ledgerCommentMarker,
-    dryRun: Boolean(event.flags['dry-run']), token, getToken, apiBaseUrl, graphqlUrl: cfg.graphqlUrl, timeoutMs: cfg.timeoutMs,
+    dryRun: Boolean(event.flags['dry-run']), token, fallbackToken, getToken, apiBaseUrl, graphqlUrl: cfg.graphqlUrl, timeoutMs: cfg.timeoutMs,
   });
 
   return createGovSuccess(`Applied "${eventFlag}" transition to ${report.results.length} issue(s) in ${report.repo}`, report);

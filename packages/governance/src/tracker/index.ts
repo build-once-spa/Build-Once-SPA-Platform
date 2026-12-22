@@ -65,6 +65,19 @@ export { createJiraTaskTrackerAdapter } from './jiraTaskTrackerAdapter.ts';
 export type { JiraTaskTrackerAdapterOptions } from './jiraTaskTrackerAdapter.ts';
 export { syncParentIssue } from './syncParentIssue.ts';
 export {
+  applyGitHubParentDeliveryMutation,
+  computeParentDeliveryRollup,
+  renderParentRollupComment,
+  rollupDeliveryStateToEvent,
+} from './parentRollup.ts';
+export type {
+  ChildDeliverySummary,
+  ParentRollupDecision,
+  ParentRollupMutationAuth,
+} from './parentRollup.ts';
+export { reconcileRepositoryTicketsAndBoards } from './boardReconciler.ts';
+export type { ReconcileBoardsOptions, ReconcileBoardsReport } from './boardReconciler.ts';
+export {
   applyWorkItemDeliveryTransitions,
   extractDeliveryWorkItemRefs,
   formatWorkItemRef,

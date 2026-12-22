@@ -2,6 +2,7 @@ import { DEFAULT_TICKET_SYNC_POLICY } from '../config/defaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types.ts';
 import { extractClosingTicketRefs } from '../pr/prGate.ts';
 import type { DeliveryEvent } from './deliveryTypes.ts';
+import { computeParentDeliveryRollup, rollupDeliveryStateToEvent } from './parentRollup.ts';
 import type {
   TaskTrackerAdapter,
   WorkItemDeliveryBatchReport,
@@ -120,10 +121,12 @@ export async function syncParentWorkItem(
   }
 
   const { parent } = hierarchy;
-  const closedCount = parent.children.filter((c) => c.state === 'CLOSED').length;
-  const totalCount = parent.children.length;
-  const allClosed = totalCount > 0 && closedCount === totalCount;
-  const shouldClose = allClosed && policy.autoCloseParent && parent.state !== 'CLOSED';
+  const decision = computeParentDeliveryRollup(
+    parent.children.map((c) => ({ state: c.state, deliveryState: c.deliveryState })),
+  );
+  const closedCount = decision.completedCount;
+  const totalCount = decision.totalCount;
+  const allClosed = decision.issueState === 'closed';
   const parentRefLabel = formatWorkItemRef(parent.ref);
 
   let updatedComment = false;
@@ -134,14 +137,28 @@ export async function syncParentWorkItem(
   }
 
   let closedParent = false;
-  if (shouldClose && !dryRun) {
-    await adapter.transitionDeliveryState(parent.ref, 'live-verified', { commitSha: 'sub-items-complete' });
-    closedParent = true;
+  let syncedProjects: number | undefined;
+  if (!dryRun && decision.deliveryState) {
+    const shouldTransition =
+      (decision.issueState === 'closed' && policy.autoCloseParent && parent.state !== 'CLOSED') ||
+      parent.deliveryState !== decision.deliveryState;
+    if (shouldTransition) {
+      const event = rollupDeliveryStateToEvent(decision.deliveryState);
+      await adapter.transitionDeliveryState(parent.ref, event, { commitSha: 'sub-items-rollup' });
+      if (decision.issueState === 'closed') closedParent = true;
+    }
+    if (adapter.capabilities.boardSync) {
+      syncedProjects = await adapter.syncBoardFields(parent.ref, decision.deliveryState);
+    }
   }
 
   const summary = closedParent
-    ? `Closed parent ${parentRefLabel} (${closedCount}/${totalCount} sub-items complete).`
-    : `Synced parent ${parentRefLabel} (${closedCount}/${totalCount} sub-items complete${dryRun ? ', dry-run' : ''}).`;
+    ? `Closed parent ${parentRefLabel} (${closedCount}/${totalCount} sub-items complete -> ${decision.boardColumn}).`
+    : `Synced parent ${parentRefLabel} (${closedCount}/${totalCount} sub-items complete -> ${decision.boardColumn}${dryRun ? ', dry-run' : ''}).`;
 
-  return { ok: true, hasParent: true, parentRef: parentRefLabel, closedCount, totalCount, closedParent, updatedComment, summary };
+  return {
+    ok: true, hasParent: true, parentRef: parentRefLabel, closedCount, totalCount,
+    closedParent, updatedComment, parentDeliveryState: decision.deliveryState, boardColumn: decision.boardColumn,
+    ...(syncedProjects !== undefined ? { syncedProjects } : {}), summary,
+  };
 }

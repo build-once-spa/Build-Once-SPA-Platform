@@ -1,5 +1,5 @@
 import type { GitHubTokenProvider } from './githubAppAuth.ts';
-import type { TrackerFetchLike } from './types.ts';
+import type { ParentSyncResult, TrackerFetchLike } from './types.ts';
 import type {
   VerificationFloor,
   VerificationFloorEvaluation,
@@ -117,7 +117,9 @@ export interface ApplyDeliveryTransitionOptions {
   readonly ledgerCommentMarker?: string;
   readonly dryRun?: boolean;
   readonly syncProjects?: boolean;
+  readonly cascadeParentRollup?: boolean;
   readonly token?: string;
+  readonly fallbackToken?: string;
   readonly getToken?: GitHubTokenProvider;
   readonly apiBaseUrl?: string;
   readonly graphqlUrl?: string;
@@ -141,4 +143,5 @@ export interface ApplyDeliveryTransitionReport {
   readonly event: DeliveryEvent;
   readonly dryRun: boolean;
   readonly results: readonly DeliveryIssueActionResult[];
+  readonly parentRollups?: readonly ParentSyncResult[];
 }

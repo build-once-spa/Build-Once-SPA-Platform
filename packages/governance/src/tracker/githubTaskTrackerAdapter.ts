@@ -38,8 +38,10 @@ export function createGitHubTaskTrackerAdapter(options: GitHubTrackerAdapterOpti
       const rec = await legacy.getIssueHierarchy({ owner: gh.owner, repo: gh.repo, number: gh.number });
 
       return {
-        item: toGitHubNode(rec.issue),
-        parent: rec.parent ? { ...toGitHubNode(rec.parent), children: rec.parent.subIssues.map((s) => toGitHubNode(s)) } : null,
+        item: toGitHubNode(rec.issue, rec.issue.labels ?? []),
+        parent: rec.parent
+          ? { ...toGitHubNode(rec.parent, rec.parent.labels ?? []), children: rec.parent.subIssues.map((s) => toGitHubNode(s, s.labels ?? [])) }
+          : null,
       };
     },
 

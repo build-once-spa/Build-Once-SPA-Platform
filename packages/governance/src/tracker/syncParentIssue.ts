@@ -1,35 +1,25 @@
 import { DEFAULT_TICKET_SYNC_POLICY } from '../config/defaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types.ts';
-import type { IssueRef, IssueTrackerAdapter, ParentSyncResult, SubIssueNode } from './types.ts';
+import { resolveCurrentDeliveryState } from './deliveryFsm.ts';
+import {
+  applyGitHubParentDeliveryMutation,
+  computeParentDeliveryRollup,
+  renderParentRollupComment,
+  type ParentRollupMutationAuth,
+} from './parentRollup.ts';
+import type { IssueRef, IssueTrackerAdapter, ParentSyncResult } from './types.ts';
 
 function formatRef(ref: IssueRef): string {
   return `${ref.owner}/${ref.repo}#${ref.number}`;
 }
 
-function renderProgressComment(
-  marker: string,
-  subIssues: readonly SubIssueNode[],
-  allClosed: boolean,
-): string {
-  const closedCount = subIssues.filter((s) => s.state === 'CLOSED').length;
-  const header = allClosed
-    ? `### ✅ All ${closedCount}/${subIssues.length} Sub-Issues Complete`
-    : `### 🔄 Sub-Issue Rollup Progress: **${closedCount}/${subIssues.length}** Complete`;
-
-  const rows = subIssues.map((sub) => {
-    const box = sub.state === 'CLOSED' ? '[x]' : '[ ]';
-    return `- ${box} ${formatRef(sub.ref)} — ${sub.title}`;
-  });
-
-  return [marker, header, '', ...rows].join('\n');
-}
-
-/** Evaluates a sub-issue's parent Epic, updates its idempotent progress comment, and auto-closes when 100% done. */
+/** Evaluates a sub-issue's parent Epic, updates its progress comment, delivery label, open/closed state, and ProjectV2 board. */
 export async function syncParentIssue(
   adapter: IssueTrackerAdapter,
   target: IssueRef,
   policy: ResolvedGovernanceConfig['ticketSync'] = DEFAULT_TICKET_SYNC_POLICY,
   dryRun = false,
+  mutationAuth?: ParentRollupMutationAuth,
 ): Promise<ParentSyncResult> {
   const hierarchy = await adapter.getIssueHierarchy(target);
   if (!hierarchy.parent) {
@@ -46,16 +36,19 @@ export async function syncParentIssue(
 
   const { parent } = hierarchy;
   const subIssues = parent.subIssues;
-  const closedCount = subIssues.filter((s) => s.state === 'CLOSED').length;
-  const totalCount = subIssues.length;
+  const decision = computeParentDeliveryRollup(
+    subIssues.map((s) => ({ state: s.state, deliveryState: resolveCurrentDeliveryState(s.labels ?? []) })),
+  );
+  const closedCount = decision.completedCount;
+  const totalCount = decision.totalCount;
 
-  const allClosed = totalCount > 0 && closedCount === totalCount;
-  const shouldClose = allClosed && policy.autoCloseParent && parent.state !== 'CLOSED';
+  const shouldClose = decision.issueState === 'closed' && policy.autoCloseParent && parent.state !== 'CLOSED';
+  const shouldReopen = decision.issueState === 'open' && policy.autoCloseParent && parent.state === 'CLOSED';
   const parentRefLabel = formatRef(parent.ref);
 
   let updatedComment = false;
   if (policy.idempotentProgressComment && !dryRun) {
-    const commentBody = renderProgressComment(policy.progressCommentMarker, subIssues, allClosed);
+    const commentBody = renderParentRollupComment(policy.progressCommentMarker, subIssues, decision);
     await adapter.upsertMarkedComment(parent.ref, policy.progressCommentMarker, commentBody);
     updatedComment = true;
   }
@@ -64,11 +57,19 @@ export async function syncParentIssue(
   if (shouldClose && !dryRun) {
     await adapter.updateIssueState(parent.ref, 'closed');
     closedParent = true;
+  } else if (shouldReopen && !dryRun) {
+    await adapter.updateIssueState(parent.ref, 'open');
+  }
+
+  let syncedProjects: number | undefined;
+  if (mutationAuth && !dryRun) {
+    const res = await applyGitHubParentDeliveryMutation(parent, decision, mutationAuth);
+    syncedProjects = res.syncedProjects;
   }
 
   const summary = closedParent
-    ? `Closed parent ${parentRefLabel} (${closedCount}/${totalCount} sub-issues complete).`
-    : `Synced parent ${parentRefLabel} (${closedCount}/${totalCount} sub-issues complete${dryRun ? ', dry-run' : ''}).`;
+    ? `Closed parent ${parentRefLabel} (${closedCount}/${totalCount} sub-issues complete -> ${decision.boardColumn}).`
+    : `Synced parent ${parentRefLabel} (${closedCount}/${totalCount} sub-issues complete -> ${decision.boardColumn}${dryRun ? ', dry-run' : ''}).`;
 
   return {
     ok: true,
@@ -78,6 +79,9 @@ export async function syncParentIssue(
     totalCount,
     closedParent,
     updatedComment,
+    parentDeliveryState: decision.deliveryState,
+    boardColumn: decision.boardColumn,
+    ...(syncedProjects !== undefined ? { syncedProjects } : {}),
     summary,
   };
 }
