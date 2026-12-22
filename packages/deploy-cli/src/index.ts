@@ -27,6 +27,8 @@ export type {
   DeployPlanOptions,
 } from './deployPlan.ts';
 
+export * from './providers/index.ts';
+
 export {
   findSystemChromeExecutable,
   verifyBrowserSmoke,

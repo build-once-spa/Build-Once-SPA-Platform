@@ -6,7 +6,8 @@ export type StaticHostPlatform =
   | 'github-pages'
   | 'cloudflare-pages'
   | 'netlify'
-  | 's3-cloudfront';
+  | 's3-cloudfront'
+  | 'firebase-hosting';
 
 /** Normalized context handed to a platform adapter when stamping a built `dist/` bundle. */
 export interface StaticHostStampContext {
@@ -103,6 +104,32 @@ export const STATIC_HOST_ADAPTERS: Readonly<Record<StaticHostPlatform, StaticHos
     async apply() {
       // SPA fallback is enforced by CloudFront Function / custom error response.
       return [];
+    },
+  },
+  'firebase-hosting': {
+    id: 'firebase-hosting',
+    async apply(ctx) {
+      const destination = ctx.basePath === '/' ? `/${ctx.indexFile}` : `${ctx.basePath}/${ctx.indexFile}`;
+      const firebaseConfig = {
+        hosting: {
+          public: '.',
+          ignore: ['firebase.json', '**/.*', '**/node_modules/**'],
+          rewrites: [{ source: '**', destination }],
+          headers: [
+            {
+              source: '/assets/**',
+              headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+            },
+            {
+              source: '/{index.html,version.json}',
+              headers: [{ key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' }],
+            },
+          ],
+        },
+      };
+
+      await fs.writeFile(path.join(ctx.distDir, 'firebase.json'), `${JSON.stringify(firebaseConfig, null, 2)}\n`, 'utf8');
+      return ['firebase.json'];
     },
   },
 });
