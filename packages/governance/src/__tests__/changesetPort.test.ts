@@ -28,7 +28,13 @@ Closes PROJ-123
 - Adds Changeset adapter.
 
 ## Testing Instructions
-1. Run npm test.
+**Deployed Ephemeral Preview URL:** https://portal-preview--mr-42.example.dev/
+
+### Happy Paths
+1. Open the deployed preview URL and verify multi-region routing renders.
+
+### Sad Paths / Edge Cases
+1. Hard-refresh an unknown route and verify fallback handling.
 
 ## Operational Readiness Checklist
 - [x] Rollback: revert changeset cleanly

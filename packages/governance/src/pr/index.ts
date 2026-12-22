@@ -32,3 +32,20 @@ export type {
 } from './prGate.ts';
 export { evaluateVisualEvidence } from './visualEvidenceCheck.ts';
 export type { VisualEvidenceFinding, VisualEvidenceInput } from './visualEvidenceCheck.ts';
+export {
+  DEFAULT_PREVIEW_CLIENT_GLOBS,
+  DEFAULT_PREVIEW_EXCLUDE_GLOBS,
+  evaluatePreviewTesting,
+  injectPreviewUrlIntoBody,
+} from './previewTestingCheck.ts';
+export type {
+  InjectPreviewUrlResult,
+  PreviewTestingFinding,
+  PreviewTestingInput,
+} from './previewTestingCheck.ts';
+export { syncChangesetPreview } from './previewSync.ts';
+export type {
+  SyncChangesetPreviewOptions,
+  SyncChangesetPreviewResult,
+  SyncPreviewTarget,
+} from './previewSync.ts';

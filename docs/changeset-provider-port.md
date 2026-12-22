@@ -32,6 +32,7 @@ Governance checks originally hardcoded GitHub Pull Request terminology (`PrGateI
 | `changesetPolicy.ticketPolicy.allowCrossRepo` | `boolean` | `true` | Replace | Allows cross-repo / nested GitLab subgroup refs (`owner/repo#123`, `group/sub/repo#123`, `group/sub/repo!123`). |
 | `changesetPolicy.diffSizeBudget` | `{ warnLines, maxLines?, exemptLabels, excludeGlobs }` | `400` / `1000` | Deep merge | Line-count diff ceiling evaluated across `ChangesetInput.changedFiles`. |
 | `changesetPolicy.visualEvidence` | `VisualEvidencePolicyConfig` | Enabled | Deep merge | Enforces `RFC-005 §2.6` per-surface Before/After screenshots on UI diffs. |
+| `changesetPolicy.previewTesting` | `PreviewTestingPolicyConfig` | `enabled: true, mode: 'warn'` (`'error'` in `'spa-app'`) | Deep merge | Enforces `RFC-001 §10.4` deployed sandbox preview `https://` URL + Happy/Sad Path steps in `## Testing Instructions` on client diffs (paired with `build-once-gov sync-preview`). |
 | `changesetPolicy.operationalChecklist` | `{ enabled, mode }` | `enabled: true, mode: 'warn'` | Deep merge | Enforces Universal Floor + diff-triggered Operational Readiness Checklist items. |
 
 ---

@@ -16,6 +16,7 @@ import { handleCheckChangeset } from './changesetController.ts';
 import { handleRenderChecklist } from './checklistController.ts';
 import { handleContext } from './contextController.ts';
 import { handleTicketDelivery } from './deliveryController.ts';
+import { handleSyncPreview } from './previewSyncController.ts';
 import {
   handleCheckQuality,
   handleCoverageGate,
@@ -92,6 +93,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'check-changeset': handleCheckChangeset,
   'check-pr': handleCheckPr,
   'render-checklist': handleRenderChecklist,
+  'sync-preview': handleSyncPreview,
   'sync-parent-issue': handleSyncParentIssue,
   'audit-ticket-drift': handleAuditTicketDrift,
   'audit-repo-hygiene': handleAuditRepoHygiene,

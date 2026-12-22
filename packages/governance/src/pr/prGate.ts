@@ -9,6 +9,7 @@ import type { ResolvedGovernanceConfig } from '../config/types.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import { validateOperationalChecklist } from './operationalChecklist.ts';
 import { validatePrTemplateContent } from './prContract.ts';
+import { evaluatePreviewTesting } from './previewTestingCheck.ts';
 import { evaluateVisualEvidence } from './visualEvidenceCheck.ts';
 
 /** @deprecated Use `ChangesetFileDiff` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
@@ -209,6 +210,13 @@ export function evaluateChangeset(
     ...evaluateVisualEvidence(
       { body: input.body, labels: input.labels, changedPaths },
       policy.visualEvidence,
+    ),
+  );
+
+  findings.push(
+    ...evaluatePreviewTesting(
+      { body: input.body, author: input.author, labels: input.labels, changedPaths },
+      policy.previewTesting,
     ),
   );
 

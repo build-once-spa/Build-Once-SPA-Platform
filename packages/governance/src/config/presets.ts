@@ -14,11 +14,15 @@ export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, Governanc
   },
   'spa-app': {
     lint: { skipDirs: ['dist', 'dist-lib', 'dist-legacy', 'dist-workbench'] },
-    prPolicy: { diffSizeBudget: { warnLines: 750 } },
+    prPolicy: {
+      diffSizeBudget: { warnLines: 750 },
+      previewTesting: { enabled: true, mode: 'error' },
+    },
   },
   'backend-service': {
     lint: { boundaryDirs: { controllers: ['controllers', 'handlers'] } },
     coverage: { minLines: 80, minBranches: 75, minFuncs: 80 },
+    prPolicy: { previewTesting: { enabled: false } },
   },
   'docs-only': {
     coverage: { minLines: 0, minBranches: 0, minFuncs: 0 },
@@ -26,6 +30,7 @@ export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, Governanc
       conventionalTitle: true,
       ticketPolicy: { required: true },
       publishSafety: { enabled: true },
+      previewTesting: { enabled: false },
     },
   },
 };
