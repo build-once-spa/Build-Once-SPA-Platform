@@ -5,6 +5,7 @@ on:
     inputs:
       node-version-file: { type: string, default: .nvmrc }
       build-command: { type: string, default: npm run build }
+      post-build-command: { type: string, default: "" }
       dist-dir: { type: string, default: dist }
       gcp-project-id: { type: string, required: true }
       firebase-site-id: { type: string, required: true }
@@ -12,9 +13,11 @@ on:
       preview-expires: { type: string, default: 14d }
       base-path: { type: string, default: / }
       verify-expect-selector: { type: string, default: "" }
+      verify-subpaths: { type: string, default: "" }
+      verify-ignore-url-pattern: { type: string, default: "" }
       auto-rollback-on-failure: { type: boolean, default: true }
       auto-revert-pr-on-failure: { type: boolean, default: true }
-      deploy-cli: { type: string, default: npx --yes @build-once-spa/deploy-cli@0.1.6 }
+      deploy-cli: { type: string, default: npx --yes @build-once-spa/deploy-cli@0.2.0 }
       gov-cli: { type: string, default: npx --yes @build-once-spa/governance@0.1.12 }
     secrets:
       GCP_WORKLOAD_IDENTITY_PROVIDER: { required: true }
@@ -38,13 +41,53 @@ jobs:
           node-version-file: ${{ inputs.node-version-file }}
           cache: npm
       - run: npm ci
-      - name: Build, stamp version.json, and emit firebase.json
+      - name: Build, stamp version.json, and emit firebase.json + .firebaserc
         env:
           BUILD_COMMIT_SHA: ${{ github.sha }}
+          DIST_DIR: ${{ inputs.dist-dir }}
+          GCP_PROJECT_ID: ${{ inputs.gcp-project-id }}
+          FIREBASE_SITE_ID: ${{ inputs.firebase-site-id }}
+          BASE_PATH: ${{ inputs.base-path }}
         run: |
           ${{ inputs.build-command }}
-          ${{ inputs.deploy-cli }} stamp --dist "${{ inputs.dist-dir }}" --sha "$GITHUB_SHA" --ref "${{ github.ref_name }}"
-          ${{ inputs.deploy-cli }} stamp-static --dist "${{ inputs.dist-dir }}" --platform firebase-hosting --base-path "${{ inputs.base-path }}"
+          if [ -n "${{ inputs.post-build-command }}" ]; then
+            ${{ inputs.post-build-command }}
+          fi
+          ${{ inputs.deploy-cli }} stamp --dist "$DIST_DIR" --sha "$GITHUB_SHA" --ref "${GITHUB_REF_NAME}"
+          ${{ inputs.deploy-cli }} stamp-static --dist "$DIST_DIR" --platform firebase-hosting --base-path "$BASE_PATH"
+          node --input-type=module <<'EOF'
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          const distDir = path.resolve(process.env.DIST_DIR);
+          const projectId = process.env.GCP_PROJECT_ID.trim();
+          const siteId = process.env.FIREBASE_SITE_ID.trim();
+          const basePath = (process.env.BASE_PATH || '/').trim() || '/';
+          const ignored = new Set(['assets', 'node_modules']);
+          const entries = await fs.readdir(distDir, { withFileTypes: true });
+          const subpaths = [];
+          for (const e of entries) {
+            if (!e.isDirectory() || e.name.startsWith('.') || ignored.has(e.name)) continue;
+            try { await fs.access(path.join(distDir, e.name, 'index.html')); subpaths.push(e.name); } catch {}
+          }
+          subpaths.sort();
+          const dest = basePath === '/' ? '/index.html' : `${basePath.replace(/\/+$/, '')}/index.html`;
+          const fbPath = path.join(distDir, 'firebase.json');
+          const cfg = JSON.parse(await fs.readFile(fbPath, 'utf8'));
+          delete cfg.hosting.site;
+          cfg.hosting.target = siteId;
+          cfg.hosting.rewrites = [
+            ...subpaths.map((s) => ({ source: `/${s}/**`, destination: `/${s}/index.html` })),
+            { source: '**', destination: dest },
+          ];
+          cfg.hosting.headers = [
+            { source: '/assets/**', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+            { source: '/{index.html,version.json}', headers: [{ key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' }] },
+            ...subpaths.map((s) => ({ source: `/${s}/{index.html,version.json}`, headers: [{ key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' }] })),
+          ];
+          await fs.writeFile(fbPath, `${JSON.stringify(cfg, null, 2)}\n`, 'utf8');
+          const rc = { projects: { default: projectId }, targets: { [projectId]: { hosting: { [siteId]: [siteId] } } } };
+          await fs.writeFile(path.join(distDir, '.firebaserc'), `${JSON.stringify(rc, null, 2)}\n`, 'utf8');
+          EOF
       - name: Authenticate to GCP via keyless Workload Identity Federation (OIDC)
         id: gcp-auth
         uses: google-github-actions/auth@v2
@@ -52,6 +95,33 @@ jobs:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
           token_format: access_token
+      - name: Ensure Firebase Hosting site exists (idempotent REST v1beta1)
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
+          GCP_PROJECT_ID: ${{ inputs.gcp-project-id }}
+          FIREBASE_SITE_ID: ${{ inputs.firebase-site-id }}
+        run: |
+          node --input-type=module <<'EOF'
+          const projectId = encodeURIComponent(process.env.GCP_PROJECT_ID.trim());
+          const siteId = encodeURIComponent(process.env.FIREBASE_SITE_ID.trim());
+          const token = process.env.GOOGLE_OAUTH_ACCESS_TOKEN;
+          const headers = { Accept: 'application/json', Authorization: `Bearer ${token}` };
+          const getRes = await fetch(`https://firebasehosting.googleapis.com/v1beta1/projects/${projectId}/sites/${siteId}`, { headers });
+          if (getRes.ok) {
+            console.log(`Firebase Hosting site "${process.env.FIREBASE_SITE_ID}" already exists.`);
+          } else if (getRes.status === 404) {
+            const createRes = await fetch(`https://firebasehosting.googleapis.com/v1beta1/projects/${projectId}/sites?siteId=${siteId}`, {
+              method: 'POST',
+              headers: { ...headers, 'Content-Type': 'application/json' },
+              body: '{}',
+            });
+            const text = await createRes.text();
+            if (!createRes.ok) throw new Error(`Failed to create Firebase Hosting site (${createRes.status}): ${text}`);
+            console.log(`Created Firebase Hosting site "${process.env.FIREBASE_SITE_ID}" in project "${process.env.GCP_PROJECT_ID}".`);
+          } else {
+            throw new Error(`Firebase Hosting site check failed (${getRes.status}): ${await getRes.text()}`);
+          }
+          EOF
       - name: Deploy to Firebase Hosting (Spark / Blaze)
         id: fb-deploy
         env:
@@ -62,16 +132,36 @@ jobs:
             npx --yes firebase-tools deploy --only "hosting:${{ inputs.firebase-site-id }}" --project "${{ inputs.gcp-project-id }}" --message "sha:$GITHUB_SHA" --non-interactive
             echo "url=https://${{ inputs.firebase-site-id }}.web.app/" >> "$GITHUB_OUTPUT"
           else
-            npx --yes firebase-tools hosting:channel:deploy "${{ inputs.channel-id }}" --only "${{ inputs.firebase-site-id }}" --project "${{ inputs.gcp-project-id }}" --expires "${{ inputs.preview-expires }}" --non-interactive
-            echo "url=https://${{ inputs.firebase-site-id }}--${{ inputs.channel-id }}.web.app/" >> "$GITHUB_OUTPUT"
+            OUT="$(npx --yes firebase-tools hosting:channel:deploy "${{ inputs.channel-id }}" --only "${{ inputs.firebase-site-id }}" --project "${{ inputs.gcp-project-id }}" --expires "${{ inputs.preview-expires }}" --json --non-interactive)"
+            URL="$(node -e "const d = JSON.parse(process.argv[1]); const first = Object.values(d.result || {})[0]; console.log((first && first.url ? first.url : '').replace(/\/+$/, '') + '/');" "$OUT")"
+            if [ -z "$URL" ] || [ "$URL" = "/" ]; then
+              URL="https://${{ inputs.firebase-site-id }}--${{ inputs.channel-id }}.web.app/"
+            fi
+            echo "url=$URL" >> "$GITHUB_OUTPUT"
+            echo "Preview URL: $URL"
           fi
       - name: Post-deploy live HTTP + headless Chromium regression
         id: live-verify
         continue-on-error: true
         run: |
-          ARGS=(verify --url "${{ steps.fb-deploy.outputs.url }}" --platform firebase-hosting --expected-sha "$GITHUB_SHA" --retry-attempts 12 --retry-delay-ms 5000 --browser)
-          if [ -n "${{ inputs.verify-expect-selector }}" ]; then ARGS+=(--expect-selector "${{ inputs.verify-expect-selector }}"); fi
-          ${{ inputs.deploy-cli }} "${ARGS[@]}"
+          verify_one() {
+            local TARGET_URL="$1"
+            ARGS=(verify --url "$TARGET_URL" --platform firebase-hosting --expected-sha "$GITHUB_SHA" --retry-attempts 12 --retry-delay-ms 5000 --browser)
+            if [ -n "${{ inputs.verify-expect-selector }}" ]; then ARGS+=(--expect-selector "${{ inputs.verify-expect-selector }}"); fi
+            if [ -n "${{ inputs.verify-ignore-url-pattern }}" ]; then ARGS+=(--ignore-url-pattern "${{ inputs.verify-ignore-url-pattern }}"); fi
+            ${{ inputs.deploy-cli }} "${ARGS[@]}"
+          }
+          BASE_URL="${{ steps.fb-deploy.outputs.url }}"
+          verify_one "$BASE_URL"
+          if [ -n "${{ inputs.verify-subpaths }}" ]; then
+            IFS=',' read -ra SUBS <<< "${{ inputs.verify-subpaths }}"
+            for SUB in "${SUBS[@]}"; do
+              CLEAN_SUB="$(echo "$SUB" | xargs)"
+              if [ -n "$CLEAN_SUB" ]; then
+                verify_one "${BASE_URL}${CLEAN_SUB}/"
+              fi
+            done
+          fi
       - name: Transition linked delivery tickets on live verification outcome
         if: inputs.channel-id == 'live' && (steps.live-verify.outcome == 'success' || steps.live-verify.outcome == 'failure')
         env:

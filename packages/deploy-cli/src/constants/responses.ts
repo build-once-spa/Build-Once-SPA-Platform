@@ -4,7 +4,7 @@ export const CLI_USAGE_TEXT = `build-once-spa <command> [options]
 
 Commands:
   stamp          --dist <dir> --sha <sha> --ref <ref> [--release-id <id>] [--app-name <name>]
-  stamp-static   --dist <dir> --platform <github-pages|cloudflare-pages|netlify|s3-cloudfront|firebase-hosting> [--base-path <path>] [--index-file index.html]
+  stamp-static   --dist <dir> --platform <github-pages|cloudflare-pages|netlify|s3-cloudfront|firebase-hosting> [--base-path <path>] [--index-file index.html] [--site <firebaseSiteId>] [--project <gcpProjectId>]
   plan           --mode <preview|release> --dist <dir> [--provider aws-s3-cloudfront|gcp-firebase-hosting] (--bucket <name> | --project <gcpId> --site <siteId>) [--pr <num>] [--release-id <id>] [--expires <14d>] [--distribution-id <id>] [--site-url <url>]
   deploy         (same flags as plan; executes provider steps unless --dry-run is set)
   preview-cleanup --pr <num> [--provider aws-s3-cloudfront|gcp-firebase-hosting] (--bucket <name> | --project <gcpId> --site <siteId>) [--dry-run]

@@ -1,0 +1,45 @@
+name: Deploy Platform Demos to GCP Firebase Hosting (Spark + Keyless WIF)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+
+concurrency:
+  group: firebase-hosting-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  deploy-firebase:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml
+    with:
+      gcp-project-id: openweb-static-hosting
+      firebase-site-id: build-once-spa-platform
+      dist-dir: examples/clinical-portal/dist
+      build-command: npm run build
+      post-build-command: >-
+        mkdir -p examples/clinical-portal/dist/defense examples/clinical-portal/dist/finance examples/clinical-portal/dist/bio &&
+        cp -R examples/mission-console/dist/. examples/clinical-portal/dist/defense/ &&
+        cp -R examples/pnl-explorer/dist/. examples/clinical-portal/dist/finance/ &&
+        cp -R examples/bio-imaging/dist/. examples/clinical-portal/dist/bio/ &&
+        node packages/deploy-cli/bin/cli.mjs stamp --dist examples/clinical-portal/dist/defense --sha "$GITHUB_SHA" --ref "$GITHUB_REF_NAME" &&
+        node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/defense --platform s3-cloudfront --base-path /defense &&
+        node packages/deploy-cli/bin/cli.mjs stamp --dist examples/clinical-portal/dist/finance --sha "$GITHUB_SHA" --ref "$GITHUB_REF_NAME" &&
+        node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/finance --platform s3-cloudfront --base-path /finance &&
+        node packages/deploy-cli/bin/cli.mjs stamp --dist examples/clinical-portal/dist/bio --sha "$GITHUB_SHA" --ref "$GITHUB_REF_NAME" &&
+        node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/bio --platform s3-cloudfront --base-path /bio
+      channel-id: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
+      deploy-cli: node packages/deploy-cli/bin/cli.mjs
+      gov-cli: node packages/governance/bin/cli.mjs
+      verify-expect-selector: '[role="tablist"]'
+      verify-subpaths: defense,finance,bio
+      verify-ignore-url-pattern: /assets/clinical-portal.js,/assets/mission-console.js,/assets/pnl-explorer.js,/assets/bio-imaging.js
+    secrets: inherit
