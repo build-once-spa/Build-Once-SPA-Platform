@@ -12,7 +12,7 @@
 [![Tests: 242 Passing](https://img.shields.io/badge/Tests-242%20Unit%2FInt%20%2B%206%20CDK-22c55e.svg)](#4-quick-start--local-verification)
 [![Coverage Gate](https://img.shields.io/badge/Coverage-94.0%25%20L%20%7C%2083.0%25%20B%20%7C%2088.2%25%20F-10b981.svg)](#4-quick-start--local-verification)
 
-**Jump to:** &nbsp; [**🧰 Full Stack Onboarding ↗**](https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/TECH_STACK_ONBOARDING.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**📦 Packages →**](#2-packages--drop-in-guide) &nbsp;·&nbsp; [**🏗️ Architecture →**](#3-architecture-overview) &nbsp;·&nbsp; [**🔒 Security Policy →**](./SECURITY.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
+**Jump to:** &nbsp; [**🌐 Live Demos ↗**](https://build-once-spa-platform.web.app/) &nbsp;·&nbsp; [**🧰 Full Stack Onboarding ↗**](https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/TECH_STACK_ONBOARDING.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**📦 Packages →**](#2-packages--drop-in-guide) &nbsp;·&nbsp; [**🏗️ Architecture →**](#3-architecture-overview) &nbsp;·&nbsp; [**🔒 Security Policy →**](./SECURITY.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
 
 </div>
 
@@ -42,10 +42,10 @@ All four production demos are compiled **once** with `@build-once-spa/vite` + `@
 
 | Live Subpath Demo | Vertical & Primary Proof | Core Technical Capabilities | Post-Deploy Verification |
 | :--- | :--- | :--- | :--- |
-| **`/` (Clinical Portal)** | Healthcare / HIPAA & GovCloud Enclave | Live subpath `fetch()` SHA-256 proof, Sky-High Admin → Isolated IAM `dynamodb:LeadingKeys` 7-probe ABAC console, Private AWS vs. PaaS cost calculator | `deploy-cli verify --browser` + `[SPEC-BIZ-001]` |
-| **`/defense/` (Defense FMV Console)** | Air-Gapped GovCloud IL4/5 & SCIF | 4-Enclave boundary audit (`NIPR`, `GovCloud 403`, `SCIF 0-Egress`, `file://`), zero-iframe offline 24fps Daylight/FLIR FMV telemetry & anomaly export | `deploy-cli verify --browser` + `[SPEC-BIZ-002]` |
-| **`/finance/` (Financial PnL & Forecast Explorer)** | Quant FinTech & AI Forecasting | 50,000-row virtualized multi-region PnL pivot grid (~26 DOM nodes mounted at 60fps), synchronized Intraday PnL & 10-decile Forecast Calibration charts (Brier/Log-Loss/ECE), live measured Naive vs. Columnar TypedArray (`kdb+`/`pandas` SoA) browser benchmark | `deploy-cli verify --browser` + `[SPEC-BIZ-003]` |
-| **`/bio/` (WebGL Bio-Imaging & DNA Lab)** | Computational Biology & Medical Imaging | Zero-Three.js (`<= 35 kB` gz) WebGL GLSL 16-bit Shepp-Logan phantom slice viewer (`WW/WL`, `Grayscale/Viridis/Thermal/Sobel Edge`, `Z`), interactive 3D B-DNA double helix, 64-codon Silent/Missense/Nonsense point-mutation lab, and live `100K`-base `4.00×` lossless 2-bit DNA codec speed race (`100 KB → 25 KB` + IEEE CRC-32) | `deploy-cli verify --browser` + `[SPEC-BIZ-004]` |
+| [**`/` (Clinical Portal) ↗**](https://build-once-spa-platform.web.app/) | Healthcare / HIPAA & GovCloud Enclave | Live subpath `fetch()` SHA-256 proof, Sky-High Admin → Isolated IAM `dynamodb:LeadingKeys` 7-probe ABAC console, Private AWS vs. PaaS cost calculator | `deploy-cli verify --browser` + `[SPEC-BIZ-001]` |
+| [**`/defense/` (Defense FMV Console) ↗**](https://build-once-spa-platform.web.app/defense/) | Air-Gapped GovCloud IL4/5 & SCIF | 4-Enclave boundary audit (`NIPR`, `GovCloud 403`, `SCIF 0-Egress`, `file://`), zero-iframe offline 24fps Daylight/FLIR FMV telemetry & anomaly export | `deploy-cli verify --browser` + `[SPEC-BIZ-002]` |
+| [**`/finance/` (Financial PnL & Forecast Explorer) ↗**](https://build-once-spa-platform.web.app/finance/) | Quant FinTech & AI Forecasting | 50,000-row virtualized multi-region PnL pivot grid (~26 DOM nodes mounted at 60fps), synchronized Intraday PnL & 10-decile Forecast Calibration charts (Brier/Log-Loss/ECE), live measured Naive vs. Columnar TypedArray (`kdb+`/`pandas` SoA) browser benchmark | `deploy-cli verify --browser` + `[SPEC-BIZ-003]` |
+| [**`/bio/` (WebGL Bio-Imaging & DNA Lab) ↗**](https://build-once-spa-platform.web.app/bio/) | Computational Biology & Medical Imaging | Zero-Three.js (`<= 35 kB` gz) WebGL GLSL 16-bit Shepp-Logan phantom slice viewer (`WW/WL`, `Grayscale/Viridis/Thermal/Sobel Edge`, `Z`), interactive 3D B-DNA double helix, 64-codon Silent/Missense/Nonsense point-mutation lab, and live `100K`-base `4.00×` lossless 2-bit DNA codec speed race (`100 KB → 25 KB` + IEEE CRC-32) | `deploy-cli verify --browser` + `[SPEC-BIZ-004]` |
 
 **6-Role Cost-Benefit & Value Breakdown *(12-engineer baseline, `$100/hr` blended rate, 5 environments)*:**
 
