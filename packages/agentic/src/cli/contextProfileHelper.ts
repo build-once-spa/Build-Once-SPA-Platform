@@ -1,6 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import {
+  loadContextSources,
   renderContextBody,
   renderForKind,
+  resolveRfcPin,
   type ContextSources,
   type RfcPin,
 } from '../context/index.ts';
@@ -10,34 +14,88 @@ import {
   evaluateContextProfile,
   formatContextProfilesReport,
   isAgenticTaskClass,
+  type AgenticTaskClass,
   type EvaluatedContextProfile,
 } from '../profiles/index.ts';
+import { renderFocusedTaskAdapter } from '../toolFloor/index.ts';
+import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
+
+function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+  const value = flags[key];
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
+}
 
 /** Evaluates requested `--profile <taskClass|all>` (or all six profiles when `--report` is set). */
 export function resolveProfileReports(
   sources: ContextSources,
   l0Bytes: number,
   profileFlag: string | undefined,
-):
-  | { readonly ok: true; readonly profiles: readonly EvaluatedContextProfile[]; readonly text: string }
-  | { readonly ok: false; readonly error: string } {
+): { readonly ok: true; readonly profiles: readonly EvaluatedContextProfile[]; readonly text: string } | { readonly ok: false; readonly error: string } {
   if (!profileFlag || profileFlag === 'all') {
     const profiles = evaluateAllContextProfiles(sources, l0Bytes);
     return { ok: true, profiles, text: formatContextProfilesReport(profiles) };
   }
 
   if (!isAgenticTaskClass(profileFlag)) {
-    return {
-      ok: false,
-      error: `Invalid --profile "${profileFlag}". Expected "all" or one of: ${CANONICAL_TASK_CLASSES.join(', ')}.`,
-    };
+    return { ok: false, error: `Invalid --profile "${profileFlag}". Expected "all" or one of: ${CANONICAL_TASK_CLASSES.join(', ')}.` };
   }
 
   const profile = evaluateContextProfile(profileFlag, sources, l0Bytes);
   return { ok: true, profiles: [profile], text: formatContextProfilesReport([profile]) };
 }
 
-/** Computes always-loaded L0 byte length for focused profile evaluation. */
+/** Handles `build-once-agentic context render-profile --profile <taskClass> [--kind <kind>] [--out <file>]`. */
+export async function handleRenderProfile(
+  event: AgenticCliEvent,
+  rootDir: string,
+  loaded: Awaited<ReturnType<AgenticCliEvent['services']['loadGovernanceConfig']>>,
+): Promise<AgenticCliResponse> {
+  const profileFlag = getFlag(event.flags, 'profile');
+  if (!profileFlag || !isAgenticTaskClass(profileFlag)) {
+    return {
+      statusCode: 400,
+      ok: false,
+      exitCode: 2,
+      body: { code: 400, type: 'USAGE_ERROR', message: `Missing or invalid --profile. Expected one of: ${CANONICAL_TASK_CLASSES.join(', ')}.` },
+    };
+  }
+
+  const settings = loaded.config.aiContext;
+  const sources = loadContextSources(rootDir, settings);
+  if (!sources) {
+    return {
+      statusCode: 400,
+      ok: false,
+      exitCode: 2,
+      body: { code: 400, type: 'USAGE_ERROR', message: 'No .ai/core.md found; run `build-once-agentic context init` first.' },
+    };
+  }
+
+  const pin: RfcPin = await resolveRfcPin(rootDir, settings, loaded.config.rfcScore.rfcRef, event.services.contextManifestLoader);
+  const kind = getFlag(event.flags, 'kind') ?? 'agents-md';
+  const taskClass: AgenticTaskClass = profileFlag;
+  const rendered = renderFocusedTaskAdapter({ kind, sources, pin, taskClass });
+  const outFlag = getFlag(event.flags, 'out');
+  const dryRun = Boolean(event.flags['dry-run']);
+
+  if (outFlag && !dryRun) {
+    const outPath = path.resolve(rootDir, outFlag);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, rendered.content);
+  }
+
+  const json = Boolean(event.flags['json']);
+  const rawText = json ? undefined : outFlag && !dryRun ? `wrote ${outFlag}` : rendered.content;
+
+  return {
+    statusCode: 200,
+    ok: true,
+    ...(rawText === undefined ? {} : { rawText }),
+    body: { code: 200, type: 'OK', message: `Focused adapter rendered (${taskClass})`, data: { ...rendered, kind, out: outFlag ?? null, dryRun } },
+  };
+}
+
+/** Computes always-loaded L0 byte length for profile evaluation. */
 export function measureL0Bytes(sources: ContextSources, pin: RfcPin): number {
   return Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin)), 'utf8');
 }

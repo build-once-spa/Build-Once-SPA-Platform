@@ -1,6 +1,7 @@
 import { loadGovernanceConfig } from '../context/index.ts';
 import { handleAgenticContext } from './contextController.ts';
 import { handleAgenticRoute } from './routeController.ts';
+import { handleAgenticToolFloor } from './toolFloorController.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse, AgenticCliServices } from './types.ts';
 
 /** Canonical usage banner printed by `build-once-agentic help`. */
@@ -8,7 +9,8 @@ export const AGENTIC_CLI_USAGE = [
   'Usage: build-once-agentic <command> [flags]',
   '',
   'Commands:',
-  '  context <init|sync|check|handoff> [--root <dir>] [--config <path>] [--dry-run] [--report] [--profile <cls|all>] [--json] [--force] [--notes <file>]',
+  '  context <init|sync|check|handoff|render-profile> [--root <dir>] [--config <path>] [--dry-run] [--report] [--profile <cls|all>] [--kind <adapter>] [--out <file>] [--json] [--force] [--notes <file>]',
+  '  tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--json]',
   '  route --role <planner|executor|mechanical> --data <public-oss|private-repo|restricted-local> [--min-freedom <0..1|F0..F3>] [--region <code|offline>] [--pools-json <json|file>] [--policy <file>] [--json]',
   '  version | --version',
   '  help | --help',
@@ -74,6 +76,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
     body: { code: 200, type: 'OK', message: 'Version', data: { version: AGENTIC_CLI_VERSION } },
   }),
   context: handleAgenticContext,
+  'tool-floor': handleAgenticToolFloor,
   route: handleAgenticRoute,
 };
 

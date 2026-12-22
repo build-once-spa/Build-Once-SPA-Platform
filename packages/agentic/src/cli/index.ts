@@ -1,6 +1,7 @@
 export { handleAgenticContext } from './contextController.ts';
 export { runAgenticCli } from './main.ts';
 export { handleAgenticRoute } from './routeController.ts';
+export { handleAgenticToolFloor } from './toolFloorController.ts';
 export {
   AGENTIC_CLI_USAGE,
   AGENTIC_CLI_VERSION,
