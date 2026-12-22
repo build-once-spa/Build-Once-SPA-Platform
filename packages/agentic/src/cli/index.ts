@@ -1,5 +1,6 @@
 export { handleAgenticContext } from './contextController.ts';
 export { runAgenticCli } from './main.ts';
+export { handleAgenticObserve } from './observeController.ts';
 export { handleAgenticRoute } from './routeController.ts';
 export { handleAgenticToolFloor } from './toolFloorController.ts';
 export {

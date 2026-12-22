@@ -1,5 +1,6 @@
 import { loadGovernanceConfig } from '../context/index.ts';
 import { handleAgenticContext } from './contextController.ts';
+import { handleAgenticObserve } from './observeController.ts';
 import { handleAgenticRoute } from './routeController.ts';
 import { handleAgenticToolFloor } from './toolFloorController.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse, AgenticCliServices } from './types.ts';
@@ -11,6 +12,7 @@ export const AGENTIC_CLI_USAGE = [
   'Commands:',
   '  context <init|sync|check|handoff|render-profile> [--root <dir>] [--config <path>] [--dry-run] [--report] [--profile <cls|all>] [--kind <adapter>] [--out <file>] [--json] [--force] [--notes <file>]',
   '  tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--json]',
+  '  observe <record|summary|pr-summary> [--repo <slug>] [--task-class <cls>] [--tool <id>] [--model <id>] [--cost-class <C0..C3>] [--ledger <path>] [--json]',
   '  route --role <planner|executor|mechanical> --data <public-oss|private-repo|restricted-local> [--min-freedom <0..1|F0..F3>] [--region <code|offline>] [--pools-json <json|file>] [--policy <file>] [--json]',
   '  version | --version',
   '  help | --help',
@@ -77,6 +79,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   }),
   context: handleAgenticContext,
   'tool-floor': handleAgenticToolFloor,
+  observe: handleAgenticObserve,
   route: handleAgenticRoute,
 };
 

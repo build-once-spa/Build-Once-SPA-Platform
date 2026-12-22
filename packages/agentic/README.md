@@ -8,7 +8,7 @@
 [![Node >= 22.18](https://img.shields.io/badge/Node-%3E%3D22.18-brightgreen.svg)](../../.nvmrc)
 [![Zero Framework](https://img.shields.io/badge/Dependencies-Governance_Core-0ea5e9.svg)](../governance/README.md)
 
-**Jump to:** [**Problem Solved →**](#problem-solved) · [**Quickstart →**](#quickstart) · [**Configuration & Data Contract →**](#configuration--data-contract) · [**Focused Profiles & Tool Floor (`RFC-007`) →**](#focused-context-profiles--least-privilege-tool-floor-rfc-007) · [**Cost & Freedom Router (`resolveAgentTarget`) →**](#cost-freedom--zero-lockout-router-resolveagenttarget) · [**CLI Commands & Exit Codes →**](#cli-commands-flags--exit-codes) · [**Migration from `build-once-gov context` →**](#migration-from-build-once-gov-context)
+**Jump to:** [**Problem Solved →**](#problem-solved) · [**Quickstart →**](#quickstart) · [**Configuration & Data Contract →**](#configuration--data-contract) · [**Focused Profiles & Tool Floor (`RFC-007`) →**](#focused-context-profiles--least-privilege-tool-floor-rfc-007) · [**Session Observability (`RFC-007 §4`) →**](#structured-session-observability-rfc-007-4) · [**Cost & Freedom Router (`resolveAgentTarget`) →**](#cost-freedom--zero-lockout-router-resolveagenttarget) · [**CLI Commands & Exit Codes →**](#cli-commands-flags--exit-codes) · [**Migration from `build-once-gov context` →**](#migration-from-build-once-gov-context)
 
 </div>
 
@@ -85,9 +85,10 @@ export default defineAgenticConfig({
 All interfaces are exported from `@build-once-spa/agentic` (`src/index.ts`):
 - **Config & Context API:** `defineAgenticConfig`, `loadGovernanceConfig`, `initContext`, `syncContext`, `checkContext`, `buildHandoff`, `writeHandoff`, `defaultHandoffProbe`, `loadContextSources`, `renderContextBody`, `renderForKind`, `resolveRfcPin`, `pinFromManifest`, `buildContextReport`, `formatContextReport`.
 - **Focused Profiles & Tool Floor API (`RFC-007`):** `CANONICAL_TASK_CLASSES`, `isAgenticTaskClass`, `DEFAULT_CONTEXT_PROFILES`, `resolveContextProfileSpec`, `evaluateContextProfile`, `evaluateAllContextProfiles`, `formatContextProfilesReport`, `DEFAULT_TOOL_FLOOR_PROFILES`, `resolveToolFloorProfile`, `evaluateMcpToolAccess`, `filterMcpToolsForTaskClass`, `renderToolFloorAdapterSection`, `renderFocusedTaskAdapter`, `createFilteredMcpServer`.
+- **Observability API (`RFC-007 §4`):** `DEFAULT_TELEMETRY_LEDGER_REL_PATH`, `resolveTelemetryLedgerPath`, `normalizeTelemetryCostClass`, `assertSafeTelemetryString`, `buildSessionTelemetryRecord`, `appendSessionTelemetry`, `readSessionTelemetryLedger`, `summarizeSessionTelemetry`, `renderSessionPrSummary`, `TelemetryValidationError`.
 - **Router API:** `resolveAgentTarget`, `resolveEffectivePolicy`, `matchesSimpleGlob`, `normalizeFreedomFloor`, `DEFAULT_AGENT_TARGETS`, `DEFAULT_ROUTING_POLICY`, `FREEDOM_TIER_FLOORS`, `ROLE_CAPABILITY_FLOORS`, `COST_CLASS_RANK`.
-- **CLI API:** `runAgenticCli`, `dispatchAgenticCli`, `parseAgenticFlags`, `createAgenticServices`, `handleAgenticContext`, `handleAgenticRoute`, `handleAgenticToolFloor`, `AGENTIC_CLI_USAGE`, `AGENTIC_CLI_VERSION`.
-- **TypeScript Contracts:** `AiContextConfig`, `ContextSources`, `ContextModule`, `EnvironmentFact`, `ContextFinding`, `ContextFindingCode`, `ContextFindingSeverity`, `ContextReport`, `RenderedTarget`, `RfcPin`, `ManifestLoader`, `HandoffProbe`, `AgenticTaskClass`, `ContextProfileSpec`, `ContextProfileOverrides`, `EvaluatedContextProfile`, `ToolCapability`, `ToolFloorProfile`, `ToolFloorOverrides`, `McpToolDescriptor`, `ToolAccessDecision`, `FilteredMcpToolsResult`, `McpJsonRpcRequest`, `McpJsonRpcResponse`, `FilteredMcpServerOptions`, `FilteredMcpServer`, `TaskProfile`, `QuotaPoolSnapshot`, `PoolQuotaStatus`, `RoutingPolicy`, `RoutingPolicyOverride`, `AgentTargetSpec`, `ResolvedAgentRoute`, `RejectedCandidateReason`, `OptimizationAdvisory`, `AgentRoleTier`, `DataClassification`, `CostClass`, `FreedomTier`, `AgenticCliEvent`, `AgenticCliFlags`, `AgenticCliResponse`, `AgenticCliServices`.
+- **CLI API:** `runAgenticCli`, `dispatchAgenticCli`, `parseAgenticFlags`, `createAgenticServices`, `handleAgenticContext`, `handleAgenticObserve`, `handleAgenticRoute`, `handleAgenticToolFloor`, `AGENTIC_CLI_USAGE`, `AGENTIC_CLI_VERSION`.
+- **TypeScript Contracts:** `AiContextConfig`, `ContextSources`, `ContextModule`, `EnvironmentFact`, `ContextFinding`, `ContextFindingCode`, `ContextFindingSeverity`, `ContextReport`, `RenderedTarget`, `RfcPin`, `ManifestLoader`, `HandoffProbe`, `AgenticTaskClass`, `ContextProfileSpec`, `ContextProfileOverrides`, `EvaluatedContextProfile`, `ToolCapability`, `ToolFloorProfile`, `ToolFloorOverrides`, `McpToolDescriptor`, `ToolAccessDecision`, `FilteredMcpToolsResult`, `McpJsonRpcRequest`, `McpJsonRpcResponse`, `FilteredMcpServerOptions`, `FilteredMcpServer`, `SessionTelemetryInput`, `SessionTelemetryRecord`, `SessionTelemetrySummary`, `TelemetryCostClass`, `TelemetryCostClassInput`, `TelemetryGateStatus`, `TelemetryTokenEvidence`, `TelemetryValidationErrorCode`, `TaskProfile`, `QuotaPoolSnapshot`, `PoolQuotaStatus`, `RoutingPolicy`, `RoutingPolicyOverride`, `AgentTargetSpec`, `ResolvedAgentRoute`, `RejectedCandidateReason`, `OptimizationAdvisory`, `AgentRoleTier`, `DataClassification`, `CostClass`, `FreedomTier`, `AgenticCliEvent`, `AgenticCliFlags`, `AgenticCliResponse`, `AgenticCliServices`.
 
 ---
 
@@ -116,6 +117,24 @@ Implements `RFC-007 §2` (per-task-class focused context selection) and `RFC-007
 | `ContextProfileSpec` | `taskClass`, `description`, `moduleGlobs`, `includeEnvironment`, `maxActiveBytes` | CLI `--profile` > caller `overrides` > `DEFAULT_CONTEXT_PROFILES` |
 | `ToolFloorProfile` | `taskClass`, `allowedCapabilities`, `deniedCapabilities`, `allowedToolGlobs`, `deniedToolGlobs`, `parkedSkillPacks`, `zone1HumanApprovalRequired` | `AGENTIC_KILL_SWITCH=1` / Zone 1 guard > caller `overrides` > `DEFAULT_TOOL_FLOOR_PROFILES` |
 | `McpToolDescriptor` | `name`, `description?`, `capability?`, `mutating?`, `zone1Canonical?`, `inputSchema?` | Passed to `filterMcpToolsForTaskClass` and `createFilteredMcpServer` (`tools/list` + fail-closed `tools/call`) |
+
+---
+
+## Structured Session Observability (`RFC-007 §4`)
+
+Appends secret-free JSONL records per completed agent session (`--ledger` > `AGENTIC_TELEMETRY_PATH` > gitignored `.ai/telemetry/sessions.jsonl`) and renders concise 3-line Markdown PR summaries (`renderSessionPrSummary`).
+
+| Field | Type | Required | Semantics |
+| :--- | :--- | :---: | :--- |
+| `sessionId` / `timestamp` | `string` | Auto-filled | UUID correlation ID and ISO-8601 completion timestamp. |
+| `repo` / `taskClass` | `string` / `AgenticTaskClass` | Yes | Target repository slug and canonical `RFC-007 §2` task class. |
+| `toolId` / `modelId` / `costClass` | `string` / `'C0'\|'C1'\|'C2'\|'C3'` | Yes | Active harness, model ID, and normalized cost class (`C0`/`C1` default `$0`). |
+| `toolsUsed` / `gateOutcomes` | `string[]` / `Record<string, 'pass'\|'fail'\|'skip'>` | Yes | Deduplicated tool names (no arguments) and redacted verification gate outcomes. |
+| `filesTouchedCount` / `commandsRunCount` / `handbackCount` | `number` | Yes | Non-negative structural counts of modified files, commands, and handbacks. |
+| `tokenEvidence` / `estimatedInputTokens` / `estimatedOutputTokens` / `estimatedUsd` / `durationMs` | `'measured'\|'estimated'` / `number` | Optional | Provenance-tagged token counts, metered USD cost, and elapsed milliseconds. |
+
+> [!IMPORTANT]
+> **Zero Secret or Raw Prompt Egress (`RFC-007 §4.2`):** `TelemetryValidationError` fails closed on API keys (`ghp_`, `github_pat_`, `sk-`, `AKIA`, `AIza`, `Bearer`, PEM headers), email PII, newlines, or identifiers exceeding `120` characters.
 
 ---
 
@@ -157,6 +176,9 @@ Implements `RFC-007 §2` (per-task-class focused context selection) and `RFC-007
 | `build-once-agentic context render-profile` | `--profile <cls>`, `--kind <adapter>`, `--out <file>`, `--dry-run`, `--json` | `0` rendered · `2` missing `.ai/core.md` or invalid profile |
 | `build-once-agentic context handoff` | `--root <dir>`, `--config <path>`, `--notes <file>`, `--dry-run`, `--json` | `0` ok · `2` missing notes file or config error |
 | `build-once-agentic tool-floor` | `--task-class <cls>`, `--tools-json <json\|file>`, `--check-tool <name>`, `--render-adapter`, `--kill-switch`, `--json` | `0` resolved/allowed · `1` tool denied (`403`) · `2` usage/JSON error |
+| `build-once-agentic observe record` | `--repo <slug>`, `--task-class <cls>`, `--tool <id>`, `--model <id>`, `--cost-class <C0..C3>`, `--files`, `--commands`, `--handbacks`, `--gates`, `--tools`, `--input-tokens`, `--output-tokens`, `--token-evidence`, `--usd`, `--duration-ms`, `--ledger`, `--dry-run`, `--json` | `0` recorded · `1` secret/validation failure (`422`) · `2` usage error |
+| `build-once-agentic observe summary` | `--ledger <path>`, `--repo <slug>`, `--json` | `0` ok · `1` invalid ledger record · `2` usage error |
+| `build-once-agentic observe pr-summary` | `--ledger <path>`, `--session-id <id>`, `--last <n>`, `--json` | `0` rendered · `1` no matching session (`404`) · `2` usage error |
 | `build-once-agentic route` | `--role <planner\|executor\|mechanical>`, `--data <public-oss\|private-repo\|restricted-local>`, `--context-bytes <n>`, `--min-freedom <0..1\|F0..F3>`, `--region <code\|offline>`, `--repo <owner/repo>`, `--file <path>`, `--task-class <cls>`, `--current-target <id>`, `--refusal-from <csv>`, `--refusal-fallback`, `--pools-json <json\|file>`, `--policy <file>`, `--json` | `0` route resolved · `1` no eligible candidate · `2` usage/JSON error |
 | `build-once-agentic version` / `--version` | — | `0` ok |
 | `build-once-agentic help` / `--help` | — | `0` ok |
