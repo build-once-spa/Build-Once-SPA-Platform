@@ -71,9 +71,9 @@ function renderTopbar(dogfoodOpen: boolean): string {
           <a href="#pnl-charts">Charts</a>
           <a href="#columnar-benchmark">Benchmark</a>
           <a href="#role-perspectives">Roles</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/">Clinical ↗</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/">Defense ↗</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/bio/">Bio ↗</a>
+          <a href="https://build-once-spa-platform.web.app/">Clinical ↗</a>
+          <a href="https://build-once-spa-platform.web.app/defense/">Defense ↗</a>
+          <a href="https://build-once-spa-platform.web.app/bio/">Bio ↗</a>
         </div>
         <div class="topbar-actions">
           <span class="pill">50K Ticks · Synthetic</span>
@@ -94,9 +94,9 @@ function renderTopbar(dogfoodOpen: boolean): string {
         <a href="#pnl-charts">Intraday PnL &amp; Calibration</a>
         <a href="#columnar-benchmark">Naive vs. Columnar Benchmark</a>
         <a href="#role-perspectives">Role Perspectives</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/">Clinical Portal ↗</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/">Defense FMV Console ↗</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/bio/">Bio-Imaging &amp; DNA Lab ↗</a>
+        <a href="https://build-once-spa-platform.web.app/">Clinical Portal ↗</a>
+        <a href="https://build-once-spa-platform.web.app/defense/">Defense FMV Console ↗</a>
+        <a href="https://build-once-spa-platform.web.app/bio/">Bio-Imaging &amp; DNA Lab ↗</a>
       </nav>
     </aside>`;
 }

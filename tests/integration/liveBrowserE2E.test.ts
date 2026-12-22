@@ -872,8 +872,8 @@ describe('Live Headless Browser Subpath Routing & Hydration E2E (RFC-001 SHOULD 
       assert.ok(defenseRootDom.includes('class="active" data-fmv-source="eo-daylight"'), 'Active FMV tab must highlight');
       assert.ok(/SHA-256:\s*[a-f0-9]{16}/.test(defenseRootDom), 'Defense console must compute live browser Web Crypto SHA-256');
 
-      const defenseDeepDom = await runChrome('/Build-Once-SPA-Platform/defense/#/enclave/govcloud-stg', 'HTTP 403 GovCloud Preview Gate');
-      assert.ok(defenseDeepDom.includes('HTTP 403 GovCloud Preview Gate'), 'Deep enclave reload must hydrate GovCloud PR preview gate');
+      const defenseDeepDom = await runChrome('/Build-Once-SPA-Platform/defense/#/enclave/govcloud-stg', 'HTTP 403 Sovereign Preview Gate');
+      assert.ok(defenseDeepDom.includes('HTTP 403 Sovereign Preview Gate'), 'Deep enclave reload must hydrate Sovereign PR preview gate');
 
       const financeRootDom = await runChrome('/Build-Once-SPA-Platform/finance/', 'Global Financial PnL');
       assert.equal(financeRootDom.includes('Loading Global Financial PnL'), false, 'Finance explorer must not hang on boot placeholder');

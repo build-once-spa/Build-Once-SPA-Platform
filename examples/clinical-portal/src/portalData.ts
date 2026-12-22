@@ -2,7 +2,7 @@
 export interface InstitutionMountProfile {
   id: string;
   name: string;
-  sector: 'Healthcare / HIPAA' | 'Defense / GovCloud';
+  sector: 'Healthcare / HIPAA' | 'Defense / Sovereign';
   mountPrefix: string;
   residency: string;
   authMode: string;
@@ -27,8 +27,8 @@ export const INSTITUTION_MOUNTS: ReadonlyArray<InstitutionMountProfile> = Object
     name: 'Northshore Clinical Center',
     sector: 'Healthcare / HIPAA',
     mountPrefix: '/hospital-north',
-    residency: 'AWS Private S3 OAC · BAA Account (us-east-1)',
-    authMode: 'OAuth 2.1 + Split KMS + DynamoDB LeadingKeys ABAC',
+    residency: 'Private Origin Gate · BAA Cloud Account',
+    authMode: 'OAuth 2.1 + Hardware KMS + Row-Prefix ABAC',
     previewTokenRequired: false,
   },
   {
@@ -36,16 +36,16 @@ export const INSTITUTION_MOUNTS: ReadonlyArray<InstitutionMountProfile> = Object
     name: 'Westside Outpatient Clinic',
     sector: 'Healthcare / HIPAA',
     mountPrefix: '/clinic-west',
-    residency: 'AWS Private S3 OAC · Shared Build Artifact',
-    authMode: 'OAuth 2.1 + Split KMS + Per-Clinic Tenant Isolation',
+    residency: 'Private Origin Gate · Shared Build Artifact',
+    authMode: 'OAuth 2.1 + Hardware KMS + Per-Clinic Tenant Isolation',
     previewTokenRequired: false,
   },
   {
     id: 'govcloud-enclave',
-    name: 'GovCloud / Air-Gapped Enclave',
-    sector: 'Defense / GovCloud',
+    name: 'Sovereign / Air-Gapped Enclave',
+    sector: 'Defense / Sovereign',
     mountPrefix: '/enclave/mission-ops',
-    residency: 'AWS GovCloud / Offline Air-Gap · Zero Third-Party PaaS',
+    residency: 'Sovereign Cloud / Offline Air-Gap · Zero Third-Party PaaS',
     authMode: 'PKI / Enterprise IdP + Immutable SHA Provenance',
     previewTokenRequired: false,
   },
@@ -54,8 +54,8 @@ export const INSTITUTION_MOUNTS: ReadonlyArray<InstitutionMountProfile> = Object
     name: 'Private Clinical QA Preview (PR #142)',
     sector: 'Healthcare / HIPAA',
     mountPrefix: '/previews/pr-142',
-    residency: 'Ephemeral S3 Prefix (14-Day Lifecycle Expiry)',
-    authMode: 'CloudFront ?preview_token -> HttpOnly Secure Cookie Gate',
+    residency: 'Ephemeral Origin Prefix (14-Day Lifecycle Expiry)',
+    authMode: 'Edge Function ?preview_token -> HttpOnly Secure Cookie Gate',
     previewTokenRequired: true,
   },
 ]);

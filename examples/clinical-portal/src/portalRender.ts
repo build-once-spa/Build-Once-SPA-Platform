@@ -46,7 +46,7 @@ export interface PortalViewModel {
 }
 
 const CLINICAL_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
-  { id: 'run-7-probe', prompt: 'Click "Run 7-Probe Proof Now"', why: 'Proves AWS IAM blocks cross-hospital patient reads (HTTP 403) before app code runs.', targetSelector: '#btn-cold-start-proof' },
+  { id: 'run-7-probe', prompt: 'Click "Run 7-Probe Proof Now"', why: 'Proves infrastructure row-prefix ABAC blocks cross-hospital patient reads (HTTP 403) before app code runs.', targetSelector: '#btn-cold-start-proof' },
   { id: 'switch-mount', prompt: 'Switch to another hospital prefix', why: 'Watch your real browser URL change while the live SHA-256 bundle fingerprint stays identical.', targetSelector: '#subpath-proof' },
   { id: 'switch-role', prompt: 'Pick a stakeholder lens below', why: 'Compare Designer, Staff Engineer, EM/PM, CTO, Founder/CEO, and CS Researcher impact.', targetSelector: '#role-perspectives' },
 ]);
@@ -69,9 +69,9 @@ function renderTopbar(sector: string, dogfoodOpen: boolean): string {
           <a href="#abac-proof-results">IAM ABAC</a>
           <a href="#cost-model">Cost</a>
           <a href="#role-perspectives">Roles</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/">Defense ↗</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/finance/">Finance ↗</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/bio/">Bio ↗</a>
+          <a href="https://build-once-spa-platform.web.app/defense/">Defense ↗</a>
+          <a href="https://build-once-spa-platform.web.app/finance/">Finance ↗</a>
+          <a href="https://build-once-spa-platform.web.app/bio/">Bio ↗</a>
         </div>
         <div class="topbar-actions">
           <span class="pill">${escapeHtml(sector)}</span>
@@ -90,11 +90,11 @@ function renderTopbar(sector: string, dogfoodOpen: boolean): string {
       <nav class="drawer-nav" aria-label="Mobile Console Navigation">
         <a href="#subpath-proof">Subpath Proof</a>
         <a href="#abac-proof-results">IAM ABAC Simulator</a>
-        <a href="#cost-model">Private AWS Cost Model</a>
+        <a href="#cost-model">Private Cloud Cost Model</a>
         <a href="#role-perspectives">Role Perspectives</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/">Defense FMV Console ↗</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/finance/">Finance PnL Explorer ↗</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/bio/">Bio-Imaging &amp; DNA Lab ↗</a>
+        <a href="https://build-once-spa-platform.web.app/defense/">Defense FMV Console ↗</a>
+        <a href="https://build-once-spa-platform.web.app/finance/">Finance PnL Explorer ↗</a>
+        <a href="https://build-once-spa-platform.web.app/bio/">Bio-Imaging &amp; DNA Lab ↗</a>
       </nav>
     </aside>`;
 }
@@ -115,9 +115,9 @@ export function renderClinicalPortalHtml(vm: PortalViewModel): string {
     <main class="wrap" id="top">
       <header class="banner">
         <div>
-          <div class="kicker">Build-Once-SPA-Platform · Regulated AWS Private Residency Proof</div>
+          <div class="kicker">Build-Once-SPA-Platform · Cloud-Agnostic Regulated Residency Proof</div>
           <h1>${escapeHtml(vm.activeMount.name)}</h1>
-          <p class="sub">Proves <strong>one immutable SHA-256 web bundle</strong> runs unchanged across hospital subpaths, gated clinical PR previews, and GovCloud enclaves — paired with a <strong>Sky-High Admin → Isolated Site/Role IAM LeadingKeys ABAC</strong> proof console.</p>
+          <p class="sub">Proves <strong>one immutable SHA-256 web bundle</strong> runs unchanged across hospital subpaths, gated clinical PR previews, and sovereign enclaves — paired with a <strong>Sky-High Admin → Isolated Site/Role Row-Prefix ABAC</strong> proof console.</p>
         </div>
         <button type="button" class="primary" id="btn-cold-start-proof">${vm.suiteSummary ? 'Re-Run 7-Probe Proof (7/7 Passed)' : 'Run 7-Probe Proof Now'}</button>
       </header>
@@ -125,7 +125,7 @@ export function renderClinicalPortalHtml(vm: PortalViewModel): string {
         CLINICAL_PERSPECTIVES,
         vm.activeRole ?? 'staff',
         '6-Role Stakeholder Deep Dive',
-        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect build-once SHA parity, IAM LeadingKeys isolation, and private AWS hosting.',
+        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect build-once SHA parity, row-prefix ABAC isolation, and cloud-agnostic private hosting.',
         Boolean(vm.rolePerspectiveOpen),
       )}
       ${renderGuidedTourBar('Verify Build-Once HIPAA Isolation in 3 Clicks', CLINICAL_TOUR_STEPS, tour)}
@@ -138,7 +138,7 @@ export function renderClinicalPortalHtml(vm: PortalViewModel): string {
         <div class="cold-steps">
           <div class="cold-step"><strong>1. Switch Hospital Prefix:</strong> Click any tab in Section 1 and watch your real browser URL + live Web Crypto <code>SHA-256</code> stay byte-identical with 0 rebuilds.</div>
           <div class="cold-step"><strong>2. Drop Admin → Isolated Role:</strong> In Section 2, see all sites in <em>Sky-High Admin</em>, then click <strong>Isolate as Role →</strong> to lock the session to one hospital.</div>
-          <div class="cold-step"><strong>3. Attack Neighboring Tenant:</strong> Click <strong>Attempt Cross-Tenant Read</strong> on any redacted row to verify AWS IAM <code>dynamodb:LeadingKeys</code> blocks it (<code>HTTP 403</code>).</div>
+          <div class="cold-step"><strong>3. Attack Neighboring Tenant:</strong> Click <strong>Attempt Cross-Tenant Read</strong> on any redacted row to verify infrastructure policy <code>row-prefix ABAC</code> blocks it (<code>HTTP 403</code>).</div>
         </div>
       </section>
       <section class="panel" id="subpath-proof" aria-label="Multi-Institution Mount Switcher">
@@ -154,9 +154,9 @@ export function renderClinicalPortalHtml(vm: PortalViewModel): string {
           }).join('')}
         </div>
         ${blockedByGate
-          ? `<div class="gate-box"><div><strong>HTTP 403 Preview Gate Active:</strong> Ephemeral preview <code>${escapeHtml(vm.activeMount.mountPrefix)}</code> blocks unauthenticated viewers at CloudFront until a signed <code>?preview_token</code> sets an <code>HttpOnly; Secure</code> cookie.</div><button type="button" class="primary" id="btn-unlock-preview">Simulate ?preview_token=clinical-qa-2026 (302 Cookie)</button></div>`
+          ? `<div class="gate-box"><div><strong>HTTP 403 Preview Gate Active:</strong> Ephemeral preview <code>${escapeHtml(vm.activeMount.mountPrefix)}</code> blocks unauthenticated viewers at the CDN edge until a signed <code>?preview_token</code> sets an <code>HttpOnly; Secure</code> cookie.</div><button type="button" class="primary" id="btn-unlock-preview">Simulate ?preview_token=clinical-qa-2026 (302 Cookie)</button></div>`
           : vm.activeMount.previewTokenRequired && vm.previewUnlocked
-            ? `<div class="gate-box pass-banner" id="preview-unlocked-banner" role="status" aria-live="polite"><div><strong>HTTP 302 → 200 Preview Gate Unlocked:</strong> CloudFront Function verified <code>?preview_token=clinical-qa-2026</code>, set <code>HttpOnly; Secure; SameSite=Lax</code> cookie <code>preview_session</code>, stripped the token from the URL, and unlocked <code>${escapeHtml(vm.activeMount.mountPrefix)}</code>.</div><button type="button" id="btn-lock-preview">Revoke Cookie (Re-Test 403)</button></div>`
+            ? `<div class="gate-box pass-banner" id="preview-unlocked-banner" role="status" aria-live="polite"><div><strong>HTTP 302 → 200 Preview Gate Unlocked:</strong> Edge Function verified <code>?preview_token=clinical-qa-2026</code>, set <code>HttpOnly; Secure; SameSite=Lax</code> cookie <code>preview_session</code>, stripped the token from the URL, and unlocked <code>${escapeHtml(vm.activeMount.mountPrefix)}</code>.</div><button type="button" id="btn-lock-preview">Revoke Cookie (Re-Test 403)</button></div>`
             : ''}
         <div class="diff-grid">
           <div class="diff-card diff-fail">
@@ -174,28 +174,28 @@ export function renderClinicalPortalHtml(vm: PortalViewModel): string {
           <div class="kv-box"><span class="kv-label">Live Browser URL Path</span><span class="kv-val">${escapeHtml(vm.browserPathname)}</span></div>
           <div class="kv-box"><span class="kv-label">Resolved Asset URL</span><span class="kv-val">${escapeHtml(vm.assetUrl)}</span></div>
           <div class="kv-box"><span class="kv-label">Stamped Commit (version.json)</span><span class="kv-val">${escapeHtml(vm.versionSha)}</span></div>
-          <div class="kv-box"><span class="kv-label">AWS Residency &amp; Auth</span><span class="kv-val">${escapeHtml(vm.activeMount.residency)}</span></div>
+          <div class="kv-box"><span class="kv-label">Cloud Residency &amp; Auth</span><span class="kv-val">${escapeHtml(vm.activeMount.residency)}</span></div>
         </div>
       </section>
       ${renderAbacSimulatorSection({ viewMode: vm.abacViewMode, activePrincipal: vm.activePrincipal, activeMountId: vm.activeMount.id, cases: vm.cases, auditLog: vm.auditLog, suiteSummary: vm.suiteSummary })}
-      <section class="panel" id="cost-model" aria-label="Private AWS Cost Calculator">
-        <h2>3. Interactive Private AWS vs. Enterprise PaaS + HIPAA BAA Cost Calculator</h2>
-        <p class="problem-note"><strong>Why this section exists:</strong> Regulated teams often pay $30K–$54K/yr for Enterprise PaaS plans + HIPAA BAA add-ons + per-seat fees just to host static frontend bundles. Slide your team size below to compare against private AWS S3 OAC + CloudFront JS 2.0 (zero NAT Gateways, zero external SaaS transit).</p>
+      <section class="panel" id="cost-model" aria-label="Private Cloud Cost Calculator">
+        <h2>3. Interactive Private Cloud Edge vs. Enterprise PaaS + HIPAA BAA Cost Calculator</h2>
+        <p class="problem-note"><strong>Why this section exists:</strong> Regulated teams often pay $30K–$54K/yr for Enterprise PaaS plans + HIPAA BAA add-ons + per-seat fees just to host static frontend bundles. Slide your team size below to compare against a cloud-agnostic Private Origin Gate + Edge CDN (zero NAT Gateways, zero external SaaS transit).</p>
         <div class="kv-grid">
           <label class="kv-box"><span class="kv-label">Hospitals / Enclaves: <strong id="p-tenants-val">${vm.calcTenants}</strong></span><input id="p-tenants" type="range" min="1" max="15" value="${vm.calcTenants}" style="width:100%;" /></label>
           <label class="kv-box"><span class="kv-label">Engineering Seats: <strong id="p-seats-val">${vm.calcSeats}</strong></span><input id="p-seats" type="range" min="3" max="40" value="${vm.calcSeats}" style="width:100%;" /></label>
         </div>
         <div class="kv-grid">
           <div class="kv-box"><span class="kv-label">Enterprise PaaS + HIPAA BAA</span><span class="kv-val" style="color:#fda4af;" id="p-paas">$${paasAnnual.toLocaleString()}/yr</span></div>
-          <div class="kv-box"><span class="kv-label">Private AWS S3 OAC + CloudFront</span><span class="kv-val" style="color:#6ee7b7;" id="p-aws">~$${awsAnnual.toLocaleString()}/yr ($0.05–$1.50/mo floor)</span></div>
+          <div class="kv-box"><span class="kv-label">Private Cloud Edge + Origin Gate</span><span class="kv-val" style="color:#6ee7b7;" id="p-aws">~$${awsAnnual.toLocaleString()}/yr ($0.05–$1.50/mo floor)</span></div>
           <div class="kv-box"><span class="kv-label">Estimated Annual Savings</span><span class="kv-val" style="color:#6ee7b7;" id="p-save" aria-live="polite">$${netSavings.toLocaleString()}/yr kept in-account</span></div>
-          <div class="kv-box"><span class="kv-label">Source &amp; Portfolio</span><span class="kv-val"><a href="https://github.com/build-once-spa/Build-Once-SPA-Platform" target="_blank" rel="noopener">Build-Once-SPA-Platform ↗</a> · <a href="https://bbcawodu.github.io/" target="_blank" rel="noopener">Bradley Awodu ↗</a></span></div>
+          <div class="kv-box"><span class="kv-label">Source &amp; Portfolio</span><span class="kv-val"><a href="https://github.com/build-once-spa/Build-Once-SPA-Platform" target="_blank" rel="noopener">Build-Once-SPA-Platform ↗</a> · <a href="https://bradleyawodu.com/" target="_blank" rel="noopener">Bradley Awodu ↗</a></span></div>
         </div>
       </section>
       ${renderDemoGlossaryPanel(
         CLINICAL_GLOSSARY,
         'Terminology & Plain-English Reference',
-        'Formal expansions & plain-English meanings for Build-Once SPA, IAM ABAC & AWS residency',
+        'Formal expansions & plain-English meanings for Build-Once SPA, Row-Prefix ABAC & private residency',
       )}
     </main>
     ${renderLayoutDogfoodDrawer(layout, dogfood)}

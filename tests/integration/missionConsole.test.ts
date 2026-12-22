@@ -79,7 +79,7 @@ describe('Air-Gapped GovCloud Build-Once & Flight-Test FMV Console POC', () => {
     assert.ok(html.includes('HTTP 403') && html.includes('HTTP 200'), 'Technical HTTP status pills must appear alongside PM badges');
     assert.ok(html.includes('Scenario Tested:') && html.includes('What Happened &amp; Why It Matters:') && html.includes('Technical Proof:'), 'Each verdict card must expose 3 scannable lines');
     assert.equal(html.includes('✕ DENY') || html.includes('DENY 403') || html.includes('DENY BLOCKED'), false, 'Expected defensive blocks must never render confusing DENY prefixes');
-    assert.ok(html.includes('HTTP 403 GovCloud Preview Gate'));
+    assert.ok(html.includes('HTTP 403 Sovereign Preview Gate'));
     assert.ok(html.includes('LIVE SYNCHRONIZED TELEMETRY'));
     assert.ok(html.includes('class="active" data-fmv-source="flir-thermal"'));
     assert.ok(html.includes('class="fmv-hud"') && html.includes('id="btn-fs"') && html.includes('id="fmv-scrubber"'), 'Cinema HUD, fullscreen toggle, and scrubber must be integrated inside .viewport');

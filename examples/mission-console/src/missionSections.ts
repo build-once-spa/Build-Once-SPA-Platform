@@ -92,7 +92,7 @@ export function renderRoiSection(vm: MissionConsoleModel): string {
       <h2>3. Interactive Enclave ROI Calculator &amp; Cost Breakdown</h2>
       <div class="calc-box">
         <div class="calc-inputs">
-          <label>Target Enclaves (NIPR / GovCloud / SCIF / Rigs): <strong id="calc-enclaves-val">${vm.calcEnclaves}</strong>
+          <label>Target Enclaves (NIPR / Sovereign IL4-5 / SCIF / Rigs): <strong id="calc-enclaves-val">${vm.calcEnclaves}</strong>
             <input id="calc-enclaves" type="range" min="2" max="8" value="${vm.calcEnclaves}" />
           </label>
           <label>Releases / Month: <strong id="calc-releases-val">${vm.calcReleasesPerMonth}</strong>
@@ -115,7 +115,7 @@ export function renderRoiSection(vm: MissionConsoleModel): string {
       ).join('')}
       <div class="kv-box">
         <span class="kv-label">Architect &amp; Source Code</span>
-        <span class="kv-val">Built by <a href="https://bbcawodu.github.io/" target="_blank" rel="noopener">Bradley Awodu (Staff Software Engineer) ↗</a> · <a href="https://github.com/build-once-spa/Build-Once-SPA-Platform" target="_blank" rel="noopener">Build-Once-SPA-Platform (MIT) ↗</a> · <a href="https://github.com/openwebclient/openclient-security-plane" target="_blank" rel="noopener">Zero-Trust AWS CDK IAM Stack ↗</a></span>
+        <span class="kv-val">Built by <a href="https://bradleyawodu.com/" target="_blank" rel="noopener">Bradley Awodu (Staff Software Engineer) ↗</a> · <a href="https://github.com/build-once-spa/Build-Once-SPA-Platform" target="_blank" rel="noopener">Build-Once-SPA-Platform (MIT) ↗</a> · <a href="https://github.com/openwebclient/openclient-security-plane" target="_blank" rel="noopener">Provider-Agnostic Zero-Trust Security Plane ↗</a></span>
       </div>
     </section>
   `;

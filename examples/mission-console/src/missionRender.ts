@@ -53,7 +53,7 @@ export interface MissionConsoleModel {
 }
 
 const MISSION_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
-  { id: 'audit-enclaves', prompt: 'Click "Run 4-Enclave Audit Now"', why: 'Proves one SHA-256 bundle passes NIPR, GovCloud HTTP 403 locks, SCIF 0-egress, and offline file:// checks.', targetSelector: '#btn-cold-start-audit' },
+  { id: 'audit-enclaves', prompt: 'Click "Run 4-Enclave Audit Now"', why: 'Proves one SHA-256 bundle passes NIPR, Sovereign HTTP 403 locks, SCIF 0-egress, and offline file:// checks.', targetSelector: '#btn-cold-start-audit' },
   { id: 'promote-enclave', prompt: 'Promote the same bundle to the next enclave', why: 'Watch the live URL switch enclaves while keeping the exact same cryptographic file fingerprint.', targetSelector: '#btn-promote-next' },
   { id: 'switch-sensor', prompt: 'Switch camera to FLIR Thermal', why: 'Inspect offline darkroom infrared telemetry with zero internet connections or iframes.', targetSelector: '#fmv-console' },
 ]);
@@ -65,19 +65,19 @@ function renderMissionTopbar(dogfoodOpen: boolean): string {
       <div class="topbar-inner">
         <a class="brand" href="#top">
           <span class="brand-mark" aria-hidden="true">${MISSION_ICONS['layers']}</span>
-          <span>GovCloud Enclave &amp; FMV</span>
+          <span>Sovereign Enclave &amp; FMV</span>
         </a>
         <div class="topnav">
           <a href="#enclave-promotion">Enclaves</a>
           <a href="#fmv-console">FMV</a>
           <a href="#enclave-roi">ROI</a>
           <a href="#role-perspectives">Roles</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/">Clinical ↗</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/finance/">Finance ↗</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/bio/">Bio ↗</a>
+          <a href="https://build-once-spa-platform.web.app/">Clinical ↗</a>
+          <a href="https://build-once-spa-platform.web.app/finance/">Finance ↗</a>
+          <a href="https://build-once-spa-platform.web.app/bio/">Bio ↗</a>
         </div>
         <div class="topbar-actions">
-          <span class="status-pill">0 PaaS · 0 <abbr title="Fixed-cost VPC network routers (~$32+/mo each) avoided by serverless S3/CloudFront">NAT Gateways</abbr></span>
+          <span class="status-pill">0 PaaS · 0 <abbr title="Fixed-cost VPC network routers (~$32+/mo each) avoided by serverless object storage and edge CDNs">NAT Gateways</abbr></span>
           ${renderDemoThemeToggleButton()}
           ${renderDogfoodTriggerButton(dogfoodOpen)}
           <button type="button" class="nav-toggle" id="btn-mobile-nav" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Open navigation menu">${MISSION_ICONS['menu']}</button>
@@ -95,9 +95,9 @@ function renderMissionTopbar(dogfoodOpen: boolean): string {
         <a href="#fmv-console">Flight-Test FMV Console</a>
         <a href="#enclave-roi">Enclave ROI Model</a>
         <a href="#role-perspectives">Role Perspectives</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/">Clinical Portal ↗</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/finance/">Finance PnL Explorer ↗</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/bio/">Bio-Imaging &amp; DNA Lab ↗</a>
+        <a href="https://build-once-spa-platform.web.app/">Clinical Portal ↗</a>
+        <a href="https://build-once-spa-platform.web.app/finance/">Finance PnL Explorer ↗</a>
+        <a href="https://build-once-spa-platform.web.app/bio/">Bio-Imaging &amp; DNA Lab ↗</a>
       </nav>
     </aside>`;
 }
@@ -115,9 +115,9 @@ export function renderMissionConsoleHtml(vm: MissionConsoleModel): string {
     <main class="wrap" id="top">
       <header class="hero">
         <div>
-          <div class="kicker">AWS GovCloud · Air-Gapped Build-Once SPA · Flight-Test Full-Motion Video (FMV) Console</div>
+          <div class="kicker">Sovereign Enclave &amp; Air-Gap · Cloud-Agnostic Build-Once SPA · Flight-Test Full-Motion Video (FMV) Console</div>
           <h1>Zero-Rebuild Enclave Delivery &amp; Offline Flight-Test Video Console</h1>
-          <p class="sub">Start from the <strong>Sky-High 4-Enclave Overview</strong> to watch one cryptographically verified (<abbr title="Secure Hash Algorithm 256-bit — unique tamper-evident file fingerprint">SHA-256</abbr>) web bundle run unchanged across <abbr title="Non-classified Internet Protocol Router Network — unclassified dev network">NIPR</abbr> Dev, <abbr title="AWS GovCloud Impact Level 4/5 — isolated US government cloud for controlled data">GovCloud IL4/5</abbr> previews, air-gapped <abbr title="Sensitive Compartmented Information Facility — physically disconnected classified network">SCIF</abbr> networks, and offline <code>file://</code> lab rigs — paired with an offline <abbr title="Electro-Optical daylight & Infrared thermal camera feeds">EO/IR</abbr> flight-test video &amp; telemetry console.</p>
+          <p class="sub">Start from the <strong>Sky-High 4-Enclave Overview</strong> to watch one cryptographically verified (<abbr title="Secure Hash Algorithm 256-bit — unique tamper-evident file fingerprint">SHA-256</abbr>) web bundle run unchanged across <abbr title="Non-classified Internet Protocol Router Network — unclassified dev network">NIPR</abbr> Dev, <abbr title="Sovereign Cloud Impact Level 4/5 — isolated US government cloud enclaves for controlled data">Sovereign IL4/5</abbr> previews, air-gapped <abbr title="Sensitive Compartmented Information Facility — physically disconnected classified network">SCIF</abbr> networks, and offline <code>file://</code> lab rigs — paired with an offline <abbr title="Electro-Optical daylight & Infrared thermal camera feeds">EO/IR</abbr> flight-test video &amp; telemetry console.</p>
         </div>
         <button type="button" class="primary" id="btn-cold-start-audit">${vm.boundaryVerdicts.length > 0 ? `Re-Run 4-Enclave Audit (${vm.boundaryVerdicts.length} Logged)` : 'Run 4-Enclave Audit Now'}</button>
       </header>
@@ -125,7 +125,7 @@ export function renderMissionConsoleHtml(vm: MissionConsoleModel): string {
         DEFENSE_PERSPECTIVES,
         vm.activeRole ?? 'staff',
         '6-Role Stakeholder Deep Dive',
-        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect zero-rebuild ATO parity, offline EO/IR flight-test video, and zero-NAT GovCloud hosting.',
+        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect zero-rebuild ATO parity, offline EO/IR flight-test video, and zero-NAT sovereign hosting.',
         Boolean(vm.rolePerspectiveOpen),
       )}
       ${renderGuidedTourBar('Verify Zero-Rebuild Enclave Parity in 3 Clicks', MISSION_TOUR_STEPS, tour)}
@@ -136,7 +136,7 @@ export function renderMissionConsoleHtml(vm: MissionConsoleModel): string {
         </div>
         ${vm.boundaryVerdicts.length > 0 ? `<div class="gate-banner pass-banner" id="cold-start-audit-banner" role="status" aria-live="polite"><div><strong>✓ ${escapeMissionHtml(vm.boundaryVerdicts.length >= 4 ? ENCLAVE_PM_SCORECARD_COPY.headline : `${vm.boundaryVerdicts.length} of ${vm.boundaryVerdicts.length} Enclave Security Checks Passed — 0 Rebuilds · 0 Internet Leaks`)}</strong></div><a href="#enclave-audit-results" class="status-pill">View Plain-English Scorecard &amp; Verdicts ↓</a></div>` : ''}
         <div class="cold-steps">
-          <div class="cold-step"><strong>1. View All 4 Enclaves:</strong> Compare <abbr title="Unclassified dev network">NIPR</abbr>, <abbr title="AWS GovCloud Impact Level 4/5">GovCloud IL4/5</abbr>, <abbr title="Disconnected classified network">SCIF</abbr> &amp; <code>file://</code> sharing one live <code>SHA-256</code> fingerprint with 0 rebuilds.</div>
+          <div class="cold-step"><strong>1. View All 4 Enclaves:</strong> Compare <abbr title="Unclassified dev network">NIPR</abbr>, <abbr title="Sovereign Cloud Impact Level 4/5">Sovereign IL4/5</abbr>, <abbr title="Disconnected classified network">SCIF</abbr> &amp; <code>file://</code> sharing one live <code>SHA-256</code> fingerprint with 0 rebuilds.</div>
           <div class="cold-step"><strong>2. Probe Boundaries:</strong> Click <strong>Isolate &amp; Inspect Enclave →</strong> or <strong>Run 4-Enclave Audit</strong> to verify HTTP 403 locks &amp; 0-egress.</div>
           <div class="cold-step"><strong>3. Test Offline <abbr title="Full-Motion Video">FMV</abbr>:</strong> Switch Daylight / <abbr title="Forward-Looking Infrared thermal sensor">FLIR</abbr> / Local Video, step frames (<code>-1/+1</code>), tag anomalies &amp; export JSON.</div>
         </div>
@@ -162,7 +162,7 @@ export function renderMissionConsoleHtml(vm: MissionConsoleModel): string {
             return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-enclave-id="${escapeMissionHtml(p.id)}">${escapeMissionHtml(p.label)}</button>`;
           }).join('')}
         </div>
-        ${gated ? `<div class="gate-banner"><div><strong>HTTP 403 GovCloud Preview Gate:</strong> Internal preview <code>${escapeMissionHtml(vm.enclave.pathname)}</code> requires a signed <code>?preview_token</code> HttpOnly cookie before serving UI assets.</div><button type="button" class="primary" id="btn-unlock-gov">Simulate ?preview_token (302 HttpOnly Cookie)</button></div>` : ''}
+        ${gated ? `<div class="gate-banner"><div><strong>HTTP 403 Sovereign Preview Gate:</strong> Internal preview <code>${escapeMissionHtml(vm.enclave.pathname)}</code> requires a signed <code>?preview_token</code> HttpOnly cookie before serving UI assets.</div><button type="button" class="primary" id="btn-unlock-gov">Simulate ?preview_token (302 HttpOnly Cookie)</button></div>` : ''}
         ${renderBoundaryVerdicts(vm.boundaryVerdicts, vm.networkProof.liveSha256)}
         <div class="diff-grid">
           <div class="diff-card diff-fail">

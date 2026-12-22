@@ -66,9 +66,9 @@ function renderTopbar(dogfoodOpen: boolean): string {
           <a href="#dna-helix-lab">3D Helix</a>
           <a href="#dna-benchmark">Speed Race</a>
           <a href="#role-perspectives">Roles</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/">Clinical ↗</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/">Defense ↗</a>
-          <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/finance/">Finance ↗</a>
+          <a href="https://build-once-spa-platform.web.app/">Clinical ↗</a>
+          <a href="https://build-once-spa-platform.web.app/defense/">Defense ↗</a>
+          <a href="https://build-once-spa-platform.web.app/finance/">Finance ↗</a>
         </div>
         <div class="topbar-actions">
           <span class="pill">Zero Three.js · 4.00×</span>
@@ -89,9 +89,9 @@ function renderTopbar(dogfoodOpen: boolean): string {
         <a href="#dna-helix-lab">3D B-DNA Helix &amp; Mutations</a>
         <a href="#dna-benchmark">100K-Base 2-Bit Speed Race</a>
         <a href="#role-perspectives">6-Role Perspectives</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/">Clinical Portal ↗</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/">Defense FMV Console ↗</a>
-        <a href="https://build-once-spa.github.io/Build-Once-SPA-Platform/finance/">Finance PnL Explorer ↗</a>
+        <a href="https://build-once-spa-platform.web.app/">Clinical Portal ↗</a>
+        <a href="https://build-once-spa-platform.web.app/defense/">Defense FMV Console ↗</a>
+        <a href="https://build-once-spa-platform.web.app/finance/">Finance PnL Explorer ↗</a>
       </nav>
     </aside>`;
 }

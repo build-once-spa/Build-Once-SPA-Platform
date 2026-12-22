@@ -40,12 +40,12 @@ export function buildGlossaryDictionary(
   return Object.freeze(dict);
 }
 
-/** Clinical Portal glossary covering Build-Once SPA, IAM ABAC, and AWS residency terms. */
+/** Clinical Portal glossary covering Build-Once SPA, Row-Prefix ABAC, and private cloud residency terms. */
 export const CLINICAL_GLOSSARY: GlossaryDictionary = buildGlossaryDictionary([
   { term: 'SHA-256', formalExpansion: 'Secure Hash Algorithm 256-bit', plainLanguage: 'Unique cryptographic fingerprint proving the exact same compiled bundle runs across every hospital mount.' },
   { term: 'ABAC', formalExpansion: 'Attribute-Based Access Control', plainLanguage: 'Authorization driven by signed session tags (institution_id, role) rather than hardcoded per-tenant builds.' },
-  { term: 'LeadingKeys', formalExpansion: 'dynamodb:LeadingKeys Condition Key', plainLanguage: 'AWS IAM partition-key guardrail that blocks cross-hospital reads at the database layer before app code runs.' },
-  { term: 'S3 OAC', formalExpansion: 'Amazon S3 Origin Access Control', plainLanguage: 'Keeps static web buckets private so only signed CloudFront edge distributions can read bundle assets.' },
+  { term: 'Row-Prefix ABAC', formalExpansion: 'Infrastructure Partition-Key Isolation', plainLanguage: 'Storage-policy guardrail that blocks cross-hospital reads at the database layer before app code runs (portable across cloud KV LeadingKeys, Firestore rules, and SQL RLS).', aliases: ['LeadingKeys'] },
+  { term: 'Private Origin Gate', formalExpansion: 'Origin Access Control / Signed Edge Ingress', plainLanguage: 'Keeps static object storage private so only authenticated CDN edge distributions can read bundle assets.', aliases: ['OAC'] },
   { term: 'HIPAA BAA', formalExpansion: 'Business Associate Agreement', plainLanguage: 'Contractual compliance agreement required before routing regulated clinical data through third-party PaaS vendors.' },
   { term: 'HttpOnly', formalExpansion: 'HttpOnly Secure Session Cookie', plainLanguage: 'Browser cookie flag that prevents client-side scripts from reading gated PR preview session tokens.' },
 ]);

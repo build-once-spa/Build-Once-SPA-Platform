@@ -22,7 +22,7 @@ function renderSkyHighView(vm: AbacSectionViewModel): string {
       <h3>Sky-High Control-Plane Inventory — All Sites, Groups &amp; Roles (${vm.cases.length} Shared-Table Rows)</h3>
       <button type="button" class="primary" id="btn-run-boundary-suite">${PORTAL_ICONS['play']}<span>Run Full Boundary Verification Suite (7 Probes)</span></button>
     </div>
-    <p class="hint-txt">Start here as a <strong>Control-Plane Super-Admin</strong> seeing every hospital/enclave stored in the same DynamoDB table. Click <strong>Isolate as Role →</strong> on any row below to drop into that user's IAM session and prove they cannot read neighboring partitions.</p>
+    <p class="hint-txt">Start here as a <strong>Control-Plane Super-Admin</strong> seeing every hospital/enclave stored in the same partitioned KV table. Click <strong>Isolate as Role →</strong> on any row below to drop into that user's scoped session and prove they cannot read neighboring partitions.</p>
     <div class="matrix-grid">
       ${ABAC_PRINCIPALS.map(
         (p) => `<div class="matrix-card">
@@ -36,7 +36,7 @@ function renderSkyHighView(vm: AbacSectionViewModel): string {
         </div>`,
       ).join('')}
     </div>
-    <div class="subhead-row"><h3>Full Backing DynamoDB Single-Table (Unfiltered Super-Admin Ground Truth)</h3></div>
+    <div class="subhead-row"><h3>Full Backing Partitioned KV Single-Table (Unfiltered Super-Admin Ground Truth)</h3></div>
     <div class="case-list">
       ${vm.cases
         .map(
@@ -155,8 +155,8 @@ export function renderAbacSimulatorSection(vm: AbacSectionViewModel): string {
           <div>If a shared multi-hospital API relies only on <code>WHERE tenant_id = ?</code> in app code, <strong>one forgotten filter bug</strong> leaks every other hospital's records from the shared database.</div>
         </div>
         <div class="diff-card diff-pass">
-          <span class="diff-title">${PORTAL_ICONS['check']}<span>With AWS IAM LeadingKeys ABAC (Infrastructure Boundary)</span></span>
-          <div><strong>Plain English:</strong> Every role's AWS session is cryptographically locked to one partition key prefix (e.g. <code>TENANT#hospital-north</code>). AWS rejects cross-tenant reads (<code>HTTP 403</code>) even if app code has a bug.</div>
+          <span class="diff-title">${PORTAL_ICONS['check']}<span>With Infrastructure Row-Prefix ABAC (Storage Policy Boundary)</span></span>
+          <div><strong>Plain English:</strong> Every role's cloud session is cryptographically locked to one partition key prefix (e.g. <code>TENANT#hospital-north</code>). The storage policy layer rejects cross-tenant reads (<code>HTTP 403</code>) even if app code has a bug.</div>
         </div>
       </div>
       ${isSkyHigh ? renderSkyHighView(vm) : renderIsolatedRoleView(vm)}

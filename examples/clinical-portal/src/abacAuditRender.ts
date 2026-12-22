@@ -33,10 +33,10 @@ export function renderAbacPmScorecard(
   </div>`;
 }
 
-/** Renders up to 7 structured live AWS IAM policy evaluation audit trace cards. */
+/** Renders up to 7 structured live infrastructure policy evaluation audit trace cards. */
 export function renderAbacAuditTrace(auditLog: ReadonlyArray<AbacPolicyDecision>): string {
   if (auditLog.length === 0) {
-    return '<div class="audit-empty">Click <strong>Run 7-Probe Proof Now</strong> above, or test any individual <strong>Read / Approve / Attempt Cross-Tenant Read</strong> button to view the Plain-English Scorecard and live AWS IAM policy proof.</div>';
+    return '<div class="audit-empty">Click <strong>Run 7-Probe Proof Now</strong> above, or test any individual <strong>Read / Approve / Attempt Cross-Tenant Read</strong> button to view the Plain-English Scorecard and live row-prefix ABAC policy proof.</div>';
   }
 
   return auditLog

@@ -8,7 +8,7 @@ export const ENCLAVE_PM_SCORECARD_COPY: Readonly<{
 }> = Object.freeze({
   headline: '4 of 4 Enclave Checks Passed — 0 Rebuilds · 0 Internet Leaks · 1 Security Sign-Off (ATO) Instead of 4',
   whatHappened:
-    'We tested the exact same software bundle across all 4 environments—from unclassified dev to GovCloud staging, an air-gapped classified network (SCIF), and an offline lab laptop. Private previews blocked unapproved outsiders, zero external internet calls leaked, and the identical SHA-256 fingerprint means your team gets 1 security sign-off (ATO) instead of rebuilding and re-certifying 4 times.',
+    'We tested the exact same software bundle across all 4 environments—from unclassified dev to sovereign IL4/5 staging, an air-gapped classified network (SCIF), and an offline lab laptop. Private previews blocked unapproved outsiders, zero external internet calls leaked, and the identical SHA-256 fingerprint means your team gets 1 security sign-off (ATO) instead of rebuilding and re-certifying 4 times.',
   badgeNote:
     'Every green "ATTACK BLOCKED (PROTECTED)" or "0 INTERNET LEAKS" card below is a passing security check proving the enclave boundary held automatically.',
 });
@@ -41,11 +41,11 @@ export function evaluateEnclaveBoundaryProbe(
       enclaveLabel: enclave.label,
       probeName: 'Unauthenticated PR Preview Hit',
       httpStatus: '403 Forbidden',
-      enforcementLayer: 'CloudFront Function JS 2.0 Edge Gate',
-      evaluatedRule: `Missing signed HttpOnly preview cookie for ${enclave.pathname} -> blocked before S3 origin`,
-      scenarioPlain: 'Unapproved outsider tries to open a private GovCloud PR preview link without a signed cookie',
+      enforcementLayer: 'Edge Function Signed-Cookie Gate',
+      evaluatedRule: `Missing signed HttpOnly preview cookie for ${enclave.pathname} -> blocked before private origin`,
+      scenarioPlain: 'Unapproved outsider tries to open a private sovereign PR preview link without a signed cookie',
       businessImpact:
-        'Blocked at the AWS CloudFront edge before reaching storage—so teams can share live PR previews safely without leaking unreleased features or paying for idle staging servers.',
+        'Blocked at the CDN edge before reaching private origin storage—so teams can share live PR previews safely without leaking unreleased features or paying for idle staging servers.',
     };
   }
 
