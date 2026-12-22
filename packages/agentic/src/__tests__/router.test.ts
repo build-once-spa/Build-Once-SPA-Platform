@@ -80,6 +80,9 @@ describe('resolveAgentTarget (#61 cost, freedom, privacy & zero-lockout router)'
       pools: {
         'agy-gemini': { remainingPct: 0, exhaustedUntil: '2026-12-23T00:00:00Z' },
         'agy-third-party': { remainingPct: 50, exhaustedUntil: '2026-12-22T08:00:00Z' },
+        'claude-code': { remainingPct: 0, exhaustedUntil: '2026-12-23T00:00:00Z' },
+        'codex-cli': { remainingPct: 0, exhaustedUntil: '2026-12-23T00:00:00Z' },
+        'cursor-pool': { remainingPct: 0, exhaustedUntil: '2026-12-23T00:00:00Z' },
         'byok-payg': { remainingPct: 100, remainingBudgetUsd: 25 },
       },
     };

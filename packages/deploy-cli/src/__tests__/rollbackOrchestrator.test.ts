@@ -174,3 +174,42 @@ test('rollback CLI executes auto-last-verified REST rollback + auto-revert PR an
     await wire.close();
   }
 });
+
+test('rollback CLI runs post-rollback --verify-url provenance check and fails closed 422 on mismatch', async () => {
+  const wire = await startWireServer((method, url) => {
+    if (method === 'GET' && url.includes('/v1beta1/sites/demo/releases')) {
+      return { status: 200, json: { releases: [{ message: 'sha:11223344', version: { name: 'sites/demo/versions/v9' } }] } };
+    }
+    if (method === 'POST' && url.includes('/v1beta1/sites/demo/releases')) return { status: 200, json: { name: 'sites/demo/releases/r10' } };
+    return { status: 404, json: {} };
+  });
+
+  try {
+    const pass = await dispatchCliCommand(
+      ['rollback', '--provider', 'gcp-firebase-hosting', '--project', 'p', '--site', 'demo', '--target-sha', '11223344', '--execute-rest', '--firebase-api-url', wire.baseUrl, '--verify-url', 'https://demo.web.app/'],
+      {
+        serviceOverrides: {
+          verifyLiveDeployment: async (opts) => {
+            assert.equal(opts.url, 'https://demo.web.app/');
+            assert.equal(opts.expectedSha, '11223344');
+            return { ok: true, targetUrl: opts.url, checks: [] } as never;
+          },
+        },
+      },
+    );
+    assert.equal(pass.statusCode, 200);
+
+    const fail = await dispatchCliCommand(
+      ['rollback', '--provider', 'gcp-firebase-hosting', '--project', 'p', '--site', 'demo', '--target-sha', '11223344', '--execute-rest', '--firebase-api-url', wire.baseUrl, '--verify-url', 'https://demo.web.app/'],
+      {
+        serviceOverrides: {
+          verifyLiveDeployment: async (opts) => ({ ok: false, targetUrl: opts.url, checks: [] } as never),
+        },
+      },
+    );
+    assert.equal(fail.statusCode, 422);
+    assert.equal(fail.body.type, 'Rollback Verification Failed');
+  } finally {
+    await wire.close();
+  }
+});

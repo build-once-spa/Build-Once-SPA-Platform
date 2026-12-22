@@ -61,6 +61,15 @@ function formatRouteText(route: ResolvedAgentRoute): string {
   return lines.join('\n');
 }
 
+function formatCompactRouteText(route: ResolvedAgentRoute): string {
+  if (!route.ok || !route.selected) {
+    return `NO_TARGET rejected=${route.rejected.length} (${route.rejected.map((r) => `${r.targetId}=${r.code}`).join(',')})`;
+  }
+
+  const adv = route.optimizationAdvisory ? ` | adv: ${route.optimizationAdvisory.summary}` : '';
+  return `ROUTE ${route.selected.id} [${route.selected.costClass}/${route.selected.freedomTier}] cli="${route.selected.cliHint}" handoff=${route.handoffRequired ? 'yes' : 'no'}${adv}`;
+}
+
 /** Handles `build-once-agentic route --role <tier> --data <class> [flags]`. */
 export async function handleAgenticRoute(event: AgenticCliEvent): Promise<AgenticCliResponse> {
   const role = getStringFlag(event.flags, 'role');
@@ -128,7 +137,8 @@ export async function handleAgenticRoute(event: AgenticCliEvent): Promise<Agenti
 
     const route = resolveAgentTarget(task, poolState, policy);
     const json = Boolean(event.flags['json']);
-    const rawText = json ? undefined : formatRouteText(route);
+    const compact = Boolean(event.flags['compact']);
+    const rawText = json ? undefined : (compact ? formatCompactRouteText(route) : formatRouteText(route));
 
     if (!route.ok) {
       return {

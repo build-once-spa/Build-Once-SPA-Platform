@@ -5,6 +5,7 @@ import { reconcileProjectV2BoardsById } from '../tracker/projectBoardDirectSync.
 import type { IssueTrackerAdapter } from '../tracker/types.ts';
 import { parseWorkItemRef, syncParentWorkItem } from '../tracker/workItemRefs.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from './flagUtils.ts';
+import { checkGovernanceKillSwitch } from './killSwitch.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import { createTaskTrackerFromCli } from './taskTrackerFactory.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
@@ -46,6 +47,9 @@ function buildAdapter(event: GovernanceCliEvent, cfg: ResolvedGovernanceConfig['
 
 /** Handles `build-once-gov sync-parent-issue` across single issues, Epics, multi-repo reconciles, and ProjectV2 IDs. */
 export async function handleSyncParentIssue(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const blocked = checkGovernanceKillSwitch(event, 'sync-parent-issue');
+  if (blocked) return blocked;
+
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const workItemFlag = getOptionalFlag(event.flags, 'work-item');
   const reposCsv = getCsvFlag(event.flags, 'repos');

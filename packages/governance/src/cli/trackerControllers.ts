@@ -7,6 +7,7 @@ import { formatDriftAuditMarkdown } from '../tracker/auditTicketDrift.ts';
 import { createGitHubAppTokenProvider } from '../tracker/githubAppAuth.ts';
 import type { IssueTrackerAdapter } from '../tracker/types.ts';
 import { handleCheckChangeset } from './changesetController.ts';
+import { formatCompactPr } from './compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
@@ -93,12 +94,13 @@ export async function handleCheckPr(event: GovernanceCliEvent): Promise<Governan
     ? { ...policy, ticketPolicy: { ...policy.ticketPolicy, required: false } }
     : policy;
   const report = event.services.evaluatePullRequest(input, effectivePolicy);
+  const rawText = event.flags['compact'] ? formatCompactPr(report) : undefined;
 
   if (!report.ok) {
-    return createGovFailure('PR Gate Failed', 'Pull request failed governance policy checks.', 422, report);
+    return createGovFailure('PR Gate Failed', 'Pull request failed governance policy checks.', 422, report, rawText);
   }
 
-  return createGovSuccess('PR governance gate passed', report);
+  return createGovSuccess('PR governance gate passed', report, 200, rawText);
 }
 
 export async function handleAuditTicketDrift(

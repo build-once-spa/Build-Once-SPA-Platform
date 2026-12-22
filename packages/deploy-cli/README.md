@@ -62,6 +62,7 @@ Binary: `build-once-spa <command> [flags]`. Flags follow `--key value` (string) 
 | `deploy` | Same as `plan` | Same as `plan`, plus `--dry-run` *(skips AWS CLI execution)* | `200` / `400` *(throws on AWS CLI non-zero exit → exit `1`)* |
 | `verify` | `--url <url>` | `--platform <cloudfront\|github-pages\|cloudflare-pages\|netlify>` *(default `cloudfront`)*, `--expected-sha <sha>`, `--deep-link <path>` *(default `items/99`)*, `--preview-token <tok>`, `--retry-attempts <1-20>` *(default `1`)*, `--retry-delay-ms <ms>` *(default `5000`)*, `--browser` *(boolean)*, `--browser-engine <auto\|playwright\|chrome>` *(default `auto`)*, `--expect-selector <css>`, `--expect-text <str>`, `--ignore-url-pattern <csv>` | `200` / `400` / `422` |
 | `pr-comment` | `--preview-url <url>`, `--manifest-url <url>`, `--sha <sha>` | `--retention-days <n>` *(default `14`)*, `--verified` *(boolean)* | `200` (raw Markdown) / `400` |
+| `rollback` | `--target-sha <sha>` or `--target-release <id>` or `--auto-last-verified --repo <o/r>` | `--provider <aws-s3-cloudfront\|gcp-firebase-hosting>`, `--project <id>`, `--site <id>`, `--execute-rest`, `--verify-url <origin>` *(post-rollback SHA probe, `422` fail-closed)*, `--open-revert-pr`, `--failed-sha <sha>`, `--dry-run` | `200` / `400` / `404` / `409` (`AGENTIC_KILL_SWITCH=1`) / `422` |
 | `check-quality` | *(none)* | `--root <dir>` *(default `process.cwd()`)* | `200` / `422` |
 | `lint` | *(none)* | `--root <dir>`, `--no-frameworks` *(boolean)* | `200` / `422` |
 | `coverage-gate` | `--tests <csv>` | `--root <dir>`, `--min-lines <n>` *(`80`)*, `--min-branches <n>` *(`75`)*, `--min-funcs <n>` *(`80`)*, `--include <csv>`, `--exclude <csv>` *(`**/__tests__/**`)* | `200` / `400` / `422` |
@@ -75,6 +76,7 @@ Binary: `build-once-spa <command> [flags]`. Flags follow `--key value` (string) 
 | :--- | :--- | :--- |
 | `CHROME_PATH` | `findSystemChromeExecutable()` / `verify --browser` | Checked before OS standard Chrome/Chromium paths (`/Applications/Google Chrome.app/...`, `/usr/bin/google-chrome`, `/usr/bin/chromium`, etc.). |
 | `GOV_APP_ID`, `GOV_APP_PRIVATE_KEY`, `SYNC_TOKEN`, `GITHUB_TOKEN`, `PR_*` | Delegated governance commands (`check-pr`, `sync-parent-issue`, `audit-ticket-drift`) | Handled by `@build-once-spa/governance` (`--token` → GitHub App → `SYNC_TOKEN` → `GITHUB_TOKEN`). |
+| `AGENTIC_KILL_SWITCH` | `rollback` & auto-revert PR creation | When set to `1`/`true`/`on`, halts non-`--dry-run` remote rollback/revert mutations with `409 Kill Switch Active`. |
 
 ---
 

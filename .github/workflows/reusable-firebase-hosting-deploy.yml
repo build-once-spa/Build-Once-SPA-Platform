@@ -345,7 +345,7 @@ jobs:
           SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
           AGENTIC_KILL_SWITCH: ${{ vars.AGENTIC_KILL_SWITCH || '' }}
         run: |
-          ARGS=(rollback --provider gcp-firebase-hosting --project "${{ inputs.gcp-project-id }}" --site "${{ inputs.firebase-site-id }}" --auto-last-verified --repo "$GITHUB_REPOSITORY" --failed-sha "$GITHUB_SHA" --execute-rest --reason "Firebase Hosting live verification failed")
+          ARGS=(rollback --provider gcp-firebase-hosting --project "${{ inputs.gcp-project-id }}" --site "${{ inputs.firebase-site-id }}" --auto-last-verified --repo "$GITHUB_REPOSITORY" --failed-sha "$GITHUB_SHA" --execute-rest --verify-url "${{ steps.fb-deploy.outputs.url }}" --reason "Firebase Hosting live verification failed")
           if [ "${{ inputs.auto-revert-pr-on-failure }}" = "true" ]; then ARGS+=(--open-revert-pr); fi
           ${{ inputs.deploy-cli }} "${ARGS[@]}"
       - name: Enforce post-deploy regression outcome

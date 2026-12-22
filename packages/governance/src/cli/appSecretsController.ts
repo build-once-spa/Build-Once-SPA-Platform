@@ -1,4 +1,5 @@
 import { getCsvFlag, getOptionalFlag } from './flagUtils.ts';
+import { checkGovernanceKillSwitch } from './killSwitch.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
 
@@ -6,6 +7,9 @@ import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
 export async function handleSetupAppSecrets(
   event: GovernanceCliEvent,
 ): Promise<GovernanceCliResponse> {
+  const blocked = checkGovernanceKillSwitch(event, 'setup-app-secrets');
+  if (blocked) return blocked;
+
   const appId = getOptionalFlag(event.flags, 'app-id');
   if (!appId) {
     return createGovFailure(

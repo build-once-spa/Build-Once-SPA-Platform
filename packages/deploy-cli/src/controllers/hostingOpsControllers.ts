@@ -106,6 +106,25 @@ export async function rollbackController(
     }
   }
 
+  const verifyUrl = getOptionalFlag(event.flags, 'verify-url');
+  let verification: Awaited<ReturnType<typeof event.dependencies.verifyLiveDeployment>> | undefined;
+  if (!event.flags['dry-run'] && verifyUrl) {
+    verification = await event.dependencies.verifyLiveDeployment({
+      url: verifyUrl,
+      platform: provider === 'gcp-firebase-hosting' ? 'firebase-hosting' : 'cloudfront',
+      expectedSha: targetReleaseId,
+      retryAttempts: 6,
+      retryDelayMs: 5000,
+    });
+    if (!verification.ok) {
+      return createFailedResponse(
+        'Rollback Verification Failed',
+        `Post-rollback origin ${verifyUrl} did not match expected SHA ${targetReleaseId}.`,
+        422,
+      );
+    }
+  }
+
   let revertPr: AutoRevertPrResult | undefined;
   if (!event.flags['dry-run'] && event.flags['open-revert-pr'] && repo && failedSha) {
     const rawIssues = getOptionalFlag(event.flags, 'issues');
@@ -122,7 +141,7 @@ export async function rollbackController(
 
   return createSuccessfulResponse(
     event.flags['dry-run'] ? 'Rollback plan generated' : 'Rollback executed',
-    { ...plan, targetReleaseId, resolvedFromIssue, restRollback, revertPr },
+    { ...plan, targetReleaseId, resolvedFromIssue, restRollback, verification, revertPr },
     200,
   );
 }

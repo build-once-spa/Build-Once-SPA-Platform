@@ -8,6 +8,7 @@ import {
   type ChangesetInput,
 } from '../changeset/index.ts';
 import { createGitHubAppTokenProvider } from '../tracker/githubAppAuth.ts';
+import { formatCompactChangeset } from './compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
@@ -98,10 +99,11 @@ export async function handleCheckChangeset(event: GovernanceCliEvent): Promise<G
     ? { ...policy, ticketPolicy: { ...policy.ticketPolicy, required: false } }
     : policy;
   const report = evaluateChangeset(input, effectivePolicy);
+  const rawText = event.flags['compact'] ? formatCompactChangeset(report) : undefined;
 
   if (!report.ok) {
-    return createGovFailure('Changeset Gate Failed', 'Changeset failed governance policy checks.', 422, report);
+    return createGovFailure('Changeset Gate Failed', 'Changeset failed governance policy checks.', 422, report, rawText);
   }
 
-  return createGovSuccess('Changeset governance gate passed', report);
+  return createGovSuccess('Changeset governance gate passed', report, 200, rawText);
 }

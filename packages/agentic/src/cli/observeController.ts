@@ -1,6 +1,7 @@
 import {
   TelemetryValidationError,
   appendSessionTelemetry,
+  evaluateTelemetryAdvisories,
   readSessionTelemetryLedger,
   renderSessionPrSummary,
   resolveTelemetryLedgerPath,
@@ -115,8 +116,25 @@ export async function handleAgenticObserve(event: AgenticCliEvent): Promise<Agen
 
     if (sub === 'summary') {
       const summary = summarizeSessionTelemetry(records);
-      const rawText = json ? undefined : `Sessions: ${summary.sessionCount} · USD: $${summary.totalEstimatedUsd.toFixed(4)} · Files: ${summary.totalFilesTouched} · Handbacks: ${summary.totalHandbacks}`;
-      return { statusCode: 200, ok: true, ...(rawText === undefined ? {} : { rawText }), body: { code: 200, type: 'OK', message: 'Telemetry summary', data: { ledgerPath, summary } } };
+      const agyRemainingPct = parseOptionalNumber(event.flags, 'agy-remaining-pct');
+      const advisories = evaluateTelemetryAdvisories(records, {
+        ...(agyRemainingPct === undefined ? {} : { agyRemainingPct }),
+      });
+
+      const compact = Boolean(event.flags['compact']);
+      const advLine = advisories.length > 0
+        ? ` | ADV[${advisories.length}]: ${advisories.map((a) => `${a.code} (${a.evidence}) -> ${a.recommendation}`).join(' ; ')}`
+        : '';
+
+      const baseLine = compact
+        ? `OBSERVE sessions=${summary.sessionCount} usd=$${summary.totalEstimatedUsd.toFixed(4)} files=${summary.totalFilesTouched} handbacks=${summary.totalHandbacks}${advLine}`
+        : [
+            `Sessions: ${summary.sessionCount} · USD: $${summary.totalEstimatedUsd.toFixed(4)} · Files: ${summary.totalFilesTouched} · Handbacks: ${summary.totalHandbacks}`,
+            ...advisories.map((a) => `ADVISORY [${a.code}]: ${a.evidence} ${a.recommendation}`),
+          ].join('\n');
+      const rawText = json ? undefined : baseLine;
+
+      return { statusCode: 200, ok: true, ...(rawText === undefined ? {} : { rawText }), body: { code: 200, type: 'OK', message: 'Telemetry summary', data: { ledgerPath, summary, advisories } } };
     }
 
     const sessionId = getFlag(event.flags, 'session-id');

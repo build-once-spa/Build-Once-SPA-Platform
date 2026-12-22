@@ -23,6 +23,7 @@ import {
   handleLint,
   handleRfcScore,
 } from './governanceControllers.ts';
+import { createMcpCommandHandler } from './mcpController.ts';
 import { GOVERNANCE_CLI_USAGE, createGovFailure, createGovSuccess } from './responses.ts';
 import {
   handleAuditRepoHygiene,
@@ -100,6 +101,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'ticket-delivery': handleTicketDelivery,
   'setup-app-secrets': handleSetupAppSecrets,
   context: handleContext,
+  mcp: createMcpCommandHandler((argv, opts) => dispatchGovernanceCli(argv, opts)),
 };
 
 /** Dispatches a `build-once-gov` command invocation with injected services. */

@@ -75,8 +75,12 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 | `audit-ticket-drift` | `--repos <owner/repo,...>`, `--lookback-days <n>`, `--format json\|markdown` | Exits `422` when any `DriftAnomaly` is detected. |
 | `audit-repo-hygiene` | `--repos <owner/repo,...>`, `--format json\|markdown` | Verifies `delete_branch_on_merge=true` and default-branch `Protect main` rulesets (`PM-004`). |
 | `ticket-delivery` | `--event <pr-opened\|pr-merged\|verification-failed\|fix-pr-opened\|live-verified>`, `--repo <o/r> (--issues <1,2> \| --from-commit <sha> \| --pending-prod)` or `--work-items <PROJ-123>`, `--tier agentic\|dev\|qa`, `--stage pre-prod\|post-prod`, `--floor agentic\|dev\|qa\|all`, `--verifier <actor>`, `--sha`, `--live-url`, `--package`, `--reason`, `--dry-run` | Enforces 1-of-5 `delivery:*` label mutual exclusion, SHA-bound verification ledger, Projects v2 Status + `Verification` sync, and `0`-issue no-op exit `0`. |
-| `setup-app-secrets` | `--app-id <id>`, `--orgs <csv>`, `--repos <csv>`, `--pem <path>`, `--vault`, `--cleanup-pem`, `--dry-run` | Configures org/repo GitHub App secrets (`GOV_APP_ID`, `GOV_APP_PRIVATE_KEY`). |
+| `setup-app-secrets` | `--app-id <id>`, `--orgs <csv>`, `--repos <csv>`, `--pem <path>`, `--vault`, `--cleanup-pem`, `--dry-run` | Configures org/repo GitHub App secrets (`GOV_APP_ID`, `GOV_APP_PRIVATE_KEY`); gated by `AGENTIC_KILL_SWITCH=1` (`409`). |
+| `mcp` | `--task-class <read-only-audit\|docs-only\|code-and-unit-test\|ui-surface\|cloud-iam-or-ci\|release-or-incident>`, `--describe`, `--compact` | Zero-dependency stdio JSON-RPC 2.0 MCP server (`<= 600` schema tokens, 2 read-only tools for code/audit classes, +`ticket_delivery` for release/CI classes gated by `AGENTIC_KILL_SWITCH=1`). |
 | `context` *(deprecated)* | `<init\|sync\|check\|handoff>` | Deprecated alias for `@build-once-spa/agentic` (sunset `0.2.0`). |
+
+> [!TIP]
+> **Delta-First `--compact` Mode & Uniform Kill Switch (`RFC-007`):** Pass `--compact` to `lint`, `rfc-score`, `check-changeset`, `check-pr`, `check-quality`, or `coverage-gate` for 1-line passing summaries and delta-only failures (`>= 10x` lower token burn). Setting `AGENTIC_KILL_SWITCH=1` returns `409 Kill Switch Active` on non-`--dry-run` `ticket-delivery`, `sync-parent-issue`, `setup-app-secrets`, and mutating MCP calls.
 
 ---
 

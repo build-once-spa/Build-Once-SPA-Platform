@@ -126,13 +126,22 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
 
     if (sub === 'check') {
       const result = await checkContext({ ...refs, loadManifest: event.services.contextManifestLoader, now: event.services.now?.() });
-      const raw = text(`${formatFindings(result.findings)}${reportText}`);
+      const compact = Boolean(event.flags['compact']);
+      const profileList = Array.isArray(profileReports) ? (profileReports as readonly { taskClass: string; withinBudget: boolean; estActiveTokens: number }[]) : [];
+      const overBudgetList = profileList.filter((p) => !p.withinBudget);
+      const overBudget = Boolean(profileFlag && profileFlag !== 'all' && overBudgetList.length > 0);
+
+      const compactPass = `PASS context check: 0 findings${profileList.length > 0 ? `, profiles=${profileList.length - overBudgetList.length}/${profileList.length} OK` : ''}`;
+      const compactFail = [
+        ...result.findings.map((f) => `${f.severity.toUpperCase()} ${f.code} ${f.path}: ${f.message}`),
+        ...overBudgetList.map((p) => `OVER_BUDGET profile=${p.taskClass} (~${p.estActiveTokens} tok)`),
+      ].join('\n');
+      const raw = text(compact ? (result.ok && !overBudget ? compactPass : compactFail) : `${formatFindings(result.findings)}${reportText}`);
+
       if (result.findings.some((f) => f.code === 'source-missing')) {
         return { ...createErr('No .ai/core.md found; run `build-once-agentic context init`.', 400, 2, { ...result, report, profileReports }), ...(raw === undefined ? {} : { rawText: raw }) };
       }
 
-      const overBudget = profileFlag && profileFlag !== 'all' && Array.isArray(profileReports)
-        && profileReports.some((p) => typeof p === 'object' && p !== null && 'withinBudget' in p && p.withinBudget === false);
       if (!result.ok || overBudget) {
         return { ...createErr('Context check failed', 422, 1, { ...result, report, profileReports }), ...(raw === undefined ? {} : { rawText: raw }) };
       }
