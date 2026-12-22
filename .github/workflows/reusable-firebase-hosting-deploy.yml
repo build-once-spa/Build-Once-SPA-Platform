@@ -41,7 +41,16 @@ jobs:
           node-version-file: ${{ inputs.node-version-file }}
           cache: npm
       - run: npm ci
-      - name: Build, stamp version.json, and emit firebase.json + .firebaserc
+      - name: Build static bundle
+        env:
+          BUILD_COMMIT_SHA: ${{ github.sha }}
+        run: ${{ inputs.build-command }}
+      - name: Run optional post-build command
+        if: inputs.post-build-command != ''
+        env:
+          BUILD_COMMIT_SHA: ${{ github.sha }}
+        run: ${{ inputs.post-build-command }}
+      - name: Stamp version.json and emit firebase.json + .firebaserc
         env:
           BUILD_COMMIT_SHA: ${{ github.sha }}
           DIST_DIR: ${{ inputs.dist-dir }}
@@ -49,10 +58,6 @@ jobs:
           FIREBASE_SITE_ID: ${{ inputs.firebase-site-id }}
           BASE_PATH: ${{ inputs.base-path }}
         run: |
-          ${{ inputs.build-command }}
-          if [ -n "${{ inputs.post-build-command }}" ]; then
-            ${{ inputs.post-build-command }}
-          fi
           ${{ inputs.deploy-cli }} stamp --dist "$DIST_DIR" --sha "$GITHUB_SHA" --ref "${GITHUB_REF_NAME}"
           ${{ inputs.deploy-cli }} stamp-static --dist "$DIST_DIR" --platform firebase-hosting --base-path "$BASE_PATH"
           node --input-type=module <<'EOF'
@@ -222,18 +227,22 @@ jobs:
       - name: Post-deploy live HTTP + headless Chromium regression
         id: live-verify
         continue-on-error: true
+        env:
+          BASE_URL: ${{ steps.fb-deploy.outputs.url }}
+          VERIFY_EXPECT_SELECTOR: ${{ inputs.verify-expect-selector }}
+          VERIFY_IGNORE_URL_PATTERN: ${{ inputs.verify-ignore-url-pattern }}
+          VERIFY_SUBPATHS: ${{ inputs.verify-subpaths }}
         run: |
           verify_one() {
             local TARGET_URL="$1"
             ARGS=(verify --url "$TARGET_URL" --platform firebase-hosting --expected-sha "$GITHUB_SHA" --retry-attempts 12 --retry-delay-ms 5000 --browser)
-            if [ -n "${{ inputs.verify-expect-selector }}" ]; then ARGS+=(--expect-selector "${{ inputs.verify-expect-selector }}"); fi
-            if [ -n "${{ inputs.verify-ignore-url-pattern }}" ]; then ARGS+=(--ignore-url-pattern "${{ inputs.verify-ignore-url-pattern }}"); fi
+            if [ -n "$VERIFY_EXPECT_SELECTOR" ]; then ARGS+=(--expect-selector "$VERIFY_EXPECT_SELECTOR"); fi
+            if [ -n "$VERIFY_IGNORE_URL_PATTERN" ]; then ARGS+=(--ignore-url-pattern "$VERIFY_IGNORE_URL_PATTERN"); fi
             ${{ inputs.deploy-cli }} "${ARGS[@]}"
           }
-          BASE_URL="${{ steps.fb-deploy.outputs.url }}"
           verify_one "$BASE_URL"
-          if [ -n "${{ inputs.verify-subpaths }}" ]; then
-            IFS=',' read -ra SUBS <<< "${{ inputs.verify-subpaths }}"
+          if [ -n "$VERIFY_SUBPATHS" ]; then
+            IFS=',' read -ra SUBS <<< "$VERIFY_SUBPATHS"
             for SUB in "${SUBS[@]}"; do
               CLEAN_SUB="$(echo "$SUB" | xargs)"
               if [ -n "$CLEAN_SUB" ]; then

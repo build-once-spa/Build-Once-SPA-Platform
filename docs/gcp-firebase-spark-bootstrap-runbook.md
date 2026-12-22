@@ -144,7 +144,8 @@ Choose **Path A** for strict `$0` enforcement (recommended for Spark), or **Path
 3. Click **New repository secret** (or **New organization secret**) and add:
    - Name: `GCP_WORKLOAD_IDENTITY_PROVIDER` — Value: `projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/github-pool/providers/github-provider`
    - Name: `GCP_SERVICE_ACCOUNT` — Value: `firebase-deployer@<PROJECT_ID>.iam.gserviceaccount.com`
-4. **Success Cue:** Both secrets appear in **Actions secrets** and a workflow run calling [`reusable-firebase-hosting-deploy.yml`](../.github/workflows/reusable-firebase-hosting-deploy.yml) mints a short-lived OAuth2 access token with zero static keys.
+4. **Cross-Org Caller Note:** Repositories in the same GitHub organization (`build-once-spa/*`) may use `secrets: inherit`, whereas cross-org callers (`bbcawodu/*`, `openwebclient/*`) must explicitly map `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SERVICE_ACCOUNT` under `secrets:` because GitHub Actions forbids `secrets: inherit` across organization boundaries.
+5. **Success Cue:** Both secrets appear in **Actions secrets** and a workflow run calling [`reusable-firebase-hosting-deploy.yml`](../.github/workflows/reusable-firebase-hosting-deploy.yml) mints a short-lived OAuth2 access token with zero static keys.
 
 ---
 
