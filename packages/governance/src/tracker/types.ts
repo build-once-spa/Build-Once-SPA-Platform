@@ -9,7 +9,10 @@ export type TrackerFetchLike = (
   },
 ) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
 
-/** Repository-qualified issue or pull-request identifier. */
+/**
+ * Repository-qualified issue or pull-request identifier.
+ * @deprecated Use `WorkItemRef` (sunset in `@build-once-spa/governance@0.2.0`).
+ */
 export interface IssueRef {
   readonly owner: string;
   readonly repo: string;
@@ -54,7 +57,10 @@ export interface OpenIssueRecord {
   readonly closedSubIssueCount: number;
 }
 
-/** Vendor-neutral capability contract implemented by GitHub, GitLab, Jira, or Linear adapters. */
+/**
+ * Vendor-neutral capability contract implemented by GitHub, GitLab, Jira, or Linear adapters.
+ * @deprecated Use the 5-op `TaskTrackerAdapter` (sunset in `@build-once-spa/governance@0.2.0`).
+ */
 export interface IssueTrackerAdapter {
   getPullRequest(ref: IssueRef): Promise<PullRequestRecord>;
   getIssueHierarchy(ref: IssueRef): Promise<IssueHierarchyRecord>;

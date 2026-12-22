@@ -56,7 +56,34 @@ export {
 } from './githubAppAuth.ts';
 export { createGitHubTrackerAdapter } from './githubAdapter.ts';
 export type { GitHubTrackerAdapterOptions } from './githubAdapter.ts';
+export { createGitHubTaskTrackerAdapter } from './githubTaskTrackerAdapter.ts';
+export { adfToText, isJiraClosedStatus, textToAdf } from './jiraAdf.ts';
+export type { JiraStatusShape } from './jiraAdf.ts';
+export { createJiraTaskTrackerAdapter } from './jiraTaskTrackerAdapter.ts';
+export type { JiraTaskTrackerAdapterOptions } from './jiraTaskTrackerAdapter.ts';
 export { syncParentIssue } from './syncParentIssue.ts';
+export {
+  applyWorkItemDeliveryTransitions,
+  extractDeliveryWorkItemRefs,
+  formatWorkItemRef,
+  parseWorkItemRef,
+  syncParentWorkItem,
+} from './workItemRefs.ts';
+export type {
+  DriftCandidateItem,
+  DriftCandidateSet,
+  KeyedWorkItemRef,
+  RepoScopedWorkItemRef,
+  TaskTrackerAdapter,
+  TaskTrackerCapabilities,
+  TaskTrackerProvider,
+  WorkItemDeliveryBatchReport,
+  WorkItemHierarchy,
+  WorkItemNode,
+  WorkItemRef,
+  WorkItemTransitionContext,
+  WorkItemTransitionResult,
+} from './taskTrackerTypes.ts';
 export type {
   DriftAnomaly,
   DriftAuditReport,
