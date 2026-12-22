@@ -8,7 +8,7 @@
 [![RFC-004 Privacy](https://img.shields.io/badge/Privacy-RFC--004%20Egress%20Guard-ef4444.svg)](#workflow-3--0-0-egress-private-and-offline-tasks-opencode--ollama)
 [![MCP Floor](https://img.shields.io/badge/MCP%20Floor-%3C%3D600%20Tokens-22c55e.svg)](#workflow-2--0-public-oss-tasks-opencode-or-gemini-cli)
 
-**Jump to:** &nbsp; [**← Docs Hub**](../README.md) &nbsp;·&nbsp; [**1. Running Processes →**](#1-what-is-running-on-your-machine-process-anatomy) &nbsp;·&nbsp; [**2. Daily Tool Recipes →**](#2-step-by-step-daily-workflows-3-tier-granular-split) &nbsp;·&nbsp; [**3. Pre-PR & Safety Gates →**](#3-pre-pr-verification-telemetry-and-kill-switch) &nbsp;·&nbsp; [**4. Closing the Understanding Gap →**](#4-closing-the-codebase-comprehension-gap-5-anti-atrophy-habits)
+**Jump to:** &nbsp; [**← Docs Hub**](../README.md) &nbsp;·&nbsp; [**1. Single Entrypoint & Teardown →**](#1-single-entrypoint-operating-model-and-session-teardown) &nbsp;·&nbsp; [**2. Running Processes →**](#2-what-is-running-on-your-machine-process-anatomy) &nbsp;·&nbsp; [**3. Daily Tool Recipes →**](#3-step-by-step-daily-workflows-3-tier-granular-split) &nbsp;·&nbsp; [**4. Pre-PR & Safety Gates →**](#4-pre-pr-verification-telemetry-and-kill-switch) &nbsp;·&nbsp; [**5. Closing the Gap →**](#5-closing-the-codebase-comprehension-gap-5-anti-atrophy-habits)
 
 </div>
 
@@ -17,7 +17,30 @@
 
 ---
 
-## 1. What Is Running on Your Machine (Process Anatomy)
+## 1. Single-Entrypoint Operating Model and Session Teardown
+
+**Rule #1 — One Active Interactive Window (Never 3 Open TUIs on One Repo):** Do **not** keep `agy`, `opencode`, and `gemini` interactive chat sessions open at the same time against the same repository. Concurrent interactive writers cause context fragmentation and Git working-tree collisions.
+
+- **Your default entrypoint is `agy` (Antigravity):** Open one `agy` session for planning, architecture, and orchestration.
+- **Pattern A — Headless Delegation (Default, Zero Window Switching):** Stay in your single `agy` window. Invoke `$0` `opencode run -m ...` or `gemini -p "..."` as one-shot CLI commands (just like `eslint` or `tsc`) for bounded mechanical tasks—no extra interactive chat window to juggle.
+- **Pattern B — Sequential Single-Window Handoff:** When conserving `agy` quota for an extended mechanical sprint, close or idle `agy`, open **one** `opencode` session in that terminal (it reads `AGENTS.md`, `HANDOFF.md`, and `build-once-gov` MCP automatically), and exit `opencode` (`/exit` or `Ctrl+C`) before resuming `agy`.
+
+### End-of-Session Teardown Procedure
+
+1. Exit your active interactive CLI (`Ctrl+C` or `/exit`) and confirm `HANDOFF.md` captures any open PRs or next steps.
+2. Stop idle local background daemons cleanly (`gemini` CLI is stateless and exits automatically):
+
+```bash
+pkill -x ollama 2>/dev/null || true
+opencode service stop 2>/dev/null || pkill -f "opencode serve" 2>/dev/null || true
+pgrep -fl "ollama serve|opencode serve" || echo "Clean teardown: 0 local AI daemons running"
+```
+
+Both `ollama` and `opencode` start back up on demand next session with zero data loss.
+
+---
+
+## 2. What Is Running on Your Machine (Process Anatomy)
 
 When you adopt multi-tool AI routing, seeing background services in your terminal or Activity Monitor can be confusing. Here is what each local runtime actually is and how to control it:
 
@@ -33,7 +56,7 @@ When you adopt multi-tool AI routing, seeing background services in your termina
 
 ---
 
-## 2. Step-by-Step Daily Workflows (3-Tier Granular Split)
+## 3. Step-by-Step Daily Workflows (3-Tier Granular Split)
 
 Pick your tool in 5 seconds using the **3-Tier Split** (see [**Architecture & Domain Model**](../explanation/architecture-and-domain-model.md) for how `@build-once-spa/agentic` automates routing):
 
@@ -87,7 +110,7 @@ opencode run -m ollama/qwen2.5-coder:7b "Read AGENTS.md and summarize uncommitte
 
 ---
 
-## 3. Pre-PR Verification, Telemetry, and Kill Switch
+## 4. Pre-PR Verification, Telemetry, and Kill Switch
 
 Every tool—human or AI—must pass the exact same deterministic local gates before pushing a feature branch:
 
@@ -111,7 +134,7 @@ node packages/agentic/bin/cli.mjs observe summary --agy-remaining-pct 35 --compa
 
 ---
 
-## 4. Closing the Codebase Comprehension Gap (5 Anti-Atrophy Habits)
+## 5. Closing the Codebase Comprehension Gap (5 Anti-Atrophy Habits)
 
 High-velocity AI coding can create a silent gap between *what shipped* and *what you deeply understand*. Use these 5 habits to make AI **deepen** your architectural mastery instead of replacing it:
 
