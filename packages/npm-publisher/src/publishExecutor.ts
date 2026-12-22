@@ -108,6 +108,18 @@ export async function executePublishPlan(
         env: baseEnv,
       });
       if (!execRes.ok) {
+        const combinedOutput = `${execRes.stderr}\n${execRes.stdout}`;
+        if (/cannot publish over the previously published versions|EPUBLISHCONFLICT/i.test(combinedOutput)) {
+          results.push({
+            name: entry.name,
+            version: entry.version,
+            status: 'skipped',
+            registryUrl: plan.registry.registryUrl,
+            reason: `${entry.name}@${entry.version} already exists on write master (CDN read lag)`,
+          });
+          continue;
+        }
+
         allOk = false;
         results.push({
           name: entry.name,
