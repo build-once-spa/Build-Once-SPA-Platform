@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { writeFirebaseHostingArtifacts } from './firebaseJsonBuilder.ts';
 
 /** Built-in static hosting platform identifiers supported by `stampStaticHost`. */
 export type StaticHostPlatform =
@@ -15,6 +16,8 @@ export interface StaticHostStampContext {
   readonly basePath: string;
   readonly stampedHtml: string;
   readonly indexFile: string;
+  readonly siteId?: string;
+  readonly projectId?: string;
 }
 
 /** Injectable platform adapter contract emitting host-specific fallback/routing files. */
@@ -29,6 +32,8 @@ export interface StampStaticHostOptions {
   readonly platform?: StaticHostPlatform | string;
   readonly basePath?: string;
   readonly indexFile?: string;
+  readonly siteId?: string;
+  readonly projectId?: string;
   readonly adapter?: StaticHostPlatformAdapter;
 }
 
@@ -109,27 +114,7 @@ export const STATIC_HOST_ADAPTERS: Readonly<Record<StaticHostPlatform, StaticHos
   'firebase-hosting': {
     id: 'firebase-hosting',
     async apply(ctx) {
-      const destination = ctx.basePath === '/' ? `/${ctx.indexFile}` : `${ctx.basePath}/${ctx.indexFile}`;
-      const firebaseConfig = {
-        hosting: {
-          public: '.',
-          ignore: ['firebase.json', '**/.*', '**/node_modules/**'],
-          rewrites: [{ source: '**', destination }],
-          headers: [
-            {
-              source: '/assets/**',
-              headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-            },
-            {
-              source: '/{index.html,version.json}',
-              headers: [{ key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' }],
-            },
-          ],
-        },
-      };
-
-      await fs.writeFile(path.join(ctx.distDir, 'firebase.json'), `${JSON.stringify(firebaseConfig, null, 2)}\n`, 'utf8');
-      return ['firebase.json'];
+      return writeFirebaseHostingArtifacts(ctx);
     },
   },
 });
@@ -160,7 +145,14 @@ export async function stampStaticHost(options: StampStaticHostOptions): Promise<
   const stampedHtml = injectBasePathMeta(rawHtml, basePath);
   await fs.writeFile(indexPath, stampedHtml, 'utf8');
 
-  const extraFiles = await adapter.apply({ distDir, basePath, stampedHtml, indexFile });
+  const extraFiles = await adapter.apply({
+    distDir,
+    basePath,
+    stampedHtml,
+    indexFile,
+    ...(options.siteId ? { siteId: options.siteId } : {}),
+    ...(options.projectId ? { projectId: options.projectId } : {}),
+  });
   return Object.freeze({
     ok: true,
     platform: adapter.id,

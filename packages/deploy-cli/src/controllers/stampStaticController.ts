@@ -21,6 +21,8 @@ export async function stampStaticController(
   const platform = readStringFlag(event.flags, 'platform') ?? 's3-cloudfront';
   const basePath = readStringFlag(event.flags, 'base-path') ?? '/';
   const indexFile = readStringFlag(event.flags, 'index-file') ?? 'index.html';
+  const siteId = readStringFlag(event.flags, 'site');
+  const projectId = readStringFlag(event.flags, 'project');
 
   try {
     const result = await event.dependencies.stampStaticHost({
@@ -28,6 +30,8 @@ export async function stampStaticController(
       platform,
       basePath,
       indexFile,
+      ...(siteId ? { siteId } : {}),
+      ...(projectId ? { projectId } : {}),
     });
     return createSuccessfulResponse(`Stamped ${result.platform} static bundle`, result);
   } catch (err) {

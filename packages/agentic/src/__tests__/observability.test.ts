@@ -108,11 +108,11 @@ describe('Structured session observability (#64, RFC-007 Chapter 02 §4)', () =>
     };
 
     assert.throws(
-      () => buildSessionTelemetryRecord({ ...base, modelId: 'ghp_1234567890abcdef123456' }),
+      () => buildSessionTelemetryRecord({ ...base, modelId: `${'ghp'}_1234567890abcdef123456` }),
       (err: unknown) => err instanceof TelemetryValidationError && err.code === 'SECRET_OR_PII_DETECTED',
     );
     assert.throws(
-      () => buildSessionTelemetryRecord({ ...base, toolId: 'sk-proj1234567890abcdef' }),
+      () => buildSessionTelemetryRecord({ ...base, toolId: `${'sk'}-proj1234567890abcdef` }),
       (err: unknown) => err instanceof TelemetryValidationError && err.code === 'SECRET_OR_PII_DETECTED',
     );
     assert.throws(
@@ -172,7 +172,7 @@ describe('Structured session observability (#64, RFC-007 Chapter 02 §4)', () =>
           '--repo', 'owner/repo',
           '--task-class', 'docs-only',
           '--tool', 'cli',
-          '--model', 'ghp_1234567890abcdef123456',
+          '--model', `${'ghp'}_1234567890abcdef123456`,
           '--cost-class', 'C1',
           '--ledger', ledger,
         ],

@@ -5,10 +5,11 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { checkBareSubpathRedirect } from '../verify/probes.ts';
 import {
   FIREBASE_SPARK_QUOTAS, VERIFY_PLATFORMS, createAwsS3CloudFrontAdapter,
   createFirebaseHostingRestClient, createGcpFirebaseHostingAdapter, dispatchCliCommand,
-  evaluateFirebaseSparkQuotas, resolveHostingProviderAdapter, stampStaticHost,
+  ensureFirebaseHostingSite, evaluateFirebaseSparkQuotas, resolveHostingProviderAdapter, stampStaticHost,
 } from '../index.ts';
 
 function readRawBody(req: http.IncomingMessage): Promise<Buffer> {
@@ -138,6 +139,93 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
 
       const badProv = await dispatchCliCommand(['plan', '--mode', 'release', '--dist', tmpDir, '--provider', 'unknown']);
       assert.equal(badProv.statusCode, 400);
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('should idempotently ensure Firebase Hosting sites and stamp multi-subpath firebase.json + .firebaserc', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'fb-multi-'));
+    try {
+      await fs.writeFile(path.join(tmpDir, 'index.html'), '<html><head></head><body>Root</body></html>', 'utf8');
+      await fs.mkdir(path.join(tmpDir, 'defense'), { recursive: true });
+      await fs.writeFile(path.join(tmpDir, 'defense', 'index.html'), '<html><head></head><body>Defense</body></html>', 'utf8');
+
+      const stamped = await stampStaticHost({
+        distDir: tmpDir,
+        platform: 'firebase-hosting',
+        basePath: '/',
+        siteId: 'demo-site',
+        projectId: 'demo-proj',
+      });
+      assert.deepEqual(stamped.filesWritten, ['index.html', 'firebase.json', '.firebaserc']);
+
+      const fbJson = JSON.parse(await fs.readFile(path.join(tmpDir, 'firebase.json'), 'utf8')) as {
+        hosting: { target: string; rewrites: Array<{ source: string; destination: string }> };
+      };
+      assert.equal(fbJson.hosting.target, 'demo-site');
+      assert.equal(fbJson.hosting.rewrites[0]?.source, '/defense/**');
+      assert.equal(fbJson.hosting.rewrites[0]?.destination, '/defense/index.html');
+      assert.equal(fbJson.hosting.rewrites[1]?.source, '**');
+
+      const fbRc = JSON.parse(await fs.readFile(path.join(tmpDir, '.firebaserc'), 'utf8')) as {
+        projects: { default: string };
+        targets: Record<string, { hosting: Record<string, string[]> }>;
+      };
+      assert.equal(fbRc.projects.default, 'demo-proj');
+      assert.deepEqual(fbRc.targets['demo-proj']?.hosting['demo-site'], ['demo-site']);
+
+      const existing = await ensureFirebaseHostingSite({
+        projectId: 'demo-proj',
+        siteId: 'demo-site',
+        fetchImpl: async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ defaultUrl: 'https://demo-site.web.app' }) }),
+      });
+      assert.equal(existing.created, false);
+      assert.equal(existing.defaultUrl, 'https://demo-site.web.app');
+
+      let postCalled = false;
+      const created = await ensureFirebaseHostingSite({
+        projectId: 'demo-proj',
+        siteId: 'new-site',
+        fetchImpl: async (_url, init) => {
+          if (init?.method === 'POST') {
+            postCalled = true;
+            return { ok: true, status: 200, text: async () => JSON.stringify({ defaultUrl: 'https://new-site.web.app' }) };
+          }
+          return { ok: false, status: 404, text: async () => '{}' };
+        },
+      });
+      assert.equal(postCalled, true);
+      assert.equal(created.created, true);
+
+      await assert.rejects(
+        () => ensureFirebaseHostingSite({
+          projectId: 'demo-proj',
+          siteId: 'taken-site',
+          fetchImpl: async (_url, init) => init?.method === 'POST'
+            ? { ok: false, status: 409, text: async () => 'ALREADY_EXISTS' }
+            : { ok: false, status: 404, text: async () => '{}' },
+        }),
+        /409/,
+      );
+
+      const redirectSrv = http.createServer((_req, res) => {
+        res.writeHead(301, { location: '/defense/' });
+        res.end();
+      });
+      await new Promise<void>((resolve) => redirectSrv.listen(0, '127.0.0.1', () => resolve()));
+      try {
+        const port = (redirectSrv.address() as AddressInfo).port;
+        const probe = await checkBareSubpathRedirect({
+          origin: `http://127.0.0.1:${port}`,
+          normalizedPath: '/defense/',
+          requestHeaders: {},
+          platform: 'firebase-hosting',
+        });
+        assert.equal(probe.ok, true);
+      } finally {
+        redirectSrv.close();
+      }
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }

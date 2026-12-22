@@ -49,16 +49,15 @@ Verified against official Firebase Hosting Spark plan documentation (no credit c
 
 Firebase Hosting supports multiple independent sites inside one Spark project, each with its own `https://<site-id>.web.app` origin and ephemeral PR preview channels.
 
-1. In the Firebase Console left sidebar, select **Build** > **Hosting**.
-2. Click **Get started** on the Hosting welcome screen, then step through the setup wizard until the Hosting dashboard opens.
-3. Scroll to the **Advanced** section and click **Add another site**.
-4. In **Site ID**, enter your site identifier and click **Add site**. Repeat until all 5 target sites exist:
+1. In the Firebase Console left sidebar, expand **Hosting & Services** and click **Hosting** (do **not** click **App Hosting**, which uses Cloud Run/Cloud Build and forces an upgrade to the paid Blaze plan).
+2. Click **Get started** on the Hosting welcome screen, then click **Next** -> **Next** -> **Continue to console** through the 3-step CLI wizard (no local commands needed).
+3. *(Optional — automated in CI)* [`reusable-firebase-hosting-deploy.yml`](../.github/workflows/reusable-firebase-hosting-deploy.yml) idempotently auto-creates missing `<site-id>.web.app` sites on first deploy via `ensureFirebaseHostingSite` (`roles/firebasehosting.admin`). If you prefer pre-creating sites manually, scroll to **Advanced** > **Add another site** for:
    - `bbcawodu-portfolio` (Portfolio)
-   - `build-once-spa-platform` (Platform & Demos)
+   - `build-once-spa-platform` (Platform & 4 Subpath Demos)
    - `openwebclient-workbench` (Shared Browser Client Components Workbench)
    - `openwebclient-media` (Media Composer App)
-   - `engineering-rfcs-docs` (Engineering RFCs / Docs Portal, if hosted statically)
-5. **Success Cue:** All 5 sites appear under **Hosting** > **Dashboard** with status **Ready** and active `*.web.app` URLs.
+   - `engineering-rfcs-docs` (Engineering RFCs / Docs Portal, optional)
+4. **Success Cue:** The **Hosting** dashboard opens with your default `<PROJECT_ID>.web.app` site **Ready** while the bottom-left plan badge stays **Spark**.
 
 ---
 
@@ -176,10 +175,14 @@ gcloud iam workload-identity-pools providers create-oidc github-provider \
   --attribute-condition="assertion.repository_owner in ['bbcawodu', 'build-once-spa', 'openwebclient']"
 
 for OWNER in bbcawodu build-once-spa openwebclient; do
-  gcloud iam service-accounts add-iam-policy-binding \
-    "firebase-deployer@<PROJECT_ID>.iam.gserviceaccount.com" \
-    --role="roles/iam.workloadIdentityUser" \
-    --member="principalSet://iam.googleapis.com/projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/github-pool/attribute.repository_owner/${OWNER}"
+  for ATTEMPT in 1 2 3 4 5; do
+    gcloud iam service-accounts add-iam-policy-binding \
+      "firebase-deployer@<PROJECT_ID>.iam.gserviceaccount.com" \
+      --project="<PROJECT_ID>" \
+      --role="roles/iam.workloadIdentityUser" \
+      --member="principalSet://iam.googleapis.com/projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/github-pool/attribute.repository_owner/${OWNER}" && break
+    sleep 4
+  done
 done
 ```
 

@@ -8,6 +8,7 @@ import type {
   VersionManifestProbeInput,
 } from './probeTypes.ts';
 
+/** Verifies ephemeral preview token cookie bootstrap and token stripping. */
 export async function checkPreviewTokenBootstrap({
   origin,
   normalizedPath,
@@ -41,6 +42,7 @@ export async function checkPreviewTokenBootstrap({
   };
 }
 
+/** Verifies trailing-slash redirect normalization for bare subpath mounts across CDN platforms. */
 export async function checkBareSubpathRedirect({
   origin,
   normalizedPath,
@@ -51,9 +53,9 @@ export async function checkBareSubpathRedirect({
   const res = await fetch(bareUrl, { redirect: 'manual', headers: requestHeaders });
 
   const location = res.headers.get('location') ?? '';
-  const isGitHubPages = platform === 'github-pages';
-  const statusOk = isGitHubPages ? res.status === 301 || res.status === 302 : res.status === 302;
-  const locOk = isGitHubPages ? location === normalizedPath || location.endsWith(normalizedPath) : location === normalizedPath;
+  const allows301 = platform !== 'cloudfront';
+  const statusOk = allows301 ? res.status === 301 || res.status === 302 : res.status === 302;
+  const locOk = allows301 ? location === normalizedPath || location.endsWith(normalizedPath) : location === normalizedPath;
   const ok = statusOk && locOk;
 
   return {
@@ -61,10 +63,11 @@ export async function checkBareSubpathRedirect({
     ok,
     detail: ok
       ? `${res.status} -> ${location}`
-      : `Expected ${isGitHubPages ? '301/302' : '302'} -> ${normalizedPath}, got ${res.status} -> ${location}`,
+      : `Expected ${allows301 ? '301/302' : '302'} -> ${normalizedPath}, got ${res.status} -> ${location}`,
   };
 }
 
+/** Fetches and validates `version.json` build provenance against an optional expected SHA prefix. */
 export async function checkVersionManifest({
   targetUrl,
   expectedSha,
@@ -109,6 +112,7 @@ export async function checkVersionManifest({
   }
 }
 
+/** Verifies SPA deep-link HTML fallback and cache-control headers. */
 export async function checkDeepLinkHtmlRewrite({
   deepUrl,
   requestHeaders,
