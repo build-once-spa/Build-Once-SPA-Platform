@@ -7,6 +7,17 @@ export { createAwsS3CloudFrontAdapter } from './awsS3CloudFrontAdapter.ts';
 export { createFirebaseHostingRestClient, evaluateFirebaseSparkQuotas } from './firebaseRestClient.ts';
 export type { FirebaseRestClientOptions, HostingFetchLike, StaticUploadFile } from './firebaseRestClient.ts';
 export { createGcpFirebaseHostingAdapter } from './gcpFirebaseHostingAdapter.ts';
+export {
+  isAgenticKillSwitchActive,
+  openAutoRevertPullRequest,
+  resolveLastLiveVerifiedSha,
+} from './rollbackOrchestrator.ts';
+export type {
+  AutoRevertPrResult,
+  LastVerifiedShaResult,
+  OpenAutoRevertPrOptions,
+  ResolveLastVerifiedOptions,
+} from './rollbackOrchestrator.ts';
 export { FIREBASE_SPARK_QUOTAS, HOSTING_PROVIDERS, isHostingProviderId } from './hostingTypes.ts';
 export type {
   HostingExecutionPlan, HostingPreviewCleanupSpec, HostingPreviewSpec, HostingProviderAdapter,

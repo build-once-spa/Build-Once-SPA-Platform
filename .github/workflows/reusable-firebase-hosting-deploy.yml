@@ -12,7 +12,9 @@ on:
       preview-expires: { type: string, default: 14d }
       base-path: { type: string, default: / }
       verify-expect-selector: { type: string, default: "" }
-      deploy-cli: { type: string, default: npx --yes @build-once-spa/deploy-cli@0.1.5 }
+      auto-rollback-on-failure: { type: boolean, default: true }
+      auto-revert-pr-on-failure: { type: boolean, default: true }
+      deploy-cli: { type: string, default: npx --yes @build-once-spa/deploy-cli@0.1.6 }
       gov-cli: { type: string, default: npx --yes @build-once-spa/governance@0.1.12 }
     secrets:
       GCP_WORKLOAD_IDENTITY_PROVIDER: { required: true }
@@ -82,6 +84,17 @@ jobs:
           ARGS=(ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --from-commit "$GITHUB_SHA" --sha "$GITHUB_SHA" --live-url "${{ steps.fb-deploy.outputs.url }}" --tier agentic --run-url "$RUN_URL")
           if [ "$DELIVERY_EVENT" = "live-verified" ]; then ARGS+=(--pending-prod); else ARGS+=(--reason "Firebase Hosting live verification failed"); fi
           ${{ inputs.gov-cli }} "${ARGS[@]}"
+      - name: Automated origin rollback & unmerged revert PR on live verification failure
+        if: inputs.channel-id == 'live' && steps.live-verify.outcome == 'failure' && (inputs.auto-rollback-on-failure || inputs.auto-revert-pr-on-failure)
+        continue-on-error: true
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          AGENTIC_KILL_SWITCH: ${{ vars.AGENTIC_KILL_SWITCH || '' }}
+        run: |
+          ARGS=(rollback --provider gcp-firebase-hosting --project "${{ inputs.gcp-project-id }}" --site "${{ inputs.firebase-site-id }}" --auto-last-verified --repo "$GITHUB_REPOSITORY" --failed-sha "$GITHUB_SHA" --execute-rest --reason "Firebase Hosting live verification failed")
+          if [ "${{ inputs.auto-revert-pr-on-failure }}" = "true" ]; then ARGS+=(--open-revert-pr); fi
+          ${{ inputs.deploy-cli }} "${ARGS[@]}"
       - name: Enforce post-deploy regression outcome
         if: steps.live-verify.outcome == 'failure'
         run: exit 1

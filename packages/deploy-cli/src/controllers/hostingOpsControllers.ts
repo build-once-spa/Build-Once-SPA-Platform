@@ -1,11 +1,15 @@
 import { createFailedResponse, createSuccessfulResponse } from '../constants/index.ts';
 import {
   HOSTING_PROVIDERS,
+  createFirebaseHostingRestClient,
   executeHostingPlan,
+  isAgenticKillSwitchActive,
   isHostingProviderId,
+  openAutoRevertPullRequest,
   resolveHostingProviderAdapter,
+  resolveLastLiveVerifiedSha,
 } from '../providers/index.ts';
-import type { HostingProviderId } from '../providers/index.ts';
+import type { AutoRevertPrResult, HostingProviderId } from '../providers/index.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/index.ts';
 import { getOptionalFlag } from './flagUtils.ts';
 
@@ -45,20 +49,42 @@ export async function previewCleanupController(
   return createSuccessfulResponse(event.flags['dry-run'] ? 'Preview cleanup plan generated' : 'Preview cleanup executed', plan, 200);
 }
 
-/** Handles `build-once-spa rollback` to restore a previously verified release across hosting providers. */
+/** Handles `build-once-spa rollback` with optional auto-discovery, Firebase REST execution, kill-switch, and auto-revert PR. */
 export async function rollbackController(
   event: CliCommandEventWithDeps,
 ): Promise<CliResponseEnvelope> {
+  if (!event.flags['dry-run'] && isAgenticKillSwitchActive()) {
+    return createFailedResponse('Kill Switch Active', 'AGENTIC_KILL_SWITCH is active; rollback execution halted.', 409);
+  }
+
   const provider = resolveProviderFromFlags(event);
   if (!provider) {
     return createFailedResponse('Invalid Provider', `--provider must be one of ${HOSTING_PROVIDERS.join('|')}.`, 400);
   }
 
-  const targetReleaseId = getOptionalFlag(event.flags, 'target-release') ?? getOptionalFlag(event.flags, 'target-sha');
-  if (!targetReleaseId) {
-    return createFailedResponse('Invalid Request', 'rollback requires --target-release <id> or --target-sha <sha>.', 400);
+  const repo = getOptionalFlag(event.flags, 'repo');
+  const failedSha = getOptionalFlag(event.flags, 'failed-sha');
+  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url');
+  let targetReleaseId = getOptionalFlag(event.flags, 'target-release') ?? getOptionalFlag(event.flags, 'target-sha');
+  let resolvedFromIssue: number | undefined;
+
+  if (!targetReleaseId && event.flags['auto-last-verified']) {
+    if (!repo) {
+      return createFailedResponse('Invalid Request', '--auto-last-verified requires --repo <owner/repo>.', 400);
+    }
+    const found = await resolveLastLiveVerifiedSha({ repo, failedSha, apiBaseUrl });
+    if (!found) {
+      return createFailedResponse('Not Found', `No prior delivery:live-verified SHA found in ${repo}.`, 404);
+    }
+    targetReleaseId = found.sha;
+    resolvedFromIssue = found.issueNumber;
   }
 
+  if (!targetReleaseId) {
+    return createFailedResponse('Invalid Request', 'rollback requires --target-release <id>, --target-sha <sha>, or --auto-last-verified.', 400);
+  }
+
+  const siteId = getOptionalFlag(event.flags, 'site');
   const adapter = resolveHostingProviderAdapter(provider);
   const plan = adapter.planRollback({
     targetReleaseId,
@@ -67,9 +93,36 @@ export async function rollbackController(
     distributionId: getOptionalFlag(event.flags, 'distribution-id'),
     releasePrefix: getOptionalFlag(event.flags, 'release-prefix'),
     projectId: getOptionalFlag(event.flags, 'project'),
-    siteId: getOptionalFlag(event.flags, 'site'),
+    siteId,
   });
 
-  if (!event.flags['dry-run']) executeHostingPlan(plan);
-  return createSuccessfulResponse(event.flags['dry-run'] ? 'Rollback plan generated' : 'Rollback executed', plan, 200);
+  let restRollback: { readonly versionName: string; readonly releaseName: string } | undefined;
+  if (!event.flags['dry-run']) {
+    if (event.flags['execute-rest'] && provider === 'gcp-firebase-hosting' && siteId) {
+      const client = createFirebaseHostingRestClient({ apiBaseUrl: getOptionalFlag(event.flags, 'firebase-api-url') });
+      restRollback = await client.rollbackToCommitSha(siteId, targetReleaseId);
+    } else {
+      executeHostingPlan(plan);
+    }
+  }
+
+  let revertPr: AutoRevertPrResult | undefined;
+  if (!event.flags['dry-run'] && event.flags['open-revert-pr'] && repo && failedSha) {
+    const rawIssues = getOptionalFlag(event.flags, 'issues');
+    const issues = rawIssues ? rawIssues.split(',').map((s) => s.trim()).filter(Boolean) : [];
+    revertPr = await openAutoRevertPullRequest({
+      repo,
+      failedSha,
+      baseBranch: getOptionalFlag(event.flags, 'base-branch'),
+      issues,
+      reason: getOptionalFlag(event.flags, 'reason'),
+      apiBaseUrl,
+    });
+  }
+
+  return createSuccessfulResponse(
+    event.flags['dry-run'] ? 'Rollback plan generated' : 'Rollback executed',
+    { ...plan, targetReleaseId, resolvedFromIssue, restRollback, revertPr },
+    200,
+  );
 }
