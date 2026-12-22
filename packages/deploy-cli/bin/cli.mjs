@@ -23,6 +23,11 @@ async function main() {
     } else {
       console.error(response.body?.message ?? 'Command failed.');
     }
+  }
+
+  if (typeof response.exitCode === 'number') {
+    process.exitCode = response.exitCode;
+  } else if (!response.ok) {
     process.exitCode = 1;
   }
 }
