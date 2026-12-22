@@ -1,0 +1,54 @@
+{
+  "name": "@build-once-spa/agentic",
+  "version": "0.1.0",
+  "description": "Model-agnostic agentic engineering CLI and programmatic API for portable AI context packs, cross-model session handoffs, and cost/freedom-aware routing.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "build-once-agentic": "./bin/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "bin",
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "node --test src/__tests__/*.test.ts"
+  },
+  "dependencies": {
+    "@build-once-spa/governance": "^0.1.8"
+  },
+  "peerDependencies": {
+    "typescript": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform.git",
+    "directory": "packages/agentic"
+  },
+  "homepage": "https://github.com/build-once-spa/Build-Once-SPA-Platform#readme",
+  "bugs": {
+    "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform/issues"
+  },
+  "license": "MIT"
+}

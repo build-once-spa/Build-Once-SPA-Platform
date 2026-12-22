@@ -1,0 +1,112 @@
+import { loadGovernanceConfig } from '../context/index.ts';
+import { handleAgenticContext } from './contextController.ts';
+import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse, AgenticCliServices } from './types.ts';
+
+/** Canonical usage banner printed by `build-once-agentic help`. */
+export const AGENTIC_CLI_USAGE = [
+  'Usage: build-once-agentic <command> [flags]',
+  '',
+  'Commands:',
+  '  context <init|sync|check|handoff> [--root <dir>] [--config <path>] [--dry-run] [--report] [--json] [--force] [--notes <file>]',
+  '  version | --version',
+  '  help | --help',
+].join('\n');
+
+/** Current `@build-once-spa/agentic` package version string. */
+export const AGENTIC_CLI_VERSION = '0.1.0';
+
+/** Parses `--key value` and boolean `--flag` CLI arguments into a flat dictionary. */
+export function parseAgenticFlags(argv: readonly string[]): AgenticCliFlags {
+  const flags: AgenticCliFlags = {};
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (!token || !token.startsWith('--')) continue;
+
+    const key = token.slice(2);
+    const next = argv[i + 1];
+    if (!next || next.startsWith('--')) {
+      flags[key] = true;
+    } else {
+      flags[key] = next;
+      i += 1;
+    }
+  }
+
+  return flags;
+}
+
+/** Builds default injectable service implementations for the agentic CLI. */
+export function createAgenticServices(overrides: Partial<AgenticCliServices> = {}): AgenticCliServices {
+  return {
+    loadGovernanceConfig,
+    ...overrides,
+  };
+}
+
+type CommandHandler = (event: AgenticCliEvent) => Promise<AgenticCliResponse>;
+
+const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
+  help: async () => ({
+    statusCode: 200,
+    ok: true,
+    rawText: AGENTIC_CLI_USAGE,
+    body: { code: 200, type: 'OK', message: 'Usage', data: { usage: AGENTIC_CLI_USAGE } },
+  }),
+  '--help': async () => ({
+    statusCode: 200,
+    ok: true,
+    rawText: AGENTIC_CLI_USAGE,
+    body: { code: 200, type: 'OK', message: 'Usage', data: { usage: AGENTIC_CLI_USAGE } },
+  }),
+  version: async () => ({
+    statusCode: 200,
+    ok: true,
+    rawText: AGENTIC_CLI_VERSION,
+    body: { code: 200, type: 'OK', message: 'Version', data: { version: AGENTIC_CLI_VERSION } },
+  }),
+  '--version': async () => ({
+    statusCode: 200,
+    ok: true,
+    rawText: AGENTIC_CLI_VERSION,
+    body: { code: 200, type: 'OK', message: 'Version', data: { version: AGENTIC_CLI_VERSION } },
+  }),
+  context: handleAgenticContext,
+};
+
+/** Dispatches a `build-once-agentic` CLI invocation and returns a structured response. */
+export async function dispatchAgenticCli(
+  argv: readonly string[],
+  options: { cwd?: string; serviceOverrides?: Partial<AgenticCliServices> } = {},
+): Promise<AgenticCliResponse> {
+  const command = argv[0] ?? 'help';
+  const handler = COMMAND_HANDLERS[command];
+
+  if (!handler) {
+    return {
+      statusCode: 404,
+      ok: false,
+      exitCode: 2,
+      body: {
+        code: 404,
+        type: 'UNKNOWN_COMMAND',
+        message: `Unknown command "${command}". Run "build-once-agentic help" for usage.`,
+      },
+    };
+  }
+
+  const rest = argv.slice(1);
+  const args: string[] = [];
+  for (const token of rest) {
+    if (token.startsWith('--')) break;
+    args.push(token);
+  }
+
+  return handler({
+    command,
+    args,
+    flags: parseAgenticFlags(rest.slice(args.length)),
+    cwd: options.cwd ?? process.cwd(),
+    services: createAgenticServices(options.serviceOverrides),
+  });
+}

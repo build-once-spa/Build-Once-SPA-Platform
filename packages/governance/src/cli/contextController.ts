@@ -18,6 +18,16 @@ import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
 
 const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff'] as const;
 
+/** Deprecation warning emitted by `build-once-gov context` ahead of removal in `0.2.0` (`RFC-001 §7.4`). */
+export const CONTEXT_DEPRECATION_NOTICE =
+  '[DEPRECATED] "build-once-gov context" has moved to "@build-once-spa/agentic" ("build-once-agentic context ...") and will be removed in @build-once-spa/governance@0.2.0.';
+
+const DEPRECATION_META = {
+  deprecated: true,
+  sunsetVersion: '0.2.0',
+  replacement: 'build-once-agentic context',
+} as const;
+
 /** Exit code contract for `context`: 0 ok, 1 findings, 2 usage/config error. */
 const usageError = (message: string): GovernanceCliResponse => ({
   ...createGovFailure('Context Usage Error', message, 400),
@@ -43,8 +53,14 @@ function formatFindings(findings: readonly { severity: string; code: string; pat
   return findings.map((f) => `${f.severity.toUpperCase()} ${f.code} ${f.path}: ${f.message}`).join('\n');
 }
 
-/** Handles `build-once-gov context init|sync|check|handoff`. */
+/**
+ * Handles `build-once-gov context init|sync|check|handoff`.
+ * @deprecated Moved to `@build-once-spa/agentic` (`build-once-agentic context`); scheduled for removal in `@build-once-spa/governance@0.2.0`.
+ */
 export async function handleContext(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const warn = event.services.warn ?? ((message: string) => { process.stderr.write(`${message}\n`); });
+  warn(CONTEXT_DEPRECATION_NOTICE);
+
   const sub = event.args?.[0];
   if (!sub || !(SUBCOMMANDS as readonly string[]).includes(sub)) {
     return usageError(`Usage: build-once-gov context <${SUBCOMMANDS.join('|')}> [--config <path>] [--dry-run] [--report] [--json]`);
@@ -67,7 +83,7 @@ export async function handleContext(event: GovernanceCliEvent): Promise<Governan
     if (sub === 'init') {
       const actions = initContext({ rootDir, settings, force: Boolean(event.flags['force']), dryRun });
 
-      return createGovSuccess('Context scaffold', { actions, dryRun }, 200, text(actions.map((a) => `${a.status} ${a.path}`).join('\n')));
+      return createGovSuccess('Context scaffold', { actions, dryRun, ...DEPRECATION_META }, 200, text(actions.map((a) => `${a.status} ${a.path}`).join('\n')));
     }
 
     if (sub === 'sync') {
@@ -75,7 +91,7 @@ export async function handleContext(event: GovernanceCliEvent): Promise<Governan
       if (result.sourceMissing) return usageError('No .ai/core.md found; run `build-once-gov context init` first.');
       const lines = result.entries.map((e) => `${e.status} ${e.path}`).join('\n');
 
-      return createGovSuccess('Context synced', { ...result, report }, 200, text(`${lines}${reportText}`));
+      return createGovSuccess('Context synced', { ...result, report, ...DEPRECATION_META }, 200, text(`${lines}${reportText}`));
     }
 
     if (sub === 'check') {
@@ -84,7 +100,7 @@ export async function handleContext(event: GovernanceCliEvent): Promise<Governan
       if (result.findings.some((f) => f.code === 'source-missing')) return withExit(createGovFailure('Context Source Missing', 'No .ai/core.md found; run `context init`.', 400, { ...result, report }, body), 2);
       if (!result.ok) return withExit(createGovFailure('Context Check Failed', 'Context check found errors.', 422, { ...result, report }, body), 1);
 
-      return createGovSuccess('Context check passed', { ...result, report }, 200, body);
+      return createGovSuccess('Context check passed', { ...result, report, ...DEPRECATION_META }, 200, body);
     }
 
     const notesFlag = getOptionalFlag(event.flags, 'notes');
@@ -101,7 +117,7 @@ export async function handleContext(event: GovernanceCliEvent): Promise<Governan
     });
     const written = dryRun ? null : writeHandoff(rootDir, settings, markdown);
 
-    return createGovSuccess('Handoff ledger', { dryRun, written: written ? settings.handoff.path : null, markdown }, 200, text(dryRun ? markdown : `wrote ${settings.handoff.path}`));
+    return createGovSuccess('Handoff ledger', { dryRun, written: written ? settings.handoff.path : null, markdown, ...DEPRECATION_META }, 200, text(dryRun ? markdown : `wrote ${settings.handoff.path}`));
   } catch (err) {
     return usageError(err instanceof Error ? err.message : String(err));
   }

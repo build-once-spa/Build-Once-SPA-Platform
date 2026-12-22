@@ -40,6 +40,8 @@ export interface GovernanceCliServices {
   readonly handoffProbe?: HandoffProbe;
   /** Optional clock for deterministic `context` output. */
   readonly now?: () => Date;
+  /** Optional warning sink (defaults to `process.stderr.write`) for deprecation notices. */
+  readonly warn?: (message: string) => void;
 }
 
 /** Structured JSON payload emitted inside every CLI response envelope. */
