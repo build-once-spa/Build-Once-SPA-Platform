@@ -2,6 +2,7 @@ export { helpController } from './helpController.ts';
 export { stampController } from './stampController.ts';
 export { stampStaticController } from './stampStaticController.ts';
 export { planOrDeployController } from './planOrDeployController.ts';
+export { previewCleanupController, rollbackController } from './hostingOpsControllers.ts';
 export { verifyController } from './verifyController.ts';
 export { prCommentController } from './prCommentController.ts';
 export { checkQualityController } from './checkQualityController.ts';

@@ -1,0 +1,87 @@
+name: Reusable GCP Firebase Hosting Deploy & Preview Channel (Keyless WIF)
+
+on:
+  workflow_call:
+    inputs:
+      node-version-file: { type: string, default: .nvmrc }
+      build-command: { type: string, default: npm run build }
+      dist-dir: { type: string, default: dist }
+      gcp-project-id: { type: string, required: true }
+      firebase-site-id: { type: string, required: true }
+      channel-id: { type: string, default: live }
+      preview-expires: { type: string, default: 14d }
+      base-path: { type: string, default: / }
+      verify-expect-selector: { type: string, default: "" }
+      deploy-cli: { type: string, default: npx --yes @build-once-spa/deploy-cli@0.1.5 }
+      gov-cli: { type: string, default: npx --yes @build-once-spa/governance@0.1.12 }
+    secrets:
+      GCP_WORKLOAD_IDENTITY_PROVIDER: { required: true }
+      GCP_SERVICE_ACCOUNT: { required: true }
+      GOV_APP_ID: { required: false }
+      GOV_APP_PRIVATE_KEY: { required: false }
+      SYNC_TOKEN: { required: false }
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+
+jobs:
+  firebase-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+          cache: npm
+      - run: npm ci
+      - name: Build, stamp version.json, and emit firebase.json
+        env:
+          BUILD_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          ${{ inputs.build-command }}
+          ${{ inputs.deploy-cli }} stamp --dist "${{ inputs.dist-dir }}" --sha "$GITHUB_SHA" --ref "${{ github.ref_name }}"
+          ${{ inputs.deploy-cli }} stamp-static --dist "${{ inputs.dist-dir }}" --platform firebase-hosting --base-path "${{ inputs.base-path }}"
+      - name: Authenticate to GCP via keyless Workload Identity Federation (OIDC)
+        id: gcp-auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+      - name: Deploy to Firebase Hosting (Spark / Blaze)
+        id: fb-deploy
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
+        run: |
+          cd "${{ inputs.dist-dir }}"
+          if [ "${{ inputs.channel-id }}" = "live" ]; then
+            npx --yes firebase-tools deploy --only "hosting:${{ inputs.firebase-site-id }}" --project "${{ inputs.gcp-project-id }}" --message "sha:$GITHUB_SHA" --non-interactive
+            echo "url=https://${{ inputs.firebase-site-id }}.web.app/" >> "$GITHUB_OUTPUT"
+          else
+            npx --yes firebase-tools hosting:channel:deploy "${{ inputs.channel-id }}" --only "${{ inputs.firebase-site-id }}" --project "${{ inputs.gcp-project-id }}" --expires "${{ inputs.preview-expires }}" --non-interactive
+            echo "url=https://${{ inputs.firebase-site-id }}--${{ inputs.channel-id }}.web.app/" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Post-deploy live HTTP + headless Chromium regression
+        id: live-verify
+        continue-on-error: true
+        run: |
+          ARGS=(verify --url "${{ steps.fb-deploy.outputs.url }}" --platform firebase-hosting --expected-sha "$GITHUB_SHA" --retry-attempts 12 --retry-delay-ms 5000 --browser)
+          if [ -n "${{ inputs.verify-expect-selector }}" ]; then ARGS+=(--expect-selector "${{ inputs.verify-expect-selector }}"); fi
+          ${{ inputs.deploy-cli }} "${ARGS[@]}"
+      - name: Transition linked delivery tickets on live verification outcome
+        if: inputs.channel-id == 'live' && (steps.live-verify.outcome == 'success' || steps.live-verify.outcome == 'failure')
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DELIVERY_EVENT: ${{ steps.live-verify.outcome == 'success' && 'live-verified' || 'verification-failed' }}
+        run: |
+          ARGS=(ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --from-commit "$GITHUB_SHA" --sha "$GITHUB_SHA" --live-url "${{ steps.fb-deploy.outputs.url }}" --tier agentic --run-url "$RUN_URL")
+          if [ "$DELIVERY_EVENT" = "live-verified" ]; then ARGS+=(--pending-prod); else ARGS+=(--reason "Firebase Hosting live verification failed"); fi
+          ${{ inputs.gov-cli }} "${ARGS[@]}"
+      - name: Enforce post-deploy regression outcome
+        if: steps.live-verify.outcome == 'failure'
+        run: exit 1
