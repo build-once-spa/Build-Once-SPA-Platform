@@ -47,7 +47,10 @@ function toSubIssueNode(raw: RawGitHubIssue, fallback: IssueRef): SubIssueNode {
   };
 }
 
-/** Creates a GitHub REST + GraphQL implementation of `IssueTrackerAdapter`. */
+/**
+ * Creates a GitHub REST + GraphQL implementation of `IssueTrackerAdapter`.
+ * @deprecated Use `createGitHubTaskTrackerAdapter` (sunset in `@build-once-spa/governance@0.2.0`).
+ */
 export function createGitHubTrackerAdapter(
   options: GitHubTrackerAdapterOptions = {},
 ): IssueTrackerAdapter {

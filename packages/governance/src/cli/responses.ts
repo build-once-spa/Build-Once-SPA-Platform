@@ -10,10 +10,10 @@ Commands:
   check-changeset    [--provider github-pr|gitlab-mr|local-git] [--project <group/repo> --mr <iid> --gitlab-url <url>] [--repo <owner/repo> --pr <num>] [--base <gitRef>] [--title <str>] [--body <str>] [--body-file <path>] [--labels <a,b>] [--no-ticket-required]
   check-pr           (deprecated alias for check-changeset; sunset 0.2.0) [--root <dir>] [--config <path>] [--title <str>] [--body <str>] [--body-file <path>] [--author <login>] [--head-branch <name>] [--labels <a,b>] [--repo <owner/repo> --pr <num>] [--no-ticket-required]
   render-checklist   [--root <dir>] [--config <path>] [--files <a,b>] [--base <gitRef>] [--format markdown|json]
-  sync-parent-issue  --repo <owner/repo> --issue <num> [--root <dir>] [--config <path>] [--dry-run]
+  sync-parent-issue  (--repo <owner/repo> --issue <num> | --work-item <PROJ-123>) [--jira-url <url>] [--root <dir>] [--config <path>] [--dry-run]
   audit-ticket-drift --repos <owner/repo,...> [--root <dir>] [--config <path>] [--lookback-days 7] [--format json|markdown]
   audit-repo-hygiene --repos <owner/repo,...> [--root <dir>] [--config <path>] [--format json|markdown]
-  ticket-delivery    --event <pr-opened|pr-merged|verification-failed|fix-pr-opened|live-verified> --repo <owner/repo> --issues <1,2> [--text <str>] [--sha <sha>] [--run-url <url>] [--live-url <url>] [--package <spec>] [--reason <text>] [--dry-run]
+  ticket-delivery    --event <pr-opened|pr-merged|verification-failed|fix-pr-opened|live-verified> (--repo <owner/repo> --issues <1,2> | --work-items <PROJ-123,...>) [--tracker github|jira] [--jira-url <url>] [--text <str>] [--sha <sha>] [--run-url <url>] [--live-url <url>] [--package <spec>] [--reason <text>] [--dry-run]
   setup-app-secrets  --app-id <id> [--pem <file>] [--orgs <a,b>] [--repos <o/r,...>] [--visibility all|private|selected] [--vault] [--cleanup-pem] [--dry-run]
   context            <init|sync|check|handoff> [--root <dir>] [--config <path>] [--dry-run] [--report] [--json] [--force] [--notes <file>]   (exit 0 ok / 1 findings / 2 usage or config error)`;
 
