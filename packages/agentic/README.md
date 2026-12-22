@@ -8,7 +8,7 @@
 [![Node >= 22.18](https://img.shields.io/badge/Node-%3E%3D22.18-brightgreen.svg)](../../.nvmrc)
 [![Zero Framework](https://img.shields.io/badge/Dependencies-Governance_Core-0ea5e9.svg)](../governance/README.md)
 
-**Jump to:** [**Problem Solved →**](#problem-solved) · [**Quickstart →**](#quickstart) · [**Configuration & Data Contract →**](#configuration--data-contract) · [**Cost & Freedom Router (`resolveAgentTarget`) →**](#cost-freedom--zero-lockout-router-resolveagenttarget) · [**CLI Commands & Exit Codes →**](#cli-commands-flags--exit-codes) · [**Migration from `build-once-gov context` →**](#migration-from-build-once-gov-context)
+**Jump to:** [**Problem Solved →**](#problem-solved) · [**Quickstart →**](#quickstart) · [**Configuration & Data Contract →**](#configuration--data-contract) · [**Focused Context Profiles (`RFC-007 §2`) →**](#focused-context-profiles-rfc-007-2) · [**Cost & Freedom Router (`resolveAgentTarget`) →**](#cost-freedom--zero-lockout-router-resolveagenttarget) · [**CLI Commands & Exit Codes →**](#cli-commands-flags--exit-codes) · [**Migration from `build-once-gov context` →**](#migration-from-build-once-gov-context)
 
 </div>
 
@@ -84,9 +84,37 @@ export default defineAgenticConfig({
 
 All interfaces are exported from `@build-once-spa/agentic` (`src/index.ts`):
 - **Config & Context API:** `defineAgenticConfig`, `loadGovernanceConfig`, `initContext`, `syncContext`, `checkContext`, `buildHandoff`, `writeHandoff`, `defaultHandoffProbe`, `loadContextSources`, `renderContextBody`, `renderForKind`, `resolveRfcPin`, `pinFromManifest`, `buildContextReport`, `formatContextReport`.
+- **Focused Context Profiles API (`RFC-007 §2`):** `CANONICAL_TASK_CLASSES`, `isAgenticTaskClass`, `DEFAULT_CONTEXT_PROFILES`, `resolveContextProfileSpec`, `evaluateContextProfile`, `evaluateAllContextProfiles`, `formatContextProfilesReport`.
 - **Router API:** `resolveAgentTarget`, `resolveEffectivePolicy`, `matchesSimpleGlob`, `normalizeFreedomFloor`, `DEFAULT_AGENT_TARGETS`, `DEFAULT_ROUTING_POLICY`, `FREEDOM_TIER_FLOORS`, `ROLE_CAPABILITY_FLOORS`, `COST_CLASS_RANK`.
 - **CLI API:** `runAgenticCli`, `dispatchAgenticCli`, `parseAgenticFlags`, `createAgenticServices`, `handleAgenticContext`, `handleAgenticRoute`, `AGENTIC_CLI_USAGE`, `AGENTIC_CLI_VERSION`.
-- **TypeScript Contracts:** `AiContextConfig`, `ContextSources`, `ContextModule`, `EnvironmentFact`, `ContextFinding`, `ContextFindingCode`, `ContextFindingSeverity`, `ContextReport`, `RenderedTarget`, `RfcPin`, `ManifestLoader`, `HandoffProbe`, `TaskProfile`, `QuotaPoolSnapshot`, `PoolQuotaStatus`, `RoutingPolicy`, `RoutingPolicyOverride`, `AgentTargetSpec`, `ResolvedAgentRoute`, `RejectedCandidateReason`, `OptimizationAdvisory`, `AgentRoleTier`, `DataClassification`, `CostClass`, `FreedomTier`, `AgenticCliEvent`, `AgenticCliFlags`, `AgenticCliResponse`, `AgenticCliServices`.
+- **TypeScript Contracts:** `AiContextConfig`, `ContextSources`, `ContextModule`, `EnvironmentFact`, `ContextFinding`, `ContextFindingCode`, `ContextFindingSeverity`, `ContextReport`, `RenderedTarget`, `RfcPin`, `ManifestLoader`, `HandoffProbe`, `AgenticTaskClass`, `ContextProfileSpec`, `ContextProfileOverrides`, `EvaluatedContextProfile`, `TaskProfile`, `QuotaPoolSnapshot`, `PoolQuotaStatus`, `RoutingPolicy`, `RoutingPolicyOverride`, `AgentTargetSpec`, `ResolvedAgentRoute`, `RejectedCandidateReason`, `OptimizationAdvisory`, `AgentRoleTier`, `DataClassification`, `CostClass`, `FreedomTier`, `AgenticCliEvent`, `AgenticCliFlags`, `AgenticCliResponse`, `AgenticCliServices`.
+
+---
+
+## Focused Context Profiles (`RFC-007 §2`)
+
+Implements `RFC-007 §2` per-task-class focused context selection so agents load only task-relevant `L2` modules alongside `L0` and measure byte/estimated-token footprints (`bytes / 4`) via `build-once-agentic context check --report [--profile <cls|all>]`.
+
+### Canonical 6-Task-Class Profile Expansion Table
+
+| Task Class | Default L2 Module Globs | L3 Env Loaded | Active Ceiling |
+| :--- | :--- | :---: | :---: |
+| `read-only-audit` | `communication-evidence`, `engineering-baseline`, `workspace-rules`, `repo-map*` | No | `24,576 B` |
+| `docs-only` | `communication-evidence`, `docs*`, `oss-docs*` | No | `24,576 B` |
+| `code-and-unit-test` | `engineering-baseline`, `workspace-rules`, `toolchain-verification`, `context-pack`, `style*` | No | `32,768 B` |
+| `ui-surface` | `engineering-baseline`, `communication-evidence`, `ui*`, `web-components*` | No | `32,768 B` |
+| `cloud-iam-or-ci` | `engineering-baseline`, `execution-efficiency`, `toolchain-verification`, `cloud*` | Yes | `32,768 B` |
+| `release-or-incident` | `communication-evidence`, `execution-efficiency`, `toolchain-verification` | Yes | `32,768 B` |
+
+### Profile Schema (`ContextProfileSpec` & `EvaluatedContextProfile`)
+
+| Field | Type | Default / Source | Description |
+| :--- | :--- | :--- | :--- |
+| `taskClass` | `AgenticTaskClass` | Required (`6` canonical classes) | Task profile key selected via `--profile <cls\|all>`. |
+| `moduleGlobs` | `readonly string[]` | `DEFAULT_CONTEXT_PROFILES[cls].moduleGlobs` | Glob patterns matching allowed `.ai/modules/*.md` names. |
+| `includeEnvironment` | `boolean` | `true` for `cloud-iam-or-ci`, `release-or-incident`; `false` otherwise | Whether L3 `environment.md` facts are loaded into the profile. |
+| `maxActiveBytes` | `number` | `24,576` or `32,768` | UTF-8 active byte ceiling (`L0 + selected L2 + optional L3`); failing a targeted `--profile` exits `1`. |
+| `estActiveTokens` / `savedTokensVsAll` | `number` | `Math.ceil(bytes / 4)` | Estimated active tokens and tokens saved versus loading all modules + L3 facts. |
 
 ---
 
@@ -123,8 +151,8 @@ All interfaces are exported from `@build-once-spa/agentic` (`src/index.ts`):
 | Command | Flags | Exit Codes |
 | :--- | :--- | :--- |
 | `build-once-agentic context init` | `--root <dir>`, `--config <path>`, `--force`, `--dry-run`, `--json` | `0` ok · `2` usage/config error |
-| `build-once-agentic context sync` | `--root <dir>`, `--config <path>`, `--dry-run`, `--report`, `--json` | `0` ok · `2` missing `.ai/core.md` or config error |
-| `build-once-agentic context check` | `--root <dir>`, `--config <path>`, `--report`, `--json` | `0` ok (`0` errors) · `1` drift/budget/safety findings · `2` usage/config error |
+| `build-once-agentic context sync` | `--root <dir>`, `--config <path>`, `--dry-run`, `--report`, `--profile <cls\|all>`, `--json` | `0` ok · `2` missing `.ai/core.md` or invalid profile |
+| `build-once-agentic context check` | `--root <dir>`, `--config <path>`, `--report`, `--profile <cls\|all>`, `--json` | `0` ok (`0` errors) · `1` drift/budget/profile ceiling failure · `2` usage/config error |
 | `build-once-agentic context handoff` | `--root <dir>`, `--config <path>`, `--notes <file>`, `--dry-run`, `--json` | `0` ok · `2` missing notes file or config error |
 | `build-once-agentic route` | `--role <planner\|executor\|mechanical>`, `--data <public-oss\|private-repo\|restricted-local>`, `--context-bytes <n>`, `--min-freedom <0..1\|F0..F3>`, `--region <code\|offline>`, `--repo <owner/repo>`, `--file <path>`, `--task-class <cls>`, `--current-target <id>`, `--refusal-from <csv>`, `--refusal-fallback`, `--pools-json <json\|file>`, `--policy <file>`, `--json` | `0` route resolved · `1` no eligible candidate · `2` usage/JSON error |
 | `build-once-agentic version` / `--version` | — | `0` ok |
