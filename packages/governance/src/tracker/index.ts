@@ -84,6 +84,35 @@ export type {
   WorkItemTransitionContext,
   WorkItemTransitionResult,
 } from './taskTrackerTypes.ts';
+export {
+  DEFAULT_VERIFICATION_LEDGER_MARKER,
+  VERIFICATION_FLOORS,
+  VERIFICATION_STAGES,
+  VERIFICATION_TIERS,
+  VERIFICATION_TIER_RANK,
+  evaluateVerificationFloor,
+  formatVerificationBoardOption,
+  isVerificationFloor,
+  isVerificationStage,
+  isVerificationTier,
+  parseVerificationLedgerComment,
+  requiredTiersForFloor,
+  serializeVerificationLedgerComment,
+  upsertVerificationRecord,
+} from './verificationLedger.ts';
+export type {
+  DeliveryConfig,
+  DeliveryVerificationConfig,
+  VerificationFloor,
+  VerificationFloorEvaluation,
+  VerificationLedger,
+  VerificationRecord,
+  VerificationStage,
+  VerificationStatus,
+  VerificationTier,
+} from './verificationLedger.ts';
+export { isTieredLedgerActive, resolveVerificationLedgerUpdate } from './ledgerSync.ts';
+export type { LedgerCommentEntry, ResolvedLedgerUpdate, TieredVerificationContext } from './ledgerSync.ts';
 export type {
   DriftAnomaly,
   DriftAuditReport,

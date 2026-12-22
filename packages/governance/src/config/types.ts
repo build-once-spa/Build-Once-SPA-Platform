@@ -1,6 +1,8 @@
 import type { TargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
+import type { DeliveryConfig, DeliveryVerificationConfig, VerificationFloor, VerificationTier } from '../tracker/verificationLedger.ts';
 
 export type { ResolvedGovernanceConfig } from './resolvedTypes.ts';
+export type { DeliveryConfig, DeliveryVerificationConfig, VerificationFloor, VerificationTier };
 
 /** Named built-in governance preset identifiers composable via `presets`. */
 export type GovernancePresetName =
@@ -225,5 +227,6 @@ export interface GovernanceConfig {
   /** @deprecated Use `changesetPolicy` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
   readonly prPolicy?: PrPolicyConfig;
   readonly ticketSync?: TicketSyncConfig;
+  readonly delivery?: DeliveryConfig;
   readonly aiContext?: AiContextConfig;
 }

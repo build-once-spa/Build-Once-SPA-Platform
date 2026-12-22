@@ -2,7 +2,9 @@ import { computeDeliveryTransition, extractDeliveryIssueNumbers, resolveCurrentD
 import { syncIssueProjectV2Status } from './deliveryProjectSync.ts';
 import { DELIVERY_LABEL_SPECS } from './deliveryTypes.ts';
 import type { ApplyDeliveryTransitionOptions, ApplyDeliveryTransitionReport, DeliveryIssueActionResult, DeliveryTransitionPlan } from './deliveryTypes.ts';
+import { isTieredLedgerActive, resolveVerificationLedgerUpdate } from './ledgerSync.ts';
 import type { TrackerFetchLike } from './types.ts';
+import { formatVerificationBoardOption } from './verificationLedger.ts';
 
 export type { ApplyDeliveryTransitionOptions, ApplyDeliveryTransitionReport, DeliveryIssueActionResult };
 
@@ -84,6 +86,14 @@ export async function applyDeliveryTransitionToGithub(
     const labelNames = (payload.labels ?? []).map((entry) =>
       typeof entry === 'string' ? entry : (entry.name ?? ''),
     );
+    const ledgerUpdate = isTieredLedgerActive(options.event, options)
+      ? await resolveVerificationLedgerUpdate(options.event, options, async () => {
+          const res = await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/comments`, 'GET', token, timeoutMs);
+          const list = Array.isArray(res.json) ? (res.json as ReadonlyArray<{ id?: number | string; body?: string }>) : [];
+          return list.map((c) => ({ id: String(c.id ?? ''), body: c.body ?? '' }));
+        })
+      : undefined;
+
     const plan = computeDeliveryTransition({
       currentState: resolveCurrentDeliveryState(labelNames),
       event: options.event,
@@ -93,6 +103,11 @@ export async function applyDeliveryTransitionToGithub(
       liveUrl: options.liveUrl,
       packageSpec: options.packageSpec,
       failureReason: options.failureReason,
+      verificationTier: options.verificationTier,
+      verificationStage: options.verificationStage,
+      verifier: options.verifier,
+      verificationFloor: options.verificationFloor,
+      verificationEvaluation: ledgerUpdate?.evaluation,
     });
 
     let syncedProjects: number | undefined;
@@ -118,20 +133,31 @@ export async function applyDeliveryTransitionToGithub(
         });
       }
 
-      if (plan.commentBody) {
+      if (ledgerUpdate) {
+        if (ledgerUpdate.existingCommentId) {
+          await githubRequest(fetchImpl, `${repoBase}/issues/comments/${ledgerUpdate.existingCommentId}`, 'PATCH', token, timeoutMs, { body: ledgerUpdate.commentBody });
+        } else {
+          await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/comments`, 'POST', token, timeoutMs, { body: ledgerUpdate.commentBody });
+        }
+      } else if (plan.commentBody) {
         await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/comments`, 'POST', token, timeoutMs, { body: plan.commentBody });
       }
 
       if (options.syncProjects !== false) {
         const proj = await syncIssueProjectV2Status({
           owner: options.owner, repo: options.repo, issueNumber, nextState: plan.nextState,
+          verificationOption: ledgerUpdate ? formatVerificationBoardOption(ledgerUpdate.evaluation) : undefined,
           token, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl,
         });
         syncedProjects = proj.syncedProjects;
       }
     }
 
-    results.push({ issueNumber, plan, mutated: !dryRun, ...(syncedProjects !== undefined ? { syncedProjects } : {}) });
+    results.push({
+      issueNumber, plan, mutated: !dryRun,
+      ...(syncedProjects !== undefined ? { syncedProjects } : {}),
+      ...(ledgerUpdate ? { verification: ledgerUpdate.evaluation } : {}),
+    });
   }
 
   return { ok: true, repo: `${options.owner}/${options.repo}`, event: options.event, dryRun, results };

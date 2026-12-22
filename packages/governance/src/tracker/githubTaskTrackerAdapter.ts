@@ -48,6 +48,8 @@ export function createGitHubTaskTrackerAdapter(options: GitHubTrackerAdapterOpti
       const report = await applyDeliveryTransitionToGithub({
         owner: gh.owner, repo: gh.repo, event, issues: [gh.number], commitSha: ctx.commitSha,
         runUrl: ctx.runUrl, liveUrl: ctx.liveUrl, packageSpec: ctx.packageSpec, failureReason: ctx.failureReason,
+        verificationTier: ctx.verificationTier, verificationStage: ctx.verificationStage,
+        verifier: ctx.verifier, verificationFloor: ctx.verificationFloor, ledgerCommentMarker: ctx.ledgerCommentMarker,
         dryRun: ctx.dryRun, syncProjects: false, token: options.token, getToken: options.getToken,
         apiBaseUrl, graphqlUrl, timeoutMs, fetchImpl: options.fetchImpl,
       });
@@ -55,7 +57,7 @@ export function createGitHubTaskTrackerAdapter(options: GitHubTrackerAdapterOpti
       const first = report.results[0];
       if (!first) throw new Error(`No transition result returned for ${gh.owner}/${gh.repo}#${gh.number}.`);
 
-      return { ref: gh, plan: first.plan, mutated: first.mutated, syncedBoards: 0 };
+      return { ref: gh, plan: first.plan, mutated: first.mutated, syncedBoards: 0, ...(first.verification ? { verification: first.verification } : {}) };
     },
 
     async upsertIdempotentComment(ref: WorkItemRef, marker: string, body: string): Promise<void> {

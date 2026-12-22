@@ -156,6 +156,22 @@ export function mergeGovernanceConfig(
         ignoreLabels: dedupeStrings(base.ticketSync.driftAudit.ignoreLabels, override.ticketSync?.driftAudit?.ignoreLabels),
       },
     },
+    delivery: {
+      verification: {
+        floor: override.delivery?.verification?.floor ?? base.delivery.verification.floor,
+        preProdFloor:
+          override.delivery?.verification?.preProdFloor ??
+          override.delivery?.verification?.floor ??
+          base.delivery.verification.preProdFloor,
+        postProdFloor:
+          override.delivery?.verification?.postProdFloor ??
+          override.delivery?.verification?.floor ??
+          base.delivery.verification.postProdFloor,
+        ledgerCommentMarker:
+          override.delivery?.verification?.ledgerCommentMarker ??
+          base.delivery.verification.ledgerCommentMarker,
+      },
+    },
     aiContext: mergeAiContext(base.aiContext, override.aiContext),
   };
 }

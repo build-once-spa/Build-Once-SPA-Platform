@@ -1,11 +1,24 @@
 import {
   DELIVERY_EVENTS,
+  VERIFICATION_FLOORS,
+  VERIFICATION_STAGES,
+  VERIFICATION_TIERS,
   applyWorkItemDeliveryTransitions,
   createGitHubAppTokenProvider,
   extractDeliveryWorkItemRefs,
+  isVerificationFloor,
+  isVerificationStage,
+  isVerificationTier,
   parseWorkItemRef,
 } from '../tracker/index.ts';
-import type { DeliveryEvent, TaskTrackerProvider, WorkItemRef } from '../tracker/index.ts';
+import type {
+  DeliveryEvent,
+  TaskTrackerProvider,
+  VerificationFloor,
+  VerificationStage,
+  VerificationTier,
+  WorkItemRef,
+} from '../tracker/index.ts';
 import { getCsvFlag, getOptionalFlag, parseRepoSlug } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import { createTaskTrackerFromCli } from './taskTrackerFactory.ts';
@@ -48,6 +61,25 @@ export async function handleTicketDelivery(
     return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoSlug}".`, 400);
   }
 
+  const tierFlag = getOptionalFlag(event.flags, 'tier');
+  if (tierFlag && !isVerificationTier(tierFlag)) {
+    return createGovFailure('Invalid Verification Tier', `--tier must be one of ${VERIFICATION_TIERS.join('|')}.`, 400);
+  }
+
+  const stageFlag = getOptionalFlag(event.flags, 'stage');
+  if (stageFlag && !isVerificationStage(stageFlag)) {
+    return createGovFailure('Invalid Verification Stage', `--stage must be one of ${VERIFICATION_STAGES.join('|')}.`, 400);
+  }
+
+  const floorFlag = getOptionalFlag(event.flags, 'floor');
+  if (floorFlag && !isVerificationFloor(floorFlag)) {
+    return createGovFailure('Invalid Verification Floor', `--floor must be one of ${VERIFICATION_FLOORS.join('|')}.`, 400);
+  }
+
+  const verifierFlag = getOptionalFlag(event.flags, 'verifier');
+  const verificationTier = tierFlag as VerificationTier | undefined;
+  const verificationStage = stageFlag as VerificationStage | undefined;
+
   const workItemFlags = getCsvFlag(event.flags, 'work-items');
   const trackerFlag = getOptionalFlag(event.flags, 'tracker');
   const jiraUrlFlag = getOptionalFlag(event.flags, 'jira-url');
@@ -77,12 +109,16 @@ export async function handleTicketDelivery(
     const built = createTaskTrackerFromCli(event, loaded.config.ticketSync, provider);
     if (built.error || !built.adapter) return built.error!;
 
+    const cfgFloor = verificationStage === 'pre-prod'
+      ? loaded.config.delivery.verification.preProdFloor
+      : loaded.config.delivery.verification.postProdFloor;
+    const verificationFloor = (floorFlag as VerificationFloor | undefined) ?? (cfgFloor !== 'agentic' ? cfgFloor : undefined);
     const report = await applyWorkItemDeliveryTransitions(built.adapter, refs, eventFlag, {
-      commitSha: getOptionalFlag(event.flags, 'sha'),
-      runUrl: getOptionalFlag(event.flags, 'run-url'),
-      liveUrl: getOptionalFlag(event.flags, 'live-url'),
-      packageSpec: getOptionalFlag(event.flags, 'package'),
-      failureReason: getOptionalFlag(event.flags, 'reason'),
+      commitSha: getOptionalFlag(event.flags, 'sha'), runUrl: getOptionalFlag(event.flags, 'run-url'),
+      liveUrl: getOptionalFlag(event.flags, 'live-url'), packageSpec: getOptionalFlag(event.flags, 'package'),
+      failureReason: getOptionalFlag(event.flags, 'reason'), verificationTier, verificationStage,
+      verifier: verifierFlag, verificationFloor,
+      ledgerCommentMarker: loaded.config.delivery.verification.ledgerCommentMarker,
       dryRun: Boolean(event.flags['dry-run']),
     });
 
@@ -127,12 +163,18 @@ export async function handleTicketDelivery(
     : undefined;
   const token = getToken ? undefined : (explicitToken ?? event.services.resolveEnv('SYNC_TOKEN') ?? event.services.resolveEnv('GITHUB_TOKEN'));
 
+  const cfgFloor = verificationStage === 'pre-prod'
+    ? loaded.config.delivery.verification.preProdFloor
+    : loaded.config.delivery.verification.postProdFloor;
+  const verificationFloor = (floorFlag as VerificationFloor | undefined) ?? (cfgFloor !== 'agentic' ? cfgFloor : undefined);
   const report = await event.services.applyDeliveryTransitionToGithub({
     owner: parsedRepo.owner, repo: parsedRepo.repo, event: eventFlag, issues, sourceText,
     commitSha: getOptionalFlag(event.flags, 'sha'), runUrl: getOptionalFlag(event.flags, 'run-url'),
     liveUrl: getOptionalFlag(event.flags, 'live-url'), packageSpec: getOptionalFlag(event.flags, 'package'),
-    failureReason: getOptionalFlag(event.flags, 'reason'), dryRun: Boolean(event.flags['dry-run']),
-    token, getToken, apiBaseUrl, graphqlUrl: cfg.graphqlUrl, timeoutMs: cfg.timeoutMs,
+    failureReason: getOptionalFlag(event.flags, 'reason'), verificationTier, verificationStage,
+    verifier: verifierFlag, verificationFloor,
+    ledgerCommentMarker: loaded.config.delivery.verification.ledgerCommentMarker,
+    dryRun: Boolean(event.flags['dry-run']), token, getToken, apiBaseUrl, graphqlUrl: cfg.graphqlUrl, timeoutMs: cfg.timeoutMs,
   });
 
   return createGovSuccess(`Applied "${eventFlag}" transition to ${report.results.length} issue(s) in ${report.repo}`, report);
