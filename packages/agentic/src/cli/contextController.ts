@@ -14,10 +14,14 @@ import {
   writeHandoff,
   type ContextReport,
 } from '../context/index.ts';
-import { measureL0Bytes, resolveProfileReports } from './contextProfileHelper.ts';
+import {
+  handleRenderProfile,
+  measureL0Bytes,
+  resolveProfileReports,
+} from './contextProfileHelper.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
-const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff'] as const;
+const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff', 'render-profile'] as const;
 
 function getOptionalFlag(flags: AgenticCliFlags, key: string): string | undefined {
   const value = flags[key];
@@ -85,6 +89,10 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
     const text = (value: string): string | undefined => (json ? undefined : value);
 
     const profileFlag = getOptionalFlag(event.flags, 'profile');
+    if (sub === 'render-profile') {
+      return await handleRenderProfile(event, rootDir, loaded);
+    }
+
     const report = event.flags['report'] || profileFlag ? await buildReport(event, rootDir, loaded) : null;
     let profileReports: readonly unknown[] | null = null;
     let profileText = '';

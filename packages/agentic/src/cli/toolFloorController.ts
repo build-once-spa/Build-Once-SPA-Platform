@@ -1,0 +1,92 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/index.ts';
+import {
+  evaluateMcpToolAccess,
+  filterMcpToolsForTaskClass,
+  renderToolFloorAdapterSection,
+  resolveToolFloorProfile,
+  type McpToolDescriptor,
+} from '../toolFloor/index.ts';
+import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
+
+function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+  const value = flags[key];
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+function loadToolsJson(raw: string, cwd: string): readonly McpToolDescriptor[] {
+  const trimmed = raw.trim();
+  const parsed: unknown = trimmed.startsWith('[')
+    ? JSON.parse(trimmed)
+    : JSON.parse(fs.readFileSync(path.resolve(cwd, trimmed), 'utf8'));
+
+  if (!Array.isArray(parsed)) {
+    throw new Error('--tools-json must be a JSON array of McpToolDescriptor objects.');
+  }
+
+  return parsed.filter((item): item is McpToolDescriptor => Boolean(item && typeof item === 'object' && typeof (item as { name?: unknown }).name === 'string'));
+}
+
+function usageError(message: string): AgenticCliResponse {
+  return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
+}
+
+/** Handles `build-once-agentic tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--json]`. */
+export async function handleAgenticToolFloor(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+  const taskClass = getFlag(event.flags, 'task-class');
+  if (!taskClass || !isAgenticTaskClass(taskClass)) {
+    return usageError(`Missing or invalid --task-class. Expected one of: ${CANONICAL_TASK_CLASSES.join(', ')}.`);
+  }
+
+  const json = Boolean(event.flags['json']);
+  const killSwitchActive = Boolean(event.flags['kill-switch']) || process.env['AGENTIC_KILL_SWITCH'] === '1';
+
+  try {
+    const profile = resolveToolFloorProfile(taskClass);
+    const checkTool = getFlag(event.flags, 'check-tool');
+
+    if (checkTool) {
+      const decision = evaluateMcpToolAccess({ name: checkTool }, taskClass, { killSwitchActive });
+      const rawText = json ? undefined : `${decision.allowed ? 'ALLOWED' : 'DENIED'} ${checkTool} (${taskClass}): ${decision.reason}`;
+      if (!decision.allowed) {
+        return {
+          statusCode: 403,
+          ok: false,
+          exitCode: 1,
+          ...(rawText === undefined ? {} : { rawText }),
+          body: { code: 403, type: 'TOOL_DENIED', message: decision.reason, data: { taskClass, tool: checkTool, killSwitchActive, ...decision } },
+        };
+      }
+
+      return {
+        statusCode: 200,
+        ok: true,
+        ...(rawText === undefined ? {} : { rawText }),
+        body: { code: 200, type: 'OK', message: decision.reason, data: { taskClass, tool: checkTool, killSwitchActive, ...decision } },
+      };
+    }
+
+    const toolsArg = getFlag(event.flags, 'tools-json');
+    const filtered = toolsArg ? filterMcpToolsForTaskClass(loadToolsJson(toolsArg, event.cwd), taskClass, { killSwitchActive }) : null;
+    const adapterMarkdown = event.flags['render-adapter'] ? renderToolFloorAdapterSection(taskClass) : undefined;
+    const summaryText = adapterMarkdown
+      ?? (filtered
+        ? `Tool floor (${taskClass}): ${filtered.exposedTools.length} exposed, ${filtered.blockedTools.length} blocked`
+        : renderToolFloorAdapterSection(taskClass));
+
+    return {
+      statusCode: 200,
+      ok: true,
+      ...(json ? {} : { rawText: summaryText }),
+      body: {
+        code: 200,
+        type: 'OK',
+        message: `Tool floor resolved (${taskClass})`,
+        data: { profile, killSwitchActive, filtered, ...(adapterMarkdown ? { adapterMarkdown } : {}) },
+      },
+    };
+  } catch (err: unknown) {
+    return usageError(err instanceof Error ? err.message : String(err));
+  }
+}
