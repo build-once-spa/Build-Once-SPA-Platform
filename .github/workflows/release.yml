@@ -127,6 +127,8 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PR_NUMBER: ${{ steps.cs.outputs.pullRequestNumber }}
         run: |
+          FILES="$(gh pr view "$PR_NUMBER" --json files --jq '[.files[].path] | join(",")')"
+          CHECKLIST="$(node packages/governance/bin/cli.mjs render-checklist --root . --files "$FILES" --format markdown)"
           cat > release-pr-body.md <<'BODY'
           ## Overview
           Automated version bump and changelog from pending changesets.
@@ -136,13 +138,19 @@ jobs:
 
           No visual change: version bump + changelog.
 
-          ## Testing Instructions
-          Review the version bumps and `CHANGELOG.md` entries. CI runs on this PR like any other.
+          ## Reviewers
+          - @bbcawodu — Platform Release Approval Gate
 
-          ## Operational Readiness Checklist
-          - [ ] Compatibility & SemVer: version bumps match intent (SemVer) and preserve backward compatibility
-          - [ ] Rollback: publish a follow-up patch or `npm deprecate` the bad version
-          - [ ] Monitoring: `publish-packages.yml` run is green after merge
-          - [ ] Safety & Release Notes: deterministic gates pass in CI and `CHANGELOG.md` release notes match the changesets
+          ## Testing Instructions
+          No deployed preview: automated Changesets package version bump and `CHANGELOG.md` update; zero client-side browser/UI source files modified.
+
+          ### Happy Path
+          1. Review the version bumps and `CHANGELOG.md` entries against consumed changesets.
+          2. Confirm CI merge gates and `npm run release:check` pass.
+
+          ### Sad Path / Edge Cases
+          1. If any published package version regresses post-merge, publish a follow-up patch or run `npm deprecate`.
           BODY
+          sed -i 's/^          //' release-pr-body.md
+          printf '\n%s\n' "$CHECKLIST" >> release-pr-body.md
           gh pr edit "$PR_NUMBER" --add-label "chore:no-ticket" --body-file release-pr-body.md
