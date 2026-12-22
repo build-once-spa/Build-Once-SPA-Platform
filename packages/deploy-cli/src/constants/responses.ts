@@ -8,7 +8,7 @@ Commands:
   plan           --mode <preview|release> --dist <dir> [--provider aws-s3-cloudfront|gcp-firebase-hosting] (--bucket <name> | --project <gcpId> --site <siteId>) [--pr <num>] [--release-id <id>] [--expires <14d>] [--distribution-id <id>] [--site-url <url>]
   deploy         (same flags as plan; executes provider steps unless --dry-run is set)
   preview-cleanup --pr <num> [--provider aws-s3-cloudfront|gcp-firebase-hosting] (--bucket <name> | --project <gcpId> --site <siteId>) [--dry-run]
-  rollback       --target-release <id> [--provider aws-s3-cloudfront|gcp-firebase-hosting] (--bucket <name> | --project <gcpId> --site <siteId>) [--dry-run]
+  rollback       (--target-release <id> | --target-sha <sha> | --auto-last-verified --repo <owner/repo> [--failed-sha <sha>]) [--provider aws-s3-cloudfront|gcp-firebase-hosting] (--bucket <name> | --project <gcpId> --site <siteId>) [--execute-rest] [--firebase-api-url <url>] [--open-revert-pr --issues <1,2> --reason <text>] [--api-base-url <url>] [--dry-run]
   verify         --url <url> [--platform <cloudfront|github-pages|cloudflare-pages|netlify|firebase-hosting>] [--expected-sha <sha>] [--deep-link <path>] [--preview-token <token>] [--retry-attempts <1-20>] [--retry-delay-ms <ms>] [--browser] [--browser-engine <auto|playwright|chrome>] [--expect-selector <css>] [--expect-text <text>] [--ignore-url-pattern <csv>]
   pr-comment     --preview-url <url> --manifest-url <url> --sha <sha> [--retention-days <n>] [--verified]
   check-quality  [--root <repoDir>]
