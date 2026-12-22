@@ -206,26 +206,9 @@ export function evaluateChangeset(
   const changedPaths = changedFiles.map((f) => f.path);
   const countedDiffLines = checkChangedFiles(changedFiles, input.labels ?? [], policy, findings);
 
-  findings.push(
-    ...evaluateVisualEvidence(
-      { body: input.body, labels: input.labels, changedPaths },
-      policy.visualEvidence,
-    ),
-  );
-
-  findings.push(
-    ...evaluatePreviewTesting(
-      { body: input.body, author: input.author, labels: input.labels, changedPaths },
-      policy.previewTesting,
-    ),
-  );
-
-  const checklistResult = validateOperationalChecklist(
-    input.body,
-    changedPaths,
-    policy.operationalChecklist,
-  );
-  findings.push(...checklistResult.findings);
+  findings.push(...evaluateVisualEvidence({ body: input.body, labels: input.labels, changedPaths }, policy.visualEvidence));
+  findings.push(...evaluatePreviewTesting({ body: input.body, author: input.author, labels: input.labels, changedPaths }, policy.previewTesting));
+  findings.push(...validateOperationalChecklist(input.body, changedPaths, policy.operationalChecklist).findings);
 
   const ok = !findings.some((f) => f.severity === 'error');
 
