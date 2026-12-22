@@ -8,7 +8,7 @@ export const AGENTIC_CLI_USAGE = [
   'Usage: build-once-agentic <command> [flags]',
   '',
   'Commands:',
-  '  context <init|sync|check|handoff> [--root <dir>] [--config <path>] [--dry-run] [--report] [--json] [--force] [--notes <file>]',
+  '  context <init|sync|check|handoff> [--root <dir>] [--config <path>] [--dry-run] [--report] [--profile <cls|all>] [--json] [--force] [--notes <file>]',
   '  route --role <planner|executor|mechanical> --data <public-oss|private-repo|restricted-local> [--min-freedom <0..1|F0..F3>] [--region <code|offline>] [--pools-json <json|file>] [--policy <file>] [--json]',
   '  version | --version',
   '  help | --help',

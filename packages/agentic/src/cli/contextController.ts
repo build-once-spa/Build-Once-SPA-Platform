@@ -14,6 +14,7 @@ import {
   writeHandoff,
   type ContextReport,
 } from '../context/index.ts';
+import { measureL0Bytes, resolveProfileReports } from './contextProfileHelper.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff'] as const;
@@ -83,8 +84,24 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
     const refs = { rootDir, settings, rfcScoreRef: loaded.config.rfcScore.rfcRef };
     const text = (value: string): string | undefined => (json ? undefined : value);
 
-    const report = event.flags['report'] ? await buildReport(event, rootDir, loaded) : null;
-    const reportText = report ? `\n${formatContextReport(report)}` : '';
+    const profileFlag = getOptionalFlag(event.flags, 'profile');
+    const report = event.flags['report'] || profileFlag ? await buildReport(event, rootDir, loaded) : null;
+    let profileReports: readonly unknown[] | null = null;
+    let profileText = '';
+
+    if (report && (event.flags['report'] || profileFlag)) {
+      const sources = loadContextSources(rootDir, settings);
+      if (sources) {
+        const pin = await resolveRfcPin(rootDir, settings, loaded.config.rfcScore.rfcRef, event.services.contextManifestLoader);
+        const evaluated = resolveProfileReports(sources, measureL0Bytes(sources, pin), profileFlag);
+        if (!evaluated.ok) return createErr(evaluated.error, 400, 2);
+
+        profileReports = evaluated.profiles;
+        profileText = `\n${evaluated.text}`;
+      }
+    }
+
+    const reportText = report ? `\n${formatContextReport(report)}${profileText}` : '';
 
     if (sub === 'init') {
       const actions = initContext({ rootDir, settings, force: Boolean(event.flags['force']), dryRun });
@@ -96,18 +113,23 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
       if (result.sourceMissing) return createErr('No .ai/core.md found; run `build-once-agentic context init` first.', 400, 2);
 
       const lines = result.entries.map((e) => `${e.status} ${e.path}`).join('\n');
-      return createOk('Context synced', { ...result, report }, text(`${lines}${reportText}`));
+      return createOk('Context synced', { ...result, report, profileReports }, text(`${lines}${reportText}`));
     }
 
     if (sub === 'check') {
       const result = await checkContext({ ...refs, loadManifest: event.services.contextManifestLoader, now: event.services.now?.() });
       const raw = text(`${formatFindings(result.findings)}${reportText}`);
       if (result.findings.some((f) => f.code === 'source-missing')) {
-        return { ...createErr('No .ai/core.md found; run `build-once-agentic context init`.', 400, 2, { ...result, report }), ...(raw === undefined ? {} : { rawText: raw }) };
+        return { ...createErr('No .ai/core.md found; run `build-once-agentic context init`.', 400, 2, { ...result, report, profileReports }), ...(raw === undefined ? {} : { rawText: raw }) };
       }
-      if (!result.ok) return { ...createErr('Context check failed', 422, 1, { ...result, report }), ...(raw === undefined ? {} : { rawText: raw }) };
 
-      return createOk('Context check passed', { ...result, report }, raw);
+      const overBudget = profileFlag && profileFlag !== 'all' && Array.isArray(profileReports)
+        && profileReports.some((p) => typeof p === 'object' && p !== null && 'withinBudget' in p && p.withinBudget === false);
+      if (!result.ok || overBudget) {
+        return { ...createErr('Context check failed', 422, 1, { ...result, report, profileReports }), ...(raw === undefined ? {} : { rawText: raw }) };
+      }
+
+      return createOk('Context check passed', { ...result, report, profileReports }, raw);
     }
 
     const notesFlag = getOptionalFlag(event.flags, 'notes');
