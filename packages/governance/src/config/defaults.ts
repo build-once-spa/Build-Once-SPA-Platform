@@ -1,3 +1,4 @@
+import { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS } from './changesetPolicyTypes.ts';
 import type { ResolvedGovernanceConfig } from './types.ts';
 
 /** Default injectable RFC manifest coordinates and GitHub Models advisory endpoint. */
@@ -107,6 +108,16 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
     exemptLabels: ['chore:no-ui-visual-change'],
     surfaces: [],
     sharedUiGlobs: [],
+  },
+  previewTesting: {
+    enabled: true,
+    mode: 'warn',
+    clientGlobs: DEFAULT_PREVIEW_CLIENT_GLOBS,
+    excludeGlobs: DEFAULT_PREVIEW_EXCLUDE_GLOBS,
+    exemptLabels: ['chore:no-preview-required'],
+    requirePreviewUrl: true,
+    requireHappyPath: true,
+    requireSadPath: true,
   },
   operationalChecklist: {
     enabled: true,

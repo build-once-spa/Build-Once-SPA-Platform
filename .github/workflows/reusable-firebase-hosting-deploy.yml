@@ -30,6 +30,7 @@ permissions:
   contents: read
   id-token: write
   issues: write
+  pull-requests: write
 
 jobs:
   firebase-deploy:
@@ -249,6 +250,80 @@ jobs:
                 verify_one "${BASE_URL}${CLEAN_SUB}/"
               fi
             done
+          fi
+      - name: Sync deployed preview comment & PR Testing Instructions URL
+        if: github.event_name == 'pull_request' && inputs.channel-id != 'live' && steps.fb-deploy.outputs.url != ''
+        continue-on-error: true
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_URL: ${{ steps.fb-deploy.outputs.url }}
+          VERIFY_SUBPATHS: ${{ inputs.verify-subpaths }}
+          VERIFY_OUTCOME: ${{ steps.live-verify.outcome }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if ${{ inputs.gov-cli }} --help 2>/dev/null | grep -q 'sync-preview'; then
+            ARGS=(sync-preview --repo "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" --preview-url "$BASE_URL" --manifest-url "${BASE_URL}version.json" --sha "$GITHUB_SHA" --retention-mechanism "Firebase Hosting preview channel TTL")
+            if [ -n "$VERIFY_SUBPATHS" ]; then ARGS+=(--subpaths "$VERIFY_SUBPATHS"); fi
+            if [ "$VERIFY_OUTCOME" = "success" ]; then ARGS+=(--verified); else ARGS+=(--failed); fi
+            ${{ inputs.gov-cli }} "${ARGS[@]}"
+          else
+            node --input-type=module <<'EOF'
+            const token = process.env.SYNC_TOKEN || process.env.GITHUB_TOKEN || '';
+            const [owner, repo] = (process.env.GITHUB_REPOSITORY || '').split('/');
+            const prNumber = Number(process.env.PR_NUMBER);
+            const previewUrl = (process.env.BASE_URL || '').trim();
+            const manifestUrl = `${previewUrl.replace(/\/+$/, '')}/version.json`;
+            const sha = (process.env.GITHUB_SHA || '').slice(0, 8);
+            const subpaths = (process.env.VERIFY_SUBPATHS || '').split(',').map((s) => s.trim()).filter(Boolean);
+            const verified = process.env.VERIFY_OUTCOME === 'success';
+            const marker = '<!-- build-once-spa-preview-comment -->';
+            const headers = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+            const subLines = subpaths.map((s) => `  - \`/${s}/\`: ${previewUrl.replace(/\/+$/, '')}/${s}/`);
+            const commentBody = [
+              marker,
+              '### Live Changeset Preview Deployed',
+              '',
+              `- **Preview URL:** ${previewUrl}`,
+              ...subLines,
+              `- **Build Manifest:** ${manifestUrl}`,
+              `- **Commit:** \`${sha}\``,
+              verified ? '- **Smoke Verification:** Passed (`version.json` SHA + deep-link rewrite verified)' : '- **Smoke Verification:** Failed — inspect workflow logs before merging',
+              '- **Retention:** Automatically expires 14 days after last update via Firebase Hosting preview channel TTL.',
+            ].join('\n');
+            const listRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/issues/${prNumber}/comments?per_page=100`, { headers });
+            const comments = listRes.ok ? await listRes.json() : [];
+            const existing = comments.find((c) => typeof c.body === 'string' && c.body.includes(marker));
+            const cUrl = existing ? `https://api.github.com/repos/${owner}/${repo}/issues/comments/${existing.id}` : `https://api.github.com/repos/${owner}/${repo}/issues/${prNumber}/comments`;
+            await fetch(cUrl, { method: existing ? 'PATCH' : 'POST', headers, body: JSON.stringify({ body: commentBody }) });
+            const prRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/pulls/${prNumber}`, { headers });
+            if (prRes.ok) {
+              const pr = await prRes.json();
+              const body = pr.body || '';
+              const m = /^##\s+Testing\s+Instructions\b.*$/mi.exec(body);
+              if (m && m.index !== undefined) {
+                const start = m.index + m[0].length;
+                const rest = body.slice(start);
+                const next = /\n##\s+/.exec(rest);
+                const end = next ? start + next.index : body.length;
+                let sec = body.slice(start, end);
+                if (/^(\*\*Deployed(?: Ephemeral)? Preview URL:\*\*)\s*.+$/mi.test(sec)) {
+                  sec = sec.replace(/^(\*\*Deployed(?: Ephemeral)? Preview URL:\*\*)\s*.+$/mi, `$1 ${previewUrl}`);
+                } else if (!sec.includes(previewUrl)) {
+                  sec = `\n\n**Deployed Ephemeral Preview URL:** ${previewUrl}\n**Build Provenance Manifest:** ${manifestUrl}\n${sec.replace(/^\n+/, '\n')}`;
+                }
+                if (/^(\*\*Build Provenance Manifest:\*\*)\s*.+$/mi.test(sec)) {
+                  sec = sec.replace(/^(\*\*Build Provenance Manifest:\*\*)\s*.+$/mi, `$1 ${manifestUrl}`);
+                }
+                const nextBody = `${body.slice(0, start)}${sec}${body.slice(end)}`;
+                if (nextBody !== body) {
+                  await fetch(`https://api.github.com/repos/${owner}/${repo}/pulls/${prNumber}`, { method: 'PATCH', headers, body: JSON.stringify({ body: nextBody }) });
+                }
+              }
+            }
+            EOF
           fi
       - name: Transition linked delivery tickets on live verification outcome
         if: inputs.channel-id == 'live' && (steps.live-verify.outcome == 'success' || steps.live-verify.outcome == 'failure')

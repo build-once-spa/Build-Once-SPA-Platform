@@ -9,6 +9,7 @@ import type { ResolvedGovernanceConfig } from '../config/types.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import { validateOperationalChecklist } from './operationalChecklist.ts';
 import { validatePrTemplateContent } from './prContract.ts';
+import { evaluatePreviewTesting } from './previewTestingCheck.ts';
 import { evaluateVisualEvidence } from './visualEvidenceCheck.ts';
 
 /** @deprecated Use `ChangesetFileDiff` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
@@ -205,19 +206,9 @@ export function evaluateChangeset(
   const changedPaths = changedFiles.map((f) => f.path);
   const countedDiffLines = checkChangedFiles(changedFiles, input.labels ?? [], policy, findings);
 
-  findings.push(
-    ...evaluateVisualEvidence(
-      { body: input.body, labels: input.labels, changedPaths },
-      policy.visualEvidence,
-    ),
-  );
-
-  const checklistResult = validateOperationalChecklist(
-    input.body,
-    changedPaths,
-    policy.operationalChecklist,
-  );
-  findings.push(...checklistResult.findings);
+  findings.push(...evaluateVisualEvidence({ body: input.body, labels: input.labels, changedPaths }, policy.visualEvidence));
+  findings.push(...evaluatePreviewTesting({ body: input.body, author: input.author, labels: input.labels, changedPaths }, policy.previewTesting));
+  findings.push(...validateOperationalChecklist(input.body, changedPaths, policy.operationalChecklist).findings);
 
   const ok = !findings.some((f) => f.severity === 'error');
 

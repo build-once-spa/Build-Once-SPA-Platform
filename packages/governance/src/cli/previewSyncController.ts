@@ -1,0 +1,88 @@
+import { syncChangesetPreview, type SyncPreviewTarget } from '../pr/previewSync.ts';
+import { createGitHubAppTokenProvider } from '../tracker/githubAppAuth.ts';
+import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from './flagUtils.ts';
+import { createGovFailure, createGovSuccess } from './responses.ts';
+import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
+
+/** Handles `build-once-gov sync-preview` to post sticky preview comments and backfill `## Testing Instructions`. */
+export async function handleSyncPreview(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+  const previewUrl = getOptionalFlag(event.flags, 'preview-url')?.trim();
+  const commitSha = getOptionalFlag(event.flags, 'sha')?.trim();
+
+  if (!previewUrl || !commitSha) {
+    return createGovFailure('Missing Preview Flags', 'sync-preview requires --preview-url <url> and --sha <commitSha>.', 400);
+  }
+
+  const normalizedPreview = previewUrl.endsWith('/') ? previewUrl : `${previewUrl}/`;
+  const manifestUrl = getOptionalFlag(event.flags, 'manifest-url')?.trim() || `${normalizedPreview}version.json`;
+  const subpaths = getCsvFlag(event.flags, 'subpaths');
+  const retentionDays = getOptionalNumberFlag(event.flags, 'retention-days') ?? loaded.config.changesetPolicy.previewRetentionDays;
+
+  const retentionMechanism = getOptionalFlag(event.flags, 'retention-mechanism');
+  const verified = event.flags['verified'] === true ? true : event.flags['failed'] === true ? false : undefined;
+  const updateBody = event.flags['no-update-body'] !== true;
+  const dryRun = event.flags['dry-run'] === true;
+
+  const projectFlag = getOptionalFlag(event.flags, 'project') ?? event.services.resolveEnv('CI_PROJECT_PATH');
+  const mrFlag = getOptionalNumberFlag(event.flags, 'mr') ?? (event.services.resolveEnv('CI_MERGE_REQUEST_IID') ? Number(event.services.resolveEnv('CI_MERGE_REQUEST_IID')) : undefined);
+  const repoFlag = getOptionalFlag(event.flags, 'repo');
+  const prNum = getOptionalNumberFlag(event.flags, 'pr');
+  const provider = getOptionalFlag(event.flags, 'provider') ?? (projectFlag && mrFlag !== undefined ? 'gitlab-mr' : 'github-pr');
+
+  let target: SyncPreviewTarget;
+  let apiBaseUrl: string;
+  let token: string | undefined;
+  let fallbackToken: string | undefined;
+  let getToken: ((owner: string) => Promise<string>) | undefined;
+
+  if (provider === 'gitlab-mr') {
+    if (!projectFlag || mrFlag === undefined || !Number.isFinite(mrFlag)) {
+      return createGovFailure('Missing GitLab Flags', 'sync-preview with gitlab-mr requires --project <group/repo> and --mr <iid>.', 400);
+    }
+
+    target = { provider: 'gitlab-mr', projectPath: projectFlag, iid: mrFlag };
+    apiBaseUrl = getOptionalFlag(event.flags, 'gitlab-url') ?? event.services.resolveEnv('CI_API_V4_URL') ?? 'https://gitlab.com/api/v4';
+    token = getOptionalFlag(event.flags, 'token') ?? event.services.resolveEnv('GITLAB_TOKEN') ?? event.services.resolveEnv('CI_JOB_TOKEN');
+  } else {
+    if (!repoFlag || prNum === undefined) {
+      return createGovFailure('Missing GitHub Flags', 'sync-preview with github-pr requires --repo <owner/repo> and --pr <num>.', 400);
+    }
+
+    const parsed = parseRepoSlug(repoFlag);
+    if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoFlag}".`, 400);
+
+    target = { provider: 'github-pr', owner: parsed.owner, repo: parsed.repo, number: prNum };
+    apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? loaded.config.ticketSync.apiBaseUrl;
+    const explicitToken = getOptionalFlag(event.flags, 'token');
+    const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
+    const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+
+    getToken = !explicitToken && appId && appKey ? createGitHubAppTokenProvider({ appId, privateKeyPem: appKey, apiBaseUrl }) : undefined;
+    fallbackToken = event.services.resolveEnv('SYNC_TOKEN') ?? event.services.resolveEnv('GITHUB_TOKEN');
+    token = explicitToken ?? fallbackToken;
+  }
+
+  const result = await syncChangesetPreview({
+    target,
+    previewUrl,
+    manifestUrl,
+    commitSha,
+    subpaths,
+    retentionDays,
+    retentionMechanism,
+    verified,
+    commentMarker: loaded.config.changesetPolicy.previewCommentMarker,
+    updateBody,
+    dryRun,
+    token,
+    fallbackToken,
+    getToken,
+    apiBaseUrl,
+  });
+
+  if (result.warning) event.services.warn?.(result.warning);
+
+  return createGovSuccess('Changeset preview synced', result);
+}

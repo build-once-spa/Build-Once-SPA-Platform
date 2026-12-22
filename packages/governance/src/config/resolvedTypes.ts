@@ -75,6 +75,16 @@ export interface ResolvedGovernanceConfig {
       readonly surfaces: readonly VisualEvidenceSurfaceConfig[];
       readonly sharedUiGlobs: readonly string[];
     };
+    readonly previewTesting: {
+      readonly enabled: boolean;
+      readonly mode: 'warn' | 'error';
+      readonly clientGlobs: readonly string[];
+      readonly excludeGlobs: readonly string[];
+      readonly exemptLabels: readonly string[];
+      readonly requirePreviewUrl: boolean;
+      readonly requireHappyPath: boolean;
+      readonly requireSadPath: boolean;
+    };
     readonly operationalChecklist: {
       readonly enabled: boolean;
       readonly mode: 'warn' | 'error';

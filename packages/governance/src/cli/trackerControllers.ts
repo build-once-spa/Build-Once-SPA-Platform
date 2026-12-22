@@ -6,6 +6,7 @@ import { formatRepoHygieneMarkdown } from '../tracker/auditRepoHygiene.ts';
 import { formatDriftAuditMarkdown } from '../tracker/auditTicketDrift.ts';
 import { createGitHubAppTokenProvider } from '../tracker/githubAppAuth.ts';
 import type { IssueTrackerAdapter } from '../tracker/types.ts';
+import { handleCheckChangeset } from './changesetController.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
@@ -43,6 +44,12 @@ function buildTrackerAdapter(
 }
 
 export async function handleCheckPr(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const repoFlag = getOptionalFlag(event.flags, 'repo');
+  const prNum = getOptionalNumberFlag(event.flags, 'pr');
+  if (repoFlag && prNum !== undefined && !event.services.trackerAdapter) {
+    return handleCheckChangeset(event);
+  }
+
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(
     rootDir,
@@ -50,8 +57,6 @@ export async function handleCheckPr(event: GovernanceCliEvent): Promise<Governan
   );
   const policy = loaded.config.prPolicy;
 
-  const repoFlag = getOptionalFlag(event.flags, 'repo');
-  const prNum = getOptionalNumberFlag(event.flags, 'pr');
   let input: PrGateInput;
 
   if (repoFlag && prNum !== undefined) {

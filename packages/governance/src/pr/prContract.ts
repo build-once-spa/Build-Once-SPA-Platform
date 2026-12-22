@@ -18,6 +18,7 @@ export interface RenderChangesetCommentInput {
   readonly previewUrl: string;
   readonly manifestUrl: string;
   readonly commitSha: string;
+  readonly subpaths?: readonly string[];
   readonly retentionDays?: number;
   readonly retentionMechanism?: string;
   readonly verified?: boolean;
@@ -58,11 +59,18 @@ export function renderChangesetPreviewComment(input: RenderChangesetCommentInput
         ? '- **Smoke Verification:** Passed (`version.json` SHA + deep-link rewrite verified)'
         : '- **Smoke Verification:** Failed — inspect workflow logs before merging';
 
+  const basePreview = input.previewUrl.endsWith('/') ? input.previewUrl : `${input.previewUrl}/`;
+  const subpathLines = (input.subpaths ?? [])
+    .map((s) => s.replace(/^\/+|\/+$/g, ''))
+    .filter(Boolean)
+    .map((sub) => `  - \`/${sub}/\`: ${basePreview}${sub}/`);
+
   return [
     marker,
     '### Live Changeset Preview Deployed',
     '',
     `- **Preview URL:** ${input.previewUrl}`,
+    ...subpathLines,
     `- **Build Manifest:** ${input.manifestUrl}`,
     `- **Commit:** \`${input.commitSha.slice(0, 8)}\``,
     statusLine,

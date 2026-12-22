@@ -76,6 +76,16 @@ function mergePrPolicy(
       surfaces: override.visualEvidence?.surfaces ?? base.visualEvidence.surfaces,
       sharedUiGlobs: dedupeStrings(base.visualEvidence.sharedUiGlobs, override.visualEvidence?.sharedUiGlobs),
     },
+    previewTesting: {
+      enabled: override.previewTesting?.enabled ?? base.previewTesting.enabled,
+      mode: override.previewTesting?.mode ?? base.previewTesting.mode,
+      clientGlobs: override.previewTesting?.clientGlobs ?? base.previewTesting.clientGlobs,
+      excludeGlobs: dedupeStrings(base.previewTesting.excludeGlobs, override.previewTesting?.excludeGlobs),
+      exemptLabels: dedupeStrings(base.previewTesting.exemptLabels, override.previewTesting?.exemptLabels),
+      requirePreviewUrl: override.previewTesting?.requirePreviewUrl ?? base.previewTesting.requirePreviewUrl,
+      requireHappyPath: override.previewTesting?.requireHappyPath ?? base.previewTesting.requireHappyPath,
+      requireSadPath: override.previewTesting?.requireSadPath ?? base.previewTesting.requireSadPath,
+    },
     operationalChecklist: {
       enabled: override.operationalChecklist?.enabled ?? base.operationalChecklist.enabled,
       mode: override.operationalChecklist?.mode ?? base.operationalChecklist.mode,

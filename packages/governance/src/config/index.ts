@@ -35,6 +35,7 @@ export type {
   LintConfig,
   OperationalChecklistDomain,
   OperationalChecklistPolicyConfig,
+  PreviewTestingPolicyConfig,
   ProjectBoardSyncConfig,
   PrPolicyConfig,
   PublishSafetyConfig,

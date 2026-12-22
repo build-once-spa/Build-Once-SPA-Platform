@@ -62,87 +62,20 @@ export interface RfcScoreConfig {
   readonly aiModel?: string;
 }
 
-/** Conventional PR title validation parameters for squash-and-merge repositories. */
-export interface ConventionalTitleConfig {
-  readonly enabled?: boolean;
-  readonly types?: readonly string[];
-  readonly requireScope?: boolean;
-}
-
-/** Non-blocking or hard-ceiling PR diff size budget settings. */
-export interface DiffSizeBudgetConfig {
-  readonly warnLines?: number;
-  readonly maxLines?: number;
-  readonly exemptLabels?: readonly string[];
-  readonly excludeGlobs?: readonly string[];
-}
-
-/** Named UI surface or deployed endpoint tracked for per-surface Before & After visual evidence (`RFC-005 §2.6`, `PM-003`). */
-export interface VisualEvidenceSurfaceConfig {
-  readonly id: string;
-  readonly label?: string;
-  readonly endpoint?: string;
-  readonly globs: readonly string[];
-}
-
-/** Diff-scoped RFC-005 §2.6 Before & After Visual Evidence policy for UI pull requests. */
-export interface VisualEvidencePolicyConfig {
-  readonly enabled?: boolean;
-  readonly uiGlobs?: readonly string[];
-  readonly excludeGlobs?: readonly string[];
-  readonly exemptLabels?: readonly string[];
-  readonly surfaces?: readonly VisualEvidenceSurfaceConfig[];
-  readonly sharedUiGlobs?: readonly string[];
-}
-
-/** Diff-scoped context domain identifiers for the Operational Readiness Checklist. */
-export type OperationalChecklistDomain =
-  | 'ui-surface'
-  | 'edge-or-routing'
-  | 'smart-tv-or-player'
-  | 'cloud-iam-or-backend'
-  | 'published-package-or-config';
-
-/** Universal floor plus context-driven Operational Readiness Checklist policy. */
-export interface OperationalChecklistPolicyConfig {
-  readonly enabled?: boolean;
-  readonly mode?: 'warn' | 'error';
-}
-
-/** Pre-publish hygiene rules guarding against secrets, local paths, and OS junk files. */
-export interface PublishSafetyConfig {
-  readonly enabled?: boolean;
-  readonly forbiddenFiles?: readonly string[];
-  readonly forbiddenContentPatterns?: readonly string[];
-}
-
-/** Ticket linkage and zero-friction escape-hatch policy enforced on PRs. */
-export interface TicketLinkPolicyConfig {
-  readonly required?: boolean;
-  readonly closingKeywords?: readonly string[];
-  readonly exemptLabels?: readonly string[];
-  readonly exemptActors?: readonly string[];
-  readonly exemptBranches?: readonly string[];
-  readonly allowCrossRepo?: boolean;
-}
-
-/** Unified changeset template, body, title, ticket-link, size, visual evidence, checklist, and safety policy. */
-export interface ChangesetPolicyConfig {
-  readonly templatePaths?: readonly string[];
-  readonly requiredTemplateSections?: readonly string[];
-  readonly requiredPrBodySections?: readonly string[];
-  readonly previewCommentMarker?: string;
-  readonly previewRetentionDays?: number;
-  readonly conventionalTitle?: boolean | ConventionalTitleConfig;
-  readonly diffSizeBudget?: DiffSizeBudgetConfig;
-  readonly visualEvidence?: VisualEvidencePolicyConfig;
-  readonly operationalChecklist?: OperationalChecklistPolicyConfig;
-  readonly publishSafety?: PublishSafetyConfig;
-  readonly ticketPolicy?: TicketLinkPolicyConfig;
-}
-
-/** @deprecated Use `ChangesetPolicyConfig` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
-export type PrPolicyConfig = ChangesetPolicyConfig;
+import type { ChangesetPolicyConfig, PrPolicyConfig } from './changesetPolicyTypes.ts';
+export type {
+  ChangesetPolicyConfig,
+  ConventionalTitleConfig,
+  DiffSizeBudgetConfig,
+  OperationalChecklistDomain,
+  OperationalChecklistPolicyConfig,
+  PreviewTestingPolicyConfig,
+  PrPolicyConfig,
+  PublishSafetyConfig,
+  TicketLinkPolicyConfig,
+  VisualEvidencePolicyConfig,
+  VisualEvidenceSurfaceConfig,
+} from './changesetPolicyTypes.ts';
 
 /** Optional GitHub Projects v2 field coordinates for automated status transitions. */
 export interface ProjectBoardSyncConfig {

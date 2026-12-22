@@ -46,7 +46,7 @@ on:
       gov-cli:
         description: Command prefix invoking @build-once-spa/governance CLI
         type: string
-        default: npx --yes @build-once-spa/governance@0.1.11
+        default: npx --yes @build-once-spa/governance@0.1.12
 
 permissions:
   contents: read
@@ -82,13 +82,14 @@ jobs:
       - name: Enforce PR template sections, conventional title, and ticket sync gate
         if: inputs.run-pr-gate && github.event_name == 'pull_request'
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: |
-          ARGS="--root ."
+          ARGS="--root . --provider github-pr --repo $GITHUB_REPOSITORY --pr ${{ github.event.pull_request.number }}"
           if [ -n "${{ inputs.config-path }}" ]; then ARGS="$ARGS --config ${{ inputs.config-path }}"; fi
           if [ -n "$PR_LABELS" ]; then ARGS="$ARGS --labels $PR_LABELS"; fi
           if [ "${{ inputs.require-ticket }}" != "true" ]; then ARGS="$ARGS --no-ticket-required"; fi

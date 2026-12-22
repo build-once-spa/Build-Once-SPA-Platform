@@ -81,6 +81,7 @@ All TypeScript interfaces are exported from `@build-once-spa/governance` (`src/c
 | `conventionalTitle` | `boolean \| ConventionalTitleConfig` | `{ enabled: true, types: ['feat','fix','refactor','docs','chore','ci','test','perf','build','revert'], requireScope: false }` | Merge | Conventional Commit title enforcement. |
 | `diffSizeBudget.{warnLines,maxLines,exemptLabels,excludeGlobs}` | `number \| string[]` | `400` / `1000` / `['chore:large-diff-approved']` / lockfiles + `dist/**` | Replace / Union | PR diff size soft warn and hard ceiling (downgraded to warn with exempt label). |
 | `visualEvidence.{enabled,uiGlobs,excludeGlobs,exemptLabels,surfaces,sharedUiGlobs}` | `boolean \| string[] \| Surface[]` | `true`, UI globs, `['chore:no-ui-visual-change']`, `[]`, `[]` | Replace / Union | Diff-scoped RFC-005 §2.6 `2×N` Before & After visual evidence enforcement (`PM-003`). |
+| `previewTesting.{enabled,mode,clientGlobs,excludeGlobs,exemptLabels,requirePreviewUrl,requireHappyPath,requireSadPath}` | `boolean \| 'warn'\|'error' \| string[]` | `true`, `'warn'` (`'error'` in `'spa-app'`), client globs, `['chore:no-preview-required']`, `true`/`true`/`true` | Replace / Union | Diff-scoped RFC-001 §10.4 deployed sandbox preview URL + Happy/Sad Path verification gate inside `## Testing Instructions` (`No deployed preview: <reason>` escape hatch). |
 | `operationalChecklist.{enabled,mode}` | `boolean` / `'warn'\|'error'` | `true` / `'warn'` | Replace | Universal Floor (4 items) + 5 diff-scoped context domains (`render-checklist`). |
 | `publishSafety.{enabled,forbiddenFiles,forbiddenContentPatterns}` | `boolean \| string[]` | `true`, `.env`/`.DS_Store`/`*.pem`/`*.key`, AWS/private-key regexes | Replace / Union | Pre-publish secret and forbidden-file scanner. |
 | `ticketPolicy.{required,closingKeywords,exemptLabels,exemptActors,exemptBranches,allowCrossRepo}` | `boolean \| string[]` | `true`, `close/fix/resolve*`, `['chore:no-ticket','hotfix','dependencies']`, bots, `['release/*']`, `true` | Replace / Union | Closing ticket linkage (`#N`, `owner/repo#N`, `PROJ-123`) and zero-friction exemptions. |
@@ -115,9 +116,9 @@ Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMI
 | :--- | :--- |
 | `'rfc-001'` | `coverage: { minLines: 80, minBranches: 75, minFuncs: 80 }`, `rfcScore: { failUnder: 85, warnUnder: 95, failOnMust: true }` |
 | `'zero-framework'` | `lint: { forbiddenImports: ['react', 'vue', '@angular/core', 'svelte'] }` |
-| `'spa-app'` | `lint: { skipDirs: ['dist', 'dist-lib', 'dist-legacy', 'dist-workbench'] }`, `changesetPolicy: { diffSizeBudget: { warnLines: 750 } }` |
-| `'backend-service'` | `lint: { boundaryDirs: { controllers: ['controllers', 'handlers'] } }`, `coverage: { minLines: 80, minBranches: 75, minFuncs: 80 }` |
-| `'docs-only'` | `coverage: { minLines: 0, minBranches: 0, minFuncs: 0 }`, `changesetPolicy: { conventionalTitle: true, ticketPolicy: { required: true }, publishSafety: { enabled: true } }` |
+| `'spa-app'` | `lint: { skipDirs: ['dist', 'dist-lib', 'dist-legacy', 'dist-workbench'] }`, `changesetPolicy: { diffSizeBudget: { warnLines: 750 }, previewTesting: { enabled: true, mode: 'error' } }` |
+| `'backend-service'` | `lint: { boundaryDirs: { controllers: ['controllers', 'handlers'] } }`, `coverage: { minLines: 80, minBranches: 75, minFuncs: 80 }`, `changesetPolicy: { previewTesting: { enabled: false } }` |
+| `'docs-only'` | `coverage: { minLines: 0, minBranches: 0, minFuncs: 0 }`, `changesetPolicy: { conventionalTitle: true, ticketPolicy: { required: true }, publishSafety: { enabled: true }, previewTesting: { enabled: false } }` |
 
 ---
 
