@@ -20,6 +20,7 @@ concurrency:
 permissions:
   contents: read
   id-token: write
+  issues: write
 
 jobs:
   publish-npm:
@@ -42,6 +43,7 @@ jobs:
           npm test
 
       - name: Publish unpublished @build-once-spa/* packages in topological order
+        id: npm-publish
         env:
           DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -85,3 +87,20 @@ jobs:
             await fs.rm(tmpDir, { recursive: true, force: true });
           }
           EOF
+
+      - name: Transition delivery tickets after npm publish
+        if: always() && inputs.dry_run != true && (steps.npm-publish.outcome == 'success' || steps.npm-publish.outcome == 'failure')
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DELIVERY_EVENT: ${{ steps.npm-publish.outcome == 'success' && 'live-verified' || 'verification-failed' }}
+        run: |
+          ARGS=(packages/governance/bin/cli.mjs ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --from-commit "$GITHUB_SHA" --sha "$GITHUB_SHA" --tier agentic --run-url "$RUN_URL")
+          if [ "$DELIVERY_EVENT" = "live-verified" ]; then
+            ARGS+=(--pending-prod)
+          else
+            ARGS+=(--reason "Publish Platform Packages (npmjs.org) failed")
+          fi
+          node "${ARGS[@]}"

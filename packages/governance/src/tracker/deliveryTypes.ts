@@ -103,6 +103,8 @@ export interface ApplyDeliveryTransitionOptions {
   readonly event: DeliveryEvent;
   readonly issues?: readonly number[];
   readonly sourceText?: string;
+  readonly fromCommitSha?: string;
+  readonly includePendingProd?: boolean;
   readonly commitSha?: string;
   readonly runUrl?: string;
   readonly liveUrl?: string;

@@ -51,10 +51,28 @@ on:
         description: Optional comma-separated issue numbers to transition via ticket-delivery (live-verified / verification-failed)
         type: string
         default: ""
+      auto-discover-delivery-issues:
+        description: Auto-discover linked issues from commit/PRs (and pending-prod queue on live-verified) when track-delivery-issues is empty
+        type: boolean
+        default: true
+      verification-tier:
+        description: Optional verification tier stamped on live verification outcome (agentic|dev|qa)
+        type: string
+        default: agentic
       gov-cli:
         description: Command prefix invoking @build-once-spa/governance CLI for optional delivery lifecycle updates
         type: string
-        default: npx --yes @build-once-spa/governance@0.1.4
+        default: npx --yes @build-once-spa/governance@0.1.11
+    secrets:
+      GOV_APP_ID:
+        description: Optional GitHub App ID for cross-org Projects v2 and issue transitions
+        required: false
+      GOV_APP_PRIVATE_KEY:
+        description: Optional GitHub App PEM private key paired with GOV_APP_ID
+        required: false
+      SYNC_TOKEN:
+        description: Optional fallback token for delivery transitions
+        required: false
 
 permissions:
   contents: read
@@ -111,26 +129,29 @@ jobs:
           if [ -n "$IGNORE_URL_PATTERN" ]; then ARGS+=(--ignore-url-pattern "$IGNORE_URL_PATTERN"); fi
           ${{ inputs.deploy-cli }} "${ARGS[@]}"
       - name: Transition linked delivery tickets on live verification outcome
-        if: inputs.track-delivery-issues != '' && (steps.live-verify.outcome == 'success' || steps.live-verify.outcome == 'failure')
+        if: (inputs.track-delivery-issues != '' || inputs.auto-discover-delivery-issues == true) && (steps.live-verify.outcome == 'success' || steps.live-verify.outcome == 'failure')
         env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
           GITHUB_TOKEN: ${{ github.token }}
           LIVE_URL: ${{ inputs.verify-live-url || steps.deployment.outputs.page_url }}
           EXPECTED_SHA: ${{ inputs.commit-sha || github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           DELIVERY_EVENT: ${{ steps.live-verify.outcome == 'success' && 'live-verified' || 'verification-failed' }}
         run: |
-          EXTRA=()
-          if [ "$DELIVERY_EVENT" = "verification-failed" ]; then
-            EXTRA+=(--reason "Post-deploy live regression failed for $LIVE_URL")
+          ARGS=(ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --sha "$EXPECTED_SHA" --live-url "$LIVE_URL" --run-url "$RUN_URL")
+          if [ -n "${{ inputs.track-delivery-issues }}" ]; then
+            ARGS+=(--issues "${{ inputs.track-delivery-issues }}")
+          else
+            ARGS+=(--from-commit "$EXPECTED_SHA")
+            if [ "$DELIVERY_EVENT" = "live-verified" ]; then ARGS+=(--pending-prod); fi
           fi
-          ${{ inputs.gov-cli }} ticket-delivery \
-            --event "$DELIVERY_EVENT" \
-            --repo "$GITHUB_REPOSITORY" \
-            --issues "${{ inputs.track-delivery-issues }}" \
-            --sha "$EXPECTED_SHA" \
-            --live-url "$LIVE_URL" \
-            --run-url "$RUN_URL" \
-            "${EXTRA[@]}"
+          if [ -n "${{ inputs.verification-tier }}" ]; then ARGS+=(--tier "${{ inputs.verification-tier }}"); fi
+          if [ "$DELIVERY_EVENT" = "verification-failed" ]; then
+            ARGS+=(--reason "Post-deploy live regression failed for $LIVE_URL")
+          fi
+          ${{ inputs.gov-cli }} "${ARGS[@]}"
       - name: Enforce post-deploy live regression outcome
         if: steps.live-verify.outcome == 'failure'
         run: exit 1

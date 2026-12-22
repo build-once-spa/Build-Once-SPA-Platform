@@ -9,6 +9,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: pages
@@ -104,3 +105,32 @@ jobs:
             --browser \
             --expect-selector '[role="tablist"]' \
             --ignore-url-pattern /assets/bio-imaging.js
+      - name: Transition demo delivery tickets on live regression outcome
+        if: always()
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LIVE_URL: https://build-once-spa.github.io/Build-Once-SPA-Platform/
+        run: |
+          if [ "${{ job.status }}" = "failure" ]; then
+            node packages/governance/bin/cli.mjs ticket-delivery \
+              --event verification-failed \
+              --repo "$GITHUB_REPOSITORY" \
+              --from-commit "$GITHUB_SHA" \
+              --sha "$GITHUB_SHA" \
+              --live-url "$LIVE_URL" \
+              --tier agentic \
+              --reason "Post-deploy live regression failed" \
+              --run-url "$RUN_URL"
+          elif [ -z "$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' -print -quit)" ]; then
+            node packages/governance/bin/cli.mjs ticket-delivery \
+              --event live-verified \
+              --repo "$GITHUB_REPOSITORY" \
+              --from-commit "$GITHUB_SHA" \
+              --sha "$GITHUB_SHA" \
+              --live-url "$LIVE_URL" \
+              --tier agentic \
+              --run-url "$RUN_URL"
+          fi

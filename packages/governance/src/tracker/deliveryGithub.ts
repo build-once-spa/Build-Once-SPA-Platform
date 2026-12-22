@@ -1,3 +1,4 @@
+import { discoverDeliveryIssuesForGithub } from './commitIssueDiscovery.ts';
 import { computeDeliveryTransition, extractDeliveryIssueNumbers, resolveCurrentDeliveryState } from './deliveryFsm.ts';
 import { syncIssueProjectV2Status } from './deliveryProjectSync.ts';
 import { DELIVERY_LABEL_SPECS } from './deliveryTypes.ts';
@@ -62,17 +63,32 @@ export async function applyDeliveryTransitionToGithub(
   if (options.sourceText) {
     for (const num of extractDeliveryIssueNumbers(options.sourceText)) issueSet.add(num);
   }
-  const issueNumbers = [...issueSet]
-    .filter((n) => Number.isSafeInteger(n) && n > 0)
-    .sort((a, b) => a - b);
 
   const dryRun = Boolean(options.dryRun);
   const fetchImpl = options.fetchImpl ?? (globalThis.fetch as TrackerFetchLike);
   const apiBase = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
   const repoBase = `${apiBase}/repos/${options.owner}/${options.repo}`;
   const timeoutMs = options.timeoutMs ?? 10000;
-
   const token = options.token ?? (options.getToken ? await options.getToken(`${options.owner}/${options.repo}`) : undefined);
+
+  if (options.fromCommitSha || options.includePendingProd) {
+    const discovered = await discoverDeliveryIssuesForGithub({
+      owner: options.owner,
+      repo: options.repo,
+      fromCommitSha: options.fromCommitSha,
+      includePendingProd: options.includePendingProd,
+      apiBaseUrl: apiBase,
+      token,
+      timeoutMs,
+      fetchImpl,
+    });
+    for (const num of discovered) issueSet.add(num);
+  }
+
+  const issueNumbers = [...issueSet]
+    .filter((n) => Number.isSafeInteger(n) && n > 0)
+    .sort((a, b) => a - b);
+
   const results: DeliveryIssueActionResult[] = [];
   const ensuredLabels = new Set<string>();
 

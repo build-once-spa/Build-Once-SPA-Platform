@@ -13,7 +13,7 @@ Commands:
   sync-parent-issue  (--repo <owner/repo> --issue <num> | --work-item <PROJ-123>) [--jira-url <url>] [--root <dir>] [--config <path>] [--dry-run]
   audit-ticket-drift --repos <owner/repo,...> [--root <dir>] [--config <path>] [--lookback-days 7] [--format json|markdown]
   audit-repo-hygiene --repos <owner/repo,...> [--root <dir>] [--config <path>] [--format json|markdown]
-  ticket-delivery    --event <pr-opened|pr-merged|verification-failed|fix-pr-opened|live-verified> (--repo <owner/repo> --issues <1,2> | --work-items <PROJ-123,...>) [--tracker github|jira] [--jira-url <url>] [--tier agentic|dev|qa] [--stage pre-prod|post-prod] [--floor agentic|dev|qa|all] [--verifier <actor>] [--text <str>] [--sha <sha>] [--run-url <url>] [--live-url <url>] [--package <spec>] [--reason <text>] [--dry-run]
+  ticket-delivery    --event <pr-opened|pr-merged|verification-failed|fix-pr-opened|live-verified> (--repo <owner/repo> (--issues <1,2> | --from-commit <sha> | --pending-prod) | --work-items <PROJ-123,...>) [--tracker github|jira] [--jira-url <url>] [--tier agentic|dev|qa] [--stage pre-prod|post-prod] [--floor agentic|dev|qa|all] [--verifier <actor>] [--text <str>] [--sha <sha>] [--run-url <url>] [--live-url <url>] [--package <spec>] [--reason <text>] [--dry-run]
   setup-app-secrets  --app-id <id> [--pem <file>] [--orgs <a,b>] [--repos <o/r,...>] [--visibility all|private|selected] [--vault] [--cleanup-pem] [--dry-run]
   context            <init|sync|check|handoff> [--root <dir>] [--config <path>] [--dry-run] [--report] [--json] [--force] [--notes <file>]   (exit 0 ok / 1 findings / 2 usage or config error)`;
 

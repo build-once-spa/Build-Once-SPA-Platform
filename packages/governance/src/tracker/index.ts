@@ -25,6 +25,8 @@ export type {
   DeliveryTransitionInput,
   DeliveryTransitionPlan,
 } from './deliveryFsm.ts';
+export { discoverDeliveryIssuesForGithub } from './commitIssueDiscovery.ts';
+export type { DiscoverDeliveryIssuesOptions } from './commitIssueDiscovery.ts';
 export { applyDeliveryTransitionToGithub } from './deliveryGithub.ts';
 export type {
   ApplyDeliveryTransitionOptions,

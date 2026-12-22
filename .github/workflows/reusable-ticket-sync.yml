@@ -51,6 +51,22 @@ on:
         description: Optional failure reason for verification-failed delivery events
         type: string
         default: ""
+      from-commit:
+        description: Optional commit SHA to auto-discover linked Closes #N issues via commits/pulls API
+        type: string
+        default: ""
+      pending-prod:
+        description: Sweep repository issues currently labeled delivery:merged-pending-prod
+        type: boolean
+        default: false
+      verification-tier:
+        description: Optional verification tier (agentic|dev|qa)
+        type: string
+        default: ""
+      verification-floor:
+        description: Optional verification floor override (agentic|dev|qa|all)
+        type: string
+        default: ""
       dry-run:
         description: Dry-run ticket mutations without modifying GitHub issues
         type: boolean
@@ -58,7 +74,7 @@ on:
       gov-cli:
         description: Command prefix invoking @build-once-spa/governance CLI
         type: string
-        default: npx --yes @build-once-spa/governance@0.1.4
+        default: npx --yes @build-once-spa/governance@0.1.11
     secrets:
       GOV_APP_ID:
         description: Optional GitHub App ID or Client ID for dynamic per-owner 1-hour tokens
@@ -133,6 +149,10 @@ jobs:
           elif [ -n "$SOURCE_TEXT" ]; then
             ARGS+=(--text "$SOURCE_TEXT")
           fi
+          if [ -n "${{ inputs.from-commit }}" ]; then ARGS+=(--from-commit "${{ inputs.from-commit }}"); fi
+          if [ "${{ inputs.pending-prod }}" = "true" ]; then ARGS+=(--pending-prod); fi
+          if [ -n "${{ inputs.verification-tier }}" ]; then ARGS+=(--tier "${{ inputs.verification-tier }}"); fi
+          if [ -n "${{ inputs.verification-floor }}" ]; then ARGS+=(--floor "${{ inputs.verification-floor }}"); fi
           if [ -n "${{ inputs.live-url }}" ]; then ARGS+=(--live-url "${{ inputs.live-url }}"); fi
           if [ -n "${{ inputs.package-spec }}" ]; then ARGS+=(--package "${{ inputs.package-spec }}"); fi
           if [ -n "${{ inputs.failure-reason }}" ]; then ARGS+=(--reason "${{ inputs.failure-reason }}"); fi

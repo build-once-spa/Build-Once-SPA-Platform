@@ -142,10 +142,12 @@ export async function handleTicketDelivery(
     );
   }
 
-  if (issues.length === 0 && !sourceText) {
+  const fromCommit = getOptionalFlag(event.flags, 'from-commit');
+  const pendingProd = Boolean(event.flags['pending-prod']);
+  if (issues.length === 0 && !sourceText && !fromCommit && !pendingProd) {
     return createGovFailure(
       'Missing Required Flag',
-      'ticket-delivery requires --issues <1,2> or --text <body-or-commit-message>.',
+      'ticket-delivery requires --issues <1,2>, --text <str>, --from-commit <sha>, or --pending-prod.',
       400,
     );
   }
@@ -169,6 +171,7 @@ export async function handleTicketDelivery(
   const verificationFloor = (floorFlag as VerificationFloor | undefined) ?? (cfgFloor !== 'agentic' ? cfgFloor : undefined);
   const report = await event.services.applyDeliveryTransitionToGithub({
     owner: parsedRepo.owner, repo: parsedRepo.repo, event: eventFlag, issues, sourceText,
+    fromCommitSha: fromCommit, includePendingProd: pendingProd,
     commitSha: getOptionalFlag(event.flags, 'sha'), runUrl: getOptionalFlag(event.flags, 'run-url'),
     liveUrl: getOptionalFlag(event.flags, 'live-url'), packageSpec: getOptionalFlag(event.flags, 'package'),
     failureReason: getOptionalFlag(event.flags, 'reason'), verificationTier, verificationStage,

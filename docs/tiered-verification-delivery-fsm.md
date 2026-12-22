@@ -44,8 +44,9 @@ Resolution precedence (highest to lowest): **CLI flags (`--floor`, `--tier`, `--
 
 ## CLI Reference
 
-`build-once-gov ticket-delivery --event <live-verified|verification-failed> (--repo <o/r> --issues <n> | --work-items <PROJ-123>) [--tier agentic|dev|qa] [--stage pre-prod|post-prod] [--floor agentic|dev|qa|all] [--verifier <actor>] [--sha <sha>] [--live-url <url>] [--dry-run]`
+`build-once-gov ticket-delivery --event <live-verified|verification-failed> (--repo <o/r> (--issues <n> | --from-commit <sha> | --pending-prod) | --work-items <PROJ-123>) [--tier agentic|dev|qa] [--stage pre-prod|post-prod] [--floor agentic|dev|qa|all] [--verifier <actor>] [--sha <sha>] [--live-url <url>] [--dry-run]`
 
+- **Auto-Discovery:** `--from-commit <sha>` extracts `Closes/Fixes/Resolves #N` from the merged commit message and associated PRs; `--pending-prod` sweeps repo issues currently labeled `delivery:merged-pending-prod`. Commits with `0` discovered issues exit `0` cleanly.
 - **Exit codes:** `0` (`200 OK`), `1` (`400` invalid `--tier` / `--stage` / `--floor` or tracker API failure).
 - **Single-Label Invariant:** Strictly `1` active `delivery:*` label per work item; `pre-prod` records ledger progress without closing or stamping `delivery:live-verified`.
 
