@@ -353,6 +353,41 @@ describe('npm-publisher CLI routing and publish executor', () => {
       assert.equal(res.code, 3);
       assert.equal(res.stderr, 'runner-boom');
     });
+
+    it('should treat npm write-master E403 already-published conflict (CDN read lag) as idempotent skip and continue publishing', async () => {
+      const dir = await createSampleWorkspace({ valid: true });
+      let callCount = 0;
+      try {
+        const res = await dispatchPublishCliCommand(
+          ['publish', '--packages-dir', dir, '--registry', 'https://registry.npmjs.org/', '--skip-registry-check'],
+          {
+            cwd: dir,
+            runner: async () => {
+              callCount += 1;
+              if (callCount === 1) {
+                return {
+                  ok: false,
+                  code: 1,
+                  stdout: '',
+                  stderr: 'npm error 403 Forbidden - PUT https://registry.npmjs.org/@openclient%2fcore - You cannot publish over the previously published versions: 1.0.0.',
+                };
+              }
+              return { ok: true, code: 0, stdout: '+ @openclient/ui@1.0.0', stderr: '' };
+            },
+          },
+        );
+
+        assert.equal(res.ok, true);
+        const report = res.body.data as { ok: boolean; results: Array<{ status: string; reason?: string }> };
+        assert.equal(report.ok, true);
+        assert.equal(report.results.length, 2);
+        assert.equal(report.results[0]?.status, 'skipped');
+        assert.match(report.results[0]?.reason ?? '', /CDN read lag/);
+        assert.equal(report.results[1]?.status, 'published');
+      } finally {
+        await fs.rm(dir, { recursive: true, force: true });
+      }
+    });
   });
 
   describe('packageValidation, registryConfig, and consumerIntegration edge cases', () => {
