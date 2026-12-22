@@ -6,7 +6,6 @@ import { formatRepoHygieneMarkdown } from '../tracker/auditRepoHygiene.ts';
 import { formatDriftAuditMarkdown } from '../tracker/auditTicketDrift.ts';
 import { createGitHubAppTokenProvider } from '../tracker/githubAppAuth.ts';
 import type { IssueTrackerAdapter } from '../tracker/types.ts';
-import { parseWorkItemRef, syncParentWorkItem } from '../tracker/workItemRefs.ts';
 import { handleCheckChangeset } from './changesetController.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
