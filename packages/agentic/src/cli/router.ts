@@ -1,5 +1,6 @@
 import { loadGovernanceConfig } from '../context/index.ts';
 import { handleAgenticContext } from './contextController.ts';
+import { handleAgenticRoute } from './routeController.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse, AgenticCliServices } from './types.ts';
 
 /** Canonical usage banner printed by `build-once-agentic help`. */
@@ -8,6 +9,7 @@ export const AGENTIC_CLI_USAGE = [
   '',
   'Commands:',
   '  context <init|sync|check|handoff> [--root <dir>] [--config <path>] [--dry-run] [--report] [--json] [--force] [--notes <file>]',
+  '  route --role <planner|executor|mechanical> --data <public-oss|private-repo|restricted-local> [--min-freedom <0..1|F0..F3>] [--region <code|offline>] [--pools-json <json|file>] [--policy <file>] [--json]',
   '  version | --version',
   '  help | --help',
 ].join('\n');
@@ -72,6 +74,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
     body: { code: 200, type: 'OK', message: 'Version', data: { version: AGENTIC_CLI_VERSION } },
   }),
   context: handleAgenticContext,
+  route: handleAgenticRoute,
 };
 
 /** Dispatches a `build-once-agentic` CLI invocation and returns a structured response. */
