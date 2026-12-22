@@ -5,10 +5,12 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
+  DEFAULT_GOVERNANCE_CONFIG,
   DEFAULT_PR_POLICY,
   dispatchGovernanceCli,
   evaluateNonAstRuleOnFile,
   evaluatePullRequest,
+  mergeGovernanceConfig,
   renderOperationalChecklistMarkdown,
   resolveOperationalChecklist,
   validateOperationalChecklist,
@@ -169,6 +171,87 @@ describe('diff-scoped RFC-005 visual evidence gate', () => {
 
     assert.equal(report.ok, false);
     assert.ok(report.findings.some((f) => f.code === 'RELATIVE_VISUAL_EVIDENCE_PATH'));
+  });
+
+  it('should require 2xN per-surface images and mentions when sharedUiGlobs fan out across configured surfaces (PM-003)', () => {
+    const multiSurfaceConfig = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, {
+      prPolicy: {
+        visualEvidence: {
+          sharedUiGlobs: ['examples/shared/**'],
+          surfaces: [
+            { id: 'clinical-portal', label: 'Clinical Portal', endpoint: '/', globs: ['examples/clinical-portal/src/**'] },
+            { id: 'mission-console', label: 'Defense FMV', endpoint: '/defense/', globs: ['examples/mission-console/src/**'] },
+            { id: 'pnl-explorer', label: 'Finance PnL', endpoint: '/finance/', globs: ['examples/pnl-explorer/src/**'] },
+            { id: 'bio-imaging', label: 'Bio-Imaging', endpoint: '/bio/', globs: ['examples/bio-imaging/src/**'] },
+          ],
+        },
+      },
+    });
+
+    const oneSiteOnlyBody = `${FLOOR_BODY}
+## Before & After Visual Evidence
+### Clinical Portal
+![Before 1](https://example.com/c1.png)
+![After 1](https://example.com/c2.png)
+![Before 2](https://example.com/c3.png)
+![After 2](https://example.com/c4.png)
+![Before 3](https://example.com/c5.png)
+![After 3](https://example.com/c6.png)
+`;
+    const failReport = evaluatePullRequest(
+      {
+        title: 'fix(demos): update shared nav across 4 demos',
+        body: oneSiteOnlyBody,
+        changedFiles: [{ path: 'examples/shared/inPageNav.ts', additions: 40, deletions: 0 }],
+      },
+      multiSurfaceConfig.prPolicy,
+    );
+    assert.equal(failReport.ok, false);
+    const missing = failReport.findings.find((f) => f.code === 'MISSING_VISUAL_EVIDENCE');
+    assert.ok(missing?.message.includes('>= 8'));
+    assert.ok(missing?.message.includes('Defense FMV'));
+    assert.ok(missing?.message.includes('Finance PnL'));
+    assert.ok(missing?.message.includes('Bio-Imaging'));
+
+    const allFourBody = `${FLOOR_BODY}
+## Before & After Visual Evidence
+### Clinical Portal
+![Before Clinical](https://example.com/c1.png) ![After Clinical](https://example.com/c2.png)
+### Defense FMV (/defense/)
+![Before Defense](https://example.com/d1.png) ![After Defense](https://example.com/d2.png)
+### Finance PnL (/finance/)
+![Before Finance](https://example.com/f1.png) ![After Finance](https://example.com/f2.png)
+### Bio-Imaging (/bio/)
+![Before Bio](https://example.com/b1.png) ![After Bio](https://example.com/b2.png)
+`;
+    const passReport = evaluatePullRequest(
+      {
+        title: 'fix(demos): update shared nav across 4 demos',
+        body: allFourBody,
+        changedFiles: [{ path: 'examples/shared/inPageNav.ts', additions: 40, deletions: 0 }],
+      },
+      multiSurfaceConfig.prPolicy,
+    );
+    assert.equal(passReport.ok, true);
+  });
+
+  it('should auto-detect multiple examples/<app> surfaces even without explicit surface config', () => {
+    const onlyOneAppBody = `${FLOOR_BODY}
+## Before & After Visual Evidence
+### clinical-portal
+![Before](https://example.com/1.png)
+![After](https://example.com/2.png)
+`;
+    const report = evaluatePullRequest({
+      title: 'fix(examples): polish two apps',
+      body: onlyOneAppBody,
+      changedFiles: [
+        { path: 'examples/clinical-portal/src/portalStyles.ts', additions: 4, deletions: 2 },
+        { path: 'examples/bio-imaging/src/bioStyles.ts', additions: 4, deletions: 2 },
+      ],
+    });
+    assert.equal(report.ok, false);
+    assert.ok(report.findings.some((f) => f.code === 'MISSING_VISUAL_EVIDENCE' && f.message.includes('>= 4')));
   });
 });
 
