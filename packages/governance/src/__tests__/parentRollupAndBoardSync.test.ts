@@ -6,6 +6,7 @@ import {
   auditTicketDrift,
   computeParentDeliveryRollup,
   createGitHubTrackerAdapter,
+  reconcileProjectV2BoardsById,
   reconcileRepositoryTicketsAndBoards,
   syncIssueProjectV2Status,
   syncParentIssue,
@@ -228,5 +229,69 @@ describe('direct Epic lookup, parent cascade on ticket-delivery, and drift detec
     });
     assert.equal(dryReport.ok, true);
     assert.equal(dryReport.leafItemsReconciled, 1);
+  });
+
+  it('should reconcile cross-owner personal Master ProjectV2 cards directly by projectId and skip matching cards', async () => {
+    const updated: string[] = [];
+    const fetchImpl = async (
+      _url: string,
+      init?: { readonly body?: string },
+    ): Promise<{ ok: boolean; status: number; text(): Promise<string> }> => {
+      const payload = JSON.parse(init?.body ?? '{}') as { query?: string; variables?: { itemId?: string; optionId?: string } };
+      if (payload.query?.includes('updateProjectV2ItemFieldValue')) {
+        updated.push(`${payload.variables?.itemId}->${payload.variables?.optionId}`);
+        return { ok: true, status: 200, text: async () => JSON.stringify({ data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: payload.variables?.itemId } } } }) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({
+          data: {
+            node: {
+              id: 'PVT_master',
+              field: {
+                id: 'field-status',
+                options: [
+                  { id: 'opt-backlog', name: 'Backlog' },
+                  { id: 'opt-ip', name: 'In Progress' },
+                  { id: 'opt-lv', name: 'Live Verified' },
+                ],
+              },
+              items: {
+                pageInfo: { hasNextPage: false, endCursor: null },
+                nodes: [
+                  {
+                    id: 'card-49',
+                    statusValue: null,
+                    content: { number: 49, state: 'CLOSED', repository: { nameWithOwner: 'build-once-spa/Build-Once-SPA-Platform' }, labels: { nodes: [{ name: 'delivery:live-verified' }] } },
+                  },
+                  {
+                    id: 'card-54',
+                    statusValue: { optionId: 'opt-backlog' },
+                    content: { number: 54, state: 'OPEN', repository: { nameWithOwner: 'openwebclient/openwebclient' }, labels: { nodes: [{ name: 'delivery:in-progress' }] } },
+                  },
+                  {
+                    id: 'card-35',
+                    statusValue: { optionId: 'opt-ip' },
+                    content: { number: 35, state: 'OPEN', repository: { nameWithOwner: 'bbcawodu/engineering-rfcs' }, labels: { nodes: [{ name: 'delivery:in-progress' }] } },
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      };
+    };
+
+    const res = await reconcileProjectV2BoardsById({
+      projectIds: ['PVT_master'],
+      fallbackToken: 'pat-tok',
+      fetchImpl,
+    });
+
+    assert.equal(res.boardsScanned, 1);
+    assert.equal(res.itemsScanned, 3);
+    assert.equal(res.itemsUpdated, 2);
+    assert.deepEqual(updated, ['card-49->opt-lv', 'card-54->opt-ip']);
   });
 });

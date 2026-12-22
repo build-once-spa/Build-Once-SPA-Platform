@@ -1,4 +1,5 @@
 import type { DeliveryState } from './deliveryTypes.ts';
+import { reconcileProjectV2BoardsById } from './projectBoardDirectSync.ts';
 import type { TrackerFetchLike } from './types.ts';
 
 /** Canonical mapping from deterministic `delivery:*` FSM states to GitHub Projects v2 Status column names. */
@@ -20,6 +21,7 @@ export interface SyncIssueProjectV2StatusOptions {
   readonly verificationOption?: string;
   readonly token?: string;
   readonly fallbackToken?: string;
+  readonly extraProjectIds?: readonly string[];
   readonly apiBaseUrl?: string;
   readonly graphqlUrl?: string;
   readonly timeoutMs?: number;
@@ -176,6 +178,18 @@ export async function syncIssueProjectV2Status(
     const secondary = await syncWithSingleToken(options, options.fallbackToken, targetColumn, syncedProjectIds);
     totalSynced += secondary.synced;
     if (secondary.synced > 0 || !secondary.skippedReason) skippedReason = undefined;
+  }
+
+  const missingExtra = (options.extraProjectIds ?? []).filter((id) => id && !syncedProjectIds.has(id));
+  if (missingExtra.length > 0) {
+    const direct = await reconcileProjectV2BoardsById({
+      projectIds: missingExtra, token: options.token, fallbackToken: options.fallbackToken,
+      apiBaseUrl: options.apiBaseUrl, graphqlUrl: options.graphqlUrl, timeoutMs: options.timeoutMs,
+      fetchImpl: options.fetchImpl,
+      onlyIssueFilter: { slug: `${options.owner}/${options.repo}#${options.issueNumber}`, targetColumn },
+    });
+    totalSynced += direct.itemsUpdated;
+    if (direct.itemsUpdated > 0) skippedReason = undefined;
   }
 
   return skippedReason && totalSynced === 0 ? { syncedProjects: 0, skippedReason } : { syncedProjects: totalSynced };

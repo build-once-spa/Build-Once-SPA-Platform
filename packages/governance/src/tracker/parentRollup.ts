@@ -25,6 +25,7 @@ export interface ParentRollupDecision {
 export interface ParentRollupMutationAuth {
   readonly token?: string;
   readonly fallbackToken?: string;
+  readonly extraProjectIds?: readonly string[];
   readonly getToken?: GitHubTokenProvider;
   readonly apiBaseUrl?: string;
   readonly graphqlUrl?: string;
@@ -154,7 +155,7 @@ export async function applyGitHubParentDeliveryMutation(
   const proj = await syncIssueProjectV2Status({
     owner: parent.ref.owner, repo: parent.ref.repo, issueNumber: parent.ref.number,
     nextState: decision.deliveryState, targetColumn: decision.boardColumn,
-    token, fallbackToken: auth.fallbackToken ?? auth.token,
+    token, fallbackToken: auth.fallbackToken ?? auth.token, extraProjectIds: auth.extraProjectIds,
     apiBaseUrl: apiBase, graphqlUrl: auth.graphqlUrl, timeoutMs, fetchImpl,
   });
 

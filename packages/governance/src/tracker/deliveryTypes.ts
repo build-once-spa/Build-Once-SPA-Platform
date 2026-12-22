@@ -120,6 +120,7 @@ export interface ApplyDeliveryTransitionOptions {
   readonly cascadeParentRollup?: boolean;
   readonly token?: string;
   readonly fallbackToken?: string;
+  readonly extraProjectIds?: readonly string[];
   readonly getToken?: GitHubTokenProvider;
   readonly apiBaseUrl?: string;
   readonly graphqlUrl?: string;

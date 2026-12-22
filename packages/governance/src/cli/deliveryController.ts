@@ -171,6 +171,11 @@ export async function handleTicketDelivery(
     event.services.resolveEnv('GITHUB_TOKEN');
   const token = getToken ? undefined : fallbackToken;
 
+  const extraProjectIds = [
+    ...(event.services.resolveEnv('GOV_PROJECT_IDS') ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    ...(cfg.projectBoard?.projectId ? [cfg.projectBoard.projectId] : []),
+  ];
+
   const cfgFloor = verificationStage === 'pre-prod'
     ? loaded.config.delivery.verification.preProdFloor
     : loaded.config.delivery.verification.postProdFloor;
@@ -183,7 +188,7 @@ export async function handleTicketDelivery(
     failureReason: getOptionalFlag(event.flags, 'reason'), verificationTier, verificationStage,
     verifier: verifierFlag, verificationFloor,
     ledgerCommentMarker: loaded.config.delivery.verification.ledgerCommentMarker,
-    dryRun: Boolean(event.flags['dry-run']), token, fallbackToken, getToken, apiBaseUrl, graphqlUrl: cfg.graphqlUrl, timeoutMs: cfg.timeoutMs,
+    dryRun: Boolean(event.flags['dry-run']), token, fallbackToken, extraProjectIds, getToken, apiBaseUrl, graphqlUrl: cfg.graphqlUrl, timeoutMs: cfg.timeoutMs,
   });
 
   return createGovSuccess(`Applied "${eventFlag}" transition to ${report.results.length} issue(s) in ${report.repo}`, report);

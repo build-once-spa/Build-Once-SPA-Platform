@@ -77,6 +77,12 @@ export type {
 } from './parentRollup.ts';
 export { reconcileRepositoryTicketsAndBoards } from './boardReconciler.ts';
 export type { ReconcileBoardsOptions, ReconcileBoardsReport } from './boardReconciler.ts';
+export { reconcileProjectV2BoardsById } from './projectBoardDirectSync.ts';
+export type {
+  ReconcileProjectV2BoardsOptions,
+  ReconcileProjectV2BoardsResult,
+  SingleIssueBoardFilter,
+} from './projectBoardDirectSync.ts';
 export {
   applyWorkItemDeliveryTransitions,
   extractDeliveryWorkItemRefs,

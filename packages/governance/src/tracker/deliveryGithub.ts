@@ -165,7 +165,7 @@ export async function applyDeliveryTransitionToGithub(
         const proj = await syncIssueProjectV2Status({
           owner: options.owner, repo: options.repo, issueNumber, nextState: plan.nextState,
           verificationOption: ledgerUpdate ? formatVerificationBoardOption(ledgerUpdate.evaluation) : undefined,
-          token, fallbackToken: options.fallbackToken, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl,
+          token, fallbackToken: options.fallbackToken, extraProjectIds: options.extraProjectIds, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl,
         });
         syncedProjects = proj.syncedProjects;
       }
@@ -181,7 +181,7 @@ export async function applyDeliveryTransitionToGithub(
   let parentRollups: ParentSyncResult[] | undefined;
   if (!dryRun && options.cascadeParentRollup !== false && issueNumbers.length > 0) {
     const adapter = createGitHubTrackerAdapter({ token: options.token, getToken: options.getToken, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl });
-    const mutationAuth = { token: options.token, fallbackToken: options.fallbackToken, getToken: options.getToken, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl };
+    const mutationAuth = { token: options.token, fallbackToken: options.fallbackToken, extraProjectIds: options.extraProjectIds, getToken: options.getToken, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl };
     const seenParents = new Set<string>();
     const syncedParents: ParentSyncResult[] = [];
 
