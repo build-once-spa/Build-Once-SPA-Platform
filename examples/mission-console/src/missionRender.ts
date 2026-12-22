@@ -40,6 +40,7 @@ export interface MissionConsoleModel {
   previewUnlocked: boolean;
   activeSourceId: FmvSourceTab['id'];
   activeClipLabel: string;
+  hasLoadedLocalFile?: boolean;
   isPlaying: boolean;
   isMuted?: boolean;
   markers: ReadonlyArray<{ timeSec: number; note: string }>;

@@ -1,3 +1,4 @@
+import { formatTimecode } from '@openwebclient/ui-player';
 import type { EnclaveBoundaryVerdict } from './enclaveAudit.ts';
 import { computeTelemetryAtTime, type EnclaveTargetProfile, type FmvSourceTab } from './missionData.ts';
 import { bindMissionHudController } from './missionHudController.ts';
@@ -21,13 +22,6 @@ export interface MissionConsoleState {
   markers: Array<{ timeSec: number; note: string }>;
 }
 
-function formatClock(sec: number): string {
-  const safe = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
-  const mins = String(Math.floor(safe / 60)).padStart(2, '0');
-  const rem = String(safe % 60).padStart(2, '0');
-  return `${mins}:${rem}`;
-}
-
 /** Updates synchronized telemetry DOM fields, Cinema HUD timecode, and timeline scrubber. */
 export function updateTelemetryDom(rootEl: HTMLElement, timeSec: number, durationSec = 120): void {
   const m = computeTelemetryAtTime(timeSec);
@@ -41,7 +35,7 @@ export function updateTelemetryDom(rootEl: HTMLElement, timeSec: number, duratio
   set('#t-spd', `${m.airspeedKts} kts`);
   set('#t-att', `${m.pitchDeg}° / ${m.rollDeg}°`);
   set('#t-frame', `#${m.frameNum} (24fps)`);
-  set('#fmv-timecode', `${formatClock(timeSec)} / ${formatClock(safeDur)} · #${m.frameNum}`);
+  set('#fmv-timecode', `${formatTimecode(timeSec)} / ${formatTimecode(safeDur)} · #${m.frameNum}`);
 
   const scrub = rootEl.querySelector('#fmv-scrubber') as HTMLInputElement | null;
   if (scrub && Number.isFinite(timeSec)) {
@@ -59,6 +53,7 @@ export function bindFmvTransport(
   render: () => void,
 ): () => void {
   const isLocal = state.activeSourceId === 'local-file';
+  const isLocalUnloaded = (): boolean => state.activeSourceId === 'local-file' && !state.activeObjectUrl;
   const currentSec = (): number => (isLocal && video ? video.currentTime : state.simTimeSec);
 
   const renderMarkers = (): void => {
@@ -90,6 +85,8 @@ export function bindFmvTransport(
   };
 
   const togglePlay = (): void => {
+    if (isLocalUnloaded()) return;
+
     state.isPlaying = !state.isPlaying;
     if (isLocal && video) {
       if (state.isPlaying) void video.play().catch(() => { /* ignore autoplay restriction */ });
@@ -99,18 +96,24 @@ export function bindFmvTransport(
   };
 
   const stepFrame = (deltaFrames: number): void => {
+    if (isLocalUnloaded()) return;
+
     state.isPlaying = false;
     if (isLocal && video) video.pause();
     seekTo(currentSec() + deltaFrames / 24);
   };
 
   const toggleMute = (): void => {
+    if (isLocalUnloaded()) return;
+
     state.isMuted = !state.isMuted;
     if (video) video.muted = state.isMuted;
     render();
   };
 
   const tagAnomaly = (): void => {
+    if (isLocalUnloaded()) return;
+
     const t = currentSec();
     state.markers.push({ timeSec: t, note: `Frame #${Math.floor(t * 24)}` });
     renderMarkers();
@@ -126,11 +129,17 @@ export function bindFmvTransport(
   rootEl.querySelector('#btn-play-toggle')?.addEventListener('click', togglePlay);
   rootEl.querySelector('#btn-frame-back')?.addEventListener('click', () => stepFrame(-1));
   rootEl.querySelector('#btn-frame-fwd')?.addEventListener('click', () => stepFrame(1));
-  rootEl.querySelector('#btn-jump-back')?.addEventListener('click', () => seekTo(currentSec() - 5));
+  rootEl.querySelector('#btn-jump-back')?.addEventListener('click', () => {
+    if (!isLocalUnloaded()) seekTo(currentSec() - 5);
+  });
 
-  rootEl.querySelector('#btn-jump-fwd')?.addEventListener('click', () => seekTo(currentSec() + 5));
+  rootEl.querySelector('#btn-jump-fwd')?.addEventListener('click', () => {
+    if (!isLocalUnloaded()) seekTo(currentSec() + 5);
+  });
   rootEl.querySelector('#btn-mute-toggle')?.addEventListener('click', toggleMute);
-  rootEl.querySelector('#fmv-scrubber')?.addEventListener('input', (e) => seekTo(Number((e.target as HTMLInputElement).value)));
+  rootEl.querySelector('#fmv-scrubber')?.addEventListener('input', (e) => {
+    if (!isLocalUnloaded()) seekTo(Number((e.target as HTMLInputElement).value));
+  });
   rootEl.querySelector('#btn-add-marker')?.addEventListener('click', tagAnomaly);
 
   rootEl.querySelector('#btn-export-markers')?.addEventListener('click', () => {
@@ -151,7 +160,9 @@ export function bindFmvTransport(
   renderMarkers();
   return bindMissionHudController(rootEl, state, {
     togglePlay,
-    seekDelta: (delta) => seekTo(currentSec() + delta),
+    seekDelta: (delta) => {
+      if (!isLocalUnloaded()) seekTo(currentSec() + delta);
+    },
     stepFrame,
     toggleMute,
     tagAnomaly,
