@@ -12,7 +12,7 @@
 [![Tests: 242 Passing](https://img.shields.io/badge/Tests-242%20Unit%2FInt%20%2B%206%20CDK-22c55e.svg)](#4-quick-start--local-verification)
 [![Coverage Gate](https://img.shields.io/badge/Coverage-94.0%25%20L%20%7C%2083.0%25%20B%20%7C%2088.2%25%20F-10b981.svg)](#4-quick-start--local-verification)
 
-**Jump to:** &nbsp; [**🌐 Live Demos ↗**](https://build-once-spa-platform.web.app/) &nbsp;·&nbsp; [**🧰 Full Stack Onboarding ↗**](https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/TECH_STACK_ONBOARDING.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**📦 Packages →**](#2-packages--drop-in-guide) &nbsp;·&nbsp; [**🏗️ Architecture →**](#3-architecture-overview) &nbsp;·&nbsp; [**🔒 Security Policy →**](./SECURITY.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
+**Jump to:** &nbsp; [**🌐 Live Demos ↗**](https://build-once-spa-platform.web.app/) &nbsp;·&nbsp; [**📚 Docs Hub →**](./docs/README.md) &nbsp;·&nbsp; [**🤖 AI Playbook →**](./docs/how-to/ai-assisted-development.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**📦 Packages →**](#2-packages--drop-in-guide) &nbsp;·&nbsp; [**🏗️ Architecture →**](#3-architecture-overview) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
 
 </div>
 
@@ -64,7 +64,7 @@ All four production demos are compiled **once** with `@build-once-spa/vite` + `@
 | Constraint Dimension | Smart TV & Embedded Clients | Healthcare & Regulated Clinical Apps | Platform Primitive Solving Both |
 | :--- | :--- | :--- | :--- |
 | **Runtime & Container** | Packaged `file://` containers (Tizen `.wgt` / webOS `.ipk`), legacy Chromium 53–70 lacking `globalThis`, low-RAM SoCs | Locked-down hospital workstations, clinical kiosks, embedded EHR WebViews, reverse-proxy hospital subpaths (`/ehr/portal/`) | `@build-once-spa/runtime-base-path` (`./legacy` ES2017, `file://` + `#/` fallback) + `@build-once-spa/vite` / `react` / `vue` |
-| **Data Residency & Hosting** | Studio DRM/EME, WAF, custom TLS; PaaS blocked | HIPAA/PHI BAA & strict preview gating | Multi-cloud ([GCP Firebase Spark `$0/mo` + OIDC WIF](./docs/gcp-firebase-spark-bootstrap-runbook.md), AWS S3 OAC + CloudFront, Cloudflare Pages, GitHub Pages — [matrix](./docs/cloud-hosting-provider-adapters.md)) & `ChangesetPort` (GitHub/GitLab) / `TaskTrackerPort` (Projects/Jira) |
+| **Data Residency & Hosting** | Studio DRM/EME, WAF, custom TLS; PaaS blocked | HIPAA/PHI BAA & strict preview gating | Multi-cloud ([GCP Firebase Spark `$0/mo` + OIDC WIF](./docs/how-to/gcp-firebase-spark-bootstrap-runbook.md), AWS S3 OAC + CloudFront, Cloudflare Pages, GitHub Pages — [matrix](./docs/reference/cloud-hosting-provider-adapters.md)) & `ChangesetPort` (GitHub/GitLab) / `TaskTrackerPort` (Projects/Jira) |
 | **Release Parity & Auditability** | Identical bits from PR preview → QA TV → OEM-pinned `/releases/<tag>/` without rebuilding | Validated build-once promotion across dev → clinical UAT → prod with SHA-pinned `version.json` audit trails & instant rollback | `@build-once-spa/cdk-spa-preview` + `@build-once-spa/deploy-cli` (`stamp`, `verify --browser`, deterministic canary split) |
 | **Supply-Chain & Registry Control** | Private internal SDKs & component packages across Verdaccio / GitHub Packages / AWS CodeArtifact | Air-gapped or VPC-bound enterprise artifact registries (AWS CodeArtifact / Artifactory) with strict manifest & dependency hygiene | `@build-once-spa/npm-publisher` + `CodeArtifactRegistryConstruct` |
 
@@ -232,7 +232,8 @@ Each package owns one focused responsibility and includes its own standalone **`
 | **`@build-once-spa/cdk-spa-preview`** | Problems 2 & 3 | **AWS S3 + CloudFront hosting** *(drop into `infra/` in a single frontend repo OR a shared IaC repo; deploy via any CI runner)* | [README](./packages/cdk-spa-preview/README.md) · [DEMO](./packages/cdk-spa-preview/DEMO.md) |
 | **`@build-once-spa/deploy-cli`** | Problems 3 & 4 | **CI/CD SPA stamping, deploy plans, live HTTP/Chromium verification & PR quality gates** *(any CI runner or `spa-preview-release.yml`)* | [README](./packages/deploy-cli/README.md) · [DEMO](./packages/deploy-cli/DEMO.md) |
 | **`@build-once-spa/npm-publisher`** | Problem 5 | **Multi-package npm publishing & consumer `.npmrc` sync** *(completely independent of SPA hosting/bundlers; or `npm-publish.yml`)* | [README](./packages/npm-publisher/README.md) · [DEMO](./packages/npm-publisher/DEMO.md) |
-| **`@build-once-spa/governance`** | Problems 4 & 6 | **Deterministic RFC-001..004 scoring (`rfc-score`), strict AST lint, PR template/ticket sync (`check-pr`, `sync-parent-issue`, `audit-ticket-drift`), and multi-agent stub/DAG cycle gates** *(any GitHub Actions or local repo; zero LLM judges in CI)* | [README](./packages/governance/README.md) · [DEMO](./packages/governance/DEMO.md) · [RFC-004 ↗](https://github.com/bbcawodu/engineering-rfcs/blob/main/rfcs/rfc-004/README.md) |
+| **`@build-once-spa/governance`** | Problems 4 & 6 | **Deterministic `RFC-001..007` scoring (`rfc-score`), strict AST lint, PR/changeset & ticket sync (`check-changeset`, `render-checklist`, `ticket-delivery`), and `<= 600`-token stdio MCP server** | [README](./packages/governance/README.md) · [DEMO](./packages/governance/DEMO.md) · [RFC-004 ↗](https://github.com/bbcawodu/engineering-rfcs/blob/main/rfcs/rfc-004/README.md) |
+| **`@build-once-spa/agentic`** | Problem 6 | **Portable `.ai/` context compilation, `RFC-007` focused context profiles, 11-target `C0–C3`/`F0–F3` router, privacy-guarded `handoff --to <tool>` + Turn-1 `CONTEXT_ECHO`, and JSONL observability** | [README](./packages/agentic/README.md) · [AI Playbook](./docs/how-to/ai-assisted-development.md) · [ADR-0001](./docs/adr/0001-agentic-package-and-repo-topology.md) |
 
 <details>
 <summary><b>Drop-In Guide for Problem 6 — 3-Step Multi-Agent & Org Governance Setup (`@build-once-spa/governance`)</b></summary>
@@ -350,7 +351,8 @@ packages/
 ├── cdk-spa-preview/      # Problems 2 & 3 — AWS CDK v2 construct & CloudFront JS 2.0 subpath/gate/canary router
 ├── deploy-cli/           # Problems 3 & 4 — CI-agnostic stamp, split-cache deploy plan, live verify & PR quality gate
 ├── npm-publisher/        # Problem 5 — Injectable-registry topological npm publisher & consumer .npmrc sync CLI
-└── governance/           # Problems 4 & 6 — Deterministic RFC-001..004 scoring, AST lint, PR gate & multi-agent ticket sync
+├── governance/           # Problems 4 & 6 — Deterministic RFC-001..007 scoring, AST lint, changeset/ticket ports & MCP
+└── agentic/              # Problem 6 — Portable .ai/ context sync, C0-C3/F0-F3 router, privacy handoffs & telemetry
 examples/
 ├── clinical-portal/      # Live Healthcare / HIPAA ABAC & PM-clear 7-probe boundary audit demo (/)
 ├── mission-console/      # Live Defense FMV 4-enclave air-gap & PM-clear boundary audit demo (/defense/)
@@ -365,7 +367,8 @@ tools/
 ├── lint-rfc001.ts        # Strict TypeScript AST linter (RFC-001 §4/§7/§7.5/§8)
 ├── check-coverage-gate.ts # Scoped coverage safety-floor gate (lines/branches/functions)
 └── check-publish-readiness.ts
-docs/demo/assets/         # Verified PNG screenshots captured from the local edge simulator
+docs/                     # Diataxis hub (README.md, agent-setup.md, tutorials/, how-to/, reference/, explanation/, adr/, demo/assets/)
+llms.txt                  # Compact machine-readable documentation & package index for AI agents
 DEMO.md                   # Complete screenshot-first walkthrough covering all 7 packages
 tests/integration/        # Live HTTP + headless Chromium integration tests
 .github/
@@ -385,4 +388,4 @@ MIT — see [LICENSE](./LICENSE).
 ## Where to Go Next
 
 - **Status:** You have the full platform architecture, problem/ROI breakdown, and package guide.
-- **Next Logical Steps:** [**🎬 Visual Walkthrough & Live Consoles (`DEMO.md`) →**](./DEMO.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🤝 Contributing & Publishing Guide →**](./CONTRIBUTING.md)
+- **Next Logical Steps:** [**📚 Docs Hub (Diataxis) →**](./docs/README.md) &nbsp;·&nbsp; [**🤖 AI Operator Playbook →**](./docs/how-to/ai-assisted-development.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)

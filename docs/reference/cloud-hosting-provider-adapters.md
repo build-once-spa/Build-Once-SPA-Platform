@@ -57,7 +57,7 @@ Verified against official Firebase Hosting Spark (free tier, `$0/mo`, no credit 
 - `build-once-spa rollback --target-release <id> --project <id> --site <site> [--dry-run]`
 - `build-once-spa rollback --auto-last-verified --repo <owner/repo> --failed-sha <sha> --project <id> --site <site> --execute-rest [--open-revert-pr --issues <1,2> --reason <text>]` (halts when `AGENTIC_KILL_SWITCH=1`; fail-safe on HTTP `401`/`403`)
 - `build-once-spa verify --url <url> --platform firebase-hosting --expected-sha <sha> --browser`
-- Reusable GitHub Actions workflow: [`.github/workflows/reusable-firebase-hosting-deploy.yml`](../.github/workflows/reusable-firebase-hosting-deploy.yml) (keyless `google-github-actions/auth@v2` WIF OIDC + fail-safe `auto-rollback-on-failure` & `auto-revert-pr-on-failure`).
+- Reusable GitHub Actions workflow: [`.github/workflows/reusable-firebase-hosting-deploy.yml`](../../.github/workflows/reusable-firebase-hosting-deploy.yml) (keyless `google-github-actions/auth@v2` WIF OIDC + fail-safe `auto-rollback-on-failure` & `auto-revert-pr-on-failure`).
 
 Exit codes: `0` (`200 OK`), `1` (`400` invalid flags/provider, `409` `AGENTIC_KILL_SWITCH` active, or upstream API/CLI error).
 
@@ -73,6 +73,6 @@ Exit codes: `0` (`200 OK`), `1` (`400` invalid flags/provider, `409` `AGENTIC_KI
 
 ## Where to Go Next
 
-- GCP & Firebase Hosting Spark bootstrap runbook: [`./gcp-firebase-spark-bootstrap-runbook.md`](./gcp-firebase-spark-bootstrap-runbook.md)
+- GCP & Firebase Hosting Spark bootstrap runbook: [`../how-to/gcp-firebase-spark-bootstrap-runbook.md`](../how-to/gcp-firebase-spark-bootstrap-runbook.md)
 - Governance config contract: [`./governance-config-contract.md`](./governance-config-contract.md)
-- Deploy CLI package overview: [`../packages/deploy-cli/README.md`](../packages/deploy-cli/README.md)
+- Deploy CLI package overview: [`../../packages/deploy-cli/README.md`](../../packages/deploy-cli/README.md)

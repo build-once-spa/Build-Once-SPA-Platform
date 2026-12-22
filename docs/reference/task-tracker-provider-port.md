@@ -72,4 +72,4 @@ Exit codes: `0` (`200 OK`), `1` (`400` invalid flags/work-item ref or upstream t
 ## Where to Go Next
 
 - Changeset port companion contract: [`./changeset-provider-port.md`](./changeset-provider-port.md)
-- Governance package overview: [`../packages/governance/README.md`](../packages/governance/README.md)
+- Governance package overview: [`../../packages/governance/README.md`](../../packages/governance/README.md)

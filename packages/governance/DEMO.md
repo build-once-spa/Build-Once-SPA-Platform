@@ -202,7 +202,7 @@ npx build-once-gov sync-parent-issue \
 
 ### 5. Portable AI Context (`context init|sync|check|handoff`)
 
-Plain English: keep one set of AI agent instructions in `.ai/` and generate every vendor file from it, so a model switch never silently drops rules. Problem-first background: [AI context portability](../../docs/ai-context-portability.md).
+Plain English: keep one set of AI agent instructions in `.ai/` and generate every vendor file from it, so a model switch never silently drops rules. Problem-first background: [AI context portability](../../docs/explanation/ai-context-portability.md).
 
 **Before** — this repo's hand-written `AGENTS.md` (3,631 B) pinned `RFC-001 v2.6`, `RFC-003 v1.5`, and `RFC-004 v1.0` by hand, while manifest `v2.17` describes `RFC-001 v2.12`, `RFC-003 v1.7`, and `RFC-004 v1.1` (3 of 3 verifiable pins stale). First `context check` after adding `.ai/`:
 

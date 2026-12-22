@@ -33,7 +33,7 @@ npm run typecheck && npm run lint && npm run build && npm test && npm run test:c
 
 ## Editing this file
 
-This file is **generated**. Edit `.ai/core.md` (always-loaded, 16,384-byte budget) or `.ai/modules/*.md` (on-demand), then run `npm run context:sync`. `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` are identical generated adapters; `npm run context:check` fails on drift. See [AI context portability](./docs/ai-context-portability.md).
+This file is **generated**. Edit `.ai/core.md` (always-loaded, 16,384-byte budget) or `.ai/modules/*.md` (on-demand), then run `npm run context:sync`. `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` are identical generated adapters; `npm run context:check` fails on drift. See [AI context portability](./docs/explanation/ai-context-portability.md).
 
 ## On-demand modules
 

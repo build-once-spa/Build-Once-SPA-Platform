@@ -7,7 +7,7 @@
 [![RFC-001 §10.10](https://img.shields.io/badge/RFC--001-10.10_Data_Contract-22c55e.svg)](#rfc-manifestjson-schema-data-contract)
 [![SARIF 2.1.0](https://img.shields.io/badge/SARIF-2.1.0_Ingestion-0ea5e9.svg)](#typing-strictness--sarif-data-contract)
 
-**Jump to:** [**← Governance Hub**](../packages/governance/README.md) · [**Polyglot Matrix →**](#supported-language-runtime-matrix-target) · [**Typing Topology & SARIF →**](#typing-strictness--sarif-data-contract) · [**Bring Your Own RFCs →**](#bring-your-own-rfcs-swapping-out-rfc-docs) · [**`rfc-manifest.json` Schema →**](#rfc-manifestjson-schema-data-contract)
+**Jump to:** [**← Governance Hub**](../../packages/governance/README.md) · [**Polyglot Matrix →**](#supported-language-runtime-matrix-target) · [**Typing Topology & SARIF →**](#typing-strictness--sarif-data-contract) · [**Bring Your Own RFCs →**](#bring-your-own-rfcs-swapping-out-rfc-docs) · [**`rfc-manifest.json` Schema →**](#rfc-manifestjson-schema-data-contract)
 
 </div>
 
@@ -128,5 +128,5 @@ Source-verified against `RfcManifest`, `RfcManifestThresholds`, and `RfcRuleSpec
 
 ## Where to Go Next
 
-- Governance hub & CLI quickstart: [`../packages/governance/README.md`](../packages/governance/README.md)
+- Governance hub & CLI quickstart: [`../../packages/governance/README.md`](../../packages/governance/README.md)
 - Full `GovernanceConfig` schema & presets: [`./governance-config-contract.md`](./governance-config-contract.md)

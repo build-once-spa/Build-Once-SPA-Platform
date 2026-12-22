@@ -1,6 +1,15 @@
+<div align="center">
+
 # Agent Setup & Multi-Tool Parity Guide
 
-> One-shot setup for running Antigravity, Claude Code, Codex CLI, Gemini CLI, Cursor, GitHub Copilot, Freebuff, OpenCode, or Aider/Ollama against this repository with identical invariants, `< 600`-token MCP governance, and zero privacy egress drift.
+**One-shot setup for running Antigravity, Claude Code, Codex CLI, Gemini CLI, Cursor, GitHub Copilot, Freebuff, OpenCode, or Aider/Ollama with identical invariants and `<= 600`-token MCP governance.**
+
+[![RFC-007 §3.4](https://img.shields.io/badge/RFC--007-3.4%20Compact%20MCP-22c55e.svg)](#2-one-block-stdio-mcp-server-wiring--600-schema-tokens)
+[![MCP Floor](https://img.shields.io/badge/MCP%20Budget-%3C%3D600%20Tokens-0ea5e9.svg)](#2-one-block-stdio-mcp-server-wiring--600-schema-tokens)
+
+**Jump to:** &nbsp; [**← Docs Hub**](./README.md) &nbsp;·&nbsp; [**🤖 Full AI Operator Playbook →**](./how-to/ai-assisted-development.md) &nbsp;·&nbsp; [**🧪 First Lab →**](./tutorials/01-first-subpath-and-ai-governed-change.md) &nbsp;·&nbsp; [**🏛️ Domain Model →**](./explanation/architecture-and-domain-model.md)
+
+</div>
 
 ## 1. Prerequisites
 - Node.js `>= 22.18` (native TypeScript type-stripping, zero `ts-node` overhead).

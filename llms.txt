@@ -1,23 +1,50 @@
 # Build-Once-SPA-Platform
 
-> Cloud-agnostic SPA runtime base-path, Vite/React/Vue adapters, multi-provider static hosting deploy/verify/rollback CLI, RFC-001..007 governance & stdio MCP server, and multi-tool agentic control plane.
+> Cloud-agnostic SPA runtime base-path, Vite/React/Vue adapters, multi-provider static hosting deploy/verify/rollback CLI, RFC-001..007 governance & stdio MCP server, and multi-tool agentic control plane (9 npm packages, 4 live demos).
 
-## Agent Fast-Start
+## Start Here
+- [Documentation Hub (Diataxis)](docs/README.md): Central index of all tutorials, how-to guides, reference contracts, explanations, and guided 60-min/20-min reading tracks.
 - [Agent Setup & 1-Block MCP Guide](docs/agent-setup.md): Truncation-proof setup for Antigravity, Claude Code, Codex CLI, Gemini CLI, Cursor, Copilot, Freebuff, OpenCode, and Aider/Ollama.
-- [Root README](README.md): Workspace topology, package map, and architecture overview.
+- [Codebase Tour](CODEBASE_TOUR.md): 10-minute guided tour across all 9 packages, 4 system planes, and the 8 load-bearing source files in reading order.
+- [Root README](README.md): Problem-first platform overview, ROI breakdown, live demos, and drop-in package selector.
 - [AGENTS.md](AGENTS.md): Always-loaded L0 invariants (`<= 16,384 B`).
 
-## Core Packages
-- [`@build-once-spa/agentic`](packages/agentic/README.md): Focused `RFC-007 §2` context profiles, 11-target cost/freedom router (`C0`–`C3`, `F0`–`F3`), privacy-guarded multi-tool `handoff --to <tool>` + Turn-1 `CONTEXT_ECHO`, least-privilege `tool-floor`, and JSONL `observe` telemetry with empirical quota advisories.
-- [`@build-once-spa/governance`](packages/governance/README.md): `rfc-score`, `lint`, `coverage-gate`, `check-changeset`, `ticket-delivery`, `--compact` 1-line/delta-only mode, uniform `AGENTIC_KILL_SWITCH=1`, and `<= 600`-token stdio MCP server (`build-once-gov mcp`).
-- [`@build-once-spa/deploy-cli`](packages/deploy-cli/README.md): `stamp`, `stamp-static`, `verify --browser`, `preview-cleanup`, and `rollback --auto-last-verified --verify-url <origin> --open-revert-pr`.
-- [`@build-once-spa/core`](packages/core/README.md): Runtime base-path resolution and asset URL joining.
-- [`@build-once-spa/vite`](packages/vite/README.md): Single-artifact Vite build plugin.
-- [`@build-once-spa/npm-publisher`](packages/npm-publisher/README.md): Topological registry-injectable npm publisher.
+## Tutorials (Learning-Oriented)
+- [Tutorial 01 — First Subpath Boot & AI-Governed Change](docs/tutorials/01-first-subpath-and-ai-governed-change.md): 15-minute zero-credential laptop lab covering local edge simulator, `version.json` stamping, AI routing, and `--compact` gates.
+- [Visual Demo Walkthrough](DEMO.md): Screenshot-backed walkthrough of root mount, PR preview deep links, `403`/`302` cookie gating, canary splits, and CLI captures.
+
+## How-To Guides (Task-Oriented)
+- [AI-Assisted Development & Multi-Tool Operator Playbook](docs/how-to/ai-assisted-development.md): RFC-standard daily workflows for Antigravity, OpenCode, Gemini CLI, local Ollama, and Claude Code, local process lifecycle, and 5 anti-atrophy comprehension habits.
+- [GCP Firebase Hosting Spark Bootstrap Runbook](docs/how-to/gcp-firebase-spark-bootstrap-runbook.md): Verified `$0/mo` Spark + keyless GitHub OIDC Workload Identity Federation setup.
+- [Contributing Guide](CONTRIBUTING.md): Branch protection, changesets, commit conventions, and Zone 1 human approval gates.
+
+## Reference (Contracts & Schemas)
+- [Governance Config Contract](docs/reference/governance-config-contract.md): Full `GovernanceConfig` schema, resolution precedence, presets, and `spec/product-spec.json`.
+- [Polyglot Typing & BYO RFCs](docs/reference/governance-polyglot-and-byo-rfcs.md): Continuous `[0, 1]` strictness across TS/JS/Python/C#/C++, SARIF 2.1.0 ingestion, and `rfc-manifest.json` contract.
+- [Changeset Provider Port](docs/reference/changeset-provider-port.md): Vendor-neutral `ChangesetProviderAdapter` across GitHub PRs, GitLab MRs, and local `git diff`.
+- [Task Tracker Provider Port](docs/reference/task-tracker-provider-port.md): 5-operation `TaskTrackerAdapter` across GitHub Issues/Projects v2 and Jira Cloud.
+- [Cloud Hosting Provider Adapters](docs/reference/cloud-hosting-provider-adapters.md): `HostingProviderAdapter` capability matrix across GCP Firebase Spark, AWS S3/CloudFront, Cloudflare, and GitHub Pages.
+
+## Explanation & ADRs (Understanding-Oriented)
+- [Architecture & Domain Model](docs/explanation/architecture-and-domain-model.md): Plain-English mental model of all 9 packages, 4 concentric system planes, 4 live demos, and key trade-offs.
+- [AI Context Portability](docs/explanation/ai-context-portability.md): Single-source `.ai/` compilation, 16 KB L0 budget, pinned RFC manifests, and handoff ledgers.
+- [Tiered Verification Delivery FSM](docs/explanation/tiered-verification-delivery-fsm.md): Trust-ordered `QA > dev > agentic` SHA-bound verification ledger and 5-state delivery lifecycle.
+- [ADR-0001: Agentic Package & Repo Topology](docs/adr/0001-agentic-package-and-repo-topology.md): Architectural decision separating `@build-once-spa/agentic` from private `ai-context`.
+
+## Core Packages (9 `@build-once-spa/*` Workspaces)
+- [`@build-once-spa/runtime-base-path`](packages/runtime-base-path/README.md): Runtime base-path resolution, Webpack `publicPath`, `file://` Smart TV fallback, and ES2017 `./legacy`.
+- [`@build-once-spa/vite`](packages/vite-adapter/README.md): Single-artifact Vite build plugin (`experimental.renderBuiltUrl` + `<head>` bootstrap).
+- [`@build-once-spa/react`](packages/react-adapter/README.md): Optional React 18+ provider, hook, `<StaticImg>`, and React Router `basename`.
+- [`@build-once-spa/vue`](packages/vue-adapter/README.md): Optional Vue 3 plugin, composable, `$assetUrl`, and Vue Router base.
+- [`@build-once-spa/cdk-spa-preview`](packages/cdk-spa-preview/README.md): AWS CDK v2 private S3 OAC + CloudFront JS 2.0 subpath/preview/canary construct & CodeArtifact IaC.
+- [`@build-once-spa/deploy-cli`](packages/deploy-cli/README.md): `stamp`, `stamp-static`, `verify --browser`, `preview-cleanup`, and `rollback --auto-last-verified --verify-url <origin>`.
+- [`@build-once-spa/npm-publisher`](packages/npm-publisher/README.md): Topological registry-injectable npm publisher and secret-free `.npmrc` generator.
+- [`@build-once-spa/governance`](packages/governance/README.md): `rfc-score`, `lint`, `coverage-gate`, `check-changeset`, `render-checklist`, `ticket-delivery`, `--compact` mode, and `<= 600`-token stdio MCP server.
+- [`@build-once-spa/agentic`](packages/agentic/README.md): Focused `RFC-007` context profiles, 11-target cost/freedom router (`C0–C3`, `F0–F3`), privacy-guarded `handoff --to <tool>` + Turn-1 `CONTEXT_ECHO`, and JSONL `observe` telemetry.
 
 ## Key CLI Commands
-- `build-once-agentic route --role executor --data public-oss --compact`
-- `build-once-agentic handoff --to freebuff --task-class code-and-unit-test --data public-oss --compact`
+- `build-once-agentic route --role mechanical --data public-oss --compact`
+- `build-once-agentic handoff --to opencode --task-class code-and-unit-test --data public-oss --compact`
 - `build-once-agentic observe summary --agy-remaining-pct 35 --compact`
 - `build-once-gov rfc-score --compact`
 - `build-once-gov mcp --task-class code-and-unit-test`

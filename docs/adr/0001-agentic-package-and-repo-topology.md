@@ -1,4 +1,15 @@
+<div align="center">
+
 # ADR-0001: Agentic Package Placement, Private Context Data Repo & Cross-Repo Topology
+
+**Architectural decision record separating reusable `@build-once-spa/agentic` orchestration from private personal AI context data (`ai-context`) and establishing the 7-repo ecosystem boundary.**
+
+[![Status: Accepted](https://img.shields.io/badge/Status-Accepted-22c55e.svg)](#1-problem-statement)
+[![RFC-006](https://img.shields.io/badge/Spec-RFC--004%20%2F%20RFC--006-0ea5e9.svg)](#1-problem-statement)
+
+**Jump to:** &nbsp; [**← Docs Hub**](../README.md) &nbsp;·&nbsp; [**🏛️ Domain Model →**](../explanation/architecture-and-domain-model.md) &nbsp;·&nbsp; [**🤖 AI Playbook →**](../how-to/ai-assisted-development.md) &nbsp;·&nbsp; [**📦 Agentic README →**](../../packages/agentic/README.md)
+
+</div>
 
 - **Status:** Accepted (signed off 2026-12-21)
 - **Date:** 2026-12-22
@@ -77,4 +88,4 @@ flowchart LR
 ## 5. Where to Go Next
 
 - Package documentation & CLI contract: [`../../packages/agentic/README.md`](../../packages/agentic/README.md)
-- Portable AI context architecture: [`../ai-context-portability.md`](../ai-context-portability.md)
+- Portable AI context architecture: [`../explanation/ai-context-portability.md`](../explanation/ai-context-portability.md)

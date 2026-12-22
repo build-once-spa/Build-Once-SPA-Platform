@@ -7,7 +7,7 @@
 [![RFC-001 §10.10](https://img.shields.io/badge/RFC--001-10.10_Data_Contract-22c55e.svg)](#governanceconfig-data-contract)
 [![Zero Black-Box Presets](https://img.shields.io/badge/Presets-5_Explicit_Overlays-0ea5e9.svg)](#built-in-preset-expansions)
 
-**Jump to:** [**← Governance Hub**](../packages/governance/README.md) · [**Discovery & Precedence →**](#configuration-discovery--precedence) · [**Schema Reference →**](#governanceconfig-data-contract) · [**RFC-005 Product Spec →**](#opt-in-rfc-005-product-spec-contract-specproduct-specjson) · [**Presets Matrix →**](#built-in-preset-expansions)
+**Jump to:** [**← Governance Hub**](../../packages/governance/README.md) · [**Discovery & Precedence →**](#configuration-discovery--precedence) · [**Schema Reference →**](#governanceconfig-data-contract) · [**RFC-005 Product Spec →**](#opt-in-rfc-005-product-spec-contract-specproduct-specjson) · [**Presets Matrix →**](#built-in-preset-expansions)
 
 </div>
 
@@ -94,11 +94,11 @@ All TypeScript interfaces are exported from `@build-once-spa/governance` (`src/c
 | `ticketSync.{autoCloseParent,idempotentProgressComment,progressCommentMarker}` | `boolean \| string` | `true` / `true` / `'<!-- bos-parent-issue-sync -->'` | Replace | Parent Epic auto-close on `100%` sub-item completion and idempotent rollup comment. |
 | `ticketSync.projectBoard` | `ProjectBoardSyncConfig \| undefined` | `undefined` | Shallow merge | Optional Projects v2 coordinates (`projectId`, `statusFieldId`, option IDs). |
 | `ticketSync.driftAudit.{lookbackDays,maxOpenHoursAfterMerge,ignoreRepos,ignoreLabels}` | `number \| string[]` | `7` / `24` / `[]` / `['chore:no-ticket','hotfix','dependencies']` | Replace / Union | Weekly ticket drift audit thresholds and exclusions. |
-| `delivery.verification.{floor,preProdFloor,postProdFloor,ledgerCommentMarker}` | `VerificationFloor \| string` | `'agentic'` / inherits `floor` / `'<!-- bos-verification-ledger -->'` | Replace | Tiered verification policy (`agentic < dev < qa`, Gold Standard `'all'`/`'qa'`). Full contract: [`./tiered-verification-delivery-fsm.md`](./tiered-verification-delivery-fsm.md). |
+| `delivery.verification.{floor,preProdFloor,postProdFloor,ledgerCommentMarker}` | `VerificationFloor \| string` | `'agentic'` / inherits `floor` / `'<!-- bos-verification-ledger -->'` | Replace | Tiered verification policy (`agentic < dev < qa`, Gold Standard `'all'`/`'qa'`). Full contract: [`../explanation/tiered-verification-delivery-fsm.md`](../explanation/tiered-verification-delivery-fsm.md). |
 
 ### `aiContext` (`AiContextConfig`)
 
-Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, etc.) with `16,384 B` always-loaded budget and manifest RFC pins (canonical CLI: `@build-once-spa/agentic`, deprecated shim `build-once-gov context` sunset `0.2.0`). Background: [`./ai-context-portability.md`](./ai-context-portability.md).
+Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, etc.) with `16,384 B` always-loaded budget and manifest RFC pins (canonical CLI: `@build-once-spa/agentic`, deprecated shim `build-once-gov context` sunset `0.2.0`). Background: [`../explanation/ai-context-portability.md`](../explanation/ai-context-portability.md).
 
 | Field | Type | Default | Merge | Description |
 | :--- | :--- | :--- | :--- | :--- |
@@ -124,6 +124,6 @@ Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMI
 
 ## Where to Go Next
 
-- Governance hub & CLI quickstart: [`../packages/governance/README.md`](../packages/governance/README.md)
+- Governance hub & CLI quickstart: [`../../packages/governance/README.md`](../../packages/governance/README.md)
 - Polyglot `[0, 1]` typing topology & BYO RFCs: [`./governance-polyglot-and-byo-rfcs.md`](./governance-polyglot-and-byo-rfcs.md)
-- Provider ports: [`./changeset-provider-port.md`](./changeset-provider-port.md) · [`./task-tracker-provider-port.md`](./task-tracker-provider-port.md) · [`./tiered-verification-delivery-fsm.md`](./tiered-verification-delivery-fsm.md)
+- Provider ports: [`./changeset-provider-port.md`](./changeset-provider-port.md) · [`./task-tracker-provider-port.md`](./task-tracker-provider-port.md) · [`../explanation/tiered-verification-delivery-fsm.md`](../explanation/tiered-verification-delivery-fsm.md)

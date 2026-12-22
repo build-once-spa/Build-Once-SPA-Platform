@@ -18,7 +18,7 @@
 
 Deploying static SPAs on AWS S3 + CloudFront can be blocked by account-level CloudFront enablement gates, while static service-account JSON keys violate zero-trust security posture (RFC-003).
 
-This runbook provides a verified, non-compressed walkthrough to bootstrap **GCP Firebase Hosting on the `$0/mo` Spark plan** with **keyless GitHub Actions OIDC Workload Identity Federation (WIF)**, ready for [`reusable-firebase-hosting-deploy.yml`](../.github/workflows/reusable-firebase-hosting-deploy.yml) and `@build-once-spa/deploy-cli`.
+This runbook provides a verified, non-compressed walkthrough to bootstrap **GCP Firebase Hosting on the `$0/mo` Spark plan** with **keyless GitHub Actions OIDC Workload Identity Federation (WIF)**, ready for [`reusable-firebase-hosting-deploy.yml`](../../.github/workflows/reusable-firebase-hosting-deploy.yml) and `@build-once-spa/deploy-cli`.
 
 ---
 
@@ -51,7 +51,7 @@ Firebase Hosting supports multiple independent sites inside one Spark project, e
 
 1. In the Firebase Console left sidebar, expand **Hosting & Services** and click **Hosting** (do **not** click **App Hosting**, which uses Cloud Run/Cloud Build and forces an upgrade to the paid Blaze plan).
 2. Click **Get started** on the Hosting welcome screen, then click **Next** -> **Next** -> **Continue to console** through the 3-step CLI wizard (no local commands needed).
-3. *(Optional — automated in CI)* [`reusable-firebase-hosting-deploy.yml`](../.github/workflows/reusable-firebase-hosting-deploy.yml) idempotently auto-creates missing `<site-id>.web.app` sites on first deploy via `ensureFirebaseHostingSite` (`roles/firebasehosting.admin`). If you prefer pre-creating sites manually, scroll to **Advanced** > **Add another site** for:
+3. *(Optional — automated in CI)* [`reusable-firebase-hosting-deploy.yml`](../../.github/workflows/reusable-firebase-hosting-deploy.yml) idempotently auto-creates missing `<site-id>.web.app` sites on first deploy via `ensureFirebaseHostingSite` (`roles/firebasehosting.admin`). If you prefer pre-creating sites manually, scroll to **Advanced** > **Add another site** for:
    - `bbcawodu-portfolio` (Portfolio)
    - `build-once-spa-platform` (Platform & 4 Subpath Demos)
    - `openwebclient-workbench` (Shared Browser Client Components Workbench)
@@ -145,7 +145,7 @@ Choose **Path A** for strict `$0` enforcement (recommended for Spark), or **Path
    - Name: `GCP_WORKLOAD_IDENTITY_PROVIDER` — Value: `projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/github-pool/providers/github-provider`
    - Name: `GCP_SERVICE_ACCOUNT` — Value: `firebase-deployer@<PROJECT_ID>.iam.gserviceaccount.com`
 4. **Cross-Org Caller Note:** Repositories in the same GitHub organization (`build-once-spa/*`) may use `secrets: inherit`, whereas cross-org callers (`bbcawodu/*`, `openwebclient/*`) must explicitly map `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SERVICE_ACCOUNT` under `secrets:` because GitHub Actions forbids `secrets: inherit` across organization boundaries.
-5. **Success Cue:** Both secrets appear in **Actions secrets** and a workflow run calling [`reusable-firebase-hosting-deploy.yml`](../.github/workflows/reusable-firebase-hosting-deploy.yml) mints a short-lived OAuth2 access token with zero static keys.
+5. **Success Cue:** Both secrets appear in **Actions secrets** and a workflow run calling [`reusable-firebase-hosting-deploy.yml`](../../.github/workflows/reusable-firebase-hosting-deploy.yml) mints a short-lived OAuth2 access token with zero static keys.
 
 ---
 
@@ -191,7 +191,7 @@ done
 
 ## Configuration and Data Contract
 
-Inputs consumed by [`reusable-firebase-hosting-deploy.yml`](../.github/workflows/reusable-firebase-hosting-deploy.yml) and `@build-once-spa/deploy-cli` (precedence: **Workflow inputs / CLI flags > GitHub Secrets / Env vars > Defaults**):
+Inputs consumed by [`reusable-firebase-hosting-deploy.yml`](../../.github/workflows/reusable-firebase-hosting-deploy.yml) and `@build-once-spa/deploy-cli` (precedence: **Workflow inputs / CLI flags > GitHub Secrets / Env vars > Defaults**):
 
 - `GCP_WORKLOAD_IDENTITY_PROVIDER` (secret, required): Full WIF provider resource path.
 - `GCP_SERVICE_ACCOUNT` (secret, required): `firebase-deployer@<PROJECT_ID>.iam.gserviceaccount.com`.
@@ -204,6 +204,6 @@ Inputs consumed by [`reusable-firebase-hosting-deploy.yml`](../.github/workflows
 
 ## Where to Go Next
 
-- Cloud Hosting & Preview Provider Adapters contract: [`./cloud-hosting-provider-adapters.md`](./cloud-hosting-provider-adapters.md)
-- Reusable Firebase Hosting workflow: [`../.github/workflows/reusable-firebase-hosting-deploy.yml`](../.github/workflows/reusable-firebase-hosting-deploy.yml)
-- Deploy CLI package README: [`../packages/deploy-cli/README.md`](../packages/deploy-cli/README.md)
+- Cloud Hosting & Preview Provider Adapters contract: [`../reference/cloud-hosting-provider-adapters.md`](../reference/cloud-hosting-provider-adapters.md)
+- Reusable Firebase Hosting workflow: [`../../.github/workflows/reusable-firebase-hosting-deploy.yml`](../../.github/workflows/reusable-firebase-hosting-deploy.yml)
+- Deploy CLI package README: [`../../packages/deploy-cli/README.md`](../../packages/deploy-cli/README.md)
