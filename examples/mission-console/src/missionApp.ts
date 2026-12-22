@@ -100,6 +100,7 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
       enclave: state.enclave, enclaveViewMode: state.enclaveViewMode, boundaryVerdicts: state.boundaryVerdicts,
       resolvedBasePath: simulatedBase, browserPathname, assetUrl, versionSha: state.versionSha, networkProof,
       previewUnlocked: state.previewUnlocked, activeSourceId: state.activeSourceId, activeClipLabel: state.activeClipLabel,
+      hasLoadedLocalFile: Boolean(state.activeObjectUrl),
       isPlaying: state.isPlaying, isMuted: state.isMuted, markers: state.markers, calcEnclaves: state.calcEnclaves, calcReleasesPerMonth: state.calcReleasesPerMonth,
       activeRole, rolePerspectiveOpen, layout: displayCtrl.getLayout(), dogfood, tour,
     });

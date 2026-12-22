@@ -9,7 +9,11 @@ function esc(raw: string): string {
 /** Renders the Cinema-parity zero-iframe Flight-Test FMV player with integrated floating overlay HUD & fullscreen. */
 export function renderFmvConsoleSection(vm: MissionConsoleModel): string {
   const isLocal = vm.activeSourceId === 'local-file';
+  const isLocalEmpty = isLocal && !vm.hasLoadedLocalFile;
   const isMuted = Boolean(vm.isMuted);
+  const lockAttrs = isLocalEmpty
+    ? ' disabled aria-disabled="true" title="Load a local video file to enable playback, scrubbing, and frame-stepping"'
+    : '';
 
   return `
     <section class="panel" id="fmv-console" aria-label="Flight-Test FMV Video and Telemetry Console">
@@ -27,24 +31,33 @@ export function renderFmvConsoleSection(vm: MissionConsoleModel): string {
           <div id="fmv-viewport" class="viewport" tabindex="0" aria-label="Flight-test FMV cinema player — double-click or press F for fullscreen">
             <canvas id="fmv-canvas" width="640" height="360" class="${isLocal ? 'hidden' : ''}"></canvas>
             <video id="fmv-video" playsinline class="${isLocal ? '' : 'hidden'}"></video>
+            ${
+              isLocalEmpty
+                ? '<div id="fmv-empty-state" class="fmv-empty-state" role="status"><strong>No local flight-test video loaded</strong><span>Click <em>Browse Local File</em> above or drop an <code>.mp4 / .webm / .mov / .mkv</code> onto this viewport (100% offline, zero upload).</span></div>'
+                : ''
+            }
             <div class="fmv-top-pill">
               <span class="fmv-top-badge"><span class="fmv-live-dot" aria-hidden="true"></span><span>${esc(vm.activeClipLabel)}</span></span>
               <span class="fmv-kbd-hint">Space · ←/→ · ,/. · F</span>
             </div>
             <div class="fmv-hud" role="group" aria-label="Integrated Video Playback Controls">
               <div class="fmv-hud-scrub-row">
-                <input id="fmv-scrubber" class="scrubber fmv-hud-scrubber" type="range" min="0" max="120" step="0.0417" value="0" aria-label="Flight-test timeline scrubber" />
-                <span id="fmv-timecode" class="fmv-timecode">00:00 / 02:00 · #0</span>
+                <input id="fmv-scrubber" class="scrubber fmv-hud-scrubber" type="range" min="0" max="120" step="0.0417" value="0" aria-label="Flight-test timeline scrubber"${lockAttrs} />
+                <span id="fmv-timecode" class="fmv-timecode">${isLocalEmpty ? '00:00 / 00:00 · Idle' : '00:00 / 02:00 · #0'}</span>
               </div>
               <div class="fmv-hud-controls">
                 <div class="fmv-hud-group">
-                  <button type="button" class="fmv-hud-btn primary" id="btn-play-toggle" aria-label="${vm.isPlaying ? 'Pause playback (Space)' : 'Play playback (Space)'}" title="${vm.isPlaying ? 'Pause (Space)' : 'Play (Space)'}">${vm.isPlaying ? MISSION_ICONS['pause'] : MISSION_ICONS['play']}</button>
-                  <button type="button" class="fmv-hud-btn" id="btn-jump-back" aria-label="Seek back 5 seconds (Left Arrow)" title="-5s (←)">-5s</button>
-                  <button type="button" class="fmv-hud-btn" id="btn-jump-fwd" aria-label="Seek forward 5 seconds (Right Arrow)" title="+5s (→)">+5s</button>
-                  <button type="button" class="fmv-hud-btn fmv-hud-hide-sm" id="btn-mute-toggle" aria-pressed="${isMuted}" aria-label="${isMuted ? 'Unmute local video (M)' : 'Mute local video (M)'}" title="${isMuted ? 'Unmute (M)' : 'Mute (M)'}">${isMuted ? MISSION_ICONS['volumeOff'] : MISSION_ICONS['volumeOn']}</button>
+                  <button type="button" class="fmv-hud-btn primary" id="btn-play-toggle" aria-label="${vm.isPlaying ? 'Pause playback (Space)' : 'Play playback (Space)'}" title="${vm.isPlaying ? 'Pause (Space)' : 'Play (Space)'}"${lockAttrs}>${vm.isPlaying ? MISSION_ICONS['pause'] : MISSION_ICONS['play']}</button>
+                  <button type="button" class="fmv-hud-btn" id="btn-jump-back" aria-label="Seek back 5 seconds (Left Arrow)" title="-5s (←)"${lockAttrs}>-5s</button>
+                  <button type="button" class="fmv-hud-btn" id="btn-jump-fwd" aria-label="Seek forward 5 seconds (Right Arrow)" title="+5s (→)"${lockAttrs}>+5s</button>
+                  <button type="button" class="fmv-hud-btn" id="btn-frame-back" aria-label="Step back 1 frame (,)" title="Step back 1 frame (,)"${lockAttrs}>-1f</button>
+                  <button type="button" class="fmv-hud-btn" id="btn-frame-fwd" aria-label="Step forward 1 frame (.)" title="Step forward 1 frame (.)"${lockAttrs}>+1f</button>
+                  <button type="button" class="fmv-hud-btn fmv-hud-hide-sm" id="btn-mute-toggle" aria-pressed="${isMuted}" aria-label="${isMuted ? 'Unmute local video (M)' : 'Mute local video (M)'}" title="${isMuted ? 'Unmute (M)' : 'Mute (M)'}"${lockAttrs}>${isMuted ? MISSION_ICONS['volumeOff'] : MISSION_ICONS['volumeOn']}</button>
                 </div>
                 <div class="fmv-hud-group">
-                  <select id="fmv-rate" class="fmv-hud-select" aria-label="Playback speed">
+                  <button type="button" class="fmv-hud-btn fmv-hud-hide-sm" id="btn-add-marker" aria-label="Bookmark anomaly frame (B)" title="Bookmark anomaly frame (B)"${lockAttrs}>${MISSION_ICONS['flag']}<span>Tag</span></button>
+                  <button type="button" class="fmv-hud-btn fmv-hud-hide-sm" id="btn-export-markers" aria-label="Export debrief markers JSON" title="Export debrief markers JSON">${MISSION_ICONS['download']}<span>Export</span></button>
+                  <select id="fmv-rate" class="fmv-hud-select" aria-label="Playback speed"${lockAttrs}>
                     <option value="0.25">0.25x</option>
                     <option value="0.5">0.5x</option>
                     <option value="1" selected>1.0x</option>
@@ -55,14 +68,8 @@ export function renderFmvConsoleSection(vm: MissionConsoleModel): string {
               </div>
             </div>
           </div>
-          <div class="fmv-debrief-strip" aria-label="Frame-Step and Anomaly Debrief Tools">
-            <div class="btn-row">
-              <button type="button" id="btn-frame-back" title="Step back 1 frame (,)">${MISSION_ICONS['skipBack']}<span>-1f</span></button>
-              <button type="button" id="btn-frame-fwd" title="Step forward 1 frame (.)"><span>+1f</span>${MISSION_ICONS['skipFwd']}</button>
-              <button type="button" class="secondary-cta" id="btn-add-marker" title="Bookmark anomaly frame (B)">${MISSION_ICONS['flag']}<span>Tag Anomaly</span></button>
-              <button type="button" id="btn-export-markers" title="Export debrief markers JSON">${MISSION_ICONS['download']}<span>Export JSON</span></button>
-            </div>
-            <p class="fmv-debrief-hint">Drop any local .mp4/.webm/.mov/.mkv onto the video above (100% offline, zero upload).</p>
+          <div class="fmv-debrief-strip" aria-label="Offline Local File Drop Hint">
+            <p class="fmv-debrief-hint">Drop any local .mp4/.webm/.mov/.mkv onto the player above (100% offline, zero upload).</p>
           </div>
         </div>
         <div class="telem-card" aria-label="Synchronized Telemetry Readout">

@@ -83,10 +83,71 @@ describe('Air-Gapped GovCloud Build-Once & Flight-Test FMV Console POC', () => {
     assert.ok(html.includes('LIVE SYNCHRONIZED TELEMETRY'));
     assert.ok(html.includes('class="active" data-fmv-source="flir-thermal"'));
     assert.ok(html.includes('class="fmv-hud"') && html.includes('id="btn-fs"') && html.includes('id="fmv-scrubber"'), 'Cinema HUD, fullscreen toggle, and scrubber must be integrated inside .viewport');
+    assert.ok(html.includes('id="btn-frame-back"') && html.includes('id="btn-frame-fwd"'), 'Frame-step controls must render inside the Cinema HUD');
+    const debriefStrip = html.slice(html.indexOf('class="fmv-debrief-strip"'), html.indexOf('class="telem-card"'));
+    assert.equal(debriefStrip.includes('<button'), false, 'Zero interactive buttons may render outside #fmv-viewport inside .fmv-debrief-strip');
     assert.equal(html.includes('<video id="fmv-video" playsinline controls'), false, 'Native <video controls> must not collide with Cinema overlay HUD');
     assert.ok(html.includes('cafebabe12345678'));
     assert.equal(html.includes('<iframe'), false);
     assert.equal(DEFENSE_COST_ROWS.length, 4);
+
+    const localEmptyHtml = renderMissionConsoleHtml({
+      enclave: gov,
+      enclaveViewMode: 'single-enclave',
+      boundaryVerdicts: audit.verdicts,
+      resolvedBasePath: '/govcloud/previews/pr-208',
+      browserPathname: '/Build-Once-SPA-Platform/defense/#/enclave/govcloud-stg',
+      assetUrl: '/govcloud/previews/pr-208/assets/mission-console.js',
+      versionSha: 'abc12345',
+      networkProof: {
+        brokenUrl: '/assets/mission-console.js',
+        brokenHttpStatus: '404 Not Found',
+        liveHttpStatus: '200 OK',
+        liveBytes: 18500,
+        liveSha256: 'cafebabe12345678',
+      },
+      previewUnlocked: false,
+      activeSourceId: 'local-file',
+      activeClipLabel: 'Local Video (Zero Upload)',
+      hasLoadedLocalFile: false,
+      isPlaying: false,
+      markers: [],
+      calcEnclaves: 4,
+      calcReleasesPerMonth: 8,
+    });
+    assert.ok(localEmptyHtml.includes('id="fmv-empty-state"'), 'Unloaded local-file tab must render explicit empty state');
+    assert.ok(localEmptyHtml.includes('id="fmv-scrubber"') && localEmptyHtml.includes('disabled aria-disabled="true"'), 'Unloaded local-file tab must disable scrubber and transport controls');
+
+    const localLoadedHtml = renderMissionConsoleHtml({
+      enclave: gov,
+      enclaveViewMode: 'single-enclave',
+      boundaryVerdicts: audit.verdicts,
+      resolvedBasePath: '/govcloud/previews/pr-208',
+      browserPathname: '/Build-Once-SPA-Platform/defense/#/enclave/govcloud-stg',
+      assetUrl: '/govcloud/previews/pr-208/assets/mission-console.js',
+      versionSha: 'abc12345',
+      networkProof: {
+        brokenUrl: '/assets/mission-console.js',
+        brokenHttpStatus: '404 Not Found',
+        liveHttpStatus: '200 OK',
+        liveBytes: 18500,
+        liveSha256: 'cafebabe12345678',
+      },
+      previewUnlocked: false,
+      activeSourceId: 'local-file',
+      activeClipLabel: 'Local File: flight-test.mp4',
+      hasLoadedLocalFile: true,
+      isPlaying: true,
+      markers: [],
+      calcEnclaves: 4,
+      calcReleasesPerMonth: 8,
+    });
+    const loadedFmvSlice = localLoadedHtml.slice(
+      localLoadedHtml.indexOf('id="fmv-console"'),
+      localLoadedHtml.indexOf('id="enclave-roi"'),
+    );
+    assert.equal(loadedFmvSlice.includes('id="fmv-empty-state"'), false, 'Loaded local video must hide empty state');
+    assert.equal(loadedFmvSlice.includes('disabled aria-disabled="true"'), false, 'Loaded local video must enable scrubber and transport controls');
   });
 
   it('should emit content-hashed mission-console.<hash>.js, runtime bootstrap, and version.json', async () => {

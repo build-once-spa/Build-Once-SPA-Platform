@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@build-once-spa/runtime-base-path": "0.1.0",
-    "@openwebclient/ui-kit": "^0.1.14"
+    "@openwebclient/ui-kit": "^0.1.15",
+    "@openwebclient/ui-player": "^0.1.12"
   },
   "devDependencies": {
     "@build-once-spa/deploy-cli": "^0.3.0",

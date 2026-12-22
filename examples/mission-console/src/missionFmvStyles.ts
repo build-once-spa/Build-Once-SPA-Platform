@@ -45,22 +45,33 @@ export const MISSION_FMV_STYLES = `
     flex-shrink: 0; font: 600 0.69rem ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums;
     color: #e2e8f0; white-space: nowrap;
   }
+  .fmv-empty-state {
+    position: absolute; inset: 0 0 74px 0; z-index: 3; display: grid; place-content: center;
+    text-align: center; gap: 0.35rem; padding: 1rem 1.25rem; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.72), rgba(2, 4, 8, 0.92));
+    color: #e2e8f0; font-size: 0.82rem; line-height: 1.45;
+  }
+  .fmv-empty-state strong { font-size: 0.92rem; color: #f8fafc; letter-spacing: -0.01em; }
+  .fmv-empty-state span { max-width: 44ch; color: #94a3b8; }
   .fmv-hud-controls {
-    display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; min-width: 0; flex-wrap: nowrap;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.3rem; row-gap: 0.25rem; min-width: 0; flex-wrap: wrap;
   }
-  .fmv-hud-group { display: flex; align-items: center; gap: 0.28rem; min-width: 0; }
+  .fmv-hud-group { display: flex; align-items: center; gap: 0.25rem; min-width: 0; flex-wrap: wrap; }
   .fmv-hud-btn {
-    min-width: 36px; min-height: 36px; padding: 0.28rem 0.5rem; border-radius: 8px;
+    min-width: 34px; min-height: 34px; padding: 0.24rem 0.44rem; border-radius: 8px;
     border: 1px solid var(--demo-w-160, rgba(255, 255, 255, 0.16)); background: rgba(9, 12, 18, 0.74); color: #f8fafc;
-    font: 600 0.72rem ui-monospace, SFMono-Regular, Menlo, monospace; display: inline-flex; align-items: center;
-    justify-content: center; gap: 0.28rem; flex-shrink: 0; backdrop-filter: blur(6px);
+    font: 600 0.71rem ui-monospace, SFMono-Regular, Menlo, monospace; display: inline-flex; align-items: center;
+    justify-content: center; gap: 0.24rem; flex-shrink: 0; backdrop-filter: blur(6px);
   }
-  .fmv-hud-btn:hover { background: rgba(212, 168, 67, 0.22); border-color: rgba(212, 168, 67, 0.7); }
+  .fmv-hud-btn:hover:not(:disabled) { background: rgba(212, 168, 67, 0.22); border-color: rgba(212, 168, 67, 0.7); }
   .fmv-hud-btn.primary { background: rgba(212, 168, 67, 0.92); border-color: rgba(253, 230, 138, 0.8); color: #0b0d12; }
   .fmv-hud-select {
-    min-height: 36px; padding: 0.2rem 0.42rem; border-radius: 8px;
+    min-height: 34px; padding: 0.18rem 0.38rem; border-radius: 8px;
     border: 1px solid var(--demo-w-160, rgba(255, 255, 255, 0.16)); background: rgba(9, 12, 18, 0.78); color: #f8fafc;
-    font: 600 0.72rem ui-monospace, SFMono-Regular, Menlo, monospace; cursor: pointer; flex-shrink: 0;
+    font: 600 0.71rem ui-monospace, SFMono-Regular, Menlo, monospace; cursor: pointer; flex-shrink: 0;
+  }
+  .fmv-hud button:disabled, .fmv-hud select:disabled, .fmv-hud input:disabled {
+    opacity: 0.42; cursor: not-allowed; pointer-events: none;
   }
   .fmv-debrief-strip {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.45rem;
