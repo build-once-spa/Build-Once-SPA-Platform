@@ -20,6 +20,7 @@ import type {
   WorkItemRef,
 } from '../tracker/index.ts';
 import { getCsvFlag, getOptionalFlag, parseRepoSlug } from './flagUtils.ts';
+import { checkGovernanceKillSwitch } from './killSwitch.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import { createTaskTrackerFromCli } from './taskTrackerFactory.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
@@ -46,6 +47,9 @@ function parseIssueNumbers(rawList: readonly string[] | undefined): number[] | n
 export async function handleTicketDelivery(
   event: GovernanceCliEvent,
 ): Promise<GovernanceCliResponse> {
+  const blocked = checkGovernanceKillSwitch(event, 'ticket-delivery');
+  if (blocked) return blocked;
+
   const eventFlag = getOptionalFlag(event.flags, 'event');
   if (!eventFlag || !isDeliveryEvent(eventFlag)) {
     return createGovFailure(

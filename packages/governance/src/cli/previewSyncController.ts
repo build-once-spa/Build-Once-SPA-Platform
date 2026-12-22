@@ -1,11 +1,15 @@
 import { syncChangesetPreview, type SyncPreviewTarget } from '../pr/previewSync.ts';
 import { createGitHubAppTokenProvider } from '../tracker/githubAppAuth.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from './flagUtils.ts';
+import { checkGovernanceKillSwitch } from './killSwitch.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
 
 /** Handles `build-once-gov sync-preview` to post sticky preview comments and backfill `## Testing Instructions`. */
 export async function handleSyncPreview(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const blocked = checkGovernanceKillSwitch(event, 'sync-preview');
+  if (blocked) return blocked;
+
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
   const previewUrl = getOptionalFlag(event.flags, 'preview-url')?.trim();

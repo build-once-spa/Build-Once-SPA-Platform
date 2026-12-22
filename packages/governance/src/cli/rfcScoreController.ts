@@ -2,6 +2,7 @@ import { resolveTargetSpec } from '../polyglot/targetMatrix.ts';
 import type { TargetLanguage, TargetRuntime, TargetSpec } from '../polyglot/types.ts';
 import { parseTypingStrictnessFlag } from '../polyglot/typingTopology.ts';
 import { formatRfcScoreMarkdown } from '../rfc/rfcScoreFormatters.ts';
+import { formatCompactRfcScore } from './compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
@@ -67,7 +68,9 @@ export async function handleRfcScore(event: GovernanceCliEvent): Promise<Governa
       sarifIn: getCsvFlag(event.flags, 'sarif-in'),
     });
 
-    const rawText = format === 'markdown' ? formatRfcScoreMarkdown(report) : undefined;
+    const rawText = event.flags['compact']
+      ? formatCompactRfcScore(report)
+      : (format === 'markdown' ? formatRfcScoreMarkdown(report) : undefined);
     if (!report.ok) {
       return createGovFailure(
         'RFC Compliance Failed',

@@ -69,11 +69,19 @@ export async function handleAgenticToolFloor(event: AgenticCliEvent): Promise<Ag
 
     const toolsArg = getFlag(event.flags, 'tools-json');
     const filtered = toolsArg ? filterMcpToolsForTaskClass(loadToolsJson(toolsArg, event.cwd), taskClass, { killSwitchActive }) : null;
+    const compact = Boolean(event.flags['compact']);
     const adapterMarkdown = event.flags['render-adapter'] ? renderToolFloorAdapterSection(taskClass) : undefined;
-    const summaryText = adapterMarkdown
-      ?? (filtered
-        ? `Tool floor (${taskClass}): ${filtered.exposedTools.length} exposed, ${filtered.blockedTools.length} blocked`
-        : renderToolFloorAdapterSection(taskClass));
+
+    const compactLine = filtered
+      ? `TOOL_FLOOR ${taskClass} exposed=${filtered.exposedTools.length} blocked=${filtered.blockedTools.length} ks=${killSwitchActive ? 'on' : 'off'}`
+      : `TOOL_FLOOR ${taskClass} allow=[${profile.allowedCapabilities.join(',')}] deny=[${profile.deniedCapabilities.join(',')}] ks=${killSwitchActive ? 'on' : 'off'}`;
+
+    const summaryText = compact
+      ? compactLine
+      : (adapterMarkdown
+        ?? (filtered
+          ? `Tool floor (${taskClass}): ${filtered.exposedTools.length} exposed, ${filtered.blockedTools.length} blocked`
+          : renderToolFloorAdapterSection(taskClass)));
 
     return {
       statusCode: 200,

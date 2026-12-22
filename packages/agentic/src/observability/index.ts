@@ -1,4 +1,9 @@
 export {
+  evaluateTelemetryAdvisories,
+  type TelemetryAdvisory,
+  type TelemetryAdvisoryOptions,
+} from './telemetryAdvisories.ts';
+export {
   DEFAULT_TELEMETRY_LEDGER_REL_PATH,
   appendSessionTelemetry,
   readSessionTelemetryLedger,

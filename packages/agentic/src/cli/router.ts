@@ -1,5 +1,6 @@
 import { loadGovernanceConfig } from '../context/index.ts';
 import { handleAgenticContext } from './contextController.ts';
+import { handleAgenticHandoff } from './handoffController.ts';
 import { handleAgenticObserve } from './observeController.ts';
 import { handleAgenticRoute } from './routeController.ts';
 import { handleAgenticToolFloor } from './toolFloorController.ts';
@@ -10,16 +11,17 @@ export const AGENTIC_CLI_USAGE = [
   'Usage: build-once-agentic <command> [flags]',
   '',
   'Commands:',
-  '  context <init|sync|check|handoff|render-profile> [--root <dir>] [--config <path>] [--dry-run] [--report] [--profile <cls|all>] [--kind <adapter>] [--out <file>] [--json] [--force] [--notes <file>]',
-  '  tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--json]',
-  '  observe <record|summary|pr-summary> [--repo <slug>] [--task-class <cls>] [--tool <id>] [--model <id>] [--cost-class <C0..C3>] [--ledger <path>] [--json]',
-  '  route --role <planner|executor|mechanical> --data <public-oss|private-repo|restricted-local> [--min-freedom <0..1|F0..F3>] [--region <code|offline>] [--pools-json <json|file>] [--policy <file>] [--json]',
+  '  context <init|sync|check|handoff|render-profile> [--root <dir>] [--config <path>] [--dry-run] [--report] [--profile <cls|all>] [--kind <adapter>] [--out <file>] [--compact] [--json] [--force] [--notes <file>]',
+  '  handoff --to <agy|claude-code|codex|gemini-cli|cursor|copilot|freebuff|opencode|aider> [--model <id>] [--task-class <cls>] [--role <tier>] [--data <public-oss|private-repo|restricted-local>] [--out <file>] [--verify-echo <str> --expected-digest <hex>] [--dry-run] [--compact] [--json]',
+  '  tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--compact] [--json]',
+  '  observe <record|summary|pr-summary> [--repo <slug>] [--task-class <cls>] [--tool <id>] [--model <id>] [--cost-class <C0..C3>] [--agy-remaining-pct <0..100>] [--ledger <path>] [--compact] [--json]',
+  '  route --role <planner|executor|mechanical> --data <public-oss|private-repo|restricted-local> [--min-freedom <0..1|F0..F3>] [--region <code|offline>] [--pools-json <json|file>] [--policy <file>] [--compact] [--json]',
   '  version | --version',
   '  help | --help',
 ].join('\n');
 
 /** Current `@build-once-spa/agentic` package version string. */
-export const AGENTIC_CLI_VERSION = '0.1.0';
+export const AGENTIC_CLI_VERSION = '0.3.0';
 
 /** Parses `--key value` and boolean `--flag` CLI arguments into a flat dictionary. */
 export function parseAgenticFlags(argv: readonly string[]): AgenticCliFlags {
@@ -78,6 +80,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
     body: { code: 200, type: 'OK', message: 'Version', data: { version: AGENTIC_CLI_VERSION } },
   }),
   context: handleAgenticContext,
+  handoff: handleAgenticHandoff,
   'tool-floor': handleAgenticToolFloor,
   observe: handleAgenticObserve,
   route: handleAgenticRoute,

@@ -1,0 +1,23 @@
+# Build-Once-SPA-Platform
+
+> Cloud-agnostic SPA runtime base-path, Vite/React/Vue adapters, multi-provider static hosting deploy/verify/rollback CLI, RFC-001..007 governance & stdio MCP server, and multi-tool agentic control plane.
+
+## Agent Fast-Start
+- [Agent Setup & 1-Block MCP Guide](docs/agent-setup.md): Truncation-proof setup for Antigravity, Claude Code, Codex CLI, Gemini CLI, Cursor, Copilot, Freebuff, OpenCode, and Aider/Ollama.
+- [Root README](README.md): Workspace topology, package map, and architecture overview.
+- [AGENTS.md](AGENTS.md): Always-loaded L0 invariants (`<= 16,384 B`).
+
+## Core Packages
+- [`@build-once-spa/agentic`](packages/agentic/README.md): Focused `RFC-007 §2` context profiles, 11-target cost/freedom router (`C0`–`C3`, `F0`–`F3`), privacy-guarded multi-tool `handoff --to <tool>` + Turn-1 `CONTEXT_ECHO`, least-privilege `tool-floor`, and JSONL `observe` telemetry with empirical quota advisories.
+- [`@build-once-spa/governance`](packages/governance/README.md): `rfc-score`, `lint`, `coverage-gate`, `check-changeset`, `ticket-delivery`, `--compact` 1-line/delta-only mode, uniform `AGENTIC_KILL_SWITCH=1`, and `<= 600`-token stdio MCP server (`build-once-gov mcp`).
+- [`@build-once-spa/deploy-cli`](packages/deploy-cli/README.md): `stamp`, `stamp-static`, `verify --browser`, `preview-cleanup`, and `rollback --auto-last-verified --verify-url <origin> --open-revert-pr`.
+- [`@build-once-spa/core`](packages/core/README.md): Runtime base-path resolution and asset URL joining.
+- [`@build-once-spa/vite`](packages/vite/README.md): Single-artifact Vite build plugin.
+- [`@build-once-spa/npm-publisher`](packages/npm-publisher/README.md): Topological registry-injectable npm publisher.
+
+## Key CLI Commands
+- `build-once-agentic route --role executor --data public-oss --compact`
+- `build-once-agentic handoff --to freebuff --task-class code-and-unit-test --data public-oss --compact`
+- `build-once-agentic observe summary --agy-remaining-pct 35 --compact`
+- `build-once-gov rfc-score --compact`
+- `build-once-gov mcp --task-class code-and-unit-test`

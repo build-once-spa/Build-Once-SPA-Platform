@@ -1,3 +1,8 @@
+import {
+  formatCompactCoverage,
+  formatCompactLint,
+  formatCompactQuality,
+} from './compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
@@ -22,16 +27,18 @@ export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceC
     readability: cfg.readability,
   });
 
+  const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;
   if (!report.ok) {
     return createGovFailure(
       'RFC-001 Lint Failed',
       `RFC-001 lint found ${report.violations.length} violation(s).`,
       422,
       report,
+      rawText,
     );
   }
 
-  return createGovSuccess('RFC-001 lint passed', report);
+  return createGovSuccess('RFC-001 lint passed', report, 200, rawText);
 }
 
 export async function handleCoverageGate(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
@@ -61,16 +68,18 @@ export async function handleCoverageGate(event: GovernanceCliEvent): Promise<Gov
     excludes: getCsvFlag(event.flags, 'exclude') ?? cfg.excludes,
   });
 
+  const rawText = event.flags['compact'] ? formatCompactCoverage(report) : undefined;
   if (!report.ok) {
     return createGovFailure(
       'Coverage Gate Failed',
       `Coverage gate failed: ${report.failures.join('; ')}`,
       422,
       report,
+      rawText,
     );
   }
 
-  return createGovSuccess('Coverage gate passed', report);
+  return createGovSuccess('Coverage gate passed', report, 200, rawText);
 }
 
 export async function handleCheckQuality(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
@@ -84,14 +93,16 @@ export async function handleCheckQuality(event: GovernanceCliEvent): Promise<Gov
     requiredTemplateSections: loaded.config.prPolicy.requiredTemplateSections,
   });
 
+  const rawText = event.flags['compact'] ? formatCompactQuality(result) : undefined;
   if (!result.ok) {
     return createGovFailure(
       'Quality Contract Failed',
       'Repository quality contract validation failed.',
       422,
       result,
+      rawText,
     );
   }
 
-  return createGovSuccess('Quality contract verified', result);
+  return createGovSuccess('Quality contract verified', result, 200, rawText);
 }
