@@ -1,5 +1,40 @@
 # @build-once-spa/governance
 
+## 0.2.0
+
+### Minor Changes
+
+- 99d8076: ### What Changed & Why It Matters
+  
+  Brings all six agentic control-plane pillars (`RFC-007`) to executable parity and enables seamless, privacy-safe adoption of alternative coding tools (`Freebuff`, `OpenCode`, `Claude Code`, `Codex CLI`, `Gemini CLI`, `Cursor`, `Copilot`, `Aider/Ollama`) while cutting agent token burn during verification loops:
+  
+  - **`@build-once-spa/agentic`:** Added top-level `build-once-agentic handoff --to <tool>` (`#60`, `RFC-006 §2.4`) with `403 PRIVACY_EGRESS_BLOCKED` fail-closed protection and deterministic Turn-1 `CONTEXT_ECHO` verification; expanded `DEFAULT_AGENT_TARGETS` from 7 to 11 tools; added decomposed focused sub-module matching in `DEFAULT_CONTEXT_PROFILES`; added empirical quota/cost advisories (`--agy-remaining-pct`) to `observe summary`; added `--compact` single-line output across commands; aligned `AGENTIC_CLI_VERSION` to `0.3.0`.
+  - **`@build-once-spa/governance`:** Added delta-first `--compact` mode (`lint`, `rfc-score`, `check-changeset`, `check-pr`, `check-quality`, `coverage-gate`); added zero-dependency `<= 600`-token stdio JSON-RPC 2.0 MCP server via `build-once-gov mcp [--task-class <cls>]` (`#37`); enforced uniform `AGENTIC_KILL_SWITCH=1` (`409 Kill Switch Active`) across remote mutating commands (`ticket-delivery`, `sync-parent-issue`, `setup-app-secrets`, and MCP `ticket_delivery`).
+  - **`@build-once-spa/deploy-cli` & CI:** Added `--verify-url <origin>` post-rollback SHA verification (`422` fail-closed on mismatch) to `rollback` and wired it into `reusable-firebase-hosting-deploy.yml`.
+  - **Agent-Native Discovery (`#36`):** Added root `llms.txt` and truncation-proof `docs/agent-setup.md` (`End of setup file.`).
+
+### Patch Changes
+
+- b055f41: ### What Changed & Why
+  
+  - **Problem:** In `bin/cli.mjs` across `@build-once-spa/governance`, `@build-once-spa/deploy-cli`, and `@build-once-spa/npm-publisher`, setting `process.exitCode = 1` lived inside the `else if (!response.ok)` branch after `if (typeof response.rawText === 'string')`. As a result, any failing command returning `rawText` (including `--compact` and `--format markdown` failures) exited with status `0` unless an explicit `response.exitCode` was set.
+  - **Fix:** Decoupled exit-code evaluation from stdout/stderr formatting (matching `@build-once-spa/agentic`) so explicit numeric `response.exitCode` takes precedence and any `!response.ok` result always exits with code `1`.
+  - **Verification:** Added a subprocess CLI regression test verifying that failing `--compact` commands return exit status `1` while passing `--compact` commands return exit status `0`.
+- a26cb2b: ### What Changed & Why
+  
+  Fixes parent Epic status drift where parent tickets remained stuck without `delivery:*` labels or in stale/unset GitHub Projects v2 columns when sub-issues progressed or completed:
+  
+  - **Deterministic Parent Delivery Rollup Lattice (`computeParentDeliveryRollup`):** Derives a parent Epic's `delivery:*` label, open/closed state, and ProjectV2 board column (`Verification Failed` > `Remediating` > `Live Verified` [100% complete] > `Merged (Pending Prod)` > `In Progress` [any child active/closed] > `Backlog` [0 active/closed]) from its children's states and labels, and supports direct Epic invocation as well as child-issue invocation.
+  - **Automatic Child-to-Parent Cascade & Multi-Token ProjectV2 Sync:** `applyDeliveryTransitionToGithub` (`ticket-delivery`) automatically rolls up deduplicated parent Epics on every child transition (`pr-opened`, `pr-merged`, `verification-failed`, `fix-pr-opened`, `live-verified`), and `syncIssueProjectV2Status` preserves `fallbackToken` (`SYNC_TOKEN` / `GH_TOKEN`) alongside GitHub App tokens so both org boards and personal Master ProjectV2 boards stay synced while skipping no-op mutations.
+  - **Multi-Repo Reconciliation & Drift Audit:** Added `sync-parent-issue --repos <o/r,...> [--reconcile-boards]` (`reconcileRepositoryTicketsAndBoards`) and `EPIC_STATUS_MISMATCH` detection in `auditTicketDrift`.
+- 02b28a7: ### What Changed & Why
+  
+  Enforces the RFC-001 Section 10.4 deployed-preview sign-off invariant on client-side changesets so PRs touching browser/UI/SPA source files cannot merge with local-only `npm test` instructions or unreplaced preview placeholders:
+  
+  - **Diff-Scoped Client Preview Testing Gate (`changesetPolicy.previewTesting`):** Validates that `## Testing Instructions` includes a live deployed sandbox/ephemeral preview `https://` URL (rejecting `localhost`, `github.com`/`gist.githubusercontent.com`, and unreplaced `<...>` placeholders) plus concrete **Happy Paths** and **Sad Paths / Edge Cases** steps. Enabled in `'error'` mode for `'spa-app'`, `'warn'` mode in bare defaults, and disabled for `'backend-service'` / `'docs-only'` presets.
+  - **Automated Preview Sync (`build-once-gov sync-preview` & `syncChangesetPreview`):** Upserts the idempotent `<!-- build-once-spa-preview-comment -->` sticky preview comment (with optional subpath links) and idempotently backfills `**Deployed Ephemeral Preview URL:**` inside `## Testing Instructions` across GitHub PRs and GitLab MRs.
+  - **Live Diff-Scoped CI Gate:** Updated `handleCheckPr` and reusable PR merge-gate workflows to pass `--provider github-pr --repo --pr` so CI evaluates real `changedFiles` and live PR descriptions.
+
 ## 0.1.12
 
 ### Patch Changes
