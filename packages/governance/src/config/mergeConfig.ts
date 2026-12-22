@@ -137,7 +137,8 @@ export function mergeGovernanceConfig(
       aiEndpoint: override.rfcScore?.aiEndpoint ?? base.rfcScore.aiEndpoint,
       aiModel: override.rfcScore?.aiModel ?? base.rfcScore.aiModel,
     },
-    prPolicy: mergePrPolicy(base.prPolicy, override.prPolicy),
+    prPolicy: mergePrPolicy(mergePrPolicy(base.prPolicy, override.prPolicy), override.changesetPolicy),
+    changesetPolicy: mergePrPolicy(mergePrPolicy(base.changesetPolicy, override.prPolicy), override.changesetPolicy),
     ticketSync: {
       apiBaseUrl: override.ticketSync?.apiBaseUrl ?? base.ticketSync.apiBaseUrl,
       graphqlUrl: override.ticketSync?.graphqlUrl ?? base.ticketSync.graphqlUrl,

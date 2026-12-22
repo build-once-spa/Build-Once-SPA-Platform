@@ -45,9 +45,15 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   },
 };
 
-/** Default PR template, body section, conventional title, size budget, safety, and ticket-link policy. */
-export const DEFAULT_PR_POLICY: ResolvedGovernanceConfig['prPolicy'] = {
-  templatePaths: ['.github/PULL_REQUEST_TEMPLATE.md', '.github/pull_request_template.md'],
+/** Default changeset template, body section, conventional title, size budget, safety, and ticket-link policy. */
+export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy'] = {
+  templatePaths: [
+    '.github/PULL_REQUEST_TEMPLATE.md',
+    '.github/pull_request_template.md',
+    '.gitlab/merge_request_templates/Default.md',
+    '.gitlab/merge_request_templates/default.md',
+    'PULL_REQUEST_TEMPLATE.md',
+  ],
   requiredTemplateSections: [
     'PR Checklist',
     'Overview',
@@ -121,6 +127,9 @@ export const DEFAULT_PR_POLICY: ResolvedGovernanceConfig['prPolicy'] = {
   },
 };
 
+/** @deprecated Use `DEFAULT_CHANGESET_POLICY` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
+export const DEFAULT_PR_POLICY = DEFAULT_CHANGESET_POLICY;
+
 /** Default issue-tracker API coordinates, parent rollup behavior, and drift audit policy. */
 export const DEFAULT_TICKET_SYNC_POLICY: ResolvedGovernanceConfig['ticketSync'] = {
   apiBaseUrl: 'https://api.github.com',
@@ -177,7 +186,8 @@ export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
     aiEndpoint: DEFAULT_RFC_SOURCE_CONFIG.aiEndpoint,
     aiModel: DEFAULT_RFC_SOURCE_CONFIG.aiModel,
   },
-  prPolicy: DEFAULT_PR_POLICY,
+  prPolicy: DEFAULT_CHANGESET_POLICY,
+  changesetPolicy: DEFAULT_CHANGESET_POLICY,
   ticketSync: DEFAULT_TICKET_SYNC_POLICY,
   aiContext: DEFAULT_AI_CONTEXT_CONFIG,
 };

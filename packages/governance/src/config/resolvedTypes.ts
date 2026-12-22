@@ -92,6 +92,7 @@ export interface ResolvedGovernanceConfig {
       readonly allowCrossRepo: boolean;
     };
   };
+  readonly changesetPolicy: ResolvedGovernanceConfig['prPolicy'];
   readonly ticketSync: {
     readonly apiBaseUrl: string;
     readonly graphqlUrl: string;

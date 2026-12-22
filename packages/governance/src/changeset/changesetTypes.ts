@@ -1,0 +1,81 @@
+/** Supported code-hosting and local diff providers for `ChangesetProviderAdapter`. */
+export type ChangesetProviderKind = 'github-pr' | 'gitlab-mr' | 'local-git';
+
+/** Provider-specific reference locating a changeset to inspect. */
+export type ChangesetRef =
+  | {
+      readonly provider: 'github-pr';
+      readonly owner: string;
+      readonly repo: string;
+      readonly number: number;
+    }
+  | {
+      readonly provider: 'gitlab-mr';
+      readonly projectPath: string;
+      readonly iid: number;
+    }
+  | {
+      readonly provider: 'local-git';
+      readonly baseRef?: string;
+      readonly headRef?: string;
+    };
+
+/** Changed file metadata evaluated for diff-size budgets and publish-safety hygiene. */
+export interface ChangesetFileDiff {
+  readonly path: string;
+  readonly additions?: number;
+  readonly deletions?: number;
+  readonly patch?: string;
+}
+
+/** Canonical provider-agnostic changeset payload evaluated by `evaluateChangeset`. */
+export interface ChangesetInput {
+  readonly title: string;
+  readonly body: string;
+  readonly author?: string;
+  readonly headBranch?: string;
+  readonly baseBranch?: string;
+  readonly labels?: readonly string[];
+  readonly linkedTicketRefs?: readonly string[];
+  /** @deprecated Use `linkedTicketRefs` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
+  readonly linkedIssueRefs?: readonly string[];
+  readonly changedFiles?: readonly ChangesetFileDiff[];
+  readonly provider?: ChangesetProviderKind;
+  readonly url?: string;
+}
+
+/** Machine-readable policy finding codes emitted by `evaluateChangeset`. */
+export type ChangesetFindingCode =
+  | 'MISSING_BODY_SECTIONS'
+  | 'INVALID_CONVENTIONAL_TITLE'
+  | 'MISSING_TICKET_LINK'
+  | 'DIFF_SIZE_WARN'
+  | 'DIFF_SIZE_MAX'
+  | 'FORBIDDEN_FILE'
+  | 'FORBIDDEN_CONTENT'
+  | 'MISSING_VISUAL_EVIDENCE'
+  | 'RELATIVE_VISUAL_EVIDENCE_PATH'
+  | 'OPERATIONAL_CHECKLIST_WARN'
+  | 'OPERATIONAL_CHECKLIST_ERROR';
+
+/** Individual check violation or warning emitted by `evaluateChangeset`. */
+export interface ChangesetFinding {
+  readonly code: ChangesetFindingCode;
+  readonly severity: 'error' | 'warn';
+  readonly message: string;
+}
+
+/** Structured evaluation summary returned by `evaluateChangeset`. */
+export interface ChangesetReport {
+  readonly ok: boolean;
+  readonly ticketExemptReason: string | null;
+  readonly detectedTicketRefs: readonly string[];
+  readonly countedDiffLines: number;
+  readonly findings: readonly ChangesetFinding[];
+}
+
+/** Provider-agnostic port implemented by GitHub PR, GitLab MR, and local git diff adapters. */
+export interface ChangesetProviderAdapter {
+  readonly provider: ChangesetProviderKind;
+  getChangeset(ref: ChangesetRef): Promise<ChangesetInput>;
+}

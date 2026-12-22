@@ -1,5 +1,6 @@
 export {
   DEFAULT_AI_CONTEXT_CONFIG,
+  DEFAULT_CHANGESET_POLICY,
   DEFAULT_COVERAGE_THRESHOLDS,
   DEFAULT_GOVERNANCE_CONFIG,
   DEFAULT_LINT_CONFIG,
@@ -20,6 +21,7 @@ export type {
   AiContextRfcConfig,
   AiContextTarget,
   AiContextTargetKind,
+  ChangesetPolicyConfig,
   ConventionalTitleConfig,
   CoverageConfig,
   DiffSizeBudgetConfig,
