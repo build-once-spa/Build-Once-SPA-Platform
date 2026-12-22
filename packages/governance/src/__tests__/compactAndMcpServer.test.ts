@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   GOV_MCP_TOOLS,
   dispatchGovernanceCli,
@@ -112,5 +115,27 @@ describe('@build-once-spa/governance — --compact mode, stdio MCP server & unif
     const csFail = await dispatchGovernanceCli(['check-changeset', '--title', 'bad title', '--body', '', '--compact']);
     assert.equal(csFail.ok, false);
     assert.ok(csFail.rawText?.startsWith('FAIL check-changeset:'));
+  });
+
+  it('returns non-zero process exit status 1 from bin/cli.mjs when a --compact or rawText command fails', () => {
+    const cliPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../bin/cli.mjs');
+
+    const failRun = spawnSync(
+      process.execPath,
+      [cliPath, 'check-changeset', '--title', 'bad title', '--body', '', '--compact'],
+      { encoding: 'utf8' },
+    );
+
+    assert.equal(failRun.status, 1, `Expected exit 1 on failing --compact command, got ${failRun.status}`);
+    assert.ok(failRun.stdout.trim().startsWith('FAIL check-changeset:'), `Unexpected stdout: ${failRun.stdout}`);
+
+    const passRun = spawnSync(
+      process.execPath,
+      [cliPath, 'mcp', '--task-class', 'read-only-audit', '--describe', '--compact'],
+      { encoding: 'utf8' },
+    );
+
+    assert.equal(passRun.status, 0, `Expected exit 0 on passing --compact command, got ${passRun.status}`);
+    assert.ok(passRun.stdout.includes('MCP build-once-gov'), `Unexpected stdout: ${passRun.stdout}`);
   });
 });
