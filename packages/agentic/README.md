@@ -8,7 +8,7 @@
 [![Node >= 22.18](https://img.shields.io/badge/Node-%3E%3D22.18-brightgreen.svg)](../../.nvmrc)
 [![Zero Framework](https://img.shields.io/badge/Dependencies-Governance_Core-0ea5e9.svg)](../governance/README.md)
 
-**Jump to:** [**Problem Solved →**](#problem-solved) · [**Quickstart →**](#quickstart) · [**Configuration & Data Contract →**](#configuration--data-contract) · [**CLI Commands & Exit Codes →**](#cli-commands-flags--exit-codes) · [**Migration from `build-once-gov context` →**](#migration-from-build-once-gov-context)
+**Jump to:** [**Problem Solved →**](#problem-solved) · [**Quickstart →**](#quickstart) · [**Configuration & Data Contract →**](#configuration--data-contract) · [**Cost & Freedom Router (`resolveAgentTarget`) →**](#cost-freedom--zero-lockout-router-resolveagenttarget) · [**CLI Commands & Exit Codes →**](#cli-commands-flags--exit-codes) · [**Migration from `build-once-gov context` →**](#migration-from-build-once-gov-context)
 
 </div>
 
@@ -83,9 +83,38 @@ export default defineAgenticConfig({
 ### Exported Interfaces & Functions
 
 All interfaces are exported from `@build-once-spa/agentic` (`src/index.ts`):
-- **Config & Context API:** `defineAgenticConfig`, `loadGovernanceConfig`, `initContext`, `syncContext`, `checkContext`, `buildHandoff`, `writeHandoff`, `probeGitState`, `loadContextSources`, `renderContextBody`, `renderForKind`, `resolveRfcPin`, `pinFromManifest`, `buildContextReport`, `formatContextReport`.
-- **CLI API:** `runAgenticCli`, `dispatchAgenticCli`, `parseAgenticFlags`, `createAgenticServices`, `handleAgenticContext`, `AGENTIC_CLI_USAGE`, `AGENTIC_CLI_VERSION`.
-- **TypeScript Contracts:** `AiContextConfig`, `ContextSources`, `ContextModule`, `EnvironmentFact`, `ContextFinding`, `ContextFindingCode`, `ContextFindingSeverity`, `ContextReport`, `RenderedTarget`, `RfcPin`, `ManifestLoader`, `HandoffProbe`, `AgenticCliEvent`, `AgenticCliFlags`, `AgenticCliResponse`, `AgenticCliServices`.
+- **Config & Context API:** `defineAgenticConfig`, `loadGovernanceConfig`, `initContext`, `syncContext`, `checkContext`, `buildHandoff`, `writeHandoff`, `defaultHandoffProbe`, `loadContextSources`, `renderContextBody`, `renderForKind`, `resolveRfcPin`, `pinFromManifest`, `buildContextReport`, `formatContextReport`.
+- **Router API:** `resolveAgentTarget`, `resolveEffectivePolicy`, `matchesSimpleGlob`, `normalizeFreedomFloor`, `DEFAULT_AGENT_TARGETS`, `DEFAULT_ROUTING_POLICY`, `FREEDOM_TIER_FLOORS`, `ROLE_CAPABILITY_FLOORS`, `COST_CLASS_RANK`.
+- **CLI API:** `runAgenticCli`, `dispatchAgenticCli`, `parseAgenticFlags`, `createAgenticServices`, `handleAgenticContext`, `handleAgenticRoute`, `AGENTIC_CLI_USAGE`, `AGENTIC_CLI_VERSION`.
+- **TypeScript Contracts:** `AiContextConfig`, `ContextSources`, `ContextModule`, `EnvironmentFact`, `ContextFinding`, `ContextFindingCode`, `ContextFindingSeverity`, `ContextReport`, `RenderedTarget`, `RfcPin`, `ManifestLoader`, `HandoffProbe`, `TaskProfile`, `QuotaPoolSnapshot`, `PoolQuotaStatus`, `RoutingPolicy`, `RoutingPolicyOverride`, `AgentTargetSpec`, `ResolvedAgentRoute`, `RejectedCandidateReason`, `OptimizationAdvisory`, `AgentRoleTier`, `DataClassification`, `CostClass`, `FreedomTier`, `AgenticCliEvent`, `AgenticCliFlags`, `AgenticCliResponse`, `AgenticCliServices`.
+
+---
+
+## Cost, Freedom & Zero-Lockout Router (`resolveAgentTarget`)
+
+`resolveAgentTarget(task: TaskProfile, poolState: QuotaPoolSnapshot, policy?: RoutingPolicy): ResolvedAgentRoute` eliminates multi-day quota lockouts (`429 RESOURCE_EXHAUSTED`), offloads mechanical work from frontier pools to `$0` tiers, and handles false-positive refusals or offline/regional constraints deterministically.
+
+> [!IMPORTANT]
+> **Sanctioned-Selection Boundary:** `freedomScore` and `FreedomTier` (`F0`–`F3`) govern **sanctioned model, open-source harness, and local open-weight runtime selection only**. They never authorize bypassing OS/sandbox access controls, authentication, CAPTCHAs, or `RFC-004 §3.2` privacy/legal rules.
+
+### Hard Filters (`MUST`, Never Relaxed for Cost)
+
+1. **Privacy Egress Guard (`RFC-004 §3.2`):** Ad-funded or training-retaining `C1_HOSTED_FREE` tiers (`freebuff-cli`, `opencode-zen-free`) are allowed on `public-oss` only and hard-blocked on `private-repo` and `restricted-local`. `restricted-local` permits `C0_LOCAL_FREE` exclusively.
+2. **Capability & Untruncated Context Floor:** Target must support `task.roleTier`, satisfy `maxContextBytes >= contextBytesRequired` (default `16,384` B), and meet `capabilityScore >= minCapability` (`planner: 0.88`, `executor: 0.70`, `mechanical: 0.60`).
+3. **Quota Liveness & PAYG Cap:** Skips any pool with `now < exhaustedUntil` or `remainingPct <= 0`, and enforces `maxPaygUsdPerMtok` / `remainingBudgetUsd > 0` on `C3_PAYG_METERED`.
+4. **Operational Freedom (`F0`–`F3`), Region/Offline & `refusal-fallback`:** Enforces `freedomScore >= minFreedom` (`F0=0.00`, `F1=0.35`, `F2=0.65`, `F3=0.85`), requires `offlineCapable` when `regionCode === 'offline'`, excludes `previousRefusalTargetIds`, and escalates the floor to `>= F2_OPEN_ROUTED_API` (`0.65`) on `refusalFallback`.
+
+### `RoutingPolicy` Schema
+
+| Field | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `targets` | `readonly AgentTargetSpec[]` | `DEFAULT_AGENT_TARGETS` (7 tools) | Candidate catalog (`ollama-local-coder`, `freebuff-cli`, `opencode-zen-free`, `github-copilot-free`, `antigravity-gemini-pool`, `antigravity-third-party-pool`, `byok-open-routed-payg`). |
+| `defaultMinFreedom` | `number \| FreedomTier` | `0.35` (`F1_MANAGED_COMMERCIAL`) | Minimum operational freedom score `[0, 1]` before task/override escalation. |
+| `failoverThresholdPct` | `number` | `20` | Remaining quota `%` below which `C2` pools are penalized so sibling healthy `C2` pools take over before `429`. |
+| `maxPaygUsdPerMtok` | `number` | `5.0` | Hard per-MTok ceiling for `C3_PAYG_METERED` burst targets. |
+| `costWeight` / `capabilityWeight` / `freedomWeight` | `number` | `0.45` / `0.35` / `0.20` | Multi-objective scoring weights across passing candidates. |
+| `allowCopilotPrivateRepo` | `boolean` | `false` | Opt-in flag allowing `github-copilot-free` on `private-repo` (never `restricted-local`). |
+| `overrides` | `readonly RoutingPolicyOverride[]` | `[]` | Per-`repo`, `pathGlobs`, `taskClass`, and `roleTier` overrides for floors, weights, preferred/disabled targets. |
 
 ---
 
@@ -97,6 +126,7 @@ All interfaces are exported from `@build-once-spa/agentic` (`src/index.ts`):
 | `build-once-agentic context sync` | `--root <dir>`, `--config <path>`, `--dry-run`, `--report`, `--json` | `0` ok · `2` missing `.ai/core.md` or config error |
 | `build-once-agentic context check` | `--root <dir>`, `--config <path>`, `--report`, `--json` | `0` ok (`0` errors) · `1` drift/budget/safety findings · `2` usage/config error |
 | `build-once-agentic context handoff` | `--root <dir>`, `--config <path>`, `--notes <file>`, `--dry-run`, `--json` | `0` ok · `2` missing notes file or config error |
+| `build-once-agentic route` | `--role <planner\|executor\|mechanical>`, `--data <public-oss\|private-repo\|restricted-local>`, `--context-bytes <n>`, `--min-freedom <0..1\|F0..F3>`, `--region <code\|offline>`, `--repo <owner/repo>`, `--file <path>`, `--task-class <cls>`, `--current-target <id>`, `--refusal-from <csv>`, `--refusal-fallback`, `--pools-json <json\|file>`, `--policy <file>`, `--json` | `0` route resolved · `1` no eligible candidate · `2` usage/JSON error |
 | `build-once-agentic version` / `--version` | — | `0` ok |
 | `build-once-agentic help` / `--help` | — | `0` ok |
 
