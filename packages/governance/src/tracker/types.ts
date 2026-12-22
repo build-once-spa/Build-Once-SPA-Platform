@@ -38,6 +38,7 @@ export interface SubIssueNode {
   readonly title: string;
   readonly state: 'OPEN' | 'CLOSED';
   readonly url: string;
+  readonly labels?: readonly string[];
 }
 
 /** Normalized parent Epic and sibling sub-issues returned for parent rollup evaluation. */
@@ -79,12 +80,19 @@ export interface ParentSyncResult {
   readonly totalCount: number;
   readonly closedParent: boolean;
   readonly updatedComment: boolean;
+  readonly parentDeliveryState?: string;
+  readonly boardColumn?: string;
+  readonly syncedProjects?: number;
   readonly summary: string;
 }
 
 /** Individual synchronization drift anomaly detected across monitored repositories. */
 export interface DriftAnomaly {
-  readonly kind: 'UNLINKED_MERGED_PR' | 'OPEN_ISSUE_WITH_MERGED_PR' | 'OPEN_EPIC_ALL_SUBISSUES_CLOSED';
+  readonly kind:
+    | 'UNLINKED_MERGED_PR'
+    | 'OPEN_ISSUE_WITH_MERGED_PR'
+    | 'OPEN_EPIC_ALL_SUBISSUES_CLOSED'
+    | 'EPIC_STATUS_MISMATCH';
   readonly repo: string;
   readonly number: number;
   readonly title: string;
