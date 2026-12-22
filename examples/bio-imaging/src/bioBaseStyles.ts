@@ -41,7 +41,7 @@ export const BIO_BASE_STYLES = `
   .drawer-head { display: flex; justify-content: space-between; align-items: center; }
   .drawer-nav { display: grid; gap: 0.45rem; }
   .drawer-nav a { padding: 0.6rem 0.75rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--rim); color: var(--text); font-size: 0.86rem; }
-  .wrap { max-width: 1260px; margin: 0 auto; padding: 1.25rem 1rem 2.75rem; display: grid; gap: 1.15rem; min-width: 0; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 1rem 1rem 2.75rem; display: grid; gap: 1rem; min-width: 0; }
   .banner {
     background: linear-gradient(135deg, rgba(18, 24, 38, 0.96), rgba(11, 14, 22, 0.96));
     border: 1px solid var(--rim-strong); box-shadow: var(--rim-specular); border-radius: 18px;

@@ -83,3 +83,19 @@ export {
 export { CLINICAL_PERSPECTIVES, DEFENSE_PERSPECTIVES } from './perspectivePresets.ts';
 export { BIO_PERSPECTIVES } from './perspectivePresetsBio.ts';
 export { FINANCE_PERSPECTIVES } from './perspectivePresetsFinance.ts';
+export {
+  bindInPageSectionNav,
+  type InPageNavAnchorLike,
+  type InPageNavElementLike,
+  type InPageNavRootLike,
+} from './inPageNav.ts';
+export {
+  BIO_GLOSSARY,
+  CLINICAL_GLOSSARY,
+  FINANCE_GLOSSARY,
+  attachDemoGlossary,
+  buildGlossaryDictionary,
+  ensureGlossaryElementsRegistered,
+  renderDemoGlossaryPanel,
+  type DemoGlossaryInput,
+} from './demoGlossary.ts';

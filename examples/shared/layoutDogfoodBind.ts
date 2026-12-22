@@ -69,6 +69,7 @@ export function bindLayoutDogfoodDrawer(
 
   rootEl.querySelectorAll<HTMLButtonElement>('[data-dogfood-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (controller.getLayout().strictBinding) return;
       const preset = DOGFOOD_DEVICE_PRESETS.find((p) => p.id === btn.dataset['dogfoodPreset']);
       if (!preset) return;
 
@@ -84,27 +85,34 @@ export function bindLayoutDogfoodDrawer(
   });
 
   const applyCustomDims = (w: number, h: number): void => {
+    if (controller.getLayout().strictBinding) return;
+
     state.activePresetId = null;
     state.simWidth = Math.min(1920, Math.max(320, Math.round(w || 1280)));
     state.simHeight = Math.min(1440, Math.max(360, Math.round(h || 720)));
+
     controller.setStrictBinding(false);
     controller.setSimulatedViewport({ width: state.simWidth, height: state.simHeight });
     onRerender();
   };
 
   rootEl.querySelector<HTMLInputElement>('#dogfood-width')?.addEventListener('change', (e) => {
+    if (controller.getLayout().strictBinding) return;
     applyCustomDims(Number((e.target as HTMLInputElement).value), state.simHeight);
   });
 
   rootEl.querySelector<HTMLInputElement>('#dogfood-height')?.addEventListener('change', (e) => {
+    if (controller.getLayout().strictBinding) return;
     applyCustomDims(state.simWidth, Number((e.target as HTMLInputElement).value));
   });
 
   rootEl.querySelector('#btn-dogfood-rotate')?.addEventListener('click', () => {
+    if (controller.getLayout().strictBinding) return;
     applyCustomDims(state.simHeight, state.simWidth);
   });
 
   rootEl.querySelector<HTMLInputElement>('#dogfood-scale')?.addEventListener('input', (e) => {
+    if (controller.getLayout().strictBinding) return;
     const scale = Number((e.target as HTMLInputElement).value);
     state.activePresetId = null;
     state.simWidth = scaleToContainerWidth(scale);
@@ -141,12 +149,20 @@ export function bindLayoutDogfoodDrawer(
   };
 }
 
-/** Binds clicks and roving keyboard focus for the segmented Role-Perspective Switcher (`[data-role-tab]`). */
+/** Binds clicks, `<details>` toggle persistence, and roving keyboard focus for the 6-Role Switcher (`[data-role-tab]`). */
 export function bindRolePerspectiveTabs(
   rootEl: HTMLElement,
   onSelect: (id: RolePerspectiveId) => void,
   onFocusRestore?: (selector: string) => void,
+  onToggleOpen?: (open: boolean) => void,
 ): void {
+  const disclosure = rootEl.querySelector<HTMLDetailsElement>('#role-perspectives');
+  if (disclosure && onToggleOpen) {
+    disclosure.addEventListener('toggle', () => {
+      onToggleOpen(disclosure.open);
+    });
+  }
+
   const validIds: ReadonlySet<string> = new Set([
     'designer',
     'staff',
@@ -161,6 +177,7 @@ export function bindRolePerspectiveTabs(
     btn.addEventListener('click', () => {
       const id = btn.dataset['roleTab'] ?? '';
       if (validIds.has(id)) {
+        if (disclosure && onToggleOpen) onToggleOpen(disclosure.open);
         persistDemoLens(id as RolePerspectiveId);
         onSelect(id as RolePerspectiveId);
       }
@@ -186,6 +203,7 @@ export function bindRolePerspectiveTabs(
     const target = tabs[nextIdx];
     const id = target?.dataset['roleTab'];
     if (target && id && validIds.has(id)) {
+      if (disclosure && onToggleOpen) onToggleOpen(disclosure.open);
       onFocusRestore?.(`button[data-role-tab="${id}"]`);
       persistDemoLens(id as RolePerspectiveId);
       onSelect(id as RolePerspectiveId);

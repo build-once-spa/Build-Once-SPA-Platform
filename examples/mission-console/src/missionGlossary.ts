@@ -1,4 +1,4 @@
-import { MISSION_ICONS } from './missionInteractions.ts';
+import { buildGlossaryDictionary, renderDemoGlossaryPanel } from '../../shared/index.ts';
 
 /** Formal expansion and plain-English explanation for a defense/cloud domain term. */
 export interface MissionGlossaryTerm {
@@ -61,26 +61,14 @@ export const MISSION_GLOSSARY_TERMS: ReadonlyArray<MissionGlossaryTerm> = Object
   },
 ]);
 
-function esc(raw: string): string {
-  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
+/** `@openwebclient/ui-kit` dictionary derived from the authoritative defense & GovCloud glossary terms. */
+export const MISSION_GLOSSARY_DICT = buildGlossaryDictionary(MISSION_GLOSSARY_TERMS);
 
-/** Renders a compact collapsible formal + plain-English glossary panel for cold readers. */
+/** Renders a compact collapsible bottom formal + plain-English glossary panel for cold readers. */
 export function renderMissionGlossaryHtml(): string {
-  return `
-    <details class="glossary-panel" aria-label="Terminology and Plain-English Reference">
-      <summary class="glossary-summary">
-        <span><strong>Terminology &amp; Plain-English Reference</strong> — Formal expansions &amp; clear meanings for ${MISSION_GLOSSARY_TERMS.length} defense, GovCloud &amp; flight-test terms</span>
-        <span class="badge-chip" style="display:inline-flex;align-items:center;gap:0.35rem;"><span>Click to Expand</span>${MISSION_ICONS['chevronDown']}</span>
-      </summary>
-      <div class="glossary-grid">
-        ${MISSION_GLOSSARY_TERMS.map(
-          (item) => `<div class="glossary-card">
-            <div class="glossary-term"><strong>${esc(item.term)}</strong> <span class="glossary-formal">— ${esc(item.formalExpansion)}</span></div>
-            <div class="glossary-plain">${esc(item.plainLanguage)}</div>
-          </div>`,
-        ).join('')}
-      </div>
-    </details>
-  `;
+  return renderDemoGlossaryPanel(
+    MISSION_GLOSSARY_DICT,
+    'Terminology & Plain-English Reference',
+    'Formal expansions & clear meanings for defense, GovCloud & flight-test terms',
+  );
 }

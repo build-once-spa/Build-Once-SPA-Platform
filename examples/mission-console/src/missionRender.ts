@@ -5,7 +5,6 @@ import {
   renderDemoThemeToggleButton,
   renderDogfoodTriggerButton,
   renderGuidedTourBar,
-  renderHeroLensStrip,
   renderLayoutDogfoodDrawer,
   renderRolePerspectiveSection,
   resolveDisplayLayout,
@@ -47,6 +46,7 @@ export interface MissionConsoleModel {
   calcEnclaves: number;
   calcReleasesPerMonth: number;
   activeRole?: RolePerspectiveId;
+  rolePerspectiveOpen?: boolean;
   layout?: ResolvedDisplayLayout;
   dogfood?: DogfoodDrawerState;
   tour?: GuidedTourState;
@@ -121,7 +121,13 @@ export function renderMissionConsoleHtml(vm: MissionConsoleModel): string {
         </div>
         <button type="button" class="primary" id="btn-cold-start-audit">${vm.boundaryVerdicts.length > 0 ? `Re-Run 4-Enclave Audit (${vm.boundaryVerdicts.length} Logged)` : 'Run 4-Enclave Audit Now'}</button>
       </header>
-      ${renderHeroLensStrip(DEFENSE_PERSPECTIVES, vm.activeRole ?? 'staff')}
+      ${renderRolePerspectiveSection(
+        DEFENSE_PERSPECTIVES,
+        vm.activeRole ?? 'staff',
+        '6-Role Stakeholder Deep Dive',
+        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect zero-rebuild ATO parity, offline EO/IR flight-test video, and zero-NAT GovCloud hosting.',
+        Boolean(vm.rolePerspectiveOpen),
+      )}
       ${renderGuidedTourBar('Verify Zero-Rebuild Enclave Parity in 3 Clicks', MISSION_TOUR_STEPS, tour)}
       <section class="cold-start-strip" aria-label="30-Second Guided Walk-In Proof">
         <div class="panel-head">
@@ -135,7 +141,6 @@ export function renderMissionConsoleHtml(vm: MissionConsoleModel): string {
           <div class="cold-step"><strong>3. Test Offline <abbr title="Full-Motion Video">FMV</abbr>:</strong> Switch Daylight / <abbr title="Forward-Looking Infrared thermal sensor">FLIR</abbr> / Local Video, step frames (<code>-1/+1</code>), tag anomalies &amp; export JSON.</div>
         </div>
       </section>
-      ${renderMissionGlossaryHtml()}
       <section class="panel" id="enclave-promotion" aria-label="Air-Gapped Low-to-High Enclave Promotion">
         <div class="panel-head">
           <h2>1. Air-Gapped Low-to-High Enclave Promotion (Sky-High Overview → Isolated Probe)</h2>
@@ -180,12 +185,7 @@ export function renderMissionConsoleHtml(vm: MissionConsoleModel): string {
       </section>
       ${renderFmvConsoleSection(vm)}
       ${renderRoiSection(vm)}
-      ${renderRolePerspectiveSection(
-        DEFENSE_PERSPECTIVES,
-        vm.activeRole ?? 'staff',
-        '4. 6-Role Deep Dive & Enclave Economics',
-        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect zero-rebuild ATO parity, offline EO/IR flight-test video, and zero-NAT GovCloud hosting.',
-      )}
+      ${renderMissionGlossaryHtml()}
     </main>
     ${renderLayoutDogfoodDrawer(layout, dogfood)}
   `;

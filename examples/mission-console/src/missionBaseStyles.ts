@@ -96,7 +96,7 @@ export const MISSION_BASE_STYLES = `
     color: var(--text); text-decoration: none; font-weight: 500; font-size: 0.9rem;
     background: var(--surface-inset); border: 1px solid var(--rim); touch-action: manipulation;
   }
-  .wrap { width: min(1140px, 100% - 32px); margin: 0 auto; padding: 1.75rem 0 4rem; display: grid; gap: 1.25rem; min-width: 0; }
+  .wrap { width: min(1140px, 100% - 32px); margin: 0 auto; padding: 1rem 0 3.5rem; display: grid; gap: 1rem; min-width: 0; }
   .hero { padding: 0 0 1.25rem; border-bottom: 1px solid var(--rim); min-width: 0; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; }
   .kicker { display: inline-flex; align-items: center; gap: 0.45rem; font: 600 0.72rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.55rem; }
   h1, h2, h3 { text-wrap: balance; }

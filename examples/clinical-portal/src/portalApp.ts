@@ -1,10 +1,12 @@
 import { resolveBasePath, resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import {
+  CLINICAL_GLOSSARY,
   applyDemoTheme,
+  attachDemoGlossary,
   bindContainerDisplayMatrix,
   bindDemoThemeToggle,
   bindGuidedTourBar,
-  bindHeroLensStrip,
+  bindInPageSectionNav,
   bindLayoutDogfoodDrawer,
   bindRolePerspectiveTabs,
   createGuidedTourState,
@@ -41,6 +43,7 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
   const dogfood = createInitialDogfoodState();
   const tour = createGuidedTourState();
   let activeRole: RolePerspectiveId = resolveInitialDemoLens();
+  let rolePerspectiveOpen = false;
 
   const realBasePath = resolveBasePath();
   const calcState = { calcTenants: 4, calcSeats: 10 };
@@ -82,7 +85,7 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
       previewUnlocked: state.previewUnlocked, abacViewMode: state.abacViewMode,
       activePrincipal: state.activePrincipal, versionSha, cases: state.cases, auditLog: state.auditLog,
       suiteSummary: state.suiteSummary, networkProof, calcTenants: calcState.calcTenants, calcSeats: calcState.calcSeats,
-      activeRole, layout: displayCtrl.getLayout(), dogfood, tour,
+      activeRole, rolePerspectiveOpen, layout: displayCtrl.getLayout(), dogfood, tour,
     });
 
     bindPortalActionControls(rootEl, state, realBasePath, () => {
@@ -98,9 +101,15 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
       markTourStepComplete(tour, 'switch-role');
       render();
     };
-    bindHeroLensStrip(rootEl, onRoleChange, (sel) => { pendingFocusSelector = sel; });
-    bindRolePerspectiveTabs(rootEl, onRoleChange, (sel) => { pendingFocusSelector = sel; });
+    bindRolePerspectiveTabs(
+      rootEl,
+      onRoleChange,
+      (sel) => { pendingFocusSelector = sel; },
+      (open) => { rolePerspectiveOpen = open; },
+    );
 
+    bindInPageSectionNav(rootEl);
+    attachDemoGlossary(rootEl, CLINICAL_GLOSSARY);
     bindRovingTablists(rootEl, (sel) => { pendingFocusSelector = sel; });
     cleanupDrawer = bindMobileDrawer(rootEl);
     cleanupDogfood = bindLayoutDogfoodDrawer(rootEl, displayCtrl, dogfood, render);

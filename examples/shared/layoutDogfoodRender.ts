@@ -26,6 +26,11 @@ export function renderLayoutDogfoodDrawer(layout: ResolvedDisplayLayout, state: 
   const sweep = state.sweepResult;
   const sweepClass = sweep ? (sweep.passed ? 'dogfood-sweep-status pass' : 'dogfood-sweep-status fail') : 'dogfood-sweep-status';
   const sweepText = sweep ? sweep.summary : 'Click Run 0->1 Sweep to verify 0 overflows across 320px..1920px.';
+  const locked = layout.strictBinding;
+  const disabledAttrs = locked ? ' disabled aria-disabled="true"' : '';
+  const lockNote = locked
+    ? '<span class="dogfood-lock-note" id="dogfood-lock-reason">Strict Binding is ON — turn Strict Binding OFF to unlock device presets, custom W×H, rotation, and 0→1 scrubbing.</span>'
+    : '<span class="dogfood-meta">Override active — simulate any device preset, W×H dimension, or 0→1 scale below.</span>';
 
   return `
     <aside id="layout-dogfood-drawer" class="dogfood-drawer" role="dialog" aria-label="Layout & Device Dogfooding Inspector" ${state.isOpen ? '' : 'hidden'}>
@@ -42,30 +47,30 @@ export function renderLayoutDogfoodDrawer(layout: ResolvedDisplayLayout, state: 
       <div class="dogfood-grid">
         <div class="dogfood-card">
           <span class="dogfood-label">1. Strict Binding Flag</span>
-          <button type="button" id="btn-dogfood-strict" class="${layout.strictBinding ? 'active' : ''}" aria-pressed="${layout.strictBinding}">
-            ${layout.strictBinding ? 'Strict Binding: ON (Auto ResizeObserver)' : 'Strict Binding: OFF (Dogfood Override)'}
+          <button type="button" id="btn-dogfood-strict" class="${locked ? 'active' : ''}" aria-pressed="${locked}">
+            ${locked ? 'Strict Binding: ON (Auto ResizeObserver)' : 'Strict Binding: OFF (Dogfood Override)'}
           </button>
-          <span class="dogfood-meta">Lock snaps back to live container geometry immediately.</span>
+          ${lockNote}
         </div>
         <div class="dogfood-card">
           <span class="dogfood-label">2. Real DeviceContext Presets</span>
           <div class="btn-row">
             ${DOGFOOD_DEVICE_PRESETS.map((p) => {
-              const on = !layout.strictBinding && state.activePresetId === p.id;
-              return `<button type="button" class="${on ? 'active' : ''}" data-dogfood-preset="${escapeText(p.id)}">${escapeText(p.label)}</button>`;
+              const on = !locked && state.activePresetId === p.id;
+              return `<button type="button" class="${on ? 'active' : ''}" data-dogfood-preset="${escapeText(p.id)}"${disabledAttrs}>${escapeText(p.label)}</button>`;
             }).join('')}
           </div>
         </div>
         <div class="dogfood-card">
           <span class="dogfood-label">3. Exact W × H, Rotate &amp; 0→1 Scrub</span>
           <div class="dogfood-dims">
-            <label aria-label="Simulated width"><input id="dogfood-width" class="dogfood-num" type="number" min="320" max="1920" step="10" value="${state.simWidth}" /></label>
+            <label aria-label="Simulated width"><input id="dogfood-width" class="dogfood-num" type="number" min="320" max="1920" step="10" value="${state.simWidth}"${disabledAttrs} /></label>
             <span class="dogfood-meta">×</span>
-            <label aria-label="Simulated height"><input id="dogfood-height" class="dogfood-num" type="number" min="360" max="1440" step="10" value="${state.simHeight}" /></label>
-            <button type="button" id="btn-dogfood-rotate" title="Swap simulated width and height">⇄ Rotate</button>
+            <label aria-label="Simulated height"><input id="dogfood-height" class="dogfood-num" type="number" min="360" max="1440" step="10" value="${state.simHeight}"${disabledAttrs} /></label>
+            <button type="button" id="btn-dogfood-rotate" title="Swap simulated width and height"${disabledAttrs}>⇄ Rotate</button>
           </div>
           <div class="dogfood-scrubber-wrap">
-            <input id="dogfood-scale" type="range" min="0" max="1" step="0.01" value="${layout.scale01.toFixed(2)}" aria-label="Continuous 0 to 1 layout scale" />
+            <input id="dogfood-scale" type="range" min="0" max="1" step="0.01" value="${layout.scale01.toFixed(2)}" aria-label="Continuous 0 to 1 layout scale"${disabledAttrs} />
             <div class="dogfood-notches"><span>320px (0.0)</span><span>640px</span><span>1024px</span><span>1440px</span><span>1920px (1.0)</span></div>
           </div>
         </div>
@@ -78,45 +83,58 @@ export function renderLayoutDogfoodDrawer(layout: ResolvedDisplayLayout, state: 
     </aside>`;
 }
 
-/** Renders the segmented Role-Perspective Deep Dive Switcher showing 1 calm 4-bullet perspective + hard Cost-Benefit strip at a time. */
+/** Renders the top-of-page collapsed-by-default expandable 6-Role Stakeholder Deep Dive (`RFC-005 §4.4`) with all 6 light-DOM `[role="tab"]` buttons. */
 export function renderRolePerspectiveSection(
   tabs: ReadonlyArray<RolePerspectiveTab>,
   activeId: RolePerspectiveId,
   sectionTitle: string,
   sectionSubtitle: string,
+  isOpen = false,
 ): string {
   const active = tabs.find((t) => t.id === activeId) ?? tabs[0]!;
 
   return `
-    <section class="panel role-panel" id="role-perspectives" aria-label="Role-Perspective Deep Dive">
-      <div class="subhead-row">
-        <h2>${escapeText(sectionTitle)}</h2>
-        <span class="http-pill">1 Active Lens · Zero Wall-of-Text</span>
-      </div>
-      <p class="problem-note">${escapeText(sectionSubtitle)}</p>
-      <div class="role-tabs" role="tablist" aria-label="Role Perspective Switcher">
-        ${tabs.map((tab) => {
-          const on = tab.id === active.id;
-          return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-role-tab="${escapeText(tab.id)}">${escapeText(tab.label)}</button>`;
-        }).join('')}
-      </div>
-      <div class="role-card" role="tabpanel" aria-label="${escapeText(active.label)} Perspective">
-        <div class="role-head">
-          <h3>${escapeText(active.headline)}</h3>
-          <span class="pill">${escapeText(active.focusTag)}</span>
+    <details class="panel role-panel perspective-disclosure" id="role-perspectives" data-glossary-skip="true" aria-label="${escapeText(sectionTitle)}"${isOpen ? ' open' : ''}>
+      <summary class="perspective-summary">
+        <span class="perspective-summary-copy">
+          <strong>6-Role Stakeholder Deep Dive</strong> · Viewing as: <strong>${escapeText(active.label)}</strong> — ${escapeText(active.headline)}
+        </span>
+        <span class="http-pill perspective-toggle-pill">
+          <span class="disclosure-expand-label">Click to Expand</span>
+          <span class="disclosure-collapse-label">Click to Collapse</span>
+        </span>
+      </summary>
+      <div class="perspective-body">
+        <p class="problem-note">${escapeText(sectionSubtitle)}</p>
+        <div class="role-tabs" role="tablist" aria-label="Role Perspective Switcher">
+          ${tabs
+            .map((tab) => {
+              const on = tab.id === active.id;
+              return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-role-tab="${escapeText(tab.id)}">${escapeText(tab.label)}</button>`;
+            })
+            .join('')}
         </div>
-        <ul class="role-bullets">
-          ${active.bullets.map((line) => `<li>${line}</li>`).join('')}
-        </ul>
-        <div class="role-metrics-grid">
-          ${active.metrics.map((m) => `
-            <div class="role-metric">
-              <span class="role-metric-label">${escapeText(m.label)}</span>
-              <span class="role-metric-val">${escapeText(m.value)}</span>
-              <span class="role-metric-delta">${escapeText(m.delta)}</span>
-            </div>
-          `).join('')}
+        <div class="role-card" role="tabpanel" aria-label="${escapeText(active.label)} Perspective">
+          <div class="role-head">
+            <h3>${escapeText(active.headline)}</h3>
+            <span class="pill">${escapeText(active.focusTag)}</span>
+          </div>
+          <ul class="role-bullets">
+            ${active.bullets.map((line) => `<li>${line}</li>`).join('')}
+          </ul>
+          <div class="role-metrics-grid">
+            ${active.metrics
+              .map(
+                (m) => `
+              <div class="role-metric">
+                <span class="role-metric-label">${escapeText(m.label)}</span>
+                <span class="role-metric-val">${escapeText(m.value)}</span>
+                <span class="role-metric-delta">${escapeText(m.delta)}</span>
+              </div>`,
+              )
+              .join('')}
+          </div>
         </div>
       </div>
-    </section>`;
+    </details>`;
 }
