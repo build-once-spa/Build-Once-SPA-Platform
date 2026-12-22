@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { checkBareSubpathRedirect } from '../verify/probes.ts';
 import {
   FIREBASE_SPARK_QUOTAS, VERIFY_PLATFORMS, createAwsS3CloudFrontAdapter,
   createFirebaseHostingRestClient, createGcpFirebaseHostingAdapter, dispatchCliCommand,
@@ -207,6 +208,24 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
         }),
         /409/,
       );
+
+      const redirectSrv = http.createServer((_req, res) => {
+        res.writeHead(301, { location: '/defense/' });
+        res.end();
+      });
+      await new Promise<void>((resolve) => redirectSrv.listen(0, '127.0.0.1', () => resolve()));
+      try {
+        const port = (redirectSrv.address() as AddressInfo).port;
+        const probe = await checkBareSubpathRedirect({
+          origin: `http://127.0.0.1:${port}`,
+          normalizedPath: '/defense/',
+          requestHeaders: {},
+          platform: 'firebase-hosting',
+        });
+        assert.equal(probe.ok, true);
+      } finally {
+        redirectSrv.close();
+      }
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }
