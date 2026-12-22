@@ -99,6 +99,8 @@ export const DEFAULT_PR_POLICY: ResolvedGovernanceConfig['prPolicy'] = {
     ],
     excludeGlobs: ['**/*.test.ts', '**/__tests__/**', 'tests/**', '**/*.md'],
     exemptLabels: ['chore:no-ui-visual-change'],
+    surfaces: [],
+    sharedUiGlobs: [],
   },
   operationalChecklist: {
     enabled: true,

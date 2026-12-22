@@ -1,5 +1,10 @@
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
-import type { AiContextTarget, GovernancePresetName, ProjectBoardSyncConfig } from './types.ts';
+import type {
+  AiContextTarget,
+  GovernancePresetName,
+  ProjectBoardSyncConfig,
+  VisualEvidenceSurfaceConfig,
+} from './types.ts';
 
 /** Fully resolved governance configuration with every nested field guaranteed present. */
 export interface ResolvedGovernanceConfig {
@@ -66,6 +71,8 @@ export interface ResolvedGovernanceConfig {
       readonly uiGlobs: readonly string[];
       readonly excludeGlobs: readonly string[];
       readonly exemptLabels: readonly string[];
+      readonly surfaces: readonly VisualEvidenceSurfaceConfig[];
+      readonly sharedUiGlobs: readonly string[];
     };
     readonly operationalChecklist: {
       readonly enabled: boolean;

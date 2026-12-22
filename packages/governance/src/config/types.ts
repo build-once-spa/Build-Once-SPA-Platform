@@ -75,12 +75,22 @@ export interface DiffSizeBudgetConfig {
   readonly excludeGlobs?: readonly string[];
 }
 
+/** Named UI surface or deployed endpoint tracked for per-surface Before & After visual evidence (`RFC-005 §2.6`, `PM-003`). */
+export interface VisualEvidenceSurfaceConfig {
+  readonly id: string;
+  readonly label?: string;
+  readonly endpoint?: string;
+  readonly globs: readonly string[];
+}
+
 /** Diff-scoped RFC-005 §2.6 Before & After Visual Evidence policy for UI pull requests. */
 export interface VisualEvidencePolicyConfig {
   readonly enabled?: boolean;
   readonly uiGlobs?: readonly string[];
   readonly excludeGlobs?: readonly string[];
   readonly exemptLabels?: readonly string[];
+  readonly surfaces?: readonly VisualEvidenceSurfaceConfig[];
+  readonly sharedUiGlobs?: readonly string[];
 }
 
 /** Diff-scoped context domain identifiers for the Operational Readiness Checklist. */

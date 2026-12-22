@@ -73,6 +73,8 @@ function mergePrPolicy(
       uiGlobs: override.visualEvidence?.uiGlobs ?? base.visualEvidence.uiGlobs,
       excludeGlobs: dedupeStrings(base.visualEvidence.excludeGlobs, override.visualEvidence?.excludeGlobs),
       exemptLabels: dedupeStrings(base.visualEvidence.exemptLabels, override.visualEvidence?.exemptLabels),
+      surfaces: override.visualEvidence?.surfaces ?? base.visualEvidence.surfaces,
+      sharedUiGlobs: dedupeStrings(base.visualEvidence.sharedUiGlobs, override.visualEvidence?.sharedUiGlobs),
     },
     operationalChecklist: {
       enabled: override.operationalChecklist?.enabled ?? base.operationalChecklist.enabled,

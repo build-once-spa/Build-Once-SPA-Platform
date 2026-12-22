@@ -32,6 +32,35 @@ export default defineGovernanceConfig({
     operationalChecklist: {
       mode: 'error',
     },
+    visualEvidence: {
+      sharedUiGlobs: ['examples/shared/**'],
+      surfaces: [
+        {
+          id: 'clinical-portal',
+          label: 'Clinical Portal',
+          endpoint: '/',
+          globs: ['examples/clinical-portal/src/**', 'examples/clinical-portal/index.html'],
+        },
+        {
+          id: 'mission-console',
+          label: 'Defense FMV',
+          endpoint: '/defense/',
+          globs: ['examples/mission-console/src/**', 'examples/mission-console/index.html'],
+        },
+        {
+          id: 'pnl-explorer',
+          label: 'Finance PnL',
+          endpoint: '/finance/',
+          globs: ['examples/pnl-explorer/src/**', 'examples/pnl-explorer/index.html'],
+        },
+        {
+          id: 'bio-imaging',
+          label: 'Bio-Imaging',
+          endpoint: '/bio/',
+          globs: ['examples/bio-imaging/src/**', 'examples/bio-imaging/index.html'],
+        },
+      ],
+    },
   },
   aiContext: {
     targets: [
