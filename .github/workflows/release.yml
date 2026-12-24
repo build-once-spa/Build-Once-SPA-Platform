@@ -138,6 +138,8 @@ jobs:
 
           No visual change: version bump + changelog.
 
+          Exemption justification: automated release version bump for pending changesets.
+
           ## Reviewers
           - @bbcawodu — Platform Release Approval Gate
 

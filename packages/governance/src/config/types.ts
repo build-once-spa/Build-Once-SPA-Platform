@@ -86,12 +86,13 @@ export interface ProjectBoardSyncConfig {
   readonly doneOptionId?: string;
 }
 
-/** Drift audit thresholds for detecting stale tickets and unlinked merged PRs. */
+/** Drift audit thresholds for detecting stale tickets, unlinked merged PRs, and blanket exemptions. */
 export interface DriftAuditPolicyConfig {
   readonly lookbackDays?: number;
   readonly maxOpenHoursAfterMerge?: number;
   readonly ignoreRepos?: readonly string[];
   readonly ignoreLabels?: readonly string[];
+  readonly repeatExemptionThreshold?: number;
 }
 
 /** Parent Epic rollup and drift audit configuration for issue trackers. */

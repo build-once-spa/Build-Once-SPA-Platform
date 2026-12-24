@@ -185,10 +185,89 @@ describe('auditTicketDrift', () => {
     assert.equal(report.ok, false);
     assert.deepEqual(
       report.anomalies.map((a) => a.kind),
-      ['UNLINKED_MERGED_PR', 'OPEN_EPIC_ALL_SUBISSUES_CLOSED', 'OPEN_ISSUE_WITH_MERGED_PR'],
+      ['UNLINKED_MERGED_PR', 'UNJUSTIFIED_TICKET_EXEMPTION', 'OPEN_EPIC_ALL_SUBISSUES_CLOSED', 'OPEN_ISSUE_WITH_MERGED_PR'],
     );
     const md = formatDriftAuditMarkdown(report);
-    assert.match(md, /Ticket Drift Audit \(3 anomalies across 1 repos\)/);
+    assert.match(md, /Ticket Drift Audit \(4 anomalies across 1 repos\)/);
+  });
+
+  it('should accept justified exemptions, skip bot actors, and flag repeated ticket exemptions at the threshold', async () => {
+    const nowMs = Date.parse('2026-12-17T12:00:00Z');
+    const mergedPrs = [
+      {
+        ref: { owner: 'org', repo: 'app', number: 12 },
+        title: 'chore(infra): tracked slice',
+        body: 'Refs #55',
+        author: 'dev1',
+        headBranch: 'chore/infra',
+        labels: ['chore:no-ticket'],
+        mergedAt: '2026-12-16T12:00:00Z',
+        linkedIssueRefs: [],
+        url: 'https://example.test/pr/12',
+      },
+      {
+        ref: { owner: 'org', repo: 'app', number: 13 },
+        title: 'fix(prod): emergency hotfix',
+        body: 'Hotfix justification: urgent production outage mitigation',
+        author: 'dev1',
+        headBranch: 'fix/hotfix',
+        labels: ['hotfix'],
+        mergedAt: '2026-12-16T13:00:00Z',
+        linkedIssueRefs: [],
+        url: 'https://example.test/pr/13',
+      },
+      {
+        ref: { owner: 'org', repo: 'app', number: 14 },
+        title: 'chore(deps): bump vite',
+        body: 'No ticket',
+        author: 'dependabot[bot]',
+        headBranch: 'dependabot/npm/vite',
+        labels: ['dependencies'],
+        mergedAt: '2026-12-16T14:00:00Z',
+        linkedIssueRefs: [],
+        url: 'https://example.test/pr/14',
+      },
+    ];
+    const adapter: IssueTrackerAdapter = {
+      async getPullRequest() {
+        throw new Error('unused');
+      },
+      async getIssueHierarchy() {
+        throw new Error('unused');
+      },
+      async updateIssueState() {
+        // noop
+      },
+      async upsertMarkedComment() {
+        // noop
+      },
+      async listRecentMergedPrs() {
+        return mergedPrs;
+      },
+      async listOpenIssues() {
+        return [];
+      },
+    };
+
+    const report = await auditTicketDrift(
+      adapter,
+      ['org/app'],
+      DEFAULT_PR_POLICY.ticketPolicy,
+      DEFAULT_TICKET_SYNC_POLICY.driftAudit,
+      nowMs,
+    );
+    assert.equal(report.ok, false);
+    assert.deepEqual(report.anomalies.map((a) => a.kind), ['REPEATED_TICKET_EXEMPTION']);
+    assert.match(report.anomalies[0]?.detail ?? '', /threshold 2.*#12, #13/);
+
+    const relaxed = await auditTicketDrift(
+      adapter,
+      ['org/app'],
+      DEFAULT_PR_POLICY.ticketPolicy,
+      { ...DEFAULT_TICKET_SYNC_POLICY.driftAudit, repeatExemptionThreshold: 3 },
+      nowMs,
+    );
+    assert.equal(relaxed.ok, true);
   });
 });
 

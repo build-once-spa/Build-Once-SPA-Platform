@@ -90,6 +90,8 @@ export interface ParentSyncResult {
 export interface DriftAnomaly {
   readonly kind:
     | 'UNLINKED_MERGED_PR'
+    | 'UNJUSTIFIED_TICKET_EXEMPTION'
+    | 'REPEATED_TICKET_EXEMPTION'
     | 'OPEN_ISSUE_WITH_MERGED_PR'
     | 'OPEN_EPIC_ALL_SUBISSUES_CLOSED'
     | 'EPIC_STATUS_MISMATCH';

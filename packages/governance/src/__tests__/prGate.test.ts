@@ -63,21 +63,30 @@ describe('evaluatePullRequest', () => {
     assert.ok(codes.includes('MISSING_TICKET_LINK'));
   });
 
-  it('should honor chore:no-ticket label, bot actor, and release branch exemptions', () => {
+  it('should honor narrow human-applied exemption labels, bot actors, and release branch exemptions', () => {
     const bodyNoTicket = VALID_BODY.replace('Closes #42', '');
 
-    const byLabel = evaluatePullRequest({
-      title: 'chore(docs): fix typo',
-      body: bodyNoTicket,
+    const byRefs = evaluatePullRequest({
+      title: 'chore(infra): update shared workflow pin',
+      body: `${bodyNoTicket}\nRefs #99`,
       labels: ['chore:no-ticket'],
     });
-    assert.equal(byLabel.ok, true);
-    assert.match(byLabel.ticketExemptReason ?? '', /exempt label/);
+    assert.equal(byRefs.ok, true);
+    assert.match(byRefs.ticketExemptReason ?? '', /exempt label "chore:no-ticket".*Refs #99/);
+
+    const byJustification = evaluatePullRequest({
+      title: 'fix(prod): restore checkout hotfix path',
+      body: `${bodyNoTicket}\nHotfix justification: urgent production outage mitigation`,
+      labels: ['hotfix'],
+    });
+    assert.equal(byJustification.ok, true);
+    assert.match(byJustification.ticketExemptReason ?? '', /exempt label "hotfix".*explicit justification/);
 
     const byActor = evaluatePullRequest({
       title: 'chore(deps): bump vite',
       body: bodyNoTicket,
       author: 'dependabot[bot]',
+      labels: ['dependencies'],
     });
     assert.equal(byActor.ok, true);
     assert.match(byActor.ticketExemptReason ?? '', /exempt actor/);
@@ -89,6 +98,28 @@ describe('evaluatePullRequest', () => {
     });
     assert.equal(byBranch.ok, true);
     assert.match(byBranch.ticketExemptReason ?? '', /exempt branch/);
+  });
+
+  it('should reject unjustified exemption labels and dependencies-label-only bypasses', () => {
+    const bodyNoTicket = VALID_BODY.replace('Closes #42', '');
+
+    const unjustified = evaluatePullRequest({
+      title: 'chore(docs): routine update',
+      body: bodyNoTicket,
+      labels: ['chore:no-ticket'],
+    });
+    assert.equal(unjustified.ok, false);
+    assert.equal(unjustified.ticketExemptReason, null);
+    assert.ok(unjustified.findings.some((f) => f.code === 'UNJUSTIFIED_TICKET_EXEMPTION'));
+
+    const dependenciesLabel = evaluatePullRequest({
+      title: 'chore(deps): bump vite',
+      body: bodyNoTicket,
+      author: 'contributor',
+      labels: ['dependencies'],
+    });
+    assert.equal(dependenciesLabel.ok, false);
+    assert.ok(dependenciesLabel.findings.some((f) => f.code === 'MISSING_TICKET_LINK'));
   });
 
   it('should flag forbidden files, secret content patterns, and diff budget warnings while excluding lockfiles', () => {

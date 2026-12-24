@@ -131,7 +131,7 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
   ticketPolicy: {
     required: true,
     closingKeywords: ['close', 'closes', 'closed', 'fix', 'fixes', 'fixed', 'resolve', 'resolves', 'resolved'],
-    exemptLabels: ['chore:no-ticket', 'hotfix', 'dependencies'],
+    exemptLabels: ['chore:no-ticket', 'hotfix'],
     exemptActors: ['dependabot[bot]', 'renovate[bot]', 'github-actions[bot]'],
     exemptBranches: ['release/*'],
     allowCrossRepo: true,
@@ -153,7 +153,8 @@ export const DEFAULT_TICKET_SYNC_POLICY: ResolvedGovernanceConfig['ticketSync'] 
     lookbackDays: 7,
     maxOpenHoursAfterMerge: 24,
     ignoreRepos: [],
-    ignoreLabels: ['chore:no-ticket', 'hotfix', 'dependencies'],
+    ignoreLabels: [],
+    repeatExemptionThreshold: 2,
   },
 };
 
