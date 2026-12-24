@@ -18,7 +18,7 @@ on:
       rfc-ref:
         description: Pinned immutable RFC release tag or commit SHA (FM-1)
         type: string
-        default: v2.32
+        default: v2.34
       fail-under:
         description: Minimum compliance score required to pass
         type: number

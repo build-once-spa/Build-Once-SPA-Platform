@@ -2,10 +2,10 @@
 
 # Contributing to Build-Once SPA Platform
 
-**End-to-end onboarding for RFC-001 through RFC-007 (`v2.32`, `77` rules), maximum-strict TypeScript packages governing polyglot `[0, 1]` repos, multi-org GitHub App governance, `npmjs.org` Org publishing, and zero-wildcard AWS CDK deployments.**
+**End-to-end onboarding for RFC-001 through RFC-007 (`v2.34`, `82` rules), maximum-strict TypeScript packages governing polyglot `[0, 1]` repos, multi-org GitHub App governance, `npmjs.org` Org publishing, and zero-wildcard AWS CDK deployments.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![RFC Manifest v2.17](https://img.shields.io/badge/Standard-RFCs%20v2.32%20(77%20Rules)-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
+[![RFC Manifest v2.34](https://img.shields.io/badge/Standard-RFCs%20v2.34%20(82%20Rules)-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
 [![Pure npmjs.org](https://img.shields.io/badge/Registry-npmjs.org%20Org%20Publish-cb3837.svg)](#4-npm-publishing-onboarding-build-once-spa-on-npmjsorg)
 [![AWS CDK](https://img.shields.io/badge/AWS%20CDK-Zero--Wildcard%20IAM-FF9900.svg)](#5-aws-onboarding--cdk-deployment)
 
@@ -70,7 +70,7 @@ npm run quality:check
 
 ---
 
-## 3. Coding & Architecture Standards (`engineering-rfcs@v2.32` · 77 Rules)
+## 3. Coding & Architecture Standards (`engineering-rfcs@v2.34` · 82 Rules)
 
 - **Strict TypeScript Authoring, Polyglot Governance:** All `@build-once-spa/*` packages are authored in maximum-strict TypeScript (`0 any`, zero `@ts-ignore`/`@ts-expect-error`/`@ts-nocheck`, consumable by both plain JS and strict TS apps), while `@build-once-spa/governance@0.1.5` configurably governs external TS, JS, Python, C#/ASP.NET, and C++ repos across `[0, 1]`.
 - **Modularity & Filesystem-to-Package Bijection:** Keep every publishable `@build-once-spa/*` package directly under `packages/<pkg>/`, keep non-test source files `<= 150 LOC` soft target (`<= 250 LOC` hard ceiling), export at most one class per file, and include a barrel `index.ts` in every source subdirectory.
@@ -173,10 +173,10 @@ npx aws-cdk destroy
 
 ---
 
-- **Executable RFC Compliance Scoring (`rfc-score`, `RFC-001 Section 10.5`):** PRs are automatically scored `0–100` against an injectable `rules/rfc-manifest.json` (defaults to `bbcawodu/engineering-rfcs@v2.32`, `77` rules across `7` RFCs, overrideable via `--rfc-repo` / `--rfc-source` / `RFC_REPO`, with `--language`, `--runtime`, `--typing-strictness`, and `--sarif-in`). Hard-fail gates enforce pinned tags (`FM-1`), deterministic-only Tier 1 `MUST` blocking (`FM-2` — `--ai-advisory` is strictly non-blocking), diff + glob scoping (`FM-3`), and offline fallback resilience (`FM-4`).
+- **Executable RFC Compliance Scoring (`rfc-score`, `RFC-001 Section 10.5`):** PRs are automatically scored `0–100` against an injectable `rules/rfc-manifest.json` (defaults to `bbcawodu/engineering-rfcs@v2.34`, `82` rules across `7` RFCs, overrideable via `--rfc-repo` / `--rfc-source` / `RFC_REPO`, with `--language`, `--runtime`, `--typing-strictness`, and `--sarif-in`). Hard-fail gates enforce pinned tags (`FM-1`), deterministic-only Tier 1 `MUST` blocking (`FM-2` — `--ai-advisory` is strictly non-blocking), diff + glob scoping (`FM-3`), and offline fallback resilience (`FM-4`).
 
 ```bash
-node packages/governance/bin/cli.mjs rfc-score --root . --ref v2.32 --base origin/main --format markdown
+node packages/governance/bin/cli.mjs rfc-score --root . --ref v2.34 --base origin/main --format markdown
 ```
 
 ## 6. Pull Request & Merge Gate Checklist
