@@ -164,6 +164,8 @@ export function mergeGovernanceConfig(
         maxOpenHoursAfterMerge: override.ticketSync?.driftAudit?.maxOpenHoursAfterMerge ?? base.ticketSync.driftAudit.maxOpenHoursAfterMerge,
         ignoreRepos: dedupeStrings(base.ticketSync.driftAudit.ignoreRepos, override.ticketSync?.driftAudit?.ignoreRepos),
         ignoreLabels: dedupeStrings(base.ticketSync.driftAudit.ignoreLabels, override.ticketSync?.driftAudit?.ignoreLabels),
+        repeatExemptionThreshold:
+          override.ticketSync?.driftAudit?.repeatExemptionThreshold ?? base.ticketSync.driftAudit.repeatExemptionThreshold,
       },
     },
     delivery: {

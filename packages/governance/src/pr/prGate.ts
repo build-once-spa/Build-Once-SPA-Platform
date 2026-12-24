@@ -10,7 +10,9 @@ import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import { validateOperationalChecklist } from './operationalChecklist.ts';
 import { validatePrTemplateContent } from './prContract.ts';
 import { evaluatePreviewTesting } from './previewTestingCheck.ts';
+import { extractClosingTicketRefs, resolveTicketExemption } from './ticketPolicy.ts';
 import { evaluateVisualEvidence } from './visualEvidenceCheck.ts';
+export { extractClosingTicketRefs };
 
 /** @deprecated Use `ChangesetFileDiff` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
 export type PrChangedFileInput = ChangesetFileDiff;
@@ -23,52 +25,6 @@ export type PrGateFinding = ChangesetFinding;
 
 /** @deprecated Use `ChangesetReport` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
 export type PrGateReport = ChangesetReport;
-
-const CROSS_REPO_REF_PATTERN = /^[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)+[#!]\d+$/;
-
-/** Extracts GitHub (`#123`, `owner/repo#123`), GitLab (`group/sub/repo#123`, `!123`), and Jira/Linear (`PROJ-123`) closing refs. */
-export function extractClosingTicketRefs(
-  body: string,
-  closingKeywords: readonly string[] = DEFAULT_PR_POLICY.ticketPolicy.closingKeywords,
-  allowCrossRepo = true,
-): string[] {
-  if (!body || closingKeywords.length === 0) return [];
-
-  const kwPattern = closingKeywords.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-  const refTokenPattern = '(?:[a-zA-Z0-9_.-]+(?:\\/[a-zA-Z0-9_.-]+)+[#!][0-9]+|[#!][0-9]+|[A-Z][A-Z0-9_]{1,15}-[0-9]+)';
-  const regex = new RegExp(`\\b(?:${kwPattern})\\s*:?\\s*(${refTokenPattern})`, 'gi');
-  const refs = new Set<string>();
-
-  let match = regex.exec(body);
-  while (match) {
-    const token = match[1];
-    if (token && (allowCrossRepo || !CROSS_REPO_REF_PATTERN.test(token))) {
-      refs.add(token);
-    }
-    match = regex.exec(body);
-  }
-
-  return [...refs];
-}
-
-function findTicketExemption(
-  input: PrGateInput,
-  ticketPolicy: ResolvedGovernanceConfig['prPolicy']['ticketPolicy'],
-): string | null {
-  const labels = (input.labels ?? []).map((l) => l.toLowerCase());
-  const matchedLabel = ticketPolicy.exemptLabels.find((ex) => labels.includes(ex.toLowerCase()));
-  if (matchedLabel) return `exempt label "${matchedLabel}"`;
-
-  const author = (input.author ?? '').toLowerCase();
-  const matchedActor = ticketPolicy.exemptActors.find((a) => a.toLowerCase() === author);
-  if (matchedActor) return `exempt actor "${matchedActor}"`;
-
-  if (input.headBranch && matchesGlobPatterns(input.headBranch, ticketPolicy.exemptBranches)) {
-    return `exempt branch "${input.headBranch}"`;
-  }
-
-  return null;
-}
 
 function checkConventionalTitle(
   title: string,
@@ -192,13 +148,21 @@ export function evaluateChangeset(
       ...parsedRefs,
     ]),
   ];
-  const ticketExemptReason = findTicketExemption(input, policy.ticketPolicy);
 
-  if (policy.ticketPolicy.required && !ticketExemptReason && detectedTicketRefs.length === 0) {
+  const ticketExemption = resolveTicketExemption(input, policy.ticketPolicy);
+  const ticketExemptReason = ticketExemption.reason;
+
+  if (policy.ticketPolicy.required && ticketExemption.invalidLabel !== null) {
+    findings.push({
+      code: 'UNJUSTIFIED_TICKET_EXEMPTION',
+      severity: 'error',
+      message: `Exemption label "${ticketExemption.invalidLabel}" is a human-applied narrow exemption requiring a "Refs #<N>" reference or an explicit "Exemption justification: <reason>" / "Hotfix justification: <reason>" line.`,
+    });
+  } else if (policy.ticketPolicy.required && !ticketExemptReason && detectedTicketRefs.length === 0) {
     findings.push({
       code: 'MISSING_TICKET_LINK',
       severity: 'error',
-      message: `Changeset must link a ticket using a closing keyword (e.g. "Closes #123", "Closes PROJ-123") or carry an exempt label (${policy.ticketPolicy.exemptLabels.join(', ')}).`,
+      message: `Changeset must link a ticket using a closing keyword (e.g. "Closes #123", "Closes PROJ-123"); ${policy.ticketPolicy.exemptLabels.join(', ')} are human-applied exemptions requiring Refs #<N> or explicit justification.`,
     });
   }
 

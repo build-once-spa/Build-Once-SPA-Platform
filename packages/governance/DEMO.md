@@ -16,7 +16,7 @@
 > [!NOTE]
 > **Verified Local Captures:** Every JSON, Markdown, and stderr block below was captured directly from `node packages/governance/bin/cli.mjs` running against this repository and the live `bbcawodu/engineering-rfcs@v2.11` manifest (`33` deterministic rules across `RFC-001`..`RFC-004`).
 >
-> **Plain-Language Key Terms:** **Deterministic Hard Gate (`FM-1`/`FM-2`)** = CI checks pinned to an immutable release tag (`v2.11`) whose pass/fail outcome comes strictly from repeatable code/AST checks, never probabilistic LLM judgments · **PR Policy Gate (`check-pr`)** = validates Conventional Commit titles, required template sections, and closing ticket references (`Closes #N` or an exempt label like `chore:no-ticket`) before merge · **Ticket Drift Audit (`audit-ticket-drift`)** = scans recent merged PRs and open issues to catch untracked merges or stale tickets left open after merge.
+> **Plain-Language Key Terms:** **Deterministic Hard Gate (`FM-1`/`FM-2`)** = CI checks pinned to an immutable release tag (`v2.11`) whose pass/fail outcome comes strictly from repeatable code/AST checks, never probabilistic LLM judgments · **PR Policy Gate (`check-pr`)** = validates Conventional Commit titles, required template sections, closing ticket references (`Closes #N`), and narrow human-applied exemptions (`chore:no-ticket`/`hotfix` with `Refs #<N>` or explicit justification) before merge · **Ticket Drift Audit (`audit-ticket-drift`)** = scans recent merged PRs and open issues to catch untracked merges, unjustified/repeated exemptions, or stale tickets left open after merge.
 
 <details>
 <summary><b>Table of Contents</b></summary>
@@ -40,12 +40,12 @@ When teams copy inline Bash/YAML PR checks across 5–30 repositories or run par
 | **Strict AST Lint (`lint`)** | `build-once-gov lint --root .` | Scans `186` TypeScript files with `0` RFC-001/004 violations (`ok: true`) |
 | **Executable RFC Score (`rfc-score`)** | `build-once-gov rfc-score --root . --ref v2.11 --base origin/main` | Fetches remote `v2.11` manifest (`33` rules: `22 + 2 + 6 + 3`), passes `100/100` |
 | **PR Template Contract (`check-quality`)** | `build-once-gov check-quality --root .` | Verifies `.github/PULL_REQUEST_TEMPLATE.md` contains all required sections |
-| **PR Policy Gate (`check-pr`)** | `build-once-gov check-pr --title ... --body ...` | Passes with Conventional Commit title, required sections & `Closes #42` (or `chore:no-ticket`) |
+| **PR Policy Gate (`check-pr`)** | `build-once-gov check-pr --title ... --body ...` | Passes with Conventional Commit title, required sections & `Closes #42` (or a justified `chore:no-ticket`/`hotfix` exemption) |
 | **Parent Epic Rollup (`sync-parent-issue`)** | `build-once-gov sync-parent-issue --repo ... --issue 1 --dry-run` | Queries GitHub issue hierarchy safely in dry-run mode without mutating state |
 | **5-State Delivery FSM (`ticket-delivery`)** | `build-once-gov ticket-delivery --event live-verified --repo ... --issues 12 --dry-run` | Enforces 1-of-5 `delivery:*` mutual exclusion, reopens on `verification-failed`, closes strictly on `live-verified` |
 | **Sad Path: Floating RFC Ref (`FM-1`)** | `build-once-gov rfc-score --root . --ref main` | Fails fast (`400`), refusing floating `main` for a hard-fail CI gate |
 | **Sad Path: Weak PR Gate (`check-pr`)** | `build-once-gov check-pr --title "update stuff" --body "wip"` | Fails (`422`) enumerating `MISSING_BODY_SECTIONS`, `INVALID_CONVENTIONAL_TITLE`, `MISSING_TICKET_LINK` |
-| **Sad Path: Ticket Drift (`audit-ticket-drift`)** | `build-once-gov audit-ticket-drift --repos build-once-spa/Build-Once-SPA-Platform` | Exits non-zero (`422`), flagging `UNLINKED_MERGED_PR` anomalies with exact PR numbers & URLs |
+| **Sad Path: Ticket Drift (`audit-ticket-drift`)** | `build-once-gov audit-ticket-drift --repos build-once-spa/Build-Once-SPA-Platform` | Exits non-zero (`422`), flagging `UNLINKED_MERGED_PR`, `UNJUSTIFIED_TICKET_EXEMPTION`, or `REPEATED_TICKET_EXEMPTION` anomalies with exact PR numbers & URLs |
 
 ### Why the 5-State Delivery FSM Eliminates AI "Hallucinated Done" (Before vs. After)
 

@@ -1,8 +1,8 @@
 import { DEFAULT_PR_POLICY, DEFAULT_TICKET_SYNC_POLICY } from '../config/defaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types.ts';
-import { extractClosingTicketRefs } from '../pr/prGate.ts';
+import { collectExemptionEvidence, extractClosingTicketRefs } from '../pr/ticketPolicy.ts';
 import { resolveCurrentDeliveryState } from './deliveryFsm.ts';
-import type { DriftAnomaly, DriftAuditReport, IssueTrackerAdapter } from './types.ts';
+import type { DriftAnomaly, DriftAuditReport, IssueTrackerAdapter, PullRequestRecord } from './types.ts';
 
 function parseOwnerRepo(slug: string): { owner: string; repo: string } | null {
   const parts = slug.trim().split('/');
@@ -10,7 +10,76 @@ function parseOwnerRepo(slug: string): { owner: string; repo: string } | null {
   return { owner: parts[0], repo: parts[1] };
 }
 
-/** Scans repositories for unlinked merged PRs, stale open tickets, and completed-but-open Epics. */
+interface ExemptionUse {
+  readonly record: PullRequestRecord;
+  readonly labels: readonly string[];
+}
+
+function auditMergedPr(
+  slug: string,
+  pr: PullRequestRecord,
+  ticketPolicy: ResolvedGovernanceConfig['prPolicy']['ticketPolicy'],
+  exemptions: ExemptionUse[],
+): DriftAnomaly | null {
+  const refs = [
+    ...pr.linkedIssueRefs,
+    ...extractClosingTicketRefs(pr.body, ticketPolicy.closingKeywords, ticketPolicy.allowCrossRepo),
+  ];
+  const exemptionLabels = pr.labels.filter((label) =>
+    ticketPolicy.exemptLabels.some((exempt) => exempt.toLowerCase() === label.toLowerCase()),
+  );
+  if (exemptionLabels.length > 0) exemptions.push({ record: pr, labels: exemptionLabels });
+
+  if (refs.length > 0) return null;
+
+  if (exemptionLabels.length === 0) {
+    return {
+      kind: 'UNLINKED_MERGED_PR',
+      repo: slug,
+      number: pr.ref.number,
+      title: pr.title,
+      url: pr.url,
+      detail: 'Merged PR has no closing ticket reference and no human-applied exemption label.',
+    };
+  }
+
+  const evidence = collectExemptionEvidence(pr.body, ticketPolicy.allowCrossRepo);
+  if (evidence.justified) return null;
+
+  return {
+    kind: 'UNJUSTIFIED_TICKET_EXEMPTION',
+    repo: slug,
+    number: pr.ref.number,
+    title: pr.title,
+    url: pr.url,
+    detail: `Merged PR carries exemption label(s) ${exemptionLabels.join(', ')} without a Refs #<N> reference or explicit justification.`,
+  };
+}
+
+function buildRepeatedExemptionAnomaly(
+  slug: string,
+  exemptions: readonly ExemptionUse[],
+  driftPolicy: ResolvedGovernanceConfig['ticketSync']['driftAudit'],
+): DriftAnomaly | null {
+  const threshold = driftPolicy.repeatExemptionThreshold;
+  if (threshold <= 0 || exemptions.length < threshold) return null;
+
+  const first = exemptions[0];
+  if (!first) return null;
+  const labels = [...new Set(exemptions.flatMap((entry) => entry.labels))].join(', ');
+  const prNumbers = exemptions.map((entry) => `#${entry.record.ref.number}`).join(', ');
+
+  return {
+    kind: 'REPEATED_TICKET_EXEMPTION',
+    repo: slug,
+    number: first.record.ref.number,
+    title: first.record.title,
+    url: first.record.url,
+    detail: `${exemptions.length} merged PRs used ticket-exemption labels (${labels}) within ${driftPolicy.lookbackDays}d (threshold ${threshold}): ${prNumbers}.`,
+  };
+}
+
+/** Scans repositories for unlinked merged PRs, unjustified/repeated exemptions, stale open tickets, and completed-but-open Epics. */
 export async function auditTicketDrift(
   adapter: IssueTrackerAdapter,
   repoSlugs: readonly string[],
@@ -35,27 +104,18 @@ export async function auditTicketDrift(
 
     reposAudited.push(slug);
     const mergedPrs = await adapter.listRecentMergedPrs(parsed.owner, parsed.repo, sinceIso);
+    const exemptions: ExemptionUse[] = [];
 
     for (const pr of mergedPrs) {
-      const hasExemptLabel = pr.labels.some((l) => ignoreLabels.has(l.toLowerCase()));
-      const isExemptActor = exemptActors.has(pr.author.toLowerCase());
-      if (hasExemptLabel || isExemptActor) continue;
+      if (pr.labels.some((l) => ignoreLabels.has(l.toLowerCase()))) continue;
+      if (exemptActors.has(pr.author.toLowerCase())) continue;
 
-      const refs = [
-        ...pr.linkedIssueRefs,
-        ...extractClosingTicketRefs(pr.body, ticketPolicy.closingKeywords, ticketPolicy.allowCrossRepo),
-      ];
-      if (refs.length === 0) {
-        anomalies.push({
-          kind: 'UNLINKED_MERGED_PR',
-          repo: slug,
-          number: pr.ref.number,
-          title: pr.title,
-          url: pr.url,
-          detail: 'Merged PR has no closing ticket reference and no exemption label.',
-        });
-      }
+      const anomaly = auditMergedPr(slug, pr, ticketPolicy, exemptions);
+      if (anomaly !== null) anomalies.push(anomaly);
     }
+
+    const repeated = buildRepeatedExemptionAnomaly(slug, exemptions, driftPolicy);
+    if (repeated !== null) anomalies.push(repeated);
 
     const openIssues = await adapter.listOpenIssues(parsed.owner, parsed.repo);
 

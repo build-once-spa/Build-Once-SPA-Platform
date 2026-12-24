@@ -117,6 +117,7 @@ export interface ResolvedGovernanceConfig {
       readonly maxOpenHoursAfterMerge: number;
       readonly ignoreRepos: readonly string[];
       readonly ignoreLabels: readonly string[];
+      readonly repeatExemptionThreshold: number;
     };
   };
   readonly delivery: {
