@@ -4,9 +4,17 @@ on:
   workflow_call:
     inputs:
       node-version-file:
-        description: Path to .nvmrc or Node version file
+        description: Path to .nvmrc or Node version file (used when run-install is true)
         type: string
         default: .nvmrc
+      node-version:
+        description: Explicit Node version for package-less/docs-only repos when run-install is false
+        type: string
+        default: '22.18.0'
+      run-install:
+        description: Run npm ci before verification commands (set false for docs-only repos without package.json/lockfile)
+        type: boolean
+        default: true
       config-path:
         description: Optional path to build-once-spa.config.ts/json
         type: string
@@ -58,11 +66,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - if: ${{ inputs.run-install }}
+        uses: actions/setup-node@v4
         with:
           node-version-file: ${{ inputs.node-version-file }}
           cache: npm
-      - run: npm ci
+      - if: ${{ ! inputs.run-install }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+      - if: ${{ inputs.run-install }}
+        run: npm ci
       - if: inputs.typecheck-command != ''
         run: ${{ inputs.typecheck-command }}
       - if: inputs.lint-command != ''
