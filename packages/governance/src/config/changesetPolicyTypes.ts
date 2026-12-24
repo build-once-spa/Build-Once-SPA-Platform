@@ -21,7 +21,7 @@ export interface VisualEvidenceSurfaceConfig {
   readonly globs: readonly string[];
 }
 
-/** Diff-scoped RFC-005 §2.6 Before & After Visual Evidence policy for UI pull requests. */
+/** Diff-scoped RFC-005 §2.6 Before & After Visual Evidence policy for effectively-UI-changing pull requests. */
 export interface VisualEvidencePolicyConfig {
   readonly enabled?: boolean;
   readonly uiGlobs?: readonly string[];
@@ -29,6 +29,12 @@ export interface VisualEvidencePolicyConfig {
   readonly exemptLabels?: readonly string[];
   readonly surfaces?: readonly VisualEvidenceSurfaceConfig[];
   readonly sharedUiGlobs?: readonly string[];
+  /** Dependency manifest/lockfile globs inspected for UI/player package bumps (`PM-010`). */
+  readonly dependencyManifestGlobs?: readonly string[];
+  /** Package-name globs whose version changes are effectively UI-changing (`PM-010`). */
+  readonly uiDependencyPatterns?: readonly string[];
+  /** Optional shared workflow globs that alter rendered consumer surfaces (`PM-010`). */
+  readonly uiWorkflowGlobs?: readonly string[];
 }
 
 /** Diff-scoped RFC-001 §10.4 deployed sandbox/preview Testing Instructions policy for client-side changesets. */

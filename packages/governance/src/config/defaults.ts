@@ -108,6 +108,9 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
     exemptLabels: ['chore:no-ui-visual-change'],
     surfaces: [],
     sharedUiGlobs: [],
+    dependencyManifestGlobs: ['**/package.json', '**/package-lock.json', '**/npm-shrinkwrap.json'],
+    uiDependencyPatterns: ['shared-browser-client-components', '@openwebclient/*'],
+    uiWorkflowGlobs: [],
   },
   previewTesting: {
     enabled: true,
