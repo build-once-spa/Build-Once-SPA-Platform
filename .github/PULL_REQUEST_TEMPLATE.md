@@ -61,9 +61,9 @@ Longer engineering write-up covering:
 ## Before & After Visual Evidence *(UI PRs Only — RFC-005 §2.6)*
 
 <!--
-Required when changing UI files (CSS, HTML, *Styles.ts, *Render*.ts, packages/ui-*, examples/*/src).
-Use hosted https:// image URLs (never commit relative .png/.jpg/.webp paths).
-For non-visual UI refactors, replace this block with:
+Required when changing UI files (CSS, HTML, *Styles.ts, *Render*.ts, packages/ui-*, examples/*/src) OR effectively UI-changing dependency bumps (UI/player/shared-component packages such as shared-browser-client-components / @openwebclient/* in package.json or lockfiles) or shared-workflow surface changes.
+Hosted https:// image URLs only (never commit relative .png/.jpg/.webp paths); for dependency-only bumps record Before/After package versions + commit SHAs and capture on preview/live origin.
+For verified pixel-neutral changes only, replace this block with:
 No visual change: <concise reason>
 -->
 

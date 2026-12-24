@@ -74,6 +74,9 @@ export interface ResolvedGovernanceConfig {
       readonly exemptLabels: readonly string[];
       readonly surfaces: readonly VisualEvidenceSurfaceConfig[];
       readonly sharedUiGlobs: readonly string[];
+      readonly dependencyManifestGlobs: readonly string[];
+      readonly uiDependencyPatterns: readonly string[];
+      readonly uiWorkflowGlobs: readonly string[];
     };
     readonly previewTesting: {
       readonly enabled: boolean;

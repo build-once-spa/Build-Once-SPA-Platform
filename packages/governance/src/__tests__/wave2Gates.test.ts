@@ -366,3 +366,120 @@ Review the version bumps and \`CHANGELOG.md\` entries. CI runs on this PR like a
     assert.equal(report.findings.length, 0);
   });
 });
+
+describe('effectively UI-changing dependency bump visual evidence (PM-010)', () => {
+  const manifestFiles = [
+    {
+      path: 'package.json',
+      additions: 1,
+      deletions: 1,
+      patch: '@@ -12,3 +12,3 @@\n-    "shared-browser-client-components": "^0.1.20",\n+    "shared-browser-client-components": "^0.1.21",',
+    },
+    {
+      path: 'package-lock.json',
+      additions: 1,
+      deletions: 1,
+      patch: '@@ -30,3 +30,3 @@\n     "node_modules/@openwebclient/ui-player": {\n-      "version": "0.1.13",\n+      "version": "0.1.14",',
+    },
+  ];
+
+  it('should fail when a dependency-only UI/player bump has no visual evidence or escape hatch', () => {
+    const report = evaluatePullRequest({
+      title: 'chore(deps): bump shared-browser-client-components to ^0.1.21',
+      body: FLOOR_BODY,
+      changedFiles: manifestFiles,
+    });
+
+    assert.equal(report.ok, false);
+    const finding = report.findings.find((f) => f.code === 'MISSING_VISUAL_EVIDENCE');
+    assert.ok(finding);
+    assert.match(finding.message, /shared-browser-client-components/);
+    assert.match(finding.message, /@openwebclient\/ui-player/);
+    assert.match(finding.message, />= 2 hosted https:\/\/ images/);
+  });
+
+  it('should pass a UI dependency bump with hosted Before/After images or verified No visual change escape hatch', () => {
+    const withEvidence = `${FLOOR_BODY}
+## Before & After Visual Evidence
+Before (0.1.20 / ui-player 0.1.13): ![Before](https://gist.githubusercontent.com/example/raw/before.png)
+After (0.1.21 / ui-player 0.1.14): ![After](https://gist.githubusercontent.com/example/raw/after.png)
+`;
+    assert.equal(
+      evaluatePullRequest({
+        title: 'chore(deps): bump shared-browser-client-components to ^0.1.21',
+        body: withEvidence,
+        changedFiles: manifestFiles,
+      }).ok,
+      true,
+    );
+
+    const pixelNeutral = `${FLOOR_BODY}
+No visual change: dependency-only lockfile normalization with identical resolved versions and zero rendered diff.
+`;
+    assert.equal(
+      evaluatePullRequest({
+        title: 'chore(deps): refresh lockfile metadata',
+        body: pixelNeutral,
+        changedFiles: [{ path: 'package-lock.json', additions: 1, deletions: 1, patch: manifestFiles[1]!.patch }],
+      }).ok,
+      true,
+    );
+  });
+
+  it('should keep non-UI dependency bumps ceremony-free', () => {
+    const report = evaluatePullRequest({
+      title: 'chore(deps): bump eslint in package.json',
+      body: FLOOR_BODY,
+      changedFiles: [
+        {
+          path: 'package.json',
+          additions: 1,
+          deletions: 1,
+          patch: '@@ -20,2 +20,2 @@\n-    "eslint": "^9.0.0",\n+    "eslint": "^9.1.0",',
+        },
+      ],
+    });
+
+    assert.equal(report.ok, true);
+    assert.equal(report.findings.length, 0);
+  });
+
+  it('should allow custom uiWorkflowGlobs and additive uiDependencyPatterns overrides', () => {
+    const config = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, {
+      prPolicy: {
+        visualEvidence: {
+          uiWorkflowGlobs: ['.github/workflows/reusable-render-*.yml'],
+          uiDependencyPatterns: ['custom-player-kit'],
+        },
+      },
+    });
+    const workflowReport = evaluatePullRequest(
+      {
+        title: 'ci(workflow): update reusable rendered shell workflow',
+        body: FLOOR_BODY,
+        changedFiles: [{ path: '.github/workflows/reusable-render-shell.yml', additions: 2, deletions: 1 }],
+      },
+      config.prPolicy,
+    );
+    assert.equal(workflowReport.ok, false);
+    assert.ok(workflowReport.findings.some((f) => f.code === 'MISSING_VISUAL_EVIDENCE'));
+
+    const customDepReport = evaluatePullRequest(
+      {
+        title: 'chore(deps): bump custom player kit',
+        body: FLOOR_BODY,
+        changedFiles: [
+          {
+            path: 'package.json',
+            additions: 1,
+            deletions: 1,
+            patch: '@@ -8,2 +8,2 @@\n-    "custom-player-kit": "^1.0.0",\n+    "custom-player-kit": "^1.1.0",',
+          },
+        ],
+      },
+      config.prPolicy,
+    );
+    assert.equal(customDepReport.ok, false);
+    assert.ok(customDepReport.findings.some((f) => f.code === 'MISSING_VISUAL_EVIDENCE'));
+  });
+});

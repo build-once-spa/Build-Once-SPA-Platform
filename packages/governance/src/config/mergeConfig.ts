@@ -75,6 +75,9 @@ function mergePrPolicy(
       exemptLabels: dedupeStrings(base.visualEvidence.exemptLabels, override.visualEvidence?.exemptLabels),
       surfaces: override.visualEvidence?.surfaces ?? base.visualEvidence.surfaces,
       sharedUiGlobs: dedupeStrings(base.visualEvidence.sharedUiGlobs, override.visualEvidence?.sharedUiGlobs),
+      dependencyManifestGlobs: dedupeStrings(base.visualEvidence.dependencyManifestGlobs, override.visualEvidence?.dependencyManifestGlobs),
+      uiDependencyPatterns: dedupeStrings(base.visualEvidence.uiDependencyPatterns, override.visualEvidence?.uiDependencyPatterns),
+      uiWorkflowGlobs: dedupeStrings(base.visualEvidence.uiWorkflowGlobs, override.visualEvidence?.uiWorkflowGlobs),
     },
     previewTesting: {
       enabled: override.previewTesting?.enabled ?? base.previewTesting.enabled,
