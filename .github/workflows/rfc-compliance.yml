@@ -38,7 +38,7 @@ jobs:
           node packages/governance/bin/cli.mjs rfc-score \
             --root . \
             --rfc-repo bbcawodu/engineering-rfcs \
-            --ref v2.17 \
+            --ref v2.32 \
             --base "$BASE_REF" \
             --fail-under 85 \
             --warn-under 95 \

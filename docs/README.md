@@ -6,7 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 [![Diataxis](https://img.shields.io/badge/Docs-Diataxis%204--Quadrant-0ea5e9.svg)](#the-4-diataxis-quadrants)
-[![RFC Pin](https://img.shields.io/badge/RFCs-v2.29%20(73%20Rules)-22c55e.svg)](https://github.com/bbcawodu/engineering-rfcs)
+[![RFC Pin](https://img.shields.io/badge/RFCs-v2.32%20(77%20Rules)-22c55e.svg)](https://github.com/bbcawodu/engineering-rfcs)
 
 **Jump to:** &nbsp; [**← Root README**](../README.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](../CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🤖 AI Playbook →**](./how-to/ai-assisted-development.md) &nbsp;·&nbsp; [**🧪 First Lab →**](./tutorials/01-first-subpath-and-ai-governed-change.md) &nbsp;·&nbsp; [**🏛️ Domain Model →**](./explanation/architecture-and-domain-model.md) &nbsp;·&nbsp; [**⚡ Agent Setup →**](./agent-setup.md)
 
