@@ -12,37 +12,66 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: pr-gate-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
+  group: pr-gate-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   typecheck-and-lint:
     name: typecheck-and-lint
     runs-on: ubuntu-latest
     steps:
+      - name: Metadata-only PR update fast-path
+        if: github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')
+        run: echo "Metadata-only PR update; skipping full typecheck/lint on unchanged commit SHA."
       - uses: actions/checkout@v4
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
       - uses: actions/setup-node@v4
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
+      - name: Install dependencies
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm ci
+      - name: Build workspace packages once
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm run build:packages
+      - name: Strict TypeScript check (packages already built)
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm run typecheck:only
+      - name: Lint
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm run lint
 
   coverage-and-integration-gate:
     name: coverage-and-integration-gate
     runs-on: ubuntu-latest
     steps:
+      - name: Metadata-only PR update fast-path
+        if: github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')
+        run: echo "Metadata-only PR update; skipping full build/test suite on unchanged commit SHA."
       - uses: actions/checkout@v4
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
       - uses: actions/setup-node@v4
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm run test:coverage:gate
-      - run: npm run test:cdk
-      - run: npm run release:check
+      - name: Install dependencies
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm ci
+      - name: Build workspace packages and examples
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm run build
+      - name: Run coverage gate (includes full unit + integration suite)
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm run test:coverage:gate
+      - name: Run AWS CDK synthesis assertions
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm run test:cdk
+      - name: Verify release readiness
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm run release:check
 
   pr-quality-and-security-gate:
     name: pr-quality-and-security-gate
@@ -53,9 +82,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run build:packages
-      - run: npm run quality:check
+      - name: Install dependencies
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm ci
+      - name: Verify repository quality contract
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm run quality:check
+      - name: Verify portable AI context has zero adapter drift
+        if: github.event_name != 'pull_request' || (github.event.action != 'edited' && github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        run: npm run context:check
       - name: Enforce PR sections, conventional title, and ticket linkage
         if: github.event_name == 'pull_request'
         env:

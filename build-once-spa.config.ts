@@ -19,6 +19,7 @@ export default defineGovernanceConfig({
       'packages/agentic/src/__tests__/*.test.ts',
       'packages/deploy-cli/src/__tests__/*.test.ts',
       'packages/npm-publisher/src/__tests__/*.test.ts',
+      'examples/cdk-app/test/parseStackConfig.test.ts',
       'tests/integration/*.test.ts',
     ],
   },
