@@ -89,7 +89,8 @@ Source-verified against `RfcManifest`, `RfcManifestThresholds`, and `RfcRuleSpec
 | `defaultThresholds.failUnder` | `number` | No | `85` | Score (`0–100`) below which `rfc-score` fails (`exit 422`); overridable via CLI/config. |
 | `defaultThresholds.warnUnder` | `number` | No | `95` | Score below which `rfc-score` reports `warn` while passing `>= failUnder`. |
 | `defaultThresholds.failOnMust` | `boolean` | No | `true` | When `true`, any deterministic `tier: 'MUST'` violation fails the gate regardless of score. |
-| `rules` | `readonly RfcRuleSpec[]` | **Yes** | — | Required non-empty array of executable rules. |
+| `rules` | `readonly RfcRuleSpec[]` | **Yes** | — | Required non-empty array of canonical active/deprecated executable rules. |
+| `ruleAliases` | `readonly RfcRuleAlias[]` | No | `undefined` | Compatibility map for retired IDs: `{ id, canonicalId, since, retiredIn, reason, owner, reviewBy?, expiresAt? }`. Aliases resolve to one canonical active rule, never score independently, and cannot collide with active IDs or reuse retired IDs. |
 
 ### Per-Rule Fields (`rules[]` — `RfcRuleSpec`)
 
@@ -107,22 +108,29 @@ Source-verified against `RfcManifest`, `RfcManifestThresholds`, and `RfcRuleSpec
 | `graphRule` | `'no-cycles'` | `engine: 'graph'` | Enforces strictly acyclic module and workspace package dependency graphs (DAG). |
 | `rubric` | `string` | `engine: 'semantic'` | Advisory prompt evaluated only when `--ai-advisory` is enabled (`0` penalty). |
 | `why` / `fixSuggestion` | `string` | **Yes** | Plain-language rationale and actionable remediation printed in PR comments and SARIF. |
+| `lifecycle` | `'active' \| 'deprecated'` | No | Defaults to `active`. Deprecated rules require `deprecation: { since, reason, owner, supersededBy?, reviewBy?, expiresAt? }`; expired metadata fails validation. |
 
 ```json
 {
-  "schemaVersion": "1.0",
-  "version": "v1.0.0",
+  "schemaVersion": "1.1",
+  "version": "v1.1.0",
   "name": "Acme Engineering Standards",
   "defaultThresholds": { "failUnder": 85, "warnUnder": 95, "failOnMust": true },
   "rules": [{
     "id": "ACME-001-NO-ANY", "rfc": "ACME-001", "section": "Section 2.1", "title": "Forbid explicit TypeScript any",
-    "docUrl": "https://git.corp.internal/acme/rfcs/blob/v1.0.0/acme-001.md#21", "tier": "MUST", "weight": 15,
+    "docUrl": "https://git.corp.internal/acme/rfcs/blob/v1.1.0/acme-001.md#21", "tier": "MUST", "weight": 15,
     "appliesTo": ["src/**/*.ts"], "exclude": ["**/*.d.ts", "**/__tests__/**"], "engine": "ast", "astRule": "no-any",
     "why": "Explicit any disables compile-time contract validation.",
     "fixSuggestion": "Use unknown plus a runtime type guard or an explicit interface."
+  }],
+  "ruleAliases": [{
+    "id": "ACME-001-OLD-ANY", "canonicalId": "ACME-001-NO-ANY", "since": "v1.1.0", "retiredIn": "v1.1.0",
+    "reason": "Renamed for clarity while preserving the obligation.", "owner": "platform-team", "expiresAt": "2027-12-31"
   }]
 }
 ```
+
+**Valid vs invalid migrations:** Valid: `ACME-001-OLD-ANY` disappears from `rules[]`, resolves to `ACME-001-NO-ANY` through `ruleAliases`, and is scored once. Invalid: keeping both IDs in `rules[]`, pointing an alias at another alias or missing rule, reusing a retired ID, or omitting owner/expiry metadata. Verify with `build-once-gov rfc-rules validate --rfc-source <manifest> --check-references`; historical changelogs, post-mortems, archives, and immutable pinned links are exempt from active-reference findings.
 
 ---
 

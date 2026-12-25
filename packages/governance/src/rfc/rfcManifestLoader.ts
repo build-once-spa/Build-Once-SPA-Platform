@@ -83,6 +83,9 @@ function parseManifestJson(raw: string, sourceLabel: string): RfcManifest {
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.rules)) {
     throw new Error(`Invalid RFC manifest at ${sourceLabel}: missing rules[] array.`);
   }
+  if (parsed.ruleAliases !== undefined && !Array.isArray(parsed.ruleAliases)) {
+    throw new Error(`Invalid RFC manifest at ${sourceLabel}: ruleAliases must be an array when present.`);
+  }
 
   return {
     schemaVersion: String(parsed.schemaVersion ?? '1.0'),
@@ -96,6 +99,7 @@ function parseManifestJson(raw: string, sourceLabel: string): RfcManifest {
       failOnMust: Boolean(parsed.defaultThresholds?.failOnMust ?? true),
     },
     rules: parsed.rules,
+    ...(parsed.ruleAliases ? { ruleAliases: parsed.ruleAliases } : {}),
   };
 }
 

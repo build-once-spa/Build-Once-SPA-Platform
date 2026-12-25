@@ -3,6 +3,7 @@ import { runCoverageGate } from '../coverage-gate/coverageGate.ts';
 import { runRfcLint } from '../lint/rfcLint.ts';
 import { checkRepoQualityContract, evaluatePullRequest } from '../pr/index.ts';
 import { runRfcScore } from '../rfc/rfcScoreEngine.ts';
+import { loadRfcManifest } from '../rfc/rfcManifestLoader.ts';
 import {
   applyDeliveryTransitionToGithub,
   auditRepoHygiene,
@@ -19,6 +20,7 @@ import { handleTicketDelivery } from './deliveryController.ts';
 import { handleReconcileTicketStatus } from './deliveryParityController.ts';
 import { handleReconcilePriorityScore } from './priorityScoreController.ts';
 import { handleSyncPreview } from './previewSyncController.ts';
+import { handleRfcRules } from './rfcRulesController.ts';
 import {
   handleCheckQuality,
   handleCoverageGate,
@@ -70,6 +72,7 @@ export function createGovernanceServices(
     runRfcLint,
     runCoverageGate,
     runRfcScore,
+    loadRfcManifest,
     checkRepoQualityContract,
     evaluatePullRequest,
     createGitHubTrackerAdapter,
@@ -92,6 +95,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   lint: handleLint,
   'coverage-gate': handleCoverageGate,
   'rfc-score': handleRfcScore,
+  'rfc-rules': handleRfcRules,
   'check-quality': handleCheckQuality,
   'check-changeset': handleCheckChangeset,
   'check-pr': handleCheckPr,

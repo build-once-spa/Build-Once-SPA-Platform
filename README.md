@@ -105,7 +105,7 @@ Every package in this monorepo exists to eliminate a concrete, expensive operati
 - **Real-World Case:**
   - *"Green CI, Broken Preview" & Eroding Standards:* Bash scripts buried inside GitHub Actions YAML cannot be tested locally, miss stale SHA rollouts, and let coding standards (`any` leaks, wildcard IAM, missing error handling) quietly regress as teams rotate across repositories.
 - **How `Build-Once-SPA-Platform` Directly Solves It:**
-  - Ships a zero-dependency, CI-agnostic CLI (`stamp`, `stamp-static`, `plan`, `deploy`, `verify --browser`, `lint`, `coverage-gate`, `check-quality`, and injectable `rfc-score` syncing pinned `rules/rfc-manifest.json` releases with `0–100` PR scorecards & SARIF inline annotations) plus a zero-install local CloudFront + S3 edge simulator (`npm run dev:edge`).
+  - Ships a zero-dependency, CI-agnostic CLI (`stamp`, `stamp-static`, `plan`, `deploy`, `verify --browser`, `lint`, `coverage-gate`, `check-quality`, `rfc-rules` lifecycle/migration tooling, and injectable `rfc-score` syncing pinned `rules/rfc-manifest.json` releases with `0–100` PR scorecards & SARIF inline annotations) plus a zero-install local CloudFront + S3 edge simulator (`npm run dev:edge`).
 - **Drop-In Package:** [`@build-once-spa/deploy-cli`](./packages/deploy-cli/README.md).
 
 ### Problem 5 — Hardcoded npm Registries, Out-of-Order Multi-Package Publishes & Supply-Chain Drift

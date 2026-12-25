@@ -5,6 +5,7 @@ import type { runCoverageGate } from '../coverage-gate/coverageGate.ts';
 import type { runRfcLint } from '../lint/rfcLint.ts';
 import type { checkRepoQualityContract, evaluatePullRequest } from '../pr/index.ts';
 import type { runRfcScore } from '../rfc/rfcScoreEngine.ts';
+import type { loadRfcManifest } from '../rfc/rfcManifestLoader.ts';
 import type {
   IssueTrackerAdapter,
   applyDeliveryTransitionToGithub,
@@ -24,6 +25,7 @@ export interface GovernanceCliServices {
   readonly runRfcLint: typeof runRfcLint;
   readonly runCoverageGate: typeof runCoverageGate;
   readonly runRfcScore: typeof runRfcScore;
+  readonly loadRfcManifest: typeof loadRfcManifest;
   readonly checkRepoQualityContract: typeof checkRepoQualityContract;
   readonly evaluatePullRequest: typeof evaluatePullRequest;
   readonly createGitHubTrackerAdapter: typeof createGitHubTrackerAdapter;
