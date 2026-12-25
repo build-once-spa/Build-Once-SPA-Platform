@@ -41,6 +41,27 @@ export type {
   SyncIssueProjectV2StatusOptions,
   SyncIssueProjectV2StatusResult,
 } from './deliveryProjectSync.ts';
+export {
+  DEFAULT_DELIVERY_STATUS_MAPPING,
+  planDeliveryParity,
+  resolveBoardSyncPolicy,
+} from './boardSyncPolicy.ts';
+export type {
+  BoardParityMode,
+  DeliveryParityPlan,
+  ResolvedBoardSyncPolicy,
+} from './boardSyncPolicy.ts';
+export {
+  formatDeliveryParityMarkdown,
+  reconcileDeliveryParity,
+  resolveProjectBoardTokens,
+} from './deliveryParity.ts';
+export type {
+  DeliveryParityDrift,
+  DeliveryParityDriftKind,
+  ReconcileDeliveryParityOptions,
+  ReconcileDeliveryParityReport,
+} from './deliveryParity.ts';
 export { auditTicketDrift, formatDriftAuditMarkdown } from './auditTicketDrift.ts';
 export {
   auditRepoHygiene,

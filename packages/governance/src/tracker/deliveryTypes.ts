@@ -1,3 +1,4 @@
+import type { ResolvedBoardSyncPolicy } from './boardSyncPolicy.ts';
 import type { GitHubTokenProvider } from './githubAppAuth.ts';
 import type { ParentSyncResult, TrackerFetchLike } from './types.ts';
 import type {
@@ -120,6 +121,7 @@ export interface ApplyDeliveryTransitionOptions {
   readonly cascadeParentRollup?: boolean;
   readonly token?: string;
   readonly fallbackToken?: string;
+  readonly boardPolicy?: ResolvedBoardSyncPolicy;
   readonly extraProjectIds?: readonly string[];
   readonly getToken?: GitHubTokenProvider;
   readonly apiBaseUrl?: string;
@@ -145,4 +147,11 @@ export interface ApplyDeliveryTransitionReport {
   readonly dryRun: boolean;
   readonly results: readonly DeliveryIssueActionResult[];
   readonly parentRollups?: readonly ParentSyncResult[];
+  readonly boardSync?: {
+    readonly boardsScanned: number;
+    readonly itemsScanned: number;
+    readonly itemsUpdated: number;
+    readonly skippedProjects?: readonly string[];
+    readonly skippedReason?: string;
+  };
 }

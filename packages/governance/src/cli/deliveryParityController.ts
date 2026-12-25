@@ -1,0 +1,91 @@
+import {
+  createGitHubAppTokenProvider,
+  formatDeliveryParityMarkdown,
+  reconcileDeliveryParity,
+  resolveBoardSyncPolicy,
+} from '../tracker/index.ts';
+import type { ResolvedBoardSyncPolicy } from '../tracker/index.ts';
+import { getCsvFlag, getOptionalFlag } from './flagUtils.ts';
+import { checkGovernanceKillSwitch } from './killSwitch.ts';
+import { createGovFailure, createGovSuccess } from './responses.ts';
+import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
+
+function resolveProjectIds(event: GovernanceCliEvent, policy: ResolvedBoardSyncPolicy): readonly string[] {
+  const fromFlag = getCsvFlag(event.flags, 'project-ids');
+  if (fromFlag && fromFlag.length > 0) return fromFlag;
+  const fromEnv = (event.services.resolveEnv('GOV_PROJECT_IDS') ?? '')
+    .split(',').map((s) => s.trim()).filter(Boolean);
+  if (fromEnv.length > 0) return fromEnv;
+  return policy.projectIds;
+}
+
+function resolveOwners(event: GovernanceCliEvent, policy: ResolvedBoardSyncPolicy): readonly string[] {
+  const fromFlag = getCsvFlag(event.flags, 'owners');
+  if (fromFlag && fromFlag.length > 0) return fromFlag;
+  const fromEnv = (event.services.resolveEnv('GOV_PROJECT_OWNERS') ?? '')
+    .split(',').map((s) => s.trim()).filter(Boolean);
+  return fromEnv.length > 0 ? fromEnv : policy.ownerLogins;
+}
+
+/** Handles `build-once-gov reconcile-ticket-status` across configured ProjectV2 boards. */
+export async function handleReconcileTicketStatus(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const blocked = checkGovernanceKillSwitch(event, 'reconcile-ticket-status');
+  if (blocked) return blocked;
+
+  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+  const cfg = loaded.config.ticketSync;
+  const basePolicy = resolveBoardSyncPolicy(cfg.projectBoard);
+  const projectIds = resolveProjectIds(event, basePolicy);
+
+  if (projectIds.length === 0) {
+    return createGovFailure(
+      'Missing Required Flag',
+      'reconcile-ticket-status requires --project-ids <PVT_...>, GOV_PROJECT_IDS, or ticketSync.projectBoard.projectIds/projectId.',
+      400,
+    );
+  }
+
+  const policy: ResolvedBoardSyncPolicy = {
+    ...basePolicy,
+    projectIds,
+    ownerLogins: resolveOwners(event, basePolicy),
+  };
+
+  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? cfg.apiBaseUrl;
+  const explicitToken = getOptionalFlag(event.flags, 'token');
+  const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
+  const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+
+  const getToken = !explicitToken && appId && appKey
+    ? createGitHubAppTokenProvider({ appId, privateKeyPem: appKey, apiBaseUrl, timeoutMs: cfg.timeoutMs })
+    : undefined;
+
+  const fallbackToken = explicitToken ?? event.services.resolveEnv('SYNC_TOKEN')
+    ?? event.services.resolveEnv('GH_TOKEN') ?? event.services.resolveEnv('GITHUB_TOKEN');
+  const dryRun = Boolean(event.flags['dry-run']);
+
+  const report = await reconcileDeliveryParity({
+    projectIds, policy, dryRun, getToken, fallbackToken, apiBaseUrl, graphqlUrl: cfg.graphqlUrl, timeoutMs: cfg.timeoutMs,
+  });
+
+  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const rawText = format === 'markdown' ? formatDeliveryParityMarkdown(report) : undefined;
+
+  if (policy.parityMode === 'enforce' && !report.ok) {
+    const count = dryRun ? report.changesDetected : report.drift.length;
+    return createGovFailure(
+      'Delivery Parity Drift',
+      `Detected ${count} delivery label/state/board parity drift item(s).`,
+      422,
+      report,
+      rawText,
+    );
+  }
+
+  const summary = report.ok
+    ? `Delivery parity clean across ${report.boardsScanned} board(s) and ${report.issuesScanned} issue(s)`
+    : `Delivery parity ${dryRun ? 'dry-run' : 'reconcile'} detected ${report.changesDetected} change(s), applied ${report.changesApplied}`;
+  return createGovSuccess(summary, report, 200, rawText);
+}

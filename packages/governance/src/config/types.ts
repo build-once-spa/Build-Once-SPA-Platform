@@ -1,4 +1,6 @@
 import type { TargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
+import type { DeliveryState } from '../tracker/deliveryTypes.ts';
+import type { BoardParityMode } from '../tracker/boardSyncPolicy.ts';
 import type { DeliveryConfig, DeliveryVerificationConfig, VerificationFloor, VerificationTier } from '../tracker/verificationLedger.ts';
 
 export type { ResolvedGovernanceConfig } from './resolvedTypes.ts';
@@ -77,9 +79,16 @@ export type {
   VisualEvidenceSurfaceConfig,
 } from './changesetPolicyTypes.ts';
 
-/** Optional GitHub Projects v2 field coordinates for automated status transitions. */
+/** Optional GitHub Projects v2 field coordinates and parity policy for automated status projection. */
 export interface ProjectBoardSyncConfig {
   readonly projectId?: string;
+  readonly projectIds?: readonly string[];
+  readonly ownerLogins?: readonly string[];
+  readonly statusMapping?: Readonly<Partial<Record<DeliveryState, string>>>;
+  readonly backlogStatus?: string;
+  readonly normalizeLegacyClosedIssues?: boolean;
+  readonly enforceIssueState?: boolean;
+  readonly parityMode?: BoardParityMode;
   readonly statusFieldId?: string;
   readonly inProgressOptionId?: string;
   readonly inReviewOptionId?: string;
