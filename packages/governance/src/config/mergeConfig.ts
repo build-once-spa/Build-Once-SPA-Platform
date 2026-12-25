@@ -4,9 +4,24 @@ import { mergeAiContext } from './mergeAiContext.ts';
 import type {
   ConventionalTitleConfig,
   GovernanceConfig,
+  PriorityScoreConfig,
   ProjectBoardSyncConfig,
   ResolvedGovernanceConfig,
 } from './types.ts';
+
+function mergePriorityScore(
+  base?: PriorityScoreConfig,
+  override?: PriorityScoreConfig,
+): PriorityScoreConfig | undefined {
+  if (!base && !override) return undefined;
+  const legacyNames = [...new Set([...(base?.legacyFieldNames ?? []), ...(override?.legacyFieldNames ?? [])])];
+
+  return {
+    ...base,
+    ...override,
+    ...(override?.legacyFieldNames ? { legacyFieldNames: legacyNames } : {}),
+  };
+}
 
 function mergeProjectBoard(
   base?: ProjectBoardSyncConfig,
@@ -194,6 +209,7 @@ export function mergeGovernanceConfig(
       idempotentProgressComment: override.ticketSync?.idempotentProgressComment ?? base.ticketSync.idempotentProgressComment,
       progressCommentMarker: override.ticketSync?.progressCommentMarker ?? base.ticketSync.progressCommentMarker,
       projectBoard: mergeProjectBoard(base.ticketSync.projectBoard, override.ticketSync?.projectBoard),
+      priorityScore: mergePriorityScore(base.ticketSync.priorityScore, override.ticketSync?.priorityScore),
       driftAudit: {
         lookbackDays: override.ticketSync?.driftAudit?.lookbackDays ?? base.ticketSync.driftAudit.lookbackDays,
         maxOpenHoursAfterMerge: override.ticketSync?.driftAudit?.maxOpenHoursAfterMerge ?? base.ticketSync.driftAudit.maxOpenHoursAfterMerge,
