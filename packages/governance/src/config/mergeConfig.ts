@@ -1,10 +1,45 @@
 import { resolveTargetSpec } from '../polyglot/targetMatrix.ts';
+import { DEFAULT_DELIVERY_STATUS_MAPPING } from '../tracker/boardSyncPolicy.ts';
 import { mergeAiContext } from './mergeAiContext.ts';
 import type {
   ConventionalTitleConfig,
   GovernanceConfig,
+  PriorityScoreConfig,
+  ProjectBoardSyncConfig,
   ResolvedGovernanceConfig,
 } from './types.ts';
+
+function mergePriorityScore(
+  base?: PriorityScoreConfig,
+  override?: PriorityScoreConfig,
+): PriorityScoreConfig | undefined {
+  if (!base && !override) return undefined;
+  const legacyNames = [...new Set([...(base?.legacyFieldNames ?? []), ...(override?.legacyFieldNames ?? [])])];
+
+  return {
+    ...base,
+    ...override,
+    ...(override?.legacyFieldNames ? { legacyFieldNames: legacyNames } : {}),
+  };
+}
+
+function mergeProjectBoard(
+  base?: ProjectBoardSyncConfig,
+  override?: ProjectBoardSyncConfig,
+): ProjectBoardSyncConfig | undefined {
+  if (!base && !override) return undefined;
+  const hasMapping = base?.statusMapping || override?.statusMapping;
+
+  return {
+    ...base,
+    ...override,
+    projectIds: override?.projectIds ?? base?.projectIds,
+    ownerLogins: override?.ownerLogins ?? base?.ownerLogins,
+    ...(hasMapping
+      ? { statusMapping: { ...DEFAULT_DELIVERY_STATUS_MAPPING, ...base?.statusMapping, ...override?.statusMapping } }
+      : {}),
+  };
+}
 
 function dedupeStrings(base: readonly string[], extra?: readonly string[]): readonly string[] {
   if (!extra || extra.length === 0) return base;
@@ -173,9 +208,8 @@ export function mergeGovernanceConfig(
       autoCloseParent: override.ticketSync?.autoCloseParent ?? base.ticketSync.autoCloseParent,
       idempotentProgressComment: override.ticketSync?.idempotentProgressComment ?? base.ticketSync.idempotentProgressComment,
       progressCommentMarker: override.ticketSync?.progressCommentMarker ?? base.ticketSync.progressCommentMarker,
-      projectBoard: override.ticketSync?.projectBoard
-        ? { ...base.ticketSync.projectBoard, ...override.ticketSync.projectBoard }
-        : base.ticketSync.projectBoard,
+      projectBoard: mergeProjectBoard(base.ticketSync.projectBoard, override.ticketSync?.projectBoard),
+      priorityScore: mergePriorityScore(base.ticketSync.priorityScore, override.ticketSync?.priorityScore),
       driftAudit: {
         lookbackDays: override.ticketSync?.driftAudit?.lookbackDays ?? base.ticketSync.driftAudit.lookbackDays,
         maxOpenHoursAfterMerge: override.ticketSync?.driftAudit?.maxOpenHoursAfterMerge ?? base.ticketSync.driftAudit.maxOpenHoursAfterMerge,

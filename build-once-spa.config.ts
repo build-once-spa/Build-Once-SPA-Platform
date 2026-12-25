@@ -64,6 +64,26 @@ export default defineGovernanceConfig({
       ],
     },
   },
+  ticketSync: {
+    projectBoard: {
+      projectIds: [
+        'PVT_kwHOAPuoJM4BwLXn',
+        'PVT_kwDOFg34Xs4BwLwu',
+        'PVT_kwDOFg35Hc4BwLwt',
+      ],
+      ownerLogins: ['bbcawodu', 'build-once-spa', 'openwebclient'],
+      parityMode: 'enforce',
+    },
+    priorityScore: {
+      mode: 'enforce',
+      fieldName: 'Priority Score',
+      roiFieldName: 'ROI',
+      effortFieldName: 'Effort Points',
+      legacyFieldNames: ['Score'],
+      decimals: 2,
+      reportRankAdvisory: true,
+    },
+  },
   aiContext: {
     targets: [
       { kind: 'agents-md', path: 'AGENTS.md' },

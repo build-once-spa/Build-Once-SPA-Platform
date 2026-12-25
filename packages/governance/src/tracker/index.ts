@@ -41,6 +41,51 @@ export type {
   SyncIssueProjectV2StatusOptions,
   SyncIssueProjectV2StatusResult,
 } from './deliveryProjectSync.ts';
+export {
+  DEFAULT_DELIVERY_STATUS_MAPPING,
+  planDeliveryParity,
+  resolveBoardSyncPolicy,
+} from './boardSyncPolicy.ts';
+export type {
+  BoardParityMode,
+  DeliveryParityPlan,
+  ResolvedBoardSyncPolicy,
+} from './boardSyncPolicy.ts';
+export {
+  formatDeliveryParityMarkdown,
+  reconcileDeliveryParity,
+  resolveProjectBoardTokens,
+} from './deliveryParity.ts';
+export type {
+  DeliveryParityDrift,
+  DeliveryParityDriftKind,
+  ReconcileDeliveryParityOptions,
+  ReconcileDeliveryParityReport,
+} from './deliveryParity.ts';
+export {
+  DEFAULT_PRIORITY_SCORE_POLICY,
+  computePriorityScore,
+  orderByPriorityScore,
+  resolvePriorityScorePolicy,
+} from './priorityScorePolicy.ts';
+export type {
+  PriorityScoreComputation,
+  PriorityScoreMode,
+  PriorityScoreOrderCandidate,
+  ResolvedPriorityScorePolicy,
+} from './priorityScorePolicy.ts';
+export {
+  formatPriorityScoreMarkdown,
+  reconcilePriorityScore,
+} from './priorityScore.ts';
+export type {
+  PriorityScoreDrift,
+  PriorityScoreDriftKind,
+  PriorityScoreMissingSample,
+  PriorityScoreRankAdvisory,
+  ReconcilePriorityScoreOptions,
+  ReconcilePriorityScoreReport,
+} from './priorityScore.ts';
 export { auditTicketDrift, formatDriftAuditMarkdown } from './auditTicketDrift.ts';
 export {
   auditRepoHygiene,

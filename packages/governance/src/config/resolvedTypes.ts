@@ -3,6 +3,7 @@ import type { VerificationFloor } from '../tracker/verificationLedger.ts';
 import type {
   AiContextTarget,
   GovernancePresetName,
+  PriorityScoreConfig,
   ProjectBoardSyncConfig,
   VisualEvidenceSurfaceConfig,
 } from './types.ts';
@@ -120,6 +121,7 @@ export interface ResolvedGovernanceConfig {
     readonly idempotentProgressComment: boolean;
     readonly progressCommentMarker: string;
     readonly projectBoard?: ProjectBoardSyncConfig;
+    readonly priorityScore?: PriorityScoreConfig;
     readonly driftAudit: {
       readonly lookbackDays: number;
       readonly maxOpenHoursAfterMerge: number;

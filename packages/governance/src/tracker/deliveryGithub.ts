@@ -1,7 +1,10 @@
+import { resolveBoardSyncPolicy } from './boardSyncPolicy.ts';
 import { discoverDeliveryIssuesForGithub } from './commitIssueDiscovery.ts';
 import { computeDeliveryTransition, extractDeliveryIssueNumbers, resolveCurrentDeliveryState } from './deliveryFsm.ts';
+import { resolveProjectBoardTokens } from './deliveryParity.ts';
 import { syncIssueProjectV2Status } from './deliveryProjectSync.ts';
 import { DELIVERY_LABEL_SPECS } from './deliveryTypes.ts';
+import { reconcileProjectV2BoardsById } from './projectBoardDirectSync.ts';
 import type { ApplyDeliveryTransitionOptions, ApplyDeliveryTransitionReport, DeliveryIssueActionResult, DeliveryTransitionPlan } from './deliveryTypes.ts';
 import { createGitHubTrackerAdapter } from './githubAdapter.ts';
 import { isTieredLedgerActive, resolveVerificationLedgerUpdate } from './ledgerSync.ts';
@@ -93,6 +96,11 @@ export async function applyDeliveryTransitionToGithub(
 
   const results: DeliveryIssueActionResult[] = [];
   const ensuredLabels = new Set<string>();
+  const boardPolicy = options.boardPolicy ?? resolveBoardSyncPolicy();
+  const boardTokens = await resolveProjectBoardTokens({
+    token: options.token, fallbackToken: options.fallbackToken, getToken: options.getToken,
+    ownerLogins: boardPolicy.ownerLogins,
+  });
 
   for (const issueNumber of issueNumbers) {
     const issueRes = await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}`, 'GET', token, timeoutMs);
@@ -162,10 +170,11 @@ export async function applyDeliveryTransitionToGithub(
       }
 
       if (options.syncProjects !== false) {
+        const targetColumn = boardPolicy.statusMapping[plan.nextState];
         const proj = await syncIssueProjectV2Status({
-          owner: options.owner, repo: options.repo, issueNumber, nextState: plan.nextState,
+          owner: options.owner, repo: options.repo, issueNumber, nextState: plan.nextState, targetColumn,
           verificationOption: ledgerUpdate ? formatVerificationBoardOption(ledgerUpdate.evaluation) : undefined,
-          token, fallbackToken: options.fallbackToken, extraProjectIds: options.extraProjectIds, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl,
+          token, fallbackToken: options.fallbackToken, tokenCandidates: boardTokens, apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl,
         });
         syncedProjects = proj.syncedProjects;
       }
@@ -201,8 +210,23 @@ export async function applyDeliveryTransitionToGithub(
     if (syncedParents.length > 0) parentRollups = syncedParents;
   }
 
+  let boardSync: ApplyDeliveryTransitionReport['boardSync'];
+  if (!dryRun && options.syncProjects !== false && boardPolicy.projectIds.length > 0) {
+    const reconciled = await reconcileProjectV2BoardsById({
+      projectIds: boardPolicy.projectIds, policy: boardPolicy, token: options.token,
+      fallbackToken: options.fallbackToken, tokenCandidates: boardTokens, apiBaseUrl: apiBase,
+      graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl, dryRun,
+    });
+    boardSync = {
+      boardsScanned: reconciled.boardsScanned, itemsScanned: reconciled.itemsScanned, itemsUpdated: reconciled.itemsUpdated,
+      ...(reconciled.skippedProjects ? { skippedProjects: reconciled.skippedProjects } : {}),
+      ...(reconciled.skippedReason ? { skippedReason: reconciled.skippedReason } : {}),
+    };
+  }
+
   return {
     ok: true, repo: `${options.owner}/${options.repo}`, event: options.event, dryRun, results,
     ...(parentRollups ? { parentRollups } : {}),
+    ...(boardSync ? { boardSync } : {}),
   };
 }
