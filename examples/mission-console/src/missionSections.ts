@@ -1,5 +1,5 @@
 import { ENCLAVE_PM_SCORECARD_COPY, type EnclaveBoundaryVerdict } from './enclaveAudit.ts';
-import { DEFENSE_COST_ROWS, ENCLAVE_PROFILES } from './missionData.ts';
+import { DEFENSE_COST_ROWS, ENCLAVE_PROFILES, computeDefenseRoi } from './missionData.ts';
 import type { MissionConsoleModel } from './missionRender.ts';
 
 export { renderFmvConsoleSection } from './missionFmvRender.ts';
@@ -83,26 +83,24 @@ export function renderBoundaryVerdicts(verdicts: ReadonlyArray<EnclaveBoundaryVe
 
 /** Renders the interactive enclave ROI calculator and defense before-vs-after breakdown. */
 export function renderRoiSection(vm: MissionConsoleModel): string {
-  const avoidedRebuildsYr = Math.max(1, vm.calcEnclaves - 1) * vm.calcReleasesPerMonth * 12;
-  const savedHoursYr = Math.round(avoidedRebuildsYr * 1.4);
-  const savedDollarsYr = savedHoursYr * 135;
+  const roi = computeDefenseRoi(vm.calcEnclaves, vm.calcReleasesPerMonth);
 
   return `
     <section class="panel" id="enclave-roi" aria-label="Defense Before vs After Cost Breakdown">
       <h2>3. Interactive Enclave ROI Calculator &amp; Cost Breakdown</h2>
       <div class="calc-box">
         <div class="calc-inputs">
-          <label>Target Enclaves (NIPR / Sovereign IL4-5 / SCIF / Rigs): <strong id="calc-enclaves-val">${vm.calcEnclaves}</strong>
-            <input id="calc-enclaves" type="range" min="2" max="8" value="${vm.calcEnclaves}" />
+          <label>Target Enclaves (2–8 · NIPR / Sovereign IL4-5 / SCIF / Rigs): <strong id="calc-enclaves-val">${vm.calcEnclaves}</strong>
+            <input id="calc-enclaves" type="range" min="2" max="8" step="1" value="${vm.calcEnclaves}" aria-valuetext="${vm.calcEnclaves} target enclaves (range 2 to 8)" />
           </label>
-          <label>Releases / Month: <strong id="calc-releases-val">${vm.calcReleasesPerMonth}</strong>
-            <input id="calc-releases" type="range" min="2" max="24" value="${vm.calcReleasesPerMonth}" />
+          <label>Releases / Month (2–24): <strong id="calc-releases-val">${vm.calcReleasesPerMonth}</strong>
+            <input id="calc-releases" type="range" min="2" max="24" step="1" value="${vm.calcReleasesPerMonth}" aria-valuetext="${vm.calcReleasesPerMonth} releases per month (range 2 to 24)" />
           </label>
         </div>
         <div class="kv-grid">
-          <div class="kv-box"><span class="kv-label">Eliminated Enclave Rebuilds / Yr</span><span class="kv-val save-txt" id="calc-rebuilds">${avoidedRebuildsYr} rebuilds/yr avoided</span></div>
-          <div class="kv-box"><span class="kv-label">Reclaimed Eng + ATO Review Time</span><span class="kv-val save-txt" id="calc-hours">${savedHoursYr} eng-hrs/yr</span></div>
-          <div class="kv-box"><span class="kv-label">Est. Annual Engineering Savings</span><span class="kv-val save-txt" id="calc-dollars" aria-live="polite">$${savedDollarsYr.toLocaleString()}/yr (@ $135/hr)</span></div>
+          <div class="kv-box"><span class="kv-label">Eliminated Enclave Rebuilds / Yr</span><span class="kv-val save-txt" id="calc-rebuilds">${roi.avoidedRebuildsYr} rebuilds/yr avoided</span></div>
+          <div class="kv-box"><span class="kv-label">Reclaimed Eng + ATO Review Time</span><span class="kv-val save-txt" id="calc-hours">${roi.savedHoursYr} hrs/yr (blended eng + ATO review)</span></div>
+          <div class="kv-box"><span class="kv-label">Est. Annual Engineering + Review Savings</span><span class="kv-val save-txt" id="calc-dollars" aria-live="polite">$${roi.savedDollarsYr.toLocaleString()}/yr (@ $135/hr blended)</span></div>
         </div>
       </div>
       ${DEFENSE_COST_ROWS.map(

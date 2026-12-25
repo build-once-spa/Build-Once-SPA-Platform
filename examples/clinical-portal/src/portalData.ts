@@ -9,7 +9,7 @@ export interface InstitutionMountProfile {
   previewTokenRequired: boolean;
 }
 
-/** Synthetic non-PHI care-coordination / intake record for live UI demonstration. */
+/** Synthetic non-PHI case workflow readout exposing partition isolation per institution. */
 export interface SyntheticIntakeCase {
   caseId: string;
   institutionId: string;
@@ -18,6 +18,33 @@ export interface SyntheticIntakeCase {
   coordinator: string;
   status: 'pending' | 'ready' | 'completed';
   slaLabel: string;
+}
+
+/** Deterministic Private Cloud Edge vs. Enterprise PaaS + HIPAA BAA cost model output. */
+export interface PortalCostEstimate {
+  readonly paasAnnual: number;
+  readonly awsAnnual: number;
+  readonly awsMonthlyEquivalent: number;
+  readonly netSavings: number;
+}
+
+/** Computes coherent annual, monthly-equivalent, and savings figures from the two calculator sliders. */
+export function computePortalCostEstimate(calcTenants: number, calcSeats: number): PortalCostEstimate {
+  const tenants = Math.max(1, Math.floor(Number.isFinite(calcTenants) ? calcTenants : 4));
+  const seats = Math.max(3, Math.floor(Number.isFinite(calcSeats) ? calcSeats : 10));
+  const paasAnnual = tenants * 4800 + seats * 2400 + 18000;
+  const awsAnnual = Math.max(12, tenants * 6);
+  return {
+    paasAnnual,
+    awsAnnual,
+    awsMonthlyEquivalent: awsAnnual / 12,
+    netSavings: Math.max(0, paasAnnual - awsAnnual),
+  };
+}
+
+/** Formats the Private Cloud Edge estimate with an exact monthly equivalent (never a disconnected floor). */
+export function formatPrivateEdgeCost(estimate: PortalCostEstimate): string {
+  return `~$${estimate.awsAnnual.toLocaleString()}/yr (~$${estimate.awsMonthlyEquivalent.toFixed(2)}/mo equivalent)`;
 }
 
 /** Institutional & air-gapped enclave mount profiles sharing one immutable bundle. */

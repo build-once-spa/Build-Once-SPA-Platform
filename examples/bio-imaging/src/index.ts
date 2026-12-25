@@ -22,6 +22,13 @@ export {
   generateSheppLoganPhantom,
   mapIntensityToRgb,
 } from './sheppLogan.ts';
+export {
+  SLICE_DEPTH_RANGE,
+  WINDOW_LEVEL_RANGE,
+  WINDOW_WIDTH_RANGE,
+  formatRawIntensity,
+  type BioSliderRange,
+} from './bioSliderSpecs.ts';
 export type {
   BioNetworkProof,
   CodonTranslation,

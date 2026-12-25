@@ -65,6 +65,7 @@ export const PNL_EXPLORER_STYLES = `${PNL_BASE_STYLES}
     border-radius: 12px; padding: 0.88rem 0.95rem; display: grid; gap: 0.55rem; min-width: 0;
   }
   .chart-canvas { width: 100%; height: 240px; display: block; border-radius: 8px; border: 1px solid var(--rim); }
+  .chart-caption { font: 500 0.68rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-dim); font-variant-numeric: tabular-nums; }
   .chart-legend { display: flex; flex-wrap: wrap; gap: 0.65rem; font: 500 0.73rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-muted); }
   .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 0.32rem; vertical-align: middle; }
   .diff-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.8rem; }

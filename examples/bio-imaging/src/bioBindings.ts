@@ -1,5 +1,10 @@
 import type { ColormapLut, SliceViewerSettings } from './bioTypes.ts';
+import { SLICE_DEPTH_RANGE, WINDOW_LEVEL_RANGE, WINDOW_WIDTH_RANGE } from './bioSliderSpecs.ts';
 import { MUTATION_PRESETS } from './dnaCodec.ts';
+
+function clampToRange(value: number, range: { readonly min: number; readonly max: number; readonly fallback: number }): number {
+  return Number.isFinite(value) ? Math.min(range.max, Math.max(range.min, value)) : range.fallback;
+}
 
 /** Callbacks coordinating slice shader controls, mutation presets, and 100K-base race triggers. */
 export interface BioControlCallbacks {
@@ -21,8 +26,8 @@ export function bindBioControls(
 
   const onWw = (): void => {
     if (!wwSlider) return;
-    const next = Number(wwSlider.value);
-    settings.windowWidth = Number.isFinite(next) ? Math.max(1000, next) : 42000;
+    settings.windowWidth = clampToRange(Number(wwSlider.value), WINDOW_WIDTH_RANGE);
+    wwSlider.setAttribute('aria-valuetext', `${settings.windowWidth} raw 16-bit intensity units (range ${WINDOW_WIDTH_RANGE.min} to ${WINDOW_WIDTH_RANGE.max})`);
     const out = rootEl.querySelector('#val-ww');
     if (out) out.textContent = String(settings.windowWidth);
     cb.onSliceLiveUpdate(false);
@@ -30,8 +35,8 @@ export function bindBioControls(
 
   const onWl = (): void => {
     if (!wlSlider) return;
-    const next = Number(wlSlider.value);
-    settings.windowLevel = Number.isFinite(next) ? Math.max(0, next) : 26000;
+    settings.windowLevel = clampToRange(Number(wlSlider.value), WINDOW_LEVEL_RANGE);
+    wlSlider.setAttribute('aria-valuetext', `${settings.windowLevel} raw 16-bit intensity units (range ${WINDOW_LEVEL_RANGE.min} to ${WINDOW_LEVEL_RANGE.max})`);
     const out = rootEl.querySelector('#val-wl');
     if (out) out.textContent = String(settings.windowLevel);
     cb.onSliceLiveUpdate(false);
@@ -39,8 +44,8 @@ export function bindBioControls(
 
   const onZ = (): void => {
     if (!zSlider) return;
-    const next = Number(zSlider.value);
-    settings.sliceZ = Number.isFinite(next) ? Math.min(1, Math.max(0, next)) : 0.5;
+    settings.sliceZ = clampToRange(Number(zSlider.value), SLICE_DEPTH_RANGE);
+    zSlider.setAttribute('aria-valuetext', `Slice depth ${settings.sliceZ.toFixed(2)} of 1.00 normalized (0 = bottom, 1 = top)`);
     const out = rootEl.querySelector('#val-z');
     if (out) out.textContent = settings.sliceZ.toFixed(2);
     cb.onSliceLiveUpdate(true);

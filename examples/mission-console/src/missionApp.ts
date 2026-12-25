@@ -21,7 +21,7 @@ import { drawFmvSensorFrame } from './fmvCanvasRenderer.ts';
 import { runMissionNetworkProbe, type MissionNetworkProof } from './liveNetworkProof.ts';
 import { bindMissionEnclaveActions, bindRoiCalculator, buildEnclaveBrowserPath } from './missionActionBindings.ts';
 import { bindFmvTransport, updateTelemetryDom, type MissionConsoleState } from './missionControls.ts';
-import { ENCLAVE_PROFILES, FMV_SOURCE_TABS } from './missionData.ts';
+import { ENCLAVE_PROFILES, FMV_DURATION_SEC, FMV_SOURCE_TABS } from './missionData.ts';
 import { MISSION_GLOSSARY_DICT } from './missionGlossary.ts';
 import { bindMissionDrawerAndEscape, bindMissionRovingTablists } from './missionInteractions.ts';
 import { renderMissionConsoleHtml } from './missionRender.ts';
@@ -112,7 +112,7 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
 
     const paintFrame = (): void => {
       const t = isLocal && video ? video.currentTime || 0 : state.simTimeSec;
-      const dur = isLocal && video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 120;
+      const dur = isLocal && video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : FMV_DURATION_SEC;
       if (!isLocal && ctx && canvas) {
         drawFmvSensorFrame(ctx, canvas.width, canvas.height, t, state.activeSourceId === 'flir-thermal' ? 'flir-thermal' : 'eo-daylight');
       }
@@ -122,7 +122,7 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
     const tick = (nowMs: number): void => {
       if (!isLocal && state.isPlaying) {
         const dt = lastTickMs ? Math.min(0.1, (nowMs - lastTickMs) / 1000) : 0;
-        state.simTimeSec = (state.simTimeSec + dt * state.playbackRate) % 120;
+        state.simTimeSec = (state.simTimeSec + dt * state.playbackRate) % FMV_DURATION_SEC;
         paintFrame();
       }
       lastTickMs = nowMs;
@@ -139,7 +139,7 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
     }
 
     const seekTo = (nextSec: number): void => {
-      const maxDur = isLocal && video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 120;
+      const maxDur = isLocal && video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : FMV_DURATION_SEC;
       const clamped = Math.max(0, Math.min(maxDur, nextSec));
       if (isLocal && video) video.currentTime = clamped;
       else state.simTimeSec = clamped;

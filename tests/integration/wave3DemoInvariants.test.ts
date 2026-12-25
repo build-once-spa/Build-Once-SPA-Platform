@@ -141,6 +141,12 @@ describe('Wave 3 Demo Invariants & Clinical Portal Topbar Tabs (#73, RFC-005 §4
     const unlockedLayout = { ...lockedLayout, strictBinding: false };
     const unlockedHtml = renderLayoutDogfoodDrawer(unlockedLayout, state);
     assert.equal(unlockedHtml.includes('disabled aria-disabled="true"'), false, 'Turning Strict Binding OFF must unlock all controls');
+    assert.ok(unlockedHtml.includes('Continuous 0 to 1 layout scale (320px to 1920px linear)'));
+    assert.ok(unlockedHtml.includes('left:0.0%">0.00 (320px)'));
+    assert.ok(unlockedHtml.includes('left:20.0%">0.20'));
+    assert.ok(unlockedHtml.includes('left:44.0%">0.44'));
+    assert.ok(unlockedHtml.includes('left:70.0%">0.70'));
+    assert.ok(unlockedHtml.includes('left:100.0%">1.00 (1920px)'));
   });
 
   it('renders top-of-page collapsed-by-default 6-Role <details id="role-perspectives"> with 6 light-DOM [role="tab"] buttons and bottom glossary panel (RFC-005 §4.2 & §4.4)', () => {

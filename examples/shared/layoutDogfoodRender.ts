@@ -1,4 +1,9 @@
-import type { ResolvedDisplayLayout } from './displayMatrixTypes.ts';
+import { containerWidthToScale } from './displayMatrix.ts';
+import {
+  DISPLAY_SCALE_MAX_WIDTH,
+  DISPLAY_SCALE_MIN_WIDTH,
+  type ResolvedDisplayLayout,
+} from './displayMatrixTypes.ts';
 import {
   DOGFOOD_DEVICE_PRESETS,
   type DogfoodDrawerState,
@@ -11,6 +16,24 @@ const SLIDERS_ICON =
 
 const CLOSE_ICON =
   '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+/** Reference widths used as scale notches; positions are derived from the true linear 320..1920px mapping. */
+const DOGFOOD_SCALE_NOTCH_WIDTHS: ReadonlyArray<number> = Object.freeze([
+  DISPLAY_SCALE_MIN_WIDTH,
+  640,
+  1024,
+  1440,
+  DISPLAY_SCALE_MAX_WIDTH,
+]);
+
+function renderDogfoodScaleNotches(): string {
+  return DOGFOOD_SCALE_NOTCH_WIDTHS.map((width, index) => {
+    const scale = containerWidthToScale(width);
+    const isEndpoint = index === 0 || index === DOGFOOD_SCALE_NOTCH_WIDTHS.length - 1;
+    const label = isEndpoint ? `${scale.toFixed(2)} (${width}px)` : scale.toFixed(2);
+    return `<span style="left:${(scale * 100).toFixed(1)}%">${label}</span>`;
+  }).join('');
+}
 
 function escapeText(raw: string): string {
   return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -70,8 +93,8 @@ export function renderLayoutDogfoodDrawer(layout: ResolvedDisplayLayout, state: 
             <button type="button" id="btn-dogfood-rotate" title="Swap simulated width and height"${disabledAttrs}>⇄ Rotate</button>
           </div>
           <div class="dogfood-scrubber-wrap">
-            <input id="dogfood-scale" type="range" min="0" max="1" step="0.01" value="${layout.scale01.toFixed(2)}" aria-label="Continuous 0 to 1 layout scale"${disabledAttrs} />
-            <div class="dogfood-notches"><span>320px (0.0)</span><span>640px</span><span>1024px</span><span>1440px</span><span>1920px (1.0)</span></div>
+            <input id="dogfood-scale" type="range" min="0" max="1" step="0.01" value="${layout.scale01.toFixed(2)}" aria-label="Continuous 0 to 1 layout scale (${DISPLAY_SCALE_MIN_WIDTH}px to ${DISPLAY_SCALE_MAX_WIDTH}px linear)"${disabledAttrs} />
+            <div class="dogfood-notches" aria-hidden="true">${renderDogfoodScaleNotches()}</div>
           </div>
         </div>
         <div class="dogfood-card">

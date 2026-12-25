@@ -19,6 +19,7 @@ import {
 import { renderAbacSimulatorSection } from './abacRender.ts';
 import type { AbacPolicyDecision, AbacPrincipalProfile } from './abacSimulator.ts';
 import type { LiveNetworkProof } from './liveNetworkProof.ts';
+import { computePortalCostEstimate, formatPrivateEdgeCost } from './portalData.ts';
 import { INSTITUTION_MOUNTS, type InstitutionMountProfile, type SyntheticIntakeCase } from './portalData.ts';
 import { PORTAL_ICONS } from './portalInteractions.ts';
 
@@ -102,9 +103,9 @@ function renderTopbar(sector: string, dogfoodOpen: boolean): string {
 /** Pure HTML renderer proving live URL subpath routing, browser SHA-256 verification, and 4-stage ABAC isolation. */
 export function renderClinicalPortalHtml(vm: PortalViewModel): string {
   const blockedByGate = vm.activeMount.previewTokenRequired && !vm.previewUnlocked;
-  const paasAnnual = vm.calcTenants * 4800 + vm.calcSeats * 2400 + 18000;
-  const awsAnnual = Math.max(12, vm.calcTenants * 6);
-  const netSavings = Math.max(0, paasAnnual - awsAnnual);
+  const costEstimate = computePortalCostEstimate(vm.calcTenants, vm.calcSeats);
+  const paasMin = computePortalCostEstimate(1, 3).paasAnnual;
+  const paasMax = computePortalCostEstimate(15, 40).paasAnnual;
 
   const dogfood = vm.dogfood ?? createInitialDogfoodState();
   const tour = vm.tour ?? createGuidedTourState();
@@ -180,15 +181,15 @@ export function renderClinicalPortalHtml(vm: PortalViewModel): string {
       ${renderAbacSimulatorSection({ viewMode: vm.abacViewMode, activePrincipal: vm.activePrincipal, activeMountId: vm.activeMount.id, cases: vm.cases, auditLog: vm.auditLog, suiteSummary: vm.suiteSummary })}
       <section class="panel" id="cost-model" aria-label="Private Cloud Cost Calculator">
         <h2>3. Interactive Private Cloud Edge vs. Enterprise PaaS + HIPAA BAA Cost Calculator</h2>
-        <p class="problem-note"><strong>Why this section exists:</strong> Regulated teams often pay $30K–$54K/yr for Enterprise PaaS plans + HIPAA BAA add-ons + per-seat fees just to host static frontend bundles. Slide your team size below to compare against a cloud-agnostic Private Origin Gate + Edge CDN (zero NAT Gateways, zero external SaaS transit).</p>
+        <p class="problem-note"><strong>Why this section exists:</strong> Regulated teams often pay $${paasMin.toLocaleString()}–$${paasMax.toLocaleString()}/yr for Enterprise PaaS plans + HIPAA BAA add-ons + per-seat fees just to host static frontend bundles (default 4 enclaves / 10 seats: $${costEstimate.paasAnnual.toLocaleString()}/yr). Slide your team size below to compare against a cloud-agnostic Private Origin Gate + Edge CDN (zero NAT Gateways, zero external SaaS transit).</p>
         <div class="kv-grid">
-          <label class="kv-box"><span class="kv-label">Hospitals / Enclaves: <strong id="p-tenants-val">${vm.calcTenants}</strong></span><input id="p-tenants" type="range" min="1" max="15" value="${vm.calcTenants}" style="width:100%;" /></label>
-          <label class="kv-box"><span class="kv-label">Engineering Seats: <strong id="p-seats-val">${vm.calcSeats}</strong></span><input id="p-seats" type="range" min="3" max="40" value="${vm.calcSeats}" style="width:100%;" /></label>
+          <label class="kv-box"><span class="kv-label">Hospitals / Enclaves (1–15): <strong id="p-tenants-val">${vm.calcTenants}</strong></span><input id="p-tenants" type="range" min="1" max="15" step="1" value="${vm.calcTenants}" aria-valuetext="${vm.calcTenants} hospitals or enclaves (range 1 to 15)" style="width:100%;" /></label>
+          <label class="kv-box"><span class="kv-label">Engineering Seats (3–40): <strong id="p-seats-val">${vm.calcSeats}</strong></span><input id="p-seats" type="range" min="3" max="40" step="1" value="${vm.calcSeats}" aria-valuetext="${vm.calcSeats} engineering seats (range 3 to 40)" style="width:100%;" /></label>
         </div>
         <div class="kv-grid">
-          <div class="kv-box"><span class="kv-label">Enterprise PaaS + HIPAA BAA</span><span class="kv-val" style="color:#fda4af;" id="p-paas">$${paasAnnual.toLocaleString()}/yr</span></div>
-          <div class="kv-box"><span class="kv-label">Private Cloud Edge + Origin Gate</span><span class="kv-val" style="color:#6ee7b7;" id="p-aws">~$${awsAnnual.toLocaleString()}/yr ($0.05–$1.50/mo floor)</span></div>
-          <div class="kv-box"><span class="kv-label">Estimated Annual Savings</span><span class="kv-val" style="color:#6ee7b7;" id="p-save" aria-live="polite">$${netSavings.toLocaleString()}/yr kept in-account</span></div>
+          <div class="kv-box"><span class="kv-label">Enterprise PaaS + HIPAA BAA</span><span class="kv-val" style="color:#fda4af;" id="p-paas">$${costEstimate.paasAnnual.toLocaleString()}/yr</span></div>
+          <div class="kv-box"><span class="kv-label">Private Cloud Edge + Origin Gate</span><span class="kv-val" style="color:#6ee7b7;" id="p-aws">${formatPrivateEdgeCost(costEstimate)}</span></div>
+          <div class="kv-box"><span class="kv-label">Estimated Annual Savings</span><span class="kv-val" style="color:#6ee7b7;" id="p-save" aria-live="polite">$${costEstimate.netSavings.toLocaleString()}/yr kept in-account</span></div>
           <div class="kv-box"><span class="kv-label">Source &amp; Portfolio</span><span class="kv-val"><a href="https://github.com/build-once-spa/Build-Once-SPA-Platform" target="_blank" rel="noopener">Build-Once-SPA-Platform ↗</a> · <a href="https://bradleyawodu.com/" target="_blank" rel="noopener">Bradley Awodu ↗</a></span></div>
         </div>
       </section>

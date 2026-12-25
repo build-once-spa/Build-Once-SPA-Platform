@@ -1,6 +1,6 @@
 import { formatTimecode } from '@openwebclient/ui-player';
 import type { EnclaveBoundaryVerdict } from './enclaveAudit.ts';
-import { computeTelemetryAtTime, type EnclaveTargetProfile, type FmvSourceTab } from './missionData.ts';
+import { FMV_FPS, computeTelemetryAtTime, type EnclaveTargetProfile, type FmvSourceTab } from './missionData.ts';
 import { bindMissionHudController } from './missionHudController.ts';
 
 /** Mutable runtime state shared between the mission console shell and its interactive controllers. */
@@ -34,13 +34,14 @@ export function updateTelemetryDom(rootEl: HTMLElement, timeSec: number, duratio
   set('#t-alt', `${m.altitudeFt.toLocaleString()} ft`);
   set('#t-spd', `${m.airspeedKts} kts`);
   set('#t-att', `${m.pitchDeg}° / ${m.rollDeg}°`);
-  set('#t-frame', `#${m.frameNum} (24fps)`);
+  set('#t-frame', `#${m.frameNum} (${FMV_FPS}fps)`);
   set('#fmv-timecode', `${formatTimecode(timeSec)} / ${formatTimecode(safeDur)} · #${m.frameNum}`);
 
   const scrub = rootEl.querySelector('#fmv-scrubber') as HTMLInputElement | null;
   if (scrub && Number.isFinite(timeSec)) {
     scrub.max = String(safeDur);
     scrub.value = String(Math.min(safeDur, Math.max(0, timeSec)));
+    scrub.setAttribute('aria-valuetext', `${timeSec.toFixed(2)} seconds of ${safeDur.toFixed(2)} seconds (frame ${m.frameNum} at ${FMV_FPS} fps)`);
   }
 }
 
@@ -100,7 +101,7 @@ export function bindFmvTransport(
 
     state.isPlaying = false;
     if (isLocal && video) video.pause();
-    seekTo(currentSec() + deltaFrames / 24);
+    seekTo(currentSec() + deltaFrames / FMV_FPS);
   };
 
   const toggleMute = (): void => {
@@ -115,7 +116,7 @@ export function bindFmvTransport(
     if (isLocalUnloaded()) return;
 
     const t = currentSec();
-    state.markers.push({ timeSec: t, note: `Frame #${Math.floor(t * 24)}` });
+    state.markers.push({ timeSec: t, note: `Frame #${Math.floor(t * FMV_FPS)}` });
     renderMarkers();
   };
 

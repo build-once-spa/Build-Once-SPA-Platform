@@ -9,7 +9,9 @@ import {
   CLINICAL_PM_SCORECARD_COPY,
   INSTITUTION_MOUNTS,
   SYNTHETIC_INTAKE_CASES,
+  computePortalCostEstimate,
   evaluateAbacAccess,
+  formatPrivateEdgeCost,
   renderClinicalPortalHtml,
   runFullBoundaryVerificationSuite,
 } from '../../examples/clinical-portal/src/index.ts';
@@ -54,6 +56,22 @@ describe('Regulated Clinical & GovCloud Enclave Build-Once Portal', () => {
     assert.ok(skyHighHtml.includes('CASE-1042'));
     assert.ok(skyHighHtml.includes('ATO-9001'));
     assert.ok(skyHighHtml.includes('deadbeef12345678'));
+
+    const defaultEstimate = computePortalCostEstimate(4, 10);
+    assert.equal(defaultEstimate.paasAnnual, 61200);
+    assert.equal(defaultEstimate.awsAnnual, 24);
+    assert.equal(defaultEstimate.awsMonthlyEquivalent, 2);
+    assert.equal(defaultEstimate.netSavings, 61176);
+    assert.equal(formatPrivateEdgeCost(defaultEstimate), '~$24/yr (~$2.00/mo equivalent)');
+    assert.equal(computePortalCostEstimate(1, 3).paasAnnual, 30000);
+    assert.equal(computePortalCostEstimate(15, 40).paasAnnual, 186000);
+    assert.ok(skyHighHtml.includes('$30,000–$186,000/yr'));
+    assert.ok(skyHighHtml.includes('$61,200/yr'));
+    assert.ok(skyHighHtml.includes('$24/yr (~$2.00/mo equivalent)'));
+    assert.equal(skyHighHtml.includes('$0.05–$1.50/mo floor'), false, 'Monthly-equivalent label must match displayed annual figure');
+    assert.ok(skyHighHtml.includes('Hospitals / Enclaves (1–15)') && skyHighHtml.includes('Engineering Seats (3–40)'));
+    assert.ok(skyHighHtml.includes('aria-valuetext="4 hospitals or enclaves (range 1 to 15)"'));
+    assert.ok(skyHighHtml.includes('aria-valuetext="10 engineering seats (range 3 to 40)"'));
 
     const isolatedHtml = renderClinicalPortalHtml({
       activeMount: north,

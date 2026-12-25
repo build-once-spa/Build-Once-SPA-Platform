@@ -1,4 +1,10 @@
 import { BIO_ICONS } from './bioInteractions.ts';
+import {
+  SLICE_DEPTH_RANGE,
+  WINDOW_LEVEL_RANGE,
+  WINDOW_WIDTH_RANGE,
+  formatRawIntensity,
+} from './bioSliderSpecs.ts';
 import type {
   BioNetworkProof,
   ColormapLut,
@@ -31,7 +37,7 @@ export function renderSliceViewerSection(
         <h2>1. WebGL GPU-Shader 16-Bit Medical Slice Viewer (Shepp-Logan Phantom)</h2>
         <span class="http-pill" id="slice-backend-pill">Renderer: ${rendererBackend === 'webgl' ? 'WebGL GLSL 16-Bit' : 'Canvas 2D Fallback'} · 256×256 Uint16</span>
       </div>
-      <p class="problem-note"><strong>Plain-English Intuition:</strong> Hospital CT/MRI scanners store 65,536 brightness levels per pixel (16-bit), far more than a screen can show at once. Drag <strong>Window Width / Level (WW/WL)</strong> below to spotlight soft tissue vs. bone, or switch colormaps to run a live <strong>3×3 Sobel edge detector</strong> in the GPU fragment shader.</p>
+      <p class="problem-note"><strong>Plain-English Intuition:</strong> Hospital CT/MRI scanners store 65,536 brightness levels per pixel (16-bit), far more than a screen can show at once. Drag <strong>Window Width / Level (WW/WL)</strong> below to spotlight soft tissue vs. bone, or switch colormaps to run a live <strong>3×3 Sobel edge detector</strong> in the GPU fragment shader. Slider scales are explicit: Window Width <code>${formatRawIntensity(WINDOW_WIDTH_RANGE.min)}–${formatRawIntensity(WINDOW_WIDTH_RANGE.max)}</code> raw 16-bit units, Window Level (center brightness) <code>${formatRawIntensity(WINDOW_LEVEL_RANGE.min)}–${formatRawIntensity(WINDOW_LEVEL_RANGE.max)}</code> raw 16-bit units, and Slice Depth <code>${SLICE_DEPTH_RANGE.min.toFixed(2)}–${SLICE_DEPTH_RANGE.max.toFixed(2)}</code> normalized (<code>0 = bottom</code>, <code>1 = top</code>).</p>
       <div class="bio-split-grid">
         <div class="bio-card">
           <div class="canvas-frame">
@@ -49,15 +55,18 @@ export function renderSliceViewerSection(
           <div class="slider-grid">
             <div class="slider-box">
               <label for="slider-ww"><span>Window Width (Contrast)</span><strong id="val-ww">${settings.windowWidth}</strong></label>
-              <input id="slider-ww" type="range" min="4000" max="65535" step="500" value="${settings.windowWidth}" />
+              <input id="slider-ww" type="range" min="${WINDOW_WIDTH_RANGE.min}" max="${WINDOW_WIDTH_RANGE.max}" step="${WINDOW_WIDTH_RANGE.step}" value="${settings.windowWidth}" aria-valuetext="${settings.windowWidth} raw 16-bit intensity units (range ${WINDOW_WIDTH_RANGE.min} to ${WINDOW_WIDTH_RANGE.max})" />
+              <div class="slider-scale" aria-hidden="true"><span>${formatRawIntensity(WINDOW_WIDTH_RANGE.min)}</span><span>raw 16-bit units</span><span>${formatRawIntensity(WINDOW_WIDTH_RANGE.max)}</span></div>
             </div>
             <div class="slider-box">
-              <label for="slider-wl"><span>Window Level (Brightness)</span><strong id="val-wl">${settings.windowLevel}</strong></label>
-              <input id="slider-wl" type="range" min="0" max="65535" step="500" value="${settings.windowLevel}" />
+              <label for="slider-wl"><span>Window Level (Center Brightness)</span><strong id="val-wl">${settings.windowLevel}</strong></label>
+              <input id="slider-wl" type="range" min="${WINDOW_LEVEL_RANGE.min}" max="${WINDOW_LEVEL_RANGE.max}" step="${WINDOW_LEVEL_RANGE.step}" value="${settings.windowLevel}" aria-valuetext="${settings.windowLevel} raw 16-bit intensity units (range ${WINDOW_LEVEL_RANGE.min} to ${WINDOW_LEVEL_RANGE.max})" />
+              <div class="slider-scale" aria-hidden="true"><span>${formatRawIntensity(WINDOW_LEVEL_RANGE.min)}</span><span>raw 16-bit units</span><span>${formatRawIntensity(WINDOW_LEVEL_RANGE.max)}</span></div>
             </div>
             <div class="slider-box">
               <label for="slider-z"><span>Slice Depth (Z-Axis)</span><strong id="val-z">${settings.sliceZ.toFixed(2)}</strong></label>
-              <input id="slider-z" type="range" min="0" max="1" step="0.02" value="${settings.sliceZ.toFixed(2)}" />
+              <input id="slider-z" type="range" min="${SLICE_DEPTH_RANGE.min}" max="${SLICE_DEPTH_RANGE.max}" step="${SLICE_DEPTH_RANGE.step}" value="${settings.sliceZ.toFixed(2)}" aria-valuetext="Slice depth ${settings.sliceZ.toFixed(2)} of 1.00 normalized (0 = bottom, 1 = top)" />
+              <div class="slider-scale" aria-hidden="true"><span>${SLICE_DEPTH_RANGE.min.toFixed(2)} (bottom)</span><span>normalized Z</span><span>${SLICE_DEPTH_RANGE.max.toFixed(2)} (top)</span></div>
             </div>
           </div>
           <div class="kv-grid">

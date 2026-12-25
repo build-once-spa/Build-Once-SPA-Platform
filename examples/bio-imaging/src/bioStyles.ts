@@ -33,6 +33,11 @@ export const BIO_IMAGING_STYLES = `${BIO_BASE_STYLES}
   .slider-box input[type="range"] {
     width: 100%; min-height: 36px; accent-color: var(--accent); cursor: pointer; touch-action: pan-y;
   }
+  .slider-scale {
+    display: flex; justify-content: space-between; gap: 0.3rem;
+    font: 500 0.6rem ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums;
+    color: var(--text-dim); letter-spacing: 0.02em;
+  }
   .control-group-label {
     display: inline-flex; align-items: center; gap: 0.38rem;
     font: 600 0.7rem ui-monospace, SFMono-Regular, Menlo, monospace;
