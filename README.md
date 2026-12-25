@@ -50,7 +50,7 @@ All four production demos are compiled **once** with `@build-once-spa/vite` + `@
 **6-Role Cost-Benefit & Value Breakdown *(12-engineer baseline, `$100/hr` blended rate, 5 environments)*:**
 
 - **Product Designer:** `< 30s` cold walk-in proof with dismissible Set-Theory-Game-style Interactive Guided Walkthroughs (`RFC-005 Section 2.5`), deterministic container-aware Display Matrix (`320px..1920px` + `tv-10ft`), `0` box-containment leaks, `0` emojis, and progressively disclosed `Shift+D` layout dogfooding.
-- **Staff Engineer:** `1` immutable SHA-256 build promoted everywhere (–80% CI rebuilds), columnar TypedArray SoA (`~1.25 MB` vs. `~7.2 MB` JS objects), exact `4.00×` lossless 2-bit DNA bit-packing + custom GLSL shaders (`<= 35 kB` gz), strict TypeScript (`0 any`), and `100/100` `engineering-rfcs@v2.32` (`77` rules across `7` RFCs).
+- **Staff Engineer:** `1` immutable SHA-256 build promoted everywhere (–80% CI rebuilds), columnar TypedArray SoA (`~1.25 MB` vs. `~7.2 MB` JS objects), exact `4.00×` lossless 2-bit DNA bit-packing + custom GLSL shaders (`<= 35 kB` gz), strict TypeScript (`0 any`), and `100/100` `engineering-rfcs@v2.34` (`82` rules across `7` RFCs).
 - **EM / PM:** `~55–65 team-hrs/mo` reclaimed via parallel token-gated `/previews/pr-N/` URLs, `< 2 min` canary rollbacks, plain-English compliance scorecards, and closed-loop post-deploy live verification eliminating "Hallucinated Done" tickets.
 - **CTO:** `$0.05–$1.50/mo` private AWS S3 OAC + CloudFront JS 2.0 floor (`$0.00/mo` on GitHub Pages) vs. `$30K–$54K/yr` Enterprise PaaS + HIPAA BAA, polyglot `[0, 1]` governance across TS/JS/Python/C#/C++ + SARIF 2.1.0, retaining `~$105K–$190K` direct 3-year cash and `~5,150+` engineering hours.
 - **Founder / CEO:** Unblocks regulated Healthcare, Defense, Fintech, and Biotech buyer security questionnaires on Day 1 with 100% single-tenant AWS residency, `$0/seat` vendor escalation, `$0` commercial UI grid/3D library license burn, and shareable token-gated customer pilot URLs.
@@ -122,7 +122,7 @@ Every package in this monorepo exists to eliminate a concrete, expensive operati
 - **Real-World Case:**
   - *Parallel Agent Chaos:* Teams fanning out 3–10 concurrent coding agents across a multi-repo stack quickly hit four deterministic bottlenecks: (1) agents ship `TODO: implement` stubs, `: any` escapes, or hallucinated "all green" claims; (2) monolithic 1,500-LOC files cause constant merge collisions; (3) high PR velocity leaves sprint boards and cross-repo epics out of sync; and (4) unit-only verification misses broken subpath previews, memory leaks, or bundle regressions.
 - **How `Build-Once-SPA-Platform` Directly Solves It:**
-  - **Deterministic Hard Gates Only (`RFC-004` + `@build-once-spa/governance@0.1.5`):** Evaluates every PR against pinned `engineering-rfcs@v2.32` (`77` rules across `7` RFCs; `FM-1`/`FM-2`: zero flaky LLM judges in CI), blocking placeholder stubs (`RFC-004 Section 3.6`), strict-TS escapes, circular DAG imports, and oversized modules (`> 250 LOC`) in `< 5s` — plus configurable polyglot `[0, 1]` typing topology & `--sarif-in` SARIF 2.1.0 ingestion across TS/JS, Python, C#/ASP.NET, and C++.
+  - **Deterministic Hard Gates Only (`RFC-004` + `@build-once-spa/governance@0.1.5`):** Evaluates every PR against pinned `engineering-rfcs@v2.34` (`82` rules across `7` RFCs; `FM-1`/`FM-2`: zero flaky LLM judges in CI), blocking placeholder stubs (`RFC-004 Section 3.6`), strict-TS escapes, circular DAG imports, and oversized modules (`> 250 LOC`) in `< 5s` — plus configurable polyglot `[0, 1]` typing topology & `--sarif-in` SARIF 2.1.0 ingestion across TS/JS, Python, C#/ASP.NET, and C++.
   - **Parallel-Safe Modularity & Topological Publishing:** Strict `<= 150 LOC` soft boundaries + workspace package isolation prevent cross-agent merge collisions while `@build-once-spa/npm-publisher` orders multi-package releases deterministically.
   - **Closed-Loop AI Agent Supervision & 5-State Delivery FSM (`ticket-delivery` + `verify --browser`):** Eliminates AI coding agents' **"Hallucinated Done"** failure mode. *Tickets never turn 'Done' on merge alone—they stay in `Merged · Pending Live` (`delivery:merged-pending-prod`) until a headless browser confirms the real public site is serving the new SHA with zero errors (`delivery:live-verified`), or automatically re-open as `Verification Failed` (`delivery:verification-failed`) with the exact failure log and CI run URL.* Multi-org GitHub App `ticket-sync` rolls up verified progress across parent epics automatically with zero manual Kanban dragging.
 - **Conservative Measurable Delta (5–12 Engineer Team Running Parallel Coding Agents):** Reclaims **`~12–20 eng-hrs/mo`** (`$14.4K–$24K/yr` at `$100/hr`) in Senior/Staff PR rework, merge-conflict resolution, and manual sprint triage—while preventing unverified stubs and broken subpath rollouts from reaching production.
@@ -168,7 +168,7 @@ Every package in this monorepo exists to eliminate a concrete, expensive operati
 #### Problem 4 — Fragile Bash CI Scripts & Architecture/RFC Drift (`@build-once-spa/deploy-cli` + `rfc-score`)
 - **Before (Hand-Rolled CI YAML + Manual Staff PR Policing):**
   - **Manual Review & Drift Tax:** ~20–24 Senior/Staff hrs/mo catching circular dependencies, `any` leaks, stale `version.json` SHAs, and broken deep links manually → **`~$2,200/mo`**.
-- **After (`deploy-cli verify --browser`, `lint`, `coverage-gate`, and `rfc-score --ref v2.32` Polyglot `[0, 1]` + SARIF 2.1.0 Gate):**
+- **After (`deploy-cli verify --browser`, `lint`, `coverage-gate`, and `rfc-score --ref v2.34` Polyglot `[0, 1]` + SARIF 2.1.0 Gate):**
   - **Automated Deterministic Gates:** **`$0.00/mo`** (MIT open source), catches regressions before merge with `0–100` PR scorecards and SARIF inline annotations.
 - **Net Savings Over Time:**
   - **Monthly:** `~20–24 Staff eng-hrs` (`~$2,200/mo` review leverage reclaimed)
@@ -245,9 +245,9 @@ npm install -D @build-once-spa/governance
 # 2. Add a typed build-once-spa.config.ts (or "buildOnceSpa" key in package.json)
 #    selecting a preset ("rfc-001" | "zero-framework" | "spa-app" | "backend-service" | "docs-only")
 npx build-once-gov lint --root .
-npx build-once-gov rfc-score --root . --ref v2.32 --base origin/main --format markdown
+npx build-once-gov rfc-score --root . --ref v2.34 --base origin/main --format markdown
 # Polyglot [0, 1] typing topology + external SARIF 2.1.0 ingestion (Python / C# / C++ / JS / TS)
-npx build-once-gov rfc-score --root . --ref v2.32 --language python --runtime fastapi --typing-strictness 0.7 --sarif-in reports/mypy.sarif --format markdown
+npx build-once-gov rfc-score --root . --ref v2.34 --language python --runtime fastapi --typing-strictness 0.7 --sarif-in reports/mypy.sarif --format markdown
 
 # 3. Wire PR merge & cross-repo ticket sync in GitHub Actions (zero flaky LLM gates)
 npx build-once-gov check-pr --repo "$GITHUB_REPOSITORY" --pr "$PR_NUMBER"
