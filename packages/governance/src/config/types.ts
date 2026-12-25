@@ -86,6 +86,13 @@ export interface ProjectBoardSyncConfig {
   readonly doneOptionId?: string;
 }
 
+/** Optional GitHub About metadata hygiene checks for `audit-repo-hygiene`. */
+export interface RepoHygieneConfig {
+  readonly expectedHomepage?: string;
+  readonly expectedHomepages?: Readonly<Record<string, string>>;
+  readonly forbiddenDescriptionTerms?: readonly string[];
+}
+
 /** Drift audit thresholds for detecting stale tickets, unlinked merged PRs, and blanket exemptions. */
 export interface DriftAuditPolicyConfig {
   readonly lookbackDays?: number;
@@ -161,6 +168,7 @@ export interface GovernanceConfig {
   /** @deprecated Use `changesetPolicy` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
   readonly prPolicy?: PrPolicyConfig;
   readonly ticketSync?: TicketSyncConfig;
+  readonly repoHygiene?: RepoHygieneConfig;
   readonly delivery?: DeliveryConfig;
   readonly aiContext?: AiContextConfig;
 }

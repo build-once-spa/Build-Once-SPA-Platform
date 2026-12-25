@@ -86,10 +86,13 @@ All TypeScript interfaces are exported from `@build-once-spa/governance` (`src/c
 | `publishSafety.{enabled,forbiddenFiles,forbiddenContentPatterns}` | `boolean \| string[]` | `true`, `.env`/`.DS_Store`/`*.pem`/`*.key`, AWS/private-key regexes | Replace / Union | Pre-publish secret and forbidden-file scanner. |
 | `ticketPolicy.{required,closingKeywords,exemptLabels,exemptActors,exemptBranches,allowCrossRepo}` | `boolean \| string[]` | `true`, `close/fix/resolve*`, `['chore:no-ticket','hotfix']`, bots, `['release/*']`, `true` | Replace / Union | Closing ticket linkage (`#N`, `owner/repo#N`, `PROJ-123`); `chore:no-ticket`/`hotfix` are human-applied narrow exemptions requiring `Refs #<N>` or an explicit `Exemption justification:`/`Hotfix justification:` line (`dependencies` is bot-actor-only). |
 
-### `ticketSync` (`TicketSyncConfig`) & `delivery` (`DeliveryConfig`)
+### `repoHygiene` (`RepoHygieneConfig`) & `ticketSync` (`TicketSyncConfig`) / `delivery` (`DeliveryConfig`)
 
 | Field | Type | Default | Merge | Description |
 | :--- | :--- | :--- | :--- | :--- |
+| `repoHygiene.expectedHomepage` | `string \| undefined` | `undefined` | Replace | Optional expected GitHub About homepage URL for single-repo `audit-repo-hygiene` checks (trailing slash/case normalized). |
+| `repoHygiene.expectedHomepages` | `Readonly<Record<string, string>>` | `{}` | Shallow merge | Optional per-repository `owner/repo -> homepage` expectations for multi-repo audits. |
+| `repoHygiene.forbiddenDescriptionTerms` | `readonly string[]` | `[]` | Union (dedupe) | Optional case-insensitive provider-specific/stale terms rejected in GitHub About `description` values. |
 | `ticketSync.{apiBaseUrl,graphqlUrl,timeoutMs}` | `string \| number` | `'https://api.github.com'` / `.../graphql` / `10000` | Replace | Tracker API endpoints and `AbortSignal` timeout. |
 | `ticketSync.{autoCloseParent,idempotentProgressComment,progressCommentMarker}` | `boolean \| string` | `true` / `true` / `'<!-- bos-parent-issue-sync -->'` | Replace | Parent Epic auto-close on `100%` sub-item completion and idempotent rollup comment. |
 | `ticketSync.projectBoard` | `ProjectBoardSyncConfig \| undefined` | `undefined` | Shallow merge | Optional Projects v2 coordinates (`projectId`, `statusFieldId`, option IDs). |

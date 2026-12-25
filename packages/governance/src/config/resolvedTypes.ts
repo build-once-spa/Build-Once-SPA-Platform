@@ -107,6 +107,11 @@ export interface ResolvedGovernanceConfig {
     };
   };
   readonly changesetPolicy: ResolvedGovernanceConfig['prPolicy'];
+  readonly repoHygiene: {
+    readonly expectedHomepage?: string;
+    readonly expectedHomepages: Readonly<Record<string, string>>;
+    readonly forbiddenDescriptionTerms: readonly string[];
+  };
   readonly ticketSync: {
     readonly apiBaseUrl: string;
     readonly graphqlUrl: string;

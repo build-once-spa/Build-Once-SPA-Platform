@@ -122,6 +122,19 @@ export function mergeGovernanceConfig(
         runtime: override.target.runtime,
       })
     : base.target;
+  const expectedHomepage =
+    override.repoHygiene?.expectedHomepage ?? base.repoHygiene.expectedHomepage;
+  const repoHygiene = {
+    ...(expectedHomepage === undefined ? {} : { expectedHomepage }),
+    expectedHomepages: {
+      ...base.repoHygiene.expectedHomepages,
+      ...(override.repoHygiene?.expectedHomepages ?? {}),
+    },
+    forbiddenDescriptionTerms: dedupeStrings(
+      base.repoHygiene.forbiddenDescriptionTerms,
+      override.repoHygiene?.forbiddenDescriptionTerms,
+    ),
+  };
 
   return {
     presets: override.presets ? [...new Set([...base.presets, ...override.presets])] : base.presets,
@@ -152,6 +165,7 @@ export function mergeGovernanceConfig(
     },
     prPolicy: mergePrPolicy(mergePrPolicy(base.prPolicy, override.prPolicy), override.changesetPolicy),
     changesetPolicy: mergePrPolicy(mergePrPolicy(base.changesetPolicy, override.prPolicy), override.changesetPolicy),
+    repoHygiene,
     ticketSync: {
       apiBaseUrl: override.ticketSync?.apiBaseUrl ?? base.ticketSync.apiBaseUrl,
       graphqlUrl: override.ticketSync?.graphqlUrl ?? base.ticketSync.graphqlUrl,

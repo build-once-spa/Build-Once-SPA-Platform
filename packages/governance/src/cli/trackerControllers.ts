@@ -170,7 +170,17 @@ export async function handleAuditRepoHygiene(
     event.services.resolveEnv('SYNC_TOKEN') ??
     event.services.resolveEnv('GITHUB_TOKEN');
 
-  const report = await event.services.auditRepoHygiene({ repos, apiBaseUrl, token, getToken });
+  const report = await event.services.auditRepoHygiene({
+    repos,
+    apiBaseUrl,
+    token,
+    getToken,
+    ...(loaded.config.repoHygiene.expectedHomepage === undefined
+      ? {}
+      : { expectedHomepage: loaded.config.repoHygiene.expectedHomepage }),
+    expectedHomepages: loaded.config.repoHygiene.expectedHomepages,
+    forbiddenDescriptionTerms: loaded.config.repoHygiene.forbiddenDescriptionTerms,
+  });
   const format = getOptionalFlag(event.flags, 'format') ?? 'json';
   const rawText = format === 'markdown' ? formatRepoHygieneMarkdown(report) : undefined;
 

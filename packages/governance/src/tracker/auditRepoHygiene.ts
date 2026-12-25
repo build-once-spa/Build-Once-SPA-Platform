@@ -9,6 +9,8 @@ export interface RepoHygieneRecord {
   readonly defaultBranch: string;
   readonly deleteBranchOnMerge: boolean;
   readonly rulesetStatus: 'active' | 'missing' | 'private-plan-hook-fallback';
+  readonly homepage?: string | null;
+  readonly description?: string | null;
   readonly findings: readonly string[];
 }
 
@@ -27,12 +29,46 @@ export interface AuditRepoHygieneOptions {
   readonly token?: string;
   readonly getToken?: GitHubTokenProvider;
   readonly fetchImpl?: TrackerFetchLike;
+  readonly expectedHomepage?: string;
+  readonly expectedHomepages?: Readonly<Record<string, string>>;
+  readonly forbiddenDescriptionTerms?: readonly string[];
 }
 
 interface GitHubRepoPayload {
   readonly private?: boolean;
   readonly default_branch?: string;
   readonly delete_branch_on_merge?: boolean;
+  readonly homepage?: string | null;
+  readonly description?: string | null;
+}
+
+function normalizeHomepage(value: string | null | undefined): string {
+  return (value ?? '').trim().replace(/\/+$/, '').toLowerCase();
+}
+
+function auditAboutMetadata(
+  repo: string,
+  meta: GitHubRepoPayload,
+  options: AuditRepoHygieneOptions,
+): readonly string[] {
+  const findings: string[] = [];
+  const expectedHomepage = options.expectedHomepages?.[repo] ?? options.expectedHomepage;
+  if (expectedHomepage !== undefined && normalizeHomepage(meta.homepage) !== normalizeHomepage(expectedHomepage)) {
+    const actual = meta.homepage?.trim() ? `"${meta.homepage}"` : 'missing';
+    findings.push(`HOMEPAGE_DRIFT: ${repo} homepage is ${actual} (expected "${expectedHomepage}").`);
+  }
+
+  const description = (meta.description ?? '').trim();
+  const lowerDescription = description.toLowerCase();
+  const matchedTerms = (options.forbiddenDescriptionTerms ?? [])
+    .map((term) => term.trim())
+    .filter((term) => term.length > 0 && lowerDescription.includes(term.toLowerCase()));
+  if (matchedTerms.length > 0) {
+    findings.push(
+      `FORBIDDEN_DESCRIPTION_TERM: ${repo} description contains stale/provider-specific term(s): ${matchedTerms.map((term) => `"${term}"`).join(', ')}.`,
+    );
+  }
+  return findings;
 }
 
 interface GitHubRulesetSummary {
@@ -82,6 +118,7 @@ async function auditSingleRepo(
   if (!deleteBranchOnMerge) {
     findings.push(`DELETE_BRANCH_ON_MERGE_DISABLED: ${repo} has delete_branch_on_merge=false (RFC-001 §10.4, PM-004).`);
   }
+  findings.push(...auditAboutMetadata(repo, meta, options));
 
   const rsRes = await fetchFn(`${apiBase}/repos/${repo}/rulesets`, { method: 'GET', headers });
   let rulesetStatus: RepoHygieneRecord['rulesetStatus'] = 'missing';
@@ -100,7 +137,16 @@ async function auditSingleRepo(
     findings.push(`MISSING_MAIN_RULESET: ${repo} lacks an active Protect main Repository Ruleset (RFC-001 §10.4, PM-004).`);
   }
 
-  return { repo, isPrivate, defaultBranch, deleteBranchOnMerge, rulesetStatus, findings };
+  return {
+    repo,
+    isPrivate,
+    defaultBranch,
+    deleteBranchOnMerge,
+    rulesetStatus,
+    homepage: meta.homepage ?? null,
+    description: meta.description ?? null,
+    findings,
+  };
 }
 
 /** Audits every listed GitHub repository for `delete_branch_on_merge=true` and active `Protect main` rulesets. */
