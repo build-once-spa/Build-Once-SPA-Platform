@@ -1,7 +1,10 @@
+import { DELIVERY_LABEL_SPECS } from './deliveryTypes.ts';
 import { DEFAULT_TICKET_SYNC_POLICY } from '../config/defaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types.ts';
-import { resolveCurrentDeliveryState } from './deliveryFsm.ts';
-import { DELIVERY_STATE_TO_PROJECT_STATUS, syncIssueProjectV2Status } from './deliveryProjectSync.ts';
+import { planDeliveryParity, resolveBoardSyncPolicy } from './boardSyncPolicy.ts';
+import type { ResolvedBoardSyncPolicy } from './boardSyncPolicy.ts';
+import { resolveProjectBoardTokens } from './deliveryParity.ts';
+import { syncIssueProjectV2Status } from './deliveryProjectSync.ts';
 import { createGitHubTrackerAdapter } from './githubAdapter.ts';
 import type { ParentRollupMutationAuth } from './parentRollup.ts';
 import { syncParentIssue } from './syncParentIssue.ts';
@@ -11,6 +14,7 @@ import type { ParentSyncResult, TrackerFetchLike } from './types.ts';
 export interface ReconcileBoardsOptions extends ParentRollupMutationAuth {
   readonly repos: readonly string[];
   readonly reconcileBoards?: boolean;
+  readonly boardPolicy?: ResolvedBoardSyncPolicy;
   readonly dryRun?: boolean;
   readonly policy?: ResolvedGovernanceConfig['ticketSync'];
 }
@@ -21,6 +25,11 @@ export interface ReconcileBoardsReport {
   readonly reposScanned: readonly string[];
   readonly epicsSynced: readonly ParentSyncResult[];
   readonly leafItemsReconciled: number;
+  readonly driftItems: number;
+  readonly labelsAdded: number;
+  readonly issuesClosed: number;
+  readonly issuesReopened: number;
+  readonly boardItemsUpdated: number;
   readonly dryRun: boolean;
 }
 
@@ -60,7 +69,25 @@ async function listAllRepoIssues(
   return issues;
 }
 
-/** Reconciles all parent Epics (and optionally all leaf ticket ProjectV2 columns) across `repos`. */
+async function restCall(
+  fetchImpl: TrackerFetchLike,
+  url: string,
+  method: string,
+  token: string | undefined,
+  timeoutMs: number,
+  body?: unknown,
+): Promise<number> {
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'build-once-spa-governance',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+  };
+  const res = await fetchImpl(url, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(timeoutMs) });
+  return res.status;
+}
+
+/** Reconciles all parent Epics and leaf ticket labels/states/ProjectV2 columns across `repos`. */
 export async function reconcileRepositoryTicketsAndBoards(
   options: ReconcileBoardsOptions,
 ): Promise<ReconcileBoardsReport> {
@@ -68,8 +95,13 @@ export async function reconcileRepositoryTicketsAndBoards(
   const apiBase = (options.apiBaseUrl ?? DEFAULT_TICKET_SYNC_POLICY.apiBaseUrl).replace(/\/+$/, '');
   const timeoutMs = options.timeoutMs ?? DEFAULT_TICKET_SYNC_POLICY.timeoutMs;
   const policy = options.policy ?? DEFAULT_TICKET_SYNC_POLICY;
+  const boardPolicy = options.boardPolicy ?? resolveBoardSyncPolicy(options.policy?.projectBoard);
   const dryRun = Boolean(options.dryRun);
 
+  const projectTokens = await resolveProjectBoardTokens({
+    token: options.token, fallbackToken: options.fallbackToken, getToken: options.getToken,
+    ownerLogins: boardPolicy.ownerLogins,
+  });
   const adapter = createGitHubTrackerAdapter({
     token: options.token, getToken: options.getToken, apiBaseUrl: apiBase,
     graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl,
@@ -82,14 +114,21 @@ export async function reconcileRepositoryTicketsAndBoards(
   const reposScanned: string[] = [];
   const epicsSynced: ParentSyncResult[] = [];
   let leafItemsReconciled = 0;
+  let driftItems = 0;
+
+  let labelsAdded = 0;
+  let issuesClosed = 0;
+  let issuesReopened = 0;
+  let boardItemsUpdated = 0;
 
   for (const slug of options.repos) {
     const [owner, repo] = slug.trim().split('/');
     if (!owner || !repo) continue;
     reposScanned.push(`${owner}/${repo}`);
 
-    const repoToken = options.getToken ? await options.getToken(`${owner}/${repo}`) : options.token;
+    const repoToken = options.getToken ? await options.getToken(`${owner}/${repo}`) : options.token ?? options.fallbackToken;
     const issues = await listAllRepoIssues(fetchImpl, apiBase, owner, repo, repoToken, timeoutMs);
+    const repoBase = `${apiBase}/repos/${owner}/${repo}`;
 
     for (const issue of issues) {
       const subTotal = issue.sub_issues_summary?.total ?? 0;
@@ -100,27 +139,49 @@ export async function reconcileRepositoryTicketsAndBoards(
       }
 
       if (!options.reconcileBoards) continue;
-
+      leafItemsReconciled += 1;
       const labelNames = (issue.labels ?? []).map((l) => l.name ?? '').filter(Boolean);
-      const deliveryState = resolveCurrentDeliveryState(labelNames);
-      const targetColumn = deliveryState
-        ? DELIVERY_STATE_TO_PROJECT_STATUS[deliveryState]
-        : issue.state.toUpperCase() === 'CLOSED'
-          ? 'Live Verified'
-          : 'Backlog';
-
-      if (!dryRun) {
-        const proj = await syncIssueProjectV2Status({
-          owner, repo, issueNumber: issue.number, nextState: deliveryState, targetColumn,
-          token: repoToken, fallbackToken: options.fallbackToken ?? options.token,
-          apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl,
-        });
-        if (proj.syncedProjects > 0) leafItemsReconciled += 1;
-      } else {
-        leafItemsReconciled += 1;
+      const plan = planDeliveryParity({ state: issue.state, labels: labelNames }, boardPolicy);
+      if (plan.ambiguous) {
+        driftItems += 1;
+        continue;
       }
+
+      if (plan.labelToAdd && !labelNames.includes(plan.labelToAdd)) {
+        driftItems += 1;
+        if (!dryRun) {
+          const ensured = await restCall(fetchImpl, `${repoBase}/labels`, 'POST', repoToken, timeoutMs, DELIVERY_LABEL_SPECS[plan.labelToAdd]);
+          const added = ensured === 201 || ensured === 422
+            ? await restCall(fetchImpl, `${repoBase}/issues/${issue.number}/labels`, 'POST', repoToken, timeoutMs, { labels: [plan.labelToAdd] })
+            : ensured;
+          if (added >= 200 && added < 300) labelsAdded += 1;
+        }
+      }
+
+      if (plan.issueStateDrift && boardPolicy.enforceIssueState) {
+        driftItems += 1;
+        if (!dryRun) {
+          const status = await restCall(fetchImpl, `${repoBase}/issues/${issue.number}`, 'PATCH', repoToken, timeoutMs, { state: plan.targetIssueState });
+          if (status >= 200 && status < 300) {
+            if (plan.targetIssueState === 'closed') issuesClosed += 1;
+            else issuesReopened += 1;
+          }
+        }
+      }
+
+      const proj = await syncIssueProjectV2Status({
+        owner, repo, issueNumber: issue.number, nextState: plan.canonicalState,
+        targetColumn: plan.targetColumn ?? boardPolicy.backlogStatus, token: repoToken,
+        fallbackToken: options.fallbackToken, tokenCandidates: projectTokens, dryRun,
+        apiBaseUrl: apiBase, graphqlUrl: options.graphqlUrl, timeoutMs, fetchImpl,
+      });
+      boardItemsUpdated += proj.updatedProjects;
+      driftItems += proj.updatedProjects;
     }
   }
 
-  return { ok: true, reposScanned, epicsSynced, leafItemsReconciled, dryRun };
+  return {
+    ok: true, reposScanned, epicsSynced, leafItemsReconciled, driftItems, labelsAdded,
+    issuesClosed, issuesReopened, boardItemsUpdated, dryRun,
+  };
 }

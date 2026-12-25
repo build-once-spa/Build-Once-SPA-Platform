@@ -14,7 +14,10 @@ function resolveProjectIds(event: GovernanceCliEvent, cfg: ResolvedGovernanceCon
   const fromFlag = getCsvFlag(event.flags, 'project-ids') ?? [];
   const envRaw = event.services.resolveEnv('GOV_PROJECT_IDS') ?? '';
   const fromEnv = envRaw.split(',').map((s) => s.trim()).filter(Boolean);
-  const fromCfg = cfg.projectBoard?.projectId ? [cfg.projectBoard.projectId] : [];
+  const fromCfg = [
+    ...(cfg.projectBoard?.projectId ? [cfg.projectBoard.projectId] : []),
+    ...(cfg.projectBoard?.projectIds ?? []),
+  ];
   return [...new Set([...fromFlag, ...fromEnv, ...fromCfg])];
 }
 

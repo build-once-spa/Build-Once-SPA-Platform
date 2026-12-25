@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       mode:
-        description: Execution mode (parent-rollup, drift-audit, or ticket-delivery)
+        description: Execution mode (parent-rollup, drift-audit, ticket-delivery, or delivery-status-sync)
         type: string
         required: true
       repo:
@@ -68,9 +68,21 @@ on:
         type: string
         default: ""
       dry-run:
-        description: Dry-run ticket mutations without modifying GitHub issues
+        description: Dry-run ticket mutations without modifying GitHub issues/boards
         type: boolean
         default: false
+      project-ids:
+        description: Optional comma-separated ProjectV2 IDs for delivery-status-sync mode
+        type: string
+        default: ""
+      project-owners:
+        description: Optional comma-separated owner logins for per-owner GitHub App board tokens
+        type: string
+        default: ""
+      format:
+        description: Optional output format for delivery-status-sync mode (json|markdown)
+        type: string
+        default: markdown
       gov-cli:
         description: Command prefix invoking @build-once-spa/governance CLI
         type: string
@@ -131,6 +143,21 @@ jobs:
             --repos "$TARGET_REPOS" \
             --lookback-days "${{ inputs.lookback-days }}" \
             --format markdown >> "$GITHUB_STEP_SUMMARY"
+      - name: Reconcile delivery label/state/board-status parity
+        if: inputs.mode == 'delivery-status-sync'
+        working-directory: ${{ runner.temp }}
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          GOV_PROJECT_IDS: ${{ inputs.project-ids }}
+          GOV_PROJECT_OWNERS: ${{ inputs.project-owners }}
+        run: |
+          ARGS=(reconcile-ticket-status --format "${{ inputs.format }}")
+          if [ -n "${{ inputs.project-ids }}" ]; then ARGS+=(--project-ids "${{ inputs.project-ids }}"); fi
+          if [ -n "${{ inputs.project-owners }}" ]; then ARGS+=(--owners "${{ inputs.project-owners }}"); fi
+          if [ "${{ inputs.dry-run }}" = "true" ]; then ARGS+=(--dry-run); fi
+          ${{ inputs.gov-cli }} "${ARGS[@]}"
       - name: Transition ticket delivery lifecycle state
         if: inputs.mode == 'ticket-delivery'
         working-directory: ${{ runner.temp }}

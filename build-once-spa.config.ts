@@ -64,6 +64,17 @@ export default defineGovernanceConfig({
       ],
     },
   },
+  ticketSync: {
+    projectBoard: {
+      projectIds: [
+        'PVT_kwHOAPuoJM4BwLXn',
+        'PVT_kwDOFg34Xs4BwLwu',
+        'PVT_kwDOFg35Hc4BwLwt',
+      ],
+      ownerLogins: ['bbcawodu', 'build-once-spa', 'openwebclient'],
+      parityMode: 'enforce',
+    },
+  },
   aiContext: {
     targets: [
       { kind: 'agents-md', path: 'AGENTS.md' },
