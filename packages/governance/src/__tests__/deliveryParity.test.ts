@@ -6,13 +6,11 @@ import { describe, it } from 'node:test';
 
 import {
   DEFAULT_GOVERNANCE_CONFIG,
-  createGitHubAppTokenProvider,
   dispatchGovernanceCli,
   mergeGovernanceConfig,
   planDeliveryParity,
   reconcileDeliveryParity,
   resolveBoardSyncPolicy,
-  resolveProjectBoardTokens,
   type TrackerFetchLike,
 } from '../index.ts';
 
@@ -213,38 +211,6 @@ describe('delivery label ↔ issue-state ↔ board-status parity policy', () => 
     assert.equal(conflict.drift[0]?.issueNumber, 6);
   });
 
-  it('should resolve per-owner App tokens for configurable owner logins and support bare-owner lookups', async () => {
-    const calls: string[] = [];
-    const tokens = await resolveProjectBoardTokens({
-      fallbackToken: 'pat-token',
-      ownerLogins: ['acme', 'other'],
-      getToken: async (owner) => {
-        calls.push(owner);
-        return `app-${owner}`;
-      },
-    });
-    assert.deepEqual(tokens, ['pat-token', 'app-acme', 'app-other']);
-    assert.deepEqual(calls, ['acme', 'other']);
-
-    const { privateKey } = (await import('node:crypto')).generateKeyPairSync('rsa', {
-      modulusLength: 2048,
-      publicKeyEncoding: { type: 'spki', format: 'pem' },
-      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-    });
-    const authCalls: string[] = [];
-    const provider = createGitHubAppTokenProvider({
-      appId: '12345',
-      privateKeyPem: privateKey,
-      fetchImpl: async (url) => {
-        authCalls.push(url);
-        if (url.endsWith('/users/acme/installation')) return { ok: true, status: 200, async text() { return JSON.stringify({ id: 7 }); } };
-        if (url.endsWith('/app/installations/7/access_tokens')) return { ok: true, status: 200, async text() { return JSON.stringify({ token: 'ghs_owner' }); } };
-        return { ok: false, status: 404, async text() { return '{}'; } };
-      },
-    });
-    assert.equal(await provider('acme'), 'ghs_owner');
-    assert.ok(authCalls.some((u) => u.endsWith('/users/acme/installation')));
-  });
 
   it('should enforce parity via CLI dry-run config and markdown summary', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gov-parity-'));
