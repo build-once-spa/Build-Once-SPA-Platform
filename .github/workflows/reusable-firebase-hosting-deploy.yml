@@ -17,8 +17,8 @@ on:
       verify-ignore-url-pattern: { type: string, default: "" }
       auto-rollback-on-failure: { type: boolean, default: true }
       auto-revert-pr-on-failure: { type: boolean, default: true }
-      deploy-cli: { type: string, default: npx --yes @build-once-spa/deploy-cli@0.2.0 }
-      gov-cli: { type: string, default: npx --yes @build-once-spa/governance@0.1.12 }
+      deploy-cli: { type: string, default: npx --yes @build-once-spa/deploy-cli@0.4.2 }
+      gov-cli: { type: string, default: npx --yes @build-once-spa/governance@0.4.0 }
     secrets:
       GCP_WORKLOAD_IDENTITY_PROVIDER: { required: true }
       GCP_SERVICE_ACCOUNT: { required: true }
@@ -324,7 +324,7 @@ jobs:
                 }
               }
             }
-            EOF
+          EOF
           fi
       - name: Transition linked delivery tickets on live verification outcome
         if: inputs.channel-id == 'live' && (steps.live-verify.outcome == 'success' || steps.live-verify.outcome == 'failure')
