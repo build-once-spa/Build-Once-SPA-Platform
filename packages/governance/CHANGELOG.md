@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.6.0
+
+### Minor Changes
+
+- 2759d0e: Add backwards-compatible RFC rule lifecycle metadata, one-hop alias resolution, deterministic manifest diff/migration maps, active-reference auditing, and the `rfc-rules` CLI (`list`, `resolve`, `diff`, `validate`, `migration-map`) while preserving existing manifest scoring.
+
 ## 0.5.1
 
 ### Patch Changes
