@@ -74,6 +74,15 @@ export default defineGovernanceConfig({
       ownerLogins: ['bbcawodu', 'build-once-spa', 'openwebclient'],
       parityMode: 'enforce',
     },
+    priorityScore: {
+      mode: 'enforce',
+      fieldName: 'Priority Score',
+      roiFieldName: 'ROI',
+      effortFieldName: 'Effort Points',
+      legacyFieldNames: ['Score'],
+      decimals: 2,
+      reportRankAdvisory: true,
+    },
   },
   aiContext: {
     targets: [

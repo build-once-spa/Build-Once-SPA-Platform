@@ -17,6 +17,7 @@ import { handleRenderChecklist } from './checklistController.ts';
 import { handleContext } from './contextController.ts';
 import { handleTicketDelivery } from './deliveryController.ts';
 import { handleReconcileTicketStatus } from './deliveryParityController.ts';
+import { handleReconcilePriorityScore } from './priorityScoreController.ts';
 import { handleSyncPreview } from './previewSyncController.ts';
 import {
   handleCheckQuality,
@@ -98,6 +99,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'sync-preview': handleSyncPreview,
   'sync-parent-issue': handleSyncParentIssue,
   'reconcile-ticket-status': handleReconcileTicketStatus,
+  'reconcile-priority-score': handleReconcilePriorityScore,
   'audit-ticket-drift': handleAuditTicketDrift,
   'audit-repo-hygiene': handleAuditRepoHygiene,
   'ticket-delivery': handleTicketDelivery,

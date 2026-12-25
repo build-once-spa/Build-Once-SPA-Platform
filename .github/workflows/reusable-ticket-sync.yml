@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       mode:
-        description: Execution mode (parent-rollup, drift-audit, ticket-delivery, or delivery-status-sync)
+        description: Execution mode (parent-rollup, drift-audit, ticket-delivery, delivery-status-sync, or priority-score-sync)
         type: string
         required: true
       repo:
@@ -72,7 +72,7 @@ on:
         type: boolean
         default: false
       project-ids:
-        description: Optional comma-separated ProjectV2 IDs for delivery-status-sync mode
+        description: Optional comma-separated ProjectV2 IDs for delivery-status-sync and priority-score-sync modes
         type: string
         default: ""
       project-owners:
@@ -80,7 +80,7 @@ on:
         type: string
         default: ""
       format:
-        description: Optional output format for delivery-status-sync mode (json|markdown)
+        description: Optional output format for delivery-status-sync/priority-score-sync modes (json|markdown)
         type: string
         default: markdown
       gov-cli:
@@ -154,6 +154,21 @@ jobs:
           GOV_PROJECT_OWNERS: ${{ inputs.project-owners }}
         run: |
           ARGS=(reconcile-ticket-status --format "${{ inputs.format }}")
+          if [ -n "${{ inputs.project-ids }}" ]; then ARGS+=(--project-ids "${{ inputs.project-ids }}"); fi
+          if [ -n "${{ inputs.project-owners }}" ]; then ARGS+=(--owners "${{ inputs.project-owners }}"); fi
+          if [ "${{ inputs.dry-run }}" = "true" ]; then ARGS+=(--dry-run); fi
+          ${{ inputs.gov-cli }} "${ARGS[@]}"
+      - name: Reconcile computed Priority Score fields and default-order advisories
+        if: inputs.mode == 'priority-score-sync'
+        working-directory: ${{ runner.temp }}
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          GOV_PROJECT_IDS: ${{ inputs.project-ids }}
+          GOV_PROJECT_OWNERS: ${{ inputs.project-owners }}
+        run: |
+          ARGS=(reconcile-priority-score --format "${{ inputs.format }}")
           if [ -n "${{ inputs.project-ids }}" ]; then ARGS+=(--project-ids "${{ inputs.project-ids }}"); fi
           if [ -n "${{ inputs.project-owners }}" ]; then ARGS+=(--owners "${{ inputs.project-owners }}"); fi
           if [ "${{ inputs.dry-run }}" = "true" ]; then ARGS+=(--dry-run); fi

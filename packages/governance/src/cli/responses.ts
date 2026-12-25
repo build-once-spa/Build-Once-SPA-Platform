@@ -13,6 +13,7 @@ Commands:
   sync-preview       (--repo <owner/repo> --pr <num> | --project <group/repo> --mr <iid>) --preview-url <url> --sha <sha> [--manifest-url <url>] [--subpaths <csv>] [--retention-days <n>] [--retention-mechanism <str>] [--verified|--failed] [--no-update-body] [--dry-run]
   sync-parent-issue  (--repo <owner/repo> --issue <num> | --repos <o/r,...> [--reconcile-boards] | --project-ids <PVT_...> | --work-item <PROJ-123>) [--jira-url <url>] [--root <dir>] [--config <path>] [--dry-run]
   reconcile-ticket-status [--project-ids <PVT_...>] [--owners <login,...>] [--root <dir>] [--config <path>] [--format json|markdown] [--dry-run]
+  reconcile-priority-score [--project-ids <PVT_...>] [--owners <login,...>] [--root <dir>] [--config <path>] [--format json|markdown] [--dry-run]
   audit-ticket-drift --repos <owner/repo,...> [--root <dir>] [--config <path>] [--lookback-days 7] [--format json|markdown]
   audit-repo-hygiene --repos <owner/repo,...> [--root <dir>] [--config <path>] [--format json|markdown]
   ticket-delivery    --event <pr-opened|pr-merged|verification-failed|fix-pr-opened|live-verified> (--repo <owner/repo> (--issues <1,2> | --from-commit <sha> | --pending-prod) | --work-items <PROJ-123,...>) [--tracker github|jira] [--jira-url <url>] [--tier agentic|dev|qa] [--stage pre-prod|post-prod] [--floor agentic|dev|qa|all] [--verifier <actor>] [--text <str>] [--sha <sha>] [--run-url <url>] [--live-url <url>] [--package <spec>] [--reason <text>] [--dry-run]
