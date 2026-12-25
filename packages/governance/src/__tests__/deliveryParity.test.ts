@@ -11,6 +11,7 @@ import {
   mergeGovernanceConfig,
   planDeliveryParity,
   reconcileDeliveryParity,
+  resolveProjectBoardTokens,
   resolveBoardSyncPolicy,
   type TrackerFetchLike,
 } from '../index.ts';
