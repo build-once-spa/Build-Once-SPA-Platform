@@ -76,7 +76,8 @@ jobs:
         with:
           node-version: ${{ inputs.node-version }}
       - name: Install dependencies
-        if: ${{ inputs.run-install && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
+        # TS governance configs import @build-once-spa/governance; metadata-only edits still need install before check-changeset.
+        if: ${{ inputs.run-install }}
         run: npm ci
       - if: ${{ inputs.typecheck-command != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: ${{ inputs.typecheck-command }}
