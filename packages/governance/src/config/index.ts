@@ -6,6 +6,7 @@ export {
   DEFAULT_GOVERNANCE_CONFIG,
   DEFAULT_LINT_CONFIG,
   DEFAULT_PR_POLICY,
+  DEFAULT_REPO_HYGIENE_CONFIG,
   DEFAULT_RFC_SOURCE_CONFIG,
   DEFAULT_TICKET_SYNC_POLICY,
 } from './defaults.ts';
@@ -40,6 +41,7 @@ export type {
   PrPolicyConfig,
   PublishSafetyConfig,
   ReadabilityConfig,
+  RepoHygieneConfig,
   ResolvedGovernanceConfig,
   RfcScoreConfig,
   TicketLinkPolicyConfig,
