@@ -118,7 +118,7 @@ export function buildMultiToolHandoff(input: MultiToolHandoffInput): MultiToolHa
     '',
     'Turn-1 Protocol (RFC-006 §2.4):',
     `1. Read ${tool.adapterFile}, ${input.handoffLedgerPath}, and ONLY the focused L2 modules listed above.`,
-    `2. Reply on Turn 1 starting with "CONTEXT_ECHO: ${digest}", top 3 never-do constraints (Zone 1 human merge/push gate, no secrets, evidence-first), and your exact next step BEFORE editing any file.`,
+    `2. Reply on Turn 1 starting with "CONTEXT_ECHO: ${digest}", top 3 never-do constraints (Zone 1 human merge/push gate, plan/ticket gate before implementation, no secrets; evidence-first), and your exact next step BEFORE editing any file.`,
     `3. Launch command: ${tool.launchHint}`,
   ].join('\n');
 
