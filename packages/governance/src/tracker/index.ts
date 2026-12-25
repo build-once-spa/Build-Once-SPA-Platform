@@ -74,10 +74,8 @@ export type {
   PriorityScoreOrderCandidate,
   ResolvedPriorityScorePolicy,
 } from './priorityScorePolicy.ts';
-export {
-  formatPriorityScoreMarkdown,
-  reconcilePriorityScore,
-} from './priorityScore.ts';
+export { formatPriorityScoreMarkdown } from './priorityScoreFormat.ts';
+export { reconcilePriorityScore } from './priorityScore.ts';
 export type {
   PriorityScoreDrift,
   PriorityScoreDriftKind,
@@ -85,7 +83,7 @@ export type {
   PriorityScoreRankAdvisory,
   ReconcilePriorityScoreOptions,
   ReconcilePriorityScoreReport,
-} from './priorityScore.ts';
+} from './priorityScoreTypes.ts';
 export { auditTicketDrift, formatDriftAuditMarkdown } from './auditTicketDrift.ts';
 export {
   auditRepoHygiene,
