@@ -1,5 +1,13 @@
 # @build-once-spa/agentic
 
+## 0.5.2
+
+### Patch Changes
+
+- 7d2f65d: Reinforce the RFC-004 plan/ticket-creation gate in generated project context scaffolds and multi-tool handoff prompts, with test coverage.
+- Updated dependencies [7d2f65d]
+  - @build-once-spa/governance@0.5.1
+
 ## 0.5.1
 
 ### Patch Changes
