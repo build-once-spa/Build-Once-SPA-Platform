@@ -39,6 +39,7 @@ export type {
   PreviewTestingPolicyConfig,
   ProjectBoardSyncConfig,
   PrPolicyConfig,
+  PriorityScoreConfig,
   PublishSafetyConfig,
   ReadabilityConfig,
   RepoHygieneConfig,

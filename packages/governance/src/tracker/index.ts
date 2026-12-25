@@ -62,6 +62,30 @@ export type {
   ReconcileDeliveryParityOptions,
   ReconcileDeliveryParityReport,
 } from './deliveryParity.ts';
+export {
+  DEFAULT_PRIORITY_SCORE_POLICY,
+  computePriorityScore,
+  orderByPriorityScore,
+  resolvePriorityScorePolicy,
+} from './priorityScorePolicy.ts';
+export type {
+  PriorityScoreComputation,
+  PriorityScoreMode,
+  PriorityScoreOrderCandidate,
+  ResolvedPriorityScorePolicy,
+} from './priorityScorePolicy.ts';
+export {
+  formatPriorityScoreMarkdown,
+  reconcilePriorityScore,
+} from './priorityScore.ts';
+export type {
+  PriorityScoreDrift,
+  PriorityScoreDriftKind,
+  PriorityScoreMissingSample,
+  PriorityScoreRankAdvisory,
+  ReconcilePriorityScoreOptions,
+  ReconcilePriorityScoreReport,
+} from './priorityScore.ts';
 export { auditTicketDrift, formatDriftAuditMarkdown } from './auditTicketDrift.ts';
 export {
   auditRepoHygiene,

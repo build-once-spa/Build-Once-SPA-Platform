@@ -1,6 +1,7 @@
 import type { TargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { DeliveryState } from '../tracker/deliveryTypes.ts';
 import type { BoardParityMode } from '../tracker/boardSyncPolicy.ts';
+import type { PriorityScoreMode } from '../tracker/priorityScorePolicy.ts';
 import type { DeliveryConfig, DeliveryVerificationConfig, VerificationFloor, VerificationTier } from '../tracker/verificationLedger.ts';
 
 export type { ResolvedGovernanceConfig } from './resolvedTypes.ts';
@@ -111,6 +112,17 @@ export interface DriftAuditPolicyConfig {
   readonly repeatExemptionThreshold?: number;
 }
 
+/** Optional computed Priority Score field policy (Projects v2 has no native formula field). */
+export interface PriorityScoreConfig {
+  readonly mode?: PriorityScoreMode;
+  readonly fieldName?: string;
+  readonly roiFieldName?: string;
+  readonly effortFieldName?: string;
+  readonly legacyFieldNames?: readonly string[];
+  readonly decimals?: number;
+  readonly reportRankAdvisory?: boolean;
+}
+
 /** Parent Epic rollup and drift audit configuration for issue trackers. */
 export interface TicketSyncConfig {
   readonly apiBaseUrl?: string;
@@ -120,6 +132,7 @@ export interface TicketSyncConfig {
   readonly idempotentProgressComment?: boolean;
   readonly progressCommentMarker?: string;
   readonly projectBoard?: ProjectBoardSyncConfig;
+  readonly priorityScore?: PriorityScoreConfig;
   readonly driftAudit?: DriftAuditPolicyConfig;
 }
 
