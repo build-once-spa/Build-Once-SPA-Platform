@@ -1,5 +1,12 @@
 # @build-once-spa/governance
 
+## 0.4.0
+
+### Minor Changes
+
+- 5cba552: Extend `audit-repo-hygiene` with optional GitHub About metadata validation (`repoHygiene.expectedHomepage`, per-repo `expectedHomepages`, and `forbiddenDescriptionTerms`) with drift findings and unit tests.
+- 41b8d73: Detect effectively UI-changing dependency bumps and optional shared-workflow surface globs in `visualEvidenceCheck` (`RFC-005 §2.6`, `PM-010`). Adds additive `visualEvidence.dependencyManifestGlobs`, `uiDependencyPatterns`, and `uiWorkflowGlobs` config fields with defaults covering `package.json`/lockfile bumps of `shared-browser-client-components` and `@openwebclient/*`, while keeping non-UI dependency PRs ceremony-free.
+
 ## 0.3.0
 
 ### Minor Changes

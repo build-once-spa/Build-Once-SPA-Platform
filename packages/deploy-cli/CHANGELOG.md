@@ -1,5 +1,14 @@
 # @build-once-spa/deploy-cli
 
+## 0.4.2
+
+### Patch Changes
+
+- 8000502: Harden headless Chrome browser-smoke startup with a 30s minimum startup timeout, bounded retries on fresh profiles, dbus-noise-filtered diagnostics, and an actionable `contents: write` hint when automated revert-branch creation fails with 404.
+- Updated dependencies [5cba552]
+- Updated dependencies [41b8d73]
+  - @build-once-spa/governance@0.4.0
+
 ## 0.4.1
 
 ### Patch Changes
