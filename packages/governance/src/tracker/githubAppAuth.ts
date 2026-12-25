@@ -62,10 +62,34 @@ export function createGitHubAppJwt(
   return `${signingInput}.${toBase64Url(signature)}`;
 }
 
+/** Resolves a GitHub token for a target `owner/repo` slug, or a bare `owner` login for owner-scoped installations. */
+async function requestOwnerInstallationToken(
+  requestAppJson: <T>(method: string, endpointPath: string, jwt: string) => Promise<T>,
+  owner: string,
+  repo: string | undefined,
+  jwt: string,
+): Promise<number> {
+  if (repo) {
+    const install = await requestAppJson<{ readonly id: number }>('GET', `/repos/${owner}/${repo}/installation`, jwt);
+    return install.id;
+  }
+
+  for (const path of [`/users/${owner}/installation`, `/orgs/${owner}/installation`]) {
+    try {
+      const install = await requestAppJson<{ readonly id: number }>('GET', path, jwt);
+      return install.id;
+    } catch (err) {
+      void err;
+    }
+  }
+
+  throw new Error(`GitHub App auth could not resolve an installation for owner "${owner}".`);
+}
+
 /**
  * Creates a dynamic per-owner GitHub App installation token provider.
- * Looks up `GET /repos/{owner}/{repo}/installation` and exchanges the App JWT for a
- * cached 1-hour installation access token scoped to that owner's installation.
+ * Looks up `GET /repos/{owner}/{repo}/installation` (or user/org installation when passed a bare owner)
+ * and exchanges the App JWT for a cached 1-hour installation access token scoped to that owner.
  */
 export function createGitHubAppTokenProvider(options: GitHubAppAuthOptions): GitHubTokenProvider {
   const baseUrl = (options.apiBaseUrl ?? DEFAULT_TICKET_SYNC_POLICY.apiBaseUrl).replace(/\/$/, '');
@@ -100,8 +124,10 @@ export function createGitHubAppTokenProvider(options: GitHubAppAuthOptions): Git
   }
 
   return async (repoSlug: string): Promise<string> => {
-    const [owner, repo] = repoSlug.split('/');
-    if (!owner || !repo) throw new Error(`Invalid repository slug "${repoSlug}" for GitHub App auth.`);
+    const [owner, repo] = repoSlug.trim().split('/');
+    if (!owner || (repoSlug.includes('/') && !repo)) {
+      throw new Error(`Invalid repository slug "${repoSlug}" for GitHub App auth.`);
+    }
 
     const currentMs = nowMs();
     const cached = cache.get(owner);
@@ -110,14 +136,10 @@ export function createGitHubAppTokenProvider(options: GitHubAppAuthOptions): Git
     }
 
     const jwt = createGitHubAppJwt(options.appId, options.privateKeyPem, Math.floor(currentMs / 1000));
-    const install = await requestAppJson<{ readonly id: number }>(
-      'GET',
-      `/repos/${owner}/${repo}/installation`,
-      jwt,
-    );
+    const installationId = await requestOwnerInstallationToken(requestAppJson, owner, repo, jwt);
     const minted = await requestAppJson<{ readonly token: string; readonly expires_at?: string }>(
       'POST',
-      `/app/installations/${install.id}/access_tokens`,
+      `/app/installations/${installationId}/access_tokens`,
       jwt,
     );
 

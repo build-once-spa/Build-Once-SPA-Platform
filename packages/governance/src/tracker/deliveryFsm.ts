@@ -140,7 +140,7 @@ export function computeDeliveryTransition(
   }
 
   const labelsToRemove = DELIVERY_STATES.filter((state) => state !== nextState);
-  const reopenIssue = nextState === 'delivery:verification-failed' && Boolean(input.issueWasClosed);
+  const reopenIssue = nextState !== 'delivery:live-verified' && Boolean(input.issueWasClosed);
   const closeIssue = nextState === 'delivery:live-verified' && !input.issueWasClosed;
 
   return {
