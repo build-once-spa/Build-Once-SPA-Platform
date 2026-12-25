@@ -117,6 +117,9 @@ describe('context init', () => {
       const second = initContext({ rootDir: dir, settings, force: false, dryRun: false });
       assert.deepEqual(second.map((a) => a.status), ['skipped-exists', 'skipped-exists', 'gitignore-ok']);
       assert.equal(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8').split('\n').filter((l) => l === '.ai/handoff.md').length, 1);
+      const scaffold = fs.readFileSync(path.join(dir, '.ai', 'core.md'), 'utf8');
+      assert.match(scaffold, /New tasks end at plan\/ticket creation/);
+      assert.match(scaffold, /fresh explicit user approval before editing files/);
     } finally {
       cleanup(dir);
     }

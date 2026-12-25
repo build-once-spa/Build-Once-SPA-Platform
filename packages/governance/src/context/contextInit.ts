@@ -16,6 +16,7 @@ Keep this file under the always-loaded budget. State only rules every task needs
 
 - Never claim a build, test, or check is green without running it after the final edit.
 - Never commit secrets or absolute local paths.
+- New tasks end at plan/ticket creation: assign/claim the ticket, share a short plan, and wait for fresh explicit user approval before editing files, creating branches, or opening PRs (RFC-004 Section 3.3).
 
 ## Where detail lives
 

@@ -62,6 +62,7 @@ describe('@build-once-spa/agentic — multi-tool catalog, handoff echo & telemet
     const data = res.body.data as { contextEchoDigest: string; selectedModules: string[]; resumePrompt: string };
     assert.match(data.contextEchoDigest, /^[0-9a-f]{12}$/);
     assert.deepEqual(data.selectedModules, ['code-and-ts-style']);
+    assert.match(data.resumePrompt, /plan\/ticket gate before implementation/);
     assert.ok(res.rawText?.includes(`echo=${data.contextEchoDigest}`));
 
     const pass = verifyContextEcho(`CONTEXT_ECHO: ${data.contextEchoDigest}\nNext step: run tests`, data.contextEchoDigest);
