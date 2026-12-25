@@ -133,6 +133,32 @@ test('openAutoRevertPullRequest halts on AGENTIC_KILL_SWITCH=1 and fails safe on
   }
 });
 
+test('openAutoRevertPullRequest surfaces contents-write hint when branch creation returns 404', async () => {
+  const wire = await startWireServer((method, url) => {
+    if (method === 'GET' && url.includes('/commits/deadbeef1234')) return { status: 200, json: { parents: [{ sha: 'parent1111' }] } };
+    if (method === 'GET' && url.includes('/git/commits/parent1111')) return { status: 200, json: { tree: { sha: 'tree2222' } } };
+    if (method === 'GET' && url.includes('/git/ref/heads/main')) return { status: 200, json: { object: { sha: 'head3333' } } };
+    if (method === 'POST' && url.endsWith('/git/commits')) return { status: 201, json: { sha: 'rev4444' } };
+    if (method === 'POST' && url.endsWith('/git/refs')) return { status: 404, json: {} };
+    return { status: 404, json: {} };
+  });
+
+  try {
+    const res = await openAutoRevertPullRequest({
+      repo: 'org/repo',
+      failedSha: 'deadbeef1234',
+      apiBaseUrl: wire.baseUrl,
+      token: 'read-only',
+      env: {},
+    });
+    assert.equal(res.ok, false);
+    assert.equal(res.status, 404);
+    assert.match(res.reason ?? '', /contents: write/);
+  } finally {
+    await wire.close();
+  }
+});
+
 test('rollback CLI executes auto-last-verified REST rollback + auto-revert PR and honors kill switch', async () => {
   const wire = await startWireServer((method, url) => {
     if (url.includes('/issues?')) return { status: 200, json: [{ number: 12, body: 'SHA `11223344`' }] };
