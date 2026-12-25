@@ -42,7 +42,7 @@ on:
       gov-cli:
         description: Command prefix invoking @build-once-spa/governance CLI
         type: string
-        default: npx --yes @build-once-spa/governance@0.1.5
+        default: npx --yes @build-once-spa/governance@0.4.0
 
 permissions:
   contents: read

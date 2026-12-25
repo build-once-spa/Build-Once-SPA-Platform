@@ -30,7 +30,7 @@ on:
       deploy-cli:
         description: Command prefix invoking @build-once-spa/deploy-cli
         type: string
-        default: npx --yes @build-once-spa/deploy-cli@0.1.5
+        default: npx --yes @build-once-spa/deploy-cli@0.4.2
       verify-live-url:
         description: Optional live URL for post-deploy HTTP + headless browser regression (defaults to GitHub Pages page_url when platform is github-pages)
         type: string
@@ -62,7 +62,7 @@ on:
       gov-cli:
         description: Command prefix invoking @build-once-spa/governance CLI for optional delivery lifecycle updates
         type: string
-        default: npx --yes @build-once-spa/governance@0.1.11
+        default: npx --yes @build-once-spa/governance@0.4.0
     secrets:
       GOV_APP_ID:
         description: Optional GitHub App ID for cross-org Projects v2 and issue transitions
