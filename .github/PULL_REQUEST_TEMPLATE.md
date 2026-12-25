@@ -12,6 +12,7 @@
 - [ ] **Integration / Edge / CDK Assertion Tests Added / Updated**
 - [ ] **Requires Lower-Env (STG / Preprod) Verification?** *(check if Yes, explain below)*
 - [ ] **Requires Target Device / Downstream Consumer Repo Verification?** *(e.g., physical Smart TV WebView, packaged `file://` container, or consuming app)*
+- [ ] **Backwards-Compatible Schema / Rule Migration?** *(if changing RFC manifest IDs/schema contracts: additive aliases with owner/reason/expiry, no double-scoring, historical pins untouched, docs/contract updated)*
 
 ## Release Checklist *(Releases & Device-Specific Changes Only)*
 

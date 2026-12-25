@@ -68,6 +68,7 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 | `lint` | `--root`, `--config`, `--no-frameworks` | Merges `config.lint`; `--no-frameworks` bans React/Vue/Angular/Svelte. |
 | `coverage-gate` | `--tests <csv>`, `--min-lines`, `--min-branches`, `--min-funcs`, `--include`, `--exclude` | Defaults to `config.coverage` (`80`/`75`/`80`). |
 | `rfc-score` | `--rfc-source`, `--rfc-repo`, `--ref`, `--base`, `--all`, `--language`, `--runtime`, `--typing-strictness`, `--sarif-in`, `--fail-under`, `--warn-under`, `--warn-only`, `--ai-advisory`, `--format`, `--markdown-out`, `--sarif-out` | Defaults to `config.rfcScore`, `config.target`, and `config.typingStrictness`. |
+| `rfc-rules` | `<list\|resolve\|diff\|validate\|migration-map>`, `--rfc-source`, `--rfc-repo`, `--ref`, `--id`, `--from`, `--to`, `--check-references`, `--fail-on-references`, `--format json\|markdown` | Lists active/deprecated/aliased rule IDs, resolves legacy IDs, diffs manifest revisions, validates lifecycle/alias graphs and active references, and emits a deterministic migration map. |
 | `check-quality` | `--root`, `--config` | Verifies `changesetPolicy.templatePaths` contain all required template sections. |
 | `check-changeset` *(alias `check-pr`)* | `--provider github-pr\|gitlab-mr\|local-git`, `--repo`, `--pr`, `--project`, `--mr`, `--gitlab-url`, `--base`, `--title`, `--body`, `--body-file`, `--labels`, `--no-ticket-required` | Env: `PR_TITLE`, `PR_BODY`, `GITLAB_TOKEN`, `GOV_APP_ID`, `GOV_APP_PRIVATE_KEY`, `SYNC_TOKEN`, `GITHUB_TOKEN`. |
 | `render-checklist` | `--files <csv>`, `--base <git-ref>`, `--format markdown\|json` | Emits 4-item Universal Floor + triggered Context Extensions. |
@@ -85,6 +86,32 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 
 > [!TIP]
 > **Delta-First `--compact` Mode & Uniform Kill Switch (`RFC-007`):** Pass `--compact` to `lint`, `rfc-score`, `check-changeset`, `check-pr`, `check-quality`, or `coverage-gate` for 1-line passing summaries and delta-only failures (`>= 10x` lower token burn). Setting `AGENTIC_KILL_SWITCH=1` returns `409 Kill Switch Active` on non-`--dry-run` `ticket-delivery`, `sync-parent-issue`, `setup-app-secrets`, and mutating MCP calls.
+
+---
+
+## RFC Rule Lifecycle & Backwards-Compatible Migrations (`rfc-rules`)
+
+Rule IDs are a public contract. Never reuse or recycle a retired ID. When a rule is merged, renamed, or retired:
+
+- Keep canonical active rules in `rules[]`; optional `lifecycle: 'deprecated'` rules carry `deprecation: { since, reason, owner, supersededBy?, reviewBy?, expiresAt? }`.
+- Record every retired ID in top-level `ruleAliases[]`: `{ id, canonicalId, since, retiredIn, reason, owner, reviewBy?, expiresAt? }`. Aliases point to one canonical active rule, are excluded from scoring denominators/weights, and never bypass `MUST` enforcement.
+- Keep historical tags, `CHANGELOG.md` entries, post-mortems, and immutable `docUrl` pins untouched. Pinned historical manifests remain self-contained; new alias metadata never rewrites old releases.
+- Preserve obligations when consolidating: a merged rule aggregates every retired obligation and keeps the strongest required tier. One-shot additive rules need no migration metadata.
+
+```bash
+# Inspect lifecycle state or resolve a retired ID (prints a bounded deprecation warning)
+npx build-once-gov rfc-rules list --rfc-source rules/rfc-manifest.json
+npx build-once-gov rfc-rules resolve --id RFC-001-OLD-RULE --ref v2.38
+
+# Validate alias graph, then warn on stale retired IDs in current docs/config (history is exempt)
+npx build-once-gov rfc-rules validate --rfc-source rules/rfc-manifest.json --check-references
+
+# Deterministic release diff and human-readable compatibility table
+npx build-once-gov rfc-rules diff --rfc-repo bbcawodu/engineering-rfcs --from v2.37 --to v2.38
+npx build-once-gov rfc-rules migration-map --rfc-repo bbcawodu/engineering-rfcs --ref v2.38 --format markdown
+```
+
+**Valid vs invalid:** Valid: old ID `R1` maps to canonical `R2` with owner/reason/expiry; `rfc-score` evaluates `R2` once. Invalid: `R1` remains in `rules[]` beside `R2`, an alias targets another alias or missing rule, a retired ID is reused for a new rule, or metadata lacks an owner/expiry. **Rollout order:** upgrade the governance reader/validator first, then publish a manifest that retires IDs; never mutate existing release tags.
 
 ---
 

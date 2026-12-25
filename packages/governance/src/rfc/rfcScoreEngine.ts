@@ -4,6 +4,7 @@ import { runRfcLint } from '../lint/rfcLint.ts';
 import { evaluatePolyglotAndSarifFindings } from '../polyglot/scoreBridge.ts';
 import { resolveTargetSpec } from '../polyglot/targetMatrix.ts';
 import { runRfcAiAdvisory } from './rfcAiAdvisory.ts';
+import { validateRfcRuleLifecycle } from './rfcRuleLifecycle.ts';
 import { loadRfcManifest } from './rfcManifestLoader.ts';
 import {
   classifyAstViolation,
@@ -31,6 +32,12 @@ import type {
 export async function runRfcScore(options: RfcScoreOptions): Promise<RfcScoreReport> {
   const loaded = await loadRfcManifest(options);
   const { manifest } = loaded;
+  const lifecycle = validateRfcRuleLifecycle(manifest);
+
+  if (!lifecycle.ok) {
+    throw new Error(`Invalid RFC manifest lifecycle metadata: ${lifecycle.errors.join('; ')}`);
+  }
+
   const warnOnly = Boolean(options.warnOnly);
   const failUnder = options.failUnder ?? manifest.defaultThresholds.failUnder;
   const warnUnder = options.warnUnder ?? manifest.defaultThresholds.warnUnder;

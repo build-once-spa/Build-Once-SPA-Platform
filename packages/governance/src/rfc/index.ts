@@ -8,6 +8,24 @@ export {
   loadRfcManifest,
 } from './rfcManifestLoader.ts';
 export type { LoadedRfcManifest } from './rfcManifestLoader.ts';
+export {
+  buildRfcRuleMigrationMap,
+  diffRfcManifests,
+  resolveRfcRuleId,
+  validateRfcRuleLifecycle,
+} from './rfcRuleLifecycle.ts';
+export type {
+  RfcManifestDiff,
+  RfcRuleAlias,
+  RfcRuleDeprecation,
+  RfcRuleFieldChange,
+  RfcRuleLifecycle,
+  RfcRuleLifecycleValidation,
+  RfcRuleMigrationEntry,
+  RfcRuleResolution,
+} from './rfcRuleLifecycleTypes.ts';
+export { auditRfcRuleReferences, formatRfcRuleMigrationMarkdown } from './rfcReferenceAudit.ts';
+export type { RfcRuleReferenceAudit, RfcRuleReferenceFinding } from './rfcRuleLifecycleTypes.ts';
 export { validateProductSpecContract } from './rfcProductSpecCheck.ts';
 export type {
   ProductSpecCheckOptions,

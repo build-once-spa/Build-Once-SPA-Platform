@@ -1,6 +1,7 @@
 import { DEFAULT_RFC_SOURCE_CONFIG } from '../config/defaults.ts';
 import type { RfcLintOptions } from '../lint/rfcLint.ts';
 import type { ResolvedTargetSpec, TargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
+import type { RfcRuleAlias, RfcRuleDeprecation, RfcRuleLifecycle } from './rfcRuleLifecycleTypes.ts';
 
 export { DEFAULT_RFC_SOURCE_CONFIG };
 
@@ -33,6 +34,8 @@ export interface RfcRuleSpec {
   readonly rubric?: string;
   readonly why: string;
   readonly fixSuggestion: string;
+  readonly lifecycle?: RfcRuleLifecycle;
+  readonly deprecation?: RfcRuleDeprecation;
 }
 
 /** Default scoring thresholds embedded inside an executable RFC manifest. */
@@ -51,6 +54,7 @@ export interface RfcManifest {
   readonly homepage?: string;
   readonly defaultThresholds: RfcManifestThresholds;
   readonly rules: readonly RfcRuleSpec[];
+  readonly ruleAliases?: readonly RfcRuleAlias[];
 }
 
 /** Single compliance finding pinpointing file, line, RFC clause, rationale, and fix. */
