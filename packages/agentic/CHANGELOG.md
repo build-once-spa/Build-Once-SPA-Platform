@@ -1,5 +1,17 @@
 # @build-once-spa/agentic
 
+## 0.5.0
+
+### Minor Changes
+
+- 81bfcbd: Add `build-once-agentic watch-checks` for fail-fast PR check watching with sibling-check snapshots, metadata-only vs code-failure classification, and compact failed-step log digests (`--repo`, `--pr`, `--fail-fast`, `--compact`, `--json`).
+
+### Patch Changes
+
+- Updated dependencies [5cba552]
+- Updated dependencies [41b8d73]
+  - @build-once-spa/governance@0.4.0
+
 ## 0.4.1
 
 ### Patch Changes
