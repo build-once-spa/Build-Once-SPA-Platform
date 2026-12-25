@@ -1,0 +1,90 @@
+import {
+  createGitHubAppTokenProvider,
+  formatPriorityScoreMarkdown,
+  reconcilePriorityScore,
+  resolveBoardSyncPolicy,
+  resolvePriorityScorePolicy,
+} from '../tracker/index.ts';
+import type { ResolvedBoardSyncPolicy } from '../tracker/index.ts';
+import { getCsvFlag, getOptionalFlag } from './flagUtils.ts';
+import { checkGovernanceKillSwitch } from './killSwitch.ts';
+import { createGovFailure, createGovSuccess } from './responses.ts';
+import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
+
+function resolveProjectIds(event: GovernanceCliEvent, policy: ResolvedBoardSyncPolicy): readonly string[] {
+  const fromFlag = getCsvFlag(event.flags, 'project-ids');
+  if (fromFlag && fromFlag.length > 0) return fromFlag;
+  const fromEnv = (event.services.resolveEnv('GOV_PROJECT_IDS') ?? '')
+    .split(',').map((s) => s.trim()).filter(Boolean);
+  if (fromEnv.length > 0) return fromEnv;
+  return policy.projectIds;
+}
+
+function resolveOwners(event: GovernanceCliEvent, policy: ResolvedBoardSyncPolicy): readonly string[] {
+  const fromFlag = getCsvFlag(event.flags, 'owners');
+  if (fromFlag && fromFlag.length > 0) return fromFlag;
+  const fromEnv = (event.services.resolveEnv('GOV_PROJECT_OWNERS') ?? '')
+    .split(',').map((s) => s.trim()).filter(Boolean);
+  return fromEnv.length > 0 ? fromEnv : policy.ownerLogins;
+}
+
+/** Handles `build-once-gov reconcile-priority-score` across configured ProjectV2 boards. */
+export async function handleReconcilePriorityScore(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const blocked = checkGovernanceKillSwitch(event, 'reconcile-priority-score');
+  if (blocked) return blocked;
+
+  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+  const cfg = loaded.config.ticketSync;
+  const baseBoardPolicy = resolveBoardSyncPolicy(cfg.projectBoard);
+  const policy = resolvePriorityScorePolicy(cfg.priorityScore);
+  const projectIds = resolveProjectIds(event, baseBoardPolicy);
+
+  if (projectIds.length === 0) {
+    return createGovFailure(
+      'Missing Required Flag',
+      'reconcile-priority-score requires --project-ids <PVT_...>, GOV_PROJECT_IDS, or ticketSync.projectBoard.projectIds/projectId.',
+      400,
+    );
+  }
+  if (policy.mode === 'off') {
+    return createGovSuccess('Priority Score reconciliation disabled (mode=off)', { mode: 'off' });
+  }
+
+  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? cfg.apiBaseUrl;
+  const explicitToken = getOptionalFlag(event.flags, 'token');
+  const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
+  const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+
+  const getToken = !explicitToken && appId && appKey
+    ? createGitHubAppTokenProvider({ appId, privateKeyPem: appKey, apiBaseUrl, timeoutMs: cfg.timeoutMs })
+    : undefined;
+  const fallbackToken = explicitToken ?? event.services.resolveEnv('SYNC_TOKEN')
+    ?? event.services.resolveEnv('GH_TOKEN') ?? event.services.resolveEnv('GITHUB_TOKEN');
+  const dryRun = Boolean(event.flags['dry-run']);
+  const owners = resolveOwners(event, baseBoardPolicy);
+
+  const report = await reconcilePriorityScore({
+    projectIds, policy, ownerLogins: owners, dryRun, getToken, fallbackToken,
+    apiBaseUrl, graphqlUrl: cfg.graphqlUrl, timeoutMs: cfg.timeoutMs,
+  });
+
+  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const rawText = format === 'markdown' ? formatPriorityScoreMarkdown(report) : undefined;
+
+  if (policy.mode === 'enforce' && !report.ok) {
+    const count = dryRun ? report.changesDetected : report.drift.length;
+    return createGovFailure(
+      'Priority Score Drift',
+      `Detected ${count} Priority Score schema/value drift item(s).`,
+      422,
+      report,
+      rawText,
+    );
+  }
+
+  const summary = report.ok
+    ? `Priority Score clean across ${report.boardsScanned} board(s) and ${report.issuesScanned} issue(s)`
+    : `Priority Score ${dryRun ? 'dry-run' : 'reconcile'} detected ${report.changesDetected} change(s), applied ${report.changesApplied}`;
+  return createGovSuccess(summary, report, 200, rawText);
+}

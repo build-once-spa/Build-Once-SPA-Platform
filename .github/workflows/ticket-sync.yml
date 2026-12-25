@@ -18,6 +18,11 @@ on:
         required: false
         default: false
         type: boolean
+      priority_score_dry_run:
+        description: Report computed Priority Score drift without mutating fields/values
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -106,6 +111,28 @@ jobs:
           set -o pipefail
           ARGS=(reconcile-ticket-status --format markdown)
           if [ "${{ inputs.parity_dry_run }}" = "true" ]; then ARGS+=(--dry-run); fi
+          node packages/governance/bin/cli.mjs "${ARGS[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  priority-score:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:packages
+      - name: Reconcile computed Priority Score fields and values across configured boards
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+        run: |
+          set -o pipefail
+          ARGS=(reconcile-priority-score --format markdown)
+          if [ "${{ inputs.priority_score_dry_run }}" = "true" ]; then ARGS+=(--dry-run); fi
           node packages/governance/bin/cli.mjs "${ARGS[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
 
   weekly-drift-audit:
