@@ -1,5 +1,12 @@
 # @build-once-spa/governance
 
+## 0.5.0
+
+### Minor Changes
+
+- cbbb082: Add configurable delivery-label ↔ issue-state ↔ ProjectV2 `Status` parity reconciliation (`reconcile-ticket-status`, `ticketSync.projectBoard`, per-owner GitHub App token candidates, `delivery-status-sync` reusable workflow mode).
+- 7689fb3: Add computed `Priority Score` enforcement (`reconcile-priority-score`, `ticketSync.priorityScore`, legacy `Score` rename or field creation, cross-board ROI/Effort projection, missing-metadata reporting, advisory rank drift, scheduled/manual `priority-score-sync` workflow).
+
 ## 0.4.0
 
 ### Minor Changes
