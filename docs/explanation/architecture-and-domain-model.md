@@ -51,7 +51,7 @@ flowchart TD
 
 **Problem solved:** Manual code reviews miss subtle drift, LLM-only CI judges flake, and "PR merged" gets confused with "working in production".
 
-- **`@build-once-spa/governance`:** Reads one typed `build-once-spa.config.ts` ([**Config Contract**](../reference/governance-config-contract.md)) and executes fast, deterministic gates: AST `lint` (`RFC-001`), pinned `rfc-score` (`bbcawodu/engineering-rfcs@v2.37`, `88` rules across `7` RFCs, polyglot `[0, 1]` strictness + SARIF 2.1.0), `coverage-gate` (`80/75/80`), `render-checklist`, and `check-changeset`.
+- **`@build-once-spa/governance`:** Reads one typed `build-once-spa.config.ts` ([**Config Contract**](../reference/governance-config-contract.md)) and executes fast, deterministic gates: AST `lint` (`RFC-001`), pinned `rfc-score` (`bbcawodu/engineering-rfcs@v2.38`, `78` rules across `7` RFCs, polyglot `[0, 1]` strictness + SARIF 2.1.0), `coverage-gate` (`80/75/80`), `render-checklist`, and `check-changeset`.
 - **Vendor-Neutral Ports:** `ChangesetProviderAdapter` ([GitHub/GitLab/local-git](../reference/changeset-provider-port.md)) and 5-op `TaskTrackerAdapter` ([GitHub Projects v2/Jira](../reference/task-tracker-provider-port.md)) decouple CI gates from any single vendor.
 - **5-State Delivery FSM:** Tickets stay `delivery:merged-pending-prod` after merge and only auto-close as `delivery:live-verified` once live post-deploy verification passes ([**Tiered Verification FSM**](./tiered-verification-delivery-fsm.md)).
 

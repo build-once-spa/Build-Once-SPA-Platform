@@ -17,7 +17,7 @@
     "context:sync": "node --conditions=@openclient/source packages/agentic/bin/cli.mjs context sync --root .",
     "context:check": "node --conditions=@openclient/source packages/agentic/bin/cli.mjs context check --root . --report",
     "lint": "node packages/governance/bin/cli.mjs lint --root .",
-    "rfc:score": "node packages/governance/bin/cli.mjs rfc-score --root . --ref v2.37 --base origin/main --format markdown",
+    "rfc:score": "node packages/governance/bin/cli.mjs rfc-score --root . --ref v2.38 --base origin/main --format markdown",
     "docs:pdf": "node tools/render-docs-pdf.ts",
     "registry:local": "npx --yes verdaccio --config tools/verdaccio.config.yaml --listen 127.0.0.1:4873",
     "publish:packages": "npm run build && node packages/npm-publisher/bin/cli.mjs publish --packages-dir packages --scope @build-once-spa",
