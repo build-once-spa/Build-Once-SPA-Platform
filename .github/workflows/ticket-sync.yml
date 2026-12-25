@@ -6,8 +6,18 @@ on:
   pull_request:
     types: [opened, reopened, closed]
   schedule:
-    - cron: "0 14 * * 1"
+    - cron: "0 14 * * *"
   workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Sub-issue number to roll up to its parent Epic
+        required: false
+        type: string
+      parity_dry_run:
+        description: Report delivery parity drift without mutating boards/labels
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -20,7 +30,7 @@ concurrency:
 
 jobs:
   parent-rollup:
-    if: github.event_name == 'issues'
+    if: github.event_name == 'issues' || (github.event_name == 'workflow_dispatch' && inputs.issue_number != '')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -75,6 +85,28 @@ jobs:
             --text "$SOURCE_TEXT" \
             --sha "$COMMIT_SHA" \
             --run-url "$RUN_URL"
+
+  delivery-parity:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:packages
+      - name: Reconcile delivery label/state/board-status parity across configured boards
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+        run: |
+          set -o pipefail
+          ARGS=(reconcile-ticket-status --format markdown)
+          if [ "${{ inputs.parity_dry_run }}" = "true" ]; then ARGS+=(--dry-run); fi
+          node packages/governance/bin/cli.mjs "${ARGS[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
 
   weekly-drift-audit:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
