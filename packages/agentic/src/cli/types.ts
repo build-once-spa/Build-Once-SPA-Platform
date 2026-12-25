@@ -3,6 +3,7 @@ import type {
   ManifestLoader,
   loadGovernanceConfig,
 } from '@build-once-spa/governance';
+import type { GhCommandRunner } from '../watch/index.ts';
 
 /** Parsed CLI flags map mapping `--flag` names to string values or boolean presence. */
 export type AgenticCliFlags = Record<string, string | boolean>;
@@ -13,6 +14,7 @@ export interface AgenticCliServices {
   readonly contextManifestLoader?: ManifestLoader;
   readonly handoffProbe?: HandoffProbe;
   readonly now?: () => Date;
+  readonly ghRunner?: GhCommandRunner;
 }
 
 /** Structured JSON payload emitted inside every agentic CLI response envelope. */
