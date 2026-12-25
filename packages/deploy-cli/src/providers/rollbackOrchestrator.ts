@@ -58,9 +58,17 @@ async function ghRequest<T>(
 }
 
 function failOrPermission(status: number, action: string): AutoRevertPrResult {
-  return status === 401 || status === 403
-    ? { ok: false, skippedPermission: true, status, reason: `Insufficient token scope to ${action}.` }
-    : { ok: false, status, reason: `Failed to ${action} (${status}).` };
+  if (status === 401 || status === 403) {
+    return { ok: false, skippedPermission: true, status, reason: `Insufficient token scope to ${action}.` };
+  }
+  if (status === 404 && action.startsWith('create branch')) {
+    return {
+      ok: false,
+      status,
+      reason: `Failed to ${action} (404). Ensure the workflow grants contents: write or SYNC_TOKEN has repo write access.`,
+    };
+  }
+  return { ok: false, status, reason: `Failed to ${action} (${status}).` };
 }
 
 /** Scans closed `delivery:live-verified` issues and comments to find the last-known-good SHA excluding `failedSha`. */
