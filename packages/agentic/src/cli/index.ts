@@ -4,6 +4,7 @@ export { runAgenticCli } from './main.ts';
 export { handleAgenticObserve } from './observeController.ts';
 export { handleAgenticRoute } from './routeController.ts';
 export { handleAgenticToolFloor } from './toolFloorController.ts';
+export { handleAgenticWatchChecks } from './watchChecksController.ts';
 export {
   AGENTIC_CLI_USAGE,
   AGENTIC_CLI_VERSION,

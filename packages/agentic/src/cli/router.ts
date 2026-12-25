@@ -4,6 +4,7 @@ import { handleAgenticHandoff } from './handoffController.ts';
 import { handleAgenticObserve } from './observeController.ts';
 import { handleAgenticRoute } from './routeController.ts';
 import { handleAgenticToolFloor } from './toolFloorController.ts';
+import { handleAgenticWatchChecks } from './watchChecksController.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse, AgenticCliServices } from './types.ts';
 
 /** Canonical usage banner printed by `build-once-agentic help`. */
@@ -16,6 +17,7 @@ export const AGENTIC_CLI_USAGE = [
   '  tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--compact] [--json]',
   '  observe <record|summary|pr-summary> [--repo <slug>] [--task-class <cls>] [--tool <id>] [--model <id>] [--cost-class <C0..C3>] [--agy-remaining-pct <0..100>] [--ledger <path>] [--compact] [--json]',
   '  route --role <planner|executor|mechanical> --data <public-oss|private-repo|restricted-local> [--min-freedom <0..1|F0..F3>] [--region <code|offline>] [--pools-json <json|file>] [--policy <file>] [--compact] [--json]',
+  '  watch-checks --repo <owner/repo> --pr <N> [--fail-fast] [--compact] [--json]',
   '  version | --version',
   '  help | --help',
 ].join('\n');
@@ -84,6 +86,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'tool-floor': handleAgenticToolFloor,
   observe: handleAgenticObserve,
   route: handleAgenticRoute,
+  'watch-checks': handleAgenticWatchChecks,
 };
 
 /** Dispatches a `build-once-agentic` CLI invocation and returns a structured response. */
