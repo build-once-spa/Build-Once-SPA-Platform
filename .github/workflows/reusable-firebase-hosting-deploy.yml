@@ -324,7 +324,7 @@ jobs:
                 }
               }
             }
-            EOF
+          EOF
           fi
       - name: Transition linked delivery tickets on live verification outcome
         if: inputs.channel-id == 'live' && (steps.live-verify.outcome == 'success' || steps.live-verify.outcome == 'failure')
