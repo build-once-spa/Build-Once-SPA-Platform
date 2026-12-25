@@ -22,6 +22,7 @@ import { bindBioControls } from './bioBindings.ts';
 import { bindBioMobileDrawer, bindBioRovingTablists } from './bioInteractions.ts';
 import { runBioNetworkProbe } from './bioNetworkProof.ts';
 import { renderBioWorkbenchHtml } from './bioRender.ts';
+import { SLICE_DEPTH_RANGE, WINDOW_LEVEL_RANGE, WINDOW_WIDTH_RANGE } from './bioSliderSpecs.ts';
 import { BIO_IMAGING_STYLES } from './bioStyles.ts';
 import type { BioNetworkProof, SliceViewerSettings } from './bioTypes.ts';
 import { DEFAULT_BENCHMARK_BASES, runDna2BitBenchmark } from './dnaBenchmark.ts';
@@ -43,10 +44,10 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
   const realBasePath = resolveBasePath();
 
   const sliceSettings: SliceViewerSettings = {
-    windowWidth: 42000,
-    windowLevel: 26000,
+    windowWidth: WINDOW_WIDTH_RANGE.fallback,
+    windowLevel: WINDOW_LEVEL_RANGE.fallback,
     lut: 'viridis',
-    sliceZ: 0.5,
+    sliceZ: SLICE_DEPTH_RANGE.fallback,
   };
 
   let phantom = generateSheppLoganPhantom(sliceSettings.sliceZ);

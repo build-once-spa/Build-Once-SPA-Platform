@@ -18,6 +18,8 @@ export const PORTAL_ICONS: Readonly<Record<string, string>> = Object.freeze({
     '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
 });
 
+import { computePortalCostEstimate, formatPrivateEdgeCost } from './portalData.ts';
+
 /** Mutable slider state shared between portalApp and the Private AWS cost calculator. */
 export interface PortalCalcState {
   calcTenants: number;
@@ -98,8 +100,7 @@ export function bindMobileDrawer(rootEl: HTMLElement): () => void {
 /** Wires the Private AWS vs. Enterprise PaaS cost calculator range sliders. */
 export function bindPortalCalculator(rootEl: HTMLElement, state: PortalCalcState): void {
   const recalc = (): void => {
-    const paas = state.calcTenants * 4800 + state.calcSeats * 2400 + 18000;
-    const aws = Math.max(12, state.calcTenants * 6);
+    const estimate = computePortalCostEstimate(state.calcTenants, state.calcSeats);
     const set = (id: string, txt: string): void => {
       const el = rootEl.querySelector(id);
       if (el) el.textContent = txt;
@@ -107,9 +108,12 @@ export function bindPortalCalculator(rootEl: HTMLElement, state: PortalCalcState
 
     set('#p-tenants-val', String(state.calcTenants));
     set('#p-seats-val', String(state.calcSeats));
-    set('#p-paas', `$${paas.toLocaleString()}/yr`);
-    set('#p-aws', `~$${aws.toLocaleString()}/yr ($0.05–$1.50/mo floor)`);
-    set('#p-save', `$${Math.max(0, paas - aws).toLocaleString()}/yr kept in-account`);
+    set('#p-paas', `$${estimate.paasAnnual.toLocaleString()}/yr`);
+    set('#p-aws', formatPrivateEdgeCost(estimate));
+    set('#p-save', `$${estimate.netSavings.toLocaleString()}/yr kept in-account`);
+
+    rootEl.querySelector('#p-tenants')?.setAttribute('aria-valuetext', `${state.calcTenants} hospitals or enclaves (range 1 to 15)`);
+    rootEl.querySelector('#p-seats')?.setAttribute('aria-valuetext', `${state.calcSeats} engineering seats (range 3 to 40)`);
   };
 
   rootEl.querySelector('#p-tenants')?.addEventListener('input', (e) => {

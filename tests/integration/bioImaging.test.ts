@@ -6,10 +6,14 @@ import {
   DEFAULT_BENCHMARK_BASES,
   DEFAULT_REFERENCE_DNA,
   PHANTOM_SIZE,
+  SLICE_DEPTH_RANGE,
+  WINDOW_LEVEL_RANGE,
+  WINDOW_WIDTH_RANGE,
   applyPointMutation,
   crc32,
   decodeDna2Bit,
   encodeDna2Bit,
+  formatRawIntensity,
   generateSheppLoganPhantom,
   generateSyntheticGenome,
   mapIntensityToRgb,
@@ -166,6 +170,19 @@ describe('WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench [SPEC-BIZ-004]', () 
     assert.ok(html.includes('class="btn colormap-btn active"'));
     assert.ok(html.includes('class="kv-box metric-card readout"'));
     assert.equal(html.includes('<style>'), false, 'Stylesheet must mount in document.head rather than inline inside rootEl');
+
+    assert.deepEqual(WINDOW_WIDTH_RANGE, { min: 4000, max: 65535, step: 500, fallback: 42000 });
+    assert.deepEqual(WINDOW_LEVEL_RANGE, { min: 0, max: 65535, step: 500, fallback: 26000 });
+    assert.deepEqual(SLICE_DEPTH_RANGE, { min: 0, max: 1, step: 0.02, fallback: 0.5 });
+    assert.equal(formatRawIntensity(65535), '65,535');
+    assert.ok(html.includes(`id="slider-ww" type="range" min="${WINDOW_WIDTH_RANGE.min}" max="${WINDOW_WIDTH_RANGE.max}"`));
+    assert.ok(html.includes(`id="slider-wl" type="range" min="${WINDOW_LEVEL_RANGE.min}" max="${WINDOW_LEVEL_RANGE.max}"`));
+    assert.ok(html.includes(`id="slider-z" type="range" min="${SLICE_DEPTH_RANGE.min}" max="${SLICE_DEPTH_RANGE.max}"`));
+    assert.ok(html.includes('Window Level (Center Brightness)'));
+    assert.ok(html.includes('raw 16-bit units') && html.includes('4,000') && html.includes('65,535'));
+    assert.ok(html.includes('0.00 (bottom)') && html.includes('1.00 (top)'));
+    assert.ok(html.includes('aria-valuetext="42000 raw 16-bit intensity units (range 4000 to 65535)"'));
+    assert.ok(html.includes('aria-valuetext="Slice depth 0.50 of 1.00 normalized (0 = bottom, 1 = top)"'));
   });
 
   it('should resolve DemoTheme icons/styles and parse ?lens= aliases deterministically', () => {

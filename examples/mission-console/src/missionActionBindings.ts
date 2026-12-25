@@ -1,6 +1,6 @@
 import { evaluateEnclaveBoundaryProbe, runAllEnclaveBoundaryAudit } from './enclaveAudit.ts';
 import type { MissionConsoleState } from './missionControls.ts';
-import { ENCLAVE_PROFILES, FMV_SOURCE_TABS } from './missionData.ts';
+import { ENCLAVE_PROFILES, FMV_SOURCE_TABS, computeDefenseRoi } from './missionData.ts';
 
 /** Builds a hash-prefixed enclave route anchored to the active host base path. */
 export function buildEnclaveBrowserPath(realBasePath: string, enclaveId: string): string {
@@ -91,8 +91,7 @@ export function bindMissionEnclaveActions(
 /** Wires the interactive enclave ROI sliders to recompute avoided rebuilds and engineering savings. */
 export function bindRoiCalculator(rootEl: HTMLElement, state: MissionConsoleState): void {
   const recalc = (): void => {
-    const avoided = Math.max(1, state.calcEnclaves - 1) * state.calcReleasesPerMonth * 12;
-    const hrs = Math.round(avoided * 1.4);
+    const roi = computeDefenseRoi(state.calcEnclaves, state.calcReleasesPerMonth);
     const set = (id: string, val: string): void => {
       const el = rootEl.querySelector(id);
       if (el) el.textContent = val;
@@ -100,10 +99,12 @@ export function bindRoiCalculator(rootEl: HTMLElement, state: MissionConsoleStat
 
     set('#calc-enclaves-val', String(state.calcEnclaves));
     set('#calc-releases-val', String(state.calcReleasesPerMonth));
-    set('#calc-rebuilds', `${avoided} rebuilds/yr avoided`);
+    set('#calc-rebuilds', `${roi.avoidedRebuildsYr} rebuilds/yr avoided`);
 
-    set('#calc-hours', `${hrs} eng-hrs/yr`);
-    set('#calc-dollars', `$${(hrs * 135).toLocaleString()}/yr (@ $135/hr)`);
+    set('#calc-hours', `${roi.savedHoursYr} hrs/yr (blended eng + ATO review)`);
+    set('#calc-dollars', `$${roi.savedDollarsYr.toLocaleString()}/yr (@ $135/hr blended)`);
+    rootEl.querySelector('#calc-enclaves')?.setAttribute('aria-valuetext', `${state.calcEnclaves} target enclaves (range 2 to 8)`);
+    rootEl.querySelector('#calc-releases')?.setAttribute('aria-valuetext', `${state.calcReleasesPerMonth} releases per month (range 2 to 24)`);
   };
 
   rootEl.querySelector('#calc-enclaves')?.addEventListener('input', (e) => {

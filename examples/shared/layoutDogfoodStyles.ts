@@ -42,9 +42,12 @@ export const LAYOUT_DOGFOOD_STYLES = `${GUIDED_TOUR_STYLES}
   }
   .dogfood-scrubber-wrap { display: grid; gap: 0.25rem; }
   .dogfood-notches {
-    display: flex; justify-content: space-between; font: 500 0.66rem ui-monospace, SFMono-Regular, Menlo, monospace;
+    position: relative; height: 1.15rem; font: 500 0.66rem ui-monospace, SFMono-Regular, Menlo, monospace;
     font-variant-numeric: tabular-nums; color: var(--text-dim);
   }
+  .dogfood-notches span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .dogfood-notches span:first-child { transform: none; }
+  .dogfood-notches span:last-child { transform: translateX(-100%); }
   .dogfood-sweep-status {
     font: 500 0.76rem ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums;
     padding: 0.45rem 0.65rem; border-radius: 8px; border: 1px solid var(--rim); background: var(--bg); color: var(--text-muted);

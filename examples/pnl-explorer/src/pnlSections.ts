@@ -94,7 +94,7 @@ export function renderChartsSection(agg: PnlAggregationResult, chartMode: ChartV
         </div>
       </div>
       <div class="kv-grid">
-        <div class="kv-box"><span class="kv-label">Filtered Cumulative PnL</span><span class="kv-val ${agg.totalPnlUsd >= 0 ? 'pnl-pos' : 'pnl-neg'}">${formatUsd(agg.totalPnlUsd)}</span></div>
+        <div class="kv-box"><span class="kv-label">Filtered Total PnL</span><span class="kv-val ${agg.totalPnlUsd >= 0 ? 'pnl-pos' : 'pnl-neg'}">${formatUsd(agg.totalPnlUsd)}</span></div>
         <div class="kv-box"><span class="kv-label">Brier Score (Lower = Better)</span><span class="kv-val">${agg.brierScore.toFixed(4)}</span></div>
         <div class="kv-box"><span class="kv-label">Binary Log-Loss</span><span class="kv-val">${agg.logLoss.toFixed(4)}</span></div>
         <div class="kv-box"><span class="kv-label">Expected Calibration Error (ECE)</span><span class="kv-val">${(agg.expectedCalibrationError * 100).toFixed(2)}%</span></div>
@@ -103,7 +103,8 @@ export function renderChartsSection(agg: PnlAggregationResult, chartMode: ChartV
         ${showPnl ? `
           <div class="chart-card">
             <div class="subhead-row"><strong>Intraday Cumulative Multi-Region PnL (08:00–16:00)</strong><span class="http-pill">${agg.matchedRows.toLocaleString()} ticks</span></div>
-            <canvas id="canvas-intraday-pnl" class="chart-canvas" aria-label="Intraday Cumulative Multi-Region PnL Chart"></canvas>
+            <div class="chart-caption">X: 24 × 20-minute buckets (08:00→16:00) · Y: cumulative PnL (USD)</div>
+            <canvas id="canvas-intraday-pnl" class="chart-canvas" aria-label="Intraday Cumulative Multi-Region PnL Chart (X: 08:00 to 16:00, Y: cumulative USD)"></canvas>
             <div class="chart-legend">
               <span><span class="legend-dot" style="background:#f8fafc"></span>Total</span>
               <span><span class="legend-dot" style="background:#10b981"></span>Americas</span>
@@ -114,7 +115,8 @@ export function renderChartsSection(agg: PnlAggregationResult, chartMode: ChartV
         ${showCal ? `
           <div class="chart-card">
             <div class="subhead-row"><strong>Probabilistic Forecast Calibration (10 Deciles)</strong><span class="http-pill">vs. y = x Ideal</span></div>
-            <canvas id="canvas-calibration" class="chart-canvas" aria-label="Probabilistic Forecast Calibration Chart"></canvas>
+            <div class="chart-caption">X: mean predicted probability (0–100%) · Y: realized frequency (0–100%) · 10% bins (0–10% … 90–100%)</div>
+            <canvas id="canvas-calibration" class="chart-canvas" aria-label="Probabilistic Forecast Calibration Chart (10 deciles from 0–10% to 90–100%)"></canvas>
             <div class="chart-legend">
               <span><span class="legend-dot" style="background:#10b981"></span>Observed Decile Rate</span>
               <span><span class="legend-dot" style="background:#94a3b8"></span>Perfect Calibration Diagonal</span>

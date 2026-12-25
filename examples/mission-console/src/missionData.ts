@@ -27,6 +27,22 @@ export interface FmvSourceTab {
   sensorNote: string;
 }
 
+/** Synthetic flight-test clip duration (seconds) and playback frame rate. */
+export const FMV_DURATION_SEC = 120;
+export const FMV_FPS = 24;
+export const FMV_FRAME_STEP_SEC = 1 / FMV_FPS;
+
+/** Computes avoided rebuilds and blended engineering/ATO-review savings from the ROI sliders. */
+export function computeDefenseRoi(calcEnclaves: number, calcReleasesPerMonth: number): {
+  readonly avoidedRebuildsYr: number;
+  readonly savedHoursYr: number;
+  readonly savedDollarsYr: number;
+} {
+  const avoidedRebuildsYr = Math.max(1, calcEnclaves - 1) * calcReleasesPerMonth * 12;
+  const savedHoursYr = Math.round(avoidedRebuildsYr * 1.4);
+  return { avoidedRebuildsYr, savedHoursYr, savedDollarsYr: savedHoursYr * 135 };
+}
+
 /** Synthesizes deterministic flight-test telemetry values synchronized to playback time. */
 export function computeTelemetryAtTime(timeSec: number): {
   altitudeFt: number;
@@ -42,7 +58,7 @@ export function computeTelemetryAtTime(timeSec: number): {
     airspeedKts: Math.round(412 + Math.cos(t * 0.5) * 14),
     pitchDeg: (2.4 + Math.sin(t * 0.6) * 1.8).toFixed(1),
     rollDeg: (Math.sin(t * 0.4) * 11.5).toFixed(1),
-    frameNum: Math.floor(t * 24),
+    frameNum: Math.floor(t * FMV_FPS),
   };
 }
 

@@ -11,6 +11,7 @@ import {
   aggregateNaiveRows,
   buildFilteredSortedIndices,
   buildHierarchyPivot,
+  formatTradingMinute,
   generatePnlDatasets,
   renderPnlExplorerHtml,
   runLivePnlBenchmark,
@@ -62,6 +63,12 @@ describe('Global Financial PnL & Forecast Time-Series Explorer', () => {
     assert.ok(colAll.brierScore > 0.05 && colAll.brierScore < 0.35, `Expected realistic Brier score, got ${colAll.brierScore}`);
     assert.ok(colAll.logLoss > 0.1 && colAll.logLoss < 1.0, `Expected realistic log-loss, got ${colAll.logLoss}`);
     assert.ok(colAll.expectedCalibrationError >= 0 && colAll.expectedCalibrationError < 0.1, 'Synthetic calibrated model ECE must stay tight');
+    assert.equal(formatTradingMinute(0), '08:00');
+    assert.equal(formatTradingMinute(480), '16:00');
+    assert.equal(colAll.intradaySeries[0]?.timeLabel, '08:20');
+    assert.equal(colAll.intradaySeries[colAll.intradaySeries.length - 1]?.timeLabel, '16:00');
+    assert.equal(colAll.calibrationBins[0]?.rangeLabel, '0–10%');
+    assert.equal(colAll.calibrationBins[colAll.calibrationBins.length - 1]?.rangeLabel, '90–100%');
   });
 
   it('should execute real measured naive vs. columnar benchmark with columnar speedup and valid pivot/sorting', () => {
@@ -117,6 +124,9 @@ describe('Global Financial PnL & Forecast Time-Series Explorer', () => {
     assert.ok(html.includes('id="canvas-intraday-pnl"') && html.includes('id="canvas-calibration"'));
     assert.ok(html.includes('id="layout-dogfood-drawer"') && html.includes('id="role-perspectives"'));
     assert.ok(html.includes('0123456789abcdef'));
+    assert.ok(html.includes('Filtered Total PnL'));
+    assert.ok(html.includes('X: 24 × 20-minute buckets (08:00→16:00) · Y: cumulative PnL (USD)'));
+    assert.ok(html.includes('X: mean predicted probability (0–100%) · Y: realized frequency (0–100%) · 10% bins (0–10% … 90–100%)'));
   });
 
   it('should emit content-hashed pnl-explorer.<hash>.js, runtime bootstrap, and version.json in dist', async () => {

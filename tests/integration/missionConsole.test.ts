@@ -7,6 +7,10 @@ import { fileURLToPath } from 'node:url';
 import {
   DEFENSE_COST_ROWS,
   ENCLAVE_PROFILES,
+  FMV_DURATION_SEC,
+  FMV_FPS,
+  FMV_FRAME_STEP_SEC,
+  computeDefenseRoi,
   computeTelemetryAtTime,
   evaluateEnclaveBoundaryProbe,
   renderMissionConsoleHtml,
@@ -90,6 +94,20 @@ describe('Air-Gapped GovCloud Build-Once & Flight-Test FMV Console POC', () => {
     assert.ok(html.includes('cafebabe12345678'));
     assert.equal(html.includes('<iframe'), false);
     assert.equal(DEFENSE_COST_ROWS.length, 4);
+
+    assert.equal(FMV_DURATION_SEC, 120);
+    assert.equal(FMV_FPS, 24);
+    assert.equal(FMV_FRAME_STEP_SEC, 1 / 24);
+    assert.equal(t0.airspeedKts, 426);
+    assert.deepEqual(computeDefenseRoi(4, 8), { avoidedRebuildsYr: 288, savedHoursYr: 403, savedDollarsYr: 54405 });
+    assert.ok(html.includes('id="t-spd">426 kts'), 'SSR telemetry must derive from computeTelemetryAtTime(0)');
+    assert.equal(html.includes('412 kts'), false, 'Stale hardcoded airspeed must not render');
+    assert.ok(html.includes(`id="fmv-scrubber" class="scrubber fmv-hud-scrubber" type="range" min="0" max="${FMV_DURATION_SEC}" step="${FMV_FRAME_STEP_SEC}"`));
+    assert.ok(html.includes('aria-valuetext="0.00 seconds of 120 seconds (frame 0 at 24 fps)"'));
+    assert.ok(html.includes('Target Enclaves (2–8') && html.includes('Releases / Month (2–24)'));
+    assert.ok(html.includes('403 hrs/yr (blended eng + ATO review)'));
+    assert.ok(html.includes('$54,405/yr (@ $135/hr blended)'));
+    assert.equal(html.includes('eng-hrs/yr'), false, 'Blended review hours must not be labeled engineering-only');
 
     const localEmptyHtml = renderMissionConsoleHtml({
       enclave: gov,
