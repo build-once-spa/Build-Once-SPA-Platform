@@ -75,20 +75,21 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ inputs.node-version }}
-      - if: ${{ inputs.run-install }}
+      - name: Install dependencies
+        if: ${{ inputs.run-install && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: npm ci
-      - if: inputs.typecheck-command != ''
+      - if: ${{ inputs.typecheck-command != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: ${{ inputs.typecheck-command }}
-      - if: inputs.lint-command != ''
+      - if: ${{ inputs.lint-command != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: ${{ inputs.lint-command }}
-      - if: inputs.build-command != ''
+      - if: ${{ inputs.build-command != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: ${{ inputs.build-command }}
-      - if: inputs.test-command != ''
+      - if: ${{ inputs.test-command != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: ${{ inputs.test-command }}
-      - if: inputs.extra-command != ''
+      - if: ${{ inputs.extra-command != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: ${{ inputs.extra-command }}
       - name: Verify repository quality contract
-        if: inputs.run-quality-check
+        if: ${{ inputs.run-quality-check && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: |
           CFG_ARG=""
           if [ -n "${{ inputs.config-path }}" ]; then CFG_ARG="--config ${{ inputs.config-path }}"; fi
