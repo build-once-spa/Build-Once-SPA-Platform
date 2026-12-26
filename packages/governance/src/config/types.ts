@@ -1,5 +1,6 @@
 import type { TargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { AiContextBundleConfig, AiContextDuplicatesConfig } from './contextToolsTypes.ts';
+import type { AiContextCoverageConfig } from './contextVerificationTypes.ts';
 import type { DeliveryState } from '../tracker/deliveryTypes.ts';
 import type { BoardParityMode } from '../tracker/boardSyncPolicy.ts';
 import type { PriorityScoreMode } from '../tracker/priorityScorePolicy.ts';
@@ -194,6 +195,7 @@ export interface AiContextConfig {
   readonly rules?: AiContextRulesConfig;
   readonly bundle?: AiContextBundleConfig;
   readonly duplicates?: AiContextDuplicatesConfig;
+  readonly coverage?: AiContextCoverageConfig;
 }
 
 /** How verbose the visible work-log baseline template should be. */

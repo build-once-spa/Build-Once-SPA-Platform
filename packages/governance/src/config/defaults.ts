@@ -191,6 +191,7 @@ export const DEFAULT_AI_CONTEXT_CONFIG: ResolvedGovernanceConfig['aiContext'] = 
   rules: { scope: 'global', digest: { enabled: false, verbatimIds: [] } },
   bundle: null,
   duplicates: null,
+  coverage: null,
 };
 
 /** Default visible work-log baseline: true/default detailed template with `---` separators and script-link summaries. */
