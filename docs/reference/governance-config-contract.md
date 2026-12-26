@@ -104,6 +104,15 @@ All TypeScript interfaces are exported from `@build-once-spa/governance` (`src/c
 | `ticketSync.driftAudit.{lookbackDays,maxOpenHoursAfterMerge,ignoreRepos,ignoreLabels,repeatExemptionThreshold}` | `number \| string[]` | `7` / `24` / `[]` / `[]` / `2` | Replace / Union | Weekly ticket drift audit thresholds, explicit label ignores, and repeated-exemption threshold. |
 | `delivery.verification.{floor,preProdFloor,postProdFloor,ledgerCommentMarker}` | `VerificationFloor \| string` | `'agentic'` / inherits `floor` / `'<!-- bos-verification-ledger -->'` | Replace | Tiered verification policy (`agentic < dev < qa`, Gold Standard `'all'`/`'qa'`). Full contract: [`../explanation/tiered-verification-delivery-fsm.md`](../explanation/tiered-verification-delivery-fsm.md). |
 
+### `workLog` (`false | true | WorkLogConfig`)
+
+| Field | Type | Default | Precedence | Contract |
+| :--- | :--- | :--- | :--- | :--- |
+| `workLog` | `false \| true \| WorkLogConfig` | `true` (detailed, `---`, script links) | Replace/merge | Disjoint setting: `false` disables verbose work-log template baseline; `true` enables defaults; object enables with thin overrides. Plain object only; unknown keys/invalid types throw `Invalid workLog config`. Core provenance/merge-queue gates remain. |
+| `workLog.verbosity` | `'concise' \| 'detailed'` | `'detailed'` | Merge | Detail level of the handoff template end-state/checkpoint guidance. |
+| `workLog.delimiter` | `string` | `'---'` | Merge | Delimiter instruction between completed checkpoints; empty string omits it. |
+| `workLog.requireScriptLinks` | `boolean` | `true` | Merge | Whether template requires clickable executed-script link + summary. |
+
 ### `aiContext` (`AiContextConfig`)
 
 Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, etc.) with `16,384 B` always-loaded budget and manifest RFC pins (canonical CLI: `@build-once-spa/agentic`, deprecated shim `build-once-gov context` sunset `0.2.0`). Background: [`../explanation/ai-context-portability.md`](../explanation/ai-context-portability.md).

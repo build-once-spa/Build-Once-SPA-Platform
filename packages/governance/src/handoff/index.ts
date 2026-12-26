@@ -2,6 +2,7 @@ export {
   HANDOFF_ARTIFACT_TEMPLATE,
   validateHandoffArtifacts,
 } from './artifactGate.ts';
+export { renderHandoffArtifactTemplate } from './workLogTemplate.ts';
 export type {
   HandoffArtifactCheckSummary,
   HandoffArtifactGateOptions,

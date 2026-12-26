@@ -189,6 +189,14 @@ export const DEFAULT_AI_CONTEXT_CONFIG: ResolvedGovernanceConfig['aiContext'] = 
   handoff: { path: '.ai/handoff.md', repos: [], staleEnvDays: 30 },
 };
 
+/** Default visible work-log baseline: true/default detailed template with `---` separators and script-link summaries. */
+export const DEFAULT_WORK_LOG_CONFIG: ResolvedGovernanceConfig['workLog'] = {
+  enabled: true,
+  verbosity: 'detailed',
+  delimiter: '---',
+  requireScriptLinks: true,
+};
+
 /** Fully populated baseline governance configuration merged under user presets and overrides. */
 export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
   presets: ['rfc-001'],
@@ -223,4 +231,5 @@ export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
   ticketSync: DEFAULT_TICKET_SYNC_POLICY,
   delivery: DEFAULT_DELIVERY_CONFIG,
   aiContext: DEFAULT_AI_CONTEXT_CONFIG,
+  workLog: DEFAULT_WORK_LOG_CONFIG,
 };

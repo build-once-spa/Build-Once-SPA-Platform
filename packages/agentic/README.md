@@ -55,7 +55,7 @@ export default defineAgenticConfig({
 
 ## Configuration & Data Contract
 
-`@build-once-spa/agentic` loads the repository's `aiContext` configuration through `loadGovernanceConfig(rootDir, explicitPath?)`.
+`@build-once-spa/agentic` loads the repository's `aiContext` configuration through `loadGovernanceConfig(rootDir, explicitPath?)`, and the shared governance `workLog` setting (`false | true | { verbosity?, delimiter?, requireScriptLinks? }`) controls the `context handoff --template` output.
 
 ### Resolution Precedence (Highest Wins)
 

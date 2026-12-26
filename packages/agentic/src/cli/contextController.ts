@@ -110,7 +110,7 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
     }
 
     if (sub === 'handoff') {
-      const artifactAction = handleHandoffArtifactAction(event, rootDir, text);
+      const artifactAction = handleHandoffArtifactAction(event, rootDir, text, loaded.config.workLog);
       if (artifactAction !== null) return artifactAction;
 
       const notesFlag = getOptionalFlag(event.flags, 'notes');
