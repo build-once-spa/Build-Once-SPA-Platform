@@ -80,7 +80,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Prepare publishable component packages
+      - name: Prepare publishable workspace packages
         run: ${{ inputs.prepare_command }}
 
       - name: Publish packages via @build-once-spa/npm-publisher

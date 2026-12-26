@@ -1,4 +1,4 @@
-name: Deploy Regulated Clinical Portal Demo to GitHub Pages
+name: Deploy Platform Demos to GitHub Pages
 
 on:
   push:

@@ -33,11 +33,11 @@ jobs:
         cp -R examples/pnl-explorer/dist/. examples/clinical-portal/dist/finance/ &&
         cp -R examples/bio-imaging/dist/. examples/clinical-portal/dist/bio/ &&
         node packages/deploy-cli/bin/cli.mjs stamp --dist examples/clinical-portal/dist/defense --sha "$GITHUB_SHA" --ref "$GITHUB_REF_NAME" &&
-        node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/defense --platform s3-cloudfront --base-path /defense &&
+        node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/defense --platform firebase-hosting --base-path /defense &&
         node packages/deploy-cli/bin/cli.mjs stamp --dist examples/clinical-portal/dist/finance --sha "$GITHUB_SHA" --ref "$GITHUB_REF_NAME" &&
-        node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/finance --platform s3-cloudfront --base-path /finance &&
+        node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/finance --platform firebase-hosting --base-path /finance &&
         node packages/deploy-cli/bin/cli.mjs stamp --dist examples/clinical-portal/dist/bio --sha "$GITHUB_SHA" --ref "$GITHUB_REF_NAME" &&
-        node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/bio --platform s3-cloudfront --base-path /bio
+        node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/bio --platform firebase-hosting --base-path /bio
       channel-id: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
       deploy-cli: node packages/deploy-cli/bin/cli.mjs
       gov-cli: node packages/governance/bin/cli.mjs

@@ -36,7 +36,7 @@ jobs:
       - name: Validate Changesets & package publish readiness
         run: npm run release:check
 
-      - name: Build all packages and Webpack examples
+      - name: Build all workspace packages, Webpack examples, and platform demos
         run: npm run build
 
       - name: Strict TypeScript check across all workspaces
