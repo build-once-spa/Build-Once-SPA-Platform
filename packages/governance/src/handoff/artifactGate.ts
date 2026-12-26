@@ -32,7 +32,7 @@ export const HANDOFF_ARTIFACT_TEMPLATE = `## Handoff / completion report
 
 **User-Visible Channel:** Present the plan, evidence, blockers, and approval questions in the user-visible response (not only in tool logs, files, or HANDOFF.md writes; see RFC-004 §4.11).
 
-**Merge Queue:** No ordered merge queue required — single-step or independent targets. For multi-target/dependency-ordered fan-outs, replace this line with a \`### Merge Queue\` block containing numbered linked targets, dependency rationale, prerequisites, stop conditions, post-step verification, and a plan-only fresh-approval reminder.
+**Merge Queue:** No ordered merge queue required — <concrete rationale> (only for trivial single-target or genuinely order-insensitive work; technical independence alone does not exempt a multi-PR batch with overlapping files, shared cross-closing ticket, batched approvals, or post-merge tails—persist a \`### Merge Queue\` block with numbered linked targets, dependency rationale, prerequisites, stop conditions, post-step verification, and a plan-only fresh-approval reminder instead). Run \`npx build-once-agentic context handoff --check <path> --require merge-queue\` before reporting ready and include the queue/exemption plus gate result in the user-visible report.
 
 **Commands/Method:** \`gh pr list --state open --json number,mergeable\` — source: open PRs in target repos; computed: dependency order by base branch. Surface this in the user-visible report.
 **Progress/Checkpoints:**

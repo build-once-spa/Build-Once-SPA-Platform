@@ -39,7 +39,7 @@ export default defineGovernanceConfig({
     },
     conditionalPrBodySections: [
       { section: 'Merge Queue', mode: 'error', changedFileGlobs: FANOUT_GLOBS,
-        guidance: 'Multi-target or dependency-ordered fan-outs: persist the numbered linked queue (ordered linked targets, dependency rationale, prerequisites, stop conditions, post-step verification, plan-only fresh per-action approval reminder). Single-step/independent work: write "No ordered merge queue required — <reason>". Validate with: npx build-once-agentic context handoff --check HANDOFF.md --require merge-queue' },
+        guidance: 'Multi-target or dependency-ordered fan-outs: persist the numbered linked queue (ordered linked targets, dependency rationale, prerequisites, stop conditions, post-step verification, plan-only fresh per-action approval reminder) and surface the queue or explicit exemption plus gate result in the user-visible ready report. Technical independence alone does not exempt a multi-PR batch with overlapping files, shared ticket closure, batched approvals, or post-merge tails. Truly single-target/order-insensitive work: write "No ordered merge queue required — <concrete rationale>". Validate with: npx build-once-agentic context handoff --check HANDOFF.md --require merge-queue' },
       { section: 'Commands/Method', mode: 'error', changedFileGlobs: PROVENANCE_GLOBS,
         guidance: 'For derived calculations/rankings/audits/verification claims/handoffs: observable commands/queries/scripts run, data source/selection criteria, and how the conclusion was computed.' },
       { section: 'Progress/Checkpoints', mode: 'error', changedFileGlobs: PROVENANCE_GLOBS,

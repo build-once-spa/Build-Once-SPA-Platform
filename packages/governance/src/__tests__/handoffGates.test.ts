@@ -88,6 +88,12 @@ describe('handoff artifact gate — merge-queue rule pack (RFC-004 §4.10)', () 
     assert.equal(result.ok, true);
     assert.equal(result.kind, 'no-ordered-queue-required');
   });
+
+  it('should reject an exemption without a concrete rationale', () => {
+    const result = validateHandoffArtifacts('# Handoff\n\nNo ordered merge queue required — independent.\n', { require: 'merge-queue' });
+    assert.equal(result.ok, false);
+    assert.ok(result.findings.some((finding) => finding.code === 'merge-queue-exemption-rationale-missing'));
+  });
 });
 
 describe('handoff artifact gate — provenance rule pack (RFC-004 §4.11)', () => {
