@@ -77,8 +77,8 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
     requireScope: false,
   },
   diffSizeBudget: {
-    warnLines: 400,
-    maxLines: 1000,
+    warnLines: 300,
+    maxLines: 750,
     exemptLabels: ['chore:large-diff-approved'],
     excludeGlobs: [
       '**/package-lock.json',
