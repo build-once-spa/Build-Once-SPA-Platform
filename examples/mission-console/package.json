@@ -15,7 +15,7 @@
     "@openwebclient/ui-player": "^0.1.12"
   },
   "devDependencies": {
-    "@build-once-spa/deploy-cli": "^0.5.2",
+    "@build-once-spa/deploy-cli": "^0.5.3",
     "@build-once-spa/vite": "^0.1.1",
     "typescript": "^5.7.2",
     "vite": "^8.4.4"
