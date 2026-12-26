@@ -1,5 +1,29 @@
 # @build-once-spa/governance
 
+## 0.8.0
+
+### Minor Changes
+
+- c8f5ce5: Add configurable `workLog` setting (`false | true | { verbosity?, delimiter?, requireScriptLinks? }`) with runtime validation and default detailed baseline; `context handoff --template` honors the resolved setting.
+  Use consistent `Checkpoint # - title` headings and separate completed checkpoints with a clear `---` delineator.
+
+### Patch Changes
+
+- 14b5a77: Add `listPreviewChannels` and quota-aware `ensurePreviewChannel` (bounded eviction of oldest closed-PR `pr-*` channels on `429 RESOURCE_EXHAUSTED`, never evicting open PRs when known or `live`), wire channel-ensure-before-upload into the reusable Firebase Hosting workflow, and add merge-triggered warning-only preview cleanup for Firebase Hosting and S3/CloudFront workflows so cleanup failures emit `::warning::` without blocking ticket completion.
+  
+  Require merge queues in the handoff template and governance docs to include package release/publish PRs (for example `chore(release): version packages` / `changeset-release/main`) as publish approval gates with post-publish verification.
+- f4d5365: Show the visible work-log baseline (checkpoint/phase, Running commands + Why, Result/evidence, Next; completion end-state summary) in the handoff template and provenance-gate guidance/tests.
+  
+  Also require a clickable link to the executed script file plus a short summary for interpreter/script commands.
+  
+  Separate completed checkpoints with a clear --- delimiter for parseability.
+  
+  Publish clickable candidate PR links immediately after creation before waiting on checks.
+  
+  Make the detailed end-state report (PR links, changes, verification evidence/metrics, script links+summaries, merge queue/exemption, pending approvals/open tickets, unresolved gaps) the required baseline.
+  Render checkpoint fields on separate lines with matching bold labels: **Running:**, **Why:** (own line, same font/label style as Running), **Result/evidence:**, and **Next:**.
+  Use consistent `Checkpoint # - title` headings and separate completed checkpoints with a clear `---` delineator.
+
 ## 0.7.2
 
 ### Patch Changes
