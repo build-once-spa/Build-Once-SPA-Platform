@@ -28,7 +28,8 @@ Governance checks originally hardcoded GitHub Pull Request terminology (`PrGateI
 | Field | Type | Default | Merge | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `changesetPolicy.templatePaths` | `readonly string[]` | `.github/PULL_REQUEST_TEMPLATE.md`, `.github/pull_request_template.md`, `.gitlab/merge_request_templates/Default.md`, `.gitlab/merge_request_templates/default.md`, `PULL_REQUEST_TEMPLATE.md` | Replace | Candidate PR/MR template paths checked by `check-quality`. |
-| `changesetPolicy.requiredPrBodySections` | `readonly string[]` | `['Overview', 'Description', 'Testing Instructions', 'Operational Readiness Checklist']` | Replace | Required `## <Section>` headings in changeset descriptions. |
+| `changesetPolicy.requiredPrBodySections` | `readonly string[]` | `['Overview', 'Description', 'Testing Instructions', 'Operational Readiness Checklist']` | Replace | Always-required `## <Section>` headings in changeset descriptions. |
+| `changesetPolicy.conditionalPrBodySections` | `readonly ConditionalPrBodySectionConfig[]` | `[]` | Replace | Context-triggered sections (`section`, `changedFileGlobs?`, `labelsAny?`, `mode?`, `guidance?`) required/rendered only when diff or labels match; keeps PR templates free of always-present fields. |
 | `changesetPolicy.ticketPolicy.allowCrossRepo` | `boolean` | `true` | Replace | Allows cross-repo / nested GitLab subgroup refs (`owner/repo#123`, `group/sub/repo#123`, `group/sub/repo!123`). |
 | `changesetPolicy.ticketPolicy.exemptLabels` | `readonly string[]` | `['chore:no-ticket', 'hotfix']` | Union | Human-applied narrow exemption labels; each requires `Refs #<N>` or an explicit `Exemption justification:`/`Hotfix justification:` line, else `UNJUSTIFIED_TICKET_EXEMPTION`. |
 | `changesetPolicy.diffSizeBudget` | `{ warnLines, maxLines?, exemptLabels, excludeGlobs }` | `400` / `1000` | Deep merge | Line-count diff ceiling evaluated across `ChangesetInput.changedFiles`. |

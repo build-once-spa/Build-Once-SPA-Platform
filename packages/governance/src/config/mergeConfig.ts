@@ -94,6 +94,7 @@ function mergePrPolicy(
     templatePaths: override.templatePaths ?? base.templatePaths,
     requiredTemplateSections: override.requiredTemplateSections ?? base.requiredTemplateSections,
     requiredPrBodySections: override.requiredPrBodySections ?? base.requiredPrBodySections,
+    conditionalPrBodySections: override.conditionalPrBodySections ?? base.conditionalPrBodySections,
     previewCommentMarker: override.previewCommentMarker ?? base.previewCommentMarker,
     previewRetentionDays: override.previewRetentionDays ?? base.previewRetentionDays,
     conventionalTitle: mergeConventionalTitle(base.conventionalTitle, override.conventionalTitle),

@@ -1,3 +1,4 @@
+import type { ConditionalPrBodySectionConfig } from './changesetPolicyTypes.ts';
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { VerificationFloor } from '../tracker/verificationLedger.ts';
 import type {
@@ -55,6 +56,7 @@ export interface ResolvedGovernanceConfig {
     readonly templatePaths: readonly string[];
     readonly requiredTemplateSections: readonly string[];
     readonly requiredPrBodySections: readonly string[];
+    readonly conditionalPrBodySections: readonly ConditionalPrBodySectionConfig[];
     readonly previewCommentMarker: string;
     readonly previewRetentionDays: number;
     readonly conventionalTitle: {

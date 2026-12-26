@@ -7,6 +7,7 @@ import type {
 import { DEFAULT_PR_POLICY } from '../config/defaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
+import { validateConditionalBodySections } from './conditionalBodySections.ts';
 import { validateOperationalChecklist } from './operationalChecklist.ts';
 import { validatePrTemplateContent } from './prContract.ts';
 import { evaluatePreviewTesting } from './previewTestingCheck.ts';
@@ -173,6 +174,13 @@ export function evaluateChangeset(
   findings.push(...evaluateVisualEvidence({ body: input.body, labels: input.labels, changedPaths, changedFiles }, policy.visualEvidence));
   findings.push(...evaluatePreviewTesting({ body: input.body, author: input.author, labels: input.labels, changedPaths }, policy.previewTesting));
   findings.push(...validateOperationalChecklist(input.body, changedPaths, policy.operationalChecklist).findings);
+
+  const conditionalSections = validateConditionalBodySections(
+    input.body,
+    { changedPaths, labels: input.labels ?? [] },
+    policy.conditionalPrBodySections,
+  );
+  for (const finding of conditionalSections.findings) findings.push(finding);
 
   const ok = !findings.some((f) => f.severity === 'error');
 

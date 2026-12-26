@@ -31,30 +31,46 @@ export default defineGovernanceConfig({
     warnUnder: 95,
   },
   prPolicy: {
-    requiredTemplateSections: [
-      'PR Checklist',
-      'Overview',
-      'Description',
-      'Reviewer Roles',
-      'Testing Instructions',
-      'Before & After Visual Evidence',
-      'Merge Queue',
-      'Commands/Method',
-      'Progress/Checkpoints',
-      'Operational Readiness Checklist',
-    ],
-    requiredPrBodySections: [
-      'Overview',
-      'Description',
-      'Testing Instructions',
-      'Operational Readiness Checklist',
-      'Merge Queue',
-      'Commands/Method',
-      'Progress/Checkpoints',
-    ],
     operationalChecklist: {
       mode: 'error',
     },
+    conditionalPrBodySections: [
+      {
+        section: 'Merge Queue',
+        mode: 'error',
+        changedFileGlobs: [
+          '.github/workflows/**',
+          'packages/governance/src/config/**',
+          'packages/governance/src/handoff/**',
+          'packages/agentic/**',
+        ],
+        guidance: 'Multi-target or dependency-ordered fan-outs: persist the numbered linked queue (ordered linked targets, dependency rationale, prerequisites, stop conditions, post-step verification, plan-only fresh per-action approval reminder). Single-step/independent work: write "No ordered merge queue required — <reason>". Validate with: npx build-once-agentic context handoff --check HANDOFF.md --require merge-queue',
+      },
+      {
+        section: 'Commands/Method',
+        mode: 'error',
+        changedFileGlobs: [
+          '.github/workflows/**',
+          'packages/governance/src/handoff/**',
+          'packages/governance/src/tracker/**',
+          'packages/agentic/**',
+          'scripts/**',
+        ],
+        guidance: 'For derived calculations/rankings/audits/verification claims/handoffs: observable commands/queries/scripts run, data source/selection criteria, and how the conclusion was computed.',
+      },
+      {
+        section: 'Progress/Checkpoints',
+        mode: 'error',
+        changedFileGlobs: [
+          '.github/workflows/**',
+          'packages/governance/src/handoff/**',
+          'packages/governance/src/tracker/**',
+          'packages/agentic/**',
+          'scripts/**',
+        ],
+        guidance: '1–3 line checkpoint updates at start, significant phase transitions, blockers, and completion.',
+      },
+    ],
     visualEvidence: {
       sharedUiGlobs: ['examples/shared/**'],
       surfaces: [

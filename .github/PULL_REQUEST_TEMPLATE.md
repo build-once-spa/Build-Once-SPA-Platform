@@ -68,30 +68,9 @@ For verified pixel-neutral changes only, replace this block with:
 No visual change: <concise reason>
 -->
 
-## Merge Queue
-
-<!--
-Multi-target or dependency-ordered fan-outs: persist the numbered linked queue here before reporting ready —
-ordered linked targets, dependency rationale, prerequisites, stop conditions, post-step verification, and a
-plan-only note that every Zone 1 action needs fresh per-action approval.
-Single-step/independent work: write "No ordered merge queue required — <reason>".
-Validate with: npx build-once-agentic context handoff --check HANDOFF.md --require merge-queue
--->
-
-## Commands/Method
-
-<!--
-For derived calculations/rankings/audits/verification claims/handoffs: observable commands/queries/scripts run,
-data source/selection criteria, and how the conclusion was computed.
--->
-
-## Progress/Checkpoints
-
-<!-- 1–3 line checkpoint updates at start, significant phase transitions, blockers, and completion. -->
-
 ## Operational Readiness Checklist
 
-> Generate diff-scoped context items automatically with `npx build-once-gov render-checklist --base origin/main`.
+> Generate diff-scoped context sections and this checklist automatically with `npx build-once-gov render-checklist --base origin/main`.
 
 ### Universal Floor
 - [ ] **Rollback / Revert Path:** Revert PR or roll back deployment/version cleanly without data loss.

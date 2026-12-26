@@ -59,7 +59,9 @@ export type ChangesetFindingCode =
   | 'PREVIEW_TESTING_WARN'
   | 'PREVIEW_TESTING_ERROR'
   | 'OPERATIONAL_CHECKLIST_WARN'
-  | 'OPERATIONAL_CHECKLIST_ERROR';
+  | 'OPERATIONAL_CHECKLIST_ERROR'
+  | 'CONDITIONAL_BODY_SECTION_WARN'
+  | 'CONDITIONAL_BODY_SECTION_ERROR';
 
 /** Individual check violation or warning emitted by `evaluateChangeset`. */
 export interface ChangesetFinding {

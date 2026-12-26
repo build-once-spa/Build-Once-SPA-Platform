@@ -24,6 +24,7 @@ export type {
   AiContextTarget,
   AiContextTargetKind,
   ChangesetPolicyConfig,
+  ConditionalPrBodySectionConfig,
   ConventionalTitleConfig,
   CoverageConfig,
   DeliveryConfig,

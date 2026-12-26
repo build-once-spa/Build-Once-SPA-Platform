@@ -1,4 +1,14 @@
 export {
+  resolveConditionalBodySections,
+  renderConditionalBodySectionsMarkdown,
+  validateConditionalBodySections,
+} from './conditionalBodySections.ts';
+export type {
+  ConditionalBodySectionFinding,
+  ConditionalBodySectionInput,
+  ConditionalBodySectionValidationResult,
+} from './conditionalBodySections.ts';
+export {
   UNIVERSAL_FLOOR_ITEMS,
   renderOperationalChecklistMarkdown,
   resolveOperationalChecklist,
