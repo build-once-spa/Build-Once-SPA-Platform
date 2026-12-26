@@ -1,5 +1,26 @@
 # @build-once-spa/agentic
 
+## 0.12.0
+
+### Minor Changes
+
+- 7184f30: Bundle sanitized baseline rule-symbol registry (`base-context/rules/registry.json`) and path resolvers (`AGENTIC_BASE_RULES_REGISTRY_PATH`, `resolveAgenticBaseRulesRegistryPath`).
+- bff8cc2: Bundle sanitized `audit_rfc.py`, `audit_doc_hero.py`, and `audit_guide.py` skill scripts inside `@build-once-spa/agentic` (`#288`, refs `#273`).
+- 59c73ee: Bundle `audit_external_links.py` and `md_to_pdf.py` under `@build-once-spa/agentic/skills/markdown-to-pdf-docs/scripts/` (`#289`, refs `#273`).
+- 9eba4f6: Bundle the 7 universal engineering `SKILL.md` playbooks and `skills/manifest.json` inside `@build-once-spa/agentic` with `listBundledSkills`, `loadBundledSkillsManifest`, and `installBundledSkills` (`#273`).
+- 6479b7b: Add declarative `aiContext.install` configuration contract in `@build-once-spa/governance` and `build-once-agentic context install [--check|--dry-run]` CLI wrapper over `contextInstall` (`#298`).
+
+### Patch Changes
+
+- Updated dependencies [96d595d]
+- Updated dependencies [6479b7b]
+- Updated dependencies [3d002e0]
+- Updated dependencies [dbf8aeb]
+- Updated dependencies [b8f955b]
+- Updated dependencies [e255471]
+- Updated dependencies [22227ff]
+  - @build-once-spa/governance@0.15.0
+
 ## 0.11.0
 
 ### Minor Changes
