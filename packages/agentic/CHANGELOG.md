@@ -1,5 +1,18 @@
 # @build-once-spa/agentic
 
+## 0.11.0
+
+### Minor Changes
+
+- f28256e: Add configurable archive-coverage validation (`aiContext.coverage` / `context check-coverage` / `evaluateContextCoverage` / `formatContextCoverageReport`) with config defaults/merge, deterministic offline reports, CLI exit codes, fixture tests, docs, and changeset.
+- ccc0f0f: Add configurable hook/agent-hook validation (`aiContext.hooks` / `context check-hooks` / `validateContextHooks` / `formatContextHooksReport`) with config defaults/merge, deterministic offline reports, CLI exit codes, fixture tests, docs, and changeset.
+
+### Patch Changes
+
+- Updated dependencies [f28256e]
+- Updated dependencies [ccc0f0f]
+  - @build-once-spa/governance@0.14.0
+
 ## 0.10.0
 
 ### Minor Changes
