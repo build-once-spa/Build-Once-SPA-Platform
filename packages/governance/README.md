@@ -65,7 +65,7 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 
 | Command | Key Flags | Defaults & Env Fallbacks |
 | :--- | :--- | :--- |
-| `lint` | `--root`, `--config`, `--no-frameworks` | Merges `config.lint` (including `siblingPaths` check for hardcoded `../<sibling>` or workstation paths); `--no-frameworks` bans React/Vue/Angular/Svelte. |
+| `lint` | `--root`, `--config`, `--no-frameworks` | Merges `config.lint` (`siblingPaths` + `emptyDirs` hygiene checks); `--no-frameworks` bans React/Vue/Angular/Svelte. |
 | `coverage-gate` | `--tests <csv>`, `--min-lines`, `--min-branches`, `--min-funcs`, `--include`, `--exclude` | Defaults to `config.coverage` (`80`/`75`/`80`). |
 | `rfc-score` | `--rfc-source`, `--rfc-repo`, `--ref`, `--base`, `--all`, `--language`, `--runtime`, `--typing-strictness`, `--sarif-in`, `--fail-under`, `--warn-under`, `--warn-only`, `--ai-advisory`, `--format`, `--markdown-out`, `--sarif-out` | Defaults to `config.rfcScore`, `config.target`, and `config.typingStrictness`. |
 | `rfc-rules` | `<list\|resolve\|diff\|validate\|migration-map>`, `--rfc-source`, `--rfc-repo`, `--ref`, `--id`, `--from`, `--to`, `--check-references`, `--fail-on-references`, `--format json\|markdown` | Lists active/deprecated/aliased rule IDs, resolves legacy IDs, diffs manifest revisions, validates lifecycle/alias graphs and active references, and emits a deterministic migration map. |
