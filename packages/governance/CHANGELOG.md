@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.13.0
+
+### Minor Changes
+
+- 6cd54b4: Add configurable portable context bundle (`aiContext.bundle` + `context bundle`/`buildContextBundle`/`writeContextBundle`) and duplicate-content gate (`aiContext.duplicates` + `context check-duplicates`/`analyzeContextDuplicates`/`formatContextDuplicateReport`) with config defaults/merge, deterministic file/directory/skills rendering, symlink/ignore-pair/threshold handling, fixture tests, and docs.
+
 ## 0.12.0
 
 ### Minor Changes
