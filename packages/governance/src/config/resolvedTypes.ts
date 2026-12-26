@@ -8,6 +8,14 @@ import type {
   VisualEvidenceSurfaceConfig,
 } from './types.ts';
 
+/** Fully normalized work-log baseline settings consumed by templates/gates. */
+export interface ResolvedWorkLogConfig {
+  readonly enabled: boolean;
+  readonly verbosity: 'concise' | 'detailed';
+  readonly delimiter: string;
+  readonly requireScriptLinks: boolean;
+}
+
 /** Fully resolved governance configuration with every nested field guaranteed present. */
 export interface ResolvedGovernanceConfig {
   readonly presets: readonly GovernancePresetName[];
@@ -138,6 +146,7 @@ export interface ResolvedGovernanceConfig {
       readonly ledgerCommentMarker: string;
     };
   };
+  readonly workLog: ResolvedWorkLogConfig;
   readonly aiContext: {
     readonly sourceDir: string;
     readonly coreFile: string;

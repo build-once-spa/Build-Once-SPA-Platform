@@ -177,6 +177,19 @@ export interface AiContextConfig {
   readonly handoff?: AiContextHandoffConfig;
 }
 
+/** How verbose the visible work-log baseline template should be. */
+export type WorkLogVerbosity = 'concise' | 'detailed';
+
+/** Thin configurable overrides for the visible work-log baseline. */
+export interface WorkLogConfig {
+  readonly verbosity?: WorkLogVerbosity;
+  readonly delimiter?: string;
+  readonly requireScriptLinks?: boolean;
+}
+
+/** Disjoint work-log setting: false=disabled, true=default baseline, object=enabled overrides. */
+export type WorkLogSetting = false | true | WorkLogConfig;
+
 /** User-authored governance configuration loaded from `.ts`, `.json`, or `package.json`. */
 export interface GovernanceConfig {
   readonly extends?: string;
@@ -193,4 +206,5 @@ export interface GovernanceConfig {
   readonly repoHygiene?: RepoHygieneConfig;
   readonly delivery?: DeliveryConfig;
   readonly aiContext?: AiContextConfig;
+  readonly workLog?: WorkLogSetting;
 }

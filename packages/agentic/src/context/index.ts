@@ -9,6 +9,7 @@ import {
   initContext,
   loadContextSources,
   loadGovernanceConfig,
+  renderHandoffArtifactTemplate,
   pinFromManifest,
   renderContextBody,
   renderForKind,
@@ -34,6 +35,7 @@ import {
   type ManifestLoader,
   type RenderedTarget,
   type RfcPin,
+  type ResolvedWorkLogConfig,
 } from '@build-once-spa/governance';
 
 /** Identity helper providing type-safe autocomplete for `build-once-spa.config.ts` agentic sections. */
@@ -51,6 +53,7 @@ export {
   initContext,
   loadContextSources,
   loadGovernanceConfig,
+  renderHandoffArtifactTemplate,
   pinFromManifest,
   renderContextBody,
   renderForKind,
@@ -79,4 +82,5 @@ export type {
   ManifestLoader,
   RenderedTarget,
   RfcPin,
+  ResolvedWorkLogConfig,
 };

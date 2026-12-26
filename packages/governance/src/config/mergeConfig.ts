@@ -1,6 +1,7 @@
 import { resolveTargetSpec } from '../polyglot/targetMatrix.ts';
 import { DEFAULT_DELIVERY_STATUS_MAPPING } from '../tracker/boardSyncPolicy.ts';
 import { mergeAiContext } from './mergeAiContext.ts';
+import { mergeWorkLogPolicy } from './mergeWorkLog.ts';
 import type {
   ConventionalTitleConfig,
   GovernanceConfig,
@@ -236,5 +237,6 @@ export function mergeGovernanceConfig(
       },
     },
     aiContext: mergeAiContext(base.aiContext, override.aiContext),
+    workLog: mergeWorkLogPolicy(base.workLog, override.workLog),
   };
 }

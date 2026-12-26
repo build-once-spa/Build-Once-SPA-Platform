@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  HANDOFF_ARTIFACT_TEMPLATE,
+  renderHandoffArtifactTemplate,
   validateHandoffArtifacts,
   type HandoffArtifactRequirement,
+  type ResolvedWorkLogConfig,
 } from '../context/index.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
@@ -17,14 +18,16 @@ export function handleHandoffArtifactAction(
   event: AgenticCliEvent,
   rootDir: string,
   text: (value: string) => string | undefined,
+  workLog?: ResolvedWorkLogConfig,
 ): AgenticCliResponse | null {
   if (event.flags['template']) {
-    const templateResult = validateHandoffArtifacts(HANDOFF_ARTIFACT_TEMPLATE);
+    const template = renderHandoffArtifactTemplate(workLog);
+    const templateResult = validateHandoffArtifacts(template);
     return {
       statusCode: 200,
       ok: true,
-      ...(text(HANDOFF_ARTIFACT_TEMPLATE) === undefined ? {} : { rawText: text(HANDOFF_ARTIFACT_TEMPLATE) }),
-      body: { code: 200, type: 'OK', message: 'Handoff artifact template', data: { template: HANDOFF_ARTIFACT_TEMPLATE, ok: templateResult.ok } },
+      ...(text(template) === undefined ? {} : { rawText: text(template) }),
+      body: { code: 200, type: 'OK', message: 'Handoff artifact template', data: { template, ok: templateResult.ok } },
     };
   }
 

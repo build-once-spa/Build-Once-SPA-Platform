@@ -9,6 +9,7 @@ export {
   DEFAULT_REPO_HYGIENE_CONFIG,
   DEFAULT_RFC_SOURCE_CONFIG,
   DEFAULT_TICKET_SYNC_POLICY,
+  DEFAULT_WORK_LOG_CONFIG,
 } from './defaults.ts';
 export {
   CONFIG_FILE_CANDIDATES,
@@ -48,5 +49,9 @@ export type {
   TicketLinkPolicyConfig,
   TicketSyncConfig,
   VisualEvidencePolicyConfig,
+  WorkLogConfig,
+  WorkLogSetting,
+  WorkLogVerbosity,
 } from './types.ts';
+export type { ResolvedWorkLogConfig } from './resolvedTypes.ts';
 export type { ConditionalPrBodySectionConfig } from './changesetPolicyTypes.ts';

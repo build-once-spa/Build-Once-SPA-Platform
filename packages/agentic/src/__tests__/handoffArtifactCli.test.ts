@@ -43,6 +43,20 @@ describe('build-once-agentic context handoff artifact gate', () => {
     }
   });
 
+
+  it('should honor workLog false from repo config in template output', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-worklog-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'build-once-spa.config.json'), JSON.stringify({ workLog: false }));
+      const res = await dispatchAgenticCli(['context', 'handoff', '--template'], { cwd: dir });
+      assert.equal(res.ok, true);
+      assert.doesNotMatch(res.rawText ?? '', /Separate completed checkpoints/);
+      assert.match(res.rawText ?? '', /Progress\/Checkpoints/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('should flag the silent ranking incident and return findings in JSON mode', async () => {
     const file = tempFile('incident.md', '## Ranking Results\n\n| Rank | Ticket |\n|---|---|\n| 1 | Platform#214 |\n');
     try {
