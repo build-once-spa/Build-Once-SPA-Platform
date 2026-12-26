@@ -100,10 +100,27 @@ function validateQueueItems(items: readonly QueueItem[], findings: HandoffGateFi
   return targets;
 }
 
+function validateExemptionRationale(markdown: string): readonly HandoffGateFinding[] {
+  const exemptionLine = markdown.split('\n').find((line) => NO_QUEUE_REQUIRED.test(line)) ?? '';
+  const rationale = exemptionLine
+    .replace(/^.*?\bno (?:ordered )?merge queue (?:is )?required\b/i, '')
+    .replace(/^[\s—–:-]+/, '')
+    .trim();
+
+  if (isSubstantive(rationale, 3) && meaningfulWords(rationale).length >= 3) return [];
+
+  return [{
+    code: 'merge-queue-exemption-rationale-missing',
+    severity: 'error',
+    message: 'Explicit "no ordered merge queue required" exemption needs a concrete rationale (>=3 meaningful words); technical independence alone does not exempt a multi-PR batch with overlapping files, shared cross-repo ticket closure, batched approvals, or post-merge tails.',
+  }];
+}
+
 /** Evaluates persisted merge-queue semantics (`RFC-004 §4.10`). */
 export function evaluateMergeQueue(markdown: string): MergeQueueEvaluation {
   if (NO_QUEUE_REQUIRED.test(markdown) && !MERGE_QUEUE_HEADING.test(markdown)) {
-    return { findings: [], kind: 'no-ordered-queue-required', targets: [] };
+    const findings = validateExemptionRationale(markdown);
+    return { findings, kind: 'no-ordered-queue-required', targets: [] };
   }
 
   const block = extractQueueBlock(markdown);
