@@ -45,7 +45,7 @@ Verified against official Firebase Hosting Spark (free tier, `$0/mo`, no credit 
 | **Project Hosting Storage** | **`10 GiB`** (`10,737,418,240 B`) | Hard pre-upload check in `evaluateFirebaseSparkQuotas` |
 | **Max Single File Size** | **`2 GiB`** (`2,147,483,648 B`) | Hard pre-upload check in `evaluateFirebaseSparkQuotas` |
 | **Daily Data Transfer** | **`360 MiB/day`** (`~10 GiB/mo`) | Exposed via `FIREBASE_SPARK_QUOTAS.dailyTransferBytes` |
-| **Preview Channel Hygiene** | Project channel count quota (`429` if leaked) | Default `--expires 14d` + `preview-cleanup` on PR close |
+| **Preview Channel Hygiene** | Project channel count quota (`429` if leaked) | Default `--expires 14d`; quota-aware `ensurePreviewChannel` evicts oldest closed-PR `pr-*` channels (never open PRs when known, never `live`) with bounded retries; merged PRs trigger `preview-cleanup` (Firebase REST + S3) as a warning-only post-merge job |
 
 ---
 
@@ -57,7 +57,9 @@ Verified against official Firebase Hosting Spark (free tier, `$0/mo`, no credit 
 - `build-once-spa rollback --target-release <id> --project <id> --site <site> [--dry-run]`
 - `build-once-spa rollback --auto-last-verified --repo <owner/repo> --failed-sha <sha> --project <id> --site <site> --execute-rest [--open-revert-pr --issues <1,2> --reason <text>]` (halts when `AGENTIC_KILL_SWITCH=1`; fail-safe on HTTP `401`/`403`)
 - `build-once-spa verify --url <url> --platform firebase-hosting --expected-sha <sha> --browser`
-- Reusable GitHub Actions workflow: [`.github/workflows/reusable-firebase-hosting-deploy.yml`](../../.github/workflows/reusable-firebase-hosting-deploy.yml) (keyless `google-github-actions/auth@v2` WIF OIDC + fail-safe `auto-rollback-on-failure` & `auto-revert-pr-on-failure`).
+- Reusable GitHub Actions workflow: [`.github/workflows/reusable-firebase-hosting-deploy.yml`](../../.github/workflows/reusable-firebase-hosting-deploy.yml) (keyless `google-github-actions/auth@v2` WIF OIDC + fail-safe `auto-rollback-on-failure` & `auto-revert-pr-on-failure`). Preview channels are ensured before uploads with bounded closed-PR eviction on `429 RESOURCE_EXHAUSTED`; callers that include `pull_request: types: [..., closed]` also trigger a merge-only cleanup job for `pr-N` that exits 0 and emits `::warning::` + step summary on failure (never blocks ticket completion).
+- Reusable S3/CloudFront workflow: [`.github/workflows/spa-preview-release.yml`](../../.github/workflows/spa-preview-release.yml) includes the same merge-only, warning-only `cleanup-pr-preview` job for `previews/pr-N/`. Callers add `closed` to their `pull_request` types; `build-once`/`deploy-pr-preview` skip closed events.
+- GitHub Pages deployments are main-only (`push: main` / `workflow_dispatch`); no per-PR preview needs cleanup.
 
 Exit codes: `0` (`200 OK`), `1` (`400` invalid flags/provider, `409` `AGENTIC_KILL_SWITCH` active, or upstream API/CLI error).
 
@@ -66,7 +68,7 @@ Exit codes: `0` (`200 OK`), `1` (`400` invalid flags/provider, `409` `AGENTIC_KI
 ## Programmatic Exports
 
 - `HOSTING_PROVIDERS`, `FIREBASE_SPARK_QUOTAS`, `isHostingProviderId`, `resolveHostingProviderAdapter`, `executeHostingPlan`
-- `createAwsS3CloudFrontAdapter`, `createGcpFirebaseHostingAdapter`, `createFirebaseHostingRestClient`, `evaluateFirebaseSparkQuotas`
+- `createAwsS3CloudFrontAdapter`, `createGcpFirebaseHostingAdapter`, `createFirebaseHostingRestClient` (`listPreviewChannels`, `ensurePreviewChannel`, `upsertPreviewChannel`, `deletePreviewChannel`, `deployStaticFiles`, `rollbackToCommitSha`), `evaluateFirebaseSparkQuotas`
 - `isAgenticKillSwitchActive`, `resolveLastLiveVerifiedSha`, `openAutoRevertPullRequest`
 
 ---

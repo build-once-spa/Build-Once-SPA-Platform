@@ -119,6 +119,127 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
     }
   });
 
+  it('should list preview channels, evict oldest closed-PR channel on quota, and retry creation', async () => {
+    const deleted: string[] = [];
+    const evicted: string[] = [];
+    const channels = new Map<string, { readonly createTime: string; readonly url: string }>([
+      ['live', { createTime: '2026-01-01T00:00:00Z', url: 'https://demo.web.app' }],
+      ['pr-12', { createTime: '2026-01-02T00:00:00Z', url: 'https://demo--pr-12.web.app' }],
+      ['pr-11', { createTime: '2026-01-03T00:00:00Z', url: 'https://demo--pr-11.web.app' }],
+      ['pr-13', { createTime: '2026-01-04T00:00:00Z', url: 'https://demo--pr-13.web.app' }],
+      ['pr-10', { createTime: '2026-01-05T00:00:00Z', url: 'https://demo--pr-10.web.app' }],
+    ]);
+
+    const server = http.createServer(async (req, res) => {
+      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+      await readRawBody(req);
+      const send = (code: number, payload?: unknown) =>
+        payload === undefined
+          ? res.writeHead(code).end()
+          : res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(payload));
+      const entry = (id: string) => {
+        const channel = channels.get(id);
+        return channel
+          ? [{ name: `sites/demo/channels/${id}`, url: channel.url, createTime: channel.createTime }]
+          : [];
+      };
+
+      if (req.method === 'GET' && url.pathname === '/v1beta1/sites/demo/channels') {
+        if (!url.searchParams.get('pageToken')) {
+          send(200, { channels: ['live', 'pr-12'].flatMap(entry), nextPageToken: 'page-2' });
+        } else {
+          send(200, { channels: ['pr-11', 'pr-13', 'pr-10'].flatMap(entry) });
+        }
+      } else if (req.method === 'DELETE' && url.pathname.startsWith('/v1beta1/sites/demo/channels/')) {
+        const id = url.pathname.split('/').pop() ?? '';
+        deleted.push(id);
+        channels.delete(id);
+        send(204);
+      } else if (req.method === 'POST' && url.pathname === '/v1beta1/sites/demo/channels') {
+        const id = url.searchParams.get('channelId') ?? '';
+        if (channels.size >= 5) {
+          send(429, {
+            error: { code: 429, message: "Couldn't create channel: channel quota reached.", status: 'RESOURCE_EXHAUSTED' },
+          });
+          return;
+        }
+        channels.set(id, { createTime: '2026-01-06T00:00:00Z', url: `https://demo--${id}.web.app` });
+        send(200, { name: `sites/demo/channels/${id}`, url: `https://demo--${id}.web.app` });
+      } else {
+        send(404);
+      }
+    });
+
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const apiBaseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      const client = createFirebaseHostingRestClient({ apiBaseUrl, accessToken: 'wif-oauth-tok' });
+      const listed = await client.listPreviewChannels('demo');
+      assert.deepEqual(listed.map((channel) => channel.channelId), ['live', 'pr-12', 'pr-11', 'pr-13', 'pr-10']);
+
+      const ensured = await client.ensurePreviewChannel('demo', 'pr-20', FIREBASE_SPARK_QUOTAS.defaultPreviewTtlSeconds, {
+        openPrNumbers: [12, 13],
+        onEvict: (id) => evicted.push(id),
+      });
+      assert.equal(ensured.url, 'https://demo--pr-20.web.app');
+      assert.deepEqual(ensured.evictedChannelIds, ['pr-11']);
+      assert.deepEqual(evicted, ['pr-11']);
+      assert.deepEqual(deleted, ['pr-11']);
+      assert.equal(channels.has('live'), true);
+      assert.equal(channels.has('pr-12'), true);
+      assert.equal(channels.has('pr-13'), true);
+      assert.equal(channels.has('pr-20'), true);
+    } finally {
+      server.close();
+    }
+  });
+
+  it('should refuse to evict live or open-PR channels when preview quota remains exhausted', async () => {
+    const deleted: string[] = [];
+    const server = http.createServer(async (req, res) => {
+      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+      await readRawBody(req);
+      const send = (code: number, payload?: unknown) =>
+        payload === undefined
+          ? res.writeHead(code).end()
+          : res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(payload));
+
+      if (req.method === 'GET' && url.pathname === '/v1beta1/sites/demo/channels') {
+        send(200, {
+          channels: [
+            { name: 'sites/demo/channels/live', url: 'https://demo.web.app', createTime: '2026-01-01T00:00:00Z' },
+            { name: 'sites/demo/channels/pr-12', url: 'https://demo--pr-12.web.app', createTime: '2026-01-02T00:00:00Z' },
+            { name: 'sites/demo/channels/pr-13', url: 'https://demo--pr-13.web.app', createTime: '2026-01-03T00:00:00Z' },
+          ],
+        });
+      } else if (req.method === 'DELETE' && url.pathname.startsWith('/v1beta1/sites/demo/channels/')) {
+        deleted.push(url.pathname.split('/').pop() ?? '');
+        send(204);
+      } else if (req.method === 'POST' && url.pathname === '/v1beta1/sites/demo/channels') {
+        send(429, {
+          error: { code: 429, message: 'channel quota reached', status: 'RESOURCE_EXHAUSTED' },
+        });
+      } else {
+        send(404);
+      }
+    });
+
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const apiBaseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      const client = createFirebaseHostingRestClient({ apiBaseUrl, accessToken: 'wif-oauth-tok' });
+      await assert.rejects(
+        () => client.ensurePreviewChannel('demo', 'pr-20', FIREBASE_SPARK_QUOTAS.defaultPreviewTtlSeconds, {
+          openPrNumbers: [12, 13],
+        }),
+        /preview channel quota reached.*evicted 0/,
+      );
+      assert.deepEqual(deleted, []);
+    } finally {
+      server.close();
+    }
+  });
+
   it('should stamp firebase.json and dispatch provider-agnostic plan, preview-cleanup, and rollback CLI commands', async () => {
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'fb-stamp-'));
     try {

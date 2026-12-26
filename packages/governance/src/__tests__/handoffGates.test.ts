@@ -139,5 +139,7 @@ describe('handoff artifact gate — provenance rule pack (RFC-004 §4.11)', () =
     assert.match(HANDOFF_ARTIFACT_TEMPLATE, /Immediately publish clickable links to candidate PRs/);
     assert.match(HANDOFF_ARTIFACT_TEMPLATE, /detailed report with candidate PR links/);
     assert.match(HANDOFF_ARTIFACT_TEMPLATE, /repeat the links in subsequent status updates/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /package release\/publish PR/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /changeset-release\/main/);
   });
 });

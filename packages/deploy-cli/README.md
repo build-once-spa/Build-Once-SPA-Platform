@@ -169,6 +169,12 @@ Throws `TypeError` on empty `distDir` and `Error` on unsupported `platform` when
 Adopt the full preview & release pipeline via [`../../.github/workflows/spa-preview-release.yml`](../../.github/workflows/spa-preview-release.yml):
 
 ```yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
 jobs:
   spa:
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/spa-preview-release.yml@main
@@ -181,6 +187,8 @@ jobs:
       spa_site_url: ${{ vars.SPA_SITE_URL }}
     secrets: inherit
 ```
+
+On a successful merge (`pull_request: closed` with `merged == true`), the reusable workflows clean up the merged PR preview (`pr-N` Firebase channel or `previews/pr-N/` S3 objects). Cleanup failures emit `::warning::` and a job summary but exit 0, so preview cleanup can never block ticket completion. The Firebase REST client also exposes `listPreviewChannels(siteId)` and quota-aware `ensurePreviewChannel(siteId, channelId, ttlSeconds, { openPrNumbers })`, which evicts oldest closed-PR channels on `429 RESOURCE_EXHAUSTED` without touching open PRs or `live`.
 
 ---
 
