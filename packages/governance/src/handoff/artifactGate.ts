@@ -36,7 +36,7 @@ export const HANDOFF_ARTIFACT_TEMPLATE = `## Handoff / completion report
 
 **Commands/Method:** \`gh pr list --state open --json number,mergeable\` — source: open PRs in target repos; computed: dependency order by base branch. Surface this in the user-visible report.
 **Progress/Checkpoints:**
-- Checkpoint 1 — <phase>: Running: \`<command(s)>\`; Why: <brief reason>; Result/evidence: <observed state>; Next: <next step/blocker/approval>.
+- Checkpoint 1 — <phase>: Running: \`<command>\` — link to executed script ([script.py](file:///tmp/script.py)) + brief summary of its purpose; Why: <brief reason>; Result/evidence: <observed state>; Next: <next step/blocker/approval>.
 - Completion end-state: changes made (links), verification evidence, remaining approval-gated steps, unresolved gaps.
 `;
 
