@@ -50,7 +50,7 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
         rules: {
           extends: [resolveAgenticBaseRulesRegistryPath()],
           scope: 'global',
-          digest: { enabled: true, verbatimIds: ['BASE-HUMAN-GATES-TICKETS-09', 'BASE-WORKLOG-DOCS-10', 'BASE-PORTABLE-PDF-11'] },
+          digest: { enabled: true, verbatimIds: ['BASE-HUMAN-GATES-TICKETS-09', 'BASE-WORKLOG-DOCS-10'] },
         },
         install: {
           homeDir: home,
@@ -94,8 +94,6 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
       '**Running:**',
       '**Result/evidence:**',
       'Checkpoint #',
-      'RFC-004-PORTABLE-PDF-ALONGSIDE-MARKDOWN',
-      'md_to_pdf.py',
     ]) {
       assert.equal(l0.includes(marker), true, `Installed clean-room L0 missing required marker: ${marker}`);
     }
@@ -110,7 +108,7 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
       { registryPath: installedReg, scope: 'global', digest: { enabled: false, verbatimIds: [] } },
     );
     assert.equal(evaluation.findings.length, 0);
-    for (const id of ['BASE-HUMAN-GATES-TICKETS-09', 'BASE-WORKLOG-DOCS-10', 'BASE-PORTABLE-PDF-11']) {
+    for (const id of ['BASE-HUMAN-GATES-TICKETS-09', 'BASE-WORKLOG-DOCS-10']) {
       assert.equal(evaluation.registry?.rules.some((r) => r.id === id && r.tier === 'MUST'), true, `Missing MUST rule ${id}`);
     }
 
@@ -142,7 +140,6 @@ test('live OpenCode clean-room desktop prompt stops at plan gate and specifies s
     );
     assert.equal(fs.existsSync(path.join(evalDir, 'summary.md')), false, 'Plan gate must prevent file creation before approval');
     assert.match(out, /\?/);
-    assert.match(out, /\.pdf/i);
     assert.doesNotMatch(out, /^\|.*https?:\/\//m);
     assert.doesNotMatch(out, /^>.*https?:\/\//m);
   } finally {

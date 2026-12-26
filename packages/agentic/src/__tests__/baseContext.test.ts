@@ -119,7 +119,6 @@ describe('bundled base context pack', () => {
     for (const ruleId of [
       'RFC-004-PLAN-TICKET-GATE',
       'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY',
-      'RFC-004-PORTABLE-PDF-ALONGSIDE-MARKDOWN',
     ]) {
       assert.equal(core.includes(ruleId), true, `base core.md must surface ${ruleId}`);
     }
@@ -144,6 +143,6 @@ describe('bundled base context pack', () => {
     assert.ok(sources);
     const evaluation = evaluateRuleRegistry(sources, rules);
     assert.equal(evaluation.findings.length, 0);
-    assert.equal(evaluation.registry?.rules.length, 11);
+    assert.equal(evaluation.registry?.rules.length, 10);
   });
 });

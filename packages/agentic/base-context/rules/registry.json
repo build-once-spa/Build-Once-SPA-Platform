@@ -133,19 +133,6 @@
       ],
       "module": "collaboration-worklog",
       "anchor": "RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY"
-    },
-    {
-      "id": "BASE-PORTABLE-PDF-11",
-      "scope": "global",
-      "tier": "MUST",
-      "title": "Always Emit or Refresh Sibling PDF Alongside Markdown",
-      "cues": [
-        "ALWAYS",
-        "DOCS",
-        "PRE-EDIT"
-      ],
-      "module": "docs-tooling",
-      "anchor": "RFC-004-PORTABLE-PDF-ALONGSIDE-MARKDOWN"
     }
   ]
 }
