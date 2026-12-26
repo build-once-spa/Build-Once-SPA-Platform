@@ -1,3 +1,5 @@
+export { resolveConditionalBodySections, renderConditionalBodySectionsMarkdown, validateConditionalBodySections } from './conditionalBodySections.ts';
+export type { ConditionalBodySectionInput } from './conditionalBodySections.ts';
 export {
   UNIVERSAL_FLOOR_ITEMS,
   renderOperationalChecklistMarkdown,

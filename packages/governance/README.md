@@ -71,7 +71,7 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 | `rfc-rules` | `<list\|resolve\|diff\|validate\|migration-map>`, `--rfc-source`, `--rfc-repo`, `--ref`, `--id`, `--from`, `--to`, `--check-references`, `--fail-on-references`, `--format json\|markdown` | Lists active/deprecated/aliased rule IDs, resolves legacy IDs, diffs manifest revisions, validates lifecycle/alias graphs and active references, and emits a deterministic migration map. |
 | `check-quality` | `--root`, `--config` | Verifies `changesetPolicy.templatePaths` contain all required template sections. |
 | `check-changeset` *(alias `check-pr`)* | `--provider github-pr\|gitlab-mr\|local-git`, `--repo`, `--pr`, `--project`, `--mr`, `--gitlab-url`, `--base`, `--title`, `--body`, `--body-file`, `--labels`, `--no-ticket-required` | Env: `PR_TITLE`, `PR_BODY`, `GITLAB_TOKEN`, `GOV_APP_ID`, `GOV_APP_PRIVATE_KEY`, `SYNC_TOKEN`, `GITHUB_TOKEN`. |
-| `render-checklist` | `--files <csv>`, `--base <git-ref>`, `--format markdown\|json` | Emits 4-item Universal Floor + triggered Context Extensions. |
+| `render-checklist` | `--files <csv>`, `--base <git-ref>`, `--labels <csv>`, `--format markdown\|json` | Emits triggered context sections (`Merge Queue`, `Commands/Method`, `Progress/Checkpoints` when `changesetPolicy.conditionalPrBodySections` matches changed files/labels) plus the 4-item Universal Floor + triggered Context Extensions checklist. |
 | `sync-preview` | `--repo <o/r> --pr <n>` or `--project <g/r> --mr <iid>`, `--preview-url <url>`, `--sha <sha>`, `--manifest-url <url>`, `--subpaths <csv>`, `--retention-days <n>`, `--retention-mechanism <str>`, `--verified\|--failed`, `--no-update-body`, `--dry-run` | Upserts sticky `<!-- build-once-spa-preview-comment -->` comment and idempotently backfills `**Deployed Ephemeral Preview URL:**` into `## Testing Instructions` (`GOV_APP_ID` / `SYNC_TOKEN` / `GITHUB_TOKEN` / `GITLAB_TOKEN`). |
 | `sync-parent-issue` | `--repo <o/r> --issue <n>` or `--work-item <PROJ-123>`, `--jira-url`, `--dry-run` | Rolls up sub-items across GitHub Issues or Jira Cloud. |
 | `sync-parent-issue` | `--repo <o/r> --issue <n>`, `--repos <o/r,...> [--reconcile-boards]`, `--project-ids <PVT_...>`, or `--work-item <PROJ-123>`, `--jira-url`, `--dry-run` | Computes deterministic aggregate parent Epic `delivery:*` status + ProjectV2 board sync across sub-items (supports direct Epic or child lookup, multi-repo board reconciliation, and cross-owner ProjectV2 IDs via `--project-ids` / `GOV_PROJECT_IDS`). |
@@ -86,6 +86,13 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 
 > [!TIP]
 > **Delta-First `--compact` Mode & Uniform Kill Switch (`RFC-007`):** Pass `--compact` to `lint`, `rfc-score`, `check-changeset`, `check-pr`, `check-quality`, or `coverage-gate` for 1-line passing summaries and delta-only failures (`>= 10x` lower token burn). Setting `AGENTIC_KILL_SWITCH=1` returns `409 Kill Switch Active` on non-`--dry-run` `ticket-delivery`, `sync-parent-issue`, `setup-app-secrets`, and mutating MCP calls.
+
+### Handoff Artifact Gate (Offline, Deterministic)
+Pure validators (`validateHandoffArtifacts`, `HANDOFF_ARTIFACT_TEMPLATE`) live in governance; the single CLI surface is `build-once-agentic context handoff --check HANDOFF.md --require all|merge-queue|provenance` / `--template` in agentic (no new top-level validator command).
+
+- **One artifact gate (`--require all|merge-queue|provenance`):** merge-queue requires contiguous numbered linked targets, rationale, prerequisites, stop conditions, post-step verification, and a plan-only fresh-approval reminder (accepts `no ordered merge queue required` for single-step work); provenance requires observable `Commands/Method` plus `Progress/Checkpoints` (>= 2 checkpoints); `--template` emits a passing template.
+- **PR-body fields (context-triggered):** `changesetPolicy.conditionalPrBodySections` adds `Merge Queue` / `Commands/Method` / `Progress/Checkpoints` only when matching changed files or labels apply; `render-checklist` renders them dynamically and `check-changeset` validates them — no always-present template fields or bespoke parser.
+- **Installed-state drift (local workstation):** `ai-context` `npm run install:check` (backed by `scripts/install.ts --check`) compares installed adapters/skills/hooks against canonical output and exits `1` on drift; intentionally local-only, never remote CI.
 
 ---
 

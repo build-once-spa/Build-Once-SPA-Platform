@@ -1,4 +1,5 @@
 import {
+  HANDOFF_ARTIFACT_TEMPLATE,
   buildContextReport,
   buildHandoff,
   checkContext,
@@ -13,6 +14,7 @@ import {
   renderForKind,
   resolveRfcPin,
   syncContext,
+  validateHandoffArtifacts,
   writeHandoff,
   type AiContextConfig,
   type ContextFinding,
@@ -23,6 +25,11 @@ import {
   type ContextSources,
   type EnvironmentFact,
   type GovernanceConfig,
+  type HandoffArtifactCheckSummary,
+  type HandoffArtifactGateOptions,
+  type HandoffArtifactGateResult,
+  type HandoffArtifactRequirement,
+  type HandoffGateFinding,
   type HandoffProbe,
   type ManifestLoader,
   type RenderedTarget,
@@ -35,6 +42,7 @@ export function defineAgenticConfig(config: GovernanceConfig): GovernanceConfig 
 }
 
 export {
+  HANDOFF_ARTIFACT_TEMPLATE,
   buildContextReport,
   buildHandoff,
   checkContext,
@@ -48,6 +56,7 @@ export {
   renderForKind,
   resolveRfcPin,
   syncContext,
+  validateHandoffArtifacts,
   writeHandoff,
 };
 
@@ -61,6 +70,11 @@ export type {
   ContextSources,
   EnvironmentFact,
   GovernanceConfig,
+  HandoffArtifactCheckSummary,
+  HandoffArtifactGateOptions,
+  HandoffArtifactGateResult,
+  HandoffArtifactRequirement,
+  HandoffGateFinding,
   HandoffProbe,
   ManifestLoader,
   RenderedTarget,

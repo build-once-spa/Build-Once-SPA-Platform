@@ -1,71 +1,31 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  buildContextReport,
   buildHandoff,
   checkContext,
   formatContextReport,
   initContext,
   loadContextSources,
-  renderContextBody,
-  renderForKind,
   resolveRfcPin,
   syncContext,
   writeHandoff,
-  type ContextReport,
 } from '../context/index.ts';
+import {
+  buildContextReportForCli,
+  createErr,
+  createOk,
+  formatContextFindings,
+  getOptionalFlag,
+} from './contextControllerHelpers.ts';
 import {
   handleRenderProfile,
   measureL0Bytes,
   resolveProfileReports,
 } from './contextProfileHelper.ts';
-import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
+import { handleHandoffArtifactAction } from './handoffArtifactAction.ts';
+import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
 const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff', 'render-profile'] as const;
-
-function getOptionalFlag(flags: AgenticCliFlags, key: string): string | undefined {
-  const value = flags[key];
-  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
-
-function createOk<T>(message: string, data: T, rawText?: string): AgenticCliResponse<T> {
-  return {
-    statusCode: 200,
-    ok: true,
-    ...(rawText === undefined ? {} : { rawText }),
-    body: { code: 200, type: 'OK', message, data },
-  };
-}
-
-function createErr(message: string, statusCode: number, exitCode: number, data?: unknown): AgenticCliResponse {
-  return {
-    statusCode,
-    ok: false,
-    exitCode,
-    body: { code: statusCode, type: statusCode === 400 ? 'USAGE_ERROR' : 'FINDINGS', message, ...(data === undefined ? {} : { data }) },
-  };
-}
-
-async function buildReport(
-  event: AgenticCliEvent,
-  rootDir: string,
-  loaded: Awaited<ReturnType<AgenticCliEvent['services']['loadGovernanceConfig']>>,
-): Promise<ContextReport | null> {
-  const settings = loaded.config.aiContext;
-  const sources = loadContextSources(rootDir, settings);
-  if (!sources) return null;
-
-  const pin = await resolveRfcPin(rootDir, settings, loaded.config.rfcScore.rfcRef, event.services.contextManifestLoader);
-  const l0 = Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin)), 'utf8');
-
-  return buildContextReport(rootDir, settings, sources, l0);
-}
-
-function formatFindings(findings: readonly { severity: string; code: string; path: string; message: string }[]): string {
-  if (findings.length === 0) return 'context check: 0 findings, 0 drift.';
-
-  return findings.map((f) => `${f.severity.toUpperCase()} ${f.code} ${f.path}: ${f.message}`).join('\n');
-}
 
 /** Handles canonical `build-once-agentic context init|sync|check|handoff`. */
 export async function handleAgenticContext(event: AgenticCliEvent): Promise<AgenticCliResponse> {
@@ -93,7 +53,7 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
       return await handleRenderProfile(event, rootDir, loaded);
     }
 
-    const report = event.flags['report'] || profileFlag ? await buildReport(event, rootDir, loaded) : null;
+    const report = event.flags['report'] || profileFlag ? await buildContextReportForCli(event, rootDir, loaded) : null;
     let profileReports: readonly unknown[] | null = null;
     let profileText = '';
 
@@ -136,7 +96,7 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
         ...result.findings.map((f) => `${f.severity.toUpperCase()} ${f.code} ${f.path}: ${f.message}`),
         ...overBudgetList.map((p) => `OVER_BUDGET profile=${p.taskClass} (~${p.estActiveTokens} tok)`),
       ].join('\n');
-      const raw = text(compact ? (result.ok && !overBudget ? compactPass : compactFail) : `${formatFindings(result.findings)}${reportText}`);
+      const raw = text(compact ? (result.ok && !overBudget ? compactPass : compactFail) : `${formatContextFindings(result.findings)}${reportText}`);
 
       if (result.findings.some((f) => f.code === 'source-missing')) {
         return { ...createErr('No .ai/core.md found; run `build-once-agentic context init`.', 400, 2, { ...result, report, profileReports }), ...(raw === undefined ? {} : { rawText: raw }) };
@@ -149,27 +109,34 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
       return createOk('Context check passed', { ...result, report, profileReports }, raw);
     }
 
-    const notesFlag = getOptionalFlag(event.flags, 'notes');
-    const notesPath = notesFlag ? path.resolve(rootDir, notesFlag) : undefined;
-    if (notesPath && !fs.existsSync(notesPath)) {
-      return createErr(`Notes file not found: ${notesFlag}`, 400, 2);
+    if (sub === 'handoff') {
+      const artifactAction = handleHandoffArtifactAction(event, rootDir, text);
+      if (artifactAction !== null) return artifactAction;
+
+      const notesFlag = getOptionalFlag(event.flags, 'notes');
+      const notesPath = notesFlag ? path.resolve(rootDir, notesFlag) : undefined;
+      if (notesPath && !fs.existsSync(notesPath)) {
+        return createErr(`Notes file not found: ${notesFlag}`, 400, 2);
+      }
+
+      const markdown = await buildHandoff({
+        rootDir,
+        settings,
+        sources: loadContextSources(rootDir, settings),
+        notes: notesPath ? fs.readFileSync(notesPath, 'utf8') : undefined,
+        now: event.services.now?.(),
+        probe: event.services.handoffProbe,
+      });
+      const written = dryRun ? null : writeHandoff(rootDir, settings, markdown);
+
+      return createOk(
+        'Handoff ledger',
+        { dryRun, written: written ? settings.handoff.path : null, markdown },
+        text(dryRun ? markdown : `wrote ${settings.handoff.path}`),
+      );
     }
 
-    const markdown = await buildHandoff({
-      rootDir,
-      settings,
-      sources: loadContextSources(rootDir, settings),
-      notes: notesPath ? fs.readFileSync(notesPath, 'utf8') : undefined,
-      now: event.services.now?.(),
-      probe: event.services.handoffProbe,
-    });
-    const written = dryRun ? null : writeHandoff(rootDir, settings, markdown);
-
-    return createOk(
-      'Handoff ledger',
-      { dryRun, written: written ? settings.handoff.path : null, markdown },
-      text(dryRun ? markdown : `wrote ${settings.handoff.path}`),
-    );
+    return createErr(`Usage: build-once-agentic context <${SUBCOMMANDS.join('|')}> [--root <dir>] [--config <path>]`, 400, 2);
   } catch (err: unknown) {
     return createErr(err instanceof Error ? err.message : String(err), 400, 2);
   }

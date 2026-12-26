@@ -49,3 +49,4 @@ export type {
   TicketSyncConfig,
   VisualEvidencePolicyConfig,
 } from './types.ts';
+export type { ConditionalPrBodySectionConfig } from './changesetPolicyTypes.ts';

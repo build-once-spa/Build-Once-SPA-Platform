@@ -76,7 +76,8 @@ All TypeScript interfaces are exported from `@build-once-spa/governance` (`src/c
 | Field | Type | Default | Merge | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `templatePaths` | `readonly string[]` | `.github/PULL_REQUEST_TEMPLATE.md`, `.gitlab/merge_request_templates/Default.md`, ... | Replace | Candidate changeset templates verified by `check-quality`. |
-| `requiredTemplateSections` / `requiredPrBodySections` | `readonly string[]` | `['PR Checklist','Overview','Description','Reviewer Roles','Testing Instructions','Operational Readiness Checklist']` / last 4 | Replace | Headings enforced in templates and changeset descriptions. |
+| `requiredTemplateSections` / `requiredPrBodySections` | `readonly string[]` | `['PR Checklist','Overview','Description','Reviewer Roles','Testing Instructions','Operational Readiness Checklist']` / last 4 | Replace | Always-required headings enforced in templates and changeset descriptions. |
+| `conditionalPrBodySections` | `readonly ConditionalPrBodySectionConfig[]` | `[]` | Replace | Context-triggered PR-body sections (`section`, `changedFileGlobs?`, `labelsAny?`, `mode?`, `guidance?`) rendered by `render-checklist` and validated by `check-changeset` only when matching context applies. |
 | `previewCommentMarker` / `previewRetentionDays` | `string` / `number` | `'<!-- build-once-spa-preview-comment -->'` / `14` | Replace | Idempotent preview comment marker and retention days. |
 | `conventionalTitle` | `boolean \| ConventionalTitleConfig` | `{ enabled: true, types: ['feat','fix','refactor','docs','chore','ci','test','perf','build','revert'], requireScope: false }` | Merge | Conventional Commit title enforcement. |
 | `diffSizeBudget.{warnLines,maxLines,exemptLabels,excludeGlobs}` | `number \| string[]` | `400` / `1000` / `['chore:large-diff-approved']` / lockfiles + `dist/**` | Replace / Union | PR diff size soft warn and hard ceiling (downgraded to warn with exempt label). |
