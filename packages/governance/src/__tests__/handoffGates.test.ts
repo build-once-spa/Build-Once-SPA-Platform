@@ -119,4 +119,9 @@ describe('handoff artifact gate — provenance rule pack (RFC-004 §4.11)', () =
     assert.equal(result.kind, 'no-ordered-queue-required');
     assert.deepEqual(result.checks, { mergeQueue: 'pass', provenance: 'pass' });
   });
+
+  it('should tell the user to surface the template report in the user-visible message', () => {
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /User-Visible Channel/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /not only in tool logs, files, or HANDOFF\.md writes/);
+  });
 });
