@@ -148,6 +148,7 @@ export interface ResolvedGovernanceConfig {
   };
   readonly workLog: ResolvedWorkLogConfig;
   readonly aiContext: {
+    readonly extends: readonly string[];
     readonly sourceDir: string;
     readonly coreFile: string;
     readonly modulesDir: string;

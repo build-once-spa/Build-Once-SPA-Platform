@@ -56,9 +56,11 @@ export { buildContextReport, formatContextReport } from './contextReport.ts';
 export type { ContextLayerRow, ContextReport } from './contextReport.ts';
 export {
   loadContextSources,
+  loadExtendedContextSources,
   parseEnvironmentFacts,
   parseModuleDescription,
 } from './contextSource.ts';
+export type { LoadedContextSources } from './contextSource.ts';
 export { syncContext } from './contextSync.ts';
 export type { ContextSyncEntry, ContextSyncResult } from './contextSync.ts';
 export type {

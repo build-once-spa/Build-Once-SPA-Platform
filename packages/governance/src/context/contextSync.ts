@@ -5,7 +5,7 @@ import type { ManifestLoader } from './contextPins.ts';
 import { evaluateRuleRegistry } from './contextRules.ts';
 import { resolveRfcPin } from './contextPins.ts';
 import { renderTargets } from './contextRender.ts';
-import { loadContextSources } from './contextSource.ts';
+import { loadExtendedContextSources } from './contextSource.ts';
 import type { AiContextSettings } from './contextTypes.ts';
 
 /** Outcome of syncing one adapter target. */
@@ -31,12 +31,14 @@ export async function syncContext(input: {
   readonly loadManifest?: ManifestLoader;
 }): Promise<ContextSyncResult> {
   const { rootDir, settings, dryRun } = input;
-  const sources = loadContextSources(rootDir, settings);
+  const loaded = loadExtendedContextSources(rootDir, settings);
+  const sources = loaded.sources;
   if (!sources) return { sourceMissing: true, dryRun, entries: [], findings: [] };
 
   const ruleEvaluation = evaluateRuleRegistry(sources, settings.rules);
-  if (ruleEvaluation.findings.some((finding) => finding.severity === 'error')) {
-    return { sourceMissing: false, dryRun, entries: [], findings: ruleEvaluation.findings };
+  const findings = [...loaded.findings, ...ruleEvaluation.findings];
+  if (findings.some((finding) => finding.severity === 'error')) {
+    return { sourceMissing: false, dryRun, entries: [], findings };
   }
 
   const pin = await resolveRfcPin(rootDir, settings, input.rfcScoreRef, input.loadManifest);
@@ -51,5 +53,5 @@ export async function syncContext(input: {
     return { path: target.configuredPath, status: unchanged ? 'unchanged' : exists ? 'updated' : 'created' };
   });
 
-  return { sourceMissing: false, dryRun, entries, findings: ruleEvaluation.findings };
+  return { sourceMissing: false, dryRun, entries, findings };
 }

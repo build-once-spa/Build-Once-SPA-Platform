@@ -9,7 +9,7 @@ import {
 } from './contextFindings.ts';
 import { PIN_COMMENT, renderContextBody, renderForKind, renderTargets } from './contextRender.ts';
 import { evaluateRuleRegistry } from './contextRules.ts';
-import { loadContextSources } from './contextSource.ts';
+import { loadExtendedContextSources } from './contextSource.ts';
 import type {
   AiContextSettings,
   ContextFinding,
@@ -79,7 +79,8 @@ function checkSources(sources: ContextSources, settings: AiContextSettings, now:
 /** Runs every deterministic context check: drift, budget, pins, paths, secrets, stale env facts. */
 export async function checkContext(input: ContextCheckInput): Promise<ContextCheckResult> {
   const { rootDir, settings } = input;
-  const sources = loadContextSources(rootDir, settings);
+  const loaded = loadExtendedContextSources(rootDir, settings);
+  const sources = loaded.sources;
   if (!sources) {
     const missing: ContextFinding = { code: 'source-missing', severity: 'error', path: settings.sourceDir, message: 'No .ai/core.md found; run `context init`.' };
 
@@ -90,6 +91,7 @@ export async function checkContext(input: ContextCheckInput): Promise<ContextChe
   const budget = settings.budgets.alwaysLoadedBytes;
   const targets = renderTargets(rootDir, settings, sources, pin);
   const findings = [
+    ...loaded.findings,
     ...targets.flatMap((target) => checkTarget(target, pin, budget)),
     ...checkSources(sources, settings, input.now ?? new Date()),
     ...evaluateRuleRegistry(sources, settings.rules).findings,

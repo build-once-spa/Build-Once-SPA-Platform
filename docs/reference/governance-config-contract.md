@@ -120,6 +120,7 @@ Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMI
 | Field | Type | Default | Merge | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `aiContext.{sourceDir,coreFile,modulesDir,environmentFile}` | `string` | `'.ai'` / `'core.md'` / `'modules'` / `'modules/environment.md'` | Replace | Single-source layout (`L0` core, indexed modules, dated `L3` env facts). |
+| `aiContext.extends` | `readonly string[]` | `[]` | Replace | Ordered base context pack directories (relative to repo root, e.g. installed package asset dir, or absolute) layered beneath local sources. Each pack uses the same `coreFile`/`modulesDir`/`environmentFile` layout. Composition: base cores concatenated in listed order then local; modules/facts merged with later sources overriding earlier (`local` wins), modules sorted by name; duplicate extends entries and missing packs/core files are `extends-missing`/`extends-duplicate` errors (fail closed, no `context sync` writes); budget applies to composed output; RFC pin and rule registry/digest behavior unchanged. |
 | `aiContext.targets` | `readonly { kind, path }[]` | `[{ kind: 'agents-md', path: 'AGENTS.md' }]` | Replace | Generated adapters (`agents-md \| gemini-md \| claude-md \| copilot-instructions \| cursor-rules \| portable-profile \| custom`). |
 | `aiContext.budgets.alwaysLoadedBytes` | `number` | `16384` | Replace | Maximum always-loaded bytes per rendered adapter. |
 | `aiContext.rfc.{manifestPath,ref}` | `string \| undefined` | `undefined` / `rfcScore.rfcRef` | Replace | Manifest source for generated RFC version pins. |
@@ -130,6 +131,8 @@ Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMI
 | `aiContext.rules.digest.verbatimIds` | `readonly string[]` | `[]` | Replace | Registered IDs kept verbatim in core and excluded from the generated digest; unknown IDs fail `context check` (`rule-verbatim-unknown`). |
 
 **Rule registry validation (`context check` / `context sync`):** `rules-registry-missing`, `rules-registry-invalid`, `rule-duplicate-id`, `rule-duplicate-alias`, `rule-invalid-field`, `rule-anchor-missing` (requires `<!-- rule:<anchor> -->` marker in the module), `rule-verbatim-unknown`; any error fails `context sync` closed (no adapters written) and returns exit `1`.
+
+**Extends validation (`context check` / `context sync`):** `extends-missing` (pack dir missing or no `coreFile`), `extends-duplicate` (same resolved pack listed twice); any error fails `context sync` closed with no adapter writes and fails `context check`. Composed modules participate in rule anchor validation and digest rendering; duplicate module names are resolved by precedence (later extends, then local).
 
 **Rule resolver (`context rule resolve <ID>`):** resolves registry ids/aliases to authoritative anchored module text offline (`--compact` one-line; `--json` structured `{requestedId, canonicalId, source, rule, text, warning?}`); `RFC-*` ids resolve via pinned RFC manifest. Exit codes: `0` resolved, `1` unknown/dangling/invalid registry, `2` usage/config error (missing id or `registryPath` unconfigured).
 
