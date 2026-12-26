@@ -36,7 +36,7 @@ import { defineGovernanceConfig } from '@build-once-spa/governance';
 export default defineGovernanceConfig({
   presets: ['rfc-001', 'zero-framework'],
   lint: { allowedCastFiles: ['domUtils.ts'] },
-  changesetPolicy: { conventionalTitle: true, diffSizeBudget: { warnLines: 600 } },
+  changesetPolicy: { conventionalTitle: true, diffSizeBudget: { warnLines: 450 } },
   delivery: { verification: { floor: 'agentic' } },
 });
 ```
@@ -51,7 +51,7 @@ Resolution precedence: **CLI flags > Env vars > `--config <path>` > root config 
 | :--- | :--- | :--- |
 | `target` & `typingStrictness` | `typescript` / `browser-modern` / `1.0` | [`docs/reference/governance-polyglot-and-byo-rfcs.md`](../../docs/reference/governance-polyglot-and-byo-rfcs.md) |
 | `lint`, `coverage`, `rfcScore`, `presets`, `aiContext` | `80/75/80`, `bbcawodu/engineering-rfcs`, `['rfc-001']` | [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) |
-| `changesetPolicy` *(alias `prPolicy`, sunset `0.2.0`)* | Universal checklist, `1000`-line cap, `2×N` visual gate | [`docs/reference/changeset-provider-port.md`](../../docs/reference/changeset-provider-port.md) |
+| `changesetPolicy` *(alias `prPolicy`, sunset `0.2.0`)* | Universal checklist, `300`/`750`-line cap, `2×N` visual gate | [`docs/reference/changeset-provider-port.md`](../../docs/reference/changeset-provider-port.md) |
 | `ticketSync` & 5-op `TaskTrackerAdapter` | GitHub Issues/Projects v2 & Jira Cloud REST v3 | [`docs/reference/task-tracker-provider-port.md`](../../docs/reference/task-tracker-provider-port.md) |
 | `ticketSync.projectBoard` parity policy | `projectIds`, `ownerLogins`, `statusMapping`, `backlogStatus`, `normalizeLegacyClosedIssues`, `enforceIssueState`, `parityMode: 'enforce'` | [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) |
 | `ticketSync.priorityScore` policy | `fieldName: 'Priority Score'`, `roiFieldName: 'ROI'`, `effortFieldName: 'Effort Points'`, `legacyFieldNames: ['Score']`, `decimals: 2`, `mode: 'enforce'`, `reportRankAdvisory: true` | [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) |
