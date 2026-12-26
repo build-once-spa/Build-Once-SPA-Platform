@@ -1,3 +1,12 @@
+export type {
+  AiContextRuleDigestConfig,
+  AiContextRulesConfig,
+  ContextRulePatch,
+  ContextRuleRecord,
+  ContextRuleScope,
+  ContextRuleTier,
+  ResolvedAiContextRulesConfig,
+} from './contextRulesTypes.ts';
 export {
   DEFAULT_AI_CONTEXT_CONFIG,
   DEFAULT_CHANGESET_POLICY,

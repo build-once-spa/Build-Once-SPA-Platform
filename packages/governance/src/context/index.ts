@@ -101,6 +101,7 @@ export type {
   ContextFindingCode,
   ContextFindingSeverity,
   ContextModule,
+  ContextRulePatch,
   ContextRuleRecord,
   ContextRuleRegistry,
   ContextRuleRegistryEvaluation,

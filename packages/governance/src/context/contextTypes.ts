@@ -1,4 +1,12 @@
+import type {
+  ContextRulePatch,
+  ContextRuleRecord,
+  ContextRuleScope,
+  ContextRuleTier,
+} from '../config/contextRulesTypes.ts';
 import type { ResolvedGovernanceConfig } from '../config/types.ts';
+
+export type { ContextRulePatch, ContextRuleRecord, ContextRuleScope, ContextRuleTier };
 
 /** Resolved `aiContext` settings consumed by every context operation. */
 export type AiContextSettings = ResolvedGovernanceConfig['aiContext'];
@@ -22,6 +30,7 @@ export interface ContextSources {
   readonly modules: readonly ContextModule[];
   readonly environment: readonly EnvironmentFact[];
   readonly ruleRegistry?: ContextRuleRegistrySource;
+  readonly extendedRuleRegistries?: readonly ContextRuleRegistrySource[];
 }
 
 /** RFC pin resolved from the executable manifest (never hand-typed). */
@@ -53,25 +62,8 @@ export type ContextFindingCode =
   | 'rule-duplicate-alias'
   | 'rule-invalid-field'
   | 'rule-anchor-missing'
+  | 'rule-patch-unknown'
   | 'rule-verbatim-unknown';
-
-/** Scope of a rule-symbol registry record (`global`, repo-workspace, or pinned org manifest). */
-export type ContextRuleScope = 'global' | 'workspace' | 'org';
-
-/** Severity tier of a rule-symbol registry record. */
-export type ContextRuleTier = 'MUST' | 'SHOULD';
-
-/** One canonical rule-symbol record in the ai-context rule registry. */
-export interface ContextRuleRecord {
-  readonly id: string;
-  readonly scope: ContextRuleScope;
-  readonly tier: ContextRuleTier;
-  readonly title: string;
-  readonly cues: readonly string[];
-  readonly module: string;
-  readonly anchor: string;
-  readonly aliases?: readonly string[];
-}
 
 /** Parsed rule-symbol registry document. */
 export interface ContextRuleRegistry {
