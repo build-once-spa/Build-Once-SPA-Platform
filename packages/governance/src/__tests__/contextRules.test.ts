@@ -143,6 +143,8 @@ describe('rule registry evaluation and digest rendering', () => {
         { id: 'MISSING-ANCHOR', scope: 'global', tier: 'SHOULD', title: 'Missing anchor', cues: ['ALWAYS'], module: 'communication-core', anchor: 'NOPE' },
         { id: 'ALIAS-ID-01', scope: 'global', tier: 'SHOULD', title: 'Alias equals active id', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01', aliases: ['WS-TEST-01'] },
         { id: 'WRONG-ANCHOR', scope: 'global', tier: 'SHOULD', title: 'Anchor in wrong module', cues: ['ALWAYS'], module: 'release', anchor: 'CORE-TEST-01' },
+        { id: 'BAD-SCOPE-01', scope: 'invalid', tier: 'MUST', title: 'Invalid scope', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01' },
+        { id: 'BAD-MISSING-01', tier: 'MUST', title: 'Missing scope', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01' },
       ]);
       const settings = rulesSettings({ digest: { enabled: true, verbatimIds: ['UNKNOWN-ID'] } });
       const sources = loadContextSources(dir, settings);
