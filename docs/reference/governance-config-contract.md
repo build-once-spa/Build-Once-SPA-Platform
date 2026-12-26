@@ -108,7 +108,7 @@ All TypeScript interfaces are exported from `@build-once-spa/governance` (`src/c
 
 | Field | Type | Default | Precedence | Contract |
 | :--- | :--- | :--- | :--- | :--- |
-| `workLog` | `false \| true \| WorkLogConfig` | `true` (detailed, `---`, script links) | Replace/merge | Disjoint setting: `false` disables verbose work-log template baseline; `true` enables defaults; object enables with thin overrides. Plain object only; unknown keys/invalid types throw `Invalid workLog config`. Core provenance/merge-queue gates remain. |
+| `workLog` | `false \| true \| WorkLogConfig` | `true` (detailed, `---`, script links) | Replace/merge | Disjoint setting: `false` disables verbose work-log template baseline; `true` enables defaults; object enables with thin overrides. Plain object only; unknown keys/invalid types throw `Invalid workLog config`. Core provenance/merge-queue gates remain; the RFC-004 §3.3/§4.11 Pre-Execution Plan Step Summary line remains in the template even when `false`. |
 | `workLog.verbosity` | `'concise' \| 'detailed'` | `'detailed'` | Merge | Detail level of the handoff template end-state/checkpoint guidance. |
 | `workLog.delimiter` | `string` | `'---'` | Merge | Delimiter instruction between completed checkpoints; empty string omits it. |
 | `workLog.requireScriptLinks` | `boolean` | `true` | Merge | Whether template requires clickable executed-script link + summary. |
