@@ -5,6 +5,9 @@ import type { DeliveryState } from '../tracker/deliveryTypes.ts';
 import type { BoardParityMode } from '../tracker/boardSyncPolicy.ts';
 import type { PriorityScoreMode } from '../tracker/priorityScorePolicy.ts';
 import type { DeliveryConfig, DeliveryVerificationConfig, VerificationFloor, VerificationTier } from '../tracker/verificationLedger.ts';
+import type { DocBudgetConfig, RepoScaffoldsConfig } from '../scaffolds/types.ts';
+
+export type { DocBudgetConfig, RepoScaffoldsConfig };
 
 export type { ResolvedGovernanceConfig } from './resolvedTypes.ts';
 export type { DeliveryConfig, DeliveryVerificationConfig, VerificationFloor, VerificationTier };
@@ -229,4 +232,6 @@ export interface GovernanceConfig {
   readonly delivery?: DeliveryConfig;
   readonly aiContext?: AiContextConfig;
   readonly workLog?: WorkLogSetting;
+  readonly repoScaffolds?: RepoScaffoldsConfig;
+  readonly docBudget?: DocBudgetConfig;
 }

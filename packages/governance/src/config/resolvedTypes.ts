@@ -2,6 +2,7 @@ import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/type
 import type { VerificationFloor } from '../tracker/verificationLedger.ts';
 import type { ContextBundleSectionConfig, ContextDuplicateIgnorePair } from './contextToolsTypes.ts';
 import type { ResolvedContextCoverageConfig, ResolvedContextHooksConfig } from './contextVerificationTypes.ts';
+import type { RepoScaffoldsConfig } from '../scaffolds/types.ts';
 import type {
   AiContextTarget,
   GovernancePresetName,
@@ -149,6 +150,12 @@ export interface ResolvedGovernanceConfig {
     };
   };
   readonly workLog: ResolvedWorkLogConfig;
+  readonly repoScaffolds?: RepoScaffoldsConfig;
+  readonly docBudget: {
+    readonly maxWords: number;
+    readonly includeGlobs: readonly string[];
+    readonly excludeGlobs: readonly string[];
+  };
   readonly aiContext: {
     readonly extends: readonly string[];
     readonly sourceDir: string;

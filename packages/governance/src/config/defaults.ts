@@ -203,6 +203,21 @@ export const DEFAULT_WORK_LOG_CONFIG: ResolvedGovernanceConfig['workLog'] = {
   requireScriptLinks: true,
 };
 
+/** Default atomic Markdown word-budget policy (`check-doc-budget`). */
+export const DEFAULT_DOC_BUDGET_CONFIG: ResolvedGovernanceConfig['docBudget'] = {
+  maxWords: 2500,
+  includeGlobs: [
+    'README.md',
+    'DEMO.md',
+    'CONTRIBUTING.md',
+    'CODEBASE_TOUR.md',
+    'docs/**/*.md',
+    'runbooks/**/*.md',
+    'provenance/**/*.md',
+  ],
+  excludeGlobs: ['node_modules/**', 'dist*/**', 'archive/**'],
+};
+
 /** Fully populated baseline governance configuration merged under user presets and overrides. */
 export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
   presets: ['rfc-001'],
@@ -238,4 +253,5 @@ export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
   delivery: DEFAULT_DELIVERY_CONFIG,
   aiContext: DEFAULT_AI_CONTEXT_CONFIG,
   workLog: DEFAULT_WORK_LOG_CONFIG,
+  docBudget: DEFAULT_DOC_BUDGET_CONFIG,
 };

@@ -238,5 +238,11 @@ export function mergeGovernanceConfig(
     },
     aiContext: mergeAiContext(base.aiContext, override.aiContext),
     workLog: mergeWorkLogPolicy(base.workLog, override.workLog),
+    repoScaffolds: override.repoScaffolds ?? base.repoScaffolds,
+    docBudget: {
+      maxWords: override.docBudget?.maxWords ?? base.docBudget.maxWords,
+      includeGlobs: override.docBudget?.includeGlobs ?? base.docBudget.includeGlobs,
+      excludeGlobs: dedupeStrings(base.docBudget.excludeGlobs, override.docBudget?.excludeGlobs),
+    },
   };
 }

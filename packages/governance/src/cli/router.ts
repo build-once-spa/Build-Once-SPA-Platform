@@ -21,6 +21,7 @@ import { handleTicketDelivery } from './deliveryController.ts';
 import { handleReconcileTicketStatus } from './deliveryParityController.ts';
 import { handleReconcilePriorityScore } from './priorityScoreController.ts';
 import { handleSyncPreview } from './previewSyncController.ts';
+import { handleCheckDocBudget, handleRepoCommand } from './repoController.ts';
 import { handleRfcRules } from './rfcRulesController.ts';
 import {
   handleCheckQuality,
@@ -99,6 +100,8 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'rfc-score': handleRfcScore,
   'rfc-rules': handleRfcRules,
   'check-quality': handleCheckQuality,
+  'check-doc-budget': handleCheckDocBudget,
+  repo: handleRepoCommand,
   'check-changeset': handleCheckChangeset,
   'check-pr': handleCheckPr,
   'render-checklist': handleRenderChecklist,
