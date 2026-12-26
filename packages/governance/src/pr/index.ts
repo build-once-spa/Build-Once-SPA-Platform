@@ -1,3 +1,9 @@
+export { buildDiffSizeRemediation, formatDiffSizeGuidance } from './diffRemediation.ts';
+export type {
+  DiffRemediationOption,
+  DiffSizeRemediation,
+  DiffSplitPlanHint,
+} from './diffRemediation.ts';
 export { resolveConditionalBodySections, renderConditionalBodySectionsMarkdown, validateConditionalBodySections } from './conditionalBodySections.ts';
 export type { ConditionalBodySectionInput } from './conditionalBodySections.ts';
 export {

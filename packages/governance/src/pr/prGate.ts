@@ -7,6 +7,7 @@ import type {
 import { DEFAULT_PR_POLICY } from '../config/defaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
+import { buildDiffSizeRemediation, formatDiffSizeGuidance } from './diffRemediation.ts';
 import { validateOperationalChecklist } from './operationalChecklist.ts';
 import { validatePrTemplateContent } from './prContract.ts';
 import { evaluatePreviewTesting } from './previewTestingCheck.ts';
@@ -50,8 +51,9 @@ function checkChangedFiles(
   labels: readonly string[],
   policy: ResolvedGovernanceConfig['prPolicy'],
   findings: PrGateFinding[],
-): number {
+): { readonly countedLines: number; readonly remediation?: ReturnType<typeof buildDiffSizeRemediation> } {
   let countedLines = 0;
+  let remediation: ReturnType<typeof buildDiffSizeRemediation> | undefined;
 
   for (const file of changedFiles) {
     const excludedFromBudget = matchesGlobPatterns(file.path, policy.diffSizeBudget.excludeGlobs);
@@ -92,29 +94,32 @@ function checkChangedFiles(
     const exemptLabel = policy.diffSizeBudget.exemptLabels.find((ex) =>
       lowerLabels.includes(ex.toLowerCase()),
     );
+    const triggerCode = exemptLabel ? 'DIFF_SIZE_WARN' : 'DIFF_SIZE_MAX';
+    remediation = buildDiffSizeRemediation(triggerCode, countedLines, policy.diffSizeBudget.maxLines);
 
     findings.push(
       exemptLabel
         ? {
             code: 'DIFF_SIZE_WARN',
             severity: 'warn',
-            message: `PR diff size (${countedLines} lines) exceeds ceiling (${policy.diffSizeBudget.maxLines}), downgraded to warning via exempt label "${exemptLabel}".`,
+            message: `PR diff size (${countedLines} lines) exceeds ceiling (${policy.diffSizeBudget.maxLines}), downgraded to warning via exempt label "${exemptLabel}". ${formatDiffSizeGuidance(remediation)}`,
           }
         : {
             code: 'DIFF_SIZE_MAX',
             severity: 'error',
-            message: `PR diff size (${countedLines} lines) exceeds hard ceiling (${policy.diffSizeBudget.maxLines}).`,
+            message: `PR diff size (${countedLines} lines) exceeds hard ceiling (${policy.diffSizeBudget.maxLines}). ${formatDiffSizeGuidance(remediation)}`,
           },
     );
   } else if (countedLines > policy.diffSizeBudget.warnLines) {
+    remediation = buildDiffSizeRemediation('DIFF_SIZE_WARN', countedLines, policy.diffSizeBudget.warnLines);
     findings.push({
       code: 'DIFF_SIZE_WARN',
       severity: 'warn',
-      message: `PR diff size (${countedLines} lines) exceeds recommended budget (${policy.diffSizeBudget.warnLines}). Consider splitting.`,
+      message: `PR diff size (${countedLines} lines) exceeds recommended budget (${policy.diffSizeBudget.warnLines}). ${formatDiffSizeGuidance(remediation)}`,
     });
   }
 
-  return countedLines;
+  return { countedLines, ...(remediation === undefined ? {} : { remediation }) };
 }
 
 /** Evaluates a provider-agnostic changeset (GitHub PR, GitLab MR, or local git diff) against governance policy. */
@@ -168,7 +173,8 @@ export function evaluateChangeset(
 
   const changedFiles = input.changedFiles ?? [];
   const changedPaths = changedFiles.map((f) => f.path);
-  const countedDiffLines = checkChangedFiles(changedFiles, input.labels ?? [], policy, findings);
+  const diffResult = checkChangedFiles(changedFiles, input.labels ?? [], policy, findings);
+  const countedDiffLines = diffResult.countedLines;
 
   findings.push(...evaluateVisualEvidence({ body: input.body, labels: input.labels, changedPaths, changedFiles }, policy.visualEvidence));
   findings.push(...evaluatePreviewTesting({ body: input.body, author: input.author, labels: input.labels, changedPaths }, policy.previewTesting));
@@ -182,6 +188,7 @@ export function evaluateChangeset(
     detectedTicketRefs,
     countedDiffLines,
     findings,
+    ...(diffResult.remediation === undefined ? {} : { remediation: diffResult.remediation }),
   };
 }
 
