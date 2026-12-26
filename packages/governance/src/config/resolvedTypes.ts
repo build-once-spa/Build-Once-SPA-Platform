@@ -1,4 +1,5 @@
 import type { ResolvedAiContextInstallConfig } from './contextInstallTypes.ts';
+import type { ResolvedLintEmptyDirsConfig } from './emptyDirsPolicyTypes.ts';
 import type { ResolvedLintSiblingPathsConfig } from './lintPolicyTypes.ts';
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { VerificationFloor } from '../tracker/verificationLedger.ts';
@@ -41,6 +42,7 @@ export interface ResolvedGovernanceConfig {
       readonly maxBlockLines: number;
       readonly requireExportedJsDoc: boolean;
     };
+    readonly emptyDirs: ResolvedLintEmptyDirsConfig;
     readonly siblingPaths: ResolvedLintSiblingPathsConfig;
   };
   readonly coverage: {

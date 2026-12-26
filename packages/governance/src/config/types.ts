@@ -1,4 +1,5 @@
 import type { AiContextInstallConfig } from './contextInstallTypes.ts';
+import type { LintEmptyDirsConfig } from './emptyDirsPolicyTypes.ts';
 import type { LintSiblingPathsConfig } from './lintPolicyTypes.ts';
 import type { TargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { AiContextBundleConfig, AiContextDuplicatesConfig } from './contextToolsTypes.ts';
@@ -44,6 +45,7 @@ export interface LintConfig {
   readonly forbiddenImports?: readonly string[];
   readonly boundaryDirs?: LintBoundaryDirsConfig;
   readonly readability?: ReadabilityConfig;
+  readonly emptyDirs?: LintEmptyDirsConfig;
   readonly siblingPaths?: LintSiblingPathsConfig;
 }
 

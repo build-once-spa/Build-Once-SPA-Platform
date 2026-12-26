@@ -1,3 +1,4 @@
+import { DEFAULT_EMPTY_DIRS_CONFIG } from './emptyDirsPolicyTypes.ts';
 import { DEFAULT_SIBLING_PATHS_CONFIG } from './lintPolicyTypes.ts';
 import { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS } from './changesetPolicyTypes.ts';
 import { DEFAULT_DOC_BUDGET_CONFIG } from '../scaffolds/defaults.ts';
@@ -24,17 +25,7 @@ export const DEFAULT_COVERAGE_THRESHOLDS = {
 
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */
 export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
-  skipDirs: [
-    'node_modules',
-    'dist',
-    'dist-lib',
-    'dist-legacy',
-    'dist-packages',
-    'dist-workbench',
-    '.git',
-    'cdk.out',
-    'coverage',
-  ],
+  skipDirs: ['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage'],
   allowedCastFiles: [],
   forbiddenImports: [],
   boundaryDirs: {
@@ -48,6 +39,7 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
     maxBlockLines: 12,
     requireExportedJsDoc: true,
   },
+  emptyDirs: DEFAULT_EMPTY_DIRS_CONFIG,
   siblingPaths: DEFAULT_SIBLING_PATHS_CONFIG,
 };
 
