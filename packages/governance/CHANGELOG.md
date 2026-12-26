@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.8.1
+
+### Patch Changes
+
+- 12b32c0: Document the RFC-004 §3.3/§4.11 Pre-Execution Plan Step Summary requirement in the generated work-log/handoff template and configuration contract.
+
 ## 0.8.0
 
 ### Minor Changes
