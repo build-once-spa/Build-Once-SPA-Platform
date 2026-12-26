@@ -8,6 +8,7 @@ import {
   sourceTexts,
 } from './contextFindings.ts';
 import { PIN_COMMENT, renderContextBody, renderForKind, renderTargets } from './contextRender.ts';
+import { evaluateRuleRegistry } from './contextRules.ts';
 import { loadContextSources } from './contextSource.ts';
 import type {
   AiContextSettings,
@@ -91,8 +92,9 @@ export async function checkContext(input: ContextCheckInput): Promise<ContextChe
   const findings = [
     ...targets.flatMap((target) => checkTarget(target, pin, budget)),
     ...checkSources(sources, settings, input.now ?? new Date()),
+    ...evaluateRuleRegistry(sources, settings.rules).findings,
   ];
-  const l0Bytes = Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin)), 'utf8');
+  const l0Bytes = Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin, settings.rules)), 'utf8');
 
   return { ok: findings.every((f) => f.severity !== 'error'), findings, l0Bytes, budgetBytes: budget, pin };
 }

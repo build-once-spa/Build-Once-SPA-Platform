@@ -187,6 +187,7 @@ export const DEFAULT_AI_CONTEXT_CONFIG: ResolvedGovernanceConfig['aiContext'] = 
   budgets: { alwaysLoadedBytes: 16384 },
   rfc: {},
   handoff: { path: '.ai/handoff.md', repos: [], staleEnvDays: 30 },
+  rules: { scope: 'global', digest: { enabled: false, verbatimIds: [] } },
 };
 
 /** Default visible work-log baseline: true/default detailed template with `---` separators and script-link summaries. */

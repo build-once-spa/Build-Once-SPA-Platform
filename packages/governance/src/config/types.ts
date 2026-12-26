@@ -165,6 +165,19 @@ export interface AiContextHandoffConfig {
   readonly staleEnvDays?: number;
 }
 
+/** Optional rule-symbol registry + L0 digest settings for agent rules. */
+export interface AiContextRuleDigestConfig {
+  readonly enabled?: boolean;
+  readonly verbatimIds?: readonly string[];
+}
+
+/** Optional rule registry configuration; omit to keep legacy prose-only context behavior. */
+export interface AiContextRulesConfig {
+  readonly registryPath?: string;
+  readonly scope?: 'global' | 'workspace';
+  readonly digest?: AiContextRuleDigestConfig;
+}
+
 /** Portable AI context pack configuration (RFC-006): one source, generated vendor adapters. */
 export interface AiContextConfig {
   readonly sourceDir?: string;
@@ -175,6 +188,7 @@ export interface AiContextConfig {
   readonly budgets?: { readonly alwaysLoadedBytes?: number };
   readonly rfc?: AiContextRfcConfig;
   readonly handoff?: AiContextHandoffConfig;
+  readonly rules?: AiContextRulesConfig;
 }
 
 /** How verbose the visible work-log baseline template should be. */

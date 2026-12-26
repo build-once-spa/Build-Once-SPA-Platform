@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AiContextSettings, ContextModule, ContextSources, EnvironmentFact } from './contextTypes.ts';
+import type { AiContextSettings, ContextModule, ContextRuleRegistrySource, ContextSources, EnvironmentFact } from './contextTypes.ts';
 
 const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 const VERIFIED_AT = /\(verifiedAt:\s*(\d{4}-\d{2}-\d{2})\)/;
@@ -60,10 +60,21 @@ export function loadContextSources(rootDir: string, settings: AiContextSettings)
   const environment = fs.existsSync(envPath)
     ? parseEnvironmentFacts(parseModuleDescription(fs.readFileSync(envPath, 'utf8')).body)
     : [];
+  const ruleRegistry = readRuleRegistrySource(rootDir, settings);
 
   return {
     core: fs.readFileSync(corePath, 'utf8'),
     modules: readModules(path.join(sourceDir, settings.modulesDir), envPath),
     environment,
+    ...(ruleRegistry === undefined ? {} : { ruleRegistry }),
   };
+}
+
+function readRuleRegistrySource(rootDir: string, settings: AiContextSettings): ContextRuleRegistrySource | undefined {
+  const registryPath = settings.rules.registryPath;
+  if (registryPath === undefined) return undefined;
+  const resolved = path.isAbsolute(registryPath) ? registryPath : path.resolve(rootDir, registryPath);
+  if (!fs.existsSync(resolved)) return { path: registryPath, missing: true };
+
+  return { path: registryPath, raw: fs.readFileSync(resolved, 'utf8') };
 }

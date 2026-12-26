@@ -21,6 +21,7 @@ export interface ContextSources {
   readonly core: string;
   readonly modules: readonly ContextModule[];
   readonly environment: readonly EnvironmentFact[];
+  readonly ruleRegistry?: ContextRuleRegistrySource;
 }
 
 /** RFC pin resolved from the executable manifest (never hand-typed). */
@@ -43,7 +44,52 @@ export type ContextFindingCode =
   | 'hand-typed-pin'
   | 'absolute-path'
   | 'secret-like'
-  | 'stale-env-fact';
+  | 'stale-env-fact'
+  | 'rules-registry-missing'
+  | 'rules-registry-invalid'
+  | 'rule-duplicate-id'
+  | 'rule-duplicate-alias'
+  | 'rule-invalid-field'
+  | 'rule-anchor-missing'
+  | 'rule-verbatim-unknown';
+
+/** Scope of a rule-symbol registry record (`global`, repo-workspace, or pinned org manifest). */
+export type ContextRuleScope = 'global' | 'workspace' | 'org';
+
+/** Severity tier of a rule-symbol registry record. */
+export type ContextRuleTier = 'MUST' | 'SHOULD';
+
+/** One canonical rule-symbol record in the ai-context rule registry. */
+export interface ContextRuleRecord {
+  readonly id: string;
+  readonly scope: ContextRuleScope;
+  readonly tier: ContextRuleTier;
+  readonly title: string;
+  readonly cues: readonly string[];
+  readonly module: string;
+  readonly anchor: string;
+  readonly aliases?: readonly string[];
+}
+
+/** Parsed rule-symbol registry document. */
+export interface ContextRuleRegistry {
+  readonly schemaVersion: string;
+  readonly version?: string;
+  readonly rules: readonly ContextRuleRecord[];
+}
+
+/** Raw rule-registry file read result attached to context sources. */
+export interface ContextRuleRegistrySource {
+  readonly path: string;
+  readonly raw?: string;
+  readonly missing?: boolean;
+}
+
+/** Outcome of parsing/validating a rule registry against loaded context sources. */
+export interface ContextRuleRegistryEvaluation {
+  readonly registry: ContextRuleRegistry | null;
+  readonly findings: readonly ContextFinding[];
+}
 
 /** A single deterministic check result. */
 export interface ContextFinding {

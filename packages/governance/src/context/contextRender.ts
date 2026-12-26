@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { renderRuleDigest } from './contextRules.ts';
 import type { AiContextSettings, ContextSources, RenderedTarget, RfcPin } from './contextTypes.ts';
 
 /** Header stamped on every generated adapter so humans edit `.ai/` sources instead. */
@@ -27,9 +28,15 @@ function renderPinSection(pin: RfcPin): string {
   ].join('\n');
 }
 
-/** Renders the always-loaded (L0) body: core + module index + RFC pins. Pure and deterministic. */
-export function renderContextBody(sources: ContextSources, pin: RfcPin): string {
-  return `${sources.core.trimEnd()}\n\n${renderModuleIndex(sources)}${renderPinSection(pin)}`;
+/** Renders the always-loaded (L0) body: core + optional rule digest + module index + RFC pins. Pure and deterministic. */
+export function renderContextBody(
+  sources: ContextSources,
+  pin: RfcPin,
+  rules?: AiContextSettings['rules'],
+): string {
+  const digest = rules === undefined ? '' : renderRuleDigest(sources, rules);
+  const digestBlock = digest.length > 0 ? `${digest}\n` : '';
+  return `${sources.core.trimEnd()}\n\n${digestBlock}${renderModuleIndex(sources)}${renderPinSection(pin)}`;
 }
 
 /** Wraps the shared body for one vendor adapter kind. */
@@ -46,7 +53,7 @@ export function renderTargets(
   sources: ContextSources,
   pin: RfcPin,
 ): RenderedTarget[] {
-  const body = renderContextBody(sources, pin);
+  const body = renderContextBody(sources, pin, settings.rules);
 
   return settings.targets.map((target) => ({
     kind: target.kind,
