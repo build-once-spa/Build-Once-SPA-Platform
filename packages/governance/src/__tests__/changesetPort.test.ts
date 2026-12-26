@@ -36,6 +36,16 @@ Closes PROJ-123
 ### Sad Paths / Edge Cases
 1. Hard-refresh an unknown route and verify fallback handling.
 
+## Merge Queue
+No ordered merge queue required — test fixture.
+
+## Commands/Method
+npm test — source: fixture; computed: assertion.
+
+## Progress/Checkpoints
+- start: fixture created
+- done: assertion checked
+
 ## Operational Readiness Checklist
 - [x] Rollback: revert changeset cleanly
 - [x] Backward compatibility: additive change with 0.2.0 sunset aliases
