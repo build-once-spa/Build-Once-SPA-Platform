@@ -131,6 +131,8 @@ Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMI
 
 **Rule registry validation (`context check` / `context sync`):** `rules-registry-missing`, `rules-registry-invalid`, `rule-duplicate-id`, `rule-duplicate-alias`, `rule-invalid-field`, `rule-anchor-missing` (requires `<!-- rule:<anchor> -->` marker in the module), `rule-verbatim-unknown`; any error fails `context sync` closed (no adapters written) and returns exit `1`.
 
+**Rule resolver (`context rule resolve <ID>`):** resolves registry ids/aliases to authoritative anchored module text offline (`--compact` one-line; `--json` structured `{requestedId, canonicalId, source, rule, text, warning?}`); `RFC-*` ids resolve via pinned RFC manifest. Exit codes: `0` resolved, `1` unknown/dangling/invalid registry, `2` usage/config error (missing id or `registryPath` unconfigured).
+
 ---
 
 ## Built-In Preset Expansions

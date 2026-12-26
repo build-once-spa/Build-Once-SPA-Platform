@@ -19,7 +19,7 @@ Commands:
   audit-repo-hygiene --repos <owner/repo,...> [--root <dir>] [--config <path>] [--format json|markdown]
   ticket-delivery    --event <pr-opened|pr-merged|verification-failed|fix-pr-opened|live-verified> (--repo <owner/repo> (--issues <1,2> | --from-commit <sha> | --pending-prod) | --work-items <PROJ-123,...>) [--resolve-closing-prs] [--tracker github|jira] [--jira-url <url>] [--tier agentic|dev|qa] [--stage pre-prod|post-prod] [--floor agentic|dev|qa|all] [--verifier <actor>] [--text <str>] [--sha <sha>] [--run-url <url>] [--live-url <url>] [--package <spec>] [--reason <text>] [--dry-run]
   setup-app-secrets  --app-id <id> [--pem <file>] [--orgs <a,b>] [--repos <o/r,...>] [--visibility all|private|selected] [--vault] [--cleanup-pem] [--dry-run]
-  context            <init|sync|check|handoff> [--root <dir>] [--config <path>] [--dry-run] [--report] [--json] [--force] [--notes <file>]   (exit 0 ok / 1 findings / 2 usage or config error)
+  context <init|sync|check|handoff|rule resolve <ID>> [--root <dir>] [--config <path>] [--dry-run] [--report] [--json] [--force] [--notes <file>]
   mcp                [--task-class <read-only-audit|docs-only|code-and-unit-test|ui-surface|cloud-iam-or-ci|release-or-incident>] [--describe] [--compact]
 
 Global output flag:  --compact (1-line pass / delta-only failure output on lint, rfc-score, check-changeset, check-pr, check-quality, coverage-gate)`;

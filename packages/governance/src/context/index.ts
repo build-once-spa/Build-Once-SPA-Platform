@@ -3,6 +3,8 @@
  * @deprecated Moved to `@build-once-spa/agentic`; scheduled for removal in `@build-once-spa/governance@0.2.0` (`RFC-001 §7.4`).
  */
 export { evaluateRuleRegistry, renderRuleDigest } from './contextRules.ts';
+export { resolveContextRule } from './contextRuleResolve.ts';
+export type { ContextRuleResolveOutcome, ContextRuleResolveRequest } from './contextRuleResolve.ts';
 export { checkContext } from './contextCheck.ts';
 export type { ContextCheckInput, ContextCheckResult } from './contextCheck.ts';
 export {

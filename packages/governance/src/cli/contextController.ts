@@ -9,6 +9,7 @@ import { checkContext } from '../context/contextCheck.ts';
 import { buildHandoff, writeHandoff } from '../context/contextHandoff.ts';
 import { initContext } from '../context/contextInit.ts';
 import { renderContextBody, renderForKind } from '../context/contextRender.ts';
+import { resolveContextRule } from '../context/contextRuleResolve.ts';
 import { resolveRfcPin } from '../context/contextPins.ts';
 import { loadContextSources } from '../context/contextSource.ts';
 import { syncContext } from '../context/contextSync.ts';
@@ -16,7 +17,7 @@ import { getOptionalFlag } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
 
-const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff'] as const;
+const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff', 'rule'] as const;
 
 /** Deprecation warning emitted by `build-once-gov context` ahead of removal in `0.2.0` (`RFC-001 §7.4`). */
 export const CONTEXT_DEPRECATION_NOTICE =
@@ -75,7 +76,32 @@ export async function handleContext(event: GovernanceCliEvent): Promise<Governan
     const settings = loaded.config.aiContext;
     const refs = { rootDir, settings, rfcScoreRef: loaded.config.rfcScore.rfcRef };
 
-    const text = (value: string): string | undefined => (json ? undefined : value);
+    const text = (value: string | undefined): string | undefined => (json ? undefined : value);
+
+    if (sub === 'rule') {
+      const action = event.args?.[1];
+      const requestedId = event.args?.[2] ?? getOptionalFlag(event.flags, 'id');
+      if (action !== 'resolve' || !requestedId) {
+        return usageError(`Usage: build-once-gov context rule resolve <ID> [--root <dir>] [--config <path>] [--compact] [--json]`);
+      }
+
+      const outcome = await resolveContextRule({
+        rootDir,
+        settings,
+        rfcScoreRef: loaded.config.rfcScore.rfcRef,
+        requestedId,
+        compact: Boolean(event.flags['compact']),
+        loadManifest: event.services.contextManifestLoader,
+      });
+      const raw = text(outcome.rawText);
+      if (outcome.ok) {
+        return { ...createGovSuccess(outcome.message, outcome.data, 200), ...(raw === undefined ? {} : { rawText: raw }) };
+      }
+
+      const failed = createGovFailure('Rule Resolve Failed', outcome.message, outcome.statusCode, outcome.data);
+      return withExit({ ...failed, ...(raw === undefined ? {} : { rawText: raw }), ...DEPRECATION_META }, outcome.exitCode);
+    }
+
     const wantsReport = Boolean(event.flags['report']);
     const report = wantsReport ? await buildReport(event, rootDir, loaded) : null;
     const reportText = report ? `\n${formatContextReport(report)}` : '';
