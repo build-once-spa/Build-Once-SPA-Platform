@@ -141,6 +141,8 @@ describe('rule registry evaluation and digest rendering', () => {
         { id: 'BAD-01', scope: 'global', tier: 'MAY', title: 'Bad tier', cues: [], module: 'missing', anchor: 'X', aliases: ['CORE-OLD-01'] },
         { id: 'ALIAS-02', scope: 'global', tier: 'SHOULD', title: 'Alias collision', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01', aliases: ['CORE-OLD-01'] },
         { id: 'MISSING-ANCHOR', scope: 'global', tier: 'SHOULD', title: 'Missing anchor', cues: ['ALWAYS'], module: 'communication-core', anchor: 'NOPE' },
+        { id: 'ALIAS-ID-01', scope: 'global', tier: 'SHOULD', title: 'Alias equals active id', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01', aliases: ['WS-TEST-01'] },
+        { id: 'WRONG-ANCHOR', scope: 'global', tier: 'SHOULD', title: 'Anchor in wrong module', cues: ['ALWAYS'], module: 'release', anchor: 'CORE-TEST-01' },
       ]);
       const settings = rulesSettings({ digest: { enabled: true, verbatimIds: ['UNKNOWN-ID'] } });
       const sources = loadContextSources(dir, settings);
@@ -156,6 +158,81 @@ describe('rule registry evaluation and digest rendering', () => {
         'rule-verbatim-unknown',
       ];
       for (const code of expected) assert.ok(codes.includes(code), `expected ${code} in ${codes.join(', ')}`);
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it('should be deterministic across reordered registry input and repeated syncs', async () => {
+    const dir = makeContextRepo();
+    try {
+      writeRuleFixture(dir);
+      const settings = rulesSettings();
+      const first = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      const firstAdapter = fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8');
+      assert.equal(first.entries[0]?.status, 'created');
+      assert.equal(first.findings.length, 0);
+
+      const second = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      assert.equal(second.entries[0]?.status, 'unchanged');
+      assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), firstAdapter);
+
+      const registryPath = path.join(dir, 'rules', 'registry.json');
+      const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8')) as { rules: unknown[] };
+      registry.rules.reverse();
+      fs.writeFileSync(registryPath, JSON.stringify(registry));
+
+      const third = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      assert.equal(third.entries[0]?.status, 'unchanged');
+      assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), firstAdapter);
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it('should preserve existing adapters when the registry becomes invalid', async () => {
+    const dir = makeContextRepo();
+    try {
+      writeRuleFixture(dir);
+      const settings = rulesSettings();
+      await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      const before = fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8');
+
+      fs.writeFileSync(path.join(dir, 'rules', 'registry.json'), '{invalid');
+      const failed = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      assert.equal(failed.entries.length, 0);
+      assert.ok(failed.findings.some((finding) => finding.code === 'rules-registry-invalid'));
+      assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), before);
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it('should render exact digest contract grammar and keep legacy output byte-identical', () => {
+    const dir = makeContextRepo();
+    try {
+      writeRuleFixture(dir);
+      const legacySources = loadContextSources(dir, fixtureSettings());
+      assert.ok(legacySources);
+      const legacyBody = renderContextBody(legacySources, PIN);
+      assert.equal(renderContextBody(legacySources, PIN, DEFAULT_GOVERNANCE_CONFIG.aiContext.rules), legacyBody);
+      assert.doesNotMatch(legacyBody, /Rule digest/);
+
+      const settings = rulesSettings();
+      const sources = loadContextSources(dir, settings);
+      assert.ok(sources);
+      const digest = renderRuleDigest(sources, settings.rules);
+      const expected =
+        '## Rule digest (global; resolve before acting)\n\n' +
+        'Symbols are obligations, not summaries. Before acting on any symbol, resolve its authoritative rule text from the registry (`rules/registry.json`) and its module anchor, or run `build-once-gov context rule resolve <ID>` / `build-once-agentic context rule resolve <ID>`.\n' +
+        'Unresolvable ID → stop and report; never guess.\n\n' +
+        '- `CORE-TEST-01` (MUST; cues: ALWAYS) — Core test rule\n';
+      assert.equal(digest, expected);
+
+      const ids = [...digest.matchAll(/^- `([^`]+)` \((?:MUST|SHOULD); cues: [^)]+\) — .+$/gm)].map((match) => match[1]);
+      assert.deepEqual(ids, ['CORE-TEST-01']);
+      assert.equal(renderRuleDigest(sources, rulesSettings({ digest: { enabled: false, verbatimIds: [] } }).rules), '');
+      assert.equal(renderRuleDigest(sources, rulesSettings({ digest: { enabled: true, verbatimIds: ['CORE-TEST-01'] } }).rules), '');
     } finally {
       cleanup(dir);
     }
