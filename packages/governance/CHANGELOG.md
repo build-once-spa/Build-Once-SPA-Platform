@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.7.1
+
+### Patch Changes
+
+- d60d7dd: Fix closed-issue delivery FSM GraphQL query by removing an extra trailing brace so `closedByPullRequestsReferences` resolves merged closing PRs instead of failing with a GraphQL syntax error.
+
 ## 0.7.0
 
 ### Minor Changes
