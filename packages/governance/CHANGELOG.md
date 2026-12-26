@@ -1,5 +1,17 @@
 # @build-once-spa/governance
 
+## 0.15.0
+
+### Minor Changes
+
+- 96d595d: Extend `aiContext.rules` in `@build-once-spa/governance` with composable `extends` base registries and consumer-injectable `patches` (`add`, `override`, `disable`) across `context sync`, `check`, and `rule resolve` (`#297`).
+- 6479b7b: Add declarative `aiContext.install` configuration contract in `@build-once-spa/governance` and `build-once-agentic context install [--check|--dry-run]` CLI wrapper over `contextInstall` (`#298`).
+- 3d002e0: Surface ordered subtask/stacked-PR remediation guidance, anti-compaction warning, and structured `splitPlan` metadata on `DIFF_SIZE_WARN` and `DIFF_SIZE_MAX` findings (`evaluateChangeset`).
+- dbf8aeb: Reduce default PR diff-size budget thresholds by ~25% (`warnLines: 300`, `maxLines: 750`) and `spa-app` preset `warnLines` (`750` -> `560`, preserving `maxLines: 750` and explicit config overrides).
+- b8f955b: Add configurable `lint.emptyDirs` (`checkEmptyDirectories`) hygiene check flagging empty authored directories during `lint` while ignoring build/cache exclusions and explicit allowlists (`#158`).
+- e255471: Add configurable `lint.siblingPaths` (`checkSiblingRepoPaths`) gate banning hardcoded relative or workstation sibling-repo paths in authored scripts, configs, and workflows (`#266`).
+- 22227ff: Add config-driven `repo sync|check` workflow/PR-template generator (`repoScaffolds`, including build-once split commands and closed-event preview-cleanup concurrency guards) and `check-doc-budget` Markdown word-budget CLI command.
+
 ## 0.14.0
 
 ### Minor Changes
