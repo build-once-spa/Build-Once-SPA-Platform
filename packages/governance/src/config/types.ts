@@ -68,7 +68,6 @@ export interface RfcScoreConfig {
 import type { ChangesetPolicyConfig, PrPolicyConfig } from './changesetPolicyTypes.ts';
 export type {
   ChangesetPolicyConfig,
-  ConditionalPrBodySectionConfig,
   ConventionalTitleConfig,
   DiffSizeBudgetConfig,
   OperationalChecklistDomain,

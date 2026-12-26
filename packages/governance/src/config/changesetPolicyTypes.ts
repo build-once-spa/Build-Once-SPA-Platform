@@ -82,11 +82,8 @@ export interface TicketLinkPolicyConfig {
 
 /** Context-triggered PR-body section required only when matching changed files or labels apply. */
 export interface ConditionalPrBodySectionConfig {
-  readonly section: string;
-  readonly changedFileGlobs?: readonly string[];
-  readonly labelsAny?: readonly string[];
-  readonly mode?: 'warn' | 'error';
-  readonly guidance?: string;
+  readonly section: string; readonly changedFileGlobs?: readonly string[]; readonly labelsAny?: readonly string[];
+  readonly mode?: 'warn' | 'error'; readonly guidance?: string;
 }
 
 /** Unified changeset template, body, title, ticket-link, size, visual evidence, preview testing, checklist, and safety policy. */

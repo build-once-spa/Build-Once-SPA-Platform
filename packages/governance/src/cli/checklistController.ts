@@ -1,11 +1,5 @@
-import {
-  renderConditionalBodySectionsMarkdown,
-  resolveConditionalBodySections,
-} from '../pr/conditionalBodySections.ts';
-import {
-  renderOperationalChecklistMarkdown,
-  resolveOperationalChecklist,
-} from '../pr/operationalChecklist.ts';
+import { renderConditionalBodySectionsMarkdown, resolveConditionalBodySections } from '../pr/conditionalBodySections.ts';
+import { renderOperationalChecklistMarkdown, resolveOperationalChecklist } from '../pr/operationalChecklist.ts';
 import { collectComplianceFiles } from '../rfc/rfcRuleEvaluator.ts';
 import { getCsvFlag, getOptionalFlag } from './flagUtils.ts';
 import { createGovSuccess } from './responses.ts';
@@ -27,31 +21,20 @@ export async function handleRenderChecklist(
   const changedPaths =
     explicitFiles ?? collectComplianceFiles({ rootDir, baseRef });
   const sectionInput = { changedPaths, labels };
+  const sectionConfig = loaded.config.conditionalPrBodySections ?? [];
 
   const resolved = resolveOperationalChecklist(
     changedPaths,
     loaded.config.prPolicy.operationalChecklist,
   );
 
-  const triggeredSections = resolveConditionalBodySections(
-    sectionInput,
-    loaded.config.prPolicy.conditionalPrBodySections,
-  );
-
-  const conditionalMarkdown = renderConditionalBodySectionsMarkdown(
-    sectionInput,
-    loaded.config.prPolicy.conditionalPrBodySections,
-  );
-
+  const conditionalMarkdown = renderConditionalBodySectionsMarkdown(sectionInput, sectionConfig);
   const checklistMarkdown = renderOperationalChecklistMarkdown(
     changedPaths,
     loaded.config.prPolicy.operationalChecklist,
   );
 
-  const markdown = conditionalMarkdown
-    ? `${conditionalMarkdown}\n\n${checklistMarkdown}`
-    : checklistMarkdown;
-
+  const markdown = [conditionalMarkdown, checklistMarkdown].filter(Boolean).join('\n\n');
   const format = getOptionalFlag(event.flags, 'format') ?? 'markdown';
   const rawText = format === 'json' ? undefined : markdown;
 
@@ -61,7 +44,7 @@ export async function handleRenderChecklist(
       changedPaths,
       labels,
       domains: resolved.domains,
-      conditionalSections: triggeredSections.map((rule) => rule.section),
+      conditionalSections: resolveConditionalBodySections(sectionInput, sectionConfig).map((rule) => rule.section),
       markdown,
     },
     200,

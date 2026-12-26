@@ -7,6 +7,7 @@ import {
   evaluateChangeset,
   type ChangesetInput,
 } from '../changeset/index.ts';
+import { validateConditionalBodySections } from '../pr/index.ts';
 import { createGitHubAppTokenProvider } from '../tracker/githubAppAuth.ts';
 import { formatCompactChangeset } from './compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from './flagUtils.ts';
@@ -98,7 +99,9 @@ export async function handleCheckChangeset(event: GovernanceCliEvent): Promise<G
   const effectivePolicy = event.flags['no-ticket-required']
     ? { ...policy, ticketPolicy: { ...policy.ticketPolicy, required: false } }
     : policy;
-  const report = evaluateChangeset(input, effectivePolicy);
+  const baseReport = evaluateChangeset(input, effectivePolicy);
+  const conditional = validateConditionalBodySections(input.body, { changedPaths: (input.changedFiles ?? []).map((file) => file.path), labels: input.labels ?? [] }, loaded.config.conditionalPrBodySections ?? []);
+  const report = { ...baseReport, ok: baseReport.ok && conditional.ok, findings: [...baseReport.findings, ...conditional.findings.map(({ code, severity, message }) => ({ code, severity, message }))] };
   const rawText = event.flags['compact'] ? formatCompactChangeset(report) : undefined;
 
   if (!report.ok) {

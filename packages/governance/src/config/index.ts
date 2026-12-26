@@ -24,7 +24,6 @@ export type {
   AiContextTarget,
   AiContextTargetKind,
   ChangesetPolicyConfig,
-  ConditionalPrBodySectionConfig,
   ConventionalTitleConfig,
   CoverageConfig,
   DeliveryConfig,
@@ -50,3 +49,4 @@ export type {
   TicketSyncConfig,
   VisualEvidencePolicyConfig,
 } from './types.ts';
+export type { ConditionalPrBodySectionConfig } from './changesetPolicyTypes.ts';

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DEFAULT_GOVERNANCE_CONFIG } from './defaults.ts';
+import type { ConditionalPrBodySectionConfig } from './changesetPolicyTypes.ts';
 import { GOVERNANCE_PRESETS, mergeGovernanceConfig } from './presets.ts';
 import type { GovernanceConfig, ResolvedGovernanceConfig } from './types.ts';
 
@@ -14,7 +15,7 @@ export const CONFIG_FILE_CANDIDATES: readonly string[] = Object.freeze([
 
 /** Loaded governance configuration together with provenance metadata. */
 export interface LoadedGovernanceConfig {
-  readonly config: ResolvedGovernanceConfig;
+  readonly config: ResolvedGovernanceConfig & { readonly conditionalPrBodySections?: readonly ConditionalPrBodySectionConfig[] };
   readonly sourcePath: string | null;
   readonly sourceKind: 'ts' | 'mjs' | 'json' | 'package-json' | 'default';
 }
@@ -64,8 +65,8 @@ async function resolveExtendedConfig(
   raw: GovernanceConfig,
   baseDir: string,
   seen: Set<string>,
-): Promise<ResolvedGovernanceConfig> {
-  let resolved = DEFAULT_GOVERNANCE_CONFIG;
+): Promise<ResolvedGovernanceConfig & { conditionalPrBodySections?: readonly ConditionalPrBodySectionConfig[] }> {
+  let resolved: ResolvedGovernanceConfig & { conditionalPrBodySections?: readonly ConditionalPrBodySectionConfig[] } = DEFAULT_GOVERNANCE_CONFIG;
 
   if (raw.extends) {
     const extPath = raw.extends.startsWith('.')
@@ -86,7 +87,9 @@ async function resolveExtendedConfig(
     if (preset) resolved = mergeGovernanceConfig(resolved, preset);
   }
 
-  return mergeGovernanceConfig(resolved, raw);
+  const sections = raw.changesetPolicy?.conditionalPrBodySections ?? raw.prPolicy?.conditionalPrBodySections ?? resolved.conditionalPrBodySections;
+  const merged = mergeGovernanceConfig(resolved, raw);
+  return sections === undefined ? merged : { ...merged, conditionalPrBodySections: sections };
 }
 
 function classifySourceKind(filePath: string): 'ts' | 'mjs' | 'json' {

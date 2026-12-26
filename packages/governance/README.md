@@ -88,18 +88,11 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 > **Delta-First `--compact` Mode & Uniform Kill Switch (`RFC-007`):** Pass `--compact` to `lint`, `rfc-score`, `check-changeset`, `check-pr`, `check-quality`, or `coverage-gate` for 1-line passing summaries and delta-only failures (`>= 10x` lower token burn). Setting `AGENTIC_KILL_SWITCH=1` returns `409 Kill Switch Active` on non-`--dry-run` `ticket-delivery`, `sync-parent-issue`, `setup-app-secrets`, and mutating MCP calls.
 
 ### Handoff Artifact Gate (Offline, Deterministic)
+Pure validators (`validateHandoffArtifacts`, `HANDOFF_ARTIFACT_TEMPLATE`) live in governance; the single CLI surface is `build-once-agentic context handoff --check HANDOFF.md --require all|merge-queue|provenance` / `--template` in agentic (no new top-level validator command).
 
-The pure validators (`validateHandoffArtifacts`, `HANDOFF_ARTIFACT_TEMPLATE`) ship in `@build-once-spa/governance`; the single CLI surface lives on the existing context handoff command in `@build-once-spa/agentic` (no extra top-level validator command):
-
-```bash
-npx build-once-agentic context handoff --check HANDOFF.md --require all
-npx build-once-agentic context handoff --check HANDOFF.md --require merge-queue --json
-npx build-once-agentic context handoff --template
-```
-
-- **One artifact gate (`--require all|merge-queue|provenance`):** the merge-queue rule pack requires a `Merge Queue` section with contiguous numbered linked PR/issue targets, per-target rationale, prerequisites, stop conditions, post-step verification, and an explicit plan-only + fresh-approval reminder; rejects placeholder filler and accepts `no ordered merge queue required` for single-step/independent work. The provenance rule pack requires an observable `Commands/Method` field (commands/queries/scripts + data source/selection criteria + computation method) and `Progress/Checkpoints` with at least two observable checkpoints. `--template` emits a reusable template accepted by the gate.
-- **PR-body fields (context-triggered):** `changesetPolicy.conditionalPrBodySections` declares sections such as `Merge Queue`, `Commands/Method`, and `Progress/Checkpoints` only when matching changed files or labels apply; `render-checklist` emits them dynamically and existing `check-changeset` validates them — no always-present template fields and no bespoke PR parser.
-- **Installed-state drift (local workstation):** in `ai-context`, `npm run install:check` (backed by `scripts/install.ts --check` sharing the install spec builder) compares installed adapters, skills, hooks, and pointers against canonical `dist/*`/source output and exits `1` on drift; it is intentionally local-only and never a remote-CI requirement.
+- **One artifact gate (`--require all|merge-queue|provenance`):** merge-queue requires contiguous numbered linked targets, rationale, prerequisites, stop conditions, post-step verification, and a plan-only fresh-approval reminder (accepts `no ordered merge queue required` for single-step work); provenance requires observable `Commands/Method` plus `Progress/Checkpoints` (>= 2 checkpoints); `--template` emits a passing template.
+- **PR-body fields (context-triggered):** `changesetPolicy.conditionalPrBodySections` adds `Merge Queue` / `Commands/Method` / `Progress/Checkpoints` only when matching changed files or labels apply; `render-checklist` renders them dynamically and `check-changeset` validates them — no always-present template fields or bespoke parser.
+- **Installed-state drift (local workstation):** `ai-context` `npm run install:check` (backed by `scripts/install.ts --check`) compares installed adapters/skills/hooks against canonical output and exits `1` on drift; intentionally local-only, never remote CI.
 
 ---
 

@@ -70,7 +70,7 @@ No visual change: <concise reason>
 
 ## Operational Readiness Checklist
 
-> Generate diff-scoped context sections and this checklist automatically with `npx build-once-gov render-checklist --base origin/main`.
+> Generate diff-scoped context items automatically with `npx build-once-gov render-checklist --base origin/main`.
 
 ### Universal Floor
 - [ ] **Rollback / Revert Path:** Revert PR or roll back deployment/version cleanly without data loss.

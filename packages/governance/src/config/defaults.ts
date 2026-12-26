@@ -69,7 +69,6 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
     'Testing Instructions',
     'Operational Readiness Checklist',
   ],
-  conditionalPrBodySections: [],
   previewCommentMarker: '<!-- build-once-spa-preview-comment -->',
   previewRetentionDays: 14,
   conventionalTitle: {
