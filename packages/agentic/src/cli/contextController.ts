@@ -61,7 +61,7 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
       const sources = loadContextSources(rootDir, settings);
       if (sources) {
         const pin = await resolveRfcPin(rootDir, settings, loaded.config.rfcScore.rfcRef, event.services.contextManifestLoader);
-        const evaluated = resolveProfileReports(sources, measureL0Bytes(sources, pin), profileFlag);
+        const evaluated = resolveProfileReports(sources, measureL0Bytes(sources, pin, settings.rules), profileFlag);
         if (!evaluated.ok) return createErr(evaluated.error, 400, 2);
 
         profileReports = evaluated.profiles;
@@ -79,6 +79,9 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
     if (sub === 'sync') {
       const result = await syncContext({ ...refs, dryRun, loadManifest: event.services.contextManifestLoader });
       if (result.sourceMissing) return createErr('No .ai/core.md found; run `build-once-agentic context init` first.', 400, 2);
+      if (result.findings.some((finding) => finding.severity === 'error')) {
+        return createErr('Context rule registry invalid; sync aborted.', 422, 1, { ...result, report, profileReports });
+      }
 
       const lines = result.entries.map((e) => `${e.status} ${e.path}`).join('\n');
       return createOk('Context synced', { ...result, report, profileReports }, text(`${lines}${reportText}`));

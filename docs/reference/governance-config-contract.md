@@ -124,6 +124,12 @@ Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMI
 | `aiContext.budgets.alwaysLoadedBytes` | `number` | `16384` | Replace | Maximum always-loaded bytes per rendered adapter. |
 | `aiContext.rfc.{manifestPath,ref}` | `string \| undefined` | `undefined` / `rfcScore.rfcRef` | Replace | Manifest source for generated RFC version pins. |
 | `aiContext.handoff.{path,repos,staleEnvDays}` | `string \| string[] \| number` | `'.ai/handoff.md'` / `[]` / `30` | Replace | Volatile `L4` ledger path, tracked repos, and stale-fact warning threshold. |
+| `aiContext.rules.registryPath` | `string \| undefined` | `undefined` (disabled) | Replace | Optional rule-symbol registry JSON path (`id`, `scope`, `tier`, `title`, `cues[]`, `module`, `anchor`, optional one-hop `aliases[]`); configuring it enables the digest unless explicitly disabled. |
+| `aiContext.rules.scope` | `'global' \| 'workspace'` | `'global'` | Replace | Registry rule scope rendered into this adapter pack's digest. |
+| `aiContext.rules.digest.enabled` | `boolean` | `false` default; `true` when `registryPath` set | Replace | Render deterministic `Rule digest (scope; resolve before acting)` section (ordered MUST→SHOULD, id asc) with resolution contract; omitted when no scoped non-verbatim rules exist. |
+| `aiContext.rules.digest.verbatimIds` | `readonly string[]` | `[]` | Replace | Registered IDs kept verbatim in core and excluded from the generated digest; unknown IDs fail `context check` (`rule-verbatim-unknown`). |
+
+**Rule registry validation (`context check` / `context sync`):** `rules-registry-missing`, `rules-registry-invalid`, `rule-duplicate-id`, `rule-duplicate-alias`, `rule-invalid-field`, `rule-anchor-missing` (requires `<!-- rule:<anchor> -->` marker in the module), `rule-verbatim-unknown`; any error fails `context sync` closed (no adapters written) and returns exit `1`.
 
 ---
 

@@ -45,7 +45,7 @@ export async function buildContextReportForCli(
   if (!sources) return null;
 
   const pin = await resolveRfcPin(rootDir, settings, loaded.config.rfcScore.rfcRef, event.services.contextManifestLoader);
-  const l0 = Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin)), 'utf8');
+  const l0 = Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin, settings.rules)), 'utf8');
 
   return buildContextReport(rootDir, settings, sources, l0);
 }

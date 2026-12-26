@@ -160,5 +160,13 @@ export interface ResolvedGovernanceConfig {
       readonly repos: readonly string[];
       readonly staleEnvDays: number;
     };
+    readonly rules: {
+      readonly registryPath?: string;
+      readonly scope: 'global' | 'workspace';
+      readonly digest: {
+        readonly enabled: boolean;
+        readonly verbatimIds: readonly string[];
+      };
+    };
   };
 }

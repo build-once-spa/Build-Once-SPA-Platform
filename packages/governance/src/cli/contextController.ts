@@ -42,7 +42,7 @@ async function buildReport(event: GovernanceCliEvent, rootDir: string, loaded: A
   if (!sources) return null;
 
   const pin = await resolveRfcPin(rootDir, settings, loaded.config.rfcScore.rfcRef, event.services.contextManifestLoader);
-  const l0 = Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin)), 'utf8');
+  const l0 = Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin, settings.rules)), 'utf8');
 
   return buildContextReport(rootDir, settings, sources, l0);
 }
@@ -89,6 +89,10 @@ export async function handleContext(event: GovernanceCliEvent): Promise<Governan
     if (sub === 'sync') {
       const result = await syncContext({ ...refs, dryRun, loadManifest: event.services.contextManifestLoader });
       if (result.sourceMissing) return usageError('No .ai/core.md found; run `build-once-gov context init` first.');
+      if (result.findings.some((finding) => finding.severity === 'error')) {
+        const detail = result.findings.map((finding) => `${finding.code} ${finding.path}: ${finding.message}`).join('\n');
+        return withExit(createGovFailure('Context Rule Registry Invalid', 'Context sync aborted due to rule registry findings.', 422, { ...result, report, ...DEPRECATION_META }, json ? undefined : detail), 1);
+      }
       const lines = result.entries.map((e) => `${e.status} ${e.path}`).join('\n');
 
       return createGovSuccess('Context synced', { ...result, report, ...DEPRECATION_META }, 200, text(`${lines}${reportText}`));

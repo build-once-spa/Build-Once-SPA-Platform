@@ -96,6 +96,6 @@ export async function handleRenderProfile(
 }
 
 /** Computes always-loaded L0 byte length for profile evaluation. */
-export function measureL0Bytes(sources: ContextSources, pin: RfcPin): number {
-  return Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin)), 'utf8');
+export function measureL0Bytes(sources: ContextSources, pin: RfcPin, rules?: Parameters<typeof renderContextBody>[2]): number {
+  return Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin, rules)), 'utf8');
 }

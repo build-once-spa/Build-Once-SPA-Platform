@@ -1,4 +1,22 @@
-import type { GovernanceConfig, ResolvedGovernanceConfig } from './types.ts';
+import type { AiContextRulesConfig, GovernanceConfig, ResolvedGovernanceConfig } from './types.ts';
+
+/** Merges the optional `rules` overlay onto resolved default rule-digest settings. */
+function mergeRules(
+  base: ResolvedGovernanceConfig['aiContext']['rules'],
+  override?: AiContextRulesConfig,
+): ResolvedGovernanceConfig['aiContext']['rules'] {
+  if (!override) return base;
+  const registryPath = override.registryPath ?? base.registryPath;
+  const scope = override.scope ?? base.scope;
+  const enabled = override.digest?.enabled ?? (override.registryPath !== undefined ? true : base.digest.enabled);
+  const verbatimIds = override.digest?.verbatimIds ? [...override.digest.verbatimIds] : base.digest.verbatimIds;
+
+  return {
+    ...(registryPath === undefined ? {} : { registryPath }),
+    scope,
+    digest: { enabled, verbatimIds },
+  };
+}
 
 /** Merges the optional `aiContext` overlay onto resolved defaults; an absent overlay leaves the baseline untouched. */
 export function mergeAiContext(
@@ -28,5 +46,6 @@ export function mergeAiContext(
       repos: override.handoff?.repos ?? base.handoff.repos,
       staleEnvDays: override.handoff?.staleEnvDays ?? base.handoff.staleEnvDays,
     },
+    rules: mergeRules(base.rules, override.rules),
   };
 }
