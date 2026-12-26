@@ -66,7 +66,7 @@ export interface ApplyClosedIssueDeliveryResult {
 }
 
 const CLOSED_ISSUE_QUERY =
-  'query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){issue(number:$number){state stateReason labels(first:30){nodes{name}} closedByPullRequestsReferences(first:10){nodes{number url merged mergeCommit{oid} title repository{nameWithOwner}}}}}}}';
+  'query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){issue(number:$number){state stateReason labels(first:30){nodes{name}} closedByPullRequestsReferences(first:10){nodes{number url merged mergeCommit{oid} title repository{nameWithOwner}}}}}}';
 
 interface ClosedIssuePayload {
   readonly data?: {
