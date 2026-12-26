@@ -44,12 +44,16 @@ test('supports dry-run, apply across opencode/gemini/registry, cleanupPaths, and
   const legacyDir = path.join(home, '.gemini', 'config', 'context');
   fs.mkdirSync(path.join(repo, 'dist'), { recursive: true });
   fs.mkdirSync(path.join(repo, 'rules'), { recursive: true });
+  fs.mkdirSync(path.join(repo, 'modules'), { recursive: true });
+  fs.mkdirSync(path.join(repo, 'base-modules'), { recursive: true });
   fs.mkdirSync(path.join(repo, 'skills', 'demo'), { recursive: true });
   fs.mkdirSync(legacyDir, { recursive: true });
   fs.writeFileSync(path.join(legacyDir, 'stale.md'), 'old\n', 'utf8');
   fs.writeFileSync(path.join(repo, 'dist', 'AGENTS.global.md'), '# OpenCode\n', 'utf8');
   fs.writeFileSync(path.join(repo, 'dist', 'GEMINI.global.md'), '# Gemini\n', 'utf8');
   fs.writeFileSync(path.join(repo, 'rules', 'registry.json'), '{"rules":[]}\n', 'utf8');
+  fs.writeFileSync(path.join(repo, 'modules', 'core-rules.md'), '# Core Rules\n', 'utf8');
+  fs.writeFileSync(path.join(repo, 'base-modules', 'docs-tooling.md'), '# Docs Tooling\n', 'utf8');
   fs.writeFileSync(path.join(repo, 'skills', 'demo', 'SKILL.md'), '# Demo Skill\n', 'utf8');
 
   fs.writeFileSync(
@@ -65,7 +69,11 @@ test('supports dry-run, apply across opencode/gemini/registry, cleanupPaths, and
             { from: 'dist/GEMINI.global.md', harness: 'gemini' },
             { from: 'rules/registry.json', registryTarget: true },
           ],
-          directories: [{ from: 'skills', to: '~/.gemini/config/skills' }],
+          directories: [
+            { from: 'skills', to: '~/.gemini/config/skills' },
+            { from: 'modules', to: '~/.config/ai-context/modules' },
+            { from: 'base-modules', to: '~/.config/ai-context/base-modules' },
+          ],
           pointers: [{ path: 'TASKS.md', content: '# Pointer\n' }],
           cleanupPaths: ['~/.gemini/config/context'],
         },
@@ -84,12 +92,21 @@ test('supports dry-run, apply across opencode/gemini/registry, cleanupPaths, and
   assert.equal(fs.existsSync(path.join(home, '.config', 'opencode', 'AGENTS.md')), true);
   assert.equal(fs.existsSync(path.join(home, '.gemini', 'GEMINI.md')), true);
   assert.equal(fs.existsSync(path.join(home, '.config', 'ai-context', 'rules', 'registry.json')), true);
+  assert.equal(fs.existsSync(path.join(home, '.config', 'ai-context', 'modules', 'core-rules.md')), true);
+  assert.equal(fs.existsSync(path.join(home, '.config', 'ai-context', 'base-modules', 'docs-tooling.md')), true);
   assert.equal(fs.existsSync(path.join(ws, 'TASKS.md')), true);
   assert.equal(fs.existsSync(legacyDir), false);
 
   const checkClean = await dispatchAgenticCli(['context', 'install', '--check'], { cwd: repo });
   assert.equal(checkClean.ok, true);
   assert.equal(checkClean.statusCode, 200);
+
+  fs.writeFileSync(path.join(home, '.config', 'ai-context', 'base-modules', 'docs-tooling.md'), '# Drifted Module\n', 'utf8');
+  const checkModuleDrift = await dispatchAgenticCli(['context', 'install', '--check'], { cwd: repo });
+  assert.equal(checkModuleDrift.ok, false);
+  assert.equal(checkModuleDrift.exitCode, 1);
+  fs.writeFileSync(path.join(repo, 'base-modules', 'docs-tooling.md'), '# Docs Tooling\n', 'utf8');
+  await dispatchAgenticCli(['context', 'install', '--json'], { cwd: repo });
 
   fs.writeFileSync(path.join(home, '.config', 'opencode', 'AGENTS.md'), '# Drifted\n', 'utf8');
   const checkDrift = await dispatchAgenticCli(['context', 'install', '--check'], { cwd: repo });

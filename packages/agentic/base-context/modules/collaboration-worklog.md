@@ -9,7 +9,7 @@ description: Ticket-first flow, human gates, visible work logs, merge queues, ha
 ## Tickets & human gates
 
 - Create or claim the atomic issue in the repository where code changes live before opening a PR; link contributor PRs with `Closes owner/repo#N`.
-- Leave backlog tickets unassigned during planning; share a concise plan with ticket links and an approval question, then end the turn. Assign the owner only when implementation starts, before branch/code/PR.
+- For ALL multi-step tasks and file creation/edits (including ad-hoc desktop/non-repo tasks and unassigned repo tickets; trivial single-question Q&A exempt), share a concise numbered plan + approval question and end the turn before execution. Leave backlog tickets unassigned during planning and assign the owner only when repo implementation starts.
 - Treat irreversible Zone 1 actions (merges, publishes, tags, installs) as requiring fresh, single-use, target-specific user approval after reporting target and verification; never infer approval from "finish", plan approval, or green CI. Stop at the Zone 2 handoff boundary instead of merging in the same run.
 - Respect repository workflow DAG and branch-protection gates; do not self-apply ticket, effort, or visual-evidence exemptions (`RFC-001-TICKET-FIRST-MANDATORY`, `RFC-005-PR-VISUAL-EVIDENCE`).
 
@@ -25,9 +25,9 @@ description: Ticket-first flow, human gates, visible work logs, merge queues, ha
 <!-- rule:RFC-006-HANDOFF-LEDGER -->
 ## Visible progress & handoffs
 
-- Report checkpoints with `Running`, `Why`, `Result/evidence`, and `Next`, separated by clear `---` delimiters; include executed script links and command summaries without fabricating progress.
+- Emit 3-line `Running`/`Why`/`Next` summaries before material tool calls and report milestones as `Checkpoint # - title` with separate `Running`, `Why`, `Result/evidence`, and `Next` bold lines separated by `---` delimiters (`MUST`; trivial Q&A exempt); include executed script links and command summaries without fabricating progress.
 - Link every concrete reference on first occurrence (issues, PRs, files, RFC sections, commits, URLs) with clickable links; keep URLs/commands flush-left and never embed secrets.
-- Keep session state in an L4 handoff ledger outside the always-loaded core; refresh it at model switch, compaction, handback, and session end, and declare one writer per working tree (`RFC-006-COLLAB-CLAIMS`).
+- Keep session state in an L4 handoff ledger outside the always-loaded core; refresh it at model switch, compaction, handback, session end, and `<= 24h` during active waves, declaring one writer per working tree (`RFC-006-COLLAB-CLAIMS`).
 
 <!-- rule:RFC-004-WORKSTATION-TEARDOWN-HYGIENE -->
 ## Workstation hygiene
