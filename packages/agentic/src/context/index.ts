@@ -103,7 +103,12 @@ import {
   type ResolvedWorkLogConfig,
 } from '@build-once-spa/governance';
 
-import { AGENTIC_BASE_CONTEXT_DIR, resolveAgenticBaseContextDir } from './baseContext.ts';
+import {
+  AGENTIC_BASE_CONTEXT_DIR,
+  AGENTIC_BASE_RULES_REGISTRY_PATH,
+  resolveAgenticBaseContextDir,
+  resolveAgenticBaseRulesRegistryPath,
+} from './baseContext.ts';
 
 /** Identity helper providing type-safe autocomplete for `build-once-spa.config.ts` agentic sections. */
 export function defineAgenticConfig(config: GovernanceConfig): GovernanceConfig {
@@ -113,7 +118,9 @@ export function defineAgenticConfig(config: GovernanceConfig): GovernanceConfig 
 export {
   HANDOFF_ARTIFACT_TEMPLATE,
   AGENTIC_BASE_CONTEXT_DIR,
+  AGENTIC_BASE_RULES_REGISTRY_PATH,
   resolveAgenticBaseContextDir,
+  resolveAgenticBaseRulesRegistryPath,
   ContextBundleError,
   analyzeContextDuplicates,
   buildContextBundle,

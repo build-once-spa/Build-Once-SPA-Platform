@@ -87,13 +87,21 @@ function readPackFromDir(dir: string, settings: AiContextSettings): ContextPack 
   };
 }
 
+function readRegistryEntry(rootDir: string, entryPath: string): ContextRuleRegistrySource {
+  const resolved = path.isAbsolute(entryPath) ? entryPath : path.resolve(rootDir, entryPath);
+  if (!fs.existsSync(resolved)) return { path: entryPath, missing: true };
+
+  return { path: entryPath, raw: fs.readFileSync(resolved, 'utf8') };
+}
+
 function readRuleRegistrySource(rootDir: string, settings: AiContextSettings): ContextRuleRegistrySource | undefined {
   const registryPath = settings.rules.registryPath;
   if (registryPath === undefined) return undefined;
-  const resolved = path.isAbsolute(registryPath) ? registryPath : path.resolve(rootDir, registryPath);
-  if (!fs.existsSync(resolved)) return { path: registryPath, missing: true };
+  return readRegistryEntry(rootDir, registryPath);
+}
 
-  return { path: registryPath, raw: fs.readFileSync(resolved, 'utf8') };
+function readExtendedRuleRegistries(rootDir: string, settings: AiContextSettings): readonly ContextRuleRegistrySource[] {
+  return (settings.rules.extends ?? []).map((entryPath) => readRegistryEntry(rootDir, entryPath));
 }
 
 function readExtendedPacks(
@@ -132,6 +140,7 @@ function composeSources(
   packs: readonly ContextPack[],
   local: ContextPack,
   ruleRegistry: ContextRuleRegistrySource | undefined,
+  extendedRuleRegistries: readonly ContextRuleRegistrySource[],
 ): ContextSources {
   const ordered = [...packs, local];
   const core = `${ordered.map((pack) => pack.core.replace(/\s+$/, '')).filter((text) => text.length > 0).join('\n\n')}\n`;
@@ -148,6 +157,7 @@ function composeSources(
     modules,
     environment: [...envMap.values()],
     ...(ruleRegistry === undefined ? {} : { ruleRegistry }),
+    ...(extendedRuleRegistries.length === 0 ? {} : { extendedRuleRegistries }),
   };
 }
 
@@ -157,7 +167,9 @@ export function loadExtendedContextSources(rootDir: string, settings: AiContextS
   if (!local) return { sources: null, findings: [] };
 
   const ruleRegistry = readRuleRegistrySource(rootDir, settings);
+  const extendedRuleRegistries = readExtendedRuleRegistries(rootDir, settings);
   const extended = readExtendedPacks(rootDir, settings);
+
   if (settings.extends.length === 0) {
     return {
       sources: {
@@ -165,13 +177,14 @@ export function loadExtendedContextSources(rootDir: string, settings: AiContextS
         modules: local.modules,
         environment: local.environment,
         ...(ruleRegistry === undefined ? {} : { ruleRegistry }),
+        ...(extendedRuleRegistries.length === 0 ? {} : { extendedRuleRegistries }),
       },
       findings: [],
     };
   }
 
   return {
-    sources: composeSources(extended.packs, local, ruleRegistry),
+    sources: composeSources(extended.packs, local, ruleRegistry, extendedRuleRegistries),
     findings: extended.findings,
   };
 }

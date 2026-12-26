@@ -1,4 +1,5 @@
 import type { ResolvedAiContextInstallConfig } from './contextInstallTypes.ts';
+import type { ResolvedAiContextRulesConfig } from './contextRulesTypes.ts';
 import type { ResolvedLintEmptyDirsConfig } from './emptyDirsPolicyTypes.ts';
 import type { ResolvedLintSiblingPathsConfig } from './lintPolicyTypes.ts';
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
@@ -175,14 +176,7 @@ export interface ResolvedGovernanceConfig {
       readonly repos: readonly string[];
       readonly staleEnvDays: number;
     };
-    readonly rules: {
-      readonly registryPath?: string;
-      readonly scope: 'global' | 'workspace';
-      readonly digest: {
-        readonly enabled: boolean;
-        readonly verbatimIds: readonly string[];
-      };
-    };
+    readonly rules: ResolvedAiContextRulesConfig;
     readonly bundle: {
       readonly output: string;
       readonly header: string;

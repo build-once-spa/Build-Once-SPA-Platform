@@ -1,4 +1,10 @@
 import type { AiContextInstallConfig } from './contextInstallTypes.ts';
+import type {
+  AiContextRuleDigestConfig,
+  AiContextRulesConfig,
+  ContextRulePatch,
+  ContextRuleRecord,
+} from './contextRulesTypes.ts';
 import type { LintEmptyDirsConfig } from './emptyDirsPolicyTypes.ts';
 import type { LintSiblingPathsConfig } from './lintPolicyTypes.ts';
 import type { TargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
@@ -175,18 +181,7 @@ export interface AiContextHandoffConfig {
   readonly staleEnvDays?: number;
 }
 
-/** Optional rule-symbol registry + L0 digest settings for agent rules. */
-export interface AiContextRuleDigestConfig {
-  readonly enabled?: boolean;
-  readonly verbatimIds?: readonly string[];
-}
-
-/** Optional rule registry configuration; omit to keep legacy prose-only context behavior. */
-export interface AiContextRulesConfig {
-  readonly registryPath?: string;
-  readonly scope?: 'global' | 'workspace';
-  readonly digest?: AiContextRuleDigestConfig;
-}
+export type { AiContextRuleDigestConfig, AiContextRulesConfig, ContextRulePatch, ContextRuleRecord };
 
 /** Portable AI context pack configuration (RFC-006): one source, generated vendor adapters. */
 export interface AiContextConfig {
