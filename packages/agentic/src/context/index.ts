@@ -67,6 +67,8 @@ import {
   type ResolvedWorkLogConfig,
 } from '@build-once-spa/governance';
 
+import { AGENTIC_BASE_CONTEXT_DIR, resolveAgenticBaseContextDir } from './baseContext.ts';
+
 /** Identity helper providing type-safe autocomplete for `build-once-spa.config.ts` agentic sections. */
 export function defineAgenticConfig(config: GovernanceConfig): GovernanceConfig {
   return defineGovernanceConfig(config);
@@ -74,6 +76,8 @@ export function defineAgenticConfig(config: GovernanceConfig): GovernanceConfig 
 
 export {
   HANDOFF_ARTIFACT_TEMPLATE,
+  AGENTIC_BASE_CONTEXT_DIR,
+  resolveAgenticBaseContextDir,
   buildContextReport,
   buildHandoff,
   checkContext,

@@ -37,8 +37,10 @@ These are measured on one real workstation and repo set. Anything not measured i
 
 ```mermaid
 flowchart LR
-  A[".ai/core.md (L0, at most 16,384 B)"] --> R["context sync (pure, deterministic)"]
-  B[".ai/modules/*.md (on demand)"] --> R
+  S["Base context pack (shared, package asset)<br/>core.md + anchored modules"] --> X["aiContext.extends composition<br/>base cores -> local core; modules/facts merge"]
+  A[".ai/core.md (local L0 overlay)"] --> X
+  B[".ai/modules/*.md (local on demand)"] --> X
+  X --> R["context sync (pure, deterministic)"]
   M["RFC manifest (pin)"] --> R
   R --> G1["AGENTS.md"]
   R --> G2["CLAUDE.md"]
@@ -47,6 +49,8 @@ flowchart LR
   C["context check"] -. "drift, budget, pins, paths, secrets" .-> G1
   H["context handoff"] --> L[".ai/handoff.md (gitignored)"]
 ```
+
+- **Layer model:** normative org rules stay in the pinned `engineering-rfcs` manifest; the shared base pack (`packages/agentic/base-context`, shipped in the package) carries the generic engineering/verification/security/collaboration baseline with anchored on-demand modules; each repo's `.ai/` overlay keeps only repo/personal deltas. Composition is deterministic: base packs in `extends` order, then local sources (local modules win on name collisions), composed output counted against the `16,384 B` global / `8,192 B` workspace budgets, and duplicate rule text/golden hash/anchor validation enforced by tests.
 
 - `build-once-gov context init` scaffolds `.ai/core.md` and `.ai/modules/environment.md` and gitignores the ledger. It never overwrites without `--force`.
 - `context sync` renders every configured target with an identical body plus a generated header. RFC pins come from the manifest.
@@ -61,7 +65,7 @@ Assumptions: solo principal plus agents, $135/hr blended rate, one platform repo
 
 | Dimension | Before (status quo) | After (this feature) |
 | :--- | :--- | :--- |
-| Platform `AGENTS.md` size | 3,631 B, hand-edited | 4,624 B always-loaded total (28% of the 16,384 B budget), generated |
+| Platform `AGENTS.md` size | 3,631 B, hand-edited | 5,613 B always-loaded total (34% of the 16,384 B budget), generated from shared base pack + local overlay |
 | RFC pins | 3 of 3 verifiable pins stale | read from manifest `v2.17`, 0 hand-typed (check rejects them) |
 | Vendor adapters | 1 (`AGENTS.md`) | 3 generated (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), 0 drift |
 | Truncation risk | none detected here, 38.7% loss measured on the 37.5 KB global file | hard gate at 16,384 B |

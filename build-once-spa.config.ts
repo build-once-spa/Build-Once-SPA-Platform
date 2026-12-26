@@ -96,6 +96,7 @@ export default defineGovernanceConfig({
     },
   },
   aiContext: {
+    extends: ['packages/agentic/base-context'],
     targets: [
       { kind: 'agents-md', path: 'AGENTS.md' },
       { kind: 'claude-md', path: 'CLAUDE.md' },
