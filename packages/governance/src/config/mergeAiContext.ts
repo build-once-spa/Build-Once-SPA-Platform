@@ -1,5 +1,6 @@
 import { DEFAULT_CONTEXT_BUNDLE_CONFIG, DEFAULT_CONTEXT_DUPLICATES_CONFIG } from './contextToolsDefaults.ts';
 import type { AiContextBundleConfig, AiContextDuplicatesConfig } from './contextToolsTypes.ts';
+import type { AiContextCoverageConfig } from './contextVerificationTypes.ts';
 import type { AiContextRulesConfig, GovernanceConfig, ResolvedGovernanceConfig } from './types.ts';
 
 /** Merges the optional `rules` overlay onto resolved default rule-digest settings. */
@@ -60,6 +61,35 @@ function mergeDuplicates(
   };
 }
 
+/** Merges optional coverage settings; omitted fields use base values or documented defaults. */
+function mergeCoverage(
+  base: ResolvedGovernanceConfig['aiContext']['coverage'],
+  override?: AiContextCoverageConfig,
+): ResolvedGovernanceConfig['aiContext']['coverage'] {
+  if (!override) return base;
+  const equivalencePath = override.equivalencePath ?? base?.equivalencePath;
+  const tasks = override.tasks ?? base?.tasks;
+  const provenance = override.provenance ?? base?.provenance;
+  const externalRoot = provenance?.externalRoot;
+
+  return {
+    sourceDirs: [...override.sourceDirs],
+    sourceExtensions: [...(override.sourceExtensions ?? base?.sourceExtensions ?? ['.md'])],
+    archives: override.archives.map((archive) => ({ ...archive })),
+    ...(equivalencePath === undefined ? {} : { equivalencePath }),
+    ...(tasks === undefined ? {} : { tasks: { file: tasks.file, headingsFile: tasks.headingsFile } }),
+    ...(provenance === undefined
+      ? {}
+      : {
+          provenance: {
+            file: provenance.file,
+            externalPrefixes: [...(provenance.externalPrefixes ?? [])],
+            ...(externalRoot === undefined ? {} : { externalRoot }),
+          },
+        }),
+  };
+}
+
 /** Merges the optional `aiContext` overlay onto resolved defaults; an absent overlay leaves the baseline untouched. */
 export function mergeAiContext(
   base: ResolvedGovernanceConfig['aiContext'],
@@ -92,5 +122,6 @@ export function mergeAiContext(
     rules: mergeRules(base.rules, override.rules),
     bundle: mergeBundle(base.bundle, override.bundle),
     duplicates: mergeDuplicates(base.duplicates, override.duplicates),
+    coverage: mergeCoverage(base.coverage, override.coverage),
   };
 }

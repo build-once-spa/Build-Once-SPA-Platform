@@ -77,6 +77,11 @@ export type {
   ContextDuplicatesSettings,
 } from './contextDuplicates.ts';
 export {
+  evaluateContextCoverage,
+  formatContextCoverageReport,
+} from './contextCoverage.ts';
+export type { ContextCoverageReport, ContextCoverageSettings } from './contextCoverage.ts';
+export {
   loadContextSources,
   loadExtendedContextSources,
   parseEnvironmentFacts,

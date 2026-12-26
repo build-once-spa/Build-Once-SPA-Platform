@@ -60,4 +60,10 @@ export type {
   ContextBundleSectionConfig,
   ContextDuplicateIgnorePair,
 } from './contextToolsTypes.ts';
+export type {
+  AiContextCoverageConfig,
+  ContextCoverageArchiveConfig,
+  ContextCoverageProvenanceConfig,
+  ContextCoverageTasksConfig,
+} from './contextVerificationTypes.ts';
 export type { ConditionalPrBodySectionConfig } from './changesetPolicyTypes.ts';
