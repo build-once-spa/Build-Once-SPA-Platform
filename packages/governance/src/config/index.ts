@@ -7,11 +7,14 @@ export type {
   ContextRuleTier,
   ResolvedAiContextRulesConfig,
 } from './contextRulesTypes.ts';
+export { DEFAULT_SIBLING_PATHS_CONFIG } from './lintPolicyTypes.ts';
+export type { LintSiblingPathsConfig, ResolvedLintSiblingPathsConfig } from './lintPolicyTypes.ts';
 export {
   DEFAULT_AI_CONTEXT_CONFIG,
   DEFAULT_CHANGESET_POLICY,
   DEFAULT_COVERAGE_THRESHOLDS,
   DEFAULT_DELIVERY_CONFIG,
+  DEFAULT_DOC_BUDGET_CONFIG,
   DEFAULT_GOVERNANCE_CONFIG,
   DEFAULT_LINT_CONFIG,
   DEFAULT_PR_POLICY,

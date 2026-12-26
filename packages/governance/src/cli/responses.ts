@@ -8,6 +8,8 @@ Commands:
   rfc-rules          <list|resolve|diff|validate|migration-map> [--root <dir>] [--config <path>] [--rfc-source <path|url>] [--rfc-repo <owner/repo>] [--ref <tag>] [--id <ruleId>] [--from <ref|path>] [--to <ref|path>] [--check-references] [--fail-on-references] [--format json|markdown]
   rfc-score          [--root <dir>] [--config <path>] [--rfc-source <path|url>] [--rfc-repo <owner/repo>] [--ref <tag>] [--base <gitRef>] [--all] [--language <lang>] [--runtime <rt>] [--typing-strictness <0..1|alias>] [--sarif-in <paths>] [--fail-under 85] [--warn-under 95] [--warn-only] [--allow-floating-ref] [--strict-remote] [--ai-advisory] [--format json|markdown] [--markdown-out <file>] [--sarif-out <file>]
   check-quality      [--root <dir>] [--config <path>]
+  check-doc-budget   [--root <dir>] [--config <path>] [--max-words 2500]
+  repo               <sync|check> [--root <dir>] [--config <path>] [--dry-run]
   check-changeset    [--provider github-pr|gitlab-mr|local-git] [--project <group/repo> --mr <iid> --gitlab-url <url>] [--repo <owner/repo> --pr <num>] [--base <gitRef>] [--title <str>] [--body <str>] [--body-file <path>] [--labels <a,b>] [--no-ticket-required]
   check-pr           (deprecated alias for check-changeset; sunset 0.2.0) [--root <dir>] [--config <path>] [--title <str>] [--body <str>] [--body-file <path>] [--author <login>] [--head-branch <name>] [--labels <a,b>] [--repo <owner/repo> --pr <num>] [--no-ticket-required]
   render-checklist   [--root <dir>] [--config <path>] [--files <a,b>] [--base <gitRef>] [--labels <a,b>] [--format markdown|json]

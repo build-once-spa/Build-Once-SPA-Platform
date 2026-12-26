@@ -4,6 +4,7 @@ import type {
   ContextRulePatch,
   ContextRuleRecord,
 } from './contextRulesTypes.ts';
+import type { LintSiblingPathsConfig } from './lintPolicyTypes.ts';
 import type { TargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { AiContextBundleConfig, AiContextDuplicatesConfig } from './contextToolsTypes.ts';
 import type { AiContextCoverageConfig, AiContextHooksConfig } from './contextVerificationTypes.ts';
@@ -11,6 +12,9 @@ import type { DeliveryState } from '../tracker/deliveryTypes.ts';
 import type { BoardParityMode } from '../tracker/boardSyncPolicy.ts';
 import type { PriorityScoreMode } from '../tracker/priorityScorePolicy.ts';
 import type { DeliveryConfig, DeliveryVerificationConfig, VerificationFloor, VerificationTier } from '../tracker/verificationLedger.ts';
+import type { DocBudgetConfig, RepoScaffoldsConfig } from '../scaffolds/types.ts';
+
+export type { DocBudgetConfig, RepoScaffoldsConfig };
 
 export type { ResolvedGovernanceConfig } from './resolvedTypes.ts';
 export type { DeliveryConfig, DeliveryVerificationConfig, VerificationFloor, VerificationTier };
@@ -45,6 +49,7 @@ export interface LintConfig {
   readonly forbiddenImports?: readonly string[];
   readonly boundaryDirs?: LintBoundaryDirsConfig;
   readonly readability?: ReadabilityConfig;
+  readonly siblingPaths?: LintSiblingPathsConfig;
 }
 
 /** Parameterized coverage floor and glob policy for Node's native coverage runner. */
@@ -224,4 +229,6 @@ export interface GovernanceConfig {
   readonly delivery?: DeliveryConfig;
   readonly aiContext?: AiContextConfig;
   readonly workLog?: WorkLogSetting;
+  readonly repoScaffolds?: RepoScaffoldsConfig;
+  readonly docBudget?: DocBudgetConfig;
 }

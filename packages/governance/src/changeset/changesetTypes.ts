@@ -1,3 +1,5 @@
+import type { DiffSizeRemediation } from '../pr/diffRemediation.ts';
+
 /** Supported code-hosting and local diff providers for `ChangesetProviderAdapter`. */
 export type ChangesetProviderKind = 'github-pr' | 'gitlab-mr' | 'local-git';
 
@@ -77,6 +79,7 @@ export interface ChangesetReport {
   readonly detectedTicketRefs: readonly string[];
   readonly countedDiffLines: number;
   readonly findings: readonly ChangesetFinding[];
+  readonly remediation?: DiffSizeRemediation;
 }
 
 /** Provider-agnostic port implemented by GitHub PR, GitLab MR, and local git diff adapters. */

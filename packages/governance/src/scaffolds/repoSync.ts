@@ -1,0 +1,123 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import type { ResolvedGovernanceConfig } from '../config/resolvedTypes.ts';
+import { renderPrTemplate } from './prTemplate.ts';
+import type {
+  PlannedScaffoldFile,
+  RepoScaffoldCheckReport,
+  RepoScaffoldSyncReport,
+  ScaffoldDriftItem,
+} from './types.ts';
+import { renderPreviewCleanupWorkflow } from './previewCleanupWorkflow.ts';
+import {
+  renderMergeGateWorkflow,
+  renderTicketSyncWorkflow,
+  renderVerifyWorkflow,
+} from './workflows.ts';
+
+/** Plans all enabled generated workflows and PR templates from resolved governance config. */
+export function planRepoScaffolds(config: ResolvedGovernanceConfig): PlannedScaffoldFile[] {
+  const planned: PlannedScaffoldFile[] = [];
+  const wf = config.repoScaffolds?.workflows;
+
+  if (wf?.mergeGate && wf.mergeGate.enabled !== false) {
+    planned.push({
+      kind: 'merge-gate',
+      path: wf.mergeGate.path ?? '.github/workflows/pr-merge-gate.yml',
+      content: renderMergeGateWorkflow(wf.mergeGate),
+    });
+  }
+
+  if (wf?.ticketSync && wf.ticketSync.enabled !== false) {
+    planned.push({
+      kind: 'ticket-sync',
+      path: wf.ticketSync.path ?? '.github/workflows/ticket-sync.yml',
+      content: renderTicketSyncWorkflow(wf.ticketSync),
+    });
+  }
+
+  if (wf?.verify && wf.verify.enabled !== false) {
+    planned.push({
+      kind: 'verify',
+      path: wf.verify.path ?? '.github/workflows/verify.yml',
+      content: renderVerifyWorkflow(wf.verify),
+    });
+  }
+
+  if (wf?.previewCleanup && wf.previewCleanup.enabled !== false) {
+    const defaultPath =
+      wf.previewCleanup.provider === 'firebase-hosting'
+        ? '.github/workflows/firebase-hosting.yml'
+        : '.github/workflows/spa-preview.yml';
+    planned.push({
+      kind: 'preview-cleanup',
+      path: wf.previewCleanup.path ?? defaultPath,
+      content: renderPreviewCleanupWorkflow(wf.previewCleanup),
+    });
+  }
+
+  const prTpl = config.repoScaffolds?.prTemplate;
+  if (prTpl && prTpl.enabled !== false) {
+    planned.push({
+      kind: 'pr-template',
+      path: prTpl.path ?? '.github/PULL_REQUEST_TEMPLATE.md',
+      content: renderPrTemplate(config.changesetPolicy, prTpl),
+    });
+  }
+
+  return planned;
+}
+
+/** Checks planned repository workflows and PR templates against disk without mutating files. */
+export function checkRepoScaffolds(
+  rootDir: string,
+  config: ResolvedGovernanceConfig,
+): RepoScaffoldCheckReport {
+  const resolvedRoot = path.resolve(rootDir);
+  const planned = planRepoScaffolds(config);
+  const drift: ScaffoldDriftItem[] = [];
+
+  for (const item of planned) {
+    const fullPath = path.join(resolvedRoot, item.path);
+    if (!fs.existsSync(fullPath)) {
+      drift.push({ kind: item.kind, path: item.path, status: 'missing' });
+      continue;
+    }
+
+    if (fs.readFileSync(fullPath, 'utf8') !== item.content) {
+      drift.push({ kind: item.kind, path: item.path, status: 'drifted' });
+    }
+  }
+
+  return { ok: drift.length === 0, checked: planned.length, drift };
+}
+
+/** Writes missing or out-of-date repository workflows and PR templates idempotently. */
+export function syncRepoScaffolds(
+  rootDir: string,
+  config: ResolvedGovernanceConfig,
+  options: { readonly dryRun?: boolean } = {},
+): RepoScaffoldSyncReport {
+  const resolvedRoot = path.resolve(rootDir);
+  const dryRun = options.dryRun === true;
+  const written: string[] = [];
+  const unchanged: string[] = [];
+
+  for (const item of planRepoScaffolds(config)) {
+    const fullPath = path.join(resolvedRoot, item.path);
+    const current = fs.existsSync(fullPath) ? fs.readFileSync(fullPath, 'utf8') : null;
+
+    if (current === item.content) {
+      unchanged.push(item.path);
+      continue;
+    }
+
+    if (!dryRun) {
+      fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+      fs.writeFileSync(fullPath, item.content, 'utf8');
+    }
+    written.push(item.path);
+  }
+
+  return { ok: true, dryRun, written, unchanged };
+}

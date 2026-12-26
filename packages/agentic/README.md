@@ -89,6 +89,10 @@ export default defineAgenticConfig({
 
 `@build-once-spa/agentic` ships a repo-agnostic base context pack at `base-context/` (`core.md`, anchored `modules/*.md`, `manifest.json` with schema `1.0`, file list, and golden SHA-256). Consumers layer it beneath local sources with `aiContext.extends` (for example `extends: ['node_modules/@build-once-spa/agentic/base-context']` or `[resolveAgenticBaseContextDir()]`).
 
+### Bundled Universal Skills (`skills/`)
+
+`@build-once-spa/agentic` bundles 7 repo-agnostic `SKILL.md` playbooks at `skills/` (`rfc-001-audit`, `strict-ts-migration`, `modular-web-components`, `npm-package-publish`, `oss-docs-and-demos`, `markdown-to-pdf-docs`, `study-guide-rigor`) with `skills/manifest.json` (`listBundledSkills`, `loadBundledSkillsManifest`, `installBundledSkills` with `--dry-run` / `--check` idempotent installation).
+
 - **Composition order:** base packs load in `extends` order, then local `.ai/` sources; base cores precede local core, modules merge by name (later/local wins), and environment facts merge by text.
 - **Contract:** base core stays within headroom for both the `16,384 B` global budget and `8,192 B` workspace budget; modules carry anchored RFC rule IDs so registries/digests validate against composed modules. `manifest.json` pins the deterministic golden hash validated by `npm test`.
 - **Exports:** `AGENTIC_BASE_CONTEXT_DIR` (absolute packed directory path; resolves correctly from `src/` and `dist/`) and `resolveAgenticBaseContextDir()` (throws if the packaged asset is missing).
