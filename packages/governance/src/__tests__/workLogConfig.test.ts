@@ -29,10 +29,15 @@ describe('configurable workLog policy', () => {
     assert.match(defaultTemplate, /- Checkpoint 1 - <title>:/);
     assert.match(defaultTemplate, /Start each checkpoint with `Checkpoint # - title`/);
     assert.match(defaultTemplate, /Detailed report/i);
+    assert.match(defaultTemplate, /\*\*Pre-Execution Plan Step Summary:\*\*/);
+    assert.match(defaultTemplate, /semi-detailed ordered bullet list/);
+    assert.match(defaultTemplate, /No tool call, branch, code edit, or mutation/);
+    assert.match(defaultTemplate, /updated summary before the next action/);
     assert.match(defaultTemplate, /package release\/publish PR/);
     assert.match(defaultTemplate, /changeset-release\/main/);
     const disabled = renderHandoffArtifactTemplate({ enabled: false });
     assert.equal(validateHandoffArtifacts(disabled).ok, true);
+    assert.match(disabled, /\*\*Pre-Execution Plan Step Summary:\*\*/);
     assert.doesNotMatch(disabled, /Separate completed checkpoints/);
     assert.doesNotMatch(disabled, /\*\*Running:\*\*/);
     const concise = renderHandoffArtifactTemplate({ enabled: true, verbosity: 'concise', delimiter: '***', requireScriptLinks: false });
