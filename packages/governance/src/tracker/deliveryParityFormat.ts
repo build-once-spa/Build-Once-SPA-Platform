@@ -7,7 +7,7 @@ export function formatDeliveryParityMarkdown(report: ReconcileDeliveryParityRepo
     `## ${icon} Delivery Parity Reconcile (${report.dryRun ? 'dry-run' : 'applied'})`,
     '',
     `- **Boards:** ${report.boardsScanned} · **Items:** ${report.itemsScanned} · **Issues:** ${report.issuesScanned}`,
-    `- **Changes:** detected ${report.changesDetected}, applied ${report.changesApplied} (labels +${report.labelsAdded}, closed ${report.issuesClosed}, reopened ${report.issuesReopened}, board ${report.boardItemsUpdated})`,
+    `- **Changes:** detected ${report.changesDetected}, applied ${report.changesApplied} (labels +${report.labelsAdded}/-${report.labelsRemoved}, closed ${report.issuesClosed}, reopened ${report.issuesReopened}, board ${report.boardItemsUpdated})`,
   ];
 
   if (report.drift.length > 0) {

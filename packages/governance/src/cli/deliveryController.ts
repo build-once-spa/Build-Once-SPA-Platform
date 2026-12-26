@@ -187,6 +187,39 @@ export async function handleTicketDelivery(
     ? loaded.config.delivery.verification.preProdFloor
     : loaded.config.delivery.verification.postProdFloor;
   const verificationFloor = (floorFlag as VerificationFloor | undefined) ?? (cfgFloor !== 'agentic' ? cfgFloor : undefined);
+
+  if (event.flags['resolve-closing-prs']) {
+    if (eventFlag !== 'pr-merged') {
+      return createGovFailure('Invalid Event For Closing-PR Resolution', '--resolve-closing-prs requires --event pr-merged.', 400);
+    }
+    const [issueNumber] = issues;
+    if (issues.length !== 1 || issueNumber === undefined) {
+      return createGovFailure('Invalid Issues Flag', '--resolve-closing-prs requires exactly one --issues <N> value.', 400);
+    }
+
+    const resolved = await event.services.applyClosedIssueDeliveryTransition({
+      owner: parsedRepo.owner,
+      repo: parsedRepo.repo,
+      issueNumber,
+      runUrl: getOptionalFlag(event.flags, 'run-url'),
+      dryRun: Boolean(event.flags['dry-run']),
+      token,
+      fallbackToken,
+      extraProjectIds,
+      boardPolicy,
+      getToken,
+      apiBaseUrl,
+      graphqlUrl: cfg.graphqlUrl,
+      timeoutMs: cfg.timeoutMs,
+      ledgerCommentMarker: loaded.config.delivery.verification.ledgerCommentMarker,
+    });
+
+    if (resolved.skipped) {
+      return createGovSuccess(`Closed-issue delivery sync skipped (${resolved.skipped}) for #${issueNumber} in ${parsedRepo.owner}/${parsedRepo.repo}`, resolved);
+    }
+    return createGovSuccess(`Applied closing-PR pr-merged transition to issue #${issueNumber} in ${parsedRepo.owner}/${parsedRepo.repo}`, resolved);
+  }
+
   const report = await event.services.applyDeliveryTransitionToGithub({
     owner: parsedRepo.owner, repo: parsedRepo.repo, event: eventFlag, issues, sourceText,
     fromCommitSha: fromCommit, includePendingProd: pendingProd,

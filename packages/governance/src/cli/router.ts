@@ -5,6 +5,7 @@ import { checkRepoQualityContract, evaluatePullRequest } from '../pr/index.ts';
 import { runRfcScore } from '../rfc/rfcScoreEngine.ts';
 import { loadRfcManifest } from '../rfc/rfcManifestLoader.ts';
 import {
+  applyClosedIssueDeliveryTransition,
   applyDeliveryTransitionToGithub,
   auditRepoHygiene,
   auditTicketDrift,
@@ -79,6 +80,7 @@ export function createGovernanceServices(
     syncParentIssue,
     auditTicketDrift,
     auditRepoHygiene,
+    applyClosedIssueDeliveryTransition,
     applyDeliveryTransitionToGithub,
     setupGitHubAppSecrets,
     resolveEnv: (name: string) => process.env[name],

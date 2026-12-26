@@ -61,6 +61,30 @@ jobs:
             exit 1
           fi
 
+  issue-closed-delivery-fsm:
+    if: github.event_name == 'issues' && github.event.action == 'closed' && github.event.issue.state_reason != 'not_planned'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:packages
+      - name: Advance delivery FSM for tickets closed by merged cross-repo PRs
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+        run: |
+          node packages/governance/bin/cli.mjs ticket-delivery \
+            --event pr-merged \
+            --resolve-closing-prs \
+            --repo "${{ github.repository }}" \
+            --issues "${{ github.event.issue.number }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
   pr-delivery-fsm:
     if: github.event_name == 'pull_request' && (github.event.action != 'closed' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest

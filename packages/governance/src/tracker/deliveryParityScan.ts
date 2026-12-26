@@ -40,10 +40,15 @@ function collectItems(records: Map<string, IssueRecord>, projectId: string, node
     scanned += 1;
 
     const key = `${repo}#${content.number}`;
+    const referencedByMergedPr = (content.closedByPullRequestsReferences?.nodes ?? []).some((node) => node?.merged === true);
+
     const record = records.get(key) ?? {
       repo, issueNumber: content.number, title: content.title ?? '', state: content.state,
-      labels: (content.labels?.nodes ?? []).map((l) => l.name ?? '').filter(Boolean), items: [],
+      labels: (content.labels?.nodes ?? []).map((l) => l.name ?? '').filter(Boolean),
+      referencedByMergedPr,
+      items: [],
     };
+
     record.items.push({
       projectId, itemId: item.id, fieldId: field.id, token,
       currentOptionId: item.statusValue?.optionId, currentOptionName: item.statusValue?.name, options,

@@ -3,7 +3,7 @@ import type { GitHubTokenProvider } from './githubAppAuth.ts';
 import type { TrackerFetchLike } from './types.ts';
 
 /** Drift kinds reported by delivery label/state/board parity reconciliation. */
-export type DeliveryParityDriftKind = 'label' | 'issue-state' | 'board-status' | 'multiple-labels' | 'project-access';
+export type DeliveryParityDriftKind = 'label' | 'label-remove' | 'issue-state' | 'board-status' | 'multiple-labels' | 'project-access';
 
 /** One unresolved label, issue-state, or board Status parity drift row. */
 export interface DeliveryParityDrift {
@@ -40,6 +40,7 @@ export interface ReconcileDeliveryParityReport {
   readonly changesDetected: number;
   readonly changesApplied: number;
   readonly labelsAdded: number;
+  readonly labelsRemoved: number;
   readonly issuesClosed: number;
   readonly issuesReopened: number;
   readonly boardItemsUpdated: number;
@@ -63,6 +64,8 @@ export interface IssueRecord {
   readonly title: string;
   readonly state: string;
   readonly labels: readonly string[];
+  /** True when the GitHub issue is closed by a merged pull request in any repository. */
+  readonly referencedByMergedPr?: boolean;
   readonly items: BoardItemRef[];
 }
 /** Minimal ProjectV2 node shape queried for delivery parity reconciliation. */
@@ -79,6 +82,9 @@ export interface ProjectParityNode {
         readonly title?: string;
         readonly repository?: { readonly nameWithOwner?: string };
         readonly labels?: { readonly nodes?: ReadonlyArray<{ readonly name?: string }> };
+        readonly closedByPullRequestsReferences?: {
+          readonly nodes?: ReadonlyArray<{ readonly merged?: boolean } | null>;
+        } | null;
       } | null;
     } | null>;
   };

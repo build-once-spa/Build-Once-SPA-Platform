@@ -38,7 +38,9 @@ export async function reconcileDeliveryParity(options: ReconcileDeliveryParityOp
 
   let changesDetected = drift.length;
   let changesApplied = 0;
+
   let labelsAdded = 0;
+  let labelsRemoved = 0;
   let issuesClosed = 0;
   let issuesReopened = 0;
   let boardItemsUpdated = 0;
@@ -60,7 +62,8 @@ export async function reconcileDeliveryParity(options: ReconcileDeliveryParityOp
   };
 
   for (const issue of scan.records.values()) {
-    const plan = planDeliveryParity({ state: issue.state, labels: issue.labels }, policy);
+    const closedByMergedPr = issue.referencedByMergedPr === true;
+    const plan = planDeliveryParity({ state: issue.state, labels: issue.labels, closedByMergedPr }, policy);
     if (plan.ambiguous) {
       changesDetected += 1;
       drift.push({
@@ -72,6 +75,18 @@ export async function reconcileDeliveryParity(options: ReconcileDeliveryParityOp
 
     const token = await repoToken(issue.repo);
     const repoBase = `${apiBase}/repos/${issue.repo}`;
+
+    for (const stale of plan.labelsToRemove) {
+      if (stale === plan.labelToAdd || !issue.labels.includes(stale)) continue;
+      changesDetected += 1;
+      if (dryRun) {
+        drift.push({ kind: 'label-remove', repo: issue.repo, issueNumber: issue.issueNumber, title: issue.title, expected: plan.labelToAdd ?? 'remove stale label', actual: stale });
+      } else {
+        const removed = await rest(fetchImpl, `${repoBase}/issues/${issue.issueNumber}/labels/${encodeURIComponent(stale)}`, 'DELETE', token, timeoutMs);
+        if (removed >= 200 && removed < 300) labelsRemoved += 1;
+        else drift.push({ kind: 'label-remove', repo: issue.repo, issueNumber: issue.issueNumber, title: issue.title, expected: plan.labelToAdd ?? 'remove stale label', actual: `mutation failed (HTTP ${removed})` });
+      }
+    }
 
     if (plan.labelToAdd && !issue.labels.includes(plan.labelToAdd)) {
       changesDetected += 1;
@@ -98,6 +113,21 @@ export async function reconcileDeliveryParity(options: ReconcileDeliveryParityOp
           else issuesReopened += 1;
         } else {
           drift.push({ kind: 'issue-state', repo: issue.repo, issueNumber: issue.issueNumber, title: issue.title, expected: plan.targetIssueState, actual: `mutation failed (HTTP ${status})` });
+        }
+
+        const reopenedClosedIssue = plan.targetIssueState === 'open' && issue.state.toLowerCase() === 'closed' && !closedByMergedPr;
+        if (reopenedClosedIssue && status >= 200 && status < 300) {
+          const reasonLabel = plan.deliveryLabels[0] ?? 'delivery:*';
+          const comment = [
+            '### Reopened by delivery parity reconciliation',
+            '',
+            `This issue was closed while still labeled \`${reasonLabel}\` and has no merged closing pull request reference in any repository.`,
+            `Active delivery state requires the issue to remain open; transition it through the delivery FSM before closing.`,
+          ].join('\n');
+          const commented = await rest(fetchImpl, `${repoBase}/issues/${issue.issueNumber}/comments`, 'POST', token, timeoutMs, { body: comment });
+          if (commented < 200 || commented >= 300) {
+            drift.push({ kind: 'issue-state', repo: issue.repo, issueNumber: issue.issueNumber, title: issue.title, expected: 'reopen-with-comment', actual: `comment failed (HTTP ${commented})` });
+          }
         }
       }
     }
@@ -126,7 +156,7 @@ export async function reconcileDeliveryParity(options: ReconcileDeliveryParityOp
     }
   }
 
-  changesApplied = labelsAdded + issuesClosed + issuesReopened + boardItemsUpdated;
+  changesApplied = labelsAdded + labelsRemoved + issuesClosed + issuesReopened + boardItemsUpdated;
   return {
     ok: drift.length === 0,
     dryRun,
@@ -136,6 +166,7 @@ export async function reconcileDeliveryParity(options: ReconcileDeliveryParityOp
     changesDetected,
     changesApplied,
     labelsAdded,
+    labelsRemoved,
     issuesClosed,
     issuesReopened,
     boardItemsUpdated,

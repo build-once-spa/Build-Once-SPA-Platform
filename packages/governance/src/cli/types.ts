@@ -8,6 +8,7 @@ import type { runRfcScore } from '../rfc/rfcScoreEngine.ts';
 import type { loadRfcManifest } from '../rfc/rfcManifestLoader.ts';
 import type {
   IssueTrackerAdapter,
+  applyClosedIssueDeliveryTransition,
   applyDeliveryTransitionToGithub,
   auditRepoHygiene,
   auditTicketDrift,
@@ -33,6 +34,7 @@ export interface GovernanceCliServices {
   readonly auditTicketDrift: typeof auditTicketDrift;
   readonly auditRepoHygiene: typeof auditRepoHygiene;
   readonly applyDeliveryTransitionToGithub: typeof applyDeliveryTransitionToGithub;
+  readonly applyClosedIssueDeliveryTransition: typeof applyClosedIssueDeliveryTransition;
   readonly setupGitHubAppSecrets: typeof setupGitHubAppSecrets;
   readonly trackerAdapter?: IssueTrackerAdapter;
   readonly resolveEnv: (name: string) => string | undefined;
