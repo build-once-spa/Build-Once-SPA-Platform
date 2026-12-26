@@ -1,5 +1,19 @@
 # @build-once-spa/agentic
 
+## 0.7.0
+
+### Minor Changes
+
+- c8f5ce5: Add configurable `workLog` setting (`false | true | { verbosity?, delimiter?, requireScriptLinks? }`) with runtime validation and default detailed baseline; `context handoff --template` honors the resolved setting.
+  Use consistent `Checkpoint # - title` headings and separate completed checkpoints with a clear `---` delineator.
+
+### Patch Changes
+
+- Updated dependencies [c8f5ce5]
+- Updated dependencies [14b5a77]
+- Updated dependencies [f4d5365]
+  - @build-once-spa/governance@0.8.0
+
 ## 0.6.0
 
 ### Minor Changes
