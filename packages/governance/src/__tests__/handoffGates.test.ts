@@ -129,5 +129,15 @@ describe('handoff artifact gate — provenance rule pack (RFC-004 §4.11)', () =
   it('should tell the user to surface the template report in the user-visible message', () => {
     assert.match(HANDOFF_ARTIFACT_TEMPLATE, /User-Visible Channel/);
     assert.match(HANDOFF_ARTIFACT_TEMPLATE, /not only in tool logs, files, or HANDOFF\.md writes/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /\*\*Running:\*\*/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /\n  - \*\*Why:\*\* <brief reason>/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /Why:/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /Completion end-state:/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /link to executed script/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /Start each checkpoint with/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /separate completed checkpoints with a clear/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /Immediately publish clickable links to candidate PRs/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /detailed report with candidate PR links/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /repeat the links in subsequent status updates/);
   });
 });
