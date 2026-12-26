@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.12.0
+
+### Minor Changes
+
+- 20040b0: Add `aiContext.extends` base context pack composition: ordered base packs (`core.md`, `modules/`, environment facts) load beneath local sources with deterministic core concatenation, module/fact override precedence (local wins), duplicate/missing pack errors (`extends-missing`, `extends-duplicate`), composed budget/rule-anchor/digest handling, and `loadExtendedContextSources` export.
+
 ## 0.11.0
 
 ### Minor Changes

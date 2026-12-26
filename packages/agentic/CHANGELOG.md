@@ -1,5 +1,13 @@
 # @build-once-spa/agentic
 
+## 0.8.2
+
+### Patch Changes
+
+- 20040b0: Add `aiContext.extends` base context pack composition: ordered base packs (`core.md`, `modules/`, environment facts) load beneath local sources with deterministic core concatenation, module/fact override precedence (local wins), duplicate/missing pack errors (`extends-missing`, `extends-duplicate`), composed budget/rule-anchor/digest handling, and `loadExtendedContextSources` export.
+- Updated dependencies [20040b0]
+  - @build-once-spa/governance@0.12.0
+
 ## 0.8.1
 
 ### Patch Changes
