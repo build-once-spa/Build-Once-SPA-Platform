@@ -190,6 +190,7 @@ export const DEFAULT_AI_CONTEXT_CONFIG: ResolvedGovernanceConfig['aiContext'] = 
   duplicates: null,
   coverage: null,
   hooks: null,
+  install: null,
 };
 
 /** Default visible work-log baseline: true/default detailed template with `---` separators and script-link summaries. */

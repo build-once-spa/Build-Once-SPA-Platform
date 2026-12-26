@@ -1,3 +1,4 @@
+import type { ResolvedAiContextInstallConfig } from './contextInstallTypes.ts';
 import type { ResolvedAiContextRulesConfig } from './contextRulesTypes.ts';
 import type { ResolvedLintEmptyDirsConfig } from './emptyDirsPolicyTypes.ts';
 import type { ResolvedLintSiblingPathsConfig } from './lintPolicyTypes.ts';
@@ -192,5 +193,6 @@ export interface ResolvedGovernanceConfig {
     } | null;
     readonly coverage: ResolvedContextCoverageConfig | null;
     readonly hooks: ResolvedContextHooksConfig | null;
+    readonly install: ResolvedAiContextInstallConfig | null;
   };
 }
