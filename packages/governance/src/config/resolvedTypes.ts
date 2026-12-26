@@ -1,9 +1,8 @@
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { VerificationFloor } from '../tracker/verificationLedger.ts';
+import type { ContextBundleSectionConfig, ContextDuplicateIgnorePair } from './contextToolsTypes.ts';
 import type {
   AiContextTarget,
-  ContextBundleSectionConfig,
-  ContextDuplicateIgnorePair,
   GovernancePresetName,
   PriorityScoreConfig,
   ProjectBoardSyncConfig,

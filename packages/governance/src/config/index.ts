@@ -19,15 +19,11 @@ export {
 export type { LoadedGovernanceConfig } from './loader.ts';
 export { GOVERNANCE_PRESETS, mergeGovernanceConfig } from './presets.ts';
 export type {
-  AiContextBundleConfig,
   AiContextConfig,
-  AiContextDuplicatesConfig,
   AiContextHandoffConfig,
   AiContextRfcConfig,
   AiContextTarget,
   AiContextTargetKind,
-  ContextBundleSectionConfig,
-  ContextDuplicateIgnorePair,
   ChangesetPolicyConfig,
   ConventionalTitleConfig,
   CoverageConfig,
@@ -58,4 +54,10 @@ export type {
   WorkLogVerbosity,
 } from './types.ts';
 export type { ResolvedWorkLogConfig } from './resolvedTypes.ts';
+export type {
+  AiContextBundleConfig,
+  AiContextDuplicatesConfig,
+  ContextBundleSectionConfig,
+  ContextDuplicateIgnorePair,
+} from './contextToolsTypes.ts';
 export type { ConditionalPrBodySectionConfig } from './changesetPolicyTypes.ts';

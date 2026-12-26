@@ -1,11 +1,6 @@
-import { DEFAULT_CONTEXT_BUNDLE_CONFIG, DEFAULT_CONTEXT_DUPLICATES_CONFIG } from './defaults.ts';
-import type {
-  AiContextBundleConfig,
-  AiContextDuplicatesConfig,
-  AiContextRulesConfig,
-  GovernanceConfig,
-  ResolvedGovernanceConfig,
-} from './types.ts';
+import { DEFAULT_CONTEXT_BUNDLE_CONFIG, DEFAULT_CONTEXT_DUPLICATES_CONFIG } from './contextToolsDefaults.ts';
+import type { AiContextBundleConfig, AiContextDuplicatesConfig } from './contextToolsTypes.ts';
+import type { AiContextRulesConfig, GovernanceConfig, ResolvedGovernanceConfig } from './types.ts';
 
 /** Merges the optional `rules` overlay onto resolved default rule-digest settings. */
 function mergeRules(
