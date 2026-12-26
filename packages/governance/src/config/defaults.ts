@@ -179,6 +179,7 @@ export const DEFAULT_DELIVERY_CONFIG: ResolvedGovernanceConfig['delivery'] = {
 
 /** Default portable AI context layout (RFC-006): 16,384-byte always-loaded budget, AGENTS.md as canonical adapter. */
 export const DEFAULT_AI_CONTEXT_CONFIG: ResolvedGovernanceConfig['aiContext'] = {
+  extends: [],
   sourceDir: '.ai',
   coreFile: 'core.md',
   modulesDir: 'modules',

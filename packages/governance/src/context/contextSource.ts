@@ -1,6 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AiContextSettings, ContextModule, ContextRuleRegistrySource, ContextSources, EnvironmentFact } from './contextTypes.ts';
+import type {
+  AiContextSettings,
+  ContextFinding,
+  ContextModule,
+  ContextRuleRegistrySource,
+  ContextSources,
+  EnvironmentFact,
+} from './contextTypes.ts';
 
 const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 const VERIFIED_AT = /\(verifiedAt:\s*(\d{4}-\d{2}-\d{2})\)/;
@@ -34,6 +41,19 @@ export function resolveSourceDir(rootDir: string, settings: AiContextSettings): 
   return path.resolve(rootDir, settings.sourceDir);
 }
 
+interface ContextPack {
+  readonly dir: string;
+  readonly core: string;
+  readonly modules: readonly ContextModule[];
+  readonly environment: readonly EnvironmentFact[];
+}
+
+/** Outcome of loading composed context sources, including deterministic extends findings. */
+export interface LoadedContextSources {
+  readonly sources: ContextSources | null;
+  readonly findings: readonly ContextFinding[];
+}
+
 function readModules(modulesDir: string, environmentPath: string): ContextModule[] {
   if (!fs.existsSync(modulesDir)) return [];
 
@@ -50,23 +70,20 @@ function readModules(modulesDir: string, environmentPath: string): ContextModule
     });
 }
 
-/** Reads `.ai/` sources; returns `null` when the core file does not exist yet. */
-export function loadContextSources(rootDir: string, settings: AiContextSettings): ContextSources | null {
-  const sourceDir = resolveSourceDir(rootDir, settings);
-  const corePath = path.join(sourceDir, settings.coreFile);
+function readPackFromDir(dir: string, settings: AiContextSettings): ContextPack | null {
+  const corePath = path.join(dir, settings.coreFile);
   if (!fs.existsSync(corePath)) return null;
 
-  const envPath = path.join(sourceDir, settings.environmentFile);
+  const envPath = path.join(dir, settings.environmentFile);
   const environment = fs.existsSync(envPath)
     ? parseEnvironmentFacts(parseModuleDescription(fs.readFileSync(envPath, 'utf8')).body)
     : [];
-  const ruleRegistry = readRuleRegistrySource(rootDir, settings);
 
   return {
+    dir,
     core: fs.readFileSync(corePath, 'utf8'),
-    modules: readModules(path.join(sourceDir, settings.modulesDir), envPath),
+    modules: readModules(path.join(dir, settings.modulesDir), envPath),
     environment,
-    ...(ruleRegistry === undefined ? {} : { ruleRegistry }),
   };
 }
 
@@ -77,4 +94,89 @@ function readRuleRegistrySource(rootDir: string, settings: AiContextSettings): C
   if (!fs.existsSync(resolved)) return { path: registryPath, missing: true };
 
   return { path: registryPath, raw: fs.readFileSync(resolved, 'utf8') };
+}
+
+function readExtendedPacks(
+  rootDir: string,
+  settings: AiContextSettings,
+): { readonly packs: readonly ContextPack[]; readonly findings: readonly ContextFinding[] } {
+  const packs: ContextPack[] = [];
+  const findings: ContextFinding[] = [];
+  const seen = new Set<string>();
+
+  for (const entry of settings.extends) {
+    const resolved = path.isAbsolute(entry) ? entry : path.resolve(rootDir, entry);
+    if (seen.has(resolved)) {
+      findings.push({ code: 'extends-duplicate', severity: 'error', path: entry, message: `Duplicate extends entry "${entry}".` });
+      continue;
+    }
+    seen.add(resolved);
+
+    if (!fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory()) {
+      findings.push({ code: 'extends-missing', severity: 'error', path: entry, message: `Extended context pack not found at "${entry}".` });
+      continue;
+    }
+
+    const pack = readPackFromDir(resolved, settings);
+    if (!pack) {
+      findings.push({ code: 'extends-missing', severity: 'error', path: entry, message: `Extended context pack at "${entry}" is missing its core file "${settings.coreFile}".` });
+      continue;
+    }
+    packs.push(pack);
+  }
+
+  return { packs, findings };
+}
+
+function composeSources(
+  packs: readonly ContextPack[],
+  local: ContextPack,
+  ruleRegistry: ContextRuleRegistrySource | undefined,
+): ContextSources {
+  const ordered = [...packs, local];
+  const core = `${ordered.map((pack) => pack.core.replace(/\s+$/, '')).filter((text) => text.length > 0).join('\n\n')}\n`;
+
+  const moduleMap = new Map<string, ContextModule>();
+  for (const pack of ordered) for (const module of pack.modules) moduleMap.set(module.name, module);
+  const modules = [...moduleMap.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+
+  const envMap = new Map<string, EnvironmentFact>();
+  for (const pack of ordered) for (const fact of pack.environment) envMap.set(fact.text, fact);
+
+  return {
+    core,
+    modules,
+    environment: [...envMap.values()],
+    ...(ruleRegistry === undefined ? {} : { ruleRegistry }),
+  };
+}
+
+/** Loads `.ai/` sources composed with ordered `aiContext.extends` base packs; reports extends findings deterministically. */
+export function loadExtendedContextSources(rootDir: string, settings: AiContextSettings): LoadedContextSources {
+  const local = readPackFromDir(resolveSourceDir(rootDir, settings), settings);
+  if (!local) return { sources: null, findings: [] };
+
+  const ruleRegistry = readRuleRegistrySource(rootDir, settings);
+  const extended = readExtendedPacks(rootDir, settings);
+  if (settings.extends.length === 0) {
+    return {
+      sources: {
+        core: local.core,
+        modules: local.modules,
+        environment: local.environment,
+        ...(ruleRegistry === undefined ? {} : { ruleRegistry }),
+      },
+      findings: [],
+    };
+  }
+
+  return {
+    sources: composeSources(extended.packs, local, ruleRegistry),
+    findings: extended.findings,
+  };
+}
+
+/** Reads `.ai/` sources (including composed extends packs); returns `null` when the local core file does not exist yet. */
+export function loadContextSources(rootDir: string, settings: AiContextSettings): ContextSources | null {
+  return loadExtendedContextSources(rootDir, settings).sources;
 }

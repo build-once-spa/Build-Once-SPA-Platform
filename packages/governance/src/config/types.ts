@@ -180,6 +180,8 @@ export interface AiContextRulesConfig {
 
 /** Portable AI context pack configuration (RFC-006): one source, generated vendor adapters. */
 export interface AiContextConfig {
+  /** Ordered base context pack directories (relative to repo root or absolute) layered beneath local sources. */
+  readonly extends?: readonly string[];
   readonly sourceDir?: string;
   readonly coreFile?: string;
   readonly modulesDir?: string;

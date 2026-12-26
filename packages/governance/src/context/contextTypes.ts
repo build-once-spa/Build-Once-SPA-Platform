@@ -36,6 +36,8 @@ export type ContextFindingSeverity = 'error' | 'warning';
 /** Stable machine-readable finding codes emitted by `context check`. */
 export type ContextFindingCode =
   | 'source-missing'
+  | 'extends-missing'
+  | 'extends-duplicate'
   | 'adapter-missing'
   | 'adapter-drift'
   | 'budget-exceeded'

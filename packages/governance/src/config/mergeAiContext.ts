@@ -29,6 +29,7 @@ export function mergeAiContext(
   const ref = override.rfc?.ref ?? base.rfc.ref;
 
   return {
+    extends: override.extends ? [...override.extends] : base.extends,
     sourceDir: override.sourceDir ?? base.sourceDir,
     coreFile: override.coreFile ?? base.coreFile,
     modulesDir: override.modulesDir ?? base.modulesDir,
