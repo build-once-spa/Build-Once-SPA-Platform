@@ -11,3 +11,4 @@ Separate completed checkpoints with a clear --- delimiter for parseability.
 Publish clickable candidate PR links immediately after creation before waiting on checks.
 
 Make the detailed end-state report (PR links, changes, verification evidence/metrics, script links+summaries, merge queue/exemption, pending approvals/open tickets, unresolved gaps) the required baseline.
+Render checkpoint fields on separate lines with matching bold labels: **Running:**, **Why:** (own line, same font/label style as Running), **Result/evidence:**, and **Next:**.
