@@ -168,4 +168,28 @@ describe('closed-issue delivery FSM trigger for cross-repo closing PRs (#202)', 
     });
     assert.equal(second.skipped, 'issue-not-closed');
   });
+
+  it('should send a brace-balanced GraphQL query with closedByPullRequestsReferences', async () => {
+    let query = '';
+    const api = createFakeClosedApi();
+    const fetchImpl: TrackerFetchLike = async (url, init) => {
+      if (url.endsWith('/graphql') && typeof init?.body === 'string') {
+        query = String((JSON.parse(init.body) as { query?: string }).query ?? '');
+      }
+      return api.fetchImpl(url, init);
+    };
+
+    await applyClosedIssueDeliveryTransition({
+      owner: 'o', repo: 'r', issueNumber: 13, fetchImpl, syncProjects: false, cascadeParentRollup: false,
+    });
+
+    let depth = 0;
+    for (const char of query) {
+      if (char === '{') depth += 1;
+      if (char === '}') depth -= 1;
+      assert.ok(depth >= 0);
+    }
+    assert.equal(depth, 0);
+    assert.match(query, /closedByPullRequestsReferences\(first:10\)/);
+  });
 });
