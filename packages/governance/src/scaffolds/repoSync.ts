@@ -8,9 +8,9 @@ import type {
   RepoScaffoldSyncReport,
   ScaffoldDriftItem,
 } from './types.ts';
+import { renderPreviewCleanupWorkflow } from './previewCleanupWorkflow.ts';
 import {
   renderMergeGateWorkflow,
-  renderPreviewCleanupWorkflow,
   renderTicketSyncWorkflow,
   renderVerifyWorkflow,
 } from './workflows.ts';

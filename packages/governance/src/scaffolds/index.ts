@@ -1,12 +1,15 @@
 export { countMarkdownWords, evaluateDocBudget } from './docBudget.ts';
+export { DEFAULT_DOC_BUDGET_CONFIG } from './defaults.ts';
 export { renderPrTemplate } from './prTemplate.ts';
 export { checkRepoScaffolds, planRepoScaffolds, syncRepoScaffolds } from './repoSync.ts';
 export {
-  renderMergeGateWorkflow,
   renderPreviewCleanupWorkflow,
+  validatePreviewCleanupConcurrency,
+} from './previewCleanupWorkflow.ts';
+export {
+  renderMergeGateWorkflow,
   renderTicketSyncWorkflow,
   renderVerifyWorkflow,
-  validatePreviewCleanupConcurrency,
 } from './workflows.ts';
 export type {
   DocBudgetConfig,

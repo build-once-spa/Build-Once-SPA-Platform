@@ -1,5 +1,8 @@
 import { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS } from './changesetPolicyTypes.ts';
+import { DEFAULT_DOC_BUDGET_CONFIG } from '../scaffolds/defaults.ts';
 import type { ResolvedGovernanceConfig } from './types.ts';
+
+export { DEFAULT_DOC_BUDGET_CONFIG };
 
 /** Default injectable RFC manifest coordinates and GitHub Models advisory endpoint. */
 export const DEFAULT_RFC_SOURCE_CONFIG = {
@@ -201,21 +204,6 @@ export const DEFAULT_WORK_LOG_CONFIG: ResolvedGovernanceConfig['workLog'] = {
   verbosity: 'detailed',
   delimiter: '---',
   requireScriptLinks: true,
-};
-
-/** Default atomic Markdown word-budget policy (`check-doc-budget`). */
-export const DEFAULT_DOC_BUDGET_CONFIG: ResolvedGovernanceConfig['docBudget'] = {
-  maxWords: 2500,
-  includeGlobs: [
-    'README.md',
-    'DEMO.md',
-    'CONTRIBUTING.md',
-    'CODEBASE_TOUR.md',
-    'docs/**/*.md',
-    'runbooks/**/*.md',
-    'provenance/**/*.md',
-  ],
-  excludeGlobs: ['node_modules/**', 'dist*/**', 'archive/**'],
 };
 
 /** Fully populated baseline governance configuration merged under user presets and overrides. */
