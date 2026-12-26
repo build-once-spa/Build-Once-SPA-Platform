@@ -1,5 +1,12 @@
 # @build-once-spa/governance
 
+## 0.7.2
+
+### Patch Changes
+
+- acc1d04: Tighten the handoff `no ordered merge queue required` exemption to require a concrete rationale, reject thin exemptions, and require the queue/exemption plus gate result in the user-visible readiness report for multi-PR batches.
+- 587637b: Clarify the `context handoff --template` output to require surfacing plans, provenance, checkpoints, and approval questions in the user-visible message rather than only in tool logs or files.
+
 ## 0.7.1
 
 ### Patch Changes
