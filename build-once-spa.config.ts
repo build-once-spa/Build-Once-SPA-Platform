@@ -1,7 +1,7 @@
 import { defineGovernanceConfig } from './packages/governance/src/index.ts';
 
-const FANOUT_GLOBS = ['.github/workflows/**', 'packages/governance/src/config/**', 'packages/governance/src/handoff/**', 'packages/agentic/**'];
-const PROVENANCE_GLOBS = ['.github/workflows/**', 'packages/governance/src/handoff/**', 'packages/governance/src/tracker/**', 'packages/agentic/**', 'scripts/**'];
+const FANOUT_GLOBS = ['.github/workflows/**', 'packages/governance/src/config/**', 'packages/governance/src/handoff/**', 'packages/agentic/src/**'];
+const PROVENANCE_GLOBS = ['.github/workflows/**', 'packages/governance/src/handoff/**', 'packages/governance/src/tracker/**', 'packages/agentic/src/**', 'scripts/**'];
 
 export default defineGovernanceConfig({
   presets: ['rfc-001', 'spa-app'],
