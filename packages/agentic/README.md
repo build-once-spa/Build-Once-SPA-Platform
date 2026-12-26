@@ -78,7 +78,7 @@ export default defineAgenticConfig({
 | `aiContext.budgets.moduleBytes` | `number` | `12288` | Replace | Soft UTF-8 byte budget per on-demand `.ai/modules/*.md` file. |
 | `aiContext.rfc.ref` | `string \| undefined` | `rfcScore.rfcRef` | Replace | Pinned RFC manifest tag/ref stamped into generated adapters. |
 | `aiContext.rfc.manifestPath` | `string \| undefined` | `undefined` | Replace | Optional local `rfc-manifest.json` path for offline pin resolution. |
-| `aiContext.handoff.path` | `string` | `'.ai/handoff.md'` | Replace | Volatile session handoff ledger path (automatically `.gitignore`d by `init`). |
+| `aiContext.rules` | `{ extends?, registryPath?, patches?, scope?, digest? }` | `scope: 'global', digest: { enabled: false }` | Replace | Composes ordered base rule registries (`extends`, e.g. `resolveAgenticBaseRulesRegistryPath()`), optional local `registryPath`, and consumer-injectable `patches` (`add`, `override`, `disable`) for L0 digests and `context rule resolve <ID>`. |
 | `aiContext.envFactStaleDays` | `number` | `90` | Replace | Age threshold (days) before `verifiedAt` facts in `environment.md` warn as stale. |
 | `aiContext.bundle` | `{ output?, header?, title?, sections[] }` | `null` (disabled) | Replace | Configurable portable bundle sections for `context bundle` (`file`/`directory`/`skills`, heading templates `{name}`/`{path}`/`{file}`, strip front matter, sanitized paths + unsafe-output guard). |
 | `aiContext.duplicates` | `{ roots[], extensions?, minWords?, jaccardThreshold?, ignorePairs?, followSymlinks? }` | `null` (disabled) | Replace | Configurable duplicate-content gate for `context check-duplicates` (defaults `['.md']`, 12 words, Jaccard `0.85`, no ignored pairs, symlinks skipped). |

@@ -1,16 +1,18 @@
 {
   "schemaVersion": "1.0",
-  "version": "1",
+  "version": "2",
   "name": "@build-once-spa/agentic/base-context",
   "coreFile": "core.md",
   "modulesDir": "modules",
+  "rulesFile": "rules/registry.json",
   "files": [
     "core.md",
     "modules/collaboration-worklog.md",
     "modules/docs-tooling.md",
     "modules/engineering-contracts.md",
     "modules/security-privacy-hygiene.md",
-    "modules/verification-delivery.md"
+    "modules/verification-delivery.md",
+    "rules/registry.json"
   ],
-  "sha256": "dd15a313c4f46efd2dd0a312b6834946bdbe9c0211b05639ddbdac616fea2aa0"
+  "sha256": "3354846a1614b506296468adb97a55edc6ebf960c631275ef8a9b6e2816f156b"
 }
