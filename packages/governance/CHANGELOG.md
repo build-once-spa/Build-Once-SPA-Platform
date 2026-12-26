@@ -1,5 +1,12 @@
 # @build-once-spa/governance
 
+## 0.7.0
+
+### Minor Changes
+
+- 0d52cba: Fix delivery parity and FSM advancement for tickets closed by merged cross-repo PRs: `ticket-delivery --event pr-merged --resolve-closing-prs` resolves `closedByPullRequestsReferences` and applies the normal `pr-merged` transition (skipping not-planned/unmerged/no-active-label cases); `reconcile-ticket-status` repairs stale active labels/board status to `delivery:live-verified`/`Live Verified` and keeps closed issues closed when referenced by a merged PR, while still reopening closed active-label issues with no merged PR and adding an explanatory comment.
+- 69ef426: Add one offline deterministic handoff artifact gate: pure `validateHandoffArtifacts` / `HANDOFF_ARTIFACT_TEMPLATE` exports in governance (merge-queue + method-provenance rule packs) and one existing CLI surface in agentic (`build-once-agentic context handoff --check <file> --require all|merge-queue|provenance` / `--template`). PR-body sections are context-triggered via `changesetPolicy.conditionalPrBodySections`, rendered dynamically by `render-checklist` and enforced by existing `check-changeset` only when changed files or labels match — keeping the PR template free of always-present fields.
+
 ## 0.6.0
 
 ### Minor Changes
