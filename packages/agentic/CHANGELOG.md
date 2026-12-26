@@ -1,5 +1,13 @@
 # @build-once-spa/agentic
 
+## 0.7.1
+
+### Patch Changes
+
+- c3bb237: Add optional `aiContext.rules` rule-symbol registry schema, deterministic L0 rule digest rendering, and context validation/sync fail-closed findings (`rules-registry-*`/`rule-*`); legacy context packs without a registry remain unchanged.
+- Updated dependencies [c3bb237]
+  - @build-once-spa/governance@0.9.0
+
 ## 0.7.0
 
 ### Minor Changes
