@@ -1,0 +1,33 @@
+---
+description: Evidence-first verification, behavioral tests, fail-closed workflow DAGs, and live delivery checks
+---
+# Verification & Delivery
+
+<!-- rule:RFC-004-AI-ACCOUNTABILITY-AND-VERIFICATION -->
+## Evidence-first completion
+
+- Run the repository's required checks/tests/builds after the final edit before claiming they pass.
+- Write behavioral tests structured `describe -> it('should <outcome> when <condition>')`; assert real behavior instead of snapshot or coverage theater.
+- Never ship or claim placeholder implementations; surface missing verification as a gap instead of fabricating passing evidence.
+
+<!-- rule:RFC-001-WORKFLOW-STAGE-DAG -->
+<!-- rule:RFC-001-POST-DEPLOY-REGRESSION -->
+<!-- rule:RFC-001-DELIVERY-LIFECYCLE-FSM -->
+## Fail-closed delivery gates
+
+- Express explicit stage dependencies in CI/deploy/automation workflows: typecheck/lint → build → test → deploy → verify → downstream side effects.
+- Fail closed on failure, cancellation, timeout, or unexpected skip; keep only labeled cleanup/rollback/report branches off the correctness path while preserving independent parallelism.
+- After merge or deploy, inspect every workflow run for the exact merged SHA (required and non-required) and verify the live origin, version SHA parity, deep links, and runtime regressions before reporting verified.
+- Track delivery status from CI-driven evidence, not from "PR merged"; apply human-approved skip exceptions only.
+
+<!-- rule:RFC-004-SHARED-DEPENDENCY-FANOUT -->
+<!-- rule:RFC-001-ATOMIC-TASK-EFFORT-CAP -->
+## Sequencing & fan-out
+
+- Keep atomic tasks within the `<= 1` engineering-day soft cap; split or justify oversized work before implementation.
+- Trace shared root causes upstream; classify downstream consumers and roll out fixes topologically (publish shared contracts before consuming them).
+
+## Rollback & compatibility evidence
+
+- Keep changes revertible with deterministic gates; verify compatibility and publish-safety checks before release (`RFC-007-AUTOMATED-ROLLBACK-AND-REVERT`, `RFC-004-CONSUMER-REFERENCE-HYGIENE`).
+- Prefer durable consumer references (released semver, immutable SHA/tag) over mutable feature-branch wiring; document any temporary exception (`RFC-004-CONSUMER-REFERENCE-HYGIENE`).

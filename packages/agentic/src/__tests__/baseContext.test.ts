@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { AGENTIC_BASE_CONTEXT_DIR, resolveAgenticBaseContextDir } from '../index.ts';
+
+interface BaseManifest {
+  readonly schemaVersion: string;
+  readonly version: string;
+  readonly name: string;
+  readonly coreFile: string;
+  readonly modulesDir: string;
+  readonly files: readonly string[];
+  readonly sha256: string;
+}
+
+function readManifest(dir: string): BaseManifest {
+  return JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')) as BaseManifest;
+}
+
+function computePackHash(dir: string, files: readonly string[]): string {
+  const hash = createHash('sha256');
+  for (const rel of files) {
+    hash.update(rel, 'utf8');
+    hash.update(Buffer.from([0]));
+    hash.update(fs.readFileSync(path.join(dir, rel)));
+    hash.update(Buffer.from([0]));
+  }
+
+  return hash.digest('hex');
+}
+
+function contentFiles(dir: string, manifest: BaseManifest): string[] {
+  const modulesDir = path.join(dir, manifest.modulesDir);
+  const modules = fs
+    .readdirSync(modulesDir)
+    .filter((name) => name.endsWith('.md'))
+    .sort()
+    .map((name) => `${manifest.modulesDir}/${name}`);
+
+  return [manifest.coreFile, ...modules];
+}
+
+describe('bundled base context pack', () => {
+  it('should resolve the package asset directory and list its core, modules, and manifest', () => {
+    const dir = resolveAgenticBaseContextDir();
+    assert.equal(dir, AGENTIC_BASE_CONTEXT_DIR);
+    assert.equal(fs.existsSync(path.join(dir, 'core.md')), true);
+    assert.equal(fs.existsSync(path.join(dir, 'manifest.json')), true);
+    assert.deepEqual(
+      fs.readdirSync(path.join(dir, 'modules')).sort(),
+      [
+        'collaboration-worklog.md',
+        'docs-tooling.md',
+        'engineering-contracts.md',
+        'security-privacy-hygiene.md',
+        'verification-delivery.md',
+      ],
+    );
+  });
+
+  it('should validate the manifest schema, file list, golden hash, and package files entry', () => {
+    const dir = resolveAgenticBaseContextDir();
+    const manifest = readManifest(dir);
+    assert.equal(manifest.schemaVersion, '1.0');
+    assert.equal(manifest.name, '@build-once-spa/agentic/base-context');
+    assert.equal(manifest.coreFile, 'core.md');
+    assert.equal(manifest.modulesDir, 'modules');
+    assert.deepEqual(manifest.files, contentFiles(dir, manifest));
+    assert.equal(computePackHash(dir, manifest.files), manifest.sha256);
+
+    const pkgPath = fileURLToPath(new URL('../../package.json', import.meta.url));
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as { files?: string[] };
+    assert.ok(pkg.files?.includes('base-context'), 'published files must include base-context');
+  });
+
+  it('should keep private markers, hand-typed pins, and duplicate anchors out of the pack', () => {
+    const dir = resolveAgenticBaseContextDir();
+    const manifest = readManifest(dir);
+    const privateMarkers = ['@bbcawodu', '/Users/', 'Build-Once SPA', 'ComputerScienceGuide', 'best-media-software-system-ever'];
+    const anchors = new Set<string>();
+    const text = manifest.files.map((rel) => fs.readFileSync(path.join(dir, rel), 'utf8')).join('\n');
+
+    for (const marker of privateMarkers) {
+      assert.equal(text.includes(marker), false, `base pack must not contain private marker: ${marker}`);
+    }
+    assert.doesNotMatch(text, /\bRFC-\d{3}\s+v\d+\.\d+/);
+    assert.doesNotMatch(text, /(?:ghp_|github_pat_|sk-|AKIA)[A-Za-z0-9_]{16,}/);
+
+    for (const rel of manifest.files.filter((item) => item.startsWith(`${manifest.modulesDir}/`))) {
+      const raw = fs.readFileSync(path.join(dir, rel), 'utf8');
+      assert.match(raw, /^---\ndescription: .+\n---\n/, `${rel} needs a one-line description`);
+      for (const match of raw.matchAll(/<!-- rule:([A-Za-z0-9-]+) -->/g)) {
+        const anchor = match[1] ?? '';
+        assert.match(anchor, /^RFC-00[1-7]-[A-Z0-9-]+$/, `unexpected anchor ${anchor}`);
+        assert.equal(anchors.has(anchor), false, `duplicate anchor ${anchor}`);
+        anchors.add(anchor);
+      }
+    }
+    assert.ok(anchors.size >= 10, 'base modules should expose anchored rule markers');
+  });
+
+  it('should keep the always-loaded base core within the headroom for both 16,384 B and 8,192 B packs', () => {
+    const dir = resolveAgenticBaseContextDir();
+    const coreBytes = fs.statSync(path.join(dir, 'core.md')).size;
+    assert.ok(coreBytes <= 2400, `base core ${coreBytes} B must leave >= 5,792 B for workspace overlays`);
+  });
+});
