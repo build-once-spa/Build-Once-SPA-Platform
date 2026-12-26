@@ -175,6 +175,7 @@ Appends secret-free JSONL records per completed agent session (`--ledger` > `AGE
 | `build-once-agentic context sync` | `--root <dir>`, `--config <path>`, `--dry-run`, `--report`, `--profile <cls\|all>`, `--json` | `0` ok · `2` missing `.ai/core.md` or invalid profile |
 | `build-once-agentic context check` | `--root <dir>`, `--config <path>`, `--report`, `--profile <cls\|all>`, `--compact`, `--json` | `0` ok (`0` errors) · `1` drift/budget/profile ceiling failure · `2` usage/config error |
 | `build-once-agentic context render-profile` | `--profile <cls>`, `--kind <adapter>`, `--out <file>`, `--dry-run`, `--json` | `0` rendered · `2` missing `.ai/core.md` or invalid profile |
+| `build-once-agentic context rule resolve <ID>` | `--root <dir>`, `--config <path>`, `--compact`, `--json` | `0` resolved · `1` not found/dangling/invalid registry · `2` usage/config error |
 | `build-once-agentic context handoff` | `--root <dir>`, `--config <path>`, `--notes <file>`, `--check <file>`, `--require all\|merge-queue\|provenance`, `--template`, `--dry-run`, `--json` | `0` ok · `1` artifact gate findings · `2` missing notes/check file or config error |
 | `build-once-agentic handoff` | `--to <agy\|claude-code\|codex\|gemini-cli\|cursor\|copilot\|freebuff\|opencode\|aider>`, `--model <id>`, `--task-class <cls>`, `--role <tier>`, `--data <public-oss\|private-repo\|restricted-local>`, `--out <file>`, `--verify-echo <str> --expected-digest <hex>`, `--dry-run`, `--compact`, `--json` | `0` ok · `1` privacy egress blocked (`403`) or echo mismatch (`422`) · `2` usage error |
 | `build-once-agentic tool-floor` | `--task-class <cls>`, `--tools-json <json\|file>`, `--check-tool <name>`, `--render-adapter`, `--kill-switch`, `--compact`, `--json` | `0` resolved/allowed · `1` tool denied (`403`) · `2` usage/JSON error |
@@ -194,8 +195,8 @@ Per `RFC-001 §7.4` (Backwards Compatibility & Planned Sunset):
 
 | Stage | Command | Status |
 | :--- | :--- | :--- |
-| **Canonical (`0.1.0+`)** | `build-once-agentic context <init\|sync\|check\|handoff>` | Active, zero deprecation warnings. |
-| **Deprecated Alias (`0.1.x`)** | `build-once-gov context <init\|sync\|check\|handoff>` | Still functional; emits a stderr deprecation notice. |
+| **Canonical (`0.1.0+`)** | `build-once-agentic context <init\|sync\|check\|handoff\|rule resolve <ID>>` | Active, zero deprecation warnings. |
+| **Deprecated Alias (`0.1.x`)** | `build-once-gov context <init\|sync\|check\|handoff\|rule resolve <ID>>` | Still functional; emits a stderr deprecation notice. |
 | **Planned Sunset (`0.2.0`)** | `build-once-gov context` | Scheduled for removal in `@build-once-spa/governance@0.2.0`. |
 
 ---

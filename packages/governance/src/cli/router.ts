@@ -122,8 +122,11 @@ export async function dispatchGovernanceCli(
   const [rawCommand, ...rest] = argv;
   const command = rawCommand ?? 'help';
   const handler = COMMAND_HANDLERS[command];
-  const firstRest = rest[0];
-  const args = firstRest !== undefined && !firstRest.startsWith('--') ? [firstRest] : [];
+  const args: string[] = [];
+  for (const token of rest) {
+    if (token.startsWith('--')) break;
+    args.push(token);
+  }
 
   if (!handler) {
     return createGovFailure(
@@ -135,7 +138,7 @@ export async function dispatchGovernanceCli(
 
   return handler({
     command,
-    flags: parseGovernanceFlags(args.length > 0 ? rest.slice(1) : rest),
+    flags: parseGovernanceFlags(rest.slice(args.length)),
     args,
     cwd: options.cwd ?? process.cwd(),
     services: createGovernanceServices(options.serviceOverrides),

@@ -6,6 +6,7 @@ import {
   formatContextReport,
   initContext,
   loadContextSources,
+  resolveContextRule,
   resolveRfcPin,
   syncContext,
   writeHandoff,
@@ -25,7 +26,7 @@ import {
 import { handleHandoffArtifactAction } from './handoffArtifactAction.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
-const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff', 'render-profile'] as const;
+const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff', 'render-profile', 'rule'] as const;
 
 /** Handles canonical `build-once-agentic context init|sync|check|handoff`. */
 export async function handleAgenticContext(event: AgenticCliEvent): Promise<AgenticCliResponse> {
@@ -47,6 +48,25 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
     const settings = loaded.config.aiContext;
     const refs = { rootDir, settings, rfcScoreRef: loaded.config.rfcScore.rfcRef };
     const text = (value: string): string | undefined => (json ? undefined : value);
+
+    if (sub === 'rule') {
+      const action = event.args?.[1];
+      const requestedId = event.args?.[2] ?? getOptionalFlag(event.flags, 'id');
+      if (action !== 'resolve' || !requestedId) {
+        return createErr('Usage: build-once-agentic context rule resolve <ID> [--root <dir>] [--config <path>] [--compact] [--json]', 400, 2);
+      }
+
+      const outcome = await resolveContextRule({
+        rootDir,
+        settings,
+        rfcScoreRef: loaded.config.rfcScore.rfcRef,
+        requestedId,
+        compact: Boolean(event.flags['compact']),
+        loadManifest: event.services.contextManifestLoader,
+      });
+      if (outcome.ok) return createOk(outcome.message, outcome.data, json ? undefined : outcome.rawText);
+      return createErr(outcome.message, outcome.statusCode, outcome.exitCode, outcome.data);
+    }
 
     const profileFlag = getOptionalFlag(event.flags, 'profile');
     if (sub === 'render-profile') {
