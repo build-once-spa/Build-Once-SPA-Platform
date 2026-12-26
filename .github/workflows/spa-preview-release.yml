@@ -92,6 +92,7 @@ permissions:
 jobs:
   build-once:
     name: Build Once, Validate Quality Contract & Stamp Manifest
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
     runs-on: ubuntu-latest
     outputs:
       release_id: ${{ steps.stamp.outputs.release_id }}
@@ -143,7 +144,7 @@ jobs:
   deploy-pr-preview:
     name: Deploy & Verify Ephemeral PR Preview
     needs: build-once
-    if: github.event_name == 'pull_request' && inputs.spa_bucket_name != ''
+    if: github.event_name == 'pull_request' && github.event.action != 'closed' && inputs.spa_bucket_name != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-node@v4
@@ -294,3 +295,58 @@ jobs:
             --url "${{ inputs.spa_site_url }}" \
             --expected-sha "${GITHUB_SHA}" \
             ${BROWSER_FLAG}
+
+  cleanup-pr-preview:
+    name: Clean up merged PR S3/CloudFront preview (warning-only)
+    if: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && inputs.spa_bucket_name != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      - name: Configure AWS credentials (OIDC)
+        id: aws-auth
+        continue-on-error: true
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ inputs.aws_region }}
+
+      - name: Warn when preview cleanup authentication fails
+        if: steps.aws-auth.outcome != 'success'
+        run: |
+          echo "::warning title=Preview cleanup skipped::AWS authentication failed; S3/CloudFront preview for merged PR #${{ github.event.pull_request.number }} was not deleted. Ticket completion is unaffected."
+          { echo "### Preview cleanup warning"; echo; echo "- AWS authentication failed; PR preview prefix was not deleted. Ticket completion is unaffected."; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Delete merged PR preview via deploy-cli
+        id: delete-preview
+        if: steps.aws-auth.outcome == 'success'
+        continue-on-error: true
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BUCKET: ${{ inputs.spa_bucket_name }}
+          PREVIEW_PREFIX: ${{ inputs.preview_prefix }}
+        run: |
+          set +e
+          ${{ inputs.cli_bin }} preview-cleanup \
+            --pr "$PR_NUMBER" \
+            --provider aws-s3-cloudfront \
+            --bucket "$BUCKET" \
+            --preview-prefix "$PREVIEW_PREFIX" > /tmp/preview-cleanup.log 2>&1
+          CODE=$?
+          if [ "$CODE" -eq 0 ]; then
+            echo "Deleted PR #${PR_NUMBER} S3/CloudFront preview under ${PREVIEW_PREFIX}/pr-${PR_NUMBER}/."
+            { echo "### Preview cleanup"; echo; echo "- Deleted PR #${PR_NUMBER} preview under \`${PREVIEW_PREFIX}/pr-${PR_NUMBER}/\`."; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            DETAIL="$(head -c 400 /tmp/preview-cleanup.log 2>/dev/null | tr '\n' ' ')"
+            echo "::warning title=Preview cleanup failed::Could not delete PR #${PR_NUMBER} preview under ${PREVIEW_PREFIX}/pr-${PR_NUMBER}/ (exit ${CODE}): ${DETAIL}"
+            { echo "### Preview cleanup warning"; echo; echo "- Failed to delete PR #${PR_NUMBER} preview under \`${PREVIEW_PREFIX}/pr-${PR_NUMBER}/\` (exit ${CODE}). Ticket completion is unaffected."; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 0
+
+      - name: Warn when preview cleanup failed unexpectedly
+        if: steps.aws-auth.outcome == 'success' && steps.delete-preview.outcome != 'success'
+        run: |
+          echo "::warning title=Preview cleanup failed::Unexpected failure deleting PR #${{ github.event.pull_request.number }} preview. Ticket completion is unaffected."
+          { echo "### Preview cleanup warning"; echo; echo "- Unexpected deletion failure for PR #${{ github.event.pull_request.number }} preview. Ticket completion is unaffected."; } >> "$GITHUB_STEP_SUMMARY"

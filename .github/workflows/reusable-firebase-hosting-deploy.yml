@@ -35,6 +35,7 @@ permissions:
 
 jobs:
   firebase-deploy:
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -133,6 +134,7 @@ jobs:
         id: fb-deploy
         env:
           GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
+          GITHUB_TOKEN: ${{ github.token }}
           DIST_DIR: ${{ inputs.dist-dir }}
           FIREBASE_SITE_ID: ${{ inputs.firebase-site-id }}
           CHANNEL_ID: ${{ inputs.channel-id }}
@@ -156,8 +158,97 @@ jobs:
             if (body !== undefined) headers['Content-Type'] = 'application/json';
             const res = await fetch(`${apiBase}${endpoint}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
             const text = await res.text();
-            if (!res.ok) throw new Error(`Firebase Hosting API ${method} ${endpoint} failed (${res.status}): ${text.slice(0, 400)}`);
+            if (!res.ok) {
+              const err = new Error(`Firebase Hosting API ${method} ${endpoint} failed (${res.status}): ${text.slice(0, 400)}`);
+              err.status = res.status;
+              err.body = text;
+              throw err;
+            }
             return text ? JSON.parse(text) : {};
+          }
+
+          function isQuotaExceeded(err) {
+            return Boolean(err) && (err.status === 429 || /RESOURCE_EXHAUSTED|quota reached/i.test(String(err.body || err.message || '')));
+          }
+
+          async function fetchOpenPrNumbers() {
+            const ghToken = process.env.GITHUB_TOKEN || '';
+            const repo = process.env.GITHUB_REPOSITORY || '';
+            if (!ghToken || !repo) return null;
+            const openPrs = new Set();
+            for (let page = 1; page <= 10; page += 1) {
+              const res = await fetch(`https://api.github.com/repos/${repo}/pulls?state=open&per_page=100&page=${page}`, {
+                headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${ghToken}` },
+              });
+              if (!res.ok) return null;
+              const batch = await res.json();
+              for (const pr of batch) openPrs.add(Number(pr.number));
+              if (batch.length < 100) break;
+            }
+            return openPrs;
+          }
+
+          async function listPreviewChannels(site) {
+            const channels = [];
+            let pageToken;
+            do {
+              const query = pageToken ? `?pageSize=100&pageToken=${encodeURIComponent(pageToken)}` : '?pageSize=100';
+              const page = await apiJson('GET', `/v1beta1/sites/${site}/channels${query}`);
+              for (const ch of page.channels || []) {
+                const name = ch.name || '';
+                if (!name) continue;
+                channels.push({
+                  id: name.split('/').pop() || name,
+                  url: ch.url,
+                  createTime: ch.createTime,
+                  expireTime: ch.expireTime,
+                });
+              }
+              pageToken = page.nextPageToken;
+            } while (pageToken);
+            return channels;
+          }
+
+          async function ensurePreviewChannel(site, channelId, ttlSeconds) {
+            const chan = encodeURIComponent(channelId);
+            const body = { ttl: `${ttlSeconds}s` };
+            const create = () => apiJson('POST', `/v1beta1/sites/${site}/channels?channelId=${chan}`, body);
+            try {
+              return await create();
+            } catch (err) {
+              if (!isQuotaExceeded(err)) {
+                return apiJson('PATCH', `/v1beta1/sites/${site}/channels/${chan}?updateMask=ttl`, body);
+              }
+            }
+            console.warn(`Firebase preview channel quota reached for ${channelId}; attempting stale closed-PR channel eviction.`);
+            const [channels, openPrs] = await Promise.all([listPreviewChannels(site), fetchOpenPrNumbers()]);
+            if (!openPrs) console.warn('Open PR list unavailable; only expired preview channels will be considered for eviction.');
+            const now = Date.now();
+            const candidates = channels
+              .map((channel) => ({ channel, match: /^pr-(\d+)$/.exec(channel.id) }))
+              .filter(({ channel, match }) => Boolean(match) && channel.id !== channelId && channel.id !== 'live')
+              .filter(({ channel, match }) => {
+                if (openPrs) return !openPrs.has(Number(match[1]));
+                return Boolean(channel.expireTime) && Date.parse(channel.expireTime) <= now;
+              })
+              .sort((a, b) => String(a.channel.createTime || '').localeCompare(String(b.channel.createTime || '')) || Number(a.match[1]) - Number(b.match[1]));
+            const evicted = [];
+            for (const candidate of candidates.slice(0, 10)) {
+              await apiJson('DELETE', `/v1beta1/sites/${site}/channels/${encodeURIComponent(candidate.channel.id)}`);
+              evicted.push(candidate.channel.id);
+              console.log(`Evicted stale Firebase preview channel ${candidate.channel.id}`);
+              try {
+                const created = await create();
+                return created;
+              } catch (err) {
+                if (!isQuotaExceeded(err)) throw err;
+              }
+            }
+            throw new Error(
+              `Firebase Hosting preview channel quota reached for site "${siteId}" while creating "${channelId}"; ` +
+              `evicted ${evicted.length} stale preview channel(s)${evicted.length ? ` (${evicted.join(', ')})` : ''}. ` +
+              'Run preview-cleanup on merged PRs or wait for preview TTL expiry.',
+            );
           }
 
           async function collectFiles(dir, prefix = '') {
@@ -179,6 +270,14 @@ jobs:
             glob: h.source,
             headers: Object.fromEntries((h.headers || []).map((kv) => [kv.key, kv.value])),
           }));
+          let liveUrl = `https://${siteId}.web.app/`;
+          if (channelId !== 'live') {
+            const daysMatch = /^(\d+)d$/i.exec((process.env.PREVIEW_EXPIRES || '14d').trim());
+            const ttlSec = daysMatch ? Number(daysMatch[1]) * 86400 : 1209600;
+            const channelObj = await ensurePreviewChannel(site, channelId, ttlSec);
+            if (channelObj.url) liveUrl = `${channelObj.url.replace(/\/+$/, '')}/`;
+          }
+
           const version = await apiJson('POST', `/v1beta1/sites/${site}/versions`, {
             config: { rewrites: restRewrites, headers: restHeaders },
           });
@@ -206,21 +305,11 @@ jobs:
 
           await apiJson('PATCH', `/v1beta1/${version.name}?update_mask=status`, { status: 'FINALIZED' });
 
-          let liveUrl = `https://${siteId}.web.app/`;
           if (channelId === 'live') {
             await apiJson('POST', `/v1beta1/sites/${site}/releases?versionName=${encodeURIComponent(version.name)}`, { message: `sha:${sha}` });
           } else {
             const chan = encodeURIComponent(channelId);
-            const daysMatch = /^(\d+)d$/i.exec((process.env.PREVIEW_EXPIRES || '14d').trim());
-            const ttlSec = daysMatch ? Number(daysMatch[1]) * 86400 : 1209600;
-            let channelObj;
-            try {
-              channelObj = await apiJson('POST', `/v1beta1/sites/${site}/channels?channelId=${chan}`, { ttl: `${ttlSec}s` });
-            } catch {
-              channelObj = await apiJson('PATCH', `/v1beta1/sites/${site}/channels/${chan}?updateMask=ttl`, { ttl: `${ttlSec}s` });
-            }
             await apiJson('POST', `/v1beta1/sites/${site}/channels/${chan}/releases?versionName=${encodeURIComponent(version.name)}`, { message: `sha:${sha}` });
-            if (channelObj.url) liveUrl = `${channelObj.url.replace(/\/+$/, '')}/`;
           }
 
           await fs.appendFile(process.env.GITHUB_OUTPUT, `url=${liveUrl}\n`);
@@ -352,3 +441,57 @@ jobs:
       - name: Enforce post-deploy regression outcome
         if: steps.live-verify.outcome == 'failure'
         run: exit 1
+
+  cleanup-preview:
+    name: Clean up merged PR Firebase preview channel (warning-only)
+    if: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && inputs.channel-id != 'live' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Authenticate to GCP via keyless Workload Identity Federation (OIDC)
+        id: gcp-auth
+        continue-on-error: true
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+      - name: Warn when preview cleanup authentication fails
+        if: steps.gcp-auth.outcome != 'success'
+        run: |
+          echo "::warning title=Preview cleanup skipped::GCP authentication failed; Firebase preview channel ${{ inputs.channel-id }} was not deleted for merged PR #${{ github.event.pull_request.number }}."
+          { echo "### Preview cleanup warning"; echo; echo "- GCP authentication failed; preview channel \`${{ inputs.channel-id }}\` was not deleted. Ticket completion is unaffected."; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Delete merged PR Firebase preview channel
+        id: delete-preview
+        if: steps.gcp-auth.outcome == 'success'
+        continue-on-error: true
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
+          FIREBASE_SITE_ID: ${{ inputs.firebase-site-id }}
+          CHANNEL_ID: ${{ inputs.channel-id }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set +e
+          case "$CHANNEL_ID" in
+            pr-[0-9]*) ;;
+            *) echo "::warning title=Preview cleanup skipped::Refusing to delete non-PR channel '$CHANNEL_ID' for merged PR #${PR_NUMBER}."; exit 0 ;;
+          esac
+          case "$FIREBASE_SITE_ID" in
+            *[!a-z0-9-]*|'') echo "::warning title=Preview cleanup skipped::Invalid Firebase site ID for merged PR #${PR_NUMBER}."; exit 0 ;;
+          esac
+          HTTP_CODE=$(curl --silent --show-error --output /tmp/firebase-cleanup-response.json --write-out "%{http_code}" \
+            -X DELETE -H "Authorization: Bearer ${GOOGLE_OAUTH_ACCESS_TOKEN}" -H "Accept: application/json" \
+            "https://firebasehosting.googleapis.com/v1beta1/sites/${FIREBASE_SITE_ID}/channels/${CHANNEL_ID}")
+          if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "204" ] || [ "$HTTP_CODE" = "404" ]; then
+            echo "Deleted Firebase preview channel ${CHANNEL_ID} for merged PR #${PR_NUMBER} (HTTP ${HTTP_CODE})."
+            { echo "### Preview cleanup"; echo; echo "- Deleted Firebase preview channel \`${CHANNEL_ID}\` for merged PR #${PR_NUMBER} (HTTP ${HTTP_CODE})."; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            BODY="$(head -c 400 /tmp/firebase-cleanup-response.json 2>/dev/null || true)"
+            echo "::warning title=Preview cleanup failed::Could not delete Firebase preview channel ${CHANNEL_ID} for merged PR #${PR_NUMBER} (HTTP ${HTTP_CODE}): ${BODY}"
+            { echo "### Preview cleanup warning"; echo; echo "- Failed to delete Firebase preview channel \`${CHANNEL_ID}\` for merged PR #${PR_NUMBER} (HTTP ${HTTP_CODE}). Ticket completion is unaffected."; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 0
+      - name: Warn when preview cleanup failed unexpectedly
+        if: steps.gcp-auth.outcome == 'success' && steps.delete-preview.outcome != 'success'
+        run: |
+          echo "::warning title=Preview cleanup failed::Unexpected failure deleting Firebase preview channel ${{ inputs.channel-id }} for merged PR #${{ github.event.pull_request.number }}. Ticket completion is unaffected."
+          { echo "### Preview cleanup warning"; echo; echo "- Unexpected deletion failure for preview channel \`${{ inputs.channel-id }}\`. Ticket completion is unaffected."; } >> "$GITHUB_STEP_SUMMARY"

@@ -5,7 +5,14 @@ import type { HostingExecutionPlan, HostingProviderAdapter, HostingProviderId } 
 
 export { createAwsS3CloudFrontAdapter } from './awsS3CloudFrontAdapter.ts';
 export { createFirebaseHostingRestClient, evaluateFirebaseSparkQuotas } from './firebaseRestClient.ts';
-export type { FirebaseRestClientOptions, HostingFetchLike, StaticUploadFile } from './firebaseRestClient.ts';
+export type {
+  EnsurePreviewChannelOptions,
+  EnsurePreviewChannelResult,
+  FirebasePreviewChannelInfo,
+  FirebaseRestClientOptions,
+  HostingFetchLike,
+  StaticUploadFile,
+} from './firebaseRestClient.ts';
 export { ensureFirebaseHostingSite } from './firebaseSiteProvisioner.ts';
 export type { EnsureFirebaseSiteOptions, EnsureFirebaseSiteResult } from './firebaseSiteProvisioner.ts';
 export { createGcpFirebaseHostingAdapter } from './gcpFirebaseHostingAdapter.ts';
