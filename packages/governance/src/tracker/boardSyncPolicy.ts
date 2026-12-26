@@ -59,9 +59,9 @@ export function resolveBoardSyncPolicy(projectBoard?: ProjectBoardSyncConfig): R
   };
 }
 
-/** Pure planner deriving canonical label, issue state, and board Status from an issue's current snapshot. */
+/** Deterministic planner inputs: issue state, labels, and optional merged-PR closing reference. */
 export function planDeliveryParity(
-  input: { readonly state: string; readonly labels: readonly string[] },
+  input: { readonly state: string; readonly labels: readonly string[]; readonly closedByMergedPr?: boolean },
   policy: ResolvedBoardSyncPolicy,
 ): DeliveryParityPlan {
   const labels = new Set(input.labels);
@@ -80,6 +80,20 @@ export function planDeliveryParity(
 
   const current = deliveryLabels[0];
   if (current) {
+    if (issueState === 'closed' && current !== 'delivery:live-verified' && input.closedByMergedPr === true) {
+      const liveState: DeliveryState = 'delivery:live-verified';
+      return {
+        deliveryLabels,
+        ambiguous: false,
+        canonicalState: liveState,
+        labelToAdd: liveState,
+        labelsToRemove: [current],
+        targetIssueState: 'closed',
+        issueStateDrift: false,
+        targetColumn: policy.statusMapping[liveState],
+      };
+    }
+
     const targetIssueState = current === 'delivery:live-verified' ? 'closed' : 'open';
     return {
       deliveryLabels,

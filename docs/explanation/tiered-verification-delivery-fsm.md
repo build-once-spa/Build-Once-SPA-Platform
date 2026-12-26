@@ -52,6 +52,16 @@ Resolution precedence (highest to lowest): **CLI flags (`--floor`, `--tier`, `--
 
 ---
 
+## Cross-Repo Closed Tickets & Parity Repair (`#183` / `#186` / `#202`)
+
+- **`issues: closed` FSM trigger:** `ticket-sync.yml` calls `ticket-delivery --event pr-merged --resolve-closing-prs --repo <o/r> --issues <N>` when an issue closes. The resolver queries `closedByPullRequestsReferences` (cross-repo), skips `not_planned`, unmerged, or inactive-label issues, and runs the normal `pr-merged` transition (`delivery:in-progress` → `delivery:merged-pending-prod`) with the closing PR's merge commit/URL.
+- **Parity repair vs reopen:** `reconcile-ticket-status` reads `closedByPullRequestsReferences` on each closed tracked issue:
+  - **Closed + referenced by a merged PR:** the active label is stale; parity replaces it with `delivery:live-verified` and moves the board Status to `Live Verified` while keeping the issue closed.
+  - **Closed + active label + no merged PR reference:** parity keeps the existing reopen behavior and posts an explanatory comment describing the stale active state.
+- **Guardrails:** `enforceIssueState` and `parityMode: 'enforce'` remain unchanged; no new labels or Status columns are introduced.
+
+---
+
 ## Programmatic Exports
 
 - `VERIFICATION_TIERS`, `VERIFICATION_TIER_RANK`, `VERIFICATION_FLOORS`, `VERIFICATION_STAGES`, `DEFAULT_VERIFICATION_LEDGER_MARKER`, `DEFAULT_DELIVERY_CONFIG`

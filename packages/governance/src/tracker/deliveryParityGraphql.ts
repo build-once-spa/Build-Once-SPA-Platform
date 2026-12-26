@@ -2,7 +2,7 @@ import type { ParityGraphQlPayload, ReconcileDeliveryParityOptions } from './del
 import type { TrackerFetchLike } from './types.ts';
 
 export const PARITY_QUERY =
-  'query($projectId:ID!,$cursor:String){node(id:$projectId){... on ProjectV2{id field(name:"Status"){... on ProjectV2SingleSelectField{id options{id name}}} items(first:100,after:$cursor){pageInfo{hasNextPage endCursor} nodes{id statusValue:fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{optionId name}} content{... on Issue{number state title repository{nameWithOwner} labels(first:30){nodes{name}}}}}}}}}';
+  'query($projectId:ID!,$cursor:String){node(id:$projectId){... on ProjectV2{id field(name:"Status"){... on ProjectV2SingleSelectField{id options{id name}}} items(first:100,after:$cursor){pageInfo{hasNextPage endCursor} nodes{id statusValue:fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{optionId name}} content{... on Issue{number state title repository{nameWithOwner} labels(first:30){nodes{name}} closedByPullRequestsReferences(first:10){nodes{merged}}}}}}}}}';
 export const STATUS_MUTATION =
   'mutation($projectId:ID!,$itemId:ID!,$fieldId:ID!,$optionId:String!){updateProjectV2ItemFieldValue(input:{projectId:$projectId,itemId:$itemId,fieldId:$fieldId,value:{singleSelectOptionId:$optionId}}){projectV2Item{id}}}';
 

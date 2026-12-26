@@ -27,6 +27,17 @@ export type {
 } from './deliveryFsm.ts';
 export { discoverDeliveryIssuesForGithub } from './commitIssueDiscovery.ts';
 export type { DiscoverDeliveryIssuesOptions } from './commitIssueDiscovery.ts';
+export {
+  applyClosedIssueDeliveryTransition,
+  resolveClosingPullRequestsForIssue,
+} from './closedIssueDelivery.ts';
+export type {
+  ApplyClosedIssueDeliveryOptions,
+  ApplyClosedIssueDeliveryResult,
+  ClosingPullRequestRef,
+  ResolveClosingPullRequestsOptions,
+  ResolveClosingPullRequestsResult,
+} from './closedIssueDelivery.ts';
 export { applyDeliveryTransitionToGithub } from './deliveryGithub.ts';
 export type {
   ApplyDeliveryTransitionOptions,

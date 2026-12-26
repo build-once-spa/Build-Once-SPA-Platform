@@ -20,6 +20,7 @@ interface FakeIssue {
   number: number;
   state: 'open' | 'closed';
   labels: string[];
+  closedByMergedPr?: boolean;
 }
 interface FakeItem {
   id: string;
@@ -31,6 +32,7 @@ interface FakeApi {
   items: FakeItem[];
   restCalls: string[];
   statusMutations: string[];
+  comments: Array<{ issue: number; body: string }>;
   fetchImpl: TrackerFetchLike;
 }
 
@@ -59,6 +61,7 @@ function createFakeApi(): FakeApi {
   ];
   const restCalls: string[] = [];
   const statusMutations: string[] = [];
+  const comments: Array<{ issue: number; body: string }> = [];
 
   const fetchImpl: TrackerFetchLike = async (url, init) => {
     const method = init?.method ?? 'GET';
@@ -89,6 +92,7 @@ function createFakeApi(): FakeApi {
                       number: i.issue.number, state: i.issue.state, title: `Issue ${i.issue.number}`,
                       repository: { nameWithOwner: 'acme/demo' },
                       labels: { nodes: i.issue.labels.map((name) => ({ name })) },
+                      closedByPullRequestsReferences: { nodes: i.issue.closedByMergedPr ? [{ merged: true }] : [] },
                     },
                   })),
                 },
@@ -100,7 +104,19 @@ function createFakeApi(): FakeApi {
     }
 
     restCalls.push(`${method} ${url}`);
-    const body = init?.body ? JSON.parse(init.body) as { labels?: string[]; state?: 'open' | 'closed' } : {};
+    const body = init?.body ? JSON.parse(init.body) as { labels?: string[]; state?: 'open' | 'closed'; body?: string } : {};
+    const commentMatch = /\/issues\/(\d+)\/comments$/.exec(url);
+    if (commentMatch && method === 'POST' && body.body !== undefined) {
+      comments.push({ issue: Number(commentMatch[1]), body: body.body });
+      return { ok: true, status: 201, async text() { return '{}'; } };
+    }
+    const labelDeleteMatch = /\/issues\/(\d+)\/labels\/([^/]+)$/.exec(url);
+    if (labelDeleteMatch && method === 'DELETE') {
+      const issue = issues.get(Number(labelDeleteMatch[1]));
+      const label = decodeURIComponent(labelDeleteMatch[2] ?? '');
+      if (issue) issue.labels = issue.labels.filter((name) => name !== label);
+      return { ok: true, status: 200, async text() { return '{}'; } };
+    }
     const issueMatch = /\/issues\/(\d+)(?:\/labels)?$/.exec(url);
     const issue = issueMatch ? issues.get(Number(issueMatch[1])) : undefined;
     if (url.endsWith('/repos/acme/demo/labels') && method === 'POST') return { ok: true, status: 201, async text() { return '{}'; } };
@@ -115,8 +131,69 @@ function createFakeApi(): FakeApi {
     return { ok: true, status: 200, async text() { return '{}'; } };
   };
 
-  return { issues, items, restCalls, statusMutations, fetchImpl };
+  return { issues, items, restCalls, statusMutations, comments, fetchImpl };
 }
+
+describe('cross-repo closed ticket delivery parity regression (#183/#186 shape)', () => {
+  it('should plan label/board repair without reopening when a closed issue is referenced by a merged PR', () => {
+    const policy = resolveBoardSyncPolicy();
+    const plan = planDeliveryParity(
+      { state: 'CLOSED', labels: ['delivery:in-progress'], closedByMergedPr: true },
+      policy,
+    );
+    assert.equal(plan.targetIssueState, 'closed');
+    assert.equal(plan.issueStateDrift, false);
+    assert.equal(plan.canonicalState, 'delivery:live-verified');
+    assert.equal(plan.labelToAdd, 'delivery:live-verified');
+    assert.deepEqual(plan.labelsToRemove, ['delivery:in-progress']);
+    assert.equal(plan.targetColumn, 'Live Verified');
+  });
+
+  it('should keep a closed cross-repo ticket closed, replace stale delivery label, and sync board status in apply mode', async () => {
+    const api = createFakeApi();
+    const policy = resolveBoardSyncPolicy({ projectIds: ['PVT_test'] });
+    const closedIssue: FakeIssue = { number: 7, state: 'closed', labels: ['delivery:in-progress'], closedByMergedPr: true };
+    api.issues.set(7, closedIssue);
+    api.items.push({ id: 'I7', issue: closedIssue, optionId: 'opt-ip' });
+
+    const dry = await reconcileDeliveryParity({ projectIds: ['PVT_test'], policy, dryRun: true, fetchImpl: api.fetchImpl });
+    const issue7Drift = dry.drift.filter((row) => row.issueNumber === 7).map((row) => row.kind).sort();
+    assert.deepEqual(issue7Drift, ['board-status', 'label', 'label-remove']);
+    assert.equal(api.restCalls.length, 0);
+
+    const applied = await reconcileDeliveryParity({ projectIds: ['PVT_test'], policy, fetchImpl: api.fetchImpl });
+    assert.equal(api.issues.get(7)?.state, 'closed');
+    assert.deepEqual(api.issues.get(7)?.labels, ['delivery:live-verified']);
+    assert.equal(api.items.find((item) => item.id === 'I7')?.optionId, 'opt-lv');
+    assert.equal(applied.labelsRemoved, 1);
+    assert.equal(api.comments.some((comment) => comment.issue === 7), false);
+
+    // Scheduled apply-mode reconcile on the next run must remain idempotent and keep the issue closed.
+    const nextRun = await reconcileDeliveryParity({ projectIds: ['PVT_test'], policy, fetchImpl: api.fetchImpl });
+    assert.equal(api.issues.get(7)?.state, 'closed');
+    assert.equal(nextRun.drift.some((row) => row.issueNumber === 7 && row.kind === 'issue-state'), false);
+  });
+
+  it('should reopen a closed active-label issue with no merged PR reference and leave an explanatory comment', async () => {
+    const api = createFakeApi();
+    const policy = resolveBoardSyncPolicy({ projectIds: ['PVT_test'] });
+    const issue: FakeIssue = { number: 8, state: 'closed', labels: ['delivery:in-progress'] };
+    api.issues.set(8, issue);
+    api.items.push({ id: 'I8', issue, optionId: 'opt-backlog' });
+
+    await reconcileDeliveryParity({ projectIds: ['PVT_test'], policy, fetchImpl: api.fetchImpl });
+    assert.equal(api.issues.get(8)?.state, 'open');
+    const comment = api.comments.find((entry) => entry.issue === 8);
+    assert.ok(comment);
+    assert.match(comment.body, /no merged closing pull request reference/i);
+    assert.match(comment.body, /delivery:in-progress/);
+  });
+
+  it('should query closedByPullRequestsReferences in the board parity GraphQL scan', async () => {
+    const { PARITY_QUERY } = await import('../tracker/deliveryParityGraphql.ts');
+    assert.match(PARITY_QUERY, /closedByPullRequestsReferences\(first:10\)\{nodes\{merged\}\}/);
+  });
+});
 
 describe('delivery label ↔ issue-state ↔ board-status parity policy', () => {
   it('should resolve configurable policy defaults, legacy projectId compatibility, and deep-merged mappings', () => {
