@@ -44,5 +44,5 @@ Load only when the task needs them (files under `.ai/modules/`):
 
 ## Pinned org invariants (L1)
 
-<!-- rfc-pin: manifest=v2.38 -->
-Org invariants (RFC-001 and siblings) are pinned to the engineering-rfcs manifest `v2.38`. Read them at that tag; they are never copied here.
+<!-- rfc-pin: manifest=v2.41 -->
+Org invariants (RFC-001 and siblings) are pinned to the engineering-rfcs manifest `v2.41`. Read them at that tag; they are never copied here.
