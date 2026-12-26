@@ -29,6 +29,8 @@ describe('configurable workLog policy', () => {
     assert.match(defaultTemplate, /- Checkpoint 1 - <title>:/);
     assert.match(defaultTemplate, /Start each checkpoint with `Checkpoint # - title`/);
     assert.match(defaultTemplate, /Detailed report/i);
+    assert.match(defaultTemplate, /package release\/publish PR/);
+    assert.match(defaultTemplate, /changeset-release\/main/);
     const disabled = renderHandoffArtifactTemplate({ enabled: false });
     assert.equal(validateHandoffArtifacts(disabled).ok, true);
     assert.doesNotMatch(disabled, /Separate completed checkpoints/);
