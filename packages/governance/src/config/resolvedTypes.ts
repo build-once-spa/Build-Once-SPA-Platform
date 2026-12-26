@@ -1,7 +1,7 @@
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { VerificationFloor } from '../tracker/verificationLedger.ts';
 import type { ContextBundleSectionConfig, ContextDuplicateIgnorePair } from './contextToolsTypes.ts';
-import type { ResolvedContextCoverageConfig } from './contextVerificationTypes.ts';
+import type { ResolvedContextCoverageConfig, ResolvedContextHooksConfig } from './contextVerificationTypes.ts';
 import type {
   AiContextTarget,
   GovernancePresetName,
@@ -186,5 +186,6 @@ export interface ResolvedGovernanceConfig {
       readonly followSymlinks: boolean;
     } | null;
     readonly coverage: ResolvedContextCoverageConfig | null;
+    readonly hooks: ResolvedContextHooksConfig | null;
   };
 }

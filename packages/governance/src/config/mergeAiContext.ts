@@ -1,6 +1,6 @@
 import { DEFAULT_CONTEXT_BUNDLE_CONFIG, DEFAULT_CONTEXT_DUPLICATES_CONFIG } from './contextToolsDefaults.ts';
 import type { AiContextBundleConfig, AiContextDuplicatesConfig } from './contextToolsTypes.ts';
-import type { AiContextCoverageConfig } from './contextVerificationTypes.ts';
+import type { AiContextCoverageConfig, AiContextHooksConfig } from './contextVerificationTypes.ts';
 import type { AiContextRulesConfig, GovernanceConfig, ResolvedGovernanceConfig } from './types.ts';
 
 /** Merges the optional `rules` overlay onto resolved default rule-digest settings. */
@@ -90,6 +90,27 @@ function mergeCoverage(
   };
 }
 
+
+/** Merges optional hook validation settings; omitted fields use base values. */
+function mergeHooks(
+  base: ResolvedGovernanceConfig['aiContext']['hooks'],
+  override?: AiContextHooksConfig,
+): ResolvedGovernanceConfig['aiContext']['hooks'] {
+  if (!override) return base;
+  const git = override.git === undefined ? base?.git ?? null : { hooksPath: override.git.hooksPath, files: [...override.git.files] };
+  const agents = override.agents === undefined ? base?.agents ?? [] : override.agents.map((agent) => ({
+    harness: agent.harness,
+    specFile: agent.specFile,
+    scriptRoot: agent.scriptRoot ?? '.',
+    expectedNames: [...agent.expectedNames],
+    ...(agent.requiredMatcher === undefined ? {} : { requiredMatcher: agent.requiredMatcher }),
+    ...(agent.requiredType === undefined ? {} : { requiredType: agent.requiredType }),
+    scriptPaths: { ...(agent.scriptPaths ?? {}) },
+  }));
+
+  return { git, agents };
+}
+
 /** Merges the optional `aiContext` overlay onto resolved defaults; an absent overlay leaves the baseline untouched. */
 export function mergeAiContext(
   base: ResolvedGovernanceConfig['aiContext'],
@@ -123,5 +144,6 @@ export function mergeAiContext(
     bundle: mergeBundle(base.bundle, override.bundle),
     duplicates: mergeDuplicates(base.duplicates, override.duplicates),
     coverage: mergeCoverage(base.coverage, override.coverage),
+    hooks: mergeHooks(base.hooks, override.hooks),
   };
 }

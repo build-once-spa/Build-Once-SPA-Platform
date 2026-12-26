@@ -132,6 +132,7 @@ Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMI
 | `aiContext.bundle` | `{ output?, header?, title?, sections[] }` | `null` (disabled); enabled defaults `dist/portable-knowledge.md`, generated comment header, title `Portable AI Context Bundle` | Replace | Declarative portable bundle sections (`kind: 'file' \| 'directory' \| 'skills'`, `path`, optional `heading`, `headingTemplate` with `{name}`/`{path}`/`{file}`, `recursive`, `extensions`, `stripFrontMatter`). `context bundle` writes deterministic output (`--dry-run` reports without writes); `/Users/<user>` and `C:\\Users\\<user>` path segments are sanitized to `~`, secrets/remaining absolute paths abort (`unsafe-output`), missing sources abort (`source-missing`). Exit `0` ok · `1` source-missing/unsafe-output · `2` bundle config missing/empty. |
 | `aiContext.duplicates` | `{ roots[], extensions?, minWords?, jaccardThreshold?, ignorePairs?, followSymlinks? }` | `null` (disabled); enabled defaults `extensions: ['.md']`, `minWords: 12`, `jaccardThreshold: 0.85`, `ignorePairs: []`, `followSymlinks: false` | Replace | Duplicate-content gate over configured roots: front matter/code fences/headings and lines below `minWords` are skipped; reports active exact and near (token Jaccard `>= jaccardThreshold`) pairs with stable file/line order and `ignorePairs` exceptions; symlink dirs/files skipped unless `followSymlinks` (cycle-safe). `context check-duplicates` exits `0` clean · `1` duplicate findings · `2` missing/empty/invalid config (`minWords >= 1`, threshold `0..1`). |
 | `aiContext.coverage` | `{ sourceDirs[], sourceExtensions?, archives[{name,file,coreFile?,catalogFile?}], equivalencePath?, tasks?, provenance? }` | `null` (disabled); enabled default `sourceExtensions: ['.md']` | Replace | Archive-coverage gate (`context check-coverage`): normalizes archive list leads + bold MUST markers, strips hand-typed pin deltas, maps via equivalence JSON, checks source corpus + optional core/catalog first-4-word indexing, optional TASKS headings coverage, and provenance `covered/added → path#fragment` rows with configurable external prefixes/root. Deterministic offline exit `0` clean · `1` missing structure/leads/fragments · `2` missing/empty config. |
+| `aiContext.hooks` | `{ git?: { hooksPath, files[] }, agents?: [{ harness, specFile, scriptRoot?, expectedNames[], requiredMatcher?, requiredType?, scriptPaths? }] }` | `null` (disabled); agent defaults `scriptRoot: '.'`, `scriptPaths: {}` | Replace | Hook validation gate (`context check-hooks`): git hooks existence/executable + active `core.hooksPath`; agent hook spec JSON/expected names/events/required matcher & type/script existence, non-empty, and `scriptPaths` stale-path checks. Deterministic offline/CI exit `0` clean · `1` hook problems · `2` missing/empty config. |
 
 **Rule registry validation (`context check` / `context sync`):** `rules-registry-missing`, `rules-registry-invalid`, `rule-duplicate-id`, `rule-duplicate-alias`, `rule-invalid-field`, `rule-anchor-missing` (requires `<!-- rule:<anchor> -->` marker in the module), `rule-verbatim-unknown`; any error fails `context sync` closed (no adapters written) and returns exit `1`.
 
@@ -154,6 +155,13 @@ Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMI
 | :--- | :--- |
 | `evaluateContextCoverage(rootDir, settings)` | Offline deterministic lossless-coverage report `{ ok, checked, missing, problems }` over configured archive/source dirs, equivalence map, core/catalog indexing, TASKS headings, and provenance targets/fragments. |
 | `formatContextCoverageReport(report)` | Emits problem lines + `coverage: <N> items checked, missing=<M>`. |
+
+### Hook Validation Exports (`contextHooks.ts`)
+
+| Export | Contract |
+| :--- | :--- |
+| `validateContextHooks(rootDir, settings, options?)` | Validates configured git hooks (path/executable/active) and agent hook targets (spec JSON/schema, expected names, matcher/type, script references, stale/empty checks); injectable `readGitHooksPath` for offline tests; returns `{ ok, checked, problems }`. |
+| `formatContextHooksReport(report)` | Emits problem lines + `hooks: <N> checks, problems=<M>`. |
 
 ### Context Install Engine Exports (`contextInstall.ts`)
 
