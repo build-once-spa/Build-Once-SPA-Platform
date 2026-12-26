@@ -109,14 +109,14 @@ Rule IDs are a public contract. Never reuse or recycle a retired ID. When a rule
 ```bash
 # Inspect lifecycle state or resolve a retired ID (prints a bounded deprecation warning)
 npx build-once-gov rfc-rules list --rfc-source rules/rfc-manifest.json
-npx build-once-gov rfc-rules resolve --id RFC-001-OLD-RULE --ref v2.38
+npx build-once-gov rfc-rules resolve --id RFC-001-OLD-RULE --ref v2.41
 
 # Validate alias graph, then warn on stale retired IDs in current docs/config (history is exempt)
 npx build-once-gov rfc-rules validate --rfc-source rules/rfc-manifest.json --check-references
 
 # Deterministic release diff and human-readable compatibility table
-npx build-once-gov rfc-rules diff --rfc-repo bbcawodu/engineering-rfcs --from v2.37 --to v2.38
-npx build-once-gov rfc-rules migration-map --rfc-repo bbcawodu/engineering-rfcs --ref v2.38 --format markdown
+npx build-once-gov rfc-rules diff --rfc-repo bbcawodu/engineering-rfcs --from v2.37 --to v2.41
+npx build-once-gov rfc-rules migration-map --rfc-repo bbcawodu/engineering-rfcs --ref v2.41 --format markdown
 ```
 
 **Valid vs invalid:** Valid: old ID `R1` maps to canonical `R2` with owner/reason/expiry; `rfc-score` evaluates `R2` once. Invalid: `R1` remains in `rules[]` beside `R2`, an alias targets another alias or missing rule, a retired ID is reused for a new rule, or metadata lacks an owner/expiry. **Rollout order:** upgrade the governance reader/validator first, then publish a manifest that retires IDs; never mutate existing release tags.
