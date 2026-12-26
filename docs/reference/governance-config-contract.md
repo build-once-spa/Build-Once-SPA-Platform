@@ -133,6 +133,17 @@ Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMI
 
 **Rule resolver (`context rule resolve <ID>`):** resolves registry ids/aliases to authoritative anchored module text offline (`--compact` one-line; `--json` structured `{requestedId, canonicalId, source, rule, text, warning?}`); `RFC-*` ids resolve via pinned RFC manifest. Exit codes: `0` resolved, `1` unknown/dangling/invalid registry, `2` usage/config error (missing id or `registryPath` unconfigured).
 
+### Context Install Engine Exports (`contextInstall.ts`)
+
+| Export | Contract |
+| :--- | :--- |
+| `CONTEXT_HARNESS_INSTALL_TARGETS` | Verified matrix of supported harness targets: `opencode` (`~/.config/opencode/AGENTS.md`), `codex` (`~/.codex/AGENTS.md`), `gemini` (`~/.gemini/GEMINI.md`), `claude` (`~/.claude/CLAUDE.md`, optional dir), plus explicit workspace-only `cursor` (`.cursor/rules/core.mdc`) and `copilot` (`.github/copilot-instructions.md`). |
+| `CONTEXT_REGISTRY_INSTALL_TARGET` | Portable installed registry path `~/.config/ai-context/rules/registry.json` (global-scope convention). |
+| `resolveHarnessInstallTarget(harness, { homeDir, workspaceDir })` | Returns absolute target path + optionalDir/scope from injectable roots; deterministic, no filesystem reads. |
+| `resolveRegistryInstallPath({ homeDir, workspaceDir })` | Resolves the portable registry install path. |
+| `computeContextInstallDrift({ files, directories?, pointers? })` | Read-only deterministic drift for file copies (optional-dir skip), recursive directory sync, pointers; kinds `canonical-source-missing`, `missing-installed-file`, `stale-installed-file`, `missing-directory-file`, `stale-directory-file`, `missing-pointer`, `stale-pointer`; byte-exact comparisons. |
+| `applyContextInstallPlan(plan, { dryRun?, log? })` | Applies plan (copies/syncs/writes), skips unchanged files, supports dry-run logging only, idempotent; returns `{ actions, written, skipped }`. |
+
 ---
 
 ## Built-In Preset Expansions
