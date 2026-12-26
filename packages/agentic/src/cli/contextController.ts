@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  HANDOFF_ARTIFACT_TEMPLATE,
   buildContextReport,
   buildHandoff,
   checkContext,
@@ -11,8 +12,10 @@ import {
   renderForKind,
   resolveRfcPin,
   syncContext,
+  validateHandoffArtifacts,
   writeHandoff,
   type ContextReport,
+  type HandoffArtifactRequirement,
 } from '../context/index.ts';
 import {
   handleRenderProfile,
@@ -149,27 +152,63 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
       return createOk('Context check passed', { ...result, report, profileReports }, raw);
     }
 
-    const notesFlag = getOptionalFlag(event.flags, 'notes');
-    const notesPath = notesFlag ? path.resolve(rootDir, notesFlag) : undefined;
-    if (notesPath && !fs.existsSync(notesPath)) {
-      return createErr(`Notes file not found: ${notesFlag}`, 400, 2);
+    if (sub === 'handoff') {
+      if (event.flags['template']) {
+        const templateResult = validateHandoffArtifacts(HANDOFF_ARTIFACT_TEMPLATE);
+        return createOk('Handoff artifact template', { template: HANDOFF_ARTIFACT_TEMPLATE, ok: templateResult.ok }, text(HANDOFF_ARTIFACT_TEMPLATE));
+      }
+
+      const checkTarget = getOptionalFlag(event.flags, 'check');
+      if (checkTarget) {
+        const checkPath = path.resolve(rootDir, checkTarget);
+        if (!fs.existsSync(checkPath)) return createErr(`Handoff check file not found: ${checkTarget}`, 400, 2);
+
+        const requireRaw = getOptionalFlag(event.flags, 'require') ?? 'all';
+        if (requireRaw !== 'all' && requireRaw !== 'merge-queue' && requireRaw !== 'provenance') {
+          return createErr('--require must be one of all|merge-queue|provenance', 400, 2);
+        }
+        const result = validateHandoffArtifacts(fs.readFileSync(checkPath, 'utf8'), {
+          require: requireRaw as HandoffArtifactRequirement,
+        });
+
+        const summary = result.ok
+          ? `PASS handoff artifact gate: require=${result.require}, merge-queue=${result.checks.mergeQueue}, provenance=${result.checks.provenance}`
+          : `FAIL handoff artifact gate:\n${result.findings.map((finding) => `ERROR ${finding.code}: ${finding.message}`).join('\n')}`;
+        const raw = text(summary);
+
+        if (!result.ok) {
+          return {
+            ...createErr('Handoff artifact gate failed', 422, 1, { file: checkPath, ...result }),
+            ...(raw === undefined ? {} : { rawText: raw }),
+          };
+        }
+        return createOk('Handoff artifact gate passed', { file: checkPath, ...result }, raw);
+      }
+
+      const notesFlag = getOptionalFlag(event.flags, 'notes');
+      const notesPath = notesFlag ? path.resolve(rootDir, notesFlag) : undefined;
+      if (notesPath && !fs.existsSync(notesPath)) {
+        return createErr(`Notes file not found: ${notesFlag}`, 400, 2);
+      }
+
+      const markdown = await buildHandoff({
+        rootDir,
+        settings,
+        sources: loadContextSources(rootDir, settings),
+        notes: notesPath ? fs.readFileSync(notesPath, 'utf8') : undefined,
+        now: event.services.now?.(),
+        probe: event.services.handoffProbe,
+      });
+      const written = dryRun ? null : writeHandoff(rootDir, settings, markdown);
+
+      return createOk(
+        'Handoff ledger',
+        { dryRun, written: written ? settings.handoff.path : null, markdown },
+        text(dryRun ? markdown : `wrote ${settings.handoff.path}`),
+      );
     }
 
-    const markdown = await buildHandoff({
-      rootDir,
-      settings,
-      sources: loadContextSources(rootDir, settings),
-      notes: notesPath ? fs.readFileSync(notesPath, 'utf8') : undefined,
-      now: event.services.now?.(),
-      probe: event.services.handoffProbe,
-    });
-    const written = dryRun ? null : writeHandoff(rootDir, settings, markdown);
-
-    return createOk(
-      'Handoff ledger',
-      { dryRun, written: written ? settings.handoff.path : null, markdown },
-      text(dryRun ? markdown : `wrote ${settings.handoff.path}`),
-    );
+    return createErr(`Usage: build-once-agentic context <${SUBCOMMANDS.join('|')}> [--root <dir>] [--config <path>]`, 400, 2);
   } catch (err: unknown) {
     return createErr(err instanceof Error ? err.message : String(err), 400, 2);
   }

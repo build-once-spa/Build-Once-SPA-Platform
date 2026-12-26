@@ -31,6 +31,27 @@ export default defineGovernanceConfig({
     warnUnder: 95,
   },
   prPolicy: {
+    requiredTemplateSections: [
+      'PR Checklist',
+      'Overview',
+      'Description',
+      'Reviewer Roles',
+      'Testing Instructions',
+      'Before & After Visual Evidence',
+      'Merge Queue',
+      'Commands/Method',
+      'Progress/Checkpoints',
+      'Operational Readiness Checklist',
+    ],
+    requiredPrBodySections: [
+      'Overview',
+      'Description',
+      'Testing Instructions',
+      'Operational Readiness Checklist',
+      'Merge Queue',
+      'Commands/Method',
+      'Progress/Checkpoints',
+    ],
     operationalChecklist: {
       mode: 'error',
     },

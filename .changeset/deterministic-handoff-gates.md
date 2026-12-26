@@ -1,5 +1,6 @@
 ---
 "@build-once-spa/governance": minor
+"@build-once-spa/agentic": minor
 ---
 
-Add offline deterministic handoff artifact gates: `check-merge-queue` (RFC-004 §4.10 ordered merge queues with rationale, prerequisites, stop conditions, post-step verification, and plan-only approval reminder; rejects filler and accepts explicit no-queue exemptions) and `check-handoff` (RFC-004 §4.11 observable `Commands/Method` provenance + `Progress/Checkpoints`, plus `--template`), with semantic valid/invalid fixture tests.
+Add one offline deterministic handoff artifact gate: pure `validateHandoffArtifacts` / `HANDOFF_ARTIFACT_TEMPLATE` exports in governance (merge-queue + method-provenance rule packs) and one existing CLI surface in agentic (`build-once-agentic context handoff --check <file> --require all|merge-queue|provenance` / `--template`). PR-body fields are declarative via `changesetPolicy.requiredPrBodySections` + `PULL_REQUEST_TEMPLATE.md` headings (`Merge Queue`, `Commands/Method`, `Progress/Checkpoints`), enforced by existing `check-changeset`.
