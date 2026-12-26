@@ -1,4 +1,5 @@
 import type { LintSiblingPathsConfig } from './lintPolicyTypes.ts';
+import { mergeEmptyDirsConfig } from './mergeEmptyDirs.ts';
 import type { GovernanceConfig, ResolvedGovernanceConfig } from './types.ts';
 
 function dedupeStrings(base: readonly string[], override?: readonly string[]): readonly string[] {
@@ -43,6 +44,7 @@ export function mergeLintConfig(
       maxBlockLines: override.readability?.maxBlockLines ?? base.readability.maxBlockLines,
       requireExportedJsDoc: override.readability?.requireExportedJsDoc ?? base.readability.requireExportedJsDoc,
     },
+    emptyDirs: mergeEmptyDirsConfig(base.emptyDirs, override.emptyDirs),
     siblingPaths: mergeSiblingPaths(base.siblingPaths, override.siblingPaths),
   };
 }

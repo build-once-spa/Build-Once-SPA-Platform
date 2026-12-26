@@ -3,6 +3,11 @@ import path from 'node:path';
 import type * as TsModule from 'typescript';
 import { DEFAULT_LINT_CONFIG } from '../config/defaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types.ts';
+import {
+  DEFAULT_EMPTY_DIRS_CONFIG,
+  type ResolvedLintEmptyDirsConfig,
+} from '../config/emptyDirsPolicyTypes.ts';
+import { checkEmptyDirectories } from './emptyDirCheck.ts';
 import { checkSemanticReadability } from './readabilityChecks.ts';
 import {
   DEFAULT_SIBLING_PATHS_CONFIG,
@@ -19,6 +24,7 @@ export interface RfcLintOptions {
   readonly forbiddenImports?: readonly string[];
   readonly boundaryDirs?: LintBoundaryDirsConfig;
   readonly readability?: ReadabilityConfig;
+  readonly emptyDirs?: ResolvedLintEmptyDirsConfig;
   readonly siblingPaths?: ResolvedLintSiblingPathsConfig;
 }
 
@@ -216,12 +222,19 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
   const files = collectTsFiles(rootDir, rules.skipDirs);
   const violations = files.flatMap((file) => lintSingleFile(tsMod, file, rootDir, rules));
 
+  const emptyDirsCfg = options.emptyDirs ?? DEFAULT_EMPTY_DIRS_CONFIG;
+  const emptyHits = checkEmptyDirectories(rootDir, emptyDirsCfg, rules.skipDirs).map(
+    (hit) => `${hit.dir}: empty directory is forbidden; remove or allowlist via lint.emptyDirs.allowlist`,
+  );
+
   const siblingCfg = options.siblingPaths ?? DEFAULT_SIBLING_PATHS_CONFIG;
   const siblingHits = checkSiblingRepoPaths(rootDir, siblingCfg, rules.skipDirs).map(
-    (hit) =>
-      `${hit.file}:${hit.line}: hardcoded sibling-repo path (${hit.snippet}) is forbidden; use package-resolved CLI or config instead (RFC-001 §7.8)`,
+    (hit) => `${hit.file}:${hit.line}: hardcoded sibling-repo path (${hit.snippet}) is forbidden; use package-resolved CLI or config instead (RFC-001 §7.8)`,
   );
+
   const warnings: string[] = [];
+  if (emptyDirsCfg.mode === 'audit') warnings.push(...emptyHits);
+  else violations.push(...emptyHits);
 
   if (siblingCfg.mode === 'audit') warnings.push(...siblingHits);
   else violations.push(...siblingHits);
