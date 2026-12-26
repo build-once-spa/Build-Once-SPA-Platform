@@ -1,5 +1,12 @@
 # @build-once-spa/governance
 
+## 0.14.0
+
+### Minor Changes
+
+- f28256e: Add configurable archive-coverage validation (`aiContext.coverage` / `context check-coverage` / `evaluateContextCoverage` / `formatContextCoverageReport`) with config defaults/merge, deterministic offline reports, CLI exit codes, fixture tests, docs, and changeset.
+- ccc0f0f: Add configurable hook/agent-hook validation (`aiContext.hooks` / `context check-hooks` / `validateContextHooks` / `formatContextHooksReport`) with config defaults/merge, deterministic offline reports, CLI exit codes, fixture tests, docs, and changeset.
+
 ## 0.13.0
 
 ### Minor Changes
