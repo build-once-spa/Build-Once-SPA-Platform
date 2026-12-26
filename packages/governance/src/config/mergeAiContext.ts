@@ -1,3 +1,4 @@
+import { mergeContextInstallConfig } from './contextInstallTypes.ts';
 import { DEFAULT_CONTEXT_BUNDLE_CONFIG, DEFAULT_CONTEXT_DUPLICATES_CONFIG } from './contextToolsDefaults.ts';
 import type { AiContextBundleConfig, AiContextDuplicatesConfig } from './contextToolsTypes.ts';
 import type { AiContextCoverageConfig, AiContextHooksConfig } from './contextVerificationTypes.ts';
@@ -145,5 +146,6 @@ export function mergeAiContext(
     duplicates: mergeDuplicates(base.duplicates, override.duplicates),
     coverage: mergeCoverage(base.coverage, override.coverage),
     hooks: mergeHooks(base.hooks, override.hooks),
+    install: mergeContextInstallConfig(base.install, override.install),
   };
 }

@@ -1,3 +1,4 @@
+import type { ResolvedAiContextInstallConfig } from './contextInstallTypes.ts';
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { VerificationFloor } from '../tracker/verificationLedger.ts';
 import type { ContextBundleSectionConfig, ContextDuplicateIgnorePair } from './contextToolsTypes.ts';
@@ -187,5 +188,6 @@ export interface ResolvedGovernanceConfig {
     } | null;
     readonly coverage: ResolvedContextCoverageConfig | null;
     readonly hooks: ResolvedContextHooksConfig | null;
+    readonly install: ResolvedAiContextInstallConfig | null;
   };
 }

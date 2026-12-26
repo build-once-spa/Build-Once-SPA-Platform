@@ -1,3 +1,4 @@
+import type { AiContextInstallConfig } from './contextInstallTypes.ts';
 import type { TargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { AiContextBundleConfig, AiContextDuplicatesConfig } from './contextToolsTypes.ts';
 import type { AiContextCoverageConfig, AiContextHooksConfig } from './contextVerificationTypes.ts';
@@ -197,6 +198,7 @@ export interface AiContextConfig {
   readonly duplicates?: AiContextDuplicatesConfig;
   readonly coverage?: AiContextCoverageConfig;
   readonly hooks?: AiContextHooksConfig;
+  readonly install?: AiContextInstallConfig;
 }
 
 /** How verbose the visible work-log baseline template should be. */

@@ -55,6 +55,13 @@ export type {
 } from './types.ts';
 export type { ResolvedWorkLogConfig } from './resolvedTypes.ts';
 export type {
+  AiContextInstallConfig,
+  AiContextInstallDirectoryInput,
+  AiContextInstallFileInput,
+  AiContextInstallPointerInput,
+  ResolvedAiContextInstallConfig,
+} from './contextInstallTypes.ts';
+export type {
   AiContextBundleConfig,
   AiContextDuplicatesConfig,
   ContextBundleSectionConfig,
