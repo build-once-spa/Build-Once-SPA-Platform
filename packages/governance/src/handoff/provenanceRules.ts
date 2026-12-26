@@ -66,7 +66,7 @@ export function evaluateProvenance(markdown: string): readonly HandoffGateFindin
     findings.push({
       code: 'handoff-checkpoints-missing',
       severity: 'error',
-      message: 'Handoff/completion report is missing a substantive **Progress/Checkpoints:** summary with at least two observable checkpoints.',
+      message: 'Handoff/completion report is missing a substantive **Progress/Checkpoints:** summary with at least two observable checkpoints (e.g., checkpoint/phase, Running commands + Why, Result/evidence, Next; completion end-state).',
     });
   }
 
