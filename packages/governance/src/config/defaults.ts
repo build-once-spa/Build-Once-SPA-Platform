@@ -1,5 +1,9 @@
+import { DEFAULT_SIBLING_PATHS_CONFIG } from './lintPolicyTypes.ts';
 import { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS } from './changesetPolicyTypes.ts';
+import { DEFAULT_DOC_BUDGET_CONFIG } from '../scaffolds/defaults.ts';
 import type { ResolvedGovernanceConfig } from './types.ts';
+
+export { DEFAULT_DOC_BUDGET_CONFIG };
 
 /** Default injectable RFC manifest coordinates and GitHub Models advisory endpoint. */
 export const DEFAULT_RFC_SOURCE_CONFIG = {
@@ -44,6 +48,7 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
     maxBlockLines: 12,
     requireExportedJsDoc: true,
   },
+  siblingPaths: DEFAULT_SIBLING_PATHS_CONFIG,
 };
 
 /** Default changeset template, body section, conventional title, size budget, safety, and ticket-link policy. */
@@ -77,8 +82,8 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
     requireScope: false,
   },
   diffSizeBudget: {
-    warnLines: 400,
-    maxLines: 1000,
+    warnLines: 300,
+    maxLines: 750,
     exemptLabels: ['chore:large-diff-approved'],
     excludeGlobs: [
       '**/package-lock.json',
@@ -239,4 +244,5 @@ export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
   delivery: DEFAULT_DELIVERY_CONFIG,
   aiContext: DEFAULT_AI_CONTEXT_CONFIG,
   workLog: DEFAULT_WORK_LOG_CONFIG,
+  docBudget: DEFAULT_DOC_BUDGET_CONFIG,
 };

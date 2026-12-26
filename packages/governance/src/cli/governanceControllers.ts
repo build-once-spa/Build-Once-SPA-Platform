@@ -3,6 +3,7 @@ import {
   formatCompactLint,
   formatCompactQuality,
 } from './compactFormatter.ts';
+import { checkRepoScaffolds, planRepoScaffolds } from '../scaffolds/index.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
@@ -25,6 +26,7 @@ export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceC
     forbiddenImports: cfg.forbiddenImports,
     boundaryDirs: cfg.boundaryDirs,
     readability: cfg.readability,
+    siblingPaths: cfg.siblingPaths,
   });
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;
@@ -93,13 +95,27 @@ export async function handleCheckQuality(event: GovernanceCliEvent): Promise<Gov
     requiredTemplateSections: loaded.config.prPolicy.requiredTemplateSections,
   });
 
-  const rawText = event.flags['compact'] ? formatCompactQuality(result) : undefined;
-  if (!result.ok) {
+  const scaffoldReport =
+    planRepoScaffolds(loaded.config).length > 0
+      ? checkRepoScaffolds(rootDir, loaded.config)
+      : { ok: true, checked: 0, drift: [] };
+
+  const ok = result.ok && scaffoldReport.ok;
+  const rawText = event.flags['compact']
+    ? ok
+      ? formatCompactQuality(result)
+      : [
+          result.ok ? '' : formatCompactQuality(result),
+          scaffoldReport.ok ? '' : `FAIL repo scaffolds: ${scaffoldReport.drift.map((d) => `${d.status} ${d.path}`).join(', ')}`,
+        ].filter(Boolean).join('\n')
+    : undefined;
+
+  if (!ok) {
     return createGovFailure(
       'Quality Contract Failed',
       'Repository quality contract validation failed.',
       422,
-      result,
+      { ...result, ok, scaffoldDrift: scaffoldReport.drift },
       rawText,
     );
   }

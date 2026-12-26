@@ -31,10 +31,12 @@ Governance checks originally hardcoded GitHub Pull Request terminology (`PrGateI
 | `changesetPolicy.requiredPrBodySections` | `readonly string[]` | `['Overview', 'Description', 'Testing Instructions', 'Operational Readiness Checklist']` | Replace | Required `## <Section>` headings in changeset descriptions. |
 | `changesetPolicy.ticketPolicy.allowCrossRepo` | `boolean` | `true` | Replace | Allows cross-repo / nested GitLab subgroup refs (`owner/repo#123`, `group/sub/repo#123`, `group/sub/repo!123`). |
 | `changesetPolicy.ticketPolicy.exemptLabels` | `readonly string[]` | `['chore:no-ticket', 'hotfix']` | Union | Human-applied narrow exemption labels; each requires `Refs #<N>` or an explicit `Exemption justification:`/`Hotfix justification:` line, else `UNJUSTIFIED_TICKET_EXEMPTION`. |
-| `changesetPolicy.diffSizeBudget` | `{ warnLines, maxLines?, exemptLabels, excludeGlobs }` | `400` / `1000` | Deep merge | Line-count diff ceiling evaluated across `ChangesetInput.changedFiles`. |
+| `changesetPolicy.diffSizeBudget` | `{ warnLines, maxLines?, exemptLabels, excludeGlobs }` | `300` / `750` | Deep merge | Line-count diff ceiling evaluated across `ChangesetInput.changedFiles`. |
 | `changesetPolicy.visualEvidence` | `VisualEvidencePolicyConfig` | Enabled | Deep merge | Enforces effectively-UI-scoped `RFC-005 §2.6` per-surface Before/After screenshots on UI diffs, UI/player dependency bumps, and optional shared-workflow surface changes (`PM-003`, `PM-010`). |
 | `changesetPolicy.previewTesting` | `PreviewTestingPolicyConfig` | `enabled: true, mode: 'warn'` (`'error'` in `'spa-app'`) | Deep merge | Enforces `RFC-001 §10.4` deployed sandbox preview `https://` URL + Happy/Sad Path steps in `## Testing Instructions` on client diffs (paired with `build-once-gov sync-preview`). |
 | `changesetPolicy.operationalChecklist` | `{ enabled, mode }` | `enabled: true, mode: 'warn'` | Deep merge | Enforces Universal Floor + diff-triggered Operational Readiness Checklist items. |
+
+**Split-PR Playbook (`DIFF_SIZE_WARN` / `DIFF_SIZE_MAX`):** When a PR exceeds diff budgets, `evaluateChangeset` surfaces `report.remediation` in strict order: **(1)** split into atomic sub-issues (`<= 1d` each, `Closes #<sub>`) and separate or stacked PRs with a persisted merge queue (`HANDOFF.md`), **(2)** losslessly decompose oversized modules/docs into linked cohesive files, or **(3)** apply human-only `chore:large-diff-approved` when genuinely indivisible (never merge unrelated test files or strip blank lines solely to pass line caps, as observed in PR #278/#281).
 
 ---
 

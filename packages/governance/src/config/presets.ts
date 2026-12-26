@@ -15,7 +15,8 @@ export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, Governanc
   'spa-app': {
     lint: { skipDirs: ['dist', 'dist-lib', 'dist-legacy', 'dist-workbench'] },
     prPolicy: {
-      diffSizeBudget: { warnLines: 750 },
+      // Rounded ~25% reduction from 750 (750 * 0.75 = 562.5 -> 560).
+      diffSizeBudget: { warnLines: 560 },
       previewTesting: { enabled: true, mode: 'error' },
     },
   },
