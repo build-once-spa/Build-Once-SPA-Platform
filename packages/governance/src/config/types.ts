@@ -1,3 +1,4 @@
+import type { LintEmptyDirsConfig } from './emptyDirsPolicyTypes.ts';
 import type { TargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { AiContextBundleConfig, AiContextDuplicatesConfig } from './contextToolsTypes.ts';
 import type { AiContextCoverageConfig, AiContextHooksConfig } from './contextVerificationTypes.ts';
@@ -39,6 +40,7 @@ export interface LintConfig {
   readonly forbiddenImports?: readonly string[];
   readonly boundaryDirs?: LintBoundaryDirsConfig;
   readonly readability?: ReadabilityConfig;
+  readonly emptyDirs?: LintEmptyDirsConfig;
 }
 
 /** Parameterized coverage floor and glob policy for Node's native coverage runner. */

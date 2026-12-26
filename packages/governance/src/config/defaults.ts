@@ -1,3 +1,4 @@
+import { DEFAULT_EMPTY_DIRS_CONFIG } from './emptyDirsPolicyTypes.ts';
 import { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS } from './changesetPolicyTypes.ts';
 import type { ResolvedGovernanceConfig } from './types.ts';
 
@@ -44,6 +45,7 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
     maxBlockLines: 12,
     requireExportedJsDoc: true,
   },
+  emptyDirs: DEFAULT_EMPTY_DIRS_CONFIG,
 };
 
 /** Default changeset template, body section, conventional title, size budget, safety, and ticket-link policy. */

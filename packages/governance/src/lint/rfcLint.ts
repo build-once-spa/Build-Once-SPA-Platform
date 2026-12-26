@@ -3,6 +3,11 @@ import path from 'node:path';
 import type * as TsModule from 'typescript';
 import { DEFAULT_LINT_CONFIG } from '../config/defaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types.ts';
+import {
+  DEFAULT_EMPTY_DIRS_CONFIG,
+  type ResolvedLintEmptyDirsConfig,
+} from '../config/emptyDirsPolicyTypes.ts';
+import { checkEmptyDirectories } from './emptyDirCheck.ts';
 import { checkSemanticReadability } from './readabilityChecks.ts';
 
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
@@ -14,6 +19,7 @@ export interface RfcLintOptions {
   readonly forbiddenImports?: readonly string[];
   readonly boundaryDirs?: LintBoundaryDirsConfig;
   readonly readability?: ReadabilityConfig;
+  readonly emptyDirs?: ResolvedLintEmptyDirsConfig;
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
@@ -21,6 +27,7 @@ export interface RfcLintReport {
   readonly ok: boolean;
   readonly filesScanned: number;
   readonly violations: readonly string[];
+  readonly warnings?: readonly string[];
 }
 
 interface ResolvedLintRules {
@@ -209,9 +216,20 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
   const files = collectTsFiles(rootDir, rules.skipDirs);
   const violations = files.flatMap((file) => lintSingleFile(tsMod, file, rootDir, rules));
 
+  const emptyDirsCfg = options.emptyDirs ?? DEFAULT_EMPTY_DIRS_CONFIG;
+  const emptyHits = checkEmptyDirectories(rootDir, emptyDirsCfg, rules.skipDirs).map(
+    (hit) =>
+      `${hit.dir}: empty directory is forbidden; remove or allowlist via lint.emptyDirs.allowlist`,
+  );
+  const warnings: string[] = [];
+
+  if (emptyDirsCfg.mode === 'audit') warnings.push(...emptyHits);
+  else violations.push(...emptyHits);
+
   return {
     ok: violations.length === 0,
     filesScanned: files.length,
     violations,
+    ...(warnings.length > 0 ? { warnings } : {}),
   };
 }

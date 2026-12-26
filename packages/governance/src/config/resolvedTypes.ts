@@ -1,3 +1,4 @@
+import type { ResolvedLintEmptyDirsConfig } from './emptyDirsPolicyTypes.ts';
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { VerificationFloor } from '../tracker/verificationLedger.ts';
 import type { ContextBundleSectionConfig, ContextDuplicateIgnorePair } from './contextToolsTypes.ts';
@@ -38,6 +39,7 @@ export interface ResolvedGovernanceConfig {
       readonly maxBlockLines: number;
       readonly requireExportedJsDoc: boolean;
     };
+    readonly emptyDirs: ResolvedLintEmptyDirsConfig;
   };
   readonly coverage: {
     readonly minLines: number;

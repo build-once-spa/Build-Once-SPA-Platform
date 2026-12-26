@@ -1,6 +1,7 @@
 import { resolveTargetSpec } from '../polyglot/targetMatrix.ts';
 import { DEFAULT_DELIVERY_STATUS_MAPPING } from '../tracker/boardSyncPolicy.ts';
 import { mergeAiContext } from './mergeAiContext.ts';
+import { mergeEmptyDirsConfig } from './mergeEmptyDirs.ts';
 import { mergeWorkLogPolicy } from './mergeWorkLog.ts';
 import type {
   ConventionalTitleConfig,
@@ -82,6 +83,7 @@ function mergeLint(
       maxBlockLines: override.readability?.maxBlockLines ?? base.readability.maxBlockLines,
       requireExportedJsDoc: override.readability?.requireExportedJsDoc ?? base.readability.requireExportedJsDoc,
     },
+    emptyDirs: mergeEmptyDirsConfig(base.emptyDirs, override.emptyDirs),
   };
 }
 
