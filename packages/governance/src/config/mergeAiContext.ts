@@ -9,13 +9,20 @@ function mergeRules(
   override?: AiContextRulesConfig,
 ): ResolvedGovernanceConfig['aiContext']['rules'] {
   if (!override) return base;
+
+  const extended = override.extends ? [...override.extends] : (base.extends ?? []);
   const registryPath = override.registryPath ?? base.registryPath;
+  const patches = override.patches ? [...override.patches] : (base.patches ?? []);
+
   const scope = override.scope ?? base.scope;
-  const enabled = override.digest?.enabled ?? (override.registryPath !== undefined ? true : base.digest.enabled);
+  const hasRegistrySource = registryPath !== undefined || extended.length > 0 || patches.length > 0;
+  const enabled = override.digest?.enabled ?? (hasRegistrySource ? true : base.digest.enabled);
   const verbatimIds = override.digest?.verbatimIds ? [...override.digest.verbatimIds] : base.digest.verbatimIds;
 
   return {
+    ...(extended.length === 0 ? {} : { extends: extended }),
     ...(registryPath === undefined ? {} : { registryPath }),
+    ...(patches.length === 0 ? {} : { patches }),
     scope,
     digest: { enabled, verbatimIds },
   };

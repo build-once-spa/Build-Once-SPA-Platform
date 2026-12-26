@@ -77,8 +77,8 @@ function extractAnchoredText(moduleBody: string, anchor: string): string | null 
 
 function resolveRegistryRule(input: ContextRuleResolveRequest): ContextRuleResolveOutcome {
   const rules = input.settings.rules;
-  if (rules.registryPath === undefined) {
-    return failure(400, 2, 'No aiContext.rules.registryPath configured; register a rule registry or resolve an RFC-* manifest id.');
+  if (rules.registryPath === undefined && (rules.extends?.length ?? 0) === 0 && (rules.patches?.length ?? 0) === 0) {
+    return failure(400, 2, 'No aiContext.rules.registryPath or extends configured; register a rule registry or resolve an RFC-* manifest id.');
   }
 
   const sources = loadContextSources(input.rootDir, input.settings);
