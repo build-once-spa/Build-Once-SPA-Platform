@@ -72,6 +72,8 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 | `check-quality` | `--root`, `--config` | Verifies `changesetPolicy.templatePaths` contain all required template sections. |
 | `check-changeset` *(alias `check-pr`)* | `--provider github-pr\|gitlab-mr\|local-git`, `--repo`, `--pr`, `--project`, `--mr`, `--gitlab-url`, `--base`, `--title`, `--body`, `--body-file`, `--labels`, `--no-ticket-required` | Env: `PR_TITLE`, `PR_BODY`, `GITLAB_TOKEN`, `GOV_APP_ID`, `GOV_APP_PRIVATE_KEY`, `SYNC_TOKEN`, `GITHUB_TOKEN`. |
 | `render-checklist` | `--files <csv>`, `--base <git-ref>`, `--format markdown\|json` | Emits 4-item Universal Floor + triggered Context Extensions. |
+| `check-merge-queue` | `--file <path>`, `--format markdown\|json` | Deterministic RFC-004 §4.10 gate over a persisted merge-queue block: ordered linked targets, dependency rationale, prerequisites, stop conditions, post-step verification, plan-only/Zone 1 reminder, and anti-filler semantics; accepts explicit "no ordered merge queue required" exemptions; exits `422` on findings. |
+| `check-handoff` | `--file <path>`, `--template`, `--format markdown\|json` | Deterministic RFC-004 §4.11 gate requiring observable `Commands/Method` provenance (commands/queries/scripts + source/selection/computation) and a `Progress/Checkpoints` summary; `--template` prints a reusable passing template; exits `422` on findings. |
 | `sync-preview` | `--repo <o/r> --pr <n>` or `--project <g/r> --mr <iid>`, `--preview-url <url>`, `--sha <sha>`, `--manifest-url <url>`, `--subpaths <csv>`, `--retention-days <n>`, `--retention-mechanism <str>`, `--verified\|--failed`, `--no-update-body`, `--dry-run` | Upserts sticky `<!-- build-once-spa-preview-comment -->` comment and idempotently backfills `**Deployed Ephemeral Preview URL:**` into `## Testing Instructions` (`GOV_APP_ID` / `SYNC_TOKEN` / `GITHUB_TOKEN` / `GITLAB_TOKEN`). |
 | `sync-parent-issue` | `--repo <o/r> --issue <n>` or `--work-item <PROJ-123>`, `--jira-url`, `--dry-run` | Rolls up sub-items across GitHub Issues or Jira Cloud. |
 | `sync-parent-issue` | `--repo <o/r> --issue <n>`, `--repos <o/r,...> [--reconcile-boards]`, `--project-ids <PVT_...>`, or `--work-item <PROJ-123>`, `--jira-url`, `--dry-run` | Computes deterministic aggregate parent Epic `delivery:*` status + ProjectV2 board sync across sub-items (supports direct Epic or child lookup, multi-repo board reconciliation, and cross-owner ProjectV2 IDs via `--project-ids` / `GOV_PROJECT_IDS`). |
@@ -86,6 +88,20 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 
 > [!TIP]
 > **Delta-First `--compact` Mode & Uniform Kill Switch (`RFC-007`):** Pass `--compact` to `lint`, `rfc-score`, `check-changeset`, `check-pr`, `check-quality`, or `coverage-gate` for 1-line passing summaries and delta-only failures (`>= 10x` lower token burn). Setting `AGENTIC_KILL_SWITCH=1` returns `409 Kill Switch Active` on non-`--dry-run` `ticket-delivery`, `sync-parent-issue`, `setup-app-secrets`, and mutating MCP calls.
+
+### Handoff Artifact Gates (Offline, Deterministic)
+
+Validate persisted merge queues and completion/handoff reports before reporting multi-repo work ready (run from the repo root with the local or published CLI):
+
+```bash
+npx build-once-gov check-merge-queue --file HANDOFF.md --format markdown
+npx build-once-gov check-handoff --file HANDOFF.md --format markdown
+npx build-once-gov check-handoff --template
+```
+
+- **Merge-queue gate (`check-merge-queue`):** requires a `Merge Queue` section with contiguous numbered linked PR/issue targets, per-target rationale, prerequisites, stop conditions, post-step verification, and an explicit plan-only + fresh-approval reminder; rejects placeholder filler and accepts `no ordered merge queue required` for single-step/independent work.
+- **Provenance gate (`check-handoff`):** requires an observable `Commands/Method` field (commands/queries/scripts + data source/selection criteria + computation method) and a `Progress/Checkpoints` field with at least two observable checkpoints; `--template` emits a reusable passing template.
+- **Installed-state drift (local workstation):** in `ai-context`, `npm run install:check` compares installed adapters, skills, hooks, and pointers against canonical `dist/*`/source output and exits `1` on drift; it is intentionally local-only and never a remote-CI requirement.
 
 ---
 

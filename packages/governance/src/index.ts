@@ -3,6 +3,7 @@ export * from './cli/index.ts';
 export * from './config/index.ts';
 export * from './context/index.ts';
 export * from './coverage-gate/index.ts';
+export * from './handoff/index.ts';
 export * from './lint/index.ts';
 export * from './mcp/index.ts';
 export * from './polyglot/index.ts';
