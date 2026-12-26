@@ -37,9 +37,9 @@ export const HANDOFF_ARTIFACT_TEMPLATE = `## Handoff / completion report
 **Commands/Method:** \`gh pr list --state open --json number,mergeable\` — source: open PRs in target repos; computed: dependency order by base branch. Surface this in the user-visible report.
 **Progress/Checkpoints:**
 - Checkpoint 1 — <phase>: Running: \`<command>\` — link to executed script ([script.py](file:///tmp/script.py)) + brief summary of its purpose; Why: <brief reason>; Result/evidence: <observed state>; Next: <next step/blocker/approval>.
-- Completion end-state: changes made (links), verification evidence, remaining approval-gated steps, unresolved gaps.
+- Completion end-state: detailed report with candidate PR links, changes made (file/PR links), verification evidence (commands + outcomes/metrics), executed script files (links + summaries), merge queue/exemption + persisted artifact/gate result for multi-target work, remaining approval-gated steps + open tickets/PRs, unresolved gaps.
 - Separate completed checkpoints with a clear \`---\` delimiter for parseability.
-- Immediately publish clickable links to candidate PRs once created, before waiting on checks, so the human can follow along.
+- Immediately publish clickable links to candidate PRs once created, before waiting on checks, and repeat the links in subsequent status updates while waiting, so the human can follow along.
 `;
 
 /** Validates persisted merge-queue and/or method-provenance handoff artifacts deterministically. */
