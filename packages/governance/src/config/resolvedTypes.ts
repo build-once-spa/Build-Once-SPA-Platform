@@ -2,6 +2,8 @@ import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/type
 import type { VerificationFloor } from '../tracker/verificationLedger.ts';
 import type {
   AiContextTarget,
+  ContextBundleSectionConfig,
+  ContextDuplicateIgnorePair,
   GovernancePresetName,
   PriorityScoreConfig,
   ProjectBoardSyncConfig,
@@ -169,5 +171,19 @@ export interface ResolvedGovernanceConfig {
         readonly verbatimIds: readonly string[];
       };
     };
+    readonly bundle: {
+      readonly output: string;
+      readonly header: string;
+      readonly title: string;
+      readonly sections: readonly ContextBundleSectionConfig[];
+    } | null;
+    readonly duplicates: {
+      readonly roots: readonly string[];
+      readonly extensions: readonly string[];
+      readonly minWords: number;
+      readonly jaccardThreshold: number;
+      readonly ignorePairs: readonly ContextDuplicateIgnorePair[];
+      readonly followSymlinks: boolean;
+    } | null;
   };
 }

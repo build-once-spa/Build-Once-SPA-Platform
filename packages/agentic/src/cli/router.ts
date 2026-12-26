@@ -12,7 +12,7 @@ export const AGENTIC_CLI_USAGE = [
   'Usage: build-once-agentic <command> [flags]',
   '',
   'Commands:',
-  '  context <init|sync|check|handoff|render-profile|rule resolve <ID>> [--root <dir>] [--config <path>] [--dry-run] [--report] [--profile <cls|all>] [--kind <adapter>] [--out <file>] [--compact] [--json] [--force] [--notes <file>] [--check <file> --require all|merge-queue|provenance] [--template]',
+  '  context <init|sync|check|handoff|render-profile|bundle|check-duplicates|rule resolve <ID>> [--root <dir>] [--config <path>] [--dry-run] [--report] [--profile <cls|all>] [--kind <adapter>] [--out <file>] [--compact] [--verbose] [--json] [--force] [--notes <file>] [--check <file> --require all|merge-queue|provenance] [--template]',
   '  handoff --to <agy|claude-code|codex|gemini-cli|cursor|copilot|freebuff|opencode|aider> [--model <id>] [--task-class <cls>] [--role <tier>] [--data <public-oss|private-repo|restricted-local>] [--out <file>] [--verify-echo <str> --expected-digest <hex>] [--dry-run] [--compact] [--json]',
   '  tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--compact] [--json]',
   '  observe <record|summary|pr-summary> [--repo <slug>] [--task-class <cls>] [--tool <id>] [--model <id>] [--cost-class <C0..C3>] [--agy-remaining-pct <0..100>] [--ledger <path>] [--compact] [--json]',
