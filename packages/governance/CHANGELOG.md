@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.9.0
+
+### Minor Changes
+
+- c3bb237: Add optional `aiContext.rules` rule-symbol registry schema, deterministic L0 rule digest rendering, and context validation/sync fail-closed findings (`rules-registry-*`/`rule-*`); legacy context packs without a registry remain unchanged.
+
 ## 0.8.1
 
 ### Patch Changes
