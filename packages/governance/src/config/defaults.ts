@@ -1,5 +1,8 @@
 import { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS } from './changesetPolicyTypes.ts';
+import { DEFAULT_DOC_BUDGET_CONFIG } from '../scaffolds/defaults.ts';
 import type { ResolvedGovernanceConfig } from './types.ts';
+
+export { DEFAULT_DOC_BUDGET_CONFIG };
 
 /** Default injectable RFC manifest coordinates and GitHub Models advisory endpoint. */
 export const DEFAULT_RFC_SOURCE_CONFIG = {
@@ -238,4 +241,5 @@ export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
   delivery: DEFAULT_DELIVERY_CONFIG,
   aiContext: DEFAULT_AI_CONTEXT_CONFIG,
   workLog: DEFAULT_WORK_LOG_CONFIG,
+  docBudget: DEFAULT_DOC_BUDGET_CONFIG,
 };
