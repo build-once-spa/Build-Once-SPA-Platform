@@ -1,5 +1,16 @@
 # @build-once-spa/agentic
 
+## 0.8.0
+
+### Minor Changes
+
+- 7af4d51: Add `context rule resolve <ID>` offline resolver: registry id/one-hop alias resolution to authoritative anchored rule text, deterministic JSON/compact output, RFC manifest passthrough via pinned manifest, and exit codes 0/1/2.
+
+### Patch Changes
+
+- Updated dependencies [7af4d51]
+  - @build-once-spa/governance@0.10.0
+
 ## 0.7.1
 
 ### Patch Changes
