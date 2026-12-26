@@ -4,6 +4,11 @@ import type * as TsModule from 'typescript';
 import { DEFAULT_LINT_CONFIG } from '../config/defaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types.ts';
 import { checkSemanticReadability } from './readabilityChecks.ts';
+import {
+  DEFAULT_SIBLING_PATHS_CONFIG,
+  type ResolvedLintSiblingPathsConfig,
+} from '../config/lintPolicyTypes.ts';
+import { checkSiblingRepoPaths } from './siblingPathCheck.ts';
 
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
@@ -14,6 +19,7 @@ export interface RfcLintOptions {
   readonly forbiddenImports?: readonly string[];
   readonly boundaryDirs?: LintBoundaryDirsConfig;
   readonly readability?: ReadabilityConfig;
+  readonly siblingPaths?: ResolvedLintSiblingPathsConfig;
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
@@ -21,6 +27,7 @@ export interface RfcLintReport {
   readonly ok: boolean;
   readonly filesScanned: number;
   readonly violations: readonly string[];
+  readonly warnings?: readonly string[];
 }
 
 interface ResolvedLintRules {
@@ -209,9 +216,20 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
   const files = collectTsFiles(rootDir, rules.skipDirs);
   const violations = files.flatMap((file) => lintSingleFile(tsMod, file, rootDir, rules));
 
+  const siblingCfg = options.siblingPaths ?? DEFAULT_SIBLING_PATHS_CONFIG;
+  const siblingHits = checkSiblingRepoPaths(rootDir, siblingCfg, rules.skipDirs).map(
+    (hit) =>
+      `${hit.file}:${hit.line}: hardcoded sibling-repo path (${hit.snippet}) is forbidden; use package-resolved CLI or config instead (RFC-001 §7.8)`,
+  );
+  const warnings: string[] = [];
+
+  if (siblingCfg.mode === 'audit') warnings.push(...siblingHits);
+  else violations.push(...siblingHits);
+
   return {
     ok: violations.length === 0,
     filesScanned: files.length,
     violations,
+    ...(warnings.length > 0 ? { warnings } : {}),
   };
 }

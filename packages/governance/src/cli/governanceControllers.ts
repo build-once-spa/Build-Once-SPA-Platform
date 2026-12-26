@@ -26,6 +26,7 @@ export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceC
     forbiddenImports: cfg.forbiddenImports,
     boundaryDirs: cfg.boundaryDirs,
     readability: cfg.readability,
+    siblingPaths: cfg.siblingPaths,
   });
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;
