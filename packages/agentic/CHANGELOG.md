@@ -1,5 +1,11 @@
 # @build-once-spa/agentic
 
+## 0.9.0
+
+### Minor Changes
+
+- 00c619f: Add the bundled sanitized base context pack (`base-context/core.md`, anchored on-demand modules, `manifest.json` golden hash), export `AGENTIC_BASE_CONTEXT_DIR` and `resolveAgenticBaseContextDir()`, and migrate the platform repo overlay to `aiContext.extends` with duplicate baseline rules removed.
+
 ## 0.8.2
 
 ### Patch Changes
