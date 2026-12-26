@@ -42,7 +42,7 @@ export const HANDOFF_ARTIFACT_TEMPLATE = `## Handoff / completion report
   - **Result/evidence:** <observed state>
   - **Next:** <next step/blocker/approval>
 - Completion end-state: detailed report with candidate PR links, changes made (file/PR links), verification evidence (commands + outcomes/metrics), executed script files (links + summaries), merge queue/exemption + persisted artifact/gate result for multi-target work, remaining approval-gated steps + open tickets/PRs, unresolved gaps.
-- Start each checkpoint with `Checkpoint # - title` and separate completed checkpoints with a clear \`---\` delimiter for parseability.
+- Start each checkpoint with \`Checkpoint # - title\` and separate completed checkpoints with a clear \`---\` delimiter for parseability.
 - Immediately publish clickable links to candidate PRs once created, before waiting on checks, and repeat the links in subsequent status updates while waiting, so the human can follow along.
 `;
 
