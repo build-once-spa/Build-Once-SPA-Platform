@@ -1,3 +1,5 @@
+export { DEFAULT_SIBLING_PATHS_CONFIG } from './lintPolicyTypes.ts';
+export type { LintSiblingPathsConfig, ResolvedLintSiblingPathsConfig } from './lintPolicyTypes.ts';
 export {
   DEFAULT_AI_CONTEXT_CONFIG,
   DEFAULT_CHANGESET_POLICY,

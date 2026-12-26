@@ -1,6 +1,7 @@
 import { resolveTargetSpec } from '../polyglot/targetMatrix.ts';
 import { DEFAULT_DELIVERY_STATUS_MAPPING } from '../tracker/boardSyncPolicy.ts';
 import { mergeAiContext } from './mergeAiContext.ts';
+import { mergeLintConfig } from './mergeLint.ts';
 import { mergeWorkLogPolicy } from './mergeWorkLog.ts';
 import type {
   ConventionalTitleConfig,
@@ -58,30 +59,6 @@ function mergeConventionalTitle(
     enabled: override.enabled ?? base.enabled,
     types: override.types ? [...override.types] : base.types,
     requireScope: override.requireScope ?? base.requireScope,
-  };
-}
-
-function mergeLint(
-  base: ResolvedGovernanceConfig['lint'],
-  override?: GovernanceConfig['lint'],
-): ResolvedGovernanceConfig['lint'] {
-  if (!override) return base;
-
-  return {
-    skipDirs: dedupeStrings(base.skipDirs, override.skipDirs),
-    allowedCastFiles: dedupeStrings(base.allowedCastFiles, override.allowedCastFiles),
-    forbiddenImports: dedupeStrings(base.forbiddenImports, override.forbiddenImports),
-    boundaryDirs: {
-      platform: override.boundaryDirs?.platform ?? base.boundaryDirs.platform,
-      selectors: override.boundaryDirs?.selectors ?? base.boundaryDirs.selectors,
-      controllers: override.boundaryDirs?.controllers ?? base.boundaryDirs.controllers,
-    },
-    readability: {
-      maxBlockStatements: override.readability?.maxBlockStatements ?? base.readability.maxBlockStatements,
-      minStatementsForSpanCheck: override.readability?.minStatementsForSpanCheck ?? base.readability.minStatementsForSpanCheck,
-      maxBlockLines: override.readability?.maxBlockLines ?? base.readability.maxBlockLines,
-      requireExportedJsDoc: override.readability?.requireExportedJsDoc ?? base.readability.requireExportedJsDoc,
-    },
   };
 }
 
@@ -176,7 +153,7 @@ export function mergeGovernanceConfig(
     presets: override.presets ? [...new Set([...base.presets, ...override.presets])] : base.presets,
     target,
     typingStrictness: override.typingStrictness ?? base.typingStrictness,
-    lint: mergeLint(base.lint, override.lint),
+    lint: mergeLintConfig(base.lint, override.lint),
     coverage: {
       minLines: override.coverage?.minLines ?? base.coverage.minLines,
       minBranches: override.coverage?.minBranches ?? base.coverage.minBranches,

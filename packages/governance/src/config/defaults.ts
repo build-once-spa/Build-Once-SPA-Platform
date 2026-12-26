@@ -1,3 +1,4 @@
+import { DEFAULT_SIBLING_PATHS_CONFIG } from './lintPolicyTypes.ts';
 import { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS } from './changesetPolicyTypes.ts';
 import type { ResolvedGovernanceConfig } from './types.ts';
 
@@ -44,6 +45,7 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
     maxBlockLines: 12,
     requireExportedJsDoc: true,
   },
+  siblingPaths: DEFAULT_SIBLING_PATHS_CONFIG,
 };
 
 /** Default changeset template, body section, conventional title, size budget, safety, and ticket-link policy. */
