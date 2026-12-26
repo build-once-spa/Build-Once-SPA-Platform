@@ -129,12 +129,23 @@ Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMI
 | `aiContext.rules.scope` | `'global' \| 'workspace'` | `'global'` | Replace | Registry rule scope rendered into this adapter pack's digest. |
 | `aiContext.rules.digest.enabled` | `boolean` | `false` default; `true` when `registryPath` set | Replace | Render deterministic `Rule digest (scope; resolve before acting)` section (ordered MUST→SHOULD, id asc) with resolution contract; omitted when no scoped non-verbatim rules exist. |
 | `aiContext.rules.digest.verbatimIds` | `readonly string[]` | `[]` | Replace | Registered IDs kept verbatim in core and excluded from the generated digest; unknown IDs fail `context check` (`rule-verbatim-unknown`). |
+| `aiContext.bundle` | `{ output?, header?, title?, sections[] }` | `null` (disabled); enabled defaults `dist/portable-knowledge.md`, generated comment header, title `Portable AI Context Bundle` | Replace | Declarative portable bundle sections (`kind: 'file' \| 'directory' \| 'skills'`, `path`, optional `heading`, `headingTemplate` with `{name}`/`{path}`/`{file}`, `recursive`, `extensions`, `stripFrontMatter`). `context bundle` writes deterministic output (`--dry-run` reports without writes); `/Users/<user>` and `C:\\Users\\<user>` path segments are sanitized to `~`, secrets/remaining absolute paths abort (`unsafe-output`), missing sources abort (`source-missing`). Exit `0` ok · `1` source-missing/unsafe-output · `2` bundle config missing/empty. |
+| `aiContext.duplicates` | `{ roots[], extensions?, minWords?, jaccardThreshold?, ignorePairs?, followSymlinks? }` | `null` (disabled); enabled defaults `extensions: ['.md']`, `minWords: 12`, `jaccardThreshold: 0.85`, `ignorePairs: []`, `followSymlinks: false` | Replace | Duplicate-content gate over configured roots: front matter/code fences/headings and lines below `minWords` are skipped; reports active exact and near (token Jaccard `>= jaccardThreshold`) pairs with stable file/line order and `ignorePairs` exceptions; symlink dirs/files skipped unless `followSymlinks` (cycle-safe). `context check-duplicates` exits `0` clean · `1` duplicate findings · `2` missing/empty/invalid config (`minWords >= 1`, threshold `0..1`). |
 
 **Rule registry validation (`context check` / `context sync`):** `rules-registry-missing`, `rules-registry-invalid`, `rule-duplicate-id`, `rule-duplicate-alias`, `rule-invalid-field`, `rule-anchor-missing` (requires `<!-- rule:<anchor> -->` marker in the module), `rule-verbatim-unknown`; any error fails `context sync` closed (no adapters written) and returns exit `1`.
 
 **Extends validation (`context check` / `context sync`):** `extends-missing` (pack dir missing or no `coreFile`), `extends-duplicate` (same resolved pack listed twice); any error fails `context sync` closed with no adapter writes and fails `context check`. Composed modules participate in rule anchor validation and digest rendering; duplicate module names are resolved by precedence (later extends, then local).
 
 **Rule resolver (`context rule resolve <ID>`):** resolves registry ids/aliases to authoritative anchored module text offline (`--compact` one-line; `--json` structured `{requestedId, canonicalId, source, rule, text, warning?}`); `RFC-*` ids resolve via pinned RFC manifest. Exit codes: `0` resolved, `1` unknown/dangling/invalid registry, `2` usage/config error (missing id or `registryPath` unconfigured).
+
+### Portable Bundle & Duplicate Gate Exports (`contextBundle.ts`, `contextDuplicates.ts`)
+
+| Export | Contract |
+| :--- | :--- |
+| `buildContextBundle(rootDir, settings)` | Pure deterministic render from configured sections (`file`, recursive/non-recursive `directory`, `skills` children with `SKILL.md`); strips front matter by default; sanitizes workstation user paths; throws `ContextBundleError` (`source-missing` / `unsafe-output`). |
+| `writeContextBundle(rootDir, settings, { dryRun? })` | Builds then writes configured output (or reports `written: false` on dry-run); returns `{ outputPath, written, output, bytes, entries, sections }`. |
+| `analyzeContextDuplicates(rootDir, settings)` | Read-only deterministic exact/near duplicate scan (`{ ok, scannedFiles, items, exact, near, ignored, jaccardThreshold, pairs }`) with symlink policy, ignore pairs, minWords and threshold validation. |
+| `formatContextDuplicateReport(report, { verbose? })` | Stable summary line `duplicates: files=… items=… exact=… near(>=…)=… ignored=…`; `verbose` appends per-pair file/line/similarity/text details. |
 
 ### Context Install Engine Exports (`contextInstall.ts`)
 

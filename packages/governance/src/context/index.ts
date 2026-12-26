@@ -55,6 +55,28 @@ export {
 export { buildContextReport, formatContextReport } from './contextReport.ts';
 export type { ContextLayerRow, ContextReport } from './contextReport.ts';
 export {
+  ContextBundleError,
+  buildContextBundle,
+  writeContextBundle,
+} from './contextBundle.ts';
+export type {
+  ContextBundleEntry,
+  ContextBundleErrorCode,
+  ContextBundleResult,
+  ContextBundleSettings,
+  ContextBundleWriteResult,
+} from './contextBundle.ts';
+export {
+  analyzeContextDuplicates,
+  formatContextDuplicateReport,
+} from './contextDuplicates.ts';
+export type {
+  ContextDuplicateItem,
+  ContextDuplicatePair,
+  ContextDuplicateReport,
+  ContextDuplicatesSettings,
+} from './contextDuplicates.ts';
+export {
   loadContextSources,
   loadExtendedContextSources,
   parseEnvironmentFacts,

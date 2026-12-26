@@ -1,3 +1,5 @@
+import { DEFAULT_CONTEXT_BUNDLE_CONFIG, DEFAULT_CONTEXT_DUPLICATES_CONFIG } from './contextToolsDefaults.ts';
+import type { AiContextBundleConfig, AiContextDuplicatesConfig } from './contextToolsTypes.ts';
 import type { AiContextRulesConfig, GovernanceConfig, ResolvedGovernanceConfig } from './types.ts';
 
 /** Merges the optional `rules` overlay onto resolved default rule-digest settings. */
@@ -15,6 +17,46 @@ function mergeRules(
     ...(registryPath === undefined ? {} : { registryPath }),
     scope,
     digest: { enabled, verbatimIds },
+  };
+}
+
+/** Merges optional `bundle` settings; omitted fields use base values or documented defaults. */
+function mergeBundle(
+  base: ResolvedGovernanceConfig['aiContext']['bundle'],
+  override?: AiContextBundleConfig,
+): ResolvedGovernanceConfig['aiContext']['bundle'] {
+  if (!override) return base;
+  const sections = override.sections ?? base?.sections ?? [];
+
+  return {
+    output: override.output ?? base?.output ?? DEFAULT_CONTEXT_BUNDLE_CONFIG.output,
+    header: override.header ?? base?.header ?? DEFAULT_CONTEXT_BUNDLE_CONFIG.header,
+    title: override.title ?? base?.title ?? DEFAULT_CONTEXT_BUNDLE_CONFIG.title,
+    sections: sections.map((section) => ({
+      ...section,
+      ...(section.extensions === undefined ? {} : { extensions: [...section.extensions] }),
+    })),
+  };
+}
+
+/** Merges optional `duplicates` settings; omitted fields use base values or documented defaults. */
+function mergeDuplicates(
+  base: ResolvedGovernanceConfig['aiContext']['duplicates'],
+  override?: AiContextDuplicatesConfig,
+): ResolvedGovernanceConfig['aiContext']['duplicates'] {
+  if (!override) return base;
+  const roots = override.roots ?? base?.roots ?? [];
+
+  return {
+    roots: [...roots],
+    extensions: [...(override.extensions ?? base?.extensions ?? DEFAULT_CONTEXT_DUPLICATES_CONFIG.extensions)],
+    minWords: override.minWords ?? base?.minWords ?? DEFAULT_CONTEXT_DUPLICATES_CONFIG.minWords,
+    jaccardThreshold: override.jaccardThreshold ?? base?.jaccardThreshold ?? DEFAULT_CONTEXT_DUPLICATES_CONFIG.jaccardThreshold,
+    ignorePairs: (override.ignorePairs ?? base?.ignorePairs ?? DEFAULT_CONTEXT_DUPLICATES_CONFIG.ignorePairs).map((pair) => ({
+      a: pair.a,
+      b: pair.b,
+    })),
+    followSymlinks: override.followSymlinks ?? base?.followSymlinks ?? DEFAULT_CONTEXT_DUPLICATES_CONFIG.followSymlinks,
   };
 }
 
@@ -48,5 +90,7 @@ export function mergeAiContext(
       staleEnvDays: override.handoff?.staleEnvDays ?? base.handoff.staleEnvDays,
     },
     rules: mergeRules(base.rules, override.rules),
+    bundle: mergeBundle(base.bundle, override.bundle),
+    duplicates: mergeDuplicates(base.duplicates, override.duplicates),
   };
 }

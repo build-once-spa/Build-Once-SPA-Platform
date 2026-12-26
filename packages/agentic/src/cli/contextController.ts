@@ -1,14 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  ContextBundleError,
+  analyzeContextDuplicates,
   buildHandoff,
   checkContext,
+  formatContextDuplicateReport,
   formatContextReport,
   initContext,
   loadContextSources,
   resolveContextRule,
   resolveRfcPin,
   syncContext,
+  writeContextBundle,
   writeHandoff,
 } from '../context/index.ts';
 import {
@@ -26,7 +30,7 @@ import {
 import { handleHandoffArtifactAction } from './handoffArtifactAction.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
-const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff', 'render-profile', 'rule'] as const;
+const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff', 'render-profile', 'bundle', 'check-duplicates', 'rule'] as const;
 
 /** Handles canonical `build-once-agentic context init|sync|check|handoff`. */
 export async function handleAgenticContext(event: AgenticCliEvent): Promise<AgenticCliResponse> {
@@ -71,6 +75,61 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
     const profileFlag = getOptionalFlag(event.flags, 'profile');
     if (sub === 'render-profile') {
       return await handleRenderProfile(event, rootDir, loaded);
+    }
+
+    if (sub === 'bundle') {
+      if (settings.bundle === null) {
+        return createErr('aiContext.bundle not configured; add { sections: [...] } to build a portable bundle.', 400, 2);
+      }
+      if (settings.bundle.sections.length === 0) {
+        return createErr('aiContext.bundle.sections must contain at least one section.', 400, 2);
+      }
+      try {
+        const result = writeContextBundle(rootDir, settings.bundle, { dryRun });
+
+        const prefix = dryRun ? '[dry-run] ' : '';
+        const summary = `${prefix}bundle: ${result.outputPath} (${result.bytes} bytes, ${result.entries.length} entries, ${result.sections} sections)`;
+
+        return createOk(
+          'Context bundle built',
+          {
+            outputPath: result.outputPath,
+            written: result.written,
+            dryRun,
+            bytes: result.bytes,
+            sections: result.sections,
+            entries: result.entries,
+          },
+          text(summary),
+        );
+      } catch (err: unknown) {
+        if (err instanceof ContextBundleError) {
+          return createErr(err.message, 422, 1, { code: err.code, path: err.path });
+        }
+        throw err;
+      }
+    }
+
+    if (sub === 'check-duplicates') {
+      if (settings.duplicates === null) {
+        return createErr('aiContext.duplicates not configured; add { roots: [...] } to run the duplicate gate.', 400, 2);
+      }
+      if (settings.duplicates.roots.length === 0) {
+        return createErr('aiContext.duplicates.roots must contain at least one root.', 400, 2);
+      }
+      try {
+        const report = analyzeContextDuplicates(rootDir, settings.duplicates);
+        const verbose = Boolean(event.flags['verbose']) || Boolean(event.flags['v']);
+        const raw = text(formatContextDuplicateReport(report, { verbose }));
+        if (!report.ok) {
+          const failure = createErr('Duplicate content found', 422, 1, report);
+          return raw === undefined ? failure : { ...failure, rawText: raw };
+        }
+        return createOk('No duplicate content found', report, raw);
+      } catch (err: unknown) {
+        if (err instanceof RangeError) return createErr(err.message, 400, 2);
+        throw err;
+      }
     }
 
     const report = event.flags['report'] || profileFlag ? await buildContextReportForCli(event, rootDir, loaded) : null;
