@@ -4,7 +4,7 @@
 
 **Build-once, deploy-anywhere SPA platform for constrained-app parity—Smart TVs, Healthcare/HIPAA portals, kiosks, and multi-cloud hosting (GCP Firebase Spark $0/mo, AWS, Cloudflare, GitHub Pages)**
 
-[![CI](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/ci.yml)
+[![Merge Gate](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/pr-merge-gate.yml/badge.svg)](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/pr-merge-gate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node >= 22.18](https://img.shields.io/badge/Node-%3E%3D22.18-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -372,7 +372,7 @@ llms.txt                  # Compact machine-readable documentation & package ind
 DEMO.md                   # Complete screenshot-first walkthrough covering all 7 packages
 tests/integration/        # Live HTTP + headless Chromium integration tests
 .github/
-├── workflows/            # ci.yml, pr-merge-gate.yml, release.yml, spa-preview-release.yml, npm-publish.yml
+├── workflows/            # pr-merge-gate.yml, release.yml, spa-preview-release.yml, npm-publish.yml
 ├── rulesets/             # main-branch-protection.json (PR & main merge-gate ruleset)
 └── CODEOWNERS            # Required reviewer ownership for main branch protection
 ```

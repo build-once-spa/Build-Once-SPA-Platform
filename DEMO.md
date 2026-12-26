@@ -403,7 +403,7 @@ Error: Custom domain requires domainName, hostedZoneId, and zoneName together.
 - **Legacy TV Engine Support (`@build-once-spa/runtime-base-path/legacy`):** Compiles a dedicated ES2017 output (`dist-legacy/`) using `getSafeRuntimeGlobal()` so Chromium 53–70 TV WebViews boot cleanly without assuming `globalThis`.
 - **AWS CDK CloudFormation Assertions (`npm run test:cdk`):** Synthesizes `SpaPlatformStack` and asserts `BlockPublicAccess: BLOCK_ALL`, S3 versioning, 14-day `previews/` lifecycle expiration, CloudFront OAC + TLS 1.2+, and Canary cache-key variance.
 
-### Sad Paths Prevented Automatically by CI (`.github/workflows/ci.yml`)
+### Sad Paths Prevented Automatically by CI (`.github/workflows/pr-merge-gate.yml`)
 - **TV OS Filesystem Breakage:** Root-relative `/assets/chunk.js` requests under `file://` resolve against the TV's root filesystem and blank-screen the app; unit tests enforce the `./` fallback.
 - **Legacy WebView Boot Crash:** Direct references to `globalThis` throw `ReferenceError` on Chromium 53–70 before React, Vue, or telemetry can mount; `tsconfig.legacy.json` + `getSafeRuntimeGlobal()` prevent regressions.
 - **Infrastructure Security Drift:** Accidentally removing S3 `BLOCK_ALL`, preview lifecycle cleanup, or Canary cache-key variance fails `npm run test:cdk` before deployment.
