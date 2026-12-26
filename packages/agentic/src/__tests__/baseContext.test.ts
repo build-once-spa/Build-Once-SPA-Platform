@@ -4,15 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import {
-  AGENTIC_BASE_CONTEXT_DIR,
-  AGENTIC_BASE_RULES_REGISTRY_PATH,
-  evaluateRuleRegistry,
-  loadContextSources,
-  loadGovernanceConfig,
-  resolveAgenticBaseContextDir,
-  resolveAgenticBaseRulesRegistryPath,
-} from '../index.ts';
+import { AGENTIC_BASE_CONTEXT_DIR, resolveAgenticBaseContextDir } from '../index.ts';
 
 interface BaseManifest {
   readonly schemaVersion: string;
@@ -20,7 +12,6 @@ interface BaseManifest {
   readonly name: string;
   readonly coreFile: string;
   readonly modulesDir: string;
-  readonly rulesFile?: string;
   readonly files: readonly string[];
   readonly sha256: string;
 }
@@ -49,7 +40,7 @@ function contentFiles(dir: string, manifest: BaseManifest): string[] {
     .sort()
     .map((name) => `${manifest.modulesDir}/${name}`);
 
-  return [manifest.coreFile, ...modules, ...(manifest.rulesFile ? [manifest.rulesFile] : [])];
+  return [manifest.coreFile, ...modules];
 }
 
 describe('bundled base context pack', () => {
@@ -115,28 +106,5 @@ describe('bundled base context pack', () => {
     const dir = resolveAgenticBaseContextDir();
     const coreBytes = fs.statSync(path.join(dir, 'core.md')).size;
     assert.ok(coreBytes <= 2400, `base core ${coreBytes} B must leave >= 5,792 B for workspace overlays`);
-  });
-
-  it('should expose the bundled base rule registry with valid module anchors and zero private paths', async () => {
-    const registryPath = resolveAgenticBaseRulesRegistryPath();
-    assert.equal(registryPath, AGENTIC_BASE_RULES_REGISTRY_PATH);
-    assert.equal(fs.existsSync(registryPath), true);
-
-    const loaded = await loadGovernanceConfig(resolveAgenticBaseContextDir());
-    const rules = {
-      extends: [registryPath],
-      patches: [],
-      scope: 'global' as const,
-      digest: { enabled: true, verbatimIds: [] },
-    };
-    const sources = loadContextSources(resolveAgenticBaseContextDir(), {
-      ...loaded.config.aiContext,
-      sourceDir: resolveAgenticBaseContextDir(),
-      rules,
-    });
-    assert.ok(sources);
-    const evaluation = evaluateRuleRegistry(sources, rules);
-    assert.equal(evaluation.findings.length, 0);
-    assert.equal(evaluation.registry?.rules.length, 10);
   });
 });
