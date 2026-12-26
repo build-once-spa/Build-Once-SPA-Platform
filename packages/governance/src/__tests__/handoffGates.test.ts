@@ -134,5 +134,6 @@ describe('handoff artifact gate — provenance rule pack (RFC-004 §4.11)', () =
     assert.match(HANDOFF_ARTIFACT_TEMPLATE, /Completion end-state:/);
     assert.match(HANDOFF_ARTIFACT_TEMPLATE, /link to executed script/);
     assert.match(HANDOFF_ARTIFACT_TEMPLATE, /Separate completed checkpoints with a clear/);
+    assert.match(HANDOFF_ARTIFACT_TEMPLATE, /Immediately publish clickable links to candidate PRs/);
   });
 });

@@ -39,6 +39,7 @@ export const HANDOFF_ARTIFACT_TEMPLATE = `## Handoff / completion report
 - Checkpoint 1 — <phase>: Running: \`<command>\` — link to executed script ([script.py](file:///tmp/script.py)) + brief summary of its purpose; Why: <brief reason>; Result/evidence: <observed state>; Next: <next step/blocker/approval>.
 - Completion end-state: changes made (links), verification evidence, remaining approval-gated steps, unresolved gaps.
 - Separate completed checkpoints with a clear \`---\` delimiter for parseability.
+- Immediately publish clickable links to candidate PRs once created, before waiting on checks, so the human can follow along.
 `;
 
 /** Validates persisted merge-queue and/or method-provenance handoff artifacts deterministically. */
