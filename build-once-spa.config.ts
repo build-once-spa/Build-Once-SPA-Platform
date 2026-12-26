@@ -43,7 +43,7 @@ export default defineGovernanceConfig({
       { section: 'Commands/Method', mode: 'error', changedFileGlobs: PROVENANCE_GLOBS,
         guidance: 'For derived calculations/rankings/audits/verification claims/handoffs: observable commands/queries/scripts run, data source/selection criteria, and how the conclusion was computed.' },
       { section: 'Progress/Checkpoints', mode: 'error', changedFileGlobs: PROVENANCE_GLOBS,
-        guidance: 'Visible work-log baseline: at each meaningful checkpoint state checkpoint/phase, Running commands + Why + linked script summary, Result/evidence, Next; at completion show end-state summary (changes, verification evidence, remaining approval-gated steps, gaps).' },
+        guidance: 'Visible work-log baseline: at each meaningful checkpoint state checkpoint/phase, Running commands + Why + linked script summary, Result/evidence, Next; separate completed checkpoints with a clear --- delimiter; at completion show end-state summary (changes, verification evidence, remaining approval-gated steps, gaps).' },
     ],
     visualEvidence: {
       sharedUiGlobs: ['examples/shared/**'],
