@@ -82,6 +82,11 @@ export {
 } from './contextCoverage.ts';
 export type { ContextCoverageReport, ContextCoverageSettings } from './contextCoverage.ts';
 export {
+  formatContextHooksReport,
+  validateContextHooks,
+} from './contextHooks.ts';
+export type { ContextHooksOptions, ContextHooksReport, ContextHooksSettings } from './contextHooks.ts';
+export {
   loadContextSources,
   loadExtendedContextSources,
   parseEnvironmentFacts,

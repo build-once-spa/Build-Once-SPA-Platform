@@ -66,4 +66,9 @@ export type {
   ContextCoverageProvenanceConfig,
   ContextCoverageTasksConfig,
 } from './contextVerificationTypes.ts';
+export type {
+  AiContextHooksConfig,
+  ContextAgentHookTargetConfig,
+  ContextGitHooksConfig,
+} from './contextVerificationTypes.ts';
 export type { ConditionalPrBodySectionConfig } from './changesetPolicyTypes.ts';

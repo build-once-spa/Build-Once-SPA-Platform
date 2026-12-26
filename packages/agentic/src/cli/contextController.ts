@@ -29,9 +29,10 @@ import {
 } from './contextProfileHelper.ts';
 import { handleHandoffArtifactAction } from './handoffArtifactAction.ts';
 import { handleContextCoverageCommand } from './contextCoverageController.ts';
+import { handleContextHooksCommand } from './contextHooksController.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
-const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff', 'render-profile', 'bundle', 'check-duplicates', 'check-coverage', 'rule'] as const;
+const SUBCOMMANDS = ['init', 'sync', 'check', 'handoff', 'render-profile', 'bundle', 'check-duplicates', 'check-coverage', 'check-hooks', 'rule'] as const;
 
 /** Handles canonical `build-once-agentic context init|sync|check|handoff`. */
 export async function handleAgenticContext(event: AgenticCliEvent): Promise<AgenticCliResponse> {
@@ -80,6 +81,10 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
 
     if (sub === 'check-coverage') {
       return handleContextCoverageCommand(rootDir, settings.coverage, text);
+    }
+
+    if (sub === 'check-hooks') {
+      return handleContextHooksCommand(rootDir, settings.hooks, text);
     }
 
     if (sub === 'bundle') {
