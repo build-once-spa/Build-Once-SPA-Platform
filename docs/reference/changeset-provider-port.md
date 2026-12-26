@@ -36,6 +36,8 @@ Governance checks originally hardcoded GitHub Pull Request terminology (`PrGateI
 | `changesetPolicy.previewTesting` | `PreviewTestingPolicyConfig` | `enabled: true, mode: 'warn'` (`'error'` in `'spa-app'`) | Deep merge | Enforces `RFC-001 §10.4` deployed sandbox preview `https://` URL + Happy/Sad Path steps in `## Testing Instructions` on client diffs (paired with `build-once-gov sync-preview`). |
 | `changesetPolicy.operationalChecklist` | `{ enabled, mode }` | `enabled: true, mode: 'warn'` | Deep merge | Enforces Universal Floor + diff-triggered Operational Readiness Checklist items. |
 
+**Split-PR Playbook (`DIFF_SIZE_WARN` / `DIFF_SIZE_MAX`):** When a PR exceeds diff budgets, `evaluateChangeset` surfaces `report.remediation` in strict order: **(1)** split into atomic sub-issues (`<= 1d` each, `Closes #<sub>`) and separate or stacked PRs with a persisted merge queue (`HANDOFF.md`), **(2)** losslessly decompose oversized modules/docs into linked cohesive files, or **(3)** apply human-only `chore:large-diff-approved` when genuinely indivisible (never merge unrelated test files or strip blank lines solely to pass line caps, as observed in PR #278/#281).
+
 ---
 
 ## `ChangesetProviderAdapter` Contract
