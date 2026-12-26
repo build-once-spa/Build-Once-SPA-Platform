@@ -2,6 +2,26 @@
  * Portable AI context exports.
  * @deprecated Moved to `@build-once-spa/agentic`; scheduled for removal in `@build-once-spa/governance@0.2.0` (`RFC-001 §7.4`).
  */
+export {
+  CONTEXT_HARNESS_INSTALL_TARGETS,
+  CONTEXT_REGISTRY_INSTALL_TARGET,
+  applyContextInstallPlan,
+  computeContextInstallDrift,
+  resolveHarnessInstallTarget,
+  resolveRegistryInstallPath,
+} from './contextInstall.ts';
+export type {
+  ContextHarnessInstallTarget,
+  ContextInstallApplyResult,
+  ContextInstallDirectorySpec,
+  ContextInstallDrift,
+  ContextInstallDriftKind,
+  ContextInstallFileSpec,
+  ContextInstallPlan,
+  ContextInstallPointerSpec,
+  ContextInstallReport,
+  ContextInstallRoots,
+} from './contextInstall.ts';
 export { evaluateRuleRegistry, renderRuleDigest } from './contextRules.ts';
 export { resolveContextRule } from './contextRuleResolve.ts';
 export type { ContextRuleResolveOutcome, ContextRuleResolveRequest } from './contextRuleResolve.ts';
