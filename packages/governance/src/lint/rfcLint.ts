@@ -9,6 +9,11 @@ import {
 } from '../config/emptyDirsPolicyTypes.ts';
 import { checkEmptyDirectories } from './emptyDirCheck.ts';
 import { checkSemanticReadability } from './readabilityChecks.ts';
+import {
+  DEFAULT_SIBLING_PATHS_CONFIG,
+  type ResolvedLintSiblingPathsConfig,
+} from '../config/lintPolicyTypes.ts';
+import { checkSiblingRepoPaths } from './siblingPathCheck.ts';
 
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
@@ -20,6 +25,7 @@ export interface RfcLintOptions {
   readonly boundaryDirs?: LintBoundaryDirsConfig;
   readonly readability?: ReadabilityConfig;
   readonly emptyDirs?: ResolvedLintEmptyDirsConfig;
+  readonly siblingPaths?: ResolvedLintSiblingPathsConfig;
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
@@ -218,13 +224,20 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
 
   const emptyDirsCfg = options.emptyDirs ?? DEFAULT_EMPTY_DIRS_CONFIG;
   const emptyHits = checkEmptyDirectories(rootDir, emptyDirsCfg, rules.skipDirs).map(
-    (hit) =>
-      `${hit.dir}: empty directory is forbidden; remove or allowlist via lint.emptyDirs.allowlist`,
+    (hit) => `${hit.dir}: empty directory is forbidden; remove or allowlist via lint.emptyDirs.allowlist`,
   );
-  const warnings: string[] = [];
 
+  const siblingCfg = options.siblingPaths ?? DEFAULT_SIBLING_PATHS_CONFIG;
+  const siblingHits = checkSiblingRepoPaths(rootDir, siblingCfg, rules.skipDirs).map(
+    (hit) => `${hit.file}:${hit.line}: hardcoded sibling-repo path (${hit.snippet}) is forbidden; use package-resolved CLI or config instead (RFC-001 §7.8)`,
+  );
+
+  const warnings: string[] = [];
   if (emptyDirsCfg.mode === 'audit') warnings.push(...emptyHits);
   else violations.push(...emptyHits);
+
+  if (siblingCfg.mode === 'audit') warnings.push(...siblingHits);
+  else violations.push(...siblingHits);
 
   return {
     ok: violations.length === 0,

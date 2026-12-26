@@ -36,7 +36,7 @@ import { defineGovernanceConfig } from '@build-once-spa/governance';
 export default defineGovernanceConfig({
   presets: ['rfc-001', 'zero-framework'],
   lint: { allowedCastFiles: ['domUtils.ts'] },
-  changesetPolicy: { conventionalTitle: true, diffSizeBudget: { warnLines: 600 } },
+  changesetPolicy: { conventionalTitle: true, diffSizeBudget: { warnLines: 450 } },
   delivery: { verification: { floor: 'agentic' } },
 });
 ```
@@ -51,7 +51,7 @@ Resolution precedence: **CLI flags > Env vars > `--config <path>` > root config 
 | :--- | :--- | :--- |
 | `target` & `typingStrictness` | `typescript` / `browser-modern` / `1.0` | [`docs/reference/governance-polyglot-and-byo-rfcs.md`](../../docs/reference/governance-polyglot-and-byo-rfcs.md) |
 | `lint`, `coverage`, `rfcScore`, `presets`, `aiContext` | `80/75/80`, `bbcawodu/engineering-rfcs`, `['rfc-001']` | [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) |
-| `changesetPolicy` *(alias `prPolicy`, sunset `0.2.0`)* | Universal checklist, `1000`-line cap, `2×N` visual gate | [`docs/reference/changeset-provider-port.md`](../../docs/reference/changeset-provider-port.md) |
+| `changesetPolicy` *(alias `prPolicy`, sunset `0.2.0`)* | Universal checklist, `300`/`750`-line cap, `2×N` visual gate | [`docs/reference/changeset-provider-port.md`](../../docs/reference/changeset-provider-port.md) |
 | `ticketSync` & 5-op `TaskTrackerAdapter` | GitHub Issues/Projects v2 & Jira Cloud REST v3 | [`docs/reference/task-tracker-provider-port.md`](../../docs/reference/task-tracker-provider-port.md) |
 | `ticketSync.projectBoard` parity policy | `projectIds`, `ownerLogins`, `statusMapping`, `backlogStatus`, `normalizeLegacyClosedIssues`, `enforceIssueState`, `parityMode: 'enforce'` | [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) |
 | `ticketSync.priorityScore` policy | `fieldName: 'Priority Score'`, `roiFieldName: 'ROI'`, `effortFieldName: 'Effort Points'`, `legacyFieldNames: ['Score']`, `decimals: 2`, `mode: 'enforce'`, `reportRankAdvisory: true` | [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) |
@@ -65,11 +65,13 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 
 | Command | Key Flags | Defaults & Env Fallbacks |
 | :--- | :--- | :--- |
-| `lint` | `--root`, `--config`, `--no-frameworks` | Merges `config.lint` (including `emptyDirs` empty-directory hygiene); `--no-frameworks` bans React/Vue/Angular/Svelte. |
+| `lint` | `--root`, `--config`, `--no-frameworks` | Merges `config.lint` (`siblingPaths` + `emptyDirs` hygiene checks); `--no-frameworks` bans React/Vue/Angular/Svelte. |
 | `coverage-gate` | `--tests <csv>`, `--min-lines`, `--min-branches`, `--min-funcs`, `--include`, `--exclude` | Defaults to `config.coverage` (`80`/`75`/`80`). |
 | `rfc-score` | `--rfc-source`, `--rfc-repo`, `--ref`, `--base`, `--all`, `--language`, `--runtime`, `--typing-strictness`, `--sarif-in`, `--fail-under`, `--warn-under`, `--warn-only`, `--ai-advisory`, `--format`, `--markdown-out`, `--sarif-out` | Defaults to `config.rfcScore`, `config.target`, and `config.typingStrictness`. |
 | `rfc-rules` | `<list\|resolve\|diff\|validate\|migration-map>`, `--rfc-source`, `--rfc-repo`, `--ref`, `--id`, `--from`, `--to`, `--check-references`, `--fail-on-references`, `--format json\|markdown` | Lists active/deprecated/aliased rule IDs, resolves legacy IDs, diffs manifest revisions, validates lifecycle/alias graphs and active references, and emits a deterministic migration map. |
-| `check-quality` | `--root`, `--config` | Verifies `changesetPolicy.templatePaths` contain all required template sections. |
+| `check-quality` | `--root`, `--config` | Verifies `changesetPolicy.templatePaths` contain all required template sections (and `repoScaffolds` drift when configured). |
+| `check-doc-budget` | `--root`, `--config`, `--max-words` | Enforces `docBudget` Markdown word ceilings (`2500` default) without custom shell loops. |
+| `repo` | `<sync\|check> [--dry-run] [--compact]` | Generates/verifies `.github/workflows/*.yml` and `.github/PULL_REQUEST_TEMPLATE.md` from `repoScaffolds` + `changesetPolicy`. |
 | `check-changeset` *(alias `check-pr`)* | `--provider github-pr\|gitlab-mr\|local-git`, `--repo`, `--pr`, `--project`, `--mr`, `--gitlab-url`, `--base`, `--title`, `--body`, `--body-file`, `--labels`, `--no-ticket-required` | Env: `PR_TITLE`, `PR_BODY`, `GITLAB_TOKEN`, `GOV_APP_ID`, `GOV_APP_PRIVATE_KEY`, `SYNC_TOKEN`, `GITHUB_TOKEN`. |
 | `render-checklist` | `--files <csv>`, `--base <git-ref>`, `--labels <csv>`, `--format markdown\|json` | Emits triggered context sections (`Merge Queue`, `Commands/Method`, `Progress/Checkpoints` when `changesetPolicy.conditionalPrBodySections` matches changed files/labels) plus the 4-item Universal Floor + triggered Context Extensions checklist. |
 | `sync-preview` | `--repo <o/r> --pr <n>` or `--project <g/r> --mr <iid>`, `--preview-url <url>`, `--sha <sha>`, `--manifest-url <url>`, `--subpaths <csv>`, `--retention-days <n>`, `--retention-mechanism <str>`, `--verified\|--failed`, `--no-update-body`, `--dry-run` | Upserts sticky `<!-- build-once-spa-preview-comment -->` comment and idempotently backfills `**Deployed Ephemeral Preview URL:**` into `## Testing Instructions` (`GOV_APP_ID` / `SYNC_TOKEN` / `GITHUB_TOKEN` / `GITLAB_TOKEN`). |

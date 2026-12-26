@@ -7,6 +7,7 @@ import { describe, it } from 'node:test';
 import {
   DEFAULT_GOVERNANCE_CONFIG,
   DEFAULT_PR_POLICY,
+  GOVERNANCE_PRESETS,
   dispatchGovernanceCli,
   evaluateNonAstRuleOnFile,
   evaluatePullRequest,
@@ -71,20 +72,76 @@ describe('max-words file-metric engine', () => {
 });
 
 describe('atomic PR diff size ceiling and exempt labels', () => {
-  it('should fail with DIFF_SIZE_MAX above 1000 lines and exclude Cargo.lock and dist artifacts', () => {
+  it('should pass at 300 lines, warn above 300, fail above 750, and exclude Cargo.lock and dist artifacts', () => {
+    const passAt300 = evaluatePullRequest({
+      title: 'feat(governance): within soft budget',
+      body: FLOOR_BODY,
+      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 300, deletions: 0 }],
+    });
+    assert.equal(passAt300.ok, true);
+    assert.equal(passAt300.findings.length, 0);
+
+    const warnAt301 = evaluatePullRequest({
+      title: 'feat(governance): over soft budget',
+      body: FLOOR_BODY,
+      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 301, deletions: 0 }],
+    });
+    assert.equal(warnAt301.ok, true);
+    assert.ok(warnAt301.findings.some((f) => f.code === 'DIFF_SIZE_WARN' && f.severity === 'warn'));
+
     const report = evaluatePullRequest({
       title: 'feat(governance): enforce atomic diff ceiling',
       body: FLOOR_BODY,
       changedFiles: [
         { path: 'Cargo.lock', additions: 3000, deletions: 0 },
         { path: 'packages/governance/dist/index.js', additions: 2000, deletions: 0 },
-        { path: 'packages/governance/src/pr/prGate.ts', additions: 1001, deletions: 0 },
+        { path: 'packages/governance/src/pr/prGate.ts', additions: 751, deletions: 0 },
       ],
     });
 
     assert.equal(report.ok, false);
-    assert.equal(report.countedDiffLines, 1001);
+    assert.equal(report.countedDiffLines, 751);
     assert.ok(report.findings.some((f) => f.code === 'DIFF_SIZE_MAX' && f.severity === 'error'));
+  });
+
+  it('should enforce spa-app warnLines 560 and maxLines 750 while honoring explicit overrides', () => {
+    const spaCfg = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, GOVERNANCE_PRESETS['spa-app']);
+    assert.equal(spaCfg.changesetPolicy.diffSizeBudget.warnLines, 560);
+    assert.equal(spaCfg.changesetPolicy.diffSizeBudget.maxLines, 750);
+
+    const at560 = evaluatePullRequest(
+      {
+        title: 'feat(app): within spa-app warn',
+        body: FLOOR_BODY,
+        changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 560, deletions: 0 }],
+      },
+      spaCfg.prPolicy,
+    );
+    assert.equal(at560.ok, true);
+    assert.equal(at560.findings.some((f) => f.code === 'DIFF_SIZE_WARN'), false);
+
+    const at561 = evaluatePullRequest(
+      {
+        title: 'feat(app): above spa-app warn',
+        body: FLOOR_BODY,
+        changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 561, deletions: 0 }],
+      },
+      spaCfg.prPolicy,
+    );
+    assert.equal(at561.ok, true);
+    assert.ok(at561.findings.some((f) => f.code === 'DIFF_SIZE_WARN'));
+
+    const overrideCfg = mergeGovernanceConfig(spaCfg, { changesetPolicy: { diffSizeBudget: { maxLines: 900 } } });
+    const at800 = evaluatePullRequest(
+      {
+        title: 'feat(app): explicit max override',
+        body: FLOOR_BODY,
+        changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 800, deletions: 0 }],
+      },
+      overrideCfg.prPolicy,
+    );
+    assert.equal(at800.ok, true);
+    assert.ok(at800.findings.some((f) => f.code === 'DIFF_SIZE_WARN'));
   });
 
   it('should downgrade DIFF_SIZE_MAX to DIFF_SIZE_WARN when chore:large-diff-approved label is present', () => {
@@ -92,7 +149,7 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
       title: 'feat(governance): large approved migration',
       body: FLOOR_BODY,
       labels: ['chore:large-diff-approved'],
-      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 1200, deletions: 0 }],
+      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 900, deletions: 0 }],
     });
 
     assert.equal(report.ok, true);

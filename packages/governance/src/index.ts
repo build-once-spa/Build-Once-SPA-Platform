@@ -9,4 +9,5 @@ export * from './mcp/index.ts';
 export * from './polyglot/index.ts';
 export * from './pr/index.ts';
 export * from './rfc/index.ts';
+export * from './scaffolds/index.ts';
 export * from './tracker/index.ts';

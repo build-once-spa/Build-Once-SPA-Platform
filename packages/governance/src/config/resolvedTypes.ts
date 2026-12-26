@@ -1,8 +1,10 @@
 import type { ResolvedLintEmptyDirsConfig } from './emptyDirsPolicyTypes.ts';
+import type { ResolvedLintSiblingPathsConfig } from './lintPolicyTypes.ts';
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { VerificationFloor } from '../tracker/verificationLedger.ts';
 import type { ContextBundleSectionConfig, ContextDuplicateIgnorePair } from './contextToolsTypes.ts';
 import type { ResolvedContextCoverageConfig, ResolvedContextHooksConfig } from './contextVerificationTypes.ts';
+import type { RepoScaffoldsConfig } from '../scaffolds/types.ts';
 import type {
   AiContextTarget,
   GovernancePresetName,
@@ -40,6 +42,7 @@ export interface ResolvedGovernanceConfig {
       readonly requireExportedJsDoc: boolean;
     };
     readonly emptyDirs: ResolvedLintEmptyDirsConfig;
+    readonly siblingPaths: ResolvedLintSiblingPathsConfig;
   };
   readonly coverage: {
     readonly minLines: number;
@@ -151,6 +154,12 @@ export interface ResolvedGovernanceConfig {
     };
   };
   readonly workLog: ResolvedWorkLogConfig;
+  readonly repoScaffolds?: RepoScaffoldsConfig;
+  readonly docBudget: {
+    readonly maxWords: number;
+    readonly includeGlobs: readonly string[];
+    readonly excludeGlobs: readonly string[];
+  };
   readonly aiContext: {
     readonly extends: readonly string[];
     readonly sourceDir: string;

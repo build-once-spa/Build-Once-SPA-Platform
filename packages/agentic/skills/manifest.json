@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "version": "1",
+  "name": "@build-once-spa/agentic/skills",
+  "skills": [
+    {
+      "name": "rfc-001-audit",
+      "description": "Audits and refactors repositories for strict RFC-001 coding style, modularity, abstraction, and TypeScript hygiene compliance. Use when asked to scan, audit, refactor, split oversized modules, enforce barrels, remove sibling shims, or verify code quality against RFC-001.",
+      "entry": "rfc-001-audit/SKILL.md"
+    },
+    {
+      "name": "strict-ts-migration",
+      "description": "Guides converting JavaScript projects and monorepos to maximum-strict TypeScript with zero escape hatches while preserving Node native type-stripping, browser ESM output, Web Component SSR safety, and RFC-001 modularity. Use when migrating a repo to TypeScript, hardening tsconfig, or fixing strict typecheck failures.",
+      "entry": "strict-ts-migration/SKILL.md"
+    },
+    {
+      "name": "modular-web-components",
+      "description": "Guides decomposing and authoring zero-framework, strict-TypeScript Custom Elements (sbc-*) in shared-browser-client-components, wiring them into granular @openclient/* packages, workbench bundling, composer views, and jellyfin-web-parity OSS docs. Use when adding or refactoring UI components.",
+      "entry": "modular-web-components/SKILL.md"
+    },
+    {
+      "name": "npm-package-publish",
+      "description": "Guides preparing, validating, topologically publishing, and consuming granular npm packages using @build-once-spa/npm-publisher with any injectable npm registry (npmjs, GitHub Packages, Verdaccio, Artifactory, AWS CodeArtifact). Use when adding publishable packages, configuring registries, or syncing composer dependencies.",
+      "entry": "npm-package-publish/SKILL.md"
+    },
+    {
+      "name": "oss-docs-and-demos",
+      "description": "Authors, consolidates, and visually upgrades OSS Markdown documentation and screenshot-backed DEMO.md walkthroughs using jellyfin-web modern GitHub UI/UX styling, single-spine problem-first framing, per-package README/DEMO separation, headless Chromium captures, and automated Mermaid/link audits.",
+      "entry": "oss-docs-and-demos/SKILL.md"
+    },
+    {
+      "name": "markdown-to-pdf-docs",
+      "description": "Converts Markdown documents (playbooks, LinkedIn Featured cards, briefs, RFCs) to print-styled PDFs via headless Chrome and enforces safe .docx resume edits and direct-link/audience hygiene. Use when generating PDFs from Markdown or updating resumes and career documents.",
+      "entry": "markdown-to-pdf-docs/SKILL.md"
+    },
+    {
+      "name": "study-guide-rigor",
+      "description": "Authors, audits, pokes holes in, and enforces cross-guide parity for technical and academic CS study guides (algorithms, computational theory, Principal systems/RFCs). Use when assessing guide quality, fixing symbol collisions or forward references, tightening Mermaid diagrams, or updating guides to parity.",
+      "entry": "study-guide-rigor/SKILL.md"
+    }
+  ]
+}
