@@ -16,6 +16,12 @@
     "tests/**/*.test.ts"
   ],
   "exclude": [
-    "packages/cdk-spa-preview/**"
+    "packages/agentic/**",
+    "packages/cdk-spa-preview/**",
+    "packages/deploy-cli/**",
+    "packages/governance/**",
+    "packages/npm-publisher/**",
+    "packages/runtime-base-path/**",
+    "packages/vite-adapter/**"
   ]
 }
