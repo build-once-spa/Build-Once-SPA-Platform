@@ -176,7 +176,11 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           DELIVERY_EVENT: ${{ steps.live-verify.outcome == 'success' && 'live-verified' || 'verification-failed' }}
         run: |
-          ARGS=(ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --sha "$EXPECTED_SHA" --live-url "$LIVE_URL" --run-url "$RUN_URL")
+          GOV_ROOT_ARGS=()
+          if [ -n "${{ inputs.artifact-name }}" ]; then
+            GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")
+          fi
+          ARGS=(ticket-delivery "${GOV_ROOT_ARGS[@]}" --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --sha "$EXPECTED_SHA" --live-url "$LIVE_URL" --run-url "$RUN_URL")
           if [ -n "${{ inputs.track-delivery-issues }}" ]; then
             ARGS+=(--issues "${{ inputs.track-delivery-issues }}")
           else
