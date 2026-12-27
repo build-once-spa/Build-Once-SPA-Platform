@@ -23,6 +23,8 @@ import { handleReconcilePriorityScore } from './priorityScoreController.ts';
 import { handleSyncPreview } from './previewSyncController.ts';
 import { handleCheckDocBudget, handleRepoCommand } from './repoController.ts';
 import { handleRfcRules } from './rfcRulesController.ts';
+import { handleRunParallel } from './runParallelController.ts';
+import { runParallelTasks } from '../parallel/parallelRunner.ts';
 import {
   handleCheckQuality,
   handleCoverageGate,
@@ -84,6 +86,7 @@ export function createGovernanceServices(
     applyClosedIssueDeliveryTransition,
     applyDeliveryTransitionToGithub,
     setupGitHubAppSecrets,
+    runParallelTasks,
     resolveEnv: (name: string) => process.env[name],
     warn: (message: string) => { process.stderr.write(`${message}\n`); },
     ...overrides,
@@ -102,6 +105,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'check-quality': handleCheckQuality,
   'check-doc-budget': handleCheckDocBudget,
   repo: handleRepoCommand,
+  'run-parallel': handleRunParallel,
   'check-changeset': handleCheckChangeset,
   'check-pr': handleCheckPr,
   'render-checklist': handleRenderChecklist,
@@ -143,6 +147,7 @@ export async function dispatchGovernanceCli(
     command,
     flags: parseGovernanceFlags(rest.slice(args.length)),
     args,
+    rawArgs: rest,
     cwd: options.cwd ?? process.cwd(),
     services: createGovernanceServices(options.serviceOverrides),
   });

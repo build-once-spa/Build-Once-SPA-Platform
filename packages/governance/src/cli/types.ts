@@ -3,6 +3,7 @@ import type { HandoffProbe } from '../context/contextHandoffProbe.ts';
 import type { ManifestLoader } from '../context/contextPins.ts';
 import type { runCoverageGate } from '../coverage-gate/coverageGate.ts';
 import type { runRfcLint } from '../lint/rfcLint.ts';
+import type { runParallelTasks } from '../parallel/parallelRunner.ts';
 import type { checkRepoQualityContract, evaluatePullRequest } from '../pr/index.ts';
 import type { runRfcScore } from '../rfc/rfcScoreEngine.ts';
 import type { loadRfcManifest } from '../rfc/rfcManifestLoader.ts';
@@ -36,6 +37,7 @@ export interface GovernanceCliServices {
   readonly applyDeliveryTransitionToGithub: typeof applyDeliveryTransitionToGithub;
   readonly applyClosedIssueDeliveryTransition: typeof applyClosedIssueDeliveryTransition;
   readonly setupGitHubAppSecrets: typeof setupGitHubAppSecrets;
+  readonly runParallelTasks?: typeof runParallelTasks;
   readonly trackerAdapter?: IssueTrackerAdapter;
   readonly resolveEnv: (name: string) => string | undefined;
   /** Optional injected RFC manifest loader used by `context` (offline tests). */
@@ -72,6 +74,8 @@ export interface GovernanceCliEvent {
   readonly flags: GovernanceCliFlags;
   /** Leading positional arguments (e.g. the `context` subcommand). */
   readonly args?: readonly string[];
+  /** Full unparsed token list after the subcommand name for positional/mixed-flag CLIs. */
+  readonly rawArgs?: readonly string[];
   readonly cwd: string;
   readonly services: GovernanceCliServices;
 }
