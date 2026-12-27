@@ -7,6 +7,14 @@ export type {
 export { checkSemanticReadability } from './readabilityChecks.ts';
 export { runRfcLint } from './rfcLint.ts';
 export type { RfcLintOptions, RfcLintReport } from './rfcLint.ts';
+export { checkStrictHygiene } from './strictHygieneChecks.ts';
+export type { StrictHygieneFileInput } from './strictHygieneChecks.ts';
+export { DEFAULT_STRICT_HYGIENE_CONFIG } from '../config/strictLintPolicyTypes.ts';
+export type {
+  LintStrictHygieneConfig,
+  ResolvedLintStrictHygieneConfig,
+  StrictHygieneMode,
+} from '../config/strictLintPolicyTypes.ts';
 export { checkSiblingRepoPaths, DEFAULT_SIBLING_PATHS_CONFIG } from './siblingPathCheck.ts';
 export type {
   LintSiblingPathsConfig,

@@ -2,6 +2,7 @@ import type { ResolvedAiContextInstallConfig } from './contextInstallTypes.ts';
 import type { ResolvedAiContextRulesConfig } from './contextRulesTypes.ts';
 import type { ResolvedLintEmptyDirsConfig } from './emptyDirsPolicyTypes.ts';
 import type { ResolvedLintSiblingPathsConfig } from './lintPolicyTypes.ts';
+import type { ResolvedLintStrictHygieneConfig } from './strictLintPolicyTypes.ts';
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { VerificationFloor } from '../tracker/verificationLedger.ts';
 import type { ContextBundleSectionConfig, ContextDuplicateIgnorePair } from './contextToolsTypes.ts';
@@ -45,6 +46,7 @@ export interface ResolvedGovernanceConfig {
     };
     readonly emptyDirs: ResolvedLintEmptyDirsConfig;
     readonly siblingPaths: ResolvedLintSiblingPathsConfig;
+    readonly strictHygiene: ResolvedLintStrictHygieneConfig;
   };
   readonly coverage: {
     readonly minLines: number;

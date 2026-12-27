@@ -3,12 +3,27 @@ import {
   formatCompactLint,
   formatCompactQuality,
 } from './compactFormatter.ts';
+import type { ResolvedLintStrictHygieneConfig } from '../config/strictLintPolicyTypes.ts';
 import { checkRepoScaffolds, planRepoScaffolds } from '../scaffolds/index.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
 
 export { handleRfcScore } from './rfcScoreController.ts';
+
+function resolveCliStrictHygiene(
+  base: ResolvedLintStrictHygieneConfig,
+  rawFlag: string | boolean | undefined,
+): ResolvedLintStrictHygieneConfig {
+  if (rawFlag === 'audit' || rawFlag === 'enforce' || rawFlag === 'off') {
+    return { ...base, mode: rawFlag };
+  }
+  if (rawFlag === true && base.mode === 'off') {
+    return { ...base, mode: 'enforce' };
+  }
+
+  return base;
+}
 
 export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
@@ -17,6 +32,7 @@ export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceC
     getOptionalFlag(event.flags, 'config'),
   );
   const cfg = loaded.config.lint;
+  const strictHygiene = resolveCliStrictHygiene(cfg.strictHygiene, event.flags['strict-hygiene']);
 
   const report = await event.services.runRfcLint({
     rootDir,
@@ -28,6 +44,7 @@ export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceC
     readability: cfg.readability,
     emptyDirs: cfg.emptyDirs,
     siblingPaths: cfg.siblingPaths,
+    strictHygiene,
   });
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;
