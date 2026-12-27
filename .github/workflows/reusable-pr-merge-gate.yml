@@ -39,6 +39,26 @@ on:
         description: Optional extra verification command
         type: string
         default: ""
+      parallel-check-scripts:
+        description: Space-separated npm scripts executed via build-once-gov run-parallel before build
+        type: string
+        default: ""
+      parallel-test-scripts:
+        description: Space-separated npm scripts executed via build-once-gov run-parallel after build
+        type: string
+        default: ""
+      upload-artifact-name:
+        description: Optional artifact name to upload after verification succeeds
+        type: string
+        default: ""
+      upload-artifact-path:
+        description: Directory or file path uploaded when upload-artifact-name is set
+        type: string
+        default: dist
+      upload-artifact-retention-days:
+        description: Artifact retention window in days when upload-artifact-name is set
+        type: number
+        default: 1
       run-quality-check:
         description: Run build-once-gov check-quality
         type: boolean
@@ -83,12 +103,26 @@ jobs:
         run: ${{ inputs.typecheck-command }}
       - if: ${{ inputs.lint-command != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: ${{ inputs.lint-command }}
+      - name: Run parallel static checks
+        if: ${{ inputs.parallel-check-scripts != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
+        run: ${{ inputs.gov-cli }} run-parallel ${{ inputs.parallel-check-scripts }} --compact
       - if: ${{ inputs.build-command != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: ${{ inputs.build-command }}
+      - name: Run parallel test suites
+        if: ${{ inputs.parallel-test-scripts != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
+        run: ${{ inputs.gov-cli }} run-parallel ${{ inputs.parallel-test-scripts }} --compact
       - if: ${{ inputs.test-command != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: ${{ inputs.test-command }}
       - if: ${{ inputs.extra-command != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: ${{ inputs.extra-command }}
+      - name: Upload immutable build-once SPA artifact
+        if: ${{ inputs.upload-artifact-name != '' && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.upload-artifact-name }}
+          path: ${{ inputs.upload-artifact-path }}
+          retention-days: ${{ inputs.upload-artifact-retention-days }}
+          if-no-files-found: error
       - name: Verify repository quality contract
         if: ${{ inputs.run-quality-check && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
         run: |

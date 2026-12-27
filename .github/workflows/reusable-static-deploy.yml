@@ -11,6 +11,14 @@ on:
         description: Build command producing dist artifacts
         type: string
         default: npm run build
+      artifact-name:
+        description: Optional pre-built artifact name to download instead of running npm ci + build-command
+        type: string
+        default: ""
+      stamp-version:
+        description: Stamp version.json alongside host adapter static fallback files
+        type: boolean
+        default: true
       dist-dir:
         description: Compiled SPA output directory
         type: string
@@ -30,7 +38,7 @@ on:
       deploy-cli:
         description: Command prefix invoking @build-once-spa/deploy-cli
         type: string
-        default: npx --yes @build-once-spa/deploy-cli@0.4.2
+        default: npx --yes @build-once-spa/deploy-cli@0.5.10
       verify-live-url:
         description: Optional live URL for post-deploy HTTP + headless browser regression (defaults to GitHub Pages page_url when platform is github-pages)
         type: string
@@ -62,7 +70,11 @@ on:
       gov-cli:
         description: Command prefix invoking @build-once-spa/governance CLI for optional delivery lifecycle updates
         type: string
-        default: npx --yes @build-once-spa/governance@0.4.0
+        default: npx --yes @build-once-spa/governance@0.18.0
+    outputs:
+      page-url:
+        description: Deployed static origin URL (GitHub Pages page_url when platform is github-pages)
+        value: ${{ jobs.build-and-deploy.outputs.page-url }}
     secrets:
       GOV_APP_ID:
         description: Optional GitHub App ID for cross-org Projects v2 and issue transitions
@@ -83,21 +95,45 @@ permissions:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    outputs:
+      page-url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - if: inputs.artifact-name == ''
+        uses: actions/setup-node@v4
         with:
           node-version-file: ${{ inputs.node-version-file }}
           cache: npm
-      - run: npm ci
-      - name: Build and stamp platform-agnostic SPA bundle
+      - if: inputs.artifact-name != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+      - if: inputs.artifact-name == ''
+        run: npm ci
+      - name: Download pre-built SPA bundle artifact
+        if: inputs.artifact-name != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.dist-dir }}
+      - name: Build static bundle
+        if: inputs.artifact-name == ''
+        env:
+          BUILD_COMMIT_SHA: ${{ inputs.commit-sha || github.sha }}
+        run: ${{ inputs.build-command }}
+      - name: Stamp version.json and platform-agnostic static host adapter
         env:
           BUILD_COMMIT_SHA: ${{ inputs.commit-sha || github.sha }}
         run: |
-          ${{ inputs.build-command }}
+          if [ "${{ inputs.stamp-version }}" = "true" ]; then
+            ${{ inputs.deploy-cli }} stamp \
+              --dist "${{ inputs.dist-dir }}" \
+              --sha "${{ inputs.commit-sha || github.sha }}" \
+              --ref "${GITHUB_REF_NAME}"
+          fi
           ${{ inputs.deploy-cli }} stamp-static \
             --dist "${{ inputs.dist-dir }}" \
             --platform "${{ inputs.platform }}" \
