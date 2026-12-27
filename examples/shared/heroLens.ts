@@ -1,5 +1,5 @@
 import { parseQuery, syncQueryParam } from '@build-once-spa/client-router';
-import type { RolePerspectiveId, RolePerspectiveTab } from './layoutDogfood/index.ts';
+import type { RolePerspectiveId, RolePerspectiveTab } from './layoutDogfood/types.ts';
 
 /** Browser localStorage key persisting the selected stakeholder persona lens across demos. */
 export const DEMO_LENS_STORAGE_KEY = 'bos-demo-lens';
