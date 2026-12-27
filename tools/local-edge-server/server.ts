@@ -37,8 +37,10 @@ export function createLocalEdgeServer(options: LocalEdgeServerOptions = {}): htt
   const edgeHandler = compileEdgeHandler({
     subpathRoots: options.subpathRoots ?? ['previews', 'releases'],
     previewPrefix: options.previewPrefix ?? 'previews',
-    previewAccessControl: options.previewAccessControl,
-    canary: options.canary,
+    ...(options.previewAccessControl !== undefined
+      ? { previewAccessControl: options.previewAccessControl }
+      : {}),
+    ...(options.canary !== undefined ? { canary: options.canary } : {}),
   });
 
   return http.createServer(async (req, res) => {

@@ -1,17 +1,19 @@
 export {
-  HANDOFF_TOOL_SPECS,
   buildMultiToolHandoff,
   computeContextEchoDigest,
-  isHandoffToolAlias,
   verifyContextEcho,
 } from './multiToolHandoff.ts';
 export {
   HANDOFF_TOOL_ALIASES,
-  type BlockedHandoffResult,
-  type ContextEchoVerification,
-  type GeneratedHandoffResult,
-  type HandoffToolAlias,
-  type HandoffToolDescriptor,
-  type MultiToolHandoffInput,
-  type MultiToolHandoffResult,
-} from './handoffTypes.ts';
+  HANDOFF_TOOL_SPECS,
+  isHandoffToolAlias,
+} from './toolSpecs.ts';
+export type {
+  BlockedHandoffResult,
+  ContextEchoVerification,
+  GeneratedHandoffResult,
+  HandoffToolAlias,
+  HandoffToolDescriptor,
+  MultiToolHandoffInput,
+  MultiToolHandoffResult,
+} from './types.ts';

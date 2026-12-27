@@ -106,7 +106,6 @@ export function buildReleaseSteps({
   return {
     steps,
     invalidationPaths: ['/index.html', '/version.json'],
-    targetUrl: cleanSiteUrl ? `${cleanSiteUrl}/` : undefined,
-    manifestUrl: cleanSiteUrl ? `${cleanSiteUrl}/version.json` : undefined,
+    ...(cleanSiteUrl ? { targetUrl: `${cleanSiteUrl}/`, manifestUrl: `${cleanSiteUrl}/version.json` } : {}),
   };
 }

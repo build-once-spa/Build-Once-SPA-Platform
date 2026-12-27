@@ -47,10 +47,13 @@ export function rewriteFileDepsForPublish(
     return next;
   };
 
+  const nextDependencies = rewriteMap(manifest.dependencies);
+  const nextPeerDependencies = rewriteMap(manifest.peerDependencies);
+
   return {
     ...manifest,
-    ...(manifest.dependencies ? { dependencies: rewriteMap(manifest.dependencies) } : {}),
-    ...(manifest.peerDependencies ? { peerDependencies: rewriteMap(manifest.peerDependencies) } : {}),
+    ...(nextDependencies !== undefined ? { dependencies: nextDependencies } : {}),
+    ...(nextPeerDependencies !== undefined ? { peerDependencies: nextPeerDependencies } : {}),
   };
 }
 
@@ -86,8 +89,8 @@ export async function buildPublishPlan(
         name: pkg.name,
         version: pkg.version,
         registry,
-        fetchImpl: options.fetchImpl,
-        authToken: options.authToken,
+        ...(options.fetchImpl !== undefined ? { fetchImpl: options.fetchImpl } : {}),
+        ...(options.authToken !== undefined ? { authToken: options.authToken } : {}),
       });
       if (lookup.exists) {
         entries.push({

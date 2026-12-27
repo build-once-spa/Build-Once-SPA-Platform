@@ -1,6 +1,6 @@
 import { loadRfcManifest } from '../rfc/rfcManifestLoader.ts';
-import type { RfcManifest } from '../rfc/rfcScoreTypes.ts';
-import type { AiContextSettings, RfcPin } from './contextTypes.ts';
+import type { RfcManifest } from '../rfc/types/index.ts';
+import type { AiContextSettings, RfcPin } from './types.ts';
 
 /** Injectable manifest loader so tests and offline runs never touch the network. */
 export type ManifestLoader = (options: Parameters<typeof loadRfcManifest>[0]) => ReturnType<typeof loadRfcManifest>;

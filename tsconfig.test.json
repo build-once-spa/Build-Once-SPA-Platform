@@ -6,9 +6,16 @@
     "types": ["node"]
   },
   "include": [
-    "packages/*/src/__tests__/**/*.test.ts",
+    "packages/*/src/**/__tests__/**/*.test.ts",
     "packages/*/test/**/*.test.ts",
+    "examples/*/src/**/__tests__/**/*.test.ts",
+    "examples/shared/**/__tests__/**/*.test.ts",
+    "examples/cdk-app/lib/__tests__/**/*.test.ts",
     "examples/cdk-app/test/**/*.test.ts",
+    "tools/**/__tests__/**/*.test.ts",
     "tests/**/*.test.ts"
+  ],
+  "exclude": [
+    "packages/cdk-spa-preview/**"
   ]
 }

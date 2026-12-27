@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { DEFAULT_PR_POLICY } from '../config/defaults.ts';
+import { DEFAULT_PR_POLICY } from '../config/defaults/index.ts';
 
 /** Default HTML comment marker used for idempotent live changeset preview comments. */
 export const CHANGESET_COMMENT_MARKER = DEFAULT_PR_POLICY.previewCommentMarker;
@@ -112,8 +112,9 @@ export async function checkRepoQualityContract(
       const content = await fs.readFile(fullPath, 'utf8');
       const result = validatePrTemplateContent(content, requiredSections);
       return { ok: result.ok, templatePath: fullPath, missingSections: result.missingSections };
-    } catch {
+    } catch (err) {
       // Try the next configured template path candidate.
+      void err;
     }
   }
 

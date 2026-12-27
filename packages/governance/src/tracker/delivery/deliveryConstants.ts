@@ -1,0 +1,74 @@
+import type {
+  DeliveryEvent,
+  DeliveryLabelSpec,
+  DeliveryState,
+  VerificationFloor,
+  VerificationStage,
+  VerificationTier,
+} from '../types/index.ts';
+
+/** Canonical ordered list of the 5 mutually exclusive ticket delivery lifecycle states. */
+export const DELIVERY_STATES: readonly DeliveryState[] = [
+  'delivery:in-progress',
+  'delivery:merged-pending-prod',
+  'delivery:verification-failed',
+  'delivery:remediating',
+  'delivery:live-verified',
+];
+
+/** Canonical list of lifecycle events driving deterministic ticket delivery transitions. */
+export const DELIVERY_EVENTS: readonly DeliveryEvent[] = [
+  'pr-opened',
+  'pr-merged',
+  'verification-failed',
+  'fix-pr-opened',
+  'live-verified',
+];
+
+/** Deterministic GitHub label palette and descriptions for every `DeliveryState`. */
+export const DELIVERY_LABEL_SPECS: Readonly<Record<DeliveryState, DeliveryLabelSpec>> = {
+  'delivery:in-progress': {
+    name: 'delivery:in-progress',
+    color: '1d76db',
+    description: 'Implementation PR is open and awaiting review/merge.',
+  },
+  'delivery:merged-pending-prod': {
+    name: 'delivery:merged-pending-prod',
+    color: 'fbca04',
+    description: 'Merged to main; awaiting live origin or registry verification.',
+  },
+  'delivery:verification-failed': {
+    name: 'delivery:verification-failed',
+    color: 'd93f0b',
+    description: 'Post-deploy or live regression failed; issue reopened for remediation.',
+  },
+  'delivery:remediating': {
+    name: 'delivery:remediating',
+    color: 'e99695',
+    description: 'Remediation PR is open to resolve a post-deploy verification failure.',
+  },
+  'delivery:live-verified': {
+    name: 'delivery:live-verified',
+    color: '0e8a16',
+    description: 'Verified live in production or published registry; safe to close.',
+  },
+};
+
+/** Ordered verification tiers ranked by fidelity trust (`QA > dev > agentic`). */
+export const VERIFICATION_TIERS: readonly VerificationTier[] = ['agentic', 'dev', 'qa'];
+
+/** Numeric fidelity-trust rank for each verification tier (`qa > dev > agentic`). */
+export const VERIFICATION_TIER_RANK: Readonly<Record<VerificationTier, number>> = {
+  agentic: 1,
+  dev: 2,
+  qa: 3,
+};
+
+/** Supported verification floor policies (`'all'` and `'qa'` both require all 3 tiers). */
+export const VERIFICATION_FLOORS: readonly VerificationFloor[] = ['agentic', 'dev', 'qa', 'all'];
+
+/** Lifecycle verification stage (`pre-prod` promotion gate vs `post-prod` completion gate). */
+export const VERIFICATION_STAGES: readonly VerificationStage[] = ['pre-prod', 'post-prod'];
+
+/** Default HTML marker anchoring the idempotent verification ledger comment. */
+export const DEFAULT_VERIFICATION_LEDGER_MARKER = '<!-- bos-verification-ledger -->';

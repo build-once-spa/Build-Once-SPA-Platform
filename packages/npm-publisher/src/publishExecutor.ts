@@ -1,8 +1,8 @@
-import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { promisify } from 'node:util';
+import { defaultCommandRunner } from './commandRunner.ts';
+import { resolvePublisherProcessEnv } from './config/defaults.ts';
 import { renderNpmrc } from './registryConfig.ts';
 import type {
   CommandRunner,
@@ -12,25 +12,7 @@ import type {
   PublishResultEntry,
 } from './types.ts';
 
-const execFileAsync = promisify(execFile);
-
-export const defaultCommandRunner: CommandRunner = async (command, args, options) => {
-  try {
-    const { stdout, stderr } = await execFileAsync(command, [...args], {
-      cwd: options.cwd,
-      env: options.env as NodeJS.ProcessEnv,
-    });
-    return { ok: true, code: 0, stdout: String(stdout), stderr: String(stderr) };
-  } catch (error: unknown) {
-    const err = error as { code?: number; stdout?: string; stderr?: string; message?: string };
-    return {
-      ok: false,
-      code: typeof err.code === 'number' ? err.code : 1,
-      stdout: String(err.stdout || ''),
-      stderr: String(err.stderr || err.message || 'Command failed'),
-    };
-  }
-};
+export { defaultCommandRunner };
 
 /** Execution controls allowing dry-run publishing and injected subprocess runners for tests. */
 export interface ExecutePublishPlanOptions {
@@ -49,7 +31,7 @@ export async function executePublishPlan(
 ): Promise<PublishReport> {
   const dryRun = Boolean(options.dryRun);
   const runner = options.runner ?? defaultCommandRunner;
-  const baseEnv = options.env ?? process.env;
+  const baseEnv = options.env ?? resolvePublisherProcessEnv();
   const results: PublishResultEntry[] = [];
 
   if (!plan.ok) {

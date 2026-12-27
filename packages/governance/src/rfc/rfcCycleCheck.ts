@@ -1,93 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_LINT_CONFIG } from '../config/defaults.ts';
+import { DEFAULT_LINT_CONFIG } from '../config/defaults/index.ts';
+import {
+  detectWorkspacePackageCycles,
+  findCyclesInGraph,
+  type DependencyCycleFinding,
+} from './rfcCycleGraph.ts';
 
-/** Circular dependency cycle detected across workspace packages or relative TS modules. */
-export interface DependencyCycleFinding {
-  readonly scope: 'workspace-package' | 'module-import';
-  readonly file: string;
-  readonly cycle: readonly string[];
-}
-
-function findCyclesInGraph(adjacency: ReadonlyMap<string, readonly string[]>): string[][] {
-  const state = new Map<string, 0 | 1 | 2>();
-  const stack: string[] = [];
-  const cycles: string[][] = [];
-  const seenKeys = new Set<string>();
-
-  function dfs(node: string): void {
-    state.set(node, 1);
-    stack.push(node);
-
-    for (const next of adjacency.get(node) ?? []) {
-      const nextState = state.get(next) ?? 0;
-      if (nextState === 1) {
-        const startIdx = stack.indexOf(next);
-        const rawCycle = [...stack.slice(startIdx), next];
-        const key = rawCycle.slice(0, -1).slice().sort().join('|');
-        if (!seenKeys.has(key)) {
-          seenKeys.add(key);
-          cycles.push(rawCycle);
-        }
-      } else if (nextState === 0 && adjacency.has(next)) {
-        dfs(next);
-      }
-    }
-
-    stack.pop();
-    state.set(node, 2);
-  }
-
-  for (const node of [...adjacency.keys()].sort()) {
-    if ((state.get(node) ?? 0) === 0) dfs(node);
-  }
-
-  return cycles;
-}
-
-function detectWorkspacePackageCycles(rootDir: string): DependencyCycleFinding[] {
-  const packagesDir = path.join(rootDir, 'packages');
-  if (!fs.existsSync(packagesDir)) return [];
-
-  const manifests = new Map<string, { relFile: string; deps: string[] }>();
-  for (const entry of fs.readdirSync(packagesDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-
-    const pkgFile = path.join(packagesDir, entry.name, 'package.json');
-    if (!fs.existsSync(pkgFile)) continue;
-
-    try {
-      const parsed = JSON.parse(fs.readFileSync(pkgFile, 'utf8')) as {
-        name?: string;
-        dependencies?: Record<string, string>;
-        peerDependencies?: Record<string, string>;
-      };
-      if (!parsed.name) continue;
-
-      const deps = [
-        ...Object.keys(parsed.dependencies ?? {}),
-        ...Object.keys(parsed.peerDependencies ?? {}),
-      ];
-      manifests.set(parsed.name, {
-        relFile: path.relative(rootDir, pkgFile).replace(/\\/g, '/'),
-        deps,
-      });
-    } catch {
-      // Ignore malformed non-workspace package.json during cycle check.
-    }
-  }
-
-  const adj = new Map<string, string[]>();
-  for (const [name, info] of manifests) {
-    adj.set(name, info.deps.filter((d) => manifests.has(d)));
-  }
-
-  return findCyclesInGraph(adj).map((cycle) => ({
-    scope: 'workspace-package',
-    file: manifests.get(cycle[0] ?? '')?.relFile ?? 'packages',
-    cycle,
-  }));
-}
+export type { DependencyCycleFinding };
 
 function collectTsModules(
   rootDir: string,

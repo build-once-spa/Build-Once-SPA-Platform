@@ -11,7 +11,7 @@ import {
   renderRuleDigest,
   resolveContextRule,
 } from '../index.ts';
-import type { AiContextSettings } from '../context/contextTypes.ts';
+import type { AiContextSettings } from '../context/types.ts';
 
 function setupWorkspace(files: Record<string, string>): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gov-rule-overlays-'));

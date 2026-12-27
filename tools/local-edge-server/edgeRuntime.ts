@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {
   createViewerRequestFunctionCode,
   type ViewerRequestFunctionOptions,
-} from '../../packages/cdk-spa-preview/src/viewerRequestSource.ts';
+} from '@build-once-spa/cdk-spa-preview';
 import type { CfValueEntry } from './httpParsers.ts';
 
 /** Rewritten request or short-circuit HTTP response returned by the simulated CloudFront Function. */
@@ -39,7 +39,8 @@ export function compileEdgeHandler(
   options: ViewerRequestFunctionOptions,
 ): (ev: EdgeEvent) => EdgeResult {
   const source = createViewerRequestFunctionCode(options);
-  const context = vm.createContext({}) as { __handler?: (ev: EdgeEvent) => EdgeResult };
+  const context: { __handler?: (ev: EdgeEvent) => EdgeResult } = {};
+  vm.createContext(context);
   vm.runInContext(`${source}\nthis.__handler = handler;`, context);
   if (typeof context.__handler !== 'function') {
     throw new Error('Failed to compile CloudFront viewer-request handler.');

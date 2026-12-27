@@ -16,6 +16,17 @@
       "import": "./dist/index.js"
     }
   },
+  "imports": {
+    "#deploy-cli/dist": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "#deploy-cli/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "files": [
     "bin",
     "dist",

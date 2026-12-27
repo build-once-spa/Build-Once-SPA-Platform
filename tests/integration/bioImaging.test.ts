@@ -21,7 +21,7 @@ import {
   runDna2BitBenchmark,
   transcribeToMrna,
   translateMrna,
-} from '../../examples/bio-imaging/src/index.ts';
+} from '@build-once-spa/example-bio-imaging';
 import {
   BIO_PERSPECTIVES,
   CLINICAL_PERSPECTIVES,
@@ -38,7 +38,7 @@ import {
   resolveDisplayLayout,
   resolveInitialDemoLens,
   resolveInitialDemoTheme,
-} from '../../examples/shared/index.ts';
+} from '@build-once-spa/example-shared';
 
 describe('WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench [SPEC-BIZ-004]', () => {
   it('should encode and decode DNA at exact 4.00x lossless compression with IEEE CRC-32 parity', () => {

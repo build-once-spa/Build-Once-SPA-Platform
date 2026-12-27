@@ -36,7 +36,8 @@ export function bindRovingTablists(
     if (tabs.length < 2 || tabs[0]?.dataset['roleTab']) return;
 
     tablist.addEventListener('keydown', (e: KeyboardEvent) => {
-      const idx = tabs.indexOf(e.target as HTMLButtonElement);
+      if (!(e.target instanceof HTMLButtonElement)) return;
+      const idx = tabs.indexOf(e.target);
       if (idx < 0) return;
 
       let nextIdx = -1;
@@ -117,11 +118,13 @@ export function bindPortalCalculator(rootEl: HTMLElement, state: PortalCalcState
   };
 
   rootEl.querySelector('#p-tenants')?.addEventListener('input', (e) => {
-    state.calcTenants = Number((e.target as HTMLInputElement).value) || 4;
+    if (!(e.target instanceof HTMLInputElement)) return;
+    state.calcTenants = Number(e.target.value) || 4;
     recalc();
   });
   rootEl.querySelector('#p-seats')?.addEventListener('input', (e) => {
-    state.calcSeats = Number((e.target as HTMLInputElement).value) || 10;
+    if (!(e.target instanceof HTMLInputElement)) return;
+    state.calcSeats = Number(e.target.value) || 10;
     recalc();
   });
 }

@@ -1,7 +1,7 @@
 import type { VersionManifest } from '../manifest.ts';
 import type { VerificationCheckResult } from '../verifyDeployment.ts';
 import { checkVersionManifest } from './probes.ts';
-import type { VersionManifestRetryInput } from './probeTypes.ts';
+import type { VersionManifestRetryInput } from './types.ts';
 
 /** Default delay in milliseconds between CDN propagation manifest verification retries. */
 export const DEFAULT_VERIFY_RETRY_DELAY_MS = 5000;
@@ -34,12 +34,16 @@ export async function checkVersionManifestWithRetry({
   let lastOutcome: { check: VerificationCheckResult; manifest?: VersionManifest } | undefined;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    lastOutcome = await checkVersionManifest({ targetUrl, expectedSha, requestHeaders });
+    lastOutcome = await checkVersionManifest({
+      targetUrl,
+      ...(expectedSha !== undefined ? { expectedSha } : {}),
+      requestHeaders,
+    });
     if (lastOutcome.check.ok) {
       if (attempt === 1) return lastOutcome;
 
       return {
-        manifest: lastOutcome.manifest,
+        ...(lastOutcome.manifest !== undefined ? { manifest: lastOutcome.manifest } : {}),
         check: {
           ...lastOutcome.check,
           detail: `${lastOutcome.check.detail} (attempt ${attempt}/${maxAttempts})`,
@@ -63,7 +67,7 @@ export async function checkVersionManifestWithRetry({
   if (maxAttempts === 1) return finalOutcome;
 
   return {
-    manifest: finalOutcome.manifest,
+    ...(finalOutcome.manifest !== undefined ? { manifest: finalOutcome.manifest } : {}),
     check: {
       ...finalOutcome.check,
       detail: `${finalOutcome.check.detail} (after ${maxAttempts} attempts)`,

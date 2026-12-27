@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type PluginOption } from 'vite';
+import { defineConfig } from 'vite';
 
 import { stampVersionManifest } from '@build-once-spa/deploy-cli';
 import { buildOnceSpaVitePlugin } from '@build-once-spa/vite';
@@ -10,7 +10,7 @@ const DIST_DIR = path.join(__dirname, 'dist');
 
 export default defineConfig({
   plugins: [
-    buildOnceSpaVitePlugin() as PluginOption,
+    buildOnceSpaVitePlugin(),
     {
       name: 'stamp-mission-version-manifest',
       async closeBundle() {

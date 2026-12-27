@@ -1,30 +1,15 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { writeFirebaseHostingArtifacts } from './firebaseJsonBuilder.ts';
+import {
+  STATIC_HOST_ADAPTERS,
+  resolveStaticHostAdapter,
+  type StaticHostPlatform,
+  type StaticHostPlatformAdapter,
+  type StaticHostStampContext,
+} from './staticHostAdapters.ts';
 
-/** Built-in static hosting platform identifiers supported by `stampStaticHost`. */
-export type StaticHostPlatform =
-  | 'github-pages'
-  | 'cloudflare-pages'
-  | 'netlify'
-  | 's3-cloudfront'
-  | 'firebase-hosting';
-
-/** Normalized context handed to a platform adapter when stamping a built `dist/` bundle. */
-export interface StaticHostStampContext {
-  readonly distDir: string;
-  readonly basePath: string;
-  readonly stampedHtml: string;
-  readonly indexFile: string;
-  readonly siteId?: string;
-  readonly projectId?: string;
-}
-
-/** Injectable platform adapter contract emitting host-specific fallback/routing files. */
-export interface StaticHostPlatformAdapter {
-  readonly id: string;
-  apply(ctx: StaticHostStampContext): Promise<readonly string[]>;
-}
+export { STATIC_HOST_ADAPTERS };
+export type { StaticHostPlatform, StaticHostPlatformAdapter, StaticHostStampContext };
 
 /** Input options for `stampStaticHost` supporting built-in or custom injected adapters. */
 export interface StampStaticHostOptions {
@@ -75,50 +60,6 @@ export function injectBasePathMeta(html: string, basePath: string): string {
   return `${metaTag}\n${html}`;
 }
 
-/** Built-in injectable static host adapters keyed by platform ID. */
-export const STATIC_HOST_ADAPTERS: Readonly<Record<StaticHostPlatform, StaticHostPlatformAdapter>> = Object.freeze({
-  'github-pages': {
-    id: 'github-pages',
-    async apply(ctx) {
-      const fallbackPath = path.join(ctx.distDir, '404.html');
-      const noJekyllPath = path.join(ctx.distDir, '.nojekyll');
-      await fs.writeFile(fallbackPath, ctx.stampedHtml, 'utf8');
-      await fs.writeFile(noJekyllPath, '', 'utf8');
-      return ['404.html', '.nojekyll'];
-    },
-  },
-  'cloudflare-pages': {
-    id: 'cloudflare-pages',
-    async apply(ctx) {
-      const target = ctx.basePath === '/' ? `/${ctx.indexFile}` : `${ctx.basePath}/${ctx.indexFile}`;
-      const redirects = `/* ${target} 200\n`;
-      await fs.writeFile(path.join(ctx.distDir, '_redirects'), redirects, 'utf8');
-      return ['_redirects'];
-    },
-  },
-  netlify: {
-    id: 'netlify',
-    async apply(ctx) {
-      const target = ctx.basePath === '/' ? `/${ctx.indexFile}` : `${ctx.basePath}/${ctx.indexFile}`;
-      await fs.writeFile(path.join(ctx.distDir, '_redirects'), `/* ${target} 200\n`, 'utf8');
-      return ['_redirects'];
-    },
-  },
-  's3-cloudfront': {
-    id: 's3-cloudfront',
-    async apply() {
-      // SPA fallback is enforced by CloudFront Function / custom error response.
-      return [];
-    },
-  },
-  'firebase-hosting': {
-    id: 'firebase-hosting',
-    async apply(ctx) {
-      return writeFirebaseHostingArtifacts(ctx);
-    },
-  },
-});
-
 /**
  * Stamps an already-built `dist/` SPA bundle for any target static hosting platform
  * without rebuilding JS/CSS artifacts (RFC-002 §2.5 build-once promotion).
@@ -132,9 +73,7 @@ export async function stampStaticHost(options: StampStaticHostOptions): Promise<
   const indexFile = options.indexFile ?? 'index.html';
   const basePath = normalizeStaticBasePath(options.basePath);
 
-  const adapter =
-    options.adapter ??
-    STATIC_HOST_ADAPTERS[(options.platform ?? 's3-cloudfront') as StaticHostPlatform];
+  const adapter = options.adapter ?? resolveStaticHostAdapter(options.platform ?? 's3-cloudfront');
   if (!adapter) {
     const supported = Object.keys(STATIC_HOST_ADAPTERS).join(', ');
     throw new Error(`Unsupported static host platform "${String(options.platform)}". Expected one of: ${supported}`);

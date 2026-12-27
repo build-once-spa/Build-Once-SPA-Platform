@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { RfcScoreFinding, RfcScoreOptions } from '../rfc/rfcScoreTypes.ts';
+import type { RfcScoreFinding, RfcScoreOptions } from '../rfc/types/index.ts';
 import { loadExternalSarifFiles } from './sarifIngest.ts';
 import { resolveTargetSpec } from './targetMatrix.ts';
 import { evaluatePolyglotTyping } from './typingTopology.ts';

@@ -1,0 +1,106 @@
+import { DEFAULT_RFC_SOURCE_CONFIG, readGovernanceEnv } from '#config/defaults/index.ts';
+import { matchesGlobPatterns } from '../rfcRuleEvaluator.ts';
+import type {
+  RfcFetchLike,
+  RfcRuleSpec,
+  RfcScoreFinding,
+  RfcScoreOptions,
+} from '../types/index.ts';
+import { buildCompactAdvisoryPrompt, extractAdvisoryItems } from './rfcAiAdvisoryPrompt.ts';
+
+/** Result of the strictly advisory, non-blocking semantic RFC review pass (RFC-001 §10.5 FM-2). */
+export interface RfcAiAdvisoryResult {
+  readonly findings: readonly RfcScoreFinding[];
+  readonly note?: string;
+}
+
+/** Runs optional AI semantic advisory review; failures degrade non-blockingly per FM-2. */
+export async function runRfcAiAdvisory(
+  rules: readonly RfcRuleSpec[],
+  files: readonly string[],
+  options: RfcScoreOptions,
+): Promise<RfcAiAdvisoryResult> {
+  const semanticRules = rules.filter((r) => r.engine === 'semantic');
+  if (!options.aiAdvisory || semanticRules.length === 0) return { findings: [] };
+
+  const envFn = options.resolveEnv ?? readGovernanceEnv;
+  const token = options.aiToken ?? envFn('RFC_AI_TOKEN') ?? envFn('GITHUB_TOKEN');
+  if (!token) {
+    return {
+      findings: [],
+      note: 'AI advisory skipped (no RFC_AI_TOKEN or GITHUB_TOKEN present; deterministic gate unaffected per FM-2).',
+    };
+  }
+
+  const matchedFiles = files.filter((f) =>
+    semanticRules.some((r) => matchesGlobPatterns(f, r.appliesTo, r.exclude)),
+  );
+  if (matchedFiles.length === 0) return { findings: [] };
+
+  const endpoint = options.aiEndpoint ?? DEFAULT_RFC_SOURCE_CONFIG.aiEndpoint;
+  const model = options.aiModel ?? DEFAULT_RFC_SOURCE_CONFIG.aiModel;
+  const fetchImpl: RfcFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+
+  try {
+    const res = await fetchImpl(endpoint, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        authorization: `Bearer ${token}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0,
+        messages: [
+          { role: 'system', content: 'You are a concise RFC compliance reviewer emitting strict JSON.' },
+          { role: 'user', content: buildCompactAdvisoryPrompt(semanticRules, options.rootDir, matchedFiles) },
+        ],
+      }),
+    });
+
+    if (!res.ok) {
+      return {
+        findings: [],
+        note: `AI advisory skipped (HTTP ${res.status} from ${endpoint}; deterministic gate unaffected per FM-2).`,
+      };
+    }
+
+    const ruleMap = new Map(semanticRules.map((r) => [r.id, r]));
+    const items = extractAdvisoryItems(await res.text());
+    const findings: RfcScoreFinding[] = [];
+
+    for (const item of items) {
+      const rule = item.ruleId ? ruleMap.get(item.ruleId) : undefined;
+      if (!rule || !item.file || !item.message) continue;
+
+      findings.push({
+        ruleId: rule.id,
+        rfc: rule.rfc,
+        section: rule.section,
+        tier: 'SHOULD',
+        engine: 'semantic',
+        blocking: false,
+        file: item.file,
+        line: Math.max(1, Number(item.line ?? 1)),
+        message: `[Advisory] ${item.message}`,
+        why: rule.why,
+        fixSuggestion: item.fixSuggestion || rule.fixSuggestion,
+        docUrl: rule.docUrl,
+        penalty: 0,
+      });
+    }
+
+    return { findings };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      findings: [],
+      note: `AI advisory failed open (${msg}; deterministic gate unaffected per FM-2).`,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}

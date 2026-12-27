@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createLocalEdgeServer } from '../../tools/local-edge-server/server.ts';
-import type { LocalEdgeServerOptions } from '../../tools/local-edge-server/server.ts';
+import { createLocalEdgeServer } from '#tools/local-edge-server/server';
+import type { LocalEdgeServerOptions } from '#tools/local-edge-server/server';
 import {
   findSystemChromeExecutable,
   verifyLiveDeployment,
-} from '../../packages/deploy-cli/src/index.ts';
+} from '@build-once-spa/deploy-cli';
 
 async function startEphemeralServer(options: LocalEdgeServerOptions = {}) {
   const server = createLocalEdgeServer(options);

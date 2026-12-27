@@ -85,10 +85,10 @@ export async function verifyLiveDeployment(
 
   const manifestOutcome = await checkVersionManifestWithRetry({
     targetUrl,
-    expectedSha: options.expectedSha,
+    ...(options.expectedSha !== undefined ? { expectedSha: options.expectedSha } : {}),
     requestHeaders,
-    retryAttempts: options.retryAttempts,
-    retryDelayMs: options.retryDelayMs,
+    ...(options.retryAttempts !== undefined ? { retryAttempts: options.retryAttempts } : {}),
+    ...(options.retryDelayMs !== undefined ? { retryDelayMs: options.retryDelayMs } : {}),
   });
   checks.push(manifestOutcome.check);
 
@@ -98,10 +98,11 @@ export async function verifyLiveDeployment(
     const smokeOpts =
       typeof options.browserSmoke === 'object' ? options.browserSmoke : {};
     const smokeUrl = platform === 'github-pages' ? targetUrl : deepUrl;
+    const previewToken = smokeOpts.previewToken ?? options.previewToken;
     const browserReport = await verifyBrowserSmoke({
       ...smokeOpts,
       url: smokeUrl,
-      previewToken: smokeOpts.previewToken ?? options.previewToken,
+      ...(previewToken !== undefined ? { previewToken } : {}),
     });
     checks.push(...browserReport.checks);
   }
@@ -109,7 +110,7 @@ export async function verifyLiveDeployment(
   return {
     ok: checks.every((c) => c.ok),
     targetUrl,
-    manifest: manifestOutcome.manifest,
+    ...(manifestOutcome.manifest !== undefined ? { manifest: manifestOutcome.manifest } : {}),
     checks,
   };
 }

@@ -9,7 +9,7 @@ description: >-
 
 # RFC-001 Code Quality & Architecture Audit
 
-Governing specification: `engineering-rfcs/rfcs/rfc-001/README.md` (RFC-001 v2.20 multi-file hub + 5 normative chapters; manifest `v2.42` (78 active rules + 15 aliases)).
+Governing specification: `engineering-rfcs/rfcs/rfc-001/README.md` (RFC-001 v2.20 multi-file hub + 5 normative chapters; manifest `v2.49` (`98` active rules: `43` static mechanical + `55` semantic, plus `15` aliases)).
 
 ## 1. Run the Automated Gate First
 
@@ -21,7 +21,7 @@ python3 scripts/audit_rfc.py [repo_paths...]
 
 Useful flags:
 - `--max-loc 150` — Override non-test LOC ceiling (default: `150`).
-- `--no-frameworks` — Also flag any `react` / `vue` imports (use for `shared-browser-client-components` and `best-media-software-system-ever`).
+- `--no-frameworks` — Also flag any `react` / `vue` imports (use for `openwebclient/` and `best-media-software-system-ever/`).
 - `--no-ts-checks` — Skip TypeScript escape-hatch scanning (only if auditing pure JS repos intentionally).
 - `--no-contract-docs` — Skip RFC-001 §7.5 exported object contract JSDoc checking.
 

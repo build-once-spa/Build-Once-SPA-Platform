@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ResolvedGovernanceConfig } from '../config/resolvedTypes.ts';
+import type { ResolvedGovernanceConfig } from '../config/types/index.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
-import type { DocBudgetReport, DocBudgetViolation } from './types.ts';
+import type { DocBudgetReport, DocBudgetViolation } from './types/index.ts';
 
 function walkMarkdownFiles(dir: string, rootDir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 
+import { resolveChromePathEnv } from '../config/defaults.ts';
 import { launchChromeCdp } from './chromeStartup.ts';
 import { createCdpSession } from './cdpSession.ts';
 import type { BrowserSmokeObservation, ResolvedBrowserSmokeInput } from './types.ts';
@@ -15,8 +16,45 @@ const SYSTEM_CHROME_CANDIDATES = [
 ];
 const MIN_CHROME_STARTUP_TIMEOUT_MS = 30_000;
 
+function getProp(obj: unknown, key: string): unknown {
+  if (typeof obj !== 'object' || obj === null) return undefined;
+  const hit = Object.entries(obj).find(([k]) => k === key);
+  return hit ? hit[1] : undefined;
+}
+
+function findDebuggablePageWsUrl(targetsRaw: unknown): string | undefined {
+  if (!Array.isArray(targetsRaw)) return undefined;
+  for (const target of targetsRaw) {
+    const type = getProp(target, 'type');
+    const wsUrl = getProp(target, 'webSocketDebuggerUrl');
+    if (type === 'page' && typeof wsUrl === 'string' && wsUrl.length > 0) {
+      return wsUrl;
+    }
+  }
+  return undefined;
+}
+
+function extractSmokeEvalValue(evalRes: Record<string, unknown>, fallbackUrl: string): {
+  finalUrl: string;
+  title: string;
+  bodyText: string;
+  selectorFound: boolean;
+} {
+  const val = getProp(evalRes['result'], 'value');
+  const finalUrl = getProp(val, 'finalUrl');
+  const title = getProp(val, 'title');
+  const bodyText = getProp(val, 'bodyText');
+  const selectorFound = getProp(val, 'selectorFound');
+  return {
+    finalUrl: typeof finalUrl === 'string' ? finalUrl : fallbackUrl,
+    title: typeof title === 'string' ? title : '',
+    bodyText: typeof bodyText === 'string' ? bodyText : '',
+    selectorFound: selectorFound !== false,
+  };
+}
+
 export function findSystemChromeExecutable(): string | undefined {
-  const envPath = process.env.CHROME_PATH?.trim();
+  const envPath = resolveChromePathEnv();
   if (envPath && fs.existsSync(envPath)) return envPath;
   return SYSTEM_CHROME_CANDIDATES.find((candidate) => fs.existsSync(candidate));
 }
@@ -34,16 +72,13 @@ export async function runWithSystemChromeCdp(
 
   try {
     const targetsRes = await fetch(`${devToolsBase}/json/list`);
-    const targets = (await targetsRes.json()) as Array<{
-      type?: string;
-      webSocketDebuggerUrl?: string;
-    }>;
-    const pageTarget = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
-    if (!pageTarget?.webSocketDebuggerUrl) {
+    const targetsRaw: unknown = await targetsRes.json();
+    const pageWsUrl = findDebuggablePageWsUrl(targetsRaw);
+    if (!pageWsUrl) {
       throw new Error('Headless Chrome did not expose a debuggable page target.');
     }
 
-    const session = await createCdpSession(pageTarget.webSocketDebuggerUrl, input.timeoutMs);
+    const session = await createCdpSession(pageWsUrl, input.timeoutMs);
     try {
       await session.send('Page.enable');
       await session.send('Runtime.enable');
@@ -69,15 +104,14 @@ export async function runWithSystemChromeCdp(
         returnByValue: true,
       });
 
-      const val = ((evalRes.result as { value?: Record<string, unknown> } | undefined)?.value ??
-        {}) as { finalUrl?: string; title?: string; bodyText?: string; selectorFound?: boolean };
+      const extracted = extractSmokeEvalValue(evalRes, input.targetUrl);
 
       return {
         engine: 'chrome',
-        finalUrl: val.finalUrl ?? input.targetUrl,
-        title: val.title ?? '',
-        bodyText: val.bodyText ?? '',
-        selectorFound: val.selectorFound !== false,
+        finalUrl: extracted.finalUrl,
+        title: extracted.title,
+        bodyText: extracted.bodyText,
+        selectorFound: extracted.selectorFound,
         consoleErrors: session.consoleErrors,
         pageErrors: session.pageErrors,
         failedResponses: session.failedResponses,

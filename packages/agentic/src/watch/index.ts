@@ -18,4 +18,4 @@ export type {
   WatchChecksClassification,
   WatchChecksOptions,
   WatchChecksResult,
-} from './watchTypes.ts';
+} from './types.ts';

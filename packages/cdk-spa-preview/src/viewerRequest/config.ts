@@ -10,15 +10,21 @@ function normalizeReleasePath(raw: string): string {
   return cleaned ? `/${cleaned}` : '';
 }
 
+function isSubpathList(
+  value: readonly string[] | ViewerRequestFunctionOptions,
+): value is readonly string[] {
+  return Array.isArray(value);
+}
+
 export function normalizeViewerRequestConfig(
   input: readonly string[] | ViewerRequestFunctionOptions = [
     'previews',
     'releases',
   ],
 ) {
-  const options: ViewerRequestFunctionOptions = Array.isArray(input)
+  const options: ViewerRequestFunctionOptions = isSubpathList(input)
     ? { subpathRoots: input }
-    : (input as ViewerRequestFunctionOptions);
+    : input;
 
   const rawRoots = options.subpathRoots ?? ['previews', 'releases'];
   const sanitizedRoots = rawRoots

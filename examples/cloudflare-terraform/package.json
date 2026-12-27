@@ -1,0 +1,13 @@
+{
+  "name": "@build-once-spa/example-cloudflare-terraform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@openclient/source": "./worker/edgeRouter.ts",
+      "types": "./worker/edgeRouter.ts",
+      "default": "./worker/edgeRouter.ts"
+    }
+  }
+}

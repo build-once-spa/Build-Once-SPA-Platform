@@ -1,4 +1,4 @@
-import type { ContextFinding, ContextSources } from './contextTypes.ts';
+import type { ContextFinding, ContextSources } from './types.ts';
 
 const ABSOLUTE_PATH = /(?:\/Users\/[A-Za-z0-9._-]+|[A-Za-z]:\\Users\\)/;
 const HAND_TYPED_PIN = /\bRFC-\d{3}\s+v\d+\.\d+/;

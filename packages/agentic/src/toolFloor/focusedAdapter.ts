@@ -6,7 +6,7 @@ import {
   type EvaluatedContextProfile,
 } from '../profiles/index.ts';
 import { resolveToolFloorProfile } from './toolFloorPolicy.ts';
-import type { ToolFloorOverrides, ToolFloorProfile } from './toolFloorTypes.ts';
+import type { ToolFloorOverrides, ToolFloorProfile } from './types.ts';
 
 /** Inputs for generating a focused, task-class-scoped vendor adapter with an embedded tool floor. */
 export interface RenderFocusedTaskAdapterInput {

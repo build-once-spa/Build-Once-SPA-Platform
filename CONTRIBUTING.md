@@ -2,10 +2,10 @@
 
 # Contributing to Build-Once SPA Platform
 
-**End-to-end onboarding for RFC-001 through RFC-007 (`v2.41`, `78` rules), maximum-strict TypeScript packages governing polyglot `[0, 1]` repos, multi-org GitHub App governance, `npmjs.org` Org publishing, and zero-wildcard AWS CDK deployments.**
+**End-to-end onboarding for RFC-001 through RFC-007 (`v2.49`, `98` rules / `43` static mechanical), maximum-strict TypeScript packages governing polyglot `[0, 1]` repos, multi-org GitHub App governance, `npmjs.org` Org publishing, and zero-wildcard AWS CDK deployments.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![RFC Manifest v2.41](https://img.shields.io/badge/Standard-RFCs%20v2.41%20(78%20Rules)-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
+[![RFC Manifest v2.49](https://img.shields.io/badge/Standard-RFCs%20v2.49%20(98%20Rules)-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
 [![Pure npmjs.org](https://img.shields.io/badge/Registry-npmjs.org%20Org%20Publish-cb3837.svg)](#4-npm-publishing-onboarding-build-once-spa-on-npmjsorg)
 [![AWS CDK](https://img.shields.io/badge/AWS%20CDK-Zero--Wildcard%20IAM-FF9900.svg)](#5-aws-onboarding--cdk-deployment)
 
@@ -34,9 +34,9 @@
 
 This repository is **Layer 0** of the multi-organization workspace:
 
-- Personal RFCs & CS Guides: https://github.com/bbcawodu/engineering-rfcs
-- Platform Org (this repo, `@build-once-spa/*`): https://github.com/build-once-spa/Build-Once-SPA-Platform
-- Client Ecosystem Org (`@openwebclient/*`, Composer, Security Plane): https://github.com/openwebclient
+- Personal RFCs & CS Guides: [bbcawodu/engineering-rfcs ↗](https://github.com/bbcawodu/engineering-rfcs)
+- Platform Org (this repo, `@build-once-spa/*`): [build-once-spa/Build-Once-SPA-Platform ↗](https://github.com/build-once-spa/Build-Once-SPA-Platform)
+- Client Ecosystem Org (`@openwebclient/*`, Composer, Security Plane): [github.com/openwebclient ↗](https://github.com/openwebclient)
 
 - **Cross-Org Governance Auth (Zero PAT Sprawl):** Cross-repository ticket sync (`@build-once-spa/governance`) uses a single least-privilege GitHub App stored in Organization Actions Secrets (`GOV_APP_ID` + `GOV_APP_PRIVATE_KEY`) minting 1-hour RS256 per-owner tokens—see the canonical [**Full Tech Stack Onboarding Guide ↗**](https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/TECH_STACK_ONBOARDING.md) for the complete Layers 0–5 setup across all repositories.
 
@@ -70,7 +70,7 @@ npm run quality:check
 
 ---
 
-## 3. Coding & Architecture Standards (`engineering-rfcs@v2.41` · 78 Rules)
+## 3. Coding & Architecture Standards (`engineering-rfcs@v2.49` · 98 Rules / 43 Static Mechanical)
 
 - **Strict TypeScript Authoring, Polyglot Governance:** All `@build-once-spa/*` packages are authored in maximum-strict TypeScript (`0 any`, zero `@ts-ignore`/`@ts-expect-error`/`@ts-nocheck`, consumable by both plain JS and strict TS apps), while `@build-once-spa/governance@0.1.5` configurably governs external TS, JS, Python, C#/ASP.NET, and C++ repos across `[0, 1]`.
 - **Modularity & Filesystem-to-Package Bijection:** Keep every publishable `@build-once-spa/*` package directly under `packages/<pkg>/`, keep non-test source files `<= 150 LOC` soft target (`<= 250 LOC` hard ceiling), export at most one class per file, and include a barrel `index.ts` in every source subdirectory.
@@ -88,16 +88,16 @@ All 8 `@build-once-spa/*` packages publish directly to public `npmjs.org` via `.
 ### A. One-Time Org Maintainer Setup
 
 1. Create or verify the npm organization scope:
-   - https://www.npmjs.com/org/create (org name: `build-once-spa`)
+   - [npmjs.com Org Create (`build-once-spa`) ↗](https://www.npmjs.com/org/create)
 2. Create a Granular Access Token on npmjs:
-   - https://www.npmjs.com/settings/~/tokens/new
+   - [npmjs.com New Token ↗](https://www.npmjs.com/settings/~/tokens/new)
    - **Token name:** `github-org-build-once-spa-publish`
    - **Packages and scopes -> Permissions:** `Read and write`
    - **Packages and scopes -> Select packages:** Select organizations -> `build-once-spa`
    - **Organizations -> Permissions:** `No access`
    - **Bypass two-factor authentication (2FA):** Checked (required for headless GitHub Actions publishing)
 3. Save the token once as a GitHub Organization Actions secret:
-   - https://github.com/organizations/build-once-spa/settings/secrets/actions
+   - [GitHub Org Actions Secrets (`build-once-spa`) ↗](https://github.com/organizations/build-once-spa/settings/secrets/actions)
    - **Secret name:** `NPM_TOKEN`
    - **Repository access:** All repositories (or explicitly select `Build-Once-SPA-Platform`)
 
@@ -173,10 +173,10 @@ npx aws-cdk destroy
 
 ---
 
-- **Executable RFC Compliance Scoring (`rfc-score`, `RFC-001 Section 10.5`):** PRs are automatically scored `0–100` against an injectable `rules/rfc-manifest.json` (defaults to `bbcawodu/engineering-rfcs@v2.41`, `78` rules across `7` RFCs, overrideable via `--rfc-repo` / `--rfc-source` / `RFC_REPO`, with `--language`, `--runtime`, `--typing-strictness`, and `--sarif-in`). Hard-fail gates enforce pinned tags (`FM-1`), deterministic-only Tier 1 `MUST` blocking (`FM-2` — `--ai-advisory` is strictly non-blocking), diff + glob scoping (`FM-3`), and offline fallback resilience (`FM-4`).
+- **Executable RFC Compliance Scoring (`rfc-score`, `RFC-001 Section 10.5`):** PRs are automatically scored `0–100` against an injectable `rules/rfc-manifest.json` (defaults to `bbcawodu/engineering-rfcs@v2.49`, `98` rules: `43` static mechanical + `55` semantic across `7` RFCs, overrideable via `--rfc-repo` / `--rfc-source` / `RFC_REPO`, with `--language`, `--runtime`, `--typing-strictness`, and `--sarif-in`). Hard-fail gates enforce pinned tags (`FM-1`), deterministic-only Tier 1 `MUST` blocking (`FM-2` — `--ai-advisory` is strictly non-blocking), diff + glob scoping (`FM-3`), and offline fallback resilience (`FM-4`).
 
 ```bash
-node packages/governance/bin/cli.mjs rfc-score --root . --ref v2.41 --base origin/main --format markdown
+node packages/governance/bin/cli.mjs rfc-score --root . --ref v2.49 --base origin/main --format markdown
 ```
 
 ## 6. Pull Request & Merge Gate Checklist

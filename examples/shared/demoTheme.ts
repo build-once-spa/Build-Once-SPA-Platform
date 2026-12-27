@@ -1,3 +1,5 @@
+import { prefersLightColorScheme } from './platform/index.ts';
+
 export { DEMO_LIGHT_THEME_STYLES } from './demoThemeStyles.ts';
 
 /** Supported display color themes across all Build-Once-SPA-Platform live demos. */
@@ -32,11 +34,7 @@ export function resolveInitialDemoTheme(): DemoTheme {
   const stored = readStoredTheme();
   if (stored) return stored;
 
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  }
-
-  return 'dark';
+  return prefersLightColorScheme() ? 'light' : 'dark';
 }
 
 /** Applies `data-theme` on `document.documentElement` and persists the selection to `localStorage`. */

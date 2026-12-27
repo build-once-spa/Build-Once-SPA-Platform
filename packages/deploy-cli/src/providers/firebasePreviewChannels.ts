@@ -1,4 +1,4 @@
-import { FIREBASE_SPARK_QUOTAS } from './hostingTypes.ts';
+import { FIREBASE_SPARK_QUOTAS } from './constants.ts';
 import {
   isQuotaExceeded,
   normalizePreviewChannel,
@@ -11,17 +11,21 @@ import type {
 } from './firebaseRestSupport.ts';
 
 /** JSON request helper bound to the configured Firebase Hosting REST base URL/token. */
-export type FirebaseApiJson = <T>(method: string, endpoint: string, body?: Record<string, unknown>) => Promise<T>;
+export type FirebaseApiJson = (method: string, endpoint: string, body?: Record<string, unknown>) => Promise<unknown>;
 
-interface ChannelPage {
-  readonly channels?: readonly {
-    readonly name?: string;
-    readonly url?: string;
-    readonly createTime?: string;
-    readonly expireTime?: string;
-    readonly ttl?: string;
-  }[];
-  readonly nextPageToken?: string;
+function getField(obj: unknown, key: string): unknown {
+  if (typeof obj !== 'object' || obj === null) return undefined;
+  const hit = Object.entries(obj).find(([k]) => k === key);
+  return hit ? hit[1] : undefined;
+}
+
+function getStr(obj: unknown, key: string): string | undefined {
+  const val = getField(obj, key);
+  return typeof val === 'string' ? val : undefined;
+}
+
+function parseChannelRef(raw: unknown): { readonly name: string; readonly url: string } {
+  return { name: getStr(raw, 'name') ?? '', url: getStr(raw, 'url') ?? '' };
 }
 
 /** Creates preview-channel operations bound to a REST JSON helper. */
@@ -33,14 +37,29 @@ export function createPreviewChannelOps(apiJson: FirebaseApiJson) {
 
     do {
       const query = pageToken ? `?pageSize=100&pageToken=${encodeURIComponent(pageToken)}` : '?pageSize=100';
-      const page = await apiJson<ChannelPage>('GET', `/v1beta1/sites/${site}/channels${query}`);
+      const page = await apiJson('GET', `/v1beta1/sites/${site}/channels${query}`);
+      const rawList = getField(page, 'channels');
 
-      for (const raw of page.channels ?? []) {
-        const normalized = normalizePreviewChannel(raw);
-        if (normalized) channels.push(normalized);
+      if (Array.isArray(rawList)) {
+        for (const raw of rawList) {
+          const name = getStr(raw, 'name');
+          const url = getStr(raw, 'url');
+          const createTime = getStr(raw, 'createTime');
+          const expireTime = getStr(raw, 'expireTime');
+          const ttl = getStr(raw, 'ttl');
+
+          const normalized = normalizePreviewChannel({
+            ...(name !== undefined ? { name } : {}),
+            ...(url !== undefined ? { url } : {}),
+            ...(createTime !== undefined ? { createTime } : {}),
+            ...(expireTime !== undefined ? { expireTime } : {}),
+            ...(ttl !== undefined ? { ttl } : {}),
+          });
+          if (normalized) channels.push(normalized);
+        }
       }
 
-      pageToken = page.nextPageToken;
+      pageToken = getStr(page, 'nextPageToken');
     } while (pageToken);
 
     return channels;
@@ -55,18 +74,16 @@ export function createPreviewChannelOps(apiJson: FirebaseApiJson) {
     const site = encodeURIComponent(siteId);
     const chan = encodeURIComponent(channelId);
     const body = { ttl: `${ttlSeconds}s` };
-    const createChannel = () =>
-      apiJson<{ readonly name: string; readonly url: string }>('POST', `/v1beta1/sites/${site}/channels?channelId=${chan}`, body);
+    const createChannel = async () =>
+      parseChannelRef(await apiJson('POST', `/v1beta1/sites/${site}/channels?channelId=${chan}`, body));
 
     try {
       const created = await createChannel();
       return { ...created, evictedChannelIds: [] };
     } catch (err) {
       if (!isQuotaExceeded(err)) {
-        const existing = await apiJson<{ readonly name: string; readonly url: string }>(
-          'PATCH',
-          `/v1beta1/sites/${site}/channels/${chan}?updateMask=ttl`,
-          body,
+        const existing = parseChannelRef(
+          await apiJson('PATCH', `/v1beta1/sites/${site}/channels/${chan}?updateMask=ttl`, body),
         );
         return { ...existing, evictedChannelIds: [] };
       }

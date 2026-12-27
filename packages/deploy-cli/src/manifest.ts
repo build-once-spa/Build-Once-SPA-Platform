@@ -51,25 +51,34 @@ export function createVersionManifest(
   return manifest;
 }
 
+function readManifestField(raw: object, field: string): string {
+  const entry = Object.entries(raw).find(([key]) => key === field);
+  const value = entry ? entry[1] : undefined;
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new Error(`version.json is missing required string field "${field}".`);
+  }
+  return value.trim();
+}
+
 export function validateVersionManifest(raw: unknown): VersionManifest {
-  if (!raw || typeof raw !== 'object') {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error('version.json must be a JSON object.');
   }
 
-  const record = raw as Record<string, unknown>;
-  for (const field of ['releaseId', 'commitSha', 'ref', 'builtAt'] as const) {
-    if (typeof record[field] !== 'string' || record[field].trim().length === 0) {
-      throw new Error(`version.json is missing required string field "${field}".`);
-    }
-  }
+  const releaseId = readManifestField(raw, 'releaseId');
+  const commitSha = readManifestField(raw, 'commitSha');
+  const ref = readManifestField(raw, 'ref');
+  const builtAt = readManifestField(raw, 'builtAt');
+  const appNameEntry = Object.entries(raw).find(([key]) => key === 'appName');
+  const appNameVal = appNameEntry ? appNameEntry[1] : undefined;
 
   return {
-    releaseId: (record.releaseId as string).trim(),
-    commitSha: (record.commitSha as string).trim(),
-    ref: (record.ref as string).trim(),
-    builtAt: (record.builtAt as string).trim(),
-    ...(typeof record.appName === 'string' && record.appName.trim()
-      ? { appName: record.appName.trim() }
+    releaseId,
+    commitSha,
+    ref,
+    builtAt,
+    ...(typeof appNameVal === 'string' && appNameVal.trim()
+      ? { appName: appNameVal.trim() }
       : {}),
   };
 }

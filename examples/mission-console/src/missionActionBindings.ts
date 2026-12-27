@@ -1,6 +1,7 @@
 import { evaluateEnclaveBoundaryProbe, runAllEnclaveBoundaryAudit } from './enclaveAudit.ts';
-import type { MissionConsoleState } from './missionControls.ts';
-import { ENCLAVE_PROFILES, FMV_SOURCE_TABS, computeDefenseRoi } from './missionData.ts';
+import type { MissionConsoleState } from './fmv/index.ts';
+import { FMV_SOURCE_TABS } from './missionCatalog.ts';
+import { ENCLAVE_PROFILES, computeDefenseRoi } from './missionData.ts';
 
 /** Builds a hash-prefixed enclave route anchored to the active host base path. */
 export function buildEnclaveBrowserPath(realBasePath: string, enclaveId: string): string {
@@ -42,7 +43,10 @@ export function bindMissionEnclaveActions(
 
   rootEl.querySelector('#btn-promote-next')?.addEventListener('click', () => {
     const idx = ENCLAVE_PROFILES.findIndex((p) => p.id === state.enclave.id);
-    state.enclave = ENCLAVE_PROFILES[(idx + 1) % ENCLAVE_PROFILES.length]!;
+    const next = ENCLAVE_PROFILES[(idx + 1) % ENCLAVE_PROFILES.length];
+    if (!next) return;
+
+    state.enclave = next;
     state.enclaveViewMode = 'single-enclave';
     pushEnclaveUrl(state.enclave.id);
     render();
@@ -108,12 +112,14 @@ export function bindRoiCalculator(rootEl: HTMLElement, state: MissionConsoleStat
   };
 
   rootEl.querySelector('#calc-enclaves')?.addEventListener('input', (e) => {
-    state.calcEnclaves = Number((e.target as HTMLInputElement).value) || 4;
+    if (!(e.target instanceof HTMLInputElement)) return;
+    state.calcEnclaves = Number(e.target.value) || 4;
     recalc();
   });
 
   rootEl.querySelector('#calc-releases')?.addEventListener('input', (e) => {
-    state.calcReleasesPerMonth = Number((e.target as HTMLInputElement).value) || 8;
+    if (!(e.target instanceof HTMLInputElement)) return;
+    state.calcReleasesPerMonth = Number(e.target.value) || 8;
     recalc();
   });
 }

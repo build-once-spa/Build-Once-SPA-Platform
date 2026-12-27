@@ -1,0 +1,133 @@
+import { isSupportedRuntimeForLanguage, resolveTargetSpec } from '#polyglot/targetMatrix.ts';
+import type { TargetLanguage, TargetSpec } from '#polyglot/types.ts';
+import { parseTypingStrictnessFlag } from '#polyglot/typingTopology.ts';
+import { formatRfcScoreMarkdown } from '#rfc/score/index.ts';
+import { formatCompactRfcScore } from '../core/compactFormatter.ts';
+import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
+import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
+
+const TARGET_LANGUAGES: readonly TargetLanguage[] = [
+  'typescript',
+  'javascript',
+  'python',
+  'csharp-aspnet',
+  'cpp',
+];
+
+function isTargetLanguage(value: string): value is TargetLanguage {
+  return TARGET_LANGUAGES.some((lang) => lang === value);
+}
+
+function resolveCliRuntimeTarget(event: GovernanceCliEvent, fallback?: TargetSpec): TargetSpec | undefined {
+  const rawLang = getOptionalFlag(event.flags, 'language');
+  const rawRuntime = getOptionalFlag(event.flags, 'runtime');
+  if (!rawLang && !rawRuntime) return fallback;
+
+  const language: TargetLanguage | undefined = rawLang === undefined
+    ? fallback?.language
+    : isTargetLanguage(rawLang)
+      ? rawLang
+      : (() => { throw new Error(`Unsupported language "${rawLang}". Allowed: ${TARGET_LANGUAGES.join(', ')}.`); })();
+
+  if (rawRuntime === undefined) {
+    return resolveTargetSpec({
+      ...(language === undefined ? {} : { language }),
+      ...(fallback?.runtime === undefined ? {} : { runtime: fallback.runtime }),
+    });
+  }
+
+  const targetLang = language ?? 'typescript';
+  if (!isSupportedRuntimeForLanguage(targetLang, rawRuntime)) {
+    throw new Error(`Unsupported runtime "${rawRuntime}" for language "${targetLang}".`);
+  }
+
+  return resolveTargetSpec({
+    ...(language === undefined ? {} : { language }),
+    runtime: rawRuntime,
+  });
+}
+
+/** Handles `build-once-gov rfc-score`, including polyglot targeting, `[0, 1]` typing topology, and `--sarif-in`. */
+export async function handleRfcScore(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const loaded = await event.services.loadGovernanceConfig(
+    rootDir,
+    getOptionalFlag(event.flags, 'config'),
+  );
+  const cfg = loaded.config.rfcScore;
+
+  try {
+    const cliTarget = resolveCliRuntimeTarget(
+      event,
+      loaded.config.target.language === 'typescript' && loaded.config.target.runtime === 'browser-modern'
+        ? undefined
+        : loaded.config.target,
+    );
+    const cliStrictness =
+      parseTypingStrictnessFlag(getOptionalFlag(event.flags, 'typing-strictness')) ??
+      (loaded.config.typingStrictness === 1 ? undefined : loaded.config.typingStrictness);
+
+    const rfcSource = getOptionalFlag(event.flags, 'rfc-source');
+    const markdownOut = getOptionalFlag(event.flags, 'markdown-out');
+    const sarifOut = getOptionalFlag(event.flags, 'sarif-out');
+    const sarifIn = getCsvFlag(event.flags, 'sarif-in');
+
+    const report = await event.services.runRfcScore({
+      rootDir,
+      ...(rfcSource === undefined ? {} : { rfcSource }),
+      rfcRepo: getOptionalFlag(event.flags, 'rfc-repo') ?? cfg.rfcRepo,
+      rfcRef: getOptionalFlag(event.flags, 'ref') ?? cfg.rfcRef,
+      rawBaseUrl: getOptionalFlag(event.flags, 'raw-base-url') ?? cfg.rawBaseUrl,
+      manifestPath: getOptionalFlag(event.flags, 'manifest-path') ?? cfg.manifestPath,
+      floatingRefs: cfg.floatingRefs,
+      fetchTimeoutMs: cfg.fetchTimeoutMs,
+      skipDirs: loaded.config.lint.skipDirs,
+      ...(loaded.config.docBudget.excludeGlobs.length > 0
+        ? { docBudgetExcludeGlobs: loaded.config.docBudget.excludeGlobs }
+        : {}),
+      lintOptions: loaded.config.lint,
+      baseRef: getOptionalFlag(event.flags, 'base') ?? cfg.baseRef,
+      allFiles: Boolean(event.flags['all'] || event.flags['all-files']) || cfg.allFiles,
+      failUnder: getOptionalNumberFlag(event.flags, 'fail-under') ?? cfg.failUnder,
+      warnUnder: getOptionalNumberFlag(event.flags, 'warn-under') ?? cfg.warnUnder,
+      failOnMust: cfg.failOnMust,
+      warnOnly: Boolean(event.flags['warn-only']),
+      allowFloatingRef: Boolean(event.flags['allow-floating-ref']),
+      strictRemote: Boolean(event.flags['strict-remote']),
+      aiAdvisory: Boolean(event.flags['ai-advisory']),
+      aiEndpoint: getOptionalFlag(event.flags, 'ai-endpoint') ?? cfg.aiEndpoint,
+      aiModel: getOptionalFlag(event.flags, 'ai-model') ?? cfg.aiModel,
+      ...(markdownOut === undefined ? {} : { markdownOut }),
+      ...(sarifOut === undefined ? {} : { sarifOut }),
+      ...(cliTarget === undefined ? {} : { target: cliTarget }),
+      ...(cliStrictness === undefined ? {} : { typingStrictness: cliStrictness }),
+      ...(sarifIn === undefined ? {} : { sarifIn }),
+      resolveEnv: event.services.resolveEnv,
+    });
+
+    const rawText = event.flags['compact']
+      ? formatCompactRfcScore(report)
+      : (format === 'markdown' ? formatRfcScoreMarkdown(report) : undefined);
+    if (!report.ok) {
+      return createGovFailure(
+        'RFC Compliance Failed',
+        `RFC compliance score ${report.score}/100 failed gate (MUST=${report.mustFindings}, threshold=${report.failUnder}).`,
+        422,
+        report,
+        rawText,
+      );
+    }
+
+    return createGovSuccess(
+      `RFC compliance ${report.status.toUpperCase()} (${report.score}/100)`,
+      report,
+      200,
+      rawText,
+    );
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return createGovFailure('RFC Score Configuration Error', msg, 400);
+  }
+}

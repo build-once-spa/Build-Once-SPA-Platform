@@ -445,7 +445,7 @@ describe('npm-publisher CLI routing and publish executor', () => {
             registry,
             authToken: 'secret-tok',
             fetchImpl: async (_url, init) => {
-              authHeader = init?.headers?.authorization ?? null;
+              authHeader = init?.headers?.['authorization'] ?? null;
               return { ok: false, status: 500, json: async () => ({}) };
             },
           }),

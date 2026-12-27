@@ -51,10 +51,10 @@ jobs:
 
       - name: Run full verification & publish readiness gate
         run: |
-          npm run quality:check
-          npm run release:check
           npm run build
           npm run typecheck
+          npm run quality:check
+          npm run release:check
           npm test
           npm run test:cdk
 
@@ -128,7 +128,7 @@ jobs:
           PR_NUMBER: ${{ steps.cs.outputs.pullRequestNumber }}
         run: |
           FILES="$(gh pr view "$PR_NUMBER" --json files --jq '[.files[].path] | join(",")')"
-          CHECKLIST="$(node packages/governance/bin/cli.mjs render-checklist --root . --files "$FILES" --format markdown)"
+          CHECKLIST="$(node --conditions=@openclient/source packages/governance/bin/cli.mjs render-checklist --root . --files "$FILES" --format markdown)"
           cat > release-pr-body.md <<'BODY'
           ## Overview
           Automated version bump and changelog from pending changesets.

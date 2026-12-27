@@ -22,15 +22,16 @@ export async function prCommentController(
     );
   }
 
+  const retentionDays =
+    typeof event.flags['retention-days'] === 'string'
+      ? Number(event.flags['retention-days'])
+      : undefined;
   const markdown = event.dependencies.renderPrPreviewComment({
     previewUrl,
     manifestUrl,
     commitSha,
-    retentionDays:
-      typeof event.flags['retention-days'] === 'string'
-        ? Number(event.flags['retention-days'])
-        : undefined,
-    verified: event.flags.verified === true ? true : undefined,
+    ...(retentionDays !== undefined ? { retentionDays } : {}),
+    ...(event.flags['verified'] === true ? { verified: true } : {}),
   });
 
   return {

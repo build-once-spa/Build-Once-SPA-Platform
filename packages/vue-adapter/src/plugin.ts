@@ -59,8 +59,8 @@ export function createRuntimeBasePathPlugin(
     install(app: App) {
       const api = buildRuntimeBasePathApi(options);
       app.provide(RUNTIME_BASE_PATH_KEY, api);
-      app.config.globalProperties.$basePath = api.basePath;
-      app.config.globalProperties.$assetUrl = api.assetUrl;
+      app.config.globalProperties['$basePath'] = api.basePath;
+      app.config.globalProperties['$assetUrl'] = api.assetUrl;
     },
   };
 }

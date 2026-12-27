@@ -44,7 +44,8 @@ export function bindMissionRovingTablists(
     if (tabs.length < 2 || tabs[0]?.dataset['roleTab']) return;
 
     tablist.addEventListener('keydown', (e: KeyboardEvent) => {
-      const idx = tabs.indexOf(e.target as HTMLButtonElement);
+      if (!(e.target instanceof HTMLButtonElement)) return;
+      const idx = tabs.indexOf(e.target);
       if (idx < 0) return;
 
       let nextIdx = -1;

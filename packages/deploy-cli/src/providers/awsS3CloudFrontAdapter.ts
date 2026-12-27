@@ -7,7 +7,7 @@ import type {
   HostingReleaseSpec,
   HostingRollbackSpec,
   ProviderCommandStep,
-} from './hostingTypes.ts';
+} from './types.ts';
 
 function cleanSegment(raw: string | undefined, fallback: string): string {
   return (raw ?? fallback).trim().replace(/^\/+|\/+$/g, '') || fallback;
@@ -27,19 +27,39 @@ export function createAwsS3CloudFrontAdapter(): HostingProviderAdapter {
     planRelease(spec: HostingReleaseSpec): HostingExecutionPlan {
       const plan = buildDeployPlan({
         mode: 'release', distDir: spec.distDir, bucketName: requireBucket(spec.bucketName),
-        releaseId: spec.releaseId, distributionId: spec.distributionId, siteUrl: spec.siteUrl, releasePrefix: spec.releasePrefix,
+        releaseId: spec.releaseId,
+        ...(spec.distributionId !== undefined ? { distributionId: spec.distributionId } : {}),
+        ...(spec.siteUrl !== undefined ? { siteUrl: spec.siteUrl } : {}),
+        ...(spec.releasePrefix !== undefined ? { releasePrefix: spec.releasePrefix } : {}),
       });
 
-      return { provider: 'aws-s3-cloudfront', operation: 'release', targetUrl: plan.targetUrl, manifestUrl: plan.manifestUrl, invalidationPaths: plan.invalidationPaths, steps: plan.steps };
+      return {
+        provider: 'aws-s3-cloudfront',
+        operation: 'release',
+        ...(plan.targetUrl !== undefined ? { targetUrl: plan.targetUrl } : {}),
+        ...(plan.manifestUrl !== undefined ? { manifestUrl: plan.manifestUrl } : {}),
+        invalidationPaths: plan.invalidationPaths,
+        steps: plan.steps,
+      };
     },
 
     planPreview(spec: HostingPreviewSpec): HostingExecutionPlan {
       const plan = buildDeployPlan({
         mode: 'preview', distDir: spec.distDir, bucketName: requireBucket(spec.bucketName),
-        prNumber: spec.prNumber, distributionId: spec.distributionId, siteUrl: spec.siteUrl, previewPrefix: spec.previewPrefix,
+        prNumber: spec.prNumber,
+        ...(spec.distributionId !== undefined ? { distributionId: spec.distributionId } : {}),
+        ...(spec.siteUrl !== undefined ? { siteUrl: spec.siteUrl } : {}),
+        ...(spec.previewPrefix !== undefined ? { previewPrefix: spec.previewPrefix } : {}),
       });
 
-      return { provider: 'aws-s3-cloudfront', operation: 'preview', targetUrl: plan.targetUrl, manifestUrl: plan.manifestUrl, invalidationPaths: plan.invalidationPaths, steps: plan.steps };
+      return {
+        provider: 'aws-s3-cloudfront',
+        operation: 'preview',
+        ...(plan.targetUrl !== undefined ? { targetUrl: plan.targetUrl } : {}),
+        ...(plan.manifestUrl !== undefined ? { manifestUrl: plan.manifestUrl } : {}),
+        invalidationPaths: plan.invalidationPaths,
+        steps: plan.steps,
+      };
     },
 
     planPreviewCleanup(spec: HostingPreviewCleanupSpec): HostingExecutionPlan {
@@ -77,8 +97,7 @@ export function createAwsS3CloudFrontAdapter(): HostingProviderAdapter {
       return {
         provider: 'aws-s3-cloudfront',
         operation: 'rollback',
-        targetUrl: cleanUrl ? `${cleanUrl}/` : undefined,
-        manifestUrl: cleanUrl ? `${cleanUrl}/version.json` : undefined,
+        ...(cleanUrl ? { targetUrl: `${cleanUrl}/`, manifestUrl: `${cleanUrl}/version.json` } : {}),
         invalidationPaths: ['/index.html', '/version.json'],
         steps,
       };

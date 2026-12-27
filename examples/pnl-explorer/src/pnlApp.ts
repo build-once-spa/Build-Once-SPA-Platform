@@ -1,4 +1,4 @@
-import { resolveBasePath, resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
+import { resolveBasePath } from '@build-once-spa/runtime-base-path';
 import {
   FINANCE_GLOSSARY,
   applyDemoTheme,
@@ -17,19 +17,25 @@ import {
   resolveInitialDemoLens,
   resolveInitialDemoTheme,
   type RolePerspectiveId,
-} from '../../shared/index.ts';
+} from '#shared';
+import {
+  DEFAULT_TICK_COUNT,
+  aggregateColumnarStore,
+  bindVirtualGridScroll,
+  buildFilteredSortedIndices,
+  buildHierarchyPivot,
+  generatePnlDatasets,
+  runLivePnlBenchmark,
+} from './engine/index.ts';
+import { createInitialPnlFilter, createInitialPnlProof, fetchPnlVersionSha } from './pnlAppHelpers.ts';
 import { bindPnlControls } from './pnlBindings.ts';
 import { drawCalibrationChart } from './pnlCalibrationChart.ts';
 import { drawIntradayPnlChart } from './pnlCharts.ts';
-import { DEFAULT_TICK_COUNT, generatePnlDatasets } from './pnlDataset.ts';
-import { aggregateColumnarStore, runLivePnlBenchmark } from './pnlEngine.ts';
 import { bindPnlMobileDrawer, bindPnlRovingTablists } from './pnlInteractions.ts';
 import { runPnlNetworkProbe, type PnlNetworkProof } from './pnlNetworkProof.ts';
-import { buildFilteredSortedIndices, buildHierarchyPivot } from './pnlPivot.ts';
 import { renderPnlExplorerHtml } from './pnlRender.ts';
 import { PNL_EXPLORER_STYLES } from './pnlStyles.ts';
-import type { ChartViewMode, PnlFilterState } from './pnlTypes.ts';
-import { bindVirtualGridScroll } from './pnlVirtualGrid.ts';
+import type { ChartViewMode } from './types.ts';
 
 /** Boots the clean-room 50K-row Financial PnL & Forecast Time-Series Explorer at /finance/. */
 export function mountPnlExplorer(rootEl: HTMLElement | null): void {
@@ -41,18 +47,11 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
   const displayCtrl = bindContainerDisplayMatrix(rootEl, detectDisplayDeviceContext());
   const dogfood = createInitialDogfoodState();
   const tour = createGuidedTourState();
+
   const dataset = generatePnlDatasets(DEFAULT_TICK_COUNT);
   const deskPivot = buildHierarchyPivot(dataset.columnar);
   const realBasePath = resolveBasePath();
-
-  const filter: PnlFilterState = {
-    region: 'ALL',
-    assetClass: 'ALL',
-    desk: 'ALL',
-    searchQuery: '',
-    sortKey: 'tickId',
-    sortDir: 'asc',
-  };
+  const filter = createInitialPnlFilter();
 
   let chartMode: ChartViewMode = 'split';
   let activeRole: RolePerspectiveId = resolveInitialDemoLens();
@@ -63,17 +62,10 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
   let pendingFocusSelector = '';
   let cleanupDrawer: () => void = () => {};
   let cleanupDogfood: () => void = () => {};
+
   let cleanupTheme: () => void = () => {};
   let disposeVirtual: () => void = () => {};
-
-  let networkProof: PnlNetworkProof = {
-    brokenUrl: '/assets/pnl-explorer.js',
-    brokenHttpStatus: 'probing...',
-    liveUrl: resolveStaticAssetUrl('assets/pnl-explorer.js', { basePath: realBasePath }),
-    liveHttpStatus: 'probing...',
-    liveBytes: 0,
-    liveSha256: 'computing...',
-  };
+  let networkProof: PnlNetworkProof = createInitialPnlProof(realBasePath);
 
   const render = (): void => {
     cleanupDrawer();
@@ -86,20 +78,9 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
     const filteredIndices = buildFilteredSortedIndices(dataset.columnar, filter);
 
     rootEl.innerHTML = renderPnlExplorerHtml({
-      totalRows: dataset.columnar.length,
-      filter,
-      chartMode,
-      aggregation,
-      deskPivot,
-      benchmark,
-      networkProof,
-      browserPathname,
-      versionSha,
-      activeRole,
-      rolePerspectiveOpen,
-      layout: displayCtrl.getLayout(),
-      dogfood,
-      tour,
+      totalRows: dataset.columnar.length, filter, chartMode, aggregation, deskPivot, benchmark,
+      networkProof, browserPathname, versionSha, activeRole, rolePerspectiveOpen,
+      layout: displayCtrl.getLayout(), dogfood, tour,
     });
 
     const vgrid = bindVirtualGridScroll(
@@ -117,16 +98,10 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
 
     bindPnlControls(rootEl, filter, {
       onFilterChange: () => {
-        if (filter.region !== 'ALL' || filter.assetClass !== 'ALL' || filter.desk !== 'ALL') {
-          markTourStepComplete(tour, 'slice-region');
-        }
+        if (filter.region !== 'ALL' || filter.assetClass !== 'ALL' || filter.desk !== 'ALL') markTourStepComplete(tour, 'slice-region');
         render();
       },
-      onChartModeChange: (next) => {
-        chartMode = next;
-        markTourStepComplete(tour, 'switch-chart');
-        render();
-      },
+      onChartModeChange: (next) => { chartMode = next; markTourStepComplete(tour, 'switch-chart'); render(); },
       onRerunBenchmark: (scrollIntoView) => {
         benchmark = runLivePnlBenchmark(dataset.rows, dataset.columnar, 8);
         markTourStepComplete(tour, 'run-benchmark');
@@ -137,17 +112,11 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
     });
 
     bindGuidedTourBar(rootEl, tour, render);
-    const onRoleChange = (nextRole: RolePerspectiveId): void => { activeRole = nextRole; render(); };
-    bindRolePerspectiveTabs(
-      rootEl,
-      onRoleChange,
-      (sel) => { pendingFocusSelector = sel; },
-      (open) => { rolePerspectiveOpen = open; },
-    );
-
+    bindRolePerspectiveTabs(rootEl, (nextRole) => { activeRole = nextRole; render(); }, (sel) => { pendingFocusSelector = sel; }, (open) => { rolePerspectiveOpen = open; });
     bindInPageSectionNav(rootEl);
     attachDemoGlossary(rootEl, FINANCE_GLOSSARY);
     bindPnlRovingTablists(rootEl, (sel) => { pendingFocusSelector = sel; });
+
     cleanupDrawer = bindPnlMobileDrawer(rootEl);
     cleanupDogfood = bindLayoutDogfoodDrawer(rootEl, displayCtrl, dogfood, render);
     cleanupTheme = bindDemoThemeToggle(rootEl);
@@ -161,15 +130,7 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
 
   render();
   void runPnlNetworkProbe(realBasePath).then((p) => { networkProof = p; render(); });
-
-  void globalThis
-    .fetch?.(resolveStaticAssetUrl('version.json', { basePath: realBasePath }))
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d: { commitSha?: string; releaseId?: string } | null) => {
-      versionSha = d ? `${(d.commitSha || '').slice(0, 8)} (${d.releaseId || 'stamped'})` : 'local-finance-sha';
-      render();
-    })
-    .catch(() => { versionSha = 'offline-bundle'; render(); });
+  fetchPnlVersionSha(realBasePath, (sha) => { versionSha = sha; render(); });
 }
 
 if (typeof document !== 'undefined') {

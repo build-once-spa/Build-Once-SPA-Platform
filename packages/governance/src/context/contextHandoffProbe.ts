@@ -27,23 +27,29 @@ function run(file: string, args: readonly string[], cwd: string): string | undef
   }
 }
 
-interface GhPrJson {
-  readonly number: number;
-  readonly title: string;
-  readonly headRefName: string;
-  readonly labels: readonly { readonly name: string }[];
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function parsePrs(repo: string, json: string): HandoffPr[] {
-  const prs = JSON.parse(json) as GhPrJson[];
+  const parsed: unknown = JSON.parse(json);
+  if (!Array.isArray(parsed)) return [];
 
-  return prs.map((pr) => ({
-    repo,
-    number: pr.number,
-    title: pr.title,
-    branch: pr.headRefName,
-    deliveryState: pr.labels.map((l) => l.name).find((n) => n.startsWith('delivery:')) ?? 'unlabeled',
-  }));
+  return parsed.filter(isRecord).map((pr) => {
+    const rawLabels = Array.isArray(pr['labels']) ? pr['labels'] : [];
+    const labelNames = rawLabels
+      .filter(isRecord)
+      .map((l) => (typeof l['name'] === 'string' ? l['name'] : ''))
+      .filter(Boolean);
+
+    return {
+      repo,
+      number: typeof pr['number'] === 'number' ? pr['number'] : 0,
+      title: typeof pr['title'] === 'string' ? pr['title'] : '',
+      branch: typeof pr['headRefName'] === 'string' ? pr['headRefName'] : '',
+      deliveryState: labelNames.find((n) => n.startsWith('delivery:')) ?? 'unlabeled',
+    };
+  });
 }
 
 /** Default probe backed by the local `git` and `gh` binaries. */

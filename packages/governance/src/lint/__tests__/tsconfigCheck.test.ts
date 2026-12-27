@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import ts from 'typescript';
+import { DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/index.ts';
+import { checkStrictTsConfig } from '../tsconfigCheck.ts';
+
+function withTempDir(run: (dir: string) => void): void {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tsconfig-check-'));
+  try {
+    run(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+describe('checkStrictTsConfig (RFC-001-STRICT-TSCONFIG)', () => {
+  it('resolves required strict flags inherited through local extends chain', () => {
+    withTempDir((dir) => {
+      fs.writeFileSync(
+        path.join(dir, 'tsconfig.base.json'),
+        JSON.stringify({
+          compilerOptions: {
+            strict: true,
+            noUncheckedIndexedAccess: true,
+            exactOptionalPropertyTypes: true,
+            noImplicitReturns: true,
+            noPropertyAccessFromIndexSignature: true,
+            verbatimModuleSyntax: true,
+          },
+        }),
+      );
+      fs.writeFileSync(path.join(dir, 'tsconfig.json'), JSON.stringify({ extends: './tsconfig.base.json' }));
+
+      const hits = checkStrictTsConfig(ts, dir, { ...DEFAULT_STRUCTURE_CONFIG, mode: 'enforce' });
+      assert.deepEqual(hits, []);
+    });
+  });
+
+  it('falls back to tsconfig.base.json when root tsconfig.json is absent', () => {
+    withTempDir((dir) => {
+      fs.writeFileSync(path.join(dir, 'tsconfig.base.json'), JSON.stringify({ compilerOptions: { strict: true } }));
+
+      const hits = checkStrictTsConfig(ts, dir, { ...DEFAULT_STRUCTURE_CONFIG, mode: 'enforce' });
+      assert.ok(hits.some((h) => h.startsWith('tsconfig.base.json: missing strict compilerOptions.exactOptionalPropertyTypes')));
+    });
+  });
+});

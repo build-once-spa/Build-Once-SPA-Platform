@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ResolvedLintStructureConfig } from '../config/structurePolicyTypes.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
 import { isAllowedLintFile } from './lintPathUtils.ts';
 
 function readPackageNodeEngine(pkgPath: string): string | null {

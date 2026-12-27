@@ -1,5 +1,6 @@
 import * as cdk from 'aws-cdk-lib';
 import { SpaPlatformStack } from '../lib/SpaPlatformStack.ts';
+import { resolveCdkDefaultEnv } from '../lib/defaults.ts';
 import { parseStackConfig } from '../lib/parseStackConfig.ts';
 
 const app = new cdk.App();
@@ -20,10 +21,9 @@ const spaConfig = parseStackConfig({
 
 const stackId = `${spaConfig.appName}-${spaConfig.environment}-spa`;
 
+const defaultEnv = resolveCdkDefaultEnv();
+
 new SpaPlatformStack(app, stackId, {
   spa: spaConfig,
-  env: {
-    account: process.env.CDK_DEFAULT_ACCOUNT,
-    region: process.env.CDK_DEFAULT_REGION ?? 'us-east-1',
-  },
+  env: defaultEnv,
 });

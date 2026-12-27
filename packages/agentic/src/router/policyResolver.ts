@@ -8,7 +8,7 @@ import type {
   RoutingPolicy,
   RoutingPolicyOverride,
   TaskProfile,
-} from './routerTypes.ts';
+} from './types.ts';
 
 /** Fully resolved policy parameters after applying matching repository/path/task/role overrides. */
 export interface EffectiveRoutingPolicy {

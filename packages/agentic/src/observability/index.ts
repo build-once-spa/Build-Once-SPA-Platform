@@ -26,4 +26,4 @@ export type {
   TelemetryCostClassInput,
   TelemetryGateStatus,
   TelemetryTokenEvidence,
-} from './telemetryTypes.ts';
+} from './types.ts';

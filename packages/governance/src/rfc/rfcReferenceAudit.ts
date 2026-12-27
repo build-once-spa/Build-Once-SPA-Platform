@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { RfcManifest } from './rfcScoreTypes.ts';
-import type { RfcRuleReferenceAudit, RfcRuleReferenceFinding } from './rfcRuleLifecycleTypes.ts';
+import type { RfcManifest, RfcRuleReferenceAudit, RfcRuleReferenceFinding } from './types/index.ts';
 
 const SKIP_DIRS = new Set([
   '.git', 'node_modules', 'dist', 'dist-docs', 'dist-lib', 'dist-packages',
@@ -28,8 +27,11 @@ function shouldScanFile(name: string): boolean {
 
 function isManifestDefinition(content: string): boolean {
   try {
-    const parsed = JSON.parse(content) as { rules?: unknown; defaultThresholds?: unknown };
-    return Array.isArray(parsed.rules) && typeof parsed.defaultThresholds === 'object' && parsed.defaultThresholds !== null;
+    const parsed: unknown = JSON.parse(content);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return false;
+    const rules = Reflect.get(parsed, 'rules');
+    const thresholds = Reflect.get(parsed, 'defaultThresholds');
+    return Array.isArray(rules) && typeof thresholds === 'object' && thresholds !== null;
   } catch {
     return false;
   }

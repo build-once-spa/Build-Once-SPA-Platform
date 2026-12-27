@@ -1,5 +1,5 @@
-import type { TrackerFetchLike } from '../tracker/types.ts';
-import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './changesetTypes.ts';
+import type { TrackerFetchLike } from '../tracker/types/index.ts';
+import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './types.ts';
 
 /** Configuration options for `createGitLabChangesetAdapter`. */
 export interface GitLabChangesetAdapterOptions {
@@ -25,6 +25,53 @@ interface RawGitLabMrChanges {
   readonly labels?: readonly string[];
   readonly author?: { readonly username?: string };
   readonly changes?: readonly RawGitLabChange[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function strOrUndef(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
+
+function parseGitLabMrChanges(raw: unknown): RawGitLabMrChanges {
+  if (!isRecord(raw)) return {};
+
+  const title = strOrUndef(raw['title']);
+  const webUrl = strOrUndef(raw['web_url']);
+  const sourceBranch = strOrUndef(raw['source_branch']);
+  const targetBranch = strOrUndef(raw['target_branch']);
+
+  const labels = Array.isArray(raw['labels'])
+    ? raw['labels'].filter((l): l is string => typeof l === 'string')
+    : undefined;
+  const username = isRecord(raw['author']) ? strOrUndef(raw['author']['username']) : undefined;
+  const author = isRecord(raw['author']) ? (username === undefined ? {} : { username }) : undefined;
+
+  const changes = Array.isArray(raw['changes'])
+    ? raw['changes'].filter(isRecord).map((c) => {
+        const newPath = strOrUndef(c['new_path']);
+        const oldPath = strOrUndef(c['old_path']);
+        const diff = strOrUndef(c['diff']);
+        return {
+          ...(newPath === undefined ? {} : { new_path: newPath }),
+          ...(oldPath === undefined ? {} : { old_path: oldPath }),
+          ...(diff === undefined ? {} : { diff }),
+        };
+      })
+    : undefined;
+
+  return {
+    ...(title === undefined ? {} : { title }),
+    description: typeof raw['description'] === 'string' ? raw['description'] : null,
+    ...(webUrl === undefined ? {} : { web_url: webUrl }),
+    ...(sourceBranch === undefined ? {} : { source_branch: sourceBranch }),
+    ...(targetBranch === undefined ? {} : { target_branch: targetBranch }),
+    ...(labels === undefined ? {} : { labels }),
+    ...(author === undefined ? {} : { author }),
+    ...(changes === undefined ? {} : { changes }),
+  };
 }
 
 function countUnifiedDiffLines(patch: string): { additions: number; deletions: number } {
@@ -72,7 +119,8 @@ export function createGitLabChangesetAdapter(
         const text = await res.text();
         if (!res.ok) throw new Error(`GitLab API HTTP ${res.status} for ${url}: ${text.slice(0, 200)}`);
 
-        const mr = JSON.parse(text) as RawGitLabMrChanges;
+        const parsed: unknown = JSON.parse(text);
+        const mr = parseGitLabMrChanges(parsed);
         const changedFiles: ChangesetFileDiff[] = (mr.changes ?? [])
           .map((c) => {
             const filePath = c.new_path || c.old_path || '';

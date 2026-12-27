@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { HandoffProbe } from './contextHandoffProbe.ts';
 import { defaultHandoffProbe } from './contextHandoffProbe.ts';
-import type { AiContextSettings, ContextSources } from './contextTypes.ts';
+import type { AiContextSettings, ContextSources } from './types.ts';
 import { scanStaleEnvFacts } from './contextFindings.ts';
 
 /** The seven required ledger sections, in order (RFC-006 handoff ledger). */

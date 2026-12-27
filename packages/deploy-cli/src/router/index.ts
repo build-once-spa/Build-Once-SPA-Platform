@@ -81,7 +81,8 @@ export function applyCliMiddleware(
       index = i;
       const fn = middleware[i];
       if (!fn) {
-        return controller(currentEvent as CliCommandEventWithDeps);
+        const dependencies = currentEvent.dependencies ?? (await createServices());
+        return controller({ ...currentEvent, dependencies });
       }
       return fn(currentEvent, (nextEvent) => dispatch(i + 1, nextEvent));
     }
@@ -105,7 +106,7 @@ export async function dispatchCliCommand(
   const command = rawCommand ?? 'help';
 
   if (DELEGATED_GOVERNANCE_COMMANDS.has(command)) {
-    return dispatchGovernanceCli(argv, { cwd: options.cwd });
+    return dispatchGovernanceCli(argv, options.cwd !== undefined ? { cwd: options.cwd } : {});
   }
 
   const controller = COMMAND_CONTROLLERS[command];

@@ -1,3 +1,4 @@
+import { DEFAULT_RFC_DOC_URLS } from '#config/defaults/index.ts';
 import type {
   PolyglotTypingRule,
   ResolvedTargetSpec,
@@ -6,8 +7,7 @@ import type {
   TargetSpec,
 } from './types.ts';
 
-export const RFC_POLYGLOT_DOC =
-  'https://github.com/bbcawodu/engineering-rfcs/blob/v2.17/rfcs/rfc-001/README.md';
+export const RFC_POLYGLOT_DOC = DEFAULT_RFC_DOC_URLS.polyglotTyping;
 
 /** Default runtime chosen for each language when `target.runtime` is omitted. */
 export const DEFAULT_TARGET_RUNTIME_BY_LANGUAGE: Readonly<Record<TargetLanguage, TargetRuntime>> = {
@@ -29,7 +29,7 @@ export const SUPPORTED_RUNTIMES_BY_LANGUAGE: Readonly<Record<TargetLanguage, rea
 
 /** Checks whether a runtime identifier is valid for the specified target language. */
 export function isSupportedRuntimeForLanguage(language: TargetLanguage, runtime: string): runtime is TargetRuntime {
-  return (SUPPORTED_RUNTIMES_BY_LANGUAGE[language] as readonly string[]).includes(runtime);
+  return SUPPORTED_RUNTIMES_BY_LANGUAGE[language].some((item) => item === runtime);
 }
 
 /** Resolves and validates a partial `{ language, runtime }` target specification. */

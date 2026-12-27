@@ -70,7 +70,13 @@ function createTempRepo(files: Record<string, string>): string {
 
 describe('RFC rule lifecycle validation and resolution', () => {
   it('should keep legacy manifests without lifecycle metadata valid', () => {
-    const legacy = manifest({ schemaVersion: '1.0', ruleAliases: undefined, rules: [BASE_RULE] });
+    const legacy: RfcManifest = {
+      schemaVersion: '1.0',
+      version: 'v2.38',
+      name: 'Lifecycle Test Manifest',
+      defaultThresholds: { failUnder: 85, warnUnder: 95, failOnMust: true },
+      rules: [BASE_RULE],
+    };
     const result = validateRfcRuleLifecycle(legacy);
     assert.equal(result.ok, true);
     assert.deepEqual(result.activeRuleIds, ['RFC-001-ALPHA']);

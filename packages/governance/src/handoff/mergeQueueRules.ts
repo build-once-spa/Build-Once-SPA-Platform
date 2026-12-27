@@ -1,5 +1,12 @@
 import { hasSubstantiveMarker, isSubstantive, meaningfulWords } from './artifactText.ts';
 import type { HandoffGateFinding } from './artifactText.ts';
+import {
+  extractQueueBlock,
+  MERGE_QUEUE_HEADING,
+  NO_QUEUE_REQUIRED,
+  parseQueueItems,
+  type QueueItem,
+} from './mergeQueueParser.ts';
 
 /** Outcome of the merge-queue rule pack evaluation. */
 export interface MergeQueueEvaluation {
@@ -8,67 +15,8 @@ export interface MergeQueueEvaluation {
   readonly targets: readonly string[];
 }
 
-interface QueueBlock {
-  readonly heading: string;
-  readonly body: string;
-}
-
-interface QueueItem { readonly order: number; readonly text: string; readonly linkedTarget?: string }
-
-interface MutableQueueItem { readonly order: number; readonly lines: string[] }
-
-const NO_QUEUE_REQUIRED = /\bno (?:ordered )?merge queue (?:is )?required\b/i;
-const MERGE_QUEUE_HEADING = /^(#{1,6})\s+.*\bmerge\s+queue\b/i;
-const ORDERED_ITEM = /^\s{0,3}(\d+)[.)]\s+(.+)$/;
-const LINK = /\[[^\]]+\]\((https?:\/\/[^)\s]+)\)/;
-const TARGET_URL = /\/(?:pull|issues)\/\d+(?:$|[?#])/;
 const RATIONALE = /rationale|depends on|must land before|before (?:downstream|consumers)|because|after .*(?:merg|lands?)/i;
 const FILLER = /\b(?:tbd|todo|placeholder|lorem ipsum|fill (?:in|me))\b/i;
-
-function extractQueueBlock(markdown: string): QueueBlock | null {
-  const lines = markdown.split('\n');
-  const startIndex = lines.findIndex((line) => MERGE_QUEUE_HEADING.test(line));
-  if (startIndex < 0) return null;
-
-  const level = (MERGE_QUEUE_HEADING.exec(lines[startIndex] ?? '')?.[1] ?? '#').length;
-  const body: string[] = [];
-  for (let index = startIndex + 1; index < lines.length; index += 1) {
-    const line = lines[index] ?? '';
-    const heading = /^(#{1,6})\s+/.exec(line);
-    if (heading && (heading[1] ?? '').length <= level) break;
-    body.push(line);
-  }
-
-  return { heading: lines[startIndex] ?? '', body: body.join('\n') };
-}
-
-function parseQueueItems(body: string): QueueItem[] {
-  const raw: MutableQueueItem[] = [];
-  let current: MutableQueueItem | null = null;
-
-  for (const line of body.split('\n')) {
-    const match = ORDERED_ITEM.exec(line);
-    if (match) {
-      const order = Number(match[1]);
-      if (Number.isSafeInteger(order)) {
-        current = { order, lines: [match[2] ?? ''] };
-        raw.push(current);
-        continue;
-      }
-    }
-    if (current !== null) current.lines.push(line);
-  }
-
-  return raw.map((item) => {
-    const text = item.lines.join('\n');
-    const url = LINK.exec(text)?.[1];
-    return {
-      order: item.order,
-      text,
-      ...(url !== undefined && TARGET_URL.test(url) ? { linkedTarget: url } : {}),
-    };
-  });
-}
 
 function validateQueueItems(items: readonly QueueItem[], findings: HandoffGateFinding[]): string[] {
   const targets: string[] = [];

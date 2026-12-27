@@ -51,10 +51,10 @@ describe('Provider-agnostic TaskTracker port (#80)', () => {
         send(200, { key: 'PROJ-100', fields: { summary: 'Parent Epic', status: { name: 'In Progress', statusCategory: { key: 'indeterminate' } }, labels: [], subtasks: [{ key: 'PROJ-101', fields: { summary: 'Child task', status: { name: 'Done', statusCategory: { key: 'done' } }, labels: [] } }] } });
       } else if (req.method === 'PUT' && url.pathname.includes('/comment/')) {
         const found = comments.find((c) => c.id === url.pathname.split('/').pop());
-        if (found) found.body = body.body;
+        if (found) found.body = body['body'];
         send(200, found ?? {});
       } else if (req.method === 'PUT' && url.pathname.startsWith('/rest/api/3/issue/')) {
-        const fields = body.fields as { labels?: string[] } | undefined;
+        const fields = body['fields'] as { labels?: string[] } | undefined;
         if (fields?.labels) labels = fields.labels;
         send(204);
       } else if (req.method === 'GET' && url.pathname.endsWith('/transitions')) {
@@ -65,7 +65,7 @@ describe('Provider-agnostic TaskTracker port (#80)', () => {
       } else if (req.method === 'GET' && url.pathname.endsWith('/comment')) {
         send(200, { comments });
       } else if (req.method === 'POST' && url.pathname.endsWith('/comment')) {
-        comments.push({ id: String(comments.length + 1), body: body.body });
+        comments.push({ id: String(comments.length + 1), body: body['body'] });
         send(201, { id: String(comments.length) });
       } else if (req.method === 'POST' && url.pathname === '/rest/api/3/search/jql') {
         send(200, { issues: [{ key: 'PROJ-100', fields: { summary: 'Parent Epic', status: { name: 'In Progress' }, labels: [], subtasks: [{ key: 'PROJ-101', fields: { status: { name: 'Done' } } }] } }] });

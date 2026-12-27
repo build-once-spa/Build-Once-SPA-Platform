@@ -1,67 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_GOVERNANCE_CONFIG } from '../config/defaults.ts';
-import {
-  DEFAULT_RFC_SOURCE_CONFIG,
-  type RfcFetchLike,
-  type RfcManifest,
-  type RfcScoreOptions,
-} from './rfcScoreTypes.ts';
+import { DEFAULT_GOVERNANCE_CONFIG, DEFAULT_RFC_SOURCE_CONFIG, readGovernanceEnv } from '#config/defaults/index.ts';
+import { FALLBACK_RFC_MANIFEST, parseManifestJson } from './rfcFallbackManifest.ts';
+import type { RfcFetchLike, RfcManifest, RfcScoreOptions } from './types/index.ts';
 
-/** Bundled offline fallback manifest preserving core RFC-001/003 guardrails during remote outages (FM-4). */
-export const FALLBACK_RFC_MANIFEST: RfcManifest = {
-  schemaVersion: '1.0',
-  version: DEFAULT_RFC_SOURCE_CONFIG.ref,
-  name: 'Bundled Fallback RFC Manifest',
-  defaultThresholds: { failUnder: 85, warnUnder: 95, failOnMust: true },
-  rules: [
-    {
-      id: 'RFC-001-TS-NO-ANY',
-      rfc: 'RFC-001',
-      section: '§10.4',
-      title: 'Forbid explicit TypeScript any keyword',
-      docUrl: 'https://github.com/bbcawodu/engineering-rfcs/blob/v2.6/rfcs/rfc-001/04-testing-and-merge-gates.md',
-      tier: 'MUST',
-      weight: 15,
-      appliesTo: ['**/*.ts'],
-      exclude: ['**/*.d.ts', '**/__tests__/**', 'tests/**'],
-      engine: 'ast',
-      astRule: 'no-any',
-      why: 'Explicit `any` disables TypeScript boundary checks.',
-      fixSuggestion: 'Replace `any` with `unknown` plus a type guard or explicit interface.',
-    },
-    {
-      id: 'RFC-001-NO-EMPTY-CATCH',
-      rfc: 'RFC-001',
-      section: '§10.4',
-      title: 'Forbid silent uncommented empty catch blocks',
-      docUrl: 'https://github.com/bbcawodu/engineering-rfcs/blob/v2.6/rfcs/rfc-001/04-testing-and-merge-gates.md',
-      tier: 'MUST',
-      weight: 10,
-      appliesTo: ['**/*.ts'],
-      exclude: ['**/*.d.ts', '**/__tests__/**', 'tests/**'],
-      engine: 'ast',
-      astRule: 'no-empty-catch',
-      why: 'Empty catches silently hide runtime failures.',
-      fixSuggestion: 'Log at warn/error, rethrow, or add a concise comment explaining why ignoring is safe.',
-    },
-    {
-      id: 'RFC-003-NO-WILDCARD-IAM',
-      rfc: 'RFC-003',
-      section: '§3.1',
-      title: 'Forbid wildcard IAM actions or resources in AWS CDK stacks',
-      docUrl: 'https://github.com/bbcawodu/engineering-rfcs/blob/v2.6/rfcs/rfc-003/README.md',
-      tier: 'MUST',
-      weight: 15,
-      appliesTo: ['infra/**/*.ts', 'packages/cdk-*/**/*.ts'],
-      exclude: ['**/*.d.ts', '**/__tests__/**', 'tests/**'],
-      engine: 'pattern',
-      pattern: "(?:actions|resources)\\s*:\\s*\\[\\s*['\"](?:\\*|[a-z0-9-]+:\\*)['\"]\\s*\\]",
-      why: 'Wildcard IAM statements violate least privilege.',
-      fixSuggestion: 'Enumerate exact IAM actions and scoped resource ARNs.',
-    },
-  ],
-};
+export { FALLBACK_RFC_MANIFEST };
 
 /** Loaded RFC manifest together with provenance metadata for reporting. */
 export interface LoadedRfcManifest {
@@ -70,37 +13,13 @@ export interface LoadedRfcManifest {
   readonly sourceMode: 'local' | 'remote' | 'fallback';
 }
 
+/** Returns true when `ref` matches a mutable branch ref rather than a pinned tag/SHA. */
 export function isFloatingGitRef(
   ref: string,
   floatingRefs: readonly string[] = DEFAULT_GOVERNANCE_CONFIG.rfcScore.floatingRefs,
 ): boolean {
   const lowered = ref.trim().toLowerCase();
   return floatingRefs.some((candidate) => candidate.toLowerCase() === lowered);
-}
-
-function parseManifestJson(raw: string, sourceLabel: string): RfcManifest {
-  const parsed = JSON.parse(raw) as Partial<RfcManifest>;
-  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.rules)) {
-    throw new Error(`Invalid RFC manifest at ${sourceLabel}: missing rules[] array.`);
-  }
-  if (parsed.ruleAliases !== undefined && !Array.isArray(parsed.ruleAliases)) {
-    throw new Error(`Invalid RFC manifest at ${sourceLabel}: ruleAliases must be an array when present.`);
-  }
-
-  return {
-    schemaVersion: String(parsed.schemaVersion ?? '1.0'),
-    version: String(parsed.version ?? 'unknown'),
-    name: String(parsed.name ?? 'Custom RFC Manifest'),
-    description: parsed.description,
-    homepage: parsed.homepage,
-    defaultThresholds: {
-      failUnder: Number(parsed.defaultThresholds?.failUnder ?? 85),
-      warnUnder: Number(parsed.defaultThresholds?.warnUnder ?? 95),
-      failOnMust: Boolean(parsed.defaultThresholds?.failOnMust ?? true),
-    },
-    rules: parsed.rules,
-    ...(parsed.ruleAliases ? { ruleAliases: parsed.ruleAliases } : {}),
-  };
 }
 
 async function fetchRemoteText(
@@ -120,13 +39,15 @@ async function fetchRemoteText(
   }
 }
 
+/** Loads an executable RFC manifest from a local path, remote GitHub raw URL, or bundled fallback. */
 export async function loadRfcManifest(
   options: RfcScoreOptions,
 ): Promise<LoadedRfcManifest> {
-  const envSource = process.env['RFC_SOURCE'];
+  const envFn = options.resolveEnv ?? readGovernanceEnv;
+  const envSource = envFn('RFC_SOURCE');
   const explicitSource = options.rfcSource ?? envSource;
-  const repo = options.rfcRepo ?? process.env['RFC_REPO'] ?? DEFAULT_RFC_SOURCE_CONFIG.repo;
-  const ref = options.rfcRef ?? process.env['RFC_REF'] ?? DEFAULT_RFC_SOURCE_CONFIG.ref;
+  const repo = options.rfcRepo ?? envFn('RFC_REPO') ?? DEFAULT_RFC_SOURCE_CONFIG.repo;
+  const ref = options.rfcRef ?? envFn('RFC_REF') ?? DEFAULT_RFC_SOURCE_CONFIG.ref;
 
   const manifestPath = options.manifestPath ?? DEFAULT_RFC_SOURCE_CONFIG.manifestPath;
   const rawBaseUrl = (options.rawBaseUrl ?? DEFAULT_RFC_SOURCE_CONFIG.rawBaseUrl).replace(/\/$/, '');

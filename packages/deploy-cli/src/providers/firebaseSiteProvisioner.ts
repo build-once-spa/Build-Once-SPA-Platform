@@ -1,3 +1,4 @@
+import { resolveFirebaseEnvDefaults } from '../config/defaults.ts';
 import type { HostingFetchLike } from './firebaseRestClient.ts';
 
 /** Inputs for idempotently ensuring a Firebase Hosting site exists via REST v1beta1. */
@@ -18,6 +19,15 @@ export interface EnsureFirebaseSiteResult {
   readonly defaultUrl: string;
 }
 
+function readDefaultUrl(bodyText: string, siteId: string): string {
+  if (!bodyText) return `https://${siteId}.web.app`;
+  const parsed: unknown = JSON.parse(bodyText);
+  if (typeof parsed === 'object' && parsed !== null && 'defaultUrl' in parsed && typeof parsed.defaultUrl === 'string') {
+    return parsed.defaultUrl;
+  }
+  return `https://${siteId}.web.app`;
+}
+
 /**
  * Idempotently ensures a Firebase Hosting site exists in `projectId` via REST v1beta1 (`GET` -> on
  * `404`, `POST /v1beta1/projects/{projectId}/sites?siteId={siteId}`), enabling zero-click site
@@ -32,15 +42,14 @@ export async function ensureFirebaseHostingSite(
     throw new Error('ensureFirebaseHostingSite requires non-empty projectId and siteId.');
   }
 
-  const apiBase = (
-    options.apiBaseUrl ?? process.env['FIREBASE_HOSTING_LIVE_URL'] ?? 'https://firebasehosting.googleapis.com'
-  ).replace(/\/+$/, '');
-  const token = options.accessToken ?? process.env['GOOGLE_OAUTH_ACCESS_TOKEN'] ?? process.env['CLOUDSDK_AUTH_ACCESS_TOKEN'];
+  const envDefaults = resolveFirebaseEnvDefaults();
+  const apiBase = (options.apiBaseUrl ?? envDefaults.apiBaseUrl).replace(/\/+$/, '');
+  const token = options.accessToken ?? envDefaults.accessToken;
   const timeoutMs = options.timeoutMs ?? 15_000;
   const fetchImpl: HostingFetchLike = options.fetchImpl ?? ((url, init) => fetch(url, init));
 
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const encodedProj = encodeURIComponent(projectId);
   const encodedSite = encodeURIComponent(siteId);
@@ -49,8 +58,7 @@ export async function ensureFirebaseHostingSite(
 
   if (getRes.ok) {
     const body = await getRes.text();
-    const parsed = (body ? JSON.parse(body) : {}) as { readonly defaultUrl?: string };
-    return { projectId, siteId, created: false, defaultUrl: parsed.defaultUrl ?? `https://${siteId}.web.app` };
+    return { projectId, siteId, created: false, defaultUrl: readDefaultUrl(body, siteId) };
   }
 
   if (getRes.status !== 404) {
@@ -70,6 +78,5 @@ export async function ensureFirebaseHostingSite(
     throw new Error(`Firebase Hosting site creation failed (${createRes.status}): ${createText.slice(0, 200)}`);
   }
 
-  const created = (createText ? JSON.parse(createText) : {}) as { readonly defaultUrl?: string };
-  return { projectId, siteId, created: true, defaultUrl: created.defaultUrl ?? `https://${siteId}.web.app` };
+  return { projectId, siteId, created: true, defaultUrl: readDefaultUrl(createText, siteId) };
 }

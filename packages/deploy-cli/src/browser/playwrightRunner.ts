@@ -21,11 +21,16 @@ async function tryLoadPlaywright(): Promise<PlaywrightModuleLike | undefined> {
   for (const pkg of ['playwright', 'playwright-core']) {
     try {
       const mod = (await import(pkg)) as Record<string, unknown>;
-      if (mod && typeof mod.chromium === 'object' && mod.chromium !== null) {
+      if (mod && typeof mod['chromium'] === 'object' && mod['chromium'] !== null) {
         return mod as unknown as PlaywrightModuleLike;
       }
-    } catch {
-      // Optional dependency not installed; caller falls back to system Chrome CDP.
+    } catch (err: unknown) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err ? err.code : undefined;
+      if (code === 'ERR_MODULE_NOT_FOUND' || code === 'MODULE_NOT_FOUND') {
+        continue;
+      }
+      throw err;
     }
   }
   return undefined;

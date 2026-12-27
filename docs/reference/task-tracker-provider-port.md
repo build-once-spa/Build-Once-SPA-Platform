@@ -28,10 +28,10 @@
 | Option / Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `WorkItemRef` | `{ provider: 'github', owner, repo, number } \| { provider: 'jira', key, projectKey }` | — | Canonical work-item reference parsed by `parseWorkItemRef`. |
-| `JiraTaskTrackerAdapterOptions.baseUrl` | `string` | `JIRA_LIVE_URL` / `JIRA_BASE_URL` | Jira Cloud tenant origin (e.g., `https://acme.atlassian.net`). |
+| `JiraTaskTrackerAdapterOptions.baseUrl` | `string` | `JIRA_LIVE_URL` / `JIRA_BASE_URL` | Jira Cloud tenant origin (e.g., [Acme Jira Tenant Example](https://acme.atlassian.net)). |
 | `JiraTaskTrackerAdapterOptions.email` + `apiToken` | `string` | `JIRA_EMAIL` / `JIRA_API_TOKEN` | HTTP Basic auth credentials for Jira Cloud REST API v3. |
 | `JiraTaskTrackerAdapterOptions.bearerToken` | `string` | `JIRA_BEARER_TOKEN` | OAuth 2.0 Bearer token alternative for Jira Cloud REST v3. |
-| `GitHubTrackerAdapterOptions.apiBaseUrl` | `string` | `https://api.github.com` | GitHub REST endpoint (overrideable via `GITHUB_LIVE_URL`). |
+| `GitHubTrackerAdapterOptions.apiBaseUrl` | `string` | [GitHub REST API (`api.github.com`) ↗](https://api.github.com) | GitHub REST endpoint (overrideable via `GITHUB_LIVE_URL`). |
 
 ---
 

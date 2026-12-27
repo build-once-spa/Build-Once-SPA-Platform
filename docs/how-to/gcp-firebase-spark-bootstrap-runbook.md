@@ -35,7 +35,7 @@ Verified against official Firebase Hosting Spark plan documentation (no credit c
 
 ## Screen 1: Create Firebase Spark Project
 
-1. Open the Firebase Console (`https://console.firebase.google.com/`) and sign in with your Google account.
+1. Open the [Firebase Console ↗](https://console.firebase.google.com/) and sign in with your Google account.
 2. **MFA / Email Pause:** Complete 2-Step Verification (passkey, authenticator prompt, or SMS) if prompted before continuing.
 3. Click **Create a new Firebase project** (or **Add project** if you already have projects).
 4. In **Enter your project name**, enter a globally unique slug (example: `openweb-static-hosting`), then click **Continue**.
@@ -47,14 +47,14 @@ Verified against official Firebase Hosting Spark plan documentation (no credit c
 
 ## Screen 2: Provision Multi-Site Hosting (5 Sites)
 
-Firebase Hosting supports multiple independent sites inside one Spark project, each with its own `https://<site-id>.web.app` origin and ephemeral PR preview channels.
+Firebase Hosting supports multiple independent sites inside one Spark project, each with its own `<site-id>.web.app` HTTPS origin (pattern: [<site-id>.web.app — Firebase Multi-Site Docs ↗](https://firebase.google.com/docs/hosting/multisites)) and ephemeral PR preview channels.
 
 1. In the Firebase Console left sidebar, expand **Hosting & Services** and click **Hosting** (do **not** click **App Hosting**, which uses Cloud Run/Cloud Build and forces an upgrade to the paid Blaze plan).
 2. Click **Get started** on the Hosting welcome screen, then click **Next** -> **Next** -> **Continue to console** through the 3-step CLI wizard (no local commands needed).
 3. *(Optional — automated in CI)* [`reusable-firebase-hosting-deploy.yml`](../../.github/workflows/reusable-firebase-hosting-deploy.yml) idempotently auto-creates missing `<site-id>.web.app` sites on first deploy via `ensureFirebaseHostingSite` (`roles/firebasehosting.admin`). If you prefer pre-creating sites manually, scroll to **Advanced** > **Add another site** for:
    - `bbcawodu-portfolio` (Portfolio)
    - `build-once-spa-platform` (Platform & 4 Subpath Demos)
-   - `openwebclient-workbench` (Shared Browser Client Components Workbench)
+   - `openwebclient-workbench` (OpenWebClient Workbench)
    - `openwebclient-media` (Media Composer App)
    - `engineering-rfcs-docs` (Engineering RFCs / Docs Portal, optional)
 4. **Success Cue:** The **Hosting** dashboard opens with your default `<PROJECT_ID>.web.app` site **Ready** while the bottom-left plan badge stays **Spark**.
@@ -72,7 +72,7 @@ Choose **Path A** for strict `$0` enforcement (recommended for Spark), or **Path
 
 ### Path B — Cloud Billing Budget Alert (`$5` Guardrail, Only If Billing Is Linked)
 
-1. Open Google Cloud Console (`https://console.cloud.google.com/`), select your Firebase project in the top project switcher, and open **Navigation menu** > **Billing** > **Budgets & alerts**.
+1. Open [Google Cloud Console ↗](https://console.cloud.google.com/), select your Firebase project in the top project switcher, and open **Navigation menu** > **Billing** > **Budgets & alerts**.
 2. Click **+ Create budget**.
 3. Select **Alerts only**, enter **Name** (`spark-static-hosting-guardrail`), and click **Next**.
 4. Set **Time range** to **Monthly**, select your project under **Projects**, keep **Services** on **All services**, check **Discounts and credits** as desired, and click **Next**.
@@ -120,7 +120,7 @@ Choose **Path A** for strict `$0` enforcement (recommended for Spark), or **Path
 2. Click **+ CREATE POOL**.
 3. Enter **Name** `github-pool`, verify **Enabled pool** is **ON**, and click **Continue**.
 4. Under **Select a provider**, choose **OpenID Connect (OIDC)**.
-5. Enter **Provider name** `github-provider`, **Issuer URL** `https://token.actions.githubusercontent.com`, keep **Audiences** on **Default audience**, and click **Continue**.
+5. Enter **Provider name** `github-provider`, **Issuer URL** [GitHub Actions OIDC Issuer (`token.actions.githubusercontent.com`) ↗](https://token.actions.githubusercontent.com), keep **Audiences** on **Default audience**, and click **Continue**.
 6. Under **Attribute mapping**, configure all 4 mappings:
    - `google.subject` = `assertion.sub`
    - `attribute.actor` = `assertion.actor`

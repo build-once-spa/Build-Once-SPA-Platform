@@ -10,9 +10,6 @@ export interface LocalEdgeCliArgs {
 export function parseCliArgs(argv: readonly string[]): LocalEdgeCliArgs {
   const args: LocalEdgeCliArgs = {
     port: 4173,
-    dist: undefined,
-    previewToken: undefined,
-    canaryPct: undefined,
     canaryRelease: '/releases/v2.5.0-rc1',
   };
 

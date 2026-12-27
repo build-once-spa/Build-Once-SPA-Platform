@@ -6,7 +6,7 @@ import type {
   DeepLinkRewriteProbeInput,
   PreviewTokenBootstrapInput,
   VersionManifestProbeInput,
-} from './probeTypes.ts';
+} from './types.ts';
 
 /** Verifies ephemeral preview token cookie bootstrap and token stripping. */
 export async function checkPreviewTokenBootstrap({
@@ -24,14 +24,12 @@ export async function checkPreviewTokenBootstrap({
   const setCookie = res.headers.get('set-cookie') ?? '';
   const location = res.headers.get('location') ?? '';
   const cookiePair = setCookie.split(';', 1)[0] ?? '';
-
   const ok =
     res.status === 302 &&
     location === normalizedPath &&
     cookiePair.includes('=') &&
     !location.includes(previewToken);
-
-  if (cookiePair) requestHeaders.cookie = cookiePair;
+  if (cookiePair) requestHeaders['cookie'] = cookiePair;
 
   return {
     name: 'preview-token-bootstrap',

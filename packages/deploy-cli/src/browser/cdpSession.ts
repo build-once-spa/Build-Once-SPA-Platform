@@ -1,3 +1,11 @@
+import {
+  extractConsoleErrorText,
+  extractExceptionMessage,
+  extractFailedResponse,
+  isConsoleErrorParams,
+  parseCdpMessage,
+} from './cdpMessageParser.ts';
+
 /** Minimal Chrome DevTools Protocol client surface for headless browser smoke probes. */
 export interface CdpSession {
   send: (
@@ -30,18 +38,6 @@ function connectWebSocket(wsUrl: string, timeoutMs: number): Promise<WebSocket> 
   });
 }
 
-function extractConsoleErrorText(params: Record<string, unknown>): string {
-  const args = Array.isArray(params.args) ? params.args : [];
-  const text = args
-    .map((a) => {
-      const obj = a as { value?: unknown; description?: string };
-      return obj.value !== undefined ? String(obj.value) : (obj.description ?? '');
-    })
-    .filter(Boolean)
-    .join(' ');
-  return text || 'console.error';
-}
-
 export async function createCdpSession(
   wsUrl: string,
   timeoutMs: number,
@@ -62,37 +58,27 @@ export async function createCdpSession(
   });
 
   ws.addEventListener('message', (event) => {
-    const msg = JSON.parse(String(event.data)) as {
-      id?: number;
-      method?: string;
-      params?: Record<string, unknown>;
-      result?: Record<string, unknown>;
-      error?: { message?: string };
-    };
-    if (typeof msg.id === 'number') {
+    const msg = parseCdpMessage(String(event.data));
+    if (!msg) return;
+
+    if (msg.id !== undefined) {
       const waiter = pending.get(msg.id);
       if (!waiter) return;
       pending.delete(msg.id);
-      if (msg.error) waiter.reject(new Error(msg.error.message ?? 'CDP command failed'));
+      if (msg.errorMessage !== undefined) waiter.reject(new Error(msg.errorMessage));
       else waiter.resolve(msg.result ?? {});
       return;
     }
 
     if (msg.method === 'Page.loadEventFired') {
       loadResolve?.();
-    } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
+    } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params && isConsoleErrorParams(msg.params)) {
       consoleErrors.push(extractConsoleErrorText(msg.params));
-    } else if (msg.method === 'Runtime.exceptionThrown') {
-      const details = (msg.params?.exceptionDetails ?? {}) as {
-        text?: string;
-        exception?: { description?: string };
-      };
-      pageErrors.push(details.exception?.description ?? details.text ?? 'Uncaught exception');
-    } else if (msg.method === 'Network.responseReceived') {
-      const response = (msg.params?.response ?? {}) as { url?: string; status?: number };
-      if ((response.status ?? 0) >= 400) {
-        failedResponses.push({ url: response.url ?? '', status: response.status ?? 0 });
-      }
+    } else if (msg.method === 'Runtime.exceptionThrown' && msg.params) {
+      pageErrors.push(extractExceptionMessage(msg.params));
+    } else if (msg.method === 'Network.responseReceived' && msg.params) {
+      const failed = extractFailedResponse(msg.params);
+      if (failed) failedResponses.push(failed);
     }
   });
 

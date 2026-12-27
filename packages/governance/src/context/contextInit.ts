@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AiContextSettings } from './contextTypes.ts';
+import type { AiContextSettings } from './types.ts';
 
 /** One scaffold action taken (or planned with `--dry-run`) by `context init`. */
 export interface ContextInitAction {

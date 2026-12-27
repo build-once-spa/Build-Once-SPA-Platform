@@ -1,40 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { RfcRuleTier, RfcScoreFinding } from '../rfc/rfcScoreTypes.ts';
+import type { RfcRuleTier, RfcScoreFinding } from '../rfc/types/index.ts';
+import { parseSarifRuns, type SarifRuleDescriptor } from './sarifParser.ts';
 import type { SarifIngestOptions } from './types.ts';
-
-interface SarifRuleDescriptor {
-  readonly id?: string;
-  readonly shortDescription?: { readonly text?: string };
-  readonly helpUri?: string;
-}
-
-interface SarifResultRecord {
-  readonly ruleId?: string;
-  readonly level?: string;
-  readonly message?: { readonly text?: string };
-  readonly locations?: readonly {
-    readonly physicalLocation?: {
-      readonly artifactLocation?: { readonly uri?: string };
-      readonly region?: { readonly startLine?: number };
-    };
-  }[];
-}
-
-interface SarifRunRecord {
-  readonly tool?: {
-    readonly driver?: {
-      readonly name?: string;
-      readonly rules?: readonly SarifRuleDescriptor[];
-    };
-  };
-  readonly results?: readonly SarifResultRecord[];
-}
-
-interface SarifDocument {
-  readonly version?: string;
-  readonly runs?: readonly SarifRunRecord[];
-}
 
 const DEFAULT_SARIF_DOC_URL = 'https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html';
 
@@ -71,10 +39,8 @@ export function parseExternalSarif(
   sarifJson: string | Record<string, unknown>,
   options: SarifIngestOptions = {},
 ): readonly RfcScoreFinding[] {
-  const doc = (typeof sarifJson === 'string' ? JSON.parse(sarifJson) : sarifJson) as SarifDocument;
-  if (!doc || typeof doc !== 'object' || !Array.isArray(doc.runs)) {
-    throw new Error('Invalid SARIF 2.1.0 payload: expected an object with a "runs" array.');
-  }
+  const parsed: unknown = typeof sarifJson === 'string' ? JSON.parse(sarifJson) : sarifJson;
+  const runs = parseSarifRuns(parsed);
 
   const rfc = options.rfc ?? 'RFC-001';
   const section = options.section ?? '§10.5';
@@ -82,7 +48,7 @@ export function parseExternalSarif(
   const warnOnly = Boolean(options.warnOnly);
   const findings: RfcScoreFinding[] = [];
 
-  for (const run of doc.runs) {
+  for (const run of runs) {
     const toolName = run.tool?.driver?.name?.trim() || 'external-sarif';
     const rulesById = new Map<string, SarifRuleDescriptor>();
 

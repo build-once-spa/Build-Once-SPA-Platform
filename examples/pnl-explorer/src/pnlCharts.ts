@@ -1,4 +1,4 @@
-import type { IntradayPnlBucket } from './pnlTypes.ts';
+import type { IntradayPnlBucket } from './types.ts';
 
 function formatCompactUsd(val: number): string {
   const abs = Math.abs(val);

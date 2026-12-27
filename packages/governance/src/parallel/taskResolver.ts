@@ -10,14 +10,21 @@ function readPackageScripts(cwd: string): { readonly scripts: Record<string, str
   if (!fs.existsSync(pkgPath)) return { scripts: {} };
 
   try {
-    const parsed = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as { scripts?: unknown };
-    if (!parsed.scripts || typeof parsed.scripts !== 'object' || Array.isArray(parsed.scripts)) {
+    const parsed: unknown = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       return { scripts: {} };
     }
+
+    const rawScripts: unknown = Reflect.get(parsed, 'scripts');
+    if (typeof rawScripts !== 'object' || rawScripts === null || Array.isArray(rawScripts)) {
+      return { scripts: {} };
+    }
+
     const scripts: Record<string, string> = {};
-    for (const [key, val] of Object.entries(parsed.scripts)) {
+    for (const [key, val] of Object.entries(rawScripts)) {
       if (typeof val === 'string') scripts[key] = val;
     }
+
     return { scripts };
   } catch (err) {
     return {

@@ -1,4 +1,4 @@
-import { resolveBasePath, resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
+import { resolveBasePath } from '@build-once-spa/runtime-base-path';
 import {
   BIO_GLOSSARY,
   applyDemoTheme,
@@ -17,19 +17,23 @@ import {
   resolveInitialDemoLens,
   resolveInitialDemoTheme,
   type RolePerspectiveId,
-} from '../../shared/index.ts';
+} from '#shared';
+import { createDefaultSliceSettings, createInitialBioProof, fetchBioVersionSha } from './bioAppHelpers.ts';
 import { bindBioControls } from './bioBindings.ts';
 import { bindBioMobileDrawer, bindBioRovingTablists } from './bioInteractions.ts';
 import { runBioNetworkProbe } from './bioNetworkProof.ts';
 import { renderBioWorkbenchHtml } from './bioRender.ts';
-import { SLICE_DEPTH_RANGE, WINDOW_LEVEL_RANGE, WINDOW_WIDTH_RANGE } from './bioSliderSpecs.ts';
 import { BIO_IMAGING_STYLES } from './bioStyles.ts';
-import type { BioNetworkProof, SliceViewerSettings } from './bioTypes.ts';
+import { DEFAULT_REFERENCE_DNA, MUTATION_PRESETS, applyPointMutation } from './codec/index.ts';
 import { DEFAULT_BENCHMARK_BASES, runDna2BitBenchmark } from './dnaBenchmark.ts';
-import { DEFAULT_REFERENCE_DNA, MUTATION_PRESETS, applyPointMutation } from './dnaCodec.ts';
 import { generateSheppLoganPhantom } from './sheppLogan.ts';
-import { mountDnaHelixViewer, type HelixViewerHandle } from './webglHelixViewer.ts';
-import { mountMedicalSliceViewer, type SliceViewerHandle } from './webglSliceViewer.ts';
+import type { BioNetworkProof } from './types.ts';
+import {
+  mountDnaHelixViewer,
+  mountMedicalSliceViewer,
+  type HelixViewerHandle,
+  type SliceViewerHandle,
+} from './viewers/index.ts';
 
 /** Boots the clean-room WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench at `/bio/`. */
 export function mountBioWorkbench(rootEl: HTMLElement | null): void {
@@ -42,13 +46,7 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
   const dogfood = createInitialDogfoodState();
   const tour = createGuidedTourState();
   const realBasePath = resolveBasePath();
-
-  const sliceSettings: SliceViewerSettings = {
-    windowWidth: WINDOW_WIDTH_RANGE.fallback,
-    windowLevel: WINDOW_LEVEL_RANGE.fallback,
-    lut: 'viridis',
-    sliceZ: SLICE_DEPTH_RANGE.fallback,
-  };
+  const sliceSettings = createDefaultSliceSettings();
 
   let phantom = generateSheppLoganPhantom(sliceSettings.sliceZ);
   let activePresetId = 'reset';
@@ -65,17 +63,10 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
   let cleanupDrawer: () => void = () => {};
   let cleanupDogfood: () => void = () => {};
   let cleanupTheme: () => void = () => {};
+
   let sliceHandle: SliceViewerHandle | null = null;
   let helixHandle: HelixViewerHandle | null = null;
-
-  let networkProof: BioNetworkProof = {
-    brokenUrl: '/assets/bio-imaging.js',
-    brokenHttpStatus: 'probing...',
-    liveUrl: resolveStaticAssetUrl('assets/bio-imaging.js', { basePath: realBasePath }),
-    liveHttpStatus: 'probing...',
-    liveBytes: 0,
-    liveSha256: 'computing...',
-  };
+  let networkProof: BioNetworkProof = createInitialBioProof(realBasePath);
 
   const render = (): void => {
     cleanupDrawer();
@@ -91,38 +82,22 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
       layout: displayCtrl.getLayout(), dogfood, tour,
     });
 
-    sliceHandle = mountMedicalSliceViewer(
-      rootEl.querySelector<HTMLCanvasElement>('#canvas-medical-slice'),
-      phantom,
-      sliceSettings,
-    );
+    sliceHandle = mountMedicalSliceViewer(rootEl.querySelector<HTMLCanvasElement>('#canvas-medical-slice'), phantom, sliceSettings);
     sliceBackend = sliceHandle.backend;
     const slicePill = rootEl.querySelector('#slice-backend-pill');
-    if (slicePill) {
-      slicePill.textContent = `Renderer: ${sliceBackend === 'webgl' ? 'WebGL GLSL 16-Bit' : 'Canvas 2D Fallback'} · 256×256 Uint16`;
-    }
+    if (slicePill) slicePill.textContent = `Renderer: ${sliceBackend === 'webgl' ? 'WebGL GLSL 16-Bit' : 'Canvas 2D Fallback'} · 256×256 Uint16`;
 
-    helixHandle = mountDnaHelixViewer(
-      rootEl.querySelector<HTMLCanvasElement>('#canvas-dna-helix'),
-      mutation.mutatedDna,
-      mutation.codonIndex,
-    );
+    helixHandle = mountDnaHelixViewer(rootEl.querySelector<HTMLCanvasElement>('#canvas-dna-helix'), mutation.mutatedDna, mutation.codonIndex);
     helixBackend = helixHandle.backend;
     const helixPill = rootEl.querySelector('#helix-backend-pill');
-    if (helixPill) {
-      helixPill.textContent = `${helixBackend === 'webgl' ? 'WebGL 3D Helix' : 'Canvas 2D 3D-Projection'} · Drag to Orbit`;
-    }
+    if (helixPill) helixPill.textContent = `${helixBackend === 'webgl' ? 'WebGL 3D Helix' : 'Canvas 2D 3D-Projection'} · Drag to Orbit`;
 
     bindBioControls(rootEl, sliceSettings, {
       onSliceLiveUpdate: (regen) => {
         if (regen) phantom = generateSheppLoganPhantom(sliceSettings.sliceZ);
         sliceHandle?.update(phantom, sliceSettings);
       },
-      onLutChange: (lut) => {
-        sliceSettings.lut = lut;
-        markTourStepComplete(tour, 'switch-lut');
-        render();
-      },
+      onLutChange: (lut) => { sliceSettings.lut = lut; markTourStepComplete(tour, 'switch-lut'); render(); },
       onMutationPreset: (presetId) => {
         const preset = MUTATION_PRESETS.find((p) => p.id === presetId);
         if (!preset) return;
@@ -140,21 +115,11 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
     });
 
     bindGuidedTourBar(rootEl, tour, render);
-    const onRoleChange = (nextRole: RolePerspectiveId): void => {
-      activeRole = nextRole;
-      markTourStepComplete(tour, 'switch-role');
-      render();
-    };
-    bindRolePerspectiveTabs(
-      rootEl,
-      onRoleChange,
-      (sel) => { pendingFocusSelector = sel; },
-      (open) => { rolePerspectiveOpen = open; },
-    );
-
+    bindRolePerspectiveTabs(rootEl, (nextRole) => { activeRole = nextRole; markTourStepComplete(tour, 'switch-role'); render(); }, (sel) => { pendingFocusSelector = sel; }, (open) => { rolePerspectiveOpen = open; });
     bindInPageSectionNav(rootEl);
     attachDemoGlossary(rootEl, BIO_GLOSSARY);
     bindBioRovingTablists(rootEl, (sel) => { pendingFocusSelector = sel; });
+
     cleanupDrawer = bindBioMobileDrawer(rootEl);
     cleanupDogfood = bindLayoutDogfoodDrawer(rootEl, displayCtrl, dogfood, render);
     cleanupTheme = bindDemoThemeToggle(rootEl);
@@ -168,15 +133,7 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
 
   render();
   void runBioNetworkProbe(realBasePath).then((p) => { networkProof = p; render(); });
-
-  void globalThis
-    .fetch?.(resolveStaticAssetUrl('version.json', { basePath: realBasePath }))
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d: { commitSha?: string; releaseId?: string } | null) => {
-      versionSha = d ? `${(d.commitSha || '').slice(0, 8)} (${d.releaseId || 'stamped'})` : 'local-bio-sha';
-      render();
-    })
-    .catch(() => { versionSha = 'offline-bundle'; render(); });
+  fetchBioVersionSha(realBasePath, (sha) => { versionSha = sha; render(); });
 }
 
 if (typeof document !== 'undefined') {

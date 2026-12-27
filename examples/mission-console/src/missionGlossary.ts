@@ -1,4 +1,4 @@
-import { buildGlossaryDictionary, renderDemoGlossaryPanel } from '../../shared/index.ts';
+import { buildGlossaryDictionary, renderDemoGlossaryPanel } from '#shared';
 
 /** Formal expansion and plain-English explanation for a defense/cloud domain term. */
 export interface MissionGlossaryTerm {

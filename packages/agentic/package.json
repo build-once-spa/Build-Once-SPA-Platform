@@ -16,6 +16,13 @@
       "import": "./dist/index.js"
     }
   },
+  "imports": {
+    "#agentic/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "files": [
     "bin",
     "dist",

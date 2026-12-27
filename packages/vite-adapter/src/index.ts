@@ -4,8 +4,6 @@ import {
   resolveBasePath,
   resolveStaticAssetUrl,
 } from '@build-once-spa/runtime-base-path';
-import type { GlobalRuntimeLike } from '@build-once-spa/runtime-base-path';
-
 import {
   DEFAULT_RESOLVER_GLOBAL,
   assertSafeIdentifier,
@@ -108,19 +106,19 @@ export function installViteAssetResolver(
   const resolverName = assertSafeIdentifier(
     options.resolverGlobalName ?? DEFAULT_RESOLVER_GLOBAL,
   );
-  const runtimeGlobal = (options.runtimeGlobal ??
-    getSafeRuntimeGlobal()) as GlobalRuntimeLike & Record<string, unknown>;
+  const runtimeGlobal = options.runtimeGlobal ?? getSafeRuntimeGlobal();
   const basePath = resolveBasePath(options);
   const packaged = isPackagedAppRuntime({ runtimeGlobal });
 
+  const { override: _ignoredOverride, ...restOptions } = options;
   const resolver = (filename: string): string =>
     resolveStaticAssetUrl(filename, {
-      ...options,
+      ...restOptions,
       runtimeGlobal,
-      override: packaged ? undefined : basePath,
+      ...(packaged ? {} : { override: basePath }),
     });
 
   runtimeGlobal.__BUILD_ONCE_BASE_PATH__ = basePath;
-  runtimeGlobal[resolverName] = resolver;
+  Object.assign(runtimeGlobal, { [resolverName]: resolver });
   return resolver;
 }

@@ -1,95 +1,45 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import {
-  FREEDOM_TIER_FLOORS,
   resolveAgentTarget,
-  type AgentRoleTier,
-  type DataClassification,
-  type FreedomInput,
-  type FreedomTier,
-  type QuotaPoolSnapshot,
-  type ResolvedAgentRoute,
-  type RoutingPolicy,
   type TaskProfile,
 } from '../router/index.ts';
+import {
+  formatCompactRouteText,
+  formatRouteText,
+  parseDataClassification,
+  parseFreedomFlag,
+  parseQuotaPoolSnapshot,
+  parseRoleTier,
+  parseRoutingPolicy,
+  readJsonArgUnknown,
+} from './helpers/index.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
-
-const VALID_ROLES: readonly AgentRoleTier[] = ['planner', 'executor', 'mechanical'];
-const VALID_DATA_CLASSES: readonly DataClassification[] = ['public-oss', 'private-repo', 'restricted-local'];
 
 function getStringFlag(flags: AgenticCliFlags, key: string): string | undefined {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
 }
 
-function parseFreedomFlag(raw: string | undefined): FreedomInput | undefined | 'invalid' {
-  if (!raw) return undefined;
-  if (Object.prototype.hasOwnProperty.call(FREEDOM_TIER_FLOORS, raw)) return raw as FreedomTier;
-
-  const num = Number(raw);
-  if (!Number.isFinite(num) || num < 0 || num > 1) return 'invalid';
-
-  return num;
-}
-
-function loadJsonArg<T>(raw: string | undefined, cwd: string): T | undefined {
-  if (!raw) return undefined;
-  const trimmed = raw.trim();
-  if (trimmed.startsWith('{')) return JSON.parse(trimmed) as T;
-
-  const resolved = path.resolve(cwd, trimmed);
-  return JSON.parse(fs.readFileSync(resolved, 'utf8')) as T;
-}
-
-function formatRouteText(route: ResolvedAgentRoute): string {
-  const lines: string[] = [route.rationale];
-  if (route.selected) {
-    lines.push(`CLI: ${route.selected.cliHint}`);
-    lines.push(`Handoff required: ${route.handoffRequired ? 'yes (update HANDOFF.md)' : 'no'}`);
-  }
-
-  if (route.fallbacks.length > 0) {
-    lines.push(`Fallbacks: ${route.fallbacks.map((f) => f.id).join(', ')}`);
-  }
-  if (route.optimizationAdvisory) {
-    lines.push(route.optimizationAdvisory.summary);
-  }
-  if (route.rejected.length > 0) {
-    lines.push(`Rejected (${route.rejected.length}): ${route.rejected.map((r) => `${r.targetId}=${r.code}`).join(', ')}`);
-  }
-
-  return lines.join('\n');
-}
-
-function formatCompactRouteText(route: ResolvedAgentRoute): string {
-  if (!route.ok || !route.selected) {
-    return `NO_TARGET rejected=${route.rejected.length} (${route.rejected.map((r) => `${r.targetId}=${r.code}`).join(',')})`;
-  }
-
-  const adv = route.optimizationAdvisory ? ` | adv: ${route.optimizationAdvisory.summary}` : '';
-  return `ROUTE ${route.selected.id} [${route.selected.costClass}/${route.selected.freedomTier}] cli="${route.selected.cliHint}" handoff=${route.handoffRequired ? 'yes' : 'no'}${adv}`;
-}
-
 /** Handles `build-once-agentic route --role <tier> --data <class> [flags]`. */
 export async function handleAgenticRoute(event: AgenticCliEvent): Promise<AgenticCliResponse> {
   const role = getStringFlag(event.flags, 'role');
-  const dataClass = getStringFlag(event.flags, 'data');
-
-  if (!role || !(VALID_ROLES as readonly string[]).includes(role)) {
+  const roleTier = parseRoleTier(role);
+  if (!roleTier) {
     return {
       statusCode: 400,
       ok: false,
       exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: `Missing or invalid --role (expected: ${VALID_ROLES.join(' | ')}).` },
+      body: { code: 400, type: 'USAGE_ERROR', message: 'Missing or invalid --role (expected: planner | executor | mechanical).' },
     };
   }
 
-  if (!dataClass || !(VALID_DATA_CLASSES as readonly string[]).includes(dataClass)) {
+  const dataClass = getStringFlag(event.flags, 'data');
+  const dataClassification = parseDataClassification(dataClass);
+  if (!dataClassification) {
     return {
       statusCode: 400,
       ok: false,
       exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: `Missing or invalid --data (expected: ${VALID_DATA_CLASSES.join(' | ')}).` },
+      body: { code: 400, type: 'USAGE_ERROR', message: 'Missing or invalid --data (expected: public-oss | private-repo | restricted-local).' },
     };
   }
 
@@ -117,20 +67,26 @@ export async function handleAgenticRoute(event: AgenticCliEvent): Promise<Agenti
   try {
     const poolsArg = getStringFlag(event.flags, 'pools-json');
     const policyArg = getStringFlag(event.flags, 'policy');
-    const poolState = loadJsonArg<QuotaPoolSnapshot>(poolsArg, event.cwd) ?? { pools: {} };
-    const policy = loadJsonArg<RoutingPolicy>(policyArg, event.cwd);
+    const poolState = parseQuotaPoolSnapshot(readJsonArgUnknown(poolsArg, event.cwd));
+    const policy = parseRoutingPolicy(readJsonArgUnknown(policyArg, event.cwd));
     const refusalFrom = getStringFlag(event.flags, 'refusal-from');
 
+    const regionCode = getStringFlag(event.flags, 'region');
+    const repo = getStringFlag(event.flags, 'repo');
+    const filePath = getStringFlag(event.flags, 'file');
+    const taskClass = getStringFlag(event.flags, 'task-class');
+    const currentTargetId = getStringFlag(event.flags, 'current-target');
+
     const task: TaskProfile = {
-      roleTier: role as AgentRoleTier,
-      dataClassification: dataClass as DataClassification,
+      roleTier,
+      dataClassification,
       ...(contextBytesRequired === undefined ? {} : { contextBytesRequired }),
       ...(minFreedom === undefined ? {} : { minFreedom }),
-      ...(getStringFlag(event.flags, 'region') ? { regionCode: getStringFlag(event.flags, 'region') } : {}),
-      ...(getStringFlag(event.flags, 'repo') ? { repo: getStringFlag(event.flags, 'repo') } : {}),
-      ...(getStringFlag(event.flags, 'file') ? { filePath: getStringFlag(event.flags, 'file') } : {}),
-      ...(getStringFlag(event.flags, 'task-class') ? { taskClass: getStringFlag(event.flags, 'task-class') } : {}),
-      ...(getStringFlag(event.flags, 'current-target') ? { currentTargetId: getStringFlag(event.flags, 'current-target') } : {}),
+      ...(regionCode !== undefined ? { regionCode } : {}),
+      ...(repo !== undefined ? { repo } : {}),
+      ...(filePath !== undefined ? { filePath } : {}),
+      ...(taskClass !== undefined ? { taskClass } : {}),
+      ...(currentTargetId !== undefined ? { currentTargetId } : {}),
       ...(event.flags['refusal-fallback'] ? { refusalFallback: true } : {}),
       ...(refusalFrom ? { previousRefusalTargetIds: refusalFrom.split(',').map((s) => s.trim()).filter(Boolean) } : {}),
     };

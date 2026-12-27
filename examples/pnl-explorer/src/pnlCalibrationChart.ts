@@ -1,5 +1,5 @@
 import { prepareHiDpiCanvas } from './pnlCharts.ts';
-import type { CalibrationBin } from './pnlTypes.ts';
+import type { CalibrationBin } from './types.ts';
 
 /** Draws the 10-decile probabilistic forecast calibration reliability diagram vs. y = x diagonal. */
 export function drawCalibrationChart(canvas: HTMLCanvasElement | null, bins: ReadonlyArray<CalibrationBin>): void {

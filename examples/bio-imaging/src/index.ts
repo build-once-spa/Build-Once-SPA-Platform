@@ -16,7 +16,7 @@ export {
   encodeDna2Bit,
   transcribeToMrna,
   translateMrna,
-} from './dnaCodec.ts';
+} from './codec/index.ts';
 export {
   PHANTOM_SIZE,
   generateSheppLoganPhantom,
@@ -39,4 +39,4 @@ export type {
   MutationPresetSpec,
   PointMutationReport,
   SliceViewerSettings,
-} from './bioTypes.ts';
+} from './types.ts';

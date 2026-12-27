@@ -16,6 +16,13 @@
       "import": "./dist-legacy/index.js"
     }
   },
+  "imports": {
+    "#runtime-base-path/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "files": [
     "dist",
     "dist-legacy",

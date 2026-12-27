@@ -16,6 +16,78 @@
       "import": "./dist/index.js"
     }
   },
+  "imports": {
+    "#changeset/*.ts": {
+      "@openclient/source": "./src/changeset/*.ts",
+      "types": "./src/changeset/*.ts",
+      "default": "./dist/changeset/*.js"
+    },
+    "#cli/*.ts": {
+      "@openclient/source": "./src/cli/*.ts",
+      "types": "./src/cli/*.ts",
+      "default": "./dist/cli/*.js"
+    },
+    "#config/*.ts": {
+      "@openclient/source": "./src/config/*.ts",
+      "types": "./src/config/*.ts",
+      "default": "./dist/config/*.js"
+    },
+    "#context/*.ts": {
+      "@openclient/source": "./src/context/*.ts",
+      "types": "./src/context/*.ts",
+      "default": "./dist/context/*.js"
+    },
+    "#coverage-gate/*.ts": {
+      "@openclient/source": "./src/coverage-gate/*.ts",
+      "types": "./src/coverage-gate/*.ts",
+      "default": "./dist/coverage-gate/*.js"
+    },
+    "#handoff/*.ts": {
+      "@openclient/source": "./src/handoff/*.ts",
+      "types": "./src/handoff/*.ts",
+      "default": "./dist/handoff/*.js"
+    },
+    "#lint/*.ts": {
+      "@openclient/source": "./src/lint/*.ts",
+      "types": "./src/lint/*.ts",
+      "default": "./dist/lint/*.js"
+    },
+    "#mcp/*.ts": {
+      "@openclient/source": "./src/mcp/*.ts",
+      "types": "./src/mcp/*.ts",
+      "default": "./dist/mcp/*.js"
+    },
+    "#parallel/*.ts": {
+      "@openclient/source": "./src/parallel/*.ts",
+      "types": "./src/parallel/*.ts",
+      "default": "./dist/parallel/*.js"
+    },
+    "#polyglot/*.ts": {
+      "@openclient/source": "./src/polyglot/*.ts",
+      "types": "./src/polyglot/*.ts",
+      "default": "./dist/polyglot/*.js"
+    },
+    "#pr/*.ts": {
+      "@openclient/source": "./src/pr/*.ts",
+      "types": "./src/pr/*.ts",
+      "default": "./dist/pr/*.js"
+    },
+    "#rfc/*.ts": {
+      "@openclient/source": "./src/rfc/*.ts",
+      "types": "./src/rfc/*.ts",
+      "default": "./dist/rfc/*.js"
+    },
+    "#scaffolds/*.ts": {
+      "@openclient/source": "./src/scaffolds/*.ts",
+      "types": "./src/scaffolds/*.ts",
+      "default": "./dist/scaffolds/*.js"
+    },
+    "#tracker/*.ts": {
+      "@openclient/source": "./src/tracker/*.ts",
+      "types": "./src/tracker/*.ts",
+      "default": "./dist/tracker/*.js"
+    }
+  },
   "files": [
     "bin",
     "dist",
@@ -25,7 +97,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "test": "node --test src/__tests__/*.test.ts"
+    "test": "node --conditions=@openclient/source --test src/__tests__/*.test.ts src/*/__tests__/*.test.ts src/*/*/__tests__/*.test.ts"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"

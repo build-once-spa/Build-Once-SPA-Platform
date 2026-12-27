@@ -1,4 +1,4 @@
-import { FIREBASE_SPARK_QUOTAS } from './hostingTypes.ts';
+import { FIREBASE_SPARK_QUOTAS } from './constants.ts';
 import type {
   HostingExecutionPlan,
   HostingPreviewCleanupSpec,
@@ -6,7 +6,7 @@ import type {
   HostingProviderAdapter,
   HostingReleaseSpec,
   HostingRollbackSpec,
-} from './hostingTypes.ts';
+} from './types.ts';
 
 function requireFirebaseTarget(
   projectId: string | undefined,

@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { renderMergeGateWorkflow, renderTicketSyncWorkflow } from '../workflows.ts';
+
+describe('scaffolds/workflows', () => {
+  it('renders merge-gate and ticket-sync workflows honoring runInstall and job toggles', () => {
+    const mergeYaml = renderMergeGateWorkflow({
+      runInstall: true,
+      requireTicket: true,
+      runPrGate: true,
+    });
+    assert.match(mergeYaml, /gov-cli: npm exec --no -- build-once-gov/);
+    assert.match(mergeYaml, /require-ticket: true/);
+
+    const syncYaml = renderTicketSyncWorkflow({ includeParentRollup: false, includePrDelivery: true });
+    assert.equal(syncYaml.includes('rollup:'), false);
+    assert.match(syncYaml, /pr-delivery:/);
+  });
+});

@@ -1,7 +1,13 @@
-import { spawnSync } from 'node:child_process';
-import fs from 'node:fs';
-import path from 'node:path';
-import { DEFAULT_COVERAGE_THRESHOLDS } from '../config/defaults.ts';
+import { DEFAULT_COVERAGE_THRESHOLDS } from '../config/defaults/index.ts';
+import {
+  defaultCoverageRunner,
+  expandSimpleGlob,
+  parseCoverageTotals,
+  type ParsedCoverageTotals,
+} from './coverageHelpers.ts';
+import { auditCoverageScope } from './coverageScopeAudit.ts';
+
+export type { ParsedCoverageTotals };
 
 /** Thresholds, globs, and optional command runner for RFC-001 §10.4 coverage enforcement. */
 export interface CoverageGateOptions {
@@ -12,18 +18,14 @@ export interface CoverageGateOptions {
   readonly includes?: readonly string[];
   readonly excludes?: readonly string[];
   readonly testFiles: readonly string[];
+  readonly auditScope?: boolean;
+  readonly sourceRoots?: readonly string[];
+  readonly documentedExclusions?: readonly string[];
   readonly runner?: (nodeArgs: readonly string[], cwd: string) => {
     status: number | null;
     stdout: string;
     stderr: string;
   };
-}
-
-/** Parsed coverage totals extracted from Node's native test runner coverage table. */
-export interface ParsedCoverageTotals {
-  readonly linesPct: number;
-  readonly branchesPct: number;
-  readonly funcsPct: number;
 }
 
 /** Structured evaluation summary returned by `runCoverageGate`. */
@@ -37,65 +39,6 @@ export interface CoverageGateReport {
     readonly functions: number;
   };
   readonly failures: readonly string[];
-}
-
-export function expandSimpleGlob(pattern: string, cwd: string): string[] {
-  if (!pattern.includes('*')) {
-    return fs.existsSync(path.resolve(cwd, pattern)) ? [pattern] : [];
-  }
-
-  const parts = pattern.split('/');
-  let matches = [cwd];
-
-  for (const part of parts) {
-    const next: string[] = [];
-
-    for (const base of matches) {
-      if (!fs.existsSync(base) || !fs.statSync(base).isDirectory()) continue;
-
-      if (!part.includes('*')) {
-        const candidate = path.join(base, part);
-        if (fs.existsSync(candidate)) next.push(candidate);
-        continue;
-      }
-
-      const re = new RegExp(`^${part.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
-      for (const entry of fs.readdirSync(base)) {
-        if (re.test(entry)) next.push(path.join(base, entry));
-      }
-    }
-
-    matches = next;
-  }
-
-  return matches
-    .filter((p) => fs.statSync(p).isFile())
-    .map((p) => path.relative(cwd, p))
-    .sort();
-}
-
-export function parseCoverageTotals(output: string): ParsedCoverageTotals | null {
-  const match = output.match(/all files\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)/);
-  if (!match || !match[1] || !match[2] || !match[3]) return null;
-
-  return {
-    linesPct: Number.parseFloat(match[1]),
-    branchesPct: Number.parseFloat(match[2]),
-    funcsPct: Number.parseFloat(match[3]),
-  };
-}
-
-function defaultCoverageRunner(
-  nodeArgs: readonly string[],
-  cwd: string,
-): { status: number | null; stdout: string; stderr: string } {
-  const proc = spawnSync(process.execPath, [...nodeArgs], { cwd, encoding: 'utf8' });
-
-  return {
-    status: proc.status,
-    stdout: proc.stdout ?? '',
-    stderr: proc.stderr ?? '',
-  };
 }
 
 /** Runs Node native test coverage and enforces RFC-001 §10.4 safety floors. */
@@ -118,9 +61,18 @@ export function runCoverageGate(options: CoverageGateOptions): CoverageGateRepor
 
   const includes = options.includes ?? [];
   const excludes = options.excludes ?? ['**/__tests__/**'];
+  const scopeFailures = options.auditScope
+    ? auditCoverageScope({
+        rootDir: options.cwd,
+        sourceRoots: options.sourceRoots ?? ['src', 'packages'],
+        includes,
+        excludes,
+        ...(options.documentedExclusions ? { documentedExclusions: options.documentedExclusions } : {}),
+      }).violations
+    : [];
+
   const nodeArgs = [
     '--test',
-    '--test-concurrency=1',
     '--experimental-test-coverage',
     ...includes.map((inc) => `--test-coverage-include=${inc}`),
     ...excludes.map((exc) => `--test-coverage-exclude=${exc}`),
@@ -147,7 +99,7 @@ export function runCoverageGate(options: CoverageGateOptions): CoverageGateRepor
     };
   }
 
-  const failures: string[] = [];
+  const failures: string[] = [...scopeFailures];
   if (totals.linesPct < minLines) failures.push(`lines ${totals.linesPct}% < ${minLines}%`);
   if (totals.branchesPct < minBranches) {
     failures.push(`branches ${totals.branchesPct}% < ${minBranches}%`);

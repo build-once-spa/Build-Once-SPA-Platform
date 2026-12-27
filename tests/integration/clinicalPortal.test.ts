@@ -14,7 +14,7 @@ import {
   formatPrivateEdgeCost,
   renderClinicalPortalHtml,
   runFullBoundaryVerificationSuite,
-} from '../../examples/clinical-portal/src/index.ts';
+} from '@build-once-spa/example-clinical-portal';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORTAL_DIST = path.resolve(__dirname, '../../examples/clinical-portal/dist');

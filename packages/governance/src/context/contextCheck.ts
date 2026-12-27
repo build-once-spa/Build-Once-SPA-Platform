@@ -8,7 +8,7 @@ import {
   sourceTexts,
 } from './contextFindings.ts';
 import { PIN_COMMENT, renderContextBody, renderForKind, renderTargets } from './contextRender.ts';
-import { evaluateRuleRegistry } from './contextRules.ts';
+import { evaluateRuleRegistry } from './rules/index.ts';
 import { loadExtendedContextSources } from './contextSource.ts';
 import type {
   AiContextSettings,
@@ -16,7 +16,7 @@ import type {
   ContextSources,
   RenderedTarget,
   RfcPin,
-} from './contextTypes.ts';
+} from './types.ts';
 
 /** Inputs for a deterministic `context check` run. */
 export interface ContextCheckInput {

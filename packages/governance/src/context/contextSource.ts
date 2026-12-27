@@ -1,5 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  composeContextSources,
+  readExtendedPacks,
+  type ContextPack,
+} from './contextSourceExtends.ts';
 import type {
   AiContextSettings,
   ContextFinding,
@@ -7,7 +12,7 @@ import type {
   ContextRuleRegistrySource,
   ContextSources,
   EnvironmentFact,
-} from './contextTypes.ts';
+} from './types.ts';
 
 const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 const VERIFIED_AT = /\(verifiedAt:\s*(\d{4}-\d{2}-\d{2})\)/;
@@ -39,13 +44,6 @@ export function parseEnvironmentFacts(body: string): EnvironmentFact[] {
 /** Resolves the absolute path of the source directory. */
 export function resolveSourceDir(rootDir: string, settings: AiContextSettings): string {
   return path.resolve(rootDir, settings.sourceDir);
-}
-
-interface ContextPack {
-  readonly dir: string;
-  readonly core: string;
-  readonly modules: readonly ContextModule[];
-  readonly environment: readonly EnvironmentFact[];
 }
 
 /** Outcome of loading composed context sources, including deterministic extends findings. */
@@ -104,63 +102,6 @@ function readExtendedRuleRegistries(rootDir: string, settings: AiContextSettings
   return (settings.rules.extends ?? []).map((entryPath) => readRegistryEntry(rootDir, entryPath));
 }
 
-function readExtendedPacks(
-  rootDir: string,
-  settings: AiContextSettings,
-): { readonly packs: readonly ContextPack[]; readonly findings: readonly ContextFinding[] } {
-  const packs: ContextPack[] = [];
-  const findings: ContextFinding[] = [];
-  const seen = new Set<string>();
-
-  for (const entry of settings.extends) {
-    const resolved = path.isAbsolute(entry) ? entry : path.resolve(rootDir, entry);
-    if (seen.has(resolved)) {
-      findings.push({ code: 'extends-duplicate', severity: 'error', path: entry, message: `Duplicate extends entry "${entry}".` });
-      continue;
-    }
-    seen.add(resolved);
-
-    if (!fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory()) {
-      findings.push({ code: 'extends-missing', severity: 'error', path: entry, message: `Extended context pack not found at "${entry}".` });
-      continue;
-    }
-
-    const pack = readPackFromDir(resolved, settings);
-    if (!pack) {
-      findings.push({ code: 'extends-missing', severity: 'error', path: entry, message: `Extended context pack at "${entry}" is missing its core file "${settings.coreFile}".` });
-      continue;
-    }
-    packs.push(pack);
-  }
-
-  return { packs, findings };
-}
-
-function composeSources(
-  packs: readonly ContextPack[],
-  local: ContextPack,
-  ruleRegistry: ContextRuleRegistrySource | undefined,
-  extendedRuleRegistries: readonly ContextRuleRegistrySource[],
-): ContextSources {
-  const ordered = [...packs, local];
-  const core = `${ordered.map((pack) => pack.core.replace(/\s+$/, '')).filter((text) => text.length > 0).join('\n\n')}\n`;
-
-  const moduleMap = new Map<string, ContextModule>();
-  for (const pack of ordered) for (const module of pack.modules) moduleMap.set(module.name, module);
-  const modules = [...moduleMap.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-
-  const envMap = new Map<string, EnvironmentFact>();
-  for (const pack of ordered) for (const fact of pack.environment) envMap.set(fact.text, fact);
-
-  return {
-    core,
-    modules,
-    environment: [...envMap.values()],
-    ...(ruleRegistry === undefined ? {} : { ruleRegistry }),
-    ...(extendedRuleRegistries.length === 0 ? {} : { extendedRuleRegistries }),
-  };
-}
-
 /** Loads `.ai/` sources composed with ordered `aiContext.extends` base packs; reports extends findings deterministically. */
 export function loadExtendedContextSources(rootDir: string, settings: AiContextSettings): LoadedContextSources {
   const local = readPackFromDir(resolveSourceDir(rootDir, settings), settings);
@@ -168,7 +109,7 @@ export function loadExtendedContextSources(rootDir: string, settings: AiContextS
 
   const ruleRegistry = readRuleRegistrySource(rootDir, settings);
   const extendedRuleRegistries = readExtendedRuleRegistries(rootDir, settings);
-  const extended = readExtendedPacks(rootDir, settings);
+  const extended = readExtendedPacks(rootDir, settings, readPackFromDir);
 
   if (settings.extends.length === 0) {
     return {
@@ -184,7 +125,7 @@ export function loadExtendedContextSources(rootDir: string, settings: AiContextS
   }
 
   return {
-    sources: composeSources(extended.packs, local, ruleRegistry, extendedRuleRegistries),
+    sources: composeContextSources(extended.packs, local, ruleRegistry, extendedRuleRegistries),
     findings: extended.findings,
   };
 }

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ResolvedLintStructureConfig } from '../config/structurePolicyTypes.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
 import { isAllowedLintFile } from './lintPathUtils.ts';
 
 const BUILD_VERIFY_JOB_RE = /(?:verify|build|test|lint|check|gate|typecheck)/i;

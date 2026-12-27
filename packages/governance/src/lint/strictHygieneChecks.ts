@@ -1,5 +1,5 @@
 import type * as TsModule from 'typescript';
-import type { ResolvedLintStrictHygieneConfig } from '../config/strictLintPolicyTypes.ts';
+import type { ResolvedLintStrictHygieneConfig } from '../config/types/index.ts';
 import { isLineAllowed } from '../rfc/rfcRuleEvaluator.ts';
 import { isAllowedLintFile, matchesAnyFolder } from './lintPathUtils.ts';
 

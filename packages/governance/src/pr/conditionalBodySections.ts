@@ -1,6 +1,6 @@
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import { validatePrTemplateContent } from './prContract.ts';
-import type { ConditionalPrBodySectionConfig } from '../config/changesetPolicyTypes.ts';
+import type { ConditionalPrBodySectionConfig } from '../config/types/index.ts';
 
 /** Changed-files and labels used to resolve context-triggered PR body sections. */
 export interface ConditionalBodySectionInput { readonly changedPaths: readonly string[]; readonly labels?: readonly string[]; }

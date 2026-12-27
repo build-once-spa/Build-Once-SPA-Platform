@@ -1,5 +1,5 @@
-import { DEFAULT_WORK_LOG_CONFIG } from '../config/defaults.ts';
-import type { ResolvedWorkLogConfig } from '../config/resolvedTypes.ts';
+import { DEFAULT_WORK_LOG_CONFIG } from '../config/defaults/index.ts';
+import type { ResolvedWorkLogConfig } from '../config/types/index.ts';
 
 /** Renders the canonical handoff/completion template for resolved workLog settings. */
 export function renderHandoffArtifactTemplate(settings: Partial<ResolvedWorkLogConfig> = {}): string {

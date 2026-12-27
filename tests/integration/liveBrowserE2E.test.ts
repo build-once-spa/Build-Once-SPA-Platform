@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-import { scaleToContainerWidth } from '../../examples/shared/index.ts';
+import { scaleToContainerWidth } from '@build-once-spa/example-shared';
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

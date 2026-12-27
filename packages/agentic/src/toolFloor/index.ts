@@ -24,4 +24,4 @@ export type {
   ToolCapability,
   ToolFloorOverrides,
   ToolFloorProfile,
-} from './toolFloorTypes.ts';
+} from './types.ts';

@@ -5,4 +5,8 @@ export {
   resolveCustomDomain,
   type CustomDomainConfig,
 } from './createCustomDomain.ts';
+export {
+  createSpaDistributionBehaviors,
+  type SpaDistributionBehaviorOptions,
+} from './createDistributionBehaviors.ts';
 export { createSpaCfnOutputs } from './createOutputs.ts';

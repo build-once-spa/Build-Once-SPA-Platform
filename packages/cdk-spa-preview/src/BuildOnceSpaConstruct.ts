@@ -9,6 +9,7 @@ import {
   createSpaArtifactBucket,
   createSpaCachePolicies,
   createSpaCfnOutputs,
+  createSpaDistributionBehaviors,
   resolveCustomDomain,
   type CustomDomainConfig,
 } from './construct/index.ts';
@@ -94,34 +95,15 @@ export class BuildOnceSpaConstruct extends Construct {
     const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(this.bucket);
     const { hostedZone, certificate } = resolveCustomDomain(this, props.domain);
 
-    const viewerRequestAssociation: cloudfront.FunctionAssociation = {
-      function: this.viewerRequestFunction,
-      eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
-    };
-
-    const htmlBehavior: cloudfront.BehaviorOptions = {
-      origin: s3Origin,
-      viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-      allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
-      cachePolicy: htmlEntryCachePolicy,
-      compress: true,
-      functionAssociations: [viewerRequestAssociation],
-    };
-
-    const previewHtmlBehavior: cloudfront.BehaviorOptions = {
-      ...htmlBehavior,
-      responseHeadersPolicy: previewNoIndexHeadersPolicy,
-    };
-
-    const previewAssetBehavior: cloudfront.BehaviorOptions = {
-      origin: s3Origin,
-      viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-      allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
-      cachePolicy: assetCachePolicy,
-      responseHeadersPolicy: previewNoIndexHeadersPolicy,
-      compress: true,
-      functionAssociations: [viewerRequestAssociation],
-    };
+    const { defaultBehavior, additionalBehaviors } = createSpaDistributionBehaviors({
+      s3Origin,
+      viewerRequestFunction: this.viewerRequestFunction,
+      assetCachePolicy,
+      htmlEntryCachePolicy,
+      previewNoIndexHeadersPolicy,
+      previewPrefix,
+      additionalBehaviors: props.additionalBehaviors,
+    });
 
     this.distribution = new cloudfront.Distribution(this, 'SpaDistribution', {
       comment: `${props.appName} (${props.environment}) Build-Once SPA Distribution`,
@@ -130,24 +112,8 @@ export class BuildOnceSpaConstruct extends Construct {
       priceClass: props.priceClass ?? cloudfront.PriceClass.PRICE_CLASS_100,
       domainNames: props.domain ? [props.domain.domainName] : undefined,
       certificate,
-      defaultBehavior: {
-        origin: s3Origin,
-        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-        allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
-        cachePolicy: assetCachePolicy,
-        compress: true,
-        functionAssociations: [viewerRequestAssociation],
-      },
-      additionalBehaviors: {
-        'index.html': htmlBehavior,
-        '*/index.html': htmlBehavior,
-        'version.json': htmlBehavior,
-        '*/version.json': htmlBehavior,
-        [`${previewPrefix}/*/index.html`]: previewHtmlBehavior,
-        [`${previewPrefix}/*/version.json`]: previewHtmlBehavior,
-        [`${previewPrefix}/*`]: previewAssetBehavior,
-        ...(props.additionalBehaviors ?? {}),
-      },
+      defaultBehavior,
+      additionalBehaviors,
     });
 
     attachDomainAliasRecords(this, {
