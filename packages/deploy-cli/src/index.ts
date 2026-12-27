@@ -42,7 +42,28 @@ export type {
   ResolvedBrowserSmokeInput,
 } from './browserSmoke.ts';
 
+export {
+  buildBoxContainmentEvalExpression,
+  evaluateBoxContainment,
+  probeBoxContainment,
+} from './browser/boxContainmentProbe.ts';
+export type {
+  BoxContainmentProbeInput,
+  BoxContainmentProbeOptions,
+  BoxContainmentReport,
+  BoxContainmentViolation,
+  BoxElementSnapshot,
+  BoxRect,
+  BoxViewportMetrics,
+  ProbeBoxContainmentRunnerOptions,
+} from './browser/boxContainmentProbe.ts';
+
 export { VERIFY_PLATFORMS, verifyLiveDeployment } from './verifyDeployment.ts';
+export { verifyLiveOrigin } from './verify/liveOriginVerifier.ts';
+export type {
+  LiveOriginVerificationReport,
+  LiveOriginVerifyOptions,
+} from './verify/liveOriginVerifier.ts';
 export type {
   VerificationCheckResult,
   VerificationReport,

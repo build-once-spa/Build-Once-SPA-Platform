@@ -157,6 +157,6 @@ describe('repo scaffolds generator and drift gate', () => {
     assert.match(yml, /\n {6}node-version-file:/);
     assert.match(yml, /if: \$\{\{ inputs\.run-install \}\}[\s\S]*actions\/checkout@v4/);
     assert.match(yml, /if: \$\{\{ inputs\.run-install \}\}[\s\S]*run: npm ci/);
-    assert.equal((yml.match(/working-directory: \$\{\{ inputs\.run-install && github\.workspace \|\| runner\.temp \}\}/g) ?? []).length, 5);
+    assert.equal((yml.match(/working-directory: \$\{\{ inputs\.run-install && github\.workspace \|\| runner\.temp \}\}/g) ?? []).length, 6);
   });
 });

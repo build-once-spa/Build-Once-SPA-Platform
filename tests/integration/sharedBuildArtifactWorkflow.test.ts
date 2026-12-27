@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+describe('shared build job artifacts contract & pilot workflow (#219)', () => {
+  it('defines least-privilege reusable-shared-build.yml with SHA-keyed upload-artifact@v4', () => {
+    const wfPath = path.join(ROOT_DIR, '.github/workflows/reusable-shared-build.yml');
+    const yaml = fs.readFileSync(wfPath, 'utf8');
+
+    assert.match(yaml, /workflow_call:/);
+    assert.match(yaml, /permissions:\s*\n\s*contents:\s*read/);
+    assert.match(yaml, /artifact-name:/);
+    assert.match(yaml, /artifact-path:/);
+    assert.match(yaml, /artifact-sha:/);
+    assert.match(yaml, /uses:\s*actions\/upload-artifact@v4/);
+    assert.doesNotMatch(yaml, /secrets:/);
+  });
+
+  it('pilots reusable-shared-build.yml in build-once-delivery.yml while preserving required checks and fork-PR isolation', () => {
+    const deliveryPath = path.join(ROOT_DIR, '.github/workflows/build-once-delivery.yml');
+    const yaml = fs.readFileSync(deliveryPath, 'utf8');
+
+    assert.match(yaml, /uses:\s*\.\/\.github\/workflows\/reusable-shared-build\.yml/);
+    assert.match(yaml, /artifact-name:\s*platform-demos-dist-\$\{\{\s*github\.sha\s*\}\}/);
+    for (const requiredJob of [
+      'typecheck-and-lint:',
+      'coverage-and-integration-gate:',
+      'deploy-firebase:',
+      'deploy-pages:',
+      'pr-quality-and-security-gate:',
+    ]) {
+      assert.ok(yaml.includes(requiredJob), `Missing required job "${requiredJob}"`);
+    }
+    assert.match(yaml, /github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository/);
+    assert.match(yaml, /needs:\s*\[shared-build,\s*typecheck-and-lint,\s*coverage-and-integration-gate\]/);
+  });
+
+  it('documents duplication inventory, guardrails, fork-PR isolation, and rollback in docs/reference/shared-build-artifact-contract.md', () => {
+    const docPath = path.join(ROOT_DIR, 'docs/reference/shared-build-artifact-contract.md');
+    const md = fs.readFileSync(docPath, 'utf8');
+
+    assert.match(md, /Duplication Inventory/i);
+    assert.match(md, /No-Adopt Guardrails/i);
+    assert.match(md, /Fork-PR Untrusted-Artifact Isolation/i);
+    assert.match(md, /Rollback Path/i);
+  });
+});

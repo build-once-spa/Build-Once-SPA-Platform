@@ -1,0 +1,113 @@
+import {
+  createGitHubAppTokenProvider,
+  DEFAULT_BOARD_UPSERT_OWNERS,
+  resolveBoardSyncPolicy,
+  upsertIssuesToProjectBoards,
+  type BoardUpsertReport,
+  type IssueStateFilter,
+} from '#tracker/index.ts';
+import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
+import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
+import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
+
+function parseStates(rawStates: readonly string[] | undefined): readonly IssueStateFilter[] | null {
+  if (!rawStates || rawStates.length === 0) return ['OPEN'];
+
+  const out: IssueStateFilter[] = [];
+  for (const raw of rawStates) {
+    const upper = raw.trim().toUpperCase();
+    if (upper !== 'OPEN' && upper !== 'CLOSED') return null;
+    if (!out.includes(upper)) out.push(upper);
+  }
+  return out;
+}
+
+function formatBoardUpsertMarkdown(report: BoardUpsertReport): string {
+  const lines = [
+    `## ProjectV2 Board Auto-Upsert (${report.dryRun ? 'dry-run' : 'apply'})`,
+    `- **Discovered repos:** ${report.discoveredRepos}`,
+    `- **Scanned issues:** ${report.scannedIssues}`,
+    `- **Already on board:** ${report.alreadyOnBoard}`,
+    `- **Upserted:** ${report.upserted}`,
+    `- **Skipped:** ${report.skipped}`,
+  ];
+  if (report.errors.length > 0) {
+    lines.push('- **Errors:**');
+    for (const err of report.errors.slice(0, 20)) lines.push(`  - ${err}`);
+  }
+  return lines.join('\n');
+}
+
+/** Handles `build-once-gov board-upsert` across configured owners, repositories, and ProjectV2 boards. */
+export async function handleBoardUpsert(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const blocked = checkGovernanceKillSwitch(event, 'board-upsert');
+  if (blocked) return blocked;
+
+  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+  const cfg = loaded.config.ticketSync;
+  const boardPolicy = resolveBoardSyncPolicy(cfg.projectBoard);
+
+  const envProjectIds = (event.services.resolveEnv('GOV_PROJECT_IDS') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const projectIds = getCsvFlag(event.flags, 'project-ids') ?? (envProjectIds.length > 0 ? envProjectIds : boardPolicy.projectIds);
+  if (projectIds.length === 0) {
+    return createGovFailure('Missing Required Flag', 'board-upsert requires --project-ids <PVT_...>, GOV_PROJECT_IDS, or ticketSync.projectBoard.projectIds.', 400);
+  }
+
+  const states = parseStates(getCsvFlag(event.flags, 'states'));
+  if (!states) {
+    return createGovFailure('Invalid Flag Value', '--states must be OPEN, CLOSED, or OPEN,CLOSED.', 400);
+  }
+
+  const repos = getCsvFlag(event.flags, 'repos');
+  const envOwners = (event.services.resolveEnv('GOV_PROJECT_OWNERS') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const explicitOwners = getCsvFlag(event.flags, 'owners') ?? (envOwners.length > 0 ? envOwners : undefined);
+  const owners = explicitOwners ?? (repos && repos.length > 0 ? undefined : (boardPolicy.ownerLogins.length > 0 ? boardPolicy.ownerLogins : DEFAULT_BOARD_UPSERT_OWNERS));
+
+  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? cfg.apiBaseUrl;
+  const explicitToken = getOptionalFlag(event.flags, 'token');
+  const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
+  const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+
+  const getToken = !explicitToken && appId && appKey
+    ? createGitHubAppTokenProvider({ appId, privateKeyPem: appKey, apiBaseUrl, timeoutMs: cfg.timeoutMs })
+    : undefined;
+  const fallbackToken = explicitToken ?? event.services.resolveEnv('SYNC_TOKEN') ?? event.services.resolveEnv('GH_TOKEN') ?? event.services.resolveEnv('GITHUB_TOKEN');
+
+  const since = getOptionalFlag(event.flags, 'since');
+  const excludeRepos = getCsvFlag(event.flags, 'exclude-repos');
+  const initialStatusFlag = getOptionalFlag(event.flags, 'initial-status');
+  const initialStatus = event.flags['no-initial-status'] === true ? false : (initialStatusFlag ?? boardPolicy.backlogStatus);
+
+  const upsertFn = event.services.upsertIssuesToProjectBoards ?? upsertIssuesToProjectBoards;
+  const report = await upsertFn({
+    projectIds,
+    ...(owners === undefined ? {} : { owners }),
+    ...(repos === undefined ? {} : { repos }),
+    ...(excludeRepos === undefined ? {} : { excludeRepos }),
+    includeArchived: Boolean(event.flags['include-archived']),
+    states,
+    ...(since === undefined ? {} : { since }),
+    initialStatus,
+    dryRun: Boolean(event.flags['dry-run']),
+    ...(getToken === undefined ? {} : { getToken }),
+    ...(fallbackToken === undefined ? {} : { fallbackToken }),
+    apiBaseUrl,
+    graphqlUrl: cfg.graphqlUrl,
+    timeoutMs: cfg.timeoutMs,
+  });
+
+  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const rawText = format === 'markdown' ? formatBoardUpsertMarkdown(report) : undefined;
+  if (!report.ok) {
+    return createGovFailure('Board Upsert Failed', `board-upsert encountered ${report.errors.length} error(s).`, 422, report, rawText);
+  }
+
+  return createGovSuccess(
+    `Board upsert (${report.dryRun ? 'dry-run' : 'apply'}): scanned ${report.scannedIssues} issue(s) across ${report.discoveredRepos} repo(s), upserted ${report.upserted}`,
+    report,
+    200,
+    rawText,
+  );
+}

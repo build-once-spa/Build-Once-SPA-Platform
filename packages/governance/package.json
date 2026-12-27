@@ -86,6 +86,11 @@
       "@openclient/source": "./src/tracker/*.ts",
       "types": "./dist/tracker/*.d.ts",
       "default": "./dist/tracker/*.js"
+    },
+    "#validators/*.ts": {
+      "@openclient/source": "./src/validators/*.ts",
+      "types": "./dist/validators/*.d.ts",
+      "default": "./dist/validators/*.js"
     }
   },
   "files": [

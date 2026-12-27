@@ -16,7 +16,9 @@ import type {
   createGitHubTrackerAdapter,
   setupGitHubAppSecrets,
   syncParentIssue,
+  upsertIssuesToProjectBoards,
 } from '#tracker/index.ts';
+import type { runPublishSafetyAudit } from '#validators/index.ts';
 
 /** Parsed CLI flags map mapping `--flag` names to string values or boolean presence. */
 export type GovernanceCliFlags = Record<string, string | boolean>;
@@ -37,6 +39,8 @@ export interface GovernanceCliServices {
   readonly applyDeliveryTransitionToGithub: typeof applyDeliveryTransitionToGithub;
   readonly applyClosedIssueDeliveryTransition: typeof applyClosedIssueDeliveryTransition;
   readonly setupGitHubAppSecrets: typeof setupGitHubAppSecrets;
+  readonly upsertIssuesToProjectBoards?: typeof upsertIssuesToProjectBoards;
+  readonly runPublishSafetyAudit?: typeof runPublishSafetyAudit;
   readonly runParallelTasks?: typeof runParallelTasks;
   readonly trackerAdapter?: IssueTrackerAdapter;
   readonly resolveEnv: (name: string) => string | undefined;

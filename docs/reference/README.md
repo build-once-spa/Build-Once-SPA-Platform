@@ -28,6 +28,7 @@ Teams integrating `@build-once-spa/governance`, `@build-once-spa/agentic`, or `@
 | [**Changeset Provider Port →**](./changeset-provider-port.md) | Vendor-neutral `ChangesetProviderAdapter` across GitHub PRs, GitLab MRs, and local `git diff`. |
 | [**Task Tracker Provider Port →**](./task-tracker-provider-port.md) | 5-operation `TaskTrackerAdapter` contract across GitHub Issues/Projects v2 and Jira Cloud. |
 | [**Cloud Hosting Provider Adapters →**](./cloud-hosting-provider-adapters.md) | `HostingProviderAdapter` capability matrix across GCP Firebase Spark, AWS S3/CloudFront, Cloudflare, and GitHub Pages. |
+| [**Shared CI Build Job Artifacts Contract →**](./shared-build-artifact-contract.md) | Cross-repo build duplication inventory, applicability guardrails, `reusable-shared-build.yml` contract, fork-PR untrusted-artifact isolation, and rollback path. |
 | [**Platform ROI & Problem Cost Matrix →**](./platform-roi-and-problem-matrix.md) | Full 6-problem Before vs. After cost/time savings analysis, 6-role value breakdown, 4-demo showcase, and AWS line-item floor. |
 
 ---

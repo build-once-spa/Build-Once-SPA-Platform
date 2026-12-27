@@ -1,0 +1,90 @@
+name: Reusable Shared Build Job Artifact (@build-once-spa/platform)
+
+on:
+  workflow_call:
+    inputs:
+      node-version-file:
+        description: Path to .nvmrc or Node version file (used when node-version is empty)
+        type: string
+        default: ".nvmrc"
+      node-version:
+        description: Explicit Node.js version overriding node-version-file
+        type: string
+        default: ""
+      install-command:
+        description: Deterministic dependency installation command
+        type: string
+        default: "npm ci"
+      build-command:
+        description: Build command producing immutable distributable artifacts
+        type: string
+        default: "npm run build"
+      assemble-command:
+        description: Optional post-build assembly command executed before artifact upload
+        type: string
+        default: ""
+      artifact-name:
+        description: Immutable SHA-keyed workflow artifact name
+        type: string
+        required: true
+      artifact-path:
+        description: Directory or file path uploaded as the shared build artifact
+        type: string
+        required: true
+      retention-days:
+        description: Artifact retention period in days (keep short-lived, e.g. 1)
+        type: number
+        default: 1
+      if-no-files-found:
+        description: Behavior when artifact-path produces no files (error|warn|ignore)
+        type: string
+        default: "error"
+    outputs:
+      artifact-name:
+        description: Uploaded workflow artifact name
+        value: ${{ jobs.build.outputs.artifact-name }}
+      artifact-sha:
+        description: Commit SHA bound to the uploaded artifact
+        value: ${{ jobs.build.outputs.artifact-sha }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Shared Build (${{ inputs.artifact-name }})
+    runs-on: ubuntu-latest
+    outputs:
+      artifact-name: ${{ steps.meta.outputs.artifact-name }}
+      artifact-sha: ${{ steps.meta.outputs.artifact-sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: ${{ inputs.node-version == '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+          cache: npm
+      - if: ${{ inputs.node-version != '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+      - name: Install dependencies
+        run: ${{ inputs.install-command }}
+      - name: Build immutable bundle
+        run: ${{ inputs.build-command }}
+      - name: Assemble combined artifact bundle
+        if: ${{ inputs.assemble-command != '' }}
+        run: ${{ inputs.assemble-command }}
+      - name: Record artifact provenance
+        id: meta
+        run: |
+          echo "artifact-name=${{ inputs.artifact-name }}" >> "$GITHUB_OUTPUT"
+          echo "artifact-sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+      - name: Upload immutable build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.artifact-path }}
+          retention-days: ${{ inputs.retention-days }}
+          if-no-files-found: ${{ inputs.if-no-files-found }}

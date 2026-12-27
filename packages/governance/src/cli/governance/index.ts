@@ -1,3 +1,4 @@
+export { handleAuditPublishSafety } from './publishSafetyController.ts';
 export { handleCheckChangeset } from './changesetController.ts';
 export { handleRenderChecklist } from './checklistController.ts';
 export {

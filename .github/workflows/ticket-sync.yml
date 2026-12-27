@@ -6,6 +6,7 @@ on:
   pull_request:
     types: [opened, reopened, closed]
   schedule:
+    - cron: "*/30 * * * *"
     - cron: "0 14 * * *"
   workflow_dispatch:
     inputs:
@@ -23,6 +24,21 @@ on:
         required: false
         default: false
         type: boolean
+      board_upsert_dry_run:
+        description: Report missing ProjectV2 board items without mutating boards
+        required: false
+        default: false
+        type: boolean
+      board_upsert_owners:
+        description: Comma-separated GitHub owners to scan during board-upsert
+        required: false
+        default: "bbcawodu,build-once-spa,openwebclient"
+        type: string
+      board_upsert_states:
+        description: Issue states to scan during board-upsert (OPEN or OPEN,CLOSED)
+        required: false
+        default: "OPEN"
+        type: string
 
 permissions:
   contents: read
@@ -65,8 +81,21 @@ jobs:
       gov-cli: npx --yes @build-once-spa/governance@0.20.0
     secrets: inherit
 
-  delivery-parity:
+  board-upsert:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/reusable-ticket-sync.yml
+    with:
+      mode: board-upsert
+      project-ids: 'PVT_kwHOAPuoJM4BwLXn,PVT_kwDOFg34Xs4BwLwu,PVT_kwDOFg35Hc4BwLwt'
+      board-upsert-owners: ${{ inputs.board_upsert_owners || 'bbcawodu,build-once-spa,openwebclient' }}
+      board-upsert-states: ${{ inputs.board_upsert_states || 'OPEN' }}
+      dry-run: ${{ inputs.board_upsert_dry_run == true }}
+      run-install: true
+      gov-cli: node --conditions=@openclient/source packages/governance/bin/cli.mjs
+    secrets: inherit
+
+  delivery-parity:
+    if: (github.event_name == 'schedule' && github.event.schedule != '*/30 * * * *') || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/reusable-ticket-sync.yml
     with:
       mode: delivery-status-sync
@@ -77,7 +106,7 @@ jobs:
     secrets: inherit
 
   priority-score:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'schedule' && github.event.schedule != '*/30 * * * *') || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/reusable-ticket-sync.yml
     with:
       mode: priority-score-sync
@@ -88,7 +117,7 @@ jobs:
     secrets: inherit
 
   weekly-drift-audit:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'schedule' && github.event.schedule != '*/30 * * * *') || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/reusable-ticket-sync.yml
     with:
       mode: drift-audit
