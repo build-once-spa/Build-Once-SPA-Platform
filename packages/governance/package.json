@@ -19,72 +19,72 @@
   "imports": {
     "#changeset/*.ts": {
       "@openclient/source": "./src/changeset/*.ts",
-      "types": "./src/changeset/*.ts",
+      "types": "./dist/changeset/*.d.ts",
       "default": "./dist/changeset/*.js"
     },
     "#cli/*.ts": {
       "@openclient/source": "./src/cli/*.ts",
-      "types": "./src/cli/*.ts",
+      "types": "./dist/cli/*.d.ts",
       "default": "./dist/cli/*.js"
     },
     "#config/*.ts": {
       "@openclient/source": "./src/config/*.ts",
-      "types": "./src/config/*.ts",
+      "types": "./dist/config/*.d.ts",
       "default": "./dist/config/*.js"
     },
     "#context/*.ts": {
       "@openclient/source": "./src/context/*.ts",
-      "types": "./src/context/*.ts",
+      "types": "./dist/context/*.d.ts",
       "default": "./dist/context/*.js"
     },
     "#coverage-gate/*.ts": {
       "@openclient/source": "./src/coverage-gate/*.ts",
-      "types": "./src/coverage-gate/*.ts",
+      "types": "./dist/coverage-gate/*.d.ts",
       "default": "./dist/coverage-gate/*.js"
     },
     "#handoff/*.ts": {
       "@openclient/source": "./src/handoff/*.ts",
-      "types": "./src/handoff/*.ts",
+      "types": "./dist/handoff/*.d.ts",
       "default": "./dist/handoff/*.js"
     },
     "#lint/*.ts": {
       "@openclient/source": "./src/lint/*.ts",
-      "types": "./src/lint/*.ts",
+      "types": "./dist/lint/*.d.ts",
       "default": "./dist/lint/*.js"
     },
     "#mcp/*.ts": {
       "@openclient/source": "./src/mcp/*.ts",
-      "types": "./src/mcp/*.ts",
+      "types": "./dist/mcp/*.d.ts",
       "default": "./dist/mcp/*.js"
     },
     "#parallel/*.ts": {
       "@openclient/source": "./src/parallel/*.ts",
-      "types": "./src/parallel/*.ts",
+      "types": "./dist/parallel/*.d.ts",
       "default": "./dist/parallel/*.js"
     },
     "#polyglot/*.ts": {
       "@openclient/source": "./src/polyglot/*.ts",
-      "types": "./src/polyglot/*.ts",
+      "types": "./dist/polyglot/*.d.ts",
       "default": "./dist/polyglot/*.js"
     },
     "#pr/*.ts": {
       "@openclient/source": "./src/pr/*.ts",
-      "types": "./src/pr/*.ts",
+      "types": "./dist/pr/*.d.ts",
       "default": "./dist/pr/*.js"
     },
     "#rfc/*.ts": {
       "@openclient/source": "./src/rfc/*.ts",
-      "types": "./src/rfc/*.ts",
+      "types": "./dist/rfc/*.d.ts",
       "default": "./dist/rfc/*.js"
     },
     "#scaffolds/*.ts": {
       "@openclient/source": "./src/scaffolds/*.ts",
-      "types": "./src/scaffolds/*.ts",
+      "types": "./dist/scaffolds/*.d.ts",
       "default": "./dist/scaffolds/*.js"
     },
     "#tracker/*.ts": {
       "@openclient/source": "./src/tracker/*.ts",
-      "types": "./src/tracker/*.ts",
+      "types": "./dist/tracker/*.d.ts",
       "default": "./dist/tracker/*.js"
     }
   },
@@ -95,7 +95,7 @@
     "README.md"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "build": "tsc",
     "test": "node --conditions=@openclient/source --test src/__tests__/*.test.ts src/*/__tests__/*.test.ts src/*/*/__tests__/*.test.ts"
   },

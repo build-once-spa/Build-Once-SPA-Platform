@@ -15,7 +15,7 @@
   "imports": {
     "#cdk-spa-preview/*": {
       "@openclient/source": "./src/*.ts",
-      "types": "./src/*.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },

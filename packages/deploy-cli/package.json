@@ -23,7 +23,7 @@
     },
     "#deploy-cli/*": {
       "@openclient/source": "./src/*.ts",
-      "types": "./src/*.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
@@ -33,7 +33,7 @@
     "src"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "build": "tsc",
     "test": "node --test src/__tests__/*.test.ts"
   },

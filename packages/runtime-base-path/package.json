@@ -19,7 +19,7 @@
   "imports": {
     "#runtime-base-path/*": {
       "@openclient/source": "./src/*.ts",
-      "types": "./src/*.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
@@ -29,7 +29,7 @@
     "src"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "build": "tsc && tsc -p tsconfig.legacy.json",
     "build:legacy": "tsc -p tsconfig.legacy.json",
     "test": "node --test src/__tests__/*.test.ts"
