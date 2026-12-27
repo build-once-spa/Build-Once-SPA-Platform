@@ -1,0 +1,127 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import type * as TsModule from 'typescript';
+import type { ResolvedLintStructureConfig } from '../config/structurePolicyTypes.ts';
+import { findSourceDirectories, isAllowedLintFile, isTestFileName } from './lintPathUtils.ts';
+import { checkStrictTsConfig } from './tsconfigCheck.ts';
+
+/** Per-file LOC and exported-class summary collected during lint scanning. */
+export interface FileStructureMetric {
+  readonly relPath: string;
+  readonly isTest: boolean;
+  readonly loc: number;
+  readonly exportedClasses: number;
+}
+
+const TOP_LEVEL_INTEGRATION_TEST_RE = /(?:e2e|integration|wire|cdk|live|smoke|contract)/i;
+
+function checkDirectoryStructure(
+  rootDir: string,
+  skipDirs: ReadonlySet<string>,
+  allowedDirs: ReadonlySet<string>,
+  policy: ResolvedLintStructureConfig,
+): string[] {
+  const hits: string[] = [];
+  const dirs = findSourceDirectories(rootDir, policy.sourceRoots, skipDirs, allowedDirs);
+
+  for (const { dir, relDir, isRoot } of dirs) {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    const tsFiles = entries.filter(
+      (e) => e.isFile() && e.name.endsWith('.ts') && !e.name.endsWith('.d.ts') && !isTestFileName(e.name),
+    );
+    const subdirs = entries.filter(
+      (e) => e.isDirectory() && !skipDirs.has(e.name) && !e.name.startsWith('__'),
+    );
+
+    if (!isRoot && policy.requireBarrels && tsFiles.length > 0 && !tsFiles.some((e) => e.name === 'index.ts')) {
+      hits.push(`${relDir}: missing barrel index.ts (RFC-001-BARREL-EXPORTS)`);
+    }
+
+    if (policy.noSiblingShims) {
+      for (const sub of subdirs) {
+        if (sub.name !== 'index' && tsFiles.some((e) => e.name === `${sub.name}.ts`)) {
+          hits.push(`${relDir}/${sub.name}.ts: duplicate sibling shim alongside ${relDir}/${sub.name}/ (RFC-001-NO-SIBLING-SHIMS)`);
+        }
+      }
+    }
+
+    const nonIndexCount = tsFiles.filter((e) => e.name !== 'index.ts').length;
+    if (policy.maxFilesPerDir > 0 && nonIndexCount > policy.maxFilesPerDir) {
+      hits.push(`${relDir}: flat directory sprawl (${nonIndexCount} non-test .ts files exceeds ${policy.maxFilesPerDir}; RFC-001-COHESIVE-DIR-BOUNDARIES)`);
+    }
+  }
+
+  return hits;
+}
+
+function checkTopLevelTests(
+  dir: string,
+  rootDir: string,
+  skipDirs: ReadonlySet<string>,
+  allowedFiles: ReadonlySet<string>,
+  hits: string[],
+): void {
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return;
+
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (skipDirs.has(entry.name)) continue;
+
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      checkTopLevelTests(full, rootDir, skipDirs, allowedFiles, hits);
+      continue;
+    }
+
+    if (!isTestFileName(entry.name) || TOP_LEVEL_INTEGRATION_TEST_RE.test(entry.name)) continue;
+    const rel = path.relative(rootDir, full).replace(/\\/g, '/');
+    if (!isAllowedLintFile(rel, allowedFiles)) {
+      hits.push(`${rel}: unit test in top-level tests/ should be co-located under __tests__/ (RFC-001-COLOCATED-UNIT-TESTS)`);
+    }
+  }
+}
+
+/** Counts top-level exported class declarations in a TypeScript SourceFile. */
+export function countExportedClasses(ts: typeof TsModule, sf: TsModule.SourceFile): number {
+  let count = 0;
+
+  for (const stmt of sf.statements) {
+    if (!ts.isClassDeclaration(stmt) || !ts.canHaveModifiers(stmt)) continue;
+    if (ts.getModifiers(stmt)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) count += 1;
+  }
+
+  return count;
+}
+
+/** Checks RFC-001 LOC ceilings, class cohesion, barrels, sibling shims, tsconfig strictness, and test layout. */
+export function checkRepoStructure(
+  ts: typeof TsModule,
+  rootDir: string,
+  metrics: readonly FileStructureMetric[],
+  skipDirs: ReadonlySet<string>,
+  policy: ResolvedLintStructureConfig,
+): string[] {
+  if (policy.mode === 'off') return [];
+
+  const allowedFiles = new Set(policy.allowedFiles);
+  const allowedDirs = new Set(policy.allowedDirs.map((d) => d.replace(/\\/g, '/')));
+  const hits: string[] = [];
+
+  for (const m of metrics) {
+    if (m.isTest || isAllowedLintFile(m.relPath, allowedFiles)) continue;
+
+    if (policy.hardMaxLoc > 0 && m.loc > policy.hardMaxLoc) {
+      hits.push(`${m.relPath}:1: file has ${m.loc} LOC (exceeds ${policy.hardMaxLoc} LOC hard ceiling; RFC-001-MODULARITY-CEILING)`);
+    } else if (policy.softMaxLoc > 0 && m.loc > policy.softMaxLoc) {
+      hits.push(`${m.relPath}:1: file has ${m.loc} LOC (exceeds ${policy.softMaxLoc} LOC target; RFC-001-MODULARITY-TARGET)`);
+    }
+
+    if (policy.oneClassPerFile && m.exportedClasses > 1) {
+      hits.push(`${m.relPath}:1: file exports ${m.exportedClasses} classes (max 1 per file; RFC-001-ONE-CLASS-PER-FILE)`);
+    }
+  }
+
+  hits.push(...checkDirectoryStructure(rootDir, skipDirs, allowedDirs, policy));
+  if (policy.requireColocatedUnitTests) checkTopLevelTests(path.join(rootDir, 'tests'), rootDir, skipDirs, allowedFiles, hits);
+  hits.push(...checkStrictTsConfig(ts, rootDir, policy));
+  return hits;
+}

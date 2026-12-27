@@ -27,3 +27,56 @@ export function isAllowedLintFile(relPath: string, allowedSet: ReadonlySet<strin
 
   return allowedSet.has(base) || allowedSet.has(norm) || allowedSet.has(tailTwo);
 }
+
+/** Returns true when a filename represents a `.test.*` or `.spec.*` test file. */
+export function isTestFileName(name: string): boolean {
+  return name.includes('.test.') || name.includes('.spec.');
+}
+
+function collectSourceSubdirs(
+  dir: string,
+  rootDir: string,
+  isRoot: boolean,
+  skipDirs: ReadonlySet<string>,
+  allowedDirs: ReadonlySet<string>,
+  out: Array<{ dir: string; relDir: string; isRoot: boolean }>,
+): void {
+  const relDir = path.relative(rootDir, dir).replace(/\\/g, '/');
+  if (allowedDirs.has(relDir)) return;
+
+  out.push({ dir, relDir, isRoot });
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || skipDirs.has(entry.name) || entry.name.startsWith('__')) continue;
+    collectSourceSubdirs(path.join(dir, entry.name), rootDir, false, skipDirs, allowedDirs, out);
+  }
+}
+
+/** Discovers non-test source directories under configured `sourceRoots` (`src`, `packages/<pkg>/src`). */
+export function findSourceDirectories(
+  rootDir: string,
+  sourceRoots: readonly string[],
+  skipDirs: ReadonlySet<string>,
+  allowedDirs: ReadonlySet<string>,
+): Array<{ dir: string; relDir: string; isRoot: boolean }> {
+  const dirs: Array<{ dir: string; relDir: string; isRoot: boolean }> = [];
+
+  for (const rootName of sourceRoots) {
+    const base = path.join(rootDir, rootName);
+    if (!fs.existsSync(base) || !fs.statSync(base).isDirectory()) continue;
+
+    if (rootName === 'packages') {
+      for (const pkg of fs.readdirSync(base, { withFileTypes: true })) {
+        if (!pkg.isDirectory() || skipDirs.has(pkg.name)) continue;
+        const pkgSrc = path.join(base, pkg.name, 'src');
+        if (fs.existsSync(pkgSrc) && fs.statSync(pkgSrc).isDirectory()) {
+          collectSourceSubdirs(pkgSrc, rootDir, true, skipDirs, allowedDirs, dirs);
+        }
+      }
+      continue;
+    }
+
+    collectSourceSubdirs(base, rootDir, true, skipDirs, allowedDirs, dirs);
+  }
+
+  return dirs;
+}

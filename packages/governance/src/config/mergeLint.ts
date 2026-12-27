@@ -1,5 +1,6 @@
 import type { LintSiblingPathsConfig } from './lintPolicyTypes.ts';
 import type { LintStrictHygieneConfig } from './strictLintPolicyTypes.ts';
+import type { LintStructureConfig } from './structurePolicyTypes.ts';
 import { mergeEmptyDirsConfig } from './mergeEmptyDirs.ts';
 import type { GovernanceConfig, ResolvedGovernanceConfig } from './types.ts';
 
@@ -43,6 +44,29 @@ function mergeStrictHygiene(
   };
 }
 
+function mergeStructureConfig(
+  base: ResolvedGovernanceConfig['lint']['structure'],
+  override?: LintStructureConfig,
+): ResolvedGovernanceConfig['lint']['structure'] {
+  if (!override) return base;
+
+  return {
+    mode: override.mode ?? base.mode,
+    softMaxLoc: override.softMaxLoc ?? base.softMaxLoc,
+    hardMaxLoc: override.hardMaxLoc ?? base.hardMaxLoc,
+    requireBarrels: override.requireBarrels ?? base.requireBarrels,
+    noSiblingShims: override.noSiblingShims ?? base.noSiblingShims,
+    oneClassPerFile: override.oneClassPerFile ?? base.oneClassPerFile,
+    maxFilesPerDir: override.maxFilesPerDir ?? base.maxFilesPerDir,
+    strictTsConfig: override.strictTsConfig ?? base.strictTsConfig,
+    requiredTsCompilerFlags: override.requiredTsCompilerFlags ?? base.requiredTsCompilerFlags,
+    requireColocatedUnitTests: override.requireColocatedUnitTests ?? base.requireColocatedUnitTests,
+    sourceRoots: override.sourceRoots ?? base.sourceRoots,
+    allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
+    allowedDirs: dedupeStrings(base.allowedDirs, override.allowedDirs),
+  };
+}
+
 /** Merges parameterized AST lint and sibling-path hygiene configuration blocks. */
 export function mergeLintConfig(
   base: ResolvedGovernanceConfig['lint'],
@@ -68,5 +92,6 @@ export function mergeLintConfig(
     emptyDirs: mergeEmptyDirsConfig(base.emptyDirs, override.emptyDirs),
     siblingPaths: mergeSiblingPaths(base.siblingPaths, override.siblingPaths),
     strictHygiene: mergeStrictHygiene(base.strictHygiene, override.strictHygiene),
+    structure: mergeStructureConfig(base.structure, override.structure),
   };
 }

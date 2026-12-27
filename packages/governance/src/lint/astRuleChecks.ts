@@ -63,7 +63,7 @@ export function collectCoreAstViolations(input: CoreAstCheckInput): string[] {
       violations.push(`${relPath}:${line}: forbidden framework import "${node.moduleSpecifier.text}"`);
     }
 
-    if (!inPlatform && ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression)) {
+    if (!isTest && !inPlatform && ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression)) {
       if (node.expression.text === 'navigator' && PLATFORM_NAV_PROPS.has(node.name.text)) {
         const msg =
           node.name.text === 'userAgent'
@@ -76,6 +76,7 @@ export function collectCoreAstViolations(input: CoreAstCheckInput): string[] {
     }
 
     if (
+      !isTest &&
       !inSelectors &&
       ts.isCallExpression(node) &&
       ts.isPropertyAccessExpression(node.expression) &&

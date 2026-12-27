@@ -3,7 +3,7 @@ import {
   formatCompactLint,
   formatCompactQuality,
 } from './compactFormatter.ts';
-import type { ResolvedLintStrictHygieneConfig } from '../config/strictLintPolicyTypes.ts';
+import type { StrictHygieneMode } from '../config/strictLintPolicyTypes.ts';
 import { checkRepoScaffolds, planRepoScaffolds } from '../scaffolds/index.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from './flagUtils.ts';
 import { createGovFailure, createGovSuccess } from './responses.ts';
@@ -11,14 +11,16 @@ import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
 
 export { handleRfcScore } from './rfcScoreController.ts';
 
-function resolveCliStrictHygiene(
-  base: ResolvedLintStrictHygieneConfig,
-  rawFlag: string | boolean | undefined,
-): ResolvedLintStrictHygieneConfig {
-  if (rawFlag === 'audit' || rawFlag === 'enforce' || rawFlag === 'off') {
-    return { ...base, mode: rawFlag };
+function resolveLintModeOverride<T extends { readonly mode: StrictHygieneMode }>(
+  base: T,
+  primaryFlag: string | boolean | undefined,
+  allFlag: string | boolean | undefined,
+): T {
+  const effective = primaryFlag ?? allFlag;
+  if (effective === 'audit' || effective === 'enforce' || effective === 'off') {
+    return { ...base, mode: effective };
   }
-  if (rawFlag === true && base.mode === 'off') {
+  if (effective === true && base.mode === 'off') {
     return { ...base, mode: 'enforce' };
   }
 
@@ -32,7 +34,7 @@ export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceC
     getOptionalFlag(event.flags, 'config'),
   );
   const cfg = loaded.config.lint;
-  const strictHygiene = resolveCliStrictHygiene(cfg.strictHygiene, event.flags['strict-hygiene']);
+  const allFlag = event.flags['strict-all'];
 
   const report = await event.services.runRfcLint({
     rootDir,
@@ -44,7 +46,8 @@ export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceC
     readability: cfg.readability,
     emptyDirs: cfg.emptyDirs,
     siblingPaths: cfg.siblingPaths,
-    strictHygiene,
+    strictHygiene: resolveLintModeOverride(cfg.strictHygiene, event.flags['strict-hygiene'], allFlag),
+    structure: resolveLintModeOverride(cfg.structure, event.flags['strict-structure'], allFlag),
   });
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;

@@ -16,6 +16,15 @@ export type {
   StrictHygieneMode,
 } from '../config/strictLintPolicyTypes.ts';
 export { checkSiblingRepoPaths, DEFAULT_SIBLING_PATHS_CONFIG } from './siblingPathCheck.ts';
+export { checkRepoStructure, countExportedClasses } from './structureCheck.ts';
+export type { FileStructureMetric } from './structureCheck.ts';
+export { checkStrictTsConfig } from './tsconfigCheck.ts';
+export { DEFAULT_STRUCTURE_CONFIG } from '../config/structurePolicyTypes.ts';
+export type {
+  LintStructureConfig,
+  ResolvedLintStructureConfig,
+  StructureCheckMode,
+} from '../config/structurePolicyTypes.ts';
 export type {
   LintSiblingPathsConfig,
   ResolvedLintSiblingPathsConfig,

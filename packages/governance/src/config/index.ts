@@ -17,6 +17,12 @@ export type {
   ResolvedLintStrictHygieneConfig,
   StrictHygieneMode,
 } from './strictLintPolicyTypes.ts';
+export { DEFAULT_STRUCTURE_CONFIG } from './structurePolicyTypes.ts';
+export type {
+  LintStructureConfig,
+  ResolvedLintStructureConfig,
+  StructureCheckMode,
+} from './structurePolicyTypes.ts';
 export {
   DEFAULT_AI_CONTEXT_CONFIG,
   DEFAULT_CHANGESET_POLICY,
