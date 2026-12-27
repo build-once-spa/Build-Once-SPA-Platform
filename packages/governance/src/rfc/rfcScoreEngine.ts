@@ -52,7 +52,7 @@ export async function runRfcScore(options: RfcScoreOptions): Promise<RfcScoreRep
     if (rule.engine === 'ast' && rule.astRule) astRuleMap.set(rule.astRule, rule);
   }
 
-  if (astRuleMap.size > 0 && targetFiles.some((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'))) {
+  if (astRuleMap.size > 0 && (options.allFiles || targetFiles.length > 0)) {
     const lintReport = await runRfcLint({
       rootDir: options.rootDir,
       skipDirs: options.skipDirs,
@@ -61,7 +61,11 @@ export async function runRfcScore(options: RfcScoreOptions): Promise<RfcScoreRep
 
     for (const violation of lintReport.violations) {
       const loc = parseViolationLocation(violation);
-      if (!targetSet.has(loc.file)) continue;
+      const inScope =
+        Boolean(options.allFiles) ||
+        targetSet.has(loc.file) ||
+        targetFiles.some((f) => f.startsWith(`${loc.file}/`));
+      if (!inScope) continue;
 
       const astKey = classifyAstViolation(violation);
       const rule = astKey ? astRuleMap.get(astKey) : undefined;
@@ -113,12 +117,16 @@ export async function runRfcScore(options: RfcScoreOptions): Promise<RfcScoreRep
     status = 'warn';
   }
 
+  const mechanicalRulesTotal = manifest.rules.filter((r) => r.engine !== 'semantic').length;
+  const semanticRulesTotal = manifest.rules.length - mechanicalRulesTotal;
+
   const report: RfcScoreReport = {
     ok, status, score, failUnder, warnUnder, warnOnly,
     manifestVersion: manifest.version, manifestSource: loaded.source, manifestSourceMode: loaded.sourceMode,
     target: options.target ? resolveTargetSpec(options.target) : undefined,
     sarifFindingsCount: polyglotAndSarif.sarifFindingsCount > 0 ? polyglotAndSarif.sarifFindingsCount : undefined,
-    filesEvaluated: targetFiles.length, mustFindings, shouldFindings, advisoryFindings,
+    filesEvaluated: targetFiles.length, mechanicalRulesTotal, semanticRulesTotal,
+    mustFindings, shouldFindings, advisoryFindings,
     advisoryNote: advisory.note, breakdown: buildRfcBreakdown(manifest.rules, findings), findings,
   };
 

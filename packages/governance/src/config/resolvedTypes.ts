@@ -64,6 +64,7 @@ export interface ResolvedGovernanceConfig {
     readonly rawBaseUrl: string;
     readonly manifestPath: string;
     readonly baseRef: string;
+    readonly allFiles: boolean;
     readonly failUnder: number;
     readonly warnUnder: number;
     readonly failOnMust: boolean;
