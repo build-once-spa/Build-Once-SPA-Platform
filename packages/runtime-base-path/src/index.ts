@@ -26,6 +26,15 @@ export {
   renderZeroFlashBootShell,
 } from './bootShell.ts';
 
+export {
+  DEFAULT_VERSION_LOADING_LABEL,
+  DEFAULT_VERSION_MANIFEST_PATH,
+  fetchVersionManifest,
+  formatVersionSummary,
+  type FetchVersionManifestOptions,
+  type VersionManifest,
+} from './versionManifest.ts';
+
 export type {
   AppRedirectOptions,
   BasePathPattern,

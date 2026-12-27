@@ -1,14 +1,9 @@
+import { escapeHtml } from '#shared';
 import { CLINICAL_PM_SCORECARD_COPY } from './abacPlainCopy.ts';
 import type { AbacPolicyDecision } from './types.ts';
 
 /** Escapes HTML special characters for safe Clinical Portal template interpolation. */
-export function escapeAbacHtml(raw: string): string {
-  return raw
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+export const escapeAbacHtml = escapeHtml;
 
 /** Renders the plain-English executive scorecard summarizing passed ABAC boundary checks. */
 export function renderAbacPmScorecard(

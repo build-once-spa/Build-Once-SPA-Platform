@@ -1,3 +1,4 @@
+import { escapeHtml } from '#shared';
 import { BIO_ICONS } from '#bio/components/bioInteractions';
 import {
   SLICE_DEPTH_RANGE,
@@ -8,9 +9,7 @@ import {
 import type { ColormapLut, SliceViewerSettings } from '#bio/shared/types';
 
 /** Escapes dynamic text safely before inserting into HTML templates. */
-export function escapeBioHtml(raw: string): string {
-  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+export const escapeBioHtml = escapeHtml;
 
 const LUT_OPTIONS: ReadonlyArray<{ readonly id: ColormapLut; readonly label: string }> = Object.freeze([
   { id: 'grayscale', label: 'Grayscale' },

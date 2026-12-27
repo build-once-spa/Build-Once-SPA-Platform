@@ -1,4 +1,8 @@
-import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
+import {
+  fetchVersionManifest,
+  formatVersionSummary,
+  resolveStaticAssetUrl,
+} from '@build-once-spa/runtime-base-path';
 import { createActionRunState } from '#shared';
 import { getPrincipalByIndex } from '../features/abac/index.ts';
 import type { PortalControllerState } from '../routes/cases/portalActionBindings.ts';
@@ -47,13 +51,6 @@ export function createInitialPortalState(activeMount: InstitutionMountProfile): 
 
 /** Fetches the stamped `version.json` commit SHA for the Clinical Portal mount. */
 export function fetchPortalVersionSha(realBasePath: string, onResolved: (sha: string) => void): void {
-  void globalThis
-    .fetch?.(resolveStaticAssetUrl('version.json', { basePath: realBasePath }))
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d: { commitSha?: string; releaseId?: string } | null) => {
-      onResolved(d ? `${(d.commitSha || '').slice(0, 8)} (${d.releaseId || 'stamped'})` : 'local-build-once-sha');
-    })
-    .catch(() => {
-      onResolved('offline-airgap-bundle');
-    });
+  void fetchVersionManifest({ basePath: realBasePath })
+    .then((manifest) => onResolved(formatVersionSummary(manifest, 'local-build-once-sha')));
 }
