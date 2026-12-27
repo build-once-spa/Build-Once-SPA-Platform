@@ -1,3 +1,4 @@
+import { escapeHtml } from '#shared';
 import type {
   ChartViewMode,
   HierarchyDeskSummary,
@@ -7,9 +8,7 @@ import type {
 } from '#pnl/shared/types';
 
 /** Escapes dynamic text safely before injecting into HTML templates. */
-export function escapePnlHtml(raw: string): string {
-  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+export const escapePnlHtml = escapeHtml;
 
 /** Formats signed USD amounts with tabular-nums precision. */
 export function formatUsd(val: number): string {

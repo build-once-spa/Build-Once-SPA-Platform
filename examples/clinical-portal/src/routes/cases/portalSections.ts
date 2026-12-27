@@ -1,6 +1,7 @@
 import {
   DEFAULT_ARCHITECT_SITE_URL,
   DEFAULT_PLATFORM_REPO_URL,
+  escapeHtml,
   renderActionStatus,
   renderDemoThemeToggleButton,
   renderDogfoodTriggerButton,
@@ -16,9 +17,7 @@ import {
 import { PORTAL_ICONS } from '#portal/components/portalInteractions';
 
 /** Escapes HTML special characters for safe Clinical Portal template output. */
-export function escapePortalHtml(raw: string): string {
-  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+export const escapePortalHtml = escapeHtml;
 
 /** Renders the Clinical Portal topbar and mobile navigation drawer. */
 export function renderPortalTopbar(sector: string, dogfoodOpen: boolean): string {

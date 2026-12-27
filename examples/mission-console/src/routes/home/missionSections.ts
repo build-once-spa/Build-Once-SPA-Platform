@@ -2,6 +2,7 @@ import {
   DEFAULT_ARCHITECT_SITE_URL,
   DEFAULT_PLATFORM_REPO_URL,
   DEFAULT_SECURITY_PLANE_REPO_URL,
+  escapeHtml,
 } from '#shared';
 import { ENCLAVE_PM_SCORECARD_COPY, type EnclaveBoundaryVerdict } from '#mission/features/enclave-audit/index';
 import { renderFmvConsoleSection } from '#mission/features/fmv/index';
@@ -12,9 +13,7 @@ import type { MissionConsoleModel } from './types.ts';
 export { renderFmvConsoleSection };
 
 /** Escapes HTML special characters for safe template interpolation. */
-export function escapeMissionHtml(raw: string): string {
-  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
+export const escapeMissionHtml = escapeHtml;
 
 /** Renders the Sky-High 4-Enclave overview grid showing identical SHA-256 parity. */
 export function renderSkyHighEnclaveMatrix(vm: MissionConsoleModel): string {

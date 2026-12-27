@@ -1,3 +1,4 @@
+import { escapeHtml as esc } from '#shared';
 import { FMV_SOURCE_TABS } from '#mission/shared/data/missionCatalog';
 import {
   FMV_DURATION_SEC,
@@ -6,10 +7,6 @@ import {
   computeTelemetryAtTime,
 } from '#mission/shared/data/missionData';
 import { MISSION_ICONS } from '#mission/components/missionInteractions';
-
-function esc(raw: string): string {
-  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 function formatDurationClock(totalSec: number): string {
   const safe = Math.max(0, Math.round(totalSec));

@@ -1,3 +1,4 @@
+export { escapeHtml } from './domUtils.ts';
 export { bindContainerDisplayMatrix } from './bindDisplayMatrix.ts';
 export type {
   DisplayMatrixBindOptions,

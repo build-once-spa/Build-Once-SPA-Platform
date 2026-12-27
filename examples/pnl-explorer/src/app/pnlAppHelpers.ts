@@ -1,4 +1,8 @@
-import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
+import {
+  fetchVersionManifest,
+  formatVersionSummary,
+  resolveStaticAssetUrl,
+} from '@build-once-spa/runtime-base-path';
 import { runPnlNetworkProbe, type PnlNetworkProof } from '../shared/api/pnlNetworkProof.ts';
 import type { PnlFilterState } from '../shared/types.ts';
 
@@ -66,13 +70,6 @@ export function loadPnlLiveProof(
 
 /** Fetches the stamped `version.json` commit summary for the active `/finance/` mount. */
 export function fetchPnlVersionSha(realBasePath: string, onResolved: (sha: string) => void): void {
-  void globalThis
-    .fetch?.(resolveStaticAssetUrl('version.json', { basePath: realBasePath }))
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d: { commitSha?: string; releaseId?: string } | null) => {
-      onResolved(d ? `${(d.commitSha || '').slice(0, 8)} (${d.releaseId || 'stamped'})` : 'local-finance-sha');
-    })
-    .catch(() => {
-      onResolved('offline-bundle');
-    });
+  void fetchVersionManifest({ basePath: realBasePath })
+    .then((manifest) => onResolved(formatVersionSummary(manifest, 'local-finance-sha')));
 }

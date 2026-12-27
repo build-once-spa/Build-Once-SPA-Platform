@@ -1,4 +1,8 @@
-import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
+import {
+  DEFAULT_VERSION_LOADING_LABEL,
+  fetchVersionManifest,
+  formatVersionSummary,
+} from '@build-once-spa/runtime-base-path';
 import type { ClientRouter } from '@build-once-spa/client-router';
 import {
   createActionRunState,
@@ -97,7 +101,7 @@ export function createInitialMissionState(
     enclaveViewMode: isEnclaveRoute ? 'single-enclave' : 'sky-high-matrix',
     boundaryVerdicts: [],
     previewUnlocked: false,
-    versionSha: 'loading version.json...',
+    versionSha: DEFAULT_VERSION_LOADING_LABEL,
     activeSourceId: 'eo-daylight',
     activeClipLabel: initialClipLabel,
     activeObjectUrl: null,
@@ -126,13 +130,6 @@ export function createInitialMissionProof(): MissionNetworkProof {
 
 /** Fetches the stamped `version.json` commit SHA for the Mission Console mount. */
 export function fetchMissionVersionSha(realBasePath: string, onResolved: (sha: string) => void): void {
-  void globalThis
-    .fetch?.(resolveStaticAssetUrl('version.json', { basePath: realBasePath }))
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d: { commitSha?: string; releaseId?: string } | null) => {
-      onResolved(d ? `${(d.commitSha || '').slice(0, 8)} (${d.releaseId || 'stamped'})` : 'local-ato-sha');
-    })
-    .catch(() => {
-      onResolved('offline-airgap-sha');
-    });
+  void fetchVersionManifest({ basePath: realBasePath })
+    .then((manifest) => onResolved(formatVersionSummary(manifest, 'local-ato-sha')));
 }

@@ -18,6 +18,7 @@ export {
   bindContainerDisplayMatrix,
   containerWidthToScale,
   detectDisplayDeviceContext,
+  escapeHtml,
   isDisplayLayoutMode,
   parseLayoutQueryParams,
   resolveDisplayLayout,
