@@ -96,6 +96,7 @@ export default defineAgenticConfig({
 
 - **Composition order:** base packs load in `extends` order, then local `.ai/` sources; base cores precede local core, modules merge by name (later/local wins), and environment facts merge by text.
 - **Contract:** base core stays within headroom for both the `16,384 B` global budget and `8,192 B` workspace budget; modules carry anchored RFC rule IDs so registries/digests validate against composed modules. `manifest.json` pins the deterministic golden hash validated by `npm test`.
+- **Global module installation & clean-room tests:** configure `aiContext.install.directories` to sync `base-context/modules` (`~/.config/ai-context/base-modules`) and `.ai/modules` (`~/.config/ai-context/modules`) alongside compiled adapters, `registry.json`, and bundled skills so non-repo/Desktop sessions can resolve rule digests cleanly. Offline clean-room non-repo transfer regression checks run in `cleanRoomTransfer.test.ts` (set `RUN_LIVE_OPENCODE_EVAL=1` to run the dual-mode live OpenCode evaluation).
 - **Exports:** `AGENTIC_BASE_CONTEXT_DIR` (absolute packed directory path; resolves correctly from `src/` and `dist/`) and `resolveAgenticBaseContextDir()` (throws if the packaged asset is missing).
 
 ### Exported Interfaces & Functions

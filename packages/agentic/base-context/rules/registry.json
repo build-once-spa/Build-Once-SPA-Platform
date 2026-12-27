@@ -124,8 +124,8 @@
     {
       "id": "BASE-WORKLOG-DOCS-10",
       "scope": "global",
-      "tier": "SHOULD",
-      "title": "Visible Checkpoints, Clickable References, and Merge Queues",
+      "tier": "MUST",
+      "title": "Visible Running/Why/Result/Next Checkpoints, Clickable References, and Merge Queues",
       "cues": [
         "ALWAYS",
         "DOCS",

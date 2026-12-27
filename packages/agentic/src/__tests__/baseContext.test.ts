@@ -113,8 +113,15 @@ describe('bundled base context pack', () => {
 
   it('should keep the always-loaded base core within the headroom for both 16,384 B and 8,192 B packs', () => {
     const dir = resolveAgenticBaseContextDir();
-    const coreBytes = fs.statSync(path.join(dir, 'core.md')).size;
+    const core = fs.readFileSync(path.join(dir, 'core.md'), 'utf8');
+    const coreBytes = Buffer.byteLength(core, 'utf8');
     assert.ok(coreBytes <= 2400, `base core ${coreBytes} B must leave >= 5,792 B for workspace overlays`);
+    for (const ruleId of [
+      'RFC-004-PLAN-TICKET-GATE',
+      'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY',
+    ]) {
+      assert.equal(core.includes(ruleId), true, `base core.md must surface ${ruleId}`);
+    }
   });
 
   it('should expose the bundled base rule registry with valid module anchors and zero private paths', async () => {
