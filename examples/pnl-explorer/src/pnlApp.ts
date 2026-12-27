@@ -1,4 +1,4 @@
-import { resolveBasePath } from '@build-once-spa/runtime-base-path';
+import { createClientRouter } from '@build-once-spa/client-router';
 import {
   FINANCE_GLOSSARY,
   applyDemoTheme,
@@ -50,7 +50,9 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
 
   const dataset = generatePnlDatasets(DEFAULT_TICK_COUNT);
   const deskPivot = buildHierarchyPivot(dataset.columnar);
-  const realBasePath = resolveBasePath();
+  const router = createClientRouter();
+  const realBasePath = router.basePath;
+  const initialRoute = router.resolveCurrent();
   const filter = createInitialPnlFilter();
 
   let chartMode: ChartViewMode = 'split';
@@ -73,7 +75,7 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
     cleanupTheme();
     disposeVirtual();
 
-    const browserPathname = typeof location !== 'undefined' ? location.pathname : realBasePath;
+    const browserPathname = initialRoute.href ?? realBasePath;
     const aggregation = aggregateColumnarStore(dataset.columnar, filter);
     const filteredIndices = buildFilteredSortedIndices(dataset.columnar, filter);
 

@@ -1,25 +1,24 @@
+import type { ClientRouter } from '@build-once-spa/client-router';
 import { evaluateEnclaveBoundaryProbe, runAllEnclaveBoundaryAudit } from './enclaveAudit.ts';
 import type { MissionConsoleState } from './fmv/index.ts';
 import { FMV_SOURCE_TABS } from './missionCatalog.ts';
 import { ENCLAVE_PROFILES, computeDefenseRoi } from './missionData.ts';
+import { buildMissionEnclaveHref, type MissionRouteView } from './missionRouter.ts';
 
 /** Builds a hash-prefixed enclave route anchored to the active host base path. */
 export function buildEnclaveBrowserPath(realBasePath: string, enclaveId: string): string {
-  const base = realBasePath === '/' ? '' : realBasePath.replace(/\/+$/, '');
-  return `${base}/#/enclave/${enclaveId}`;
+  return buildMissionEnclaveHref(enclaveId, { override: realBasePath });
 }
 
 /** Wires enclave view toggles, promotion stages, security boundary probes, and FMV source tabs. */
 export function bindMissionEnclaveActions(
   rootEl: HTMLElement,
   state: MissionConsoleState,
-  realBasePath: string,
+  router: Pick<ClientRouter<MissionRouteView>, 'navigate'>,
   render: () => void,
 ): void {
   const pushEnclaveUrl = (enclaveId: string): void => {
-    if (typeof history !== 'undefined' && typeof history.pushState === 'function') {
-      history.pushState({ enclaveId }, '', buildEnclaveBrowserPath(realBasePath, enclaveId));
-    }
+    router.navigate(`/enclave/${encodeURIComponent(enclaveId)}`);
   };
 
   rootEl.querySelectorAll<HTMLButtonElement>('button[data-enclave-view]').forEach((b) => {

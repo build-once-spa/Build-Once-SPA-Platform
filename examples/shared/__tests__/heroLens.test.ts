@@ -27,4 +27,42 @@ describe('examples/shared heroLens', () => {
     );
     assert.ok(html.includes('Why this matters to a CTO'));
   });
+
+  it('syncs ?lens through the shared query helper preserving other params, hash, and history state', () => {
+    const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+    const replaced: Array<{ readonly data: unknown; readonly url: string | URL | null | undefined }> = [];
+    const mockWindow = {
+      location: {
+        pathname: '/portal/',
+        search: '?lens=staff&keep=1',
+        hash: '#top',
+        protocol: 'https:',
+        href: 'https://example.com/portal/?lens=staff&keep=1#top',
+        origin: 'https://example.com',
+        replace() {},
+        assign() {},
+      },
+      history: {
+        state: { persisted: true },
+        pushState() {},
+        replaceState: (data: unknown, _unused: string, url?: string | URL | null) => {
+          replaced.push({ data, url });
+        },
+      },
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    Object.defineProperty(globalThis, 'window', { value: mockWindow, configurable: true, writable: true });
+    try {
+      persistDemoLens('cto');
+    } finally {
+      if (originalWindow === undefined) {
+        Reflect.deleteProperty(globalThis, 'window');
+      } else {
+        Object.defineProperty(globalThis, 'window', originalWindow);
+      }
+    }
+
+    assert.deepEqual(replaced, [{ data: { persisted: true }, url: '/portal/?lens=cto&keep=1#top' }]);
+  });
 });

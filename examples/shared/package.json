@@ -12,5 +12,8 @@
   },
   "imports": {
     "#shared/*": "./*.ts"
+  },
+  "dependencies": {
+    "@build-once-spa/client-router": "0.1.0"
   }
 }

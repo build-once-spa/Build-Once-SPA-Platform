@@ -1,4 +1,5 @@
-import type { RolePerspectiveId, RolePerspectiveTab } from './layoutDogfood/index.ts';
+import { parseQuery, syncQueryParam } from '@build-once-spa/client-router';
+import type { RolePerspectiveId, RolePerspectiveTab } from './layoutDogfood/types.ts';
 
 /** Browser localStorage key persisting the selected stakeholder persona lens across demos. */
 export const DEMO_LENS_STORAGE_KEY = 'bos-demo-lens';
@@ -31,8 +32,8 @@ export function parseLensParam(raw: string | null | undefined): RolePerspectiveI
 export function resolveInitialDemoLens(search?: string): RolePerspectiveId {
   const queryText = search ?? (typeof location !== 'undefined' ? location.search : '');
   if (queryText) {
-    const params = new URLSearchParams(queryText.startsWith('?') ? queryText.slice(1) : queryText);
-    const fromQuery = parseLensParam(params.get('lens'));
+    const params = parseQuery(queryText);
+    const fromQuery = parseLensParam(params['lens'] ?? null);
     if (fromQuery) return fromQuery;
   }
 
@@ -48,29 +49,20 @@ export function resolveInitialDemoLens(search?: string): RolePerspectiveId {
   return 'staff';
 }
 
-/** Persists the active persona lens to `localStorage` and updates `?lens=<id>` via `history.replaceState`. */
-export function persistDemoLens(role: RolePerspectiveId): void {
-  let stored = false;
+function storeDemoLens(role: RolePerspectiveId): void {
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(DEMO_LENS_STORAGE_KEY, role);
-      stored = true;
     }
   } catch {
-    stored = false;
-  }
-
-  if (typeof window === 'undefined' || typeof history === 'undefined' || typeof history.replaceState !== 'function') {
     return;
   }
+}
 
-  try {
-    const url = new URL(window.location.href);
-    url.searchParams.set('lens', role);
-    history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
-  } catch {
-    if (!stored) return;
-  }
+/** Persists the active persona lens to `localStorage` and updates `?lens=<id>` via shared query sync. */
+export function persistDemoLens(role: RolePerspectiveId): void {
+  storeDemoLens(role);
+  syncQueryParam('lens', role);
 }
 
 /** Renders the whisper-quiet single-row `Viewing as:` hero lens switcher + 1-sentence role callout. */

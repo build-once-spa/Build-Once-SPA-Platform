@@ -22,6 +22,7 @@
     "packages/governance/**",
     "packages/npm-publisher/**",
     "packages/runtime-base-path/**",
+    "packages/client-router/**",
     "packages/vite-adapter/**"
   ]
 }

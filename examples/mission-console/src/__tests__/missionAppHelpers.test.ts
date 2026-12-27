@@ -4,10 +4,12 @@ import {
   buildMissionViewModel,
   createInitialMissionProof,
   createInitialMissionState,
+  ensureInitialEnclaveRoute,
   fetchMissionVersionSha,
   getDefaultEnclave,
   resolveMissionEnclaveUrls,
 } from '../missionAppHelpers.ts';
+import { createMissionRouter } from '../missionRouter.ts';
 import {
   createGuidedTourState,
   createInitialDogfoodState,
@@ -46,5 +48,32 @@ describe('examples/mission-console missionAppHelpers', () => {
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it('stamps the initial enclave route through the shared hash router only when missing', () => {
+    const replaced: Array<string | URL | null | undefined> = [];
+    const location = { protocol: 'https:', pathname: '/defense/', search: '', hash: '' };
+    const router = createMissionRouter({
+      runtimeGlobal: {
+        __BUILD_ONCE_BASE_PATH__: '/defense',
+        location,
+        history: {
+          replaceState: (_data, _unused, url) => {
+            replaced.push(url);
+            if (typeof url === 'string') {
+              const hashIndex = url.indexOf('#');
+              location.hash = hashIndex >= 0 ? url.slice(hashIndex) : '';
+            }
+          },
+        },
+      },
+    });
+
+    ensureInitialEnclaveRoute('/defense', 'nipr-dev', router);
+    assert.deepEqual(replaced, ['/defense/#/enclave/nipr-dev']);
+    assert.equal(router.getCurrent().path, '/enclave/nipr-dev');
+
+    ensureInitialEnclaveRoute('/defense', 'nipr-dev', router);
+    assert.equal(replaced.length, 1);
   });
 });
