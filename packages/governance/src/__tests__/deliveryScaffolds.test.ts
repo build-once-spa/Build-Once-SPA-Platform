@@ -10,6 +10,7 @@ import {
   syncRepoScaffolds,
   checkRepoScaffolds,
 } from '../index.ts';
+import { renderRfcComplianceWorkflow } from '../scaffolds/index.ts';
 
 describe('delivery, rfc-compliance, and npm-publish repo scaffolds', () => {
   it('plans and syncs buildOnceDelivery DAG, rfcCompliance, npmPublish, and parallel mergeGate cleanly', () => {
@@ -94,5 +95,31 @@ describe('delivery, rfc-compliance, and npm-publish repo scaffolds', () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it('declares every input emitted by renderRfcComplianceWorkflow inside reusable-rfc-compliance.yml', () => {
+    const workflowPath = path.resolve(
+      import.meta.dirname,
+      '../../../../.github/workflows/reusable-rfc-compliance.yml',
+    );
+    const reusableYml = fs.readFileSync(workflowPath, 'utf8');
+    const rendered = renderRfcComplianceWorkflow({
+      configPath: 'build-once-spa.config.ts',
+      rfcRef: 'v2.46',
+      allFiles: true,
+      govCli: 'npx --yes @build-once-spa/governance@0.19.2',
+    });
+
+    const emittedKeys = [...rendered.matchAll(/^ {6}([a-z0-9-]+):/gm)]
+      .map((m) => m[1])
+      .filter((k): k is string => typeof k === 'string');
+    assert.deepEqual(emittedKeys, ['config-path', 'rfc-ref', 'all-files', 'gov-cli']);
+
+    for (const key of emittedKeys) {
+      assert.match(reusableYml, new RegExp(`^ {6}${key}:$`, 'm'));
+    }
+    assert.ok(
+      reusableYml.includes('if [ "${{ inputs.all-files }}" = "true" ]; then EXTRA="$EXTRA --all-files"; fi'),
+    );
   });
 });
