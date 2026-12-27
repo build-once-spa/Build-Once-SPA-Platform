@@ -1,12 +1,8 @@
+import { DEFAULT_SCAFFOLD_CLI, DEFAULT_SCAFFOLD_REFS } from './defaults.ts';
 import type {
   RepoBuildOnceFirebaseTarget,
   RepoBuildOncePagesTarget,
-} from './deliveryScaffoldTypes.ts';
-
-const DEFAULT_FB_REF = 'build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-firebase-hosting-deploy.yml@main';
-const DEFAULT_STATIC_REF = 'build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-static-deploy.yml@main';
-const DEFAULT_DEPLOY_CLI = 'npx --yes @build-once-spa/deploy-cli@0.5.10';
-const DEFAULT_GOV_CLI = 'npx --yes @build-once-spa/governance@0.18.0';
+} from './types/index.ts';
 
 const q = (value: string): string => `'${value.replace(/'/g, "''")}'`;
 
@@ -32,14 +28,14 @@ export function buildFirebaseDeployJobLines(
   if (fb.verifyIgnoreUrlPattern !== undefined) {
     withEntries.push(`      verify-ignore-url-pattern: ${q(fb.verifyIgnoreUrlPattern)}`);
   }
-  withEntries.push(`      deploy-cli: ${fb.deployCli ?? DEFAULT_DEPLOY_CLI}`);
-  withEntries.push(`      gov-cli: ${fb.govCli ?? DEFAULT_GOV_CLI}`);
+  withEntries.push(`      deploy-cli: ${fb.deployCli ?? DEFAULT_SCAFFOLD_CLI.deployCli}`);
+  withEntries.push(`      gov-cli: ${fb.govCli ?? DEFAULT_SCAFFOLD_CLI.govCli}`);
 
   return [
     '  deploy-firebase:',
     '    needs: build-and-verify',
     "    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (always() && (needs.build-and-verify.result == 'success' || (github.event_name == 'pull_request' && github.event.action == 'closed'))) }}",
-    `    uses: ${fb.reusableRef ?? DEFAULT_FB_REF}`,
+    `    uses: ${fb.reusableRef ?? DEFAULT_SCAFFOLD_REFS.firebaseDeploy}`,
     '    with:',
     ...withEntries,
     '    secrets:',
@@ -72,14 +68,14 @@ export function buildPagesDeployJobsLines(
   if (pages.verifyIgnoreUrlPattern !== undefined) {
     withEntries.push(`      verify-ignore-url-pattern: ${q(pages.verifyIgnoreUrlPattern)}`);
   }
-  withEntries.push(`      deploy-cli: ${pages.deployCli ?? DEFAULT_DEPLOY_CLI}`);
-  withEntries.push(`      gov-cli: ${pages.govCli ?? DEFAULT_GOV_CLI}`);
+  withEntries.push(`      deploy-cli: ${pages.deployCli ?? DEFAULT_SCAFFOLD_CLI.deployCli}`);
+  withEntries.push(`      gov-cli: ${pages.govCli ?? DEFAULT_SCAFFOLD_CLI.govCli}`);
 
   const lines: string[] = [
     '  deploy-pages:',
     '    needs: build-and-verify',
     "    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
-    `    uses: ${pages.reusableRef ?? DEFAULT_STATIC_REF}`,
+    `    uses: ${pages.reusableRef ?? DEFAULT_SCAFFOLD_REFS.staticDeploy}`,
     '    with:',
     ...withEntries,
     '    secrets:',

@@ -1,10 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DEFAULT_GOVERNANCE_CONFIG } from './defaults.ts';
-import type { ConditionalPrBodySectionConfig } from './changesetPolicyTypes.ts';
-import { GOVERNANCE_PRESETS, mergeGovernanceConfig } from './presets.ts';
-import type { GovernanceConfig, ResolvedGovernanceConfig } from './types.ts';
+import { DEFAULT_GOVERNANCE_CONFIG } from './defaults/index.ts';
+import { GOVERNANCE_PRESETS, mergeGovernanceConfig } from './merge/index.ts';
+import type {
+  ConditionalPrBodySectionConfig,
+  GovernanceConfig,
+  ResolvedGovernanceConfig,
+} from './types/index.ts';
 
 /** Ordered list of config filenames searched in a repository root before falling back to `package.json`. */
 export const CONFIG_FILE_CANDIDATES: readonly string[] = Object.freeze([
@@ -20,6 +23,14 @@ export interface LoadedGovernanceConfig {
   readonly sourceKind: 'ts' | 'mjs' | 'json' | 'package-json' | 'default';
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isGovernanceConfig(value: unknown): value is GovernanceConfig {
+  return isRecord(value);
+}
+
 /** Identity helper providing full TypeScript autocomplete inside `build-once-spa.config.ts`. */
 export function defineGovernanceConfig(config: GovernanceConfig): GovernanceConfig {
   return config;
@@ -27,19 +38,25 @@ export function defineGovernanceConfig(config: GovernanceConfig): GovernanceConf
 
 async function importRawConfigFile(filePath: string): Promise<GovernanceConfig> {
   if (filePath.endsWith('.json')) {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8')) as GovernanceConfig;
+    const parsed: unknown = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (!isGovernanceConfig(parsed)) {
+      throw new Error(`Governance config at ${filePath} must be a JSON object.`);
+    }
+    return parsed;
   }
 
-  const mod = (await import(pathToFileURL(filePath).href)) as {
-    default?: GovernanceConfig | (() => GovernanceConfig | Promise<GovernanceConfig>);
-  };
-  const exported = mod.default;
+  const mod: unknown = await import(pathToFileURL(filePath).href);
+  const exported: unknown = isRecord(mod) ? mod['default'] : undefined;
 
   if (typeof exported === 'function') {
-    return await exported();
+    const result: unknown = await exported();
+    if (!isGovernanceConfig(result)) {
+      throw new Error(`Governance config factory at ${filePath} must return a config object.`);
+    }
+    return result;
   }
 
-  if (!exported || typeof exported !== 'object') {
+  if (!isGovernanceConfig(exported)) {
     throw new Error(`Governance config at ${filePath} must default-export a config object.`);
   }
 
@@ -53,12 +70,11 @@ function readPackageJsonConfig(rootDir: string): {
   const pkgPath = path.join(rootDir, 'package.json');
   if (!fs.existsSync(pkgPath)) return null;
 
-  const parsed = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as {
-    buildOnceSpa?: GovernanceConfig;
-  };
-  if (!parsed.buildOnceSpa || typeof parsed.buildOnceSpa !== 'object') return null;
+  const parsed: unknown = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+  const rawConfig: unknown = isRecord(parsed) ? parsed['buildOnceSpa'] : undefined;
+  if (!isGovernanceConfig(rawConfig)) return null;
 
-  return { config: parsed.buildOnceSpa, sourcePath: pkgPath };
+  return { config: rawConfig, sourcePath: pkgPath };
 }
 
 async function resolveExtendedConfig(

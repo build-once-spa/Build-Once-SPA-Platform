@@ -25,7 +25,10 @@ function loadToolsJson(raw: string, cwd: string): readonly McpToolDescriptor[] {
     throw new Error('--tools-json must be a JSON array of McpToolDescriptor objects.');
   }
 
-  return parsed.filter((item): item is McpToolDescriptor => Boolean(item && typeof item === 'object' && typeof (item as { name?: unknown }).name === 'string'));
+  return parsed.filter(
+    (item): item is McpToolDescriptor =>
+      Boolean(item && typeof item === 'object' && 'name' in item && typeof item.name === 'string'),
+  );
 }
 
 function usageError(message: string): AgenticCliResponse {

@@ -1,0 +1,144 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { runRfcLint } from '#lint/rfcLint.ts';
+import { evaluatePolyglotAndSarifFindings } from '#polyglot/scoreBridge.ts';
+import { resolveTargetSpec } from '#polyglot/targetMatrix.ts';
+import { loadRfcManifest } from '../rfcManifestLoader.ts';
+import {
+  classifyAstViolation,
+  collectComplianceFiles,
+  evaluateNonAstRuleOnFile,
+  matchesGlobPatterns,
+  parseViolationLocation,
+} from '../rfcRuleEvaluator.ts';
+import { validateRfcRuleLifecycle } from '../rfcRuleLifecycle.ts';
+import type {
+  RfcRuleSpec,
+  RfcScoreFinding,
+  RfcScoreOptions,
+  RfcScoreReport,
+  RfcScoreStatus,
+} from '../types/index.ts';
+import { runRfcAiAdvisory } from './rfcAiAdvisory.ts';
+import {
+  buildRfcBreakdown,
+  computeDeterministicPenalty,
+  evaluateGraphCycleFindings,
+  evaluateProductSpecFindings,
+  writeRfcScoreArtifacts,
+} from './rfcScoreMetrics.ts';
+
+/** Evaluates a repository changeset against a synced executable RFC manifest and opt-in RFC-005 contract. */
+export async function runRfcScore(options: RfcScoreOptions): Promise<RfcScoreReport> {
+  const loaded = await loadRfcManifest(options);
+  const { manifest } = loaded;
+  const lifecycle = validateRfcRuleLifecycle(manifest);
+
+  if (!lifecycle.ok) {
+    throw new Error(`Invalid RFC manifest lifecycle metadata: ${lifecycle.errors.join('; ')}`);
+  }
+
+  const warnOnly = Boolean(options.warnOnly);
+  const failUnder = options.failUnder ?? manifest.defaultThresholds.failUnder;
+  const warnUnder = options.warnUnder ?? manifest.defaultThresholds.warnUnder;
+  const failOnMust = options.failOnMust ?? manifest.defaultThresholds.failOnMust;
+
+  const targetFiles = collectComplianceFiles(options);
+  const targetSet = new Set(targetFiles);
+  const findings: RfcScoreFinding[] = [];
+  const astRuleMap = new Map<string, RfcRuleSpec>();
+
+  for (const rule of manifest.rules) {
+    if (rule.engine === 'ast' && rule.astRule) astRuleMap.set(rule.astRule, rule);
+  }
+
+  if (astRuleMap.size > 0 && (options.allFiles || targetFiles.length > 0)) {
+    const lintReport = await runRfcLint({
+      rootDir: options.rootDir,
+      ...(options.skipDirs === undefined ? {} : { skipDirs: options.skipDirs }),
+      ...options.lintOptions,
+    });
+
+    for (const violation of lintReport.violations) {
+      const loc = parseViolationLocation(violation);
+      const inScope =
+        Boolean(options.allFiles) ||
+        targetSet.has(loc.file) ||
+        targetFiles.some((f) => f.startsWith(`${loc.file}/`));
+      if (!inScope) continue;
+
+      const astKey = classifyAstViolation(violation);
+      const rule = astKey ? astRuleMap.get(astKey) : undefined;
+      if (!rule || !matchesGlobPatterns(loc.file, rule.appliesTo, rule.exclude)) continue;
+
+      findings.push({
+        ruleId: rule.id, rfc: rule.rfc, section: rule.section, tier: rule.tier, engine: 'ast',
+        blocking: !warnOnly && rule.tier === 'MUST', file: loc.file, line: loc.line,
+        message: loc.message, why: rule.why, fixSuggestion: rule.fixSuggestion, docUrl: rule.docUrl, penalty: rule.weight,
+      });
+    }
+  }
+
+  for (const relPath of targetFiles) {
+    const full = path.join(options.rootDir, relPath);
+    if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) continue;
+    const content = fs.readFileSync(full, 'utf8');
+
+    for (const rule of manifest.rules) {
+      if (rule.engine !== 'file-metric' && rule.engine !== 'pattern') continue;
+      if (
+        rule.id === 'RFC-001-DOC-WORD-BUDGET' &&
+        options.docBudgetExcludeGlobs?.length &&
+        matchesGlobPatterns(relPath, options.docBudgetExcludeGlobs)
+      ) {
+        continue;
+      }
+      findings.push(...evaluateNonAstRuleOnFile(rule, relPath, content, warnOnly));
+    }
+  }
+
+  findings.push(...evaluateGraphCycleFindings(manifest.rules, targetFiles, options, warnOnly));
+  findings.push(...evaluateProductSpecFindings(options.rootDir, warnOnly));
+
+  const polyglotAndSarif = evaluatePolyglotAndSarifFindings(targetFiles, options, warnOnly);
+  findings.push(...polyglotAndSarif.findings);
+
+  const advisory = await runRfcAiAdvisory(manifest.rules, targetFiles, options);
+  findings.push(...advisory.findings);
+
+  const rulesById = new Map(manifest.rules.map((r) => [r.id, r]));
+  const totalPenalty = computeDeterministicPenalty(findings, rulesById);
+  const score = Math.max(0, 100 - totalPenalty);
+  const mustFindings = findings.filter((f) => f.tier === 'MUST' && f.engine !== 'semantic').length;
+  const shouldFindings = findings.filter((f) => f.tier !== 'MUST' && f.engine !== 'semantic').length;
+  const advisoryFindings = advisory.findings.length;
+
+  let status: RfcScoreStatus = 'pass';
+  let ok = true;
+  if (warnOnly) {
+    status = findings.length > 0 ? 'warn' : 'pass';
+  } else if ((failOnMust && mustFindings > 0) || score < failUnder) {
+    status = 'fail';
+    ok = false;
+  } else if (score < warnUnder || findings.length > 0) {
+    status = 'warn';
+  }
+
+  const mechanicalRulesTotal = manifest.rules.filter((r) => r.engine !== 'semantic').length;
+  const semanticRulesTotal = manifest.rules.length - mechanicalRulesTotal;
+  const resolvedTarget = options.target ? resolveTargetSpec(options.target) : undefined;
+
+  const report: RfcScoreReport = {
+    ok, status, score, failUnder, warnUnder, warnOnly,
+    manifestVersion: manifest.version, manifestSource: loaded.source, manifestSourceMode: loaded.sourceMode,
+    ...(resolvedTarget === undefined ? {} : { target: resolvedTarget }),
+    ...(polyglotAndSarif.sarifFindingsCount > 0 ? { sarifFindingsCount: polyglotAndSarif.sarifFindingsCount } : {}),
+    filesEvaluated: targetFiles.length, mechanicalRulesTotal, semanticRulesTotal,
+    mustFindings, shouldFindings, advisoryFindings,
+    ...(advisory.note === undefined ? {} : { advisoryNote: advisory.note }),
+    breakdown: buildRfcBreakdown(manifest.rules, findings), findings,
+  };
+
+  writeRfcScoreArtifacts(report, options);
+  return report;
+}

@@ -366,7 +366,6 @@ describe('static-host post-deploy live verification', () => {
       assert.deepEqual(resolved.browserSmoke, {
         engine: 'auto',
         expectSelector: '[role="tablist"]',
-        expectText: undefined,
         ignoreUrlPatterns: ['/assets/clinical-portal.js', '/assets/mission-console.js'],
       });
     });

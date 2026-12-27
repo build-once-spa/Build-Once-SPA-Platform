@@ -190,7 +190,7 @@ describe('cross-repo closed ticket delivery parity regression (#183/#186 shape)'
   });
 
   it('should query closedByPullRequestsReferences in the board parity GraphQL scan', async () => {
-    const { PARITY_QUERY } = await import('../tracker/deliveryParityGraphql.ts');
+    const { PARITY_QUERY } = await import('../tracker/board/deliveryParityGraphql.ts');
     assert.match(PARITY_QUERY, /closedByPullRequestsReferences\(first:10\)\{nodes\{merged\}\}/);
   });
 });

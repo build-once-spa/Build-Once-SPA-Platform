@@ -219,7 +219,8 @@ Test
       init?: { readonly method?: string; readonly headers?: Record<string, string>; readonly body?: string },
     ): Promise<Response> => {
       const headers = init?.headers ?? {};
-      calls.push({ url, method: init?.method ?? 'GET', auth: headers['Authorization'] });
+      const auth = headers['Authorization'];
+      calls.push({ url, method: init?.method ?? 'GET', ...(auth === undefined ? {} : { auth }) });
 
       if (url.includes('/issues/57/comments') && (init?.method ?? 'GET') === 'GET') {
         return new Response(JSON.stringify([]), { status: 200 });

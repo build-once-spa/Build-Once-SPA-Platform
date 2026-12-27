@@ -3,6 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "imports": {
+    "#shared": "@build-once-spa/example-shared",
+    "#shared/*": "@build-once-spa/example-shared/*",
+    "#mission/*": "./src/*.ts"
+  },
   "description": "Air-gapped AWS GovCloud build-once delivery and Flight-Test / FMV Video & Telemetry Console demo.",
   "scripts": {
     "dev": "vite",

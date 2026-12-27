@@ -7,13 +7,13 @@ import { resolveRfcPin } from '../context/contextPins.ts';
 import { GENERATED_HEADER, PIN_COMMENT, renderContextBody, renderForKind } from '../context/contextRender.ts';
 import { loadContextSources } from '../context/contextSource.ts';
 import { syncContext } from '../context/contextSync.ts';
-import type { RfcPin } from '../context/contextTypes.ts';
+import type { RfcPin } from '../context/types.ts';
 import { cleanup, fixtureSettings, makeContextRepo } from './contextFixtures.ts';
 
 const PIN: RfcPin = { manifestVersion: 'v9.9', rfcs: ['RFC-001', 'RFC-003'] };
 
 async function checkIn(dir: string, settings = fixtureSettings(), now?: Date) {
-  return checkContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', now });
+  return checkContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', ...(now === undefined ? {} : { now }) });
 }
 
 describe('context render', () => {

@@ -1,5 +1,5 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
-import type { BioNetworkProof } from './bioTypes.ts';
+import type { BioNetworkProof } from './types.ts';
 
 async function sha256Short(bytes: Uint8Array): Promise<string> {
   if (typeof crypto === 'undefined' || !crypto.subtle) return 'offline-digest';

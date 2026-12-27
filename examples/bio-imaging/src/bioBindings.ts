@@ -1,6 +1,18 @@
-import type { ColormapLut, SliceViewerSettings } from './bioTypes.ts';
 import { SLICE_DEPTH_RANGE, WINDOW_LEVEL_RANGE, WINDOW_WIDTH_RANGE } from './bioSliderSpecs.ts';
-import { MUTATION_PRESETS } from './dnaCodec.ts';
+import { MUTATION_PRESETS } from './codec/index.ts';
+import type { ColormapLut, SliceViewerSettings } from './types.ts';
+
+function parseColormapLut(raw: string | undefined): ColormapLut | null {
+  switch (raw) {
+    case 'grayscale':
+    case 'viridis':
+    case 'thermal':
+    case 'sobel':
+      return raw;
+    default:
+      return null;
+  }
+}
 
 function clampToRange(value: number, range: { readonly min: number; readonly max: number; readonly fallback: number }): number {
   return Number.isFinite(value) ? Math.min(range.max, Math.max(range.min, value)) : range.fallback;
@@ -60,7 +72,7 @@ export function bindBioControls(
 
   rootEl.querySelectorAll<HTMLButtonElement>('[data-lut-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const next = btn.dataset['lutMode'] as ColormapLut | undefined;
+      const next = parseColormapLut(btn.dataset['lutMode']);
       if (next) cb.onLutChange(next);
     });
   });

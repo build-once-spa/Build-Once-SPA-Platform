@@ -12,6 +12,13 @@
       "import": "./dist/index.js"
     }
   },
+  "imports": {
+    "#vite-adapter/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "files": [
     "dist",
     "src"

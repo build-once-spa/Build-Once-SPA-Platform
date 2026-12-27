@@ -1,0 +1,25 @@
+export type {
+  RfcManifestDiff,
+  RfcRuleAlias,
+  RfcRuleDeprecation,
+  RfcRuleFieldChange,
+  RfcRuleLifecycle,
+  RfcRuleLifecycleValidation,
+  RfcRuleMigrationEntry,
+  RfcRuleReferenceAudit,
+  RfcRuleReferenceFinding,
+  RfcRuleResolution,
+} from './lifecycle.ts';
+export type {
+  RfcBreakdownEntry,
+  RfcFetchLike,
+  RfcManifest,
+  RfcManifestThresholds,
+  RfcRuleEngine,
+  RfcRuleSpec,
+  RfcRuleTier,
+  RfcScoreFinding,
+  RfcScoreOptions,
+  RfcScoreReport,
+  RfcScoreStatus,
+} from './score.ts';

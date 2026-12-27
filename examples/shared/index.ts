@@ -1,29 +1,37 @@
 export {
-  bindContainerDisplayMatrix,
-  type DisplayMatrixBindOptions,
-  type DisplayMatrixController,
-  type DisplayMatrixResizeEntryLike,
-  type DisplayMatrixResizeObserverLike,
-  type DisplayMatrixTargetElement,
-} from './bindDisplayMatrix.ts';
-export { DISPLAY_MATRIX_STYLES } from './displayMatrixStyles.ts';
+  DEFAULT_ARCHITECT_SITE_URL,
+  DEFAULT_PLATFORM_REPO_SLUG,
+  DEFAULT_PLATFORM_REPO_URL,
+  DEFAULT_SECURITY_PLANE_REPO_URL,
+} from './config/defaults.ts';
 export {
+  hasCoarsePointer,
+  matchesMediaQuery,
+  prefersLightColorScheme,
+  prefersReducedMotion,
+} from './platform/index.ts';
+export {
+  DISPLAY_LAYOUT_MATRIX,
+  DISPLAY_SCALE_MAX_WIDTH,
+  DISPLAY_SCALE_MIN_WIDTH,
+  DISPLAY_MATRIX_STYLES,
+  bindContainerDisplayMatrix,
   containerWidthToScale,
   detectDisplayDeviceContext,
   isDisplayLayoutMode,
   parseLayoutQueryParams,
   resolveDisplayLayout,
   scaleToContainerWidth,
-} from './displayMatrix.ts';
-export {
-  DISPLAY_LAYOUT_MATRIX,
-  DISPLAY_SCALE_MAX_WIDTH,
-  DISPLAY_SCALE_MIN_WIDTH,
   type ClientClass,
   type ContainerDimensions,
   type DisplayDeviceContext,
   type DisplayLayoutMode,
   type DisplayLayoutSpec,
+  type DisplayMatrixBindOptions,
+  type DisplayMatrixController,
+  type DisplayMatrixResizeEntryLike,
+  type DisplayMatrixResizeObserverLike,
+  type DisplayMatrixTargetElement,
   type HeroDensity,
   type InputMode,
   type LayoutDensity,
@@ -32,25 +40,25 @@ export {
   type ParsedLayoutQuery,
   type ResolveDisplayLayoutOptions,
   type ResolvedDisplayLayout,
-} from './displayMatrixTypes.ts';
-export { bindLayoutDogfoodDrawer, bindRolePerspectiveTabs } from './layoutDogfoodBind.ts';
-export { runLiveContainmentSweep } from './layoutDogfoodSweep.ts';
+} from './displayMatrix/index.ts';
 export {
+  DOGFOOD_DEVICE_PRESETS,
+  LAYOUT_DOGFOOD_STYLES,
+  bindLayoutDogfoodDrawer,
+  bindRolePerspectiveTabs,
+  createInitialDogfoodState,
+  parseRolePerspectiveId,
   renderDogfoodTriggerButton,
   renderLayoutDogfoodDrawer,
   renderRolePerspectiveSection,
-} from './layoutDogfoodRender.ts';
-export { LAYOUT_DOGFOOD_STYLES } from './layoutDogfoodStyles.ts';
-export {
-  DOGFOOD_DEVICE_PRESETS,
-  createInitialDogfoodState,
+  runLiveContainmentSweep,
   type ContainmentSweepResult,
   type DevicePresetSpec,
   type DogfoodDrawerState,
   type RolePerspectiveId,
   type RolePerspectiveMetric,
   type RolePerspectiveTab,
-} from './layoutDogfoodTypes.ts';
+} from './layoutDogfood/index.ts';
 export {
   bindGuidedTourBar,
   createGuidedTourState,
@@ -80,9 +88,12 @@ export {
   renderHeroLensStrip,
   resolveInitialDemoLens,
 } from './heroLens.ts';
-export { CLINICAL_PERSPECTIVES, DEFENSE_PERSPECTIVES } from './perspectivePresets.ts';
-export { BIO_PERSPECTIVES } from './perspectivePresetsBio.ts';
-export { FINANCE_PERSPECTIVES } from './perspectivePresetsFinance.ts';
+export {
+  BIO_PERSPECTIVES,
+  CLINICAL_PERSPECTIVES,
+  DEFENSE_PERSPECTIVES,
+  FINANCE_PERSPECTIVES,
+} from './presets/index.ts';
 export {
   bindInPageSectionNav,
   type InPageNavAnchorLike,

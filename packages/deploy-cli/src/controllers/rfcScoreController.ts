@@ -19,24 +19,38 @@ export async function rfcScoreController(
   const format = getOptionalFlag(event.flags, 'format') ?? 'json';
 
   try {
+    const rfcSource = getOptionalFlag(event.flags, 'rfc-source');
+    const rfcRepo = getOptionalFlag(event.flags, 'rfc-repo');
+    const rfcRef = getOptionalFlag(event.flags, 'ref');
+    const manifestPath = getOptionalFlag(event.flags, 'manifest-path');
+
+    const baseRef = getOptionalFlag(event.flags, 'base');
+    const failUnder = parseOptionalNumber(getOptionalFlag(event.flags, 'fail-under'));
+    const warnUnder = parseOptionalNumber(getOptionalFlag(event.flags, 'warn-under'));
+    const aiEndpoint = getOptionalFlag(event.flags, 'ai-endpoint');
+
+    const aiModel = getOptionalFlag(event.flags, 'ai-model');
+    const markdownOut = getOptionalFlag(event.flags, 'markdown-out');
+    const sarifOut = getOptionalFlag(event.flags, 'sarif-out');
+
     const report = await event.dependencies.runRfcScore({
       rootDir,
-      rfcSource: getOptionalFlag(event.flags, 'rfc-source'),
-      rfcRepo: getOptionalFlag(event.flags, 'rfc-repo'),
-      rfcRef: getOptionalFlag(event.flags, 'ref'),
-      manifestPath: getOptionalFlag(event.flags, 'manifest-path'),
-      baseRef: getOptionalFlag(event.flags, 'base'),
+      ...(rfcSource !== undefined ? { rfcSource } : {}),
+      ...(rfcRepo !== undefined ? { rfcRepo } : {}),
+      ...(rfcRef !== undefined ? { rfcRef } : {}),
+      ...(manifestPath !== undefined ? { manifestPath } : {}),
+      ...(baseRef !== undefined ? { baseRef } : {}),
       allFiles: Boolean(event.flags['all']),
-      failUnder: parseOptionalNumber(getOptionalFlag(event.flags, 'fail-under')),
-      warnUnder: parseOptionalNumber(getOptionalFlag(event.flags, 'warn-under')),
+      ...(failUnder !== undefined ? { failUnder } : {}),
+      ...(warnUnder !== undefined ? { warnUnder } : {}),
       warnOnly: Boolean(event.flags['warn-only']),
       allowFloatingRef: Boolean(event.flags['allow-floating-ref']),
       strictRemote: Boolean(event.flags['strict-remote']),
       aiAdvisory: Boolean(event.flags['ai-advisory']),
-      aiEndpoint: getOptionalFlag(event.flags, 'ai-endpoint'),
-      aiModel: getOptionalFlag(event.flags, 'ai-model'),
-      markdownOut: getOptionalFlag(event.flags, 'markdown-out'),
-      sarifOut: getOptionalFlag(event.flags, 'sarif-out'),
+      ...(aiEndpoint !== undefined ? { aiEndpoint } : {}),
+      ...(aiModel !== undefined ? { aiModel } : {}),
+      ...(markdownOut !== undefined ? { markdownOut } : {}),
+      ...(sarifOut !== undefined ? { sarifOut } : {}),
     });
 
     const rawText = format === 'markdown' ? formatRfcScoreMarkdown(report) : undefined;
@@ -44,7 +58,7 @@ export async function rfcScoreController(
       return {
         statusCode: 422,
         ok: false,
-        rawText,
+        ...(rawText !== undefined ? { rawText } : {}),
         body: {
           code: 422,
           type: 'RFC Compliance Failed',

@@ -80,5 +80,10 @@ export function buildPreviewSteps({
   const targetUrl = cleanSiteUrl ? `${cleanSiteUrl}/${prefix}/` : undefined;
   const manifestUrl = targetUrl ? `${targetUrl}version.json` : undefined;
 
-  return { steps, invalidationPaths, targetUrl, manifestUrl };
+  return {
+    steps,
+    invalidationPaths,
+    ...(targetUrl !== undefined ? { targetUrl } : {}),
+    ...(manifestUrl !== undefined ? { manifestUrl } : {}),
+  };
 }

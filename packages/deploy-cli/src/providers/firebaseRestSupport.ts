@@ -1,5 +1,5 @@
-import { FIREBASE_SPARK_QUOTAS } from './hostingTypes.ts';
-import type { SparkQuotaEvaluation } from './hostingTypes.ts';
+import { FIREBASE_SPARK_QUOTAS } from './constants.ts';
+import type { SparkQuotaEvaluation } from './types.ts';
 
 /** Minimal fetch interface enabling deterministic offline wire testing for Firebase Hosting REST v1beta1. */
 export type HostingFetchLike = (

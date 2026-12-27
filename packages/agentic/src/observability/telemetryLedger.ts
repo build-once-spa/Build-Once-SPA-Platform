@@ -1,21 +1,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  DEFAULT_TELEMETRY_LEDGER_REL_PATH,
+  resolveAgenticProcessEnv,
+} from '../config/defaults.ts';
+import { parseSessionTelemetryInput } from './telemetryParser.ts';
 import type {
   SessionTelemetryInput,
   SessionTelemetryRecord,
   SessionTelemetrySummary,
   TelemetryCostClass,
-} from './telemetryTypes.ts';
+} from './types.ts';
 import { buildSessionTelemetryRecord } from './telemetryValidator.ts';
 
-/** Default gitignored repository-relative path for the append-only JSONL session ledger. */
-export const DEFAULT_TELEMETRY_LEDGER_REL_PATH = '.ai/telemetry/sessions.jsonl';
+export { DEFAULT_TELEMETRY_LEDGER_REL_PATH };
 
 /** Resolves the session ledger path (`--ledger` > `AGENTIC_TELEMETRY_PATH` > `.ai/telemetry/sessions.jsonl`). */
 export function resolveTelemetryLedgerPath(
   rootDir: string,
   explicitPath?: string,
-  env: NodeJS.ProcessEnv = process.env,
+  env: NodeJS.ProcessEnv = resolveAgenticProcessEnv(),
 ): string {
   const chosen = explicitPath?.trim() || env['AGENTIC_TELEMETRY_PATH']?.trim() || DEFAULT_TELEMETRY_LEDGER_REL_PATH;
   return path.isAbsolute(chosen) ? chosen : path.resolve(rootDir, chosen);
@@ -57,7 +61,7 @@ export function readSessionTelemetryLedger(ledgerPath: string): readonly Session
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
 
-  return lines.map((line) => buildSessionTelemetryRecord(JSON.parse(line) as SessionTelemetryInput));
+  return lines.map((line) => buildSessionTelemetryRecord(parseSessionTelemetryInput(line)));
 }
 
 /** Aggregates cost-class distribution, footprint, tokens, USD, and gate outcomes across sessions. */

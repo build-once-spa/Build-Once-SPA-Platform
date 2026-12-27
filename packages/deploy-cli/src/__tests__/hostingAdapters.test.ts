@@ -85,7 +85,11 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
       } else if (req.method === 'POST' && url.pathname.endsWith('/releases')) {
         const vName = url.searchParams.get('versionName') ?? 'sites/demo/versions/ver-1';
         const body = raw.length ? (JSON.parse(raw.toString('utf8')) as { message?: string }) : {};
-        const rel = { name: `sites/demo/releases/${releases.length + 1}`, message: body.message, version: { name: vName } };
+        const rel = {
+          name: `sites/demo/releases/${releases.length + 1}`,
+          ...(body.message !== undefined ? { message: body.message } : {}),
+          version: { name: vName },
+        };
         releases.push(rel);
         send(200, rel);
       } else if (req.method === 'GET' && url.pathname.endsWith('/releases')) {

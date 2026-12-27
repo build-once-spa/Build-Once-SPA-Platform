@@ -8,8 +8,8 @@ import {
   injectBasePathMeta,
   normalizeStaticBasePath,
   stampStaticHost,
-} from '../../dist/index.js';
-import type { StampStaticHostResult } from '../../dist/index.js';
+} from '#deploy-cli/dist';
+import type { StampStaticHostResult } from '#deploy-cli/dist';
 
 describe('stampStaticHost & build-once-spa stamp-static CLI (injectable per platform)', () => {
   it('should normalize base paths and idempotently inject or update <meta name="app-base-path">', () => {

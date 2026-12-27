@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AiContextSettings, ContextSources } from './contextTypes.ts';
+import type { AiContextSettings, ContextSources } from './types.ts';
 
 /** One row of the per-layer size report. */
 export interface ContextLayerRow {

@@ -1,5 +1,5 @@
-import type { Dna2BitBenchmarkResult } from './bioTypes.ts';
-import { baseToTwoBits, crc32, decodeDna2Bit, encodeDna2Bit } from './dnaCodec.ts';
+import { baseToTwoBits, crc32, decodeDna2Bit, encodeDna2Bit } from './codec/index.ts';
+import type { Dna2BitBenchmarkResult } from './types.ts';
 
 const ALPHABET = ['A', 'C', 'G', 'T'] as const;
 

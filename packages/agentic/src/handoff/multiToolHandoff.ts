@@ -3,30 +3,17 @@ import { DEFAULT_AGENT_TARGETS, resolveAgentTarget } from '../router/index.ts';
 import { resolveToolFloorProfile } from '../toolFloor/index.ts';
 import {
   HANDOFF_TOOL_ALIASES,
-  type ContextEchoVerification,
-  type HandoffToolAlias,
-  type HandoffToolDescriptor,
-  type MultiToolHandoffInput,
-  type MultiToolHandoffResult,
-} from './handoffTypes.ts';
+  HANDOFF_TOOL_SPECS,
+  isHandoffToolAlias,
+} from './toolSpecs.ts';
+import type {
+  ContextEchoVerification,
+  HandoffToolAlias,
+  MultiToolHandoffInput,
+  MultiToolHandoffResult,
+} from './types.ts';
 
-/** Canonical tool descriptors mapping CLI aliases to router targets and workspace adapter files. */
-export const HANDOFF_TOOL_SPECS: Readonly<Record<HandoffToolAlias, HandoffToolDescriptor>> = {
-  agy: { alias: 'agy', targetId: 'antigravity-gemini-pool', displayName: 'Antigravity', adapterFile: 'GEMINI.md', launchHint: 'agy' },
-  'claude-code': { alias: 'claude-code', targetId: 'claude-code-subscription', displayName: 'Claude Code', adapterFile: 'CLAUDE.md', launchHint: 'claude' },
-  codex: { alias: 'codex', targetId: 'codex-cli-subscription', displayName: 'OpenAI Codex CLI', adapterFile: 'AGENTS.md', launchHint: 'codex' },
-  'gemini-cli': { alias: 'gemini-cli', targetId: 'gemini-cli-free', displayName: 'Gemini CLI', adapterFile: 'GEMINI.md', launchHint: 'gemini' },
-  cursor: { alias: 'cursor', targetId: 'cursor-agent-pool', displayName: 'Cursor Agent', adapterFile: '.cursor/rules/core.mdc', launchHint: 'cursor-agent' },
-  copilot: { alias: 'copilot', targetId: 'github-copilot-free', displayName: 'GitHub Copilot', adapterFile: '.github/copilot-instructions.md', launchHint: 'gh copilot' },
-  freebuff: { alias: 'freebuff', targetId: 'freebuff-cli', displayName: 'Freebuff CLI', adapterFile: 'AGENTS.md', launchHint: 'freebuff' },
-  opencode: { alias: 'opencode', targetId: 'opencode-zen-free', displayName: 'OpenCode', adapterFile: 'AGENTS.md', launchHint: 'opencode' },
-  aider: { alias: 'aider', targetId: 'ollama-local-coder', displayName: 'Aider + Ollama (Local)', adapterFile: 'AGENTS.md', launchHint: 'aider --model ollama_chat/qwen2.5-coder:32b' },
-};
-
-/** Type guard checking whether a CLI string is a supported destination tool alias. */
-export function isHandoffToolAlias(value: string): value is HandoffToolAlias {
-  return (HANDOFF_TOOL_ALIASES as readonly string[]).includes(value);
-}
+export { HANDOFF_TOOL_ALIASES, HANDOFF_TOOL_SPECS, isHandoffToolAlias };
 
 /** Computes a deterministic 12-character hex Turn-1 `CONTEXT_ECHO` digest (`RFC-006 §2.4`). */
 export function computeContextEchoDigest(payload: {
@@ -77,7 +64,11 @@ export function verifyContextEcho(echoText: string, expectedDigest: string): Con
 /** Builds a privacy-checked, tool-tailored handoff packet with focused modules, tool floor, and Turn-1 Context Echo. */
 export function buildMultiToolHandoff(input: MultiToolHandoffInput): MultiToolHandoffResult {
   const tool = HANDOFF_TOOL_SPECS[input.to];
-  const target = DEFAULT_AGENT_TARGETS.find((item) => item.id === tool.targetId) ?? DEFAULT_AGENT_TARGETS[0]!;
+  const fallbackTarget = DEFAULT_AGENT_TARGETS[0];
+  if (!fallbackTarget) {
+    throw new Error('DEFAULT_AGENT_TARGETS must contain at least one target.');
+  }
+  const target = DEFAULT_AGENT_TARGETS.find((item) => item.id === tool.targetId) ?? fallbackTarget;
 
   if (!target.safeDataClasses.includes(input.dataClassification)) {
     const failover = resolveAgentTarget(

@@ -11,8 +11,8 @@ import {
   renderRolePerspectiveSection,
   resolveDisplayLayout,
   type InPageNavRootLike,
-} from '../../examples/shared/index.ts';
-import { ABAC_PRINCIPALS, INSTITUTION_MOUNTS, SYNTHETIC_INTAKE_CASES, renderClinicalPortalHtml } from '../../examples/clinical-portal/src/index.ts';
+} from '@build-once-spa/example-shared';
+import { ABAC_PRINCIPALS, INSTITUTION_MOUNTS, SYNTHETIC_INTAKE_CASES, renderClinicalPortalHtml } from '@build-once-spa/example-clinical-portal';
 
 interface MockTarget {
   readonly id: string;

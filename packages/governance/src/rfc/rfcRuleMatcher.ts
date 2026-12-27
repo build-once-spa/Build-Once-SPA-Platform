@@ -1,0 +1,109 @@
+function globToRegExp(glob: string): RegExp {
+  const escaped = glob
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*\//g, '__GLOBSTAR_SLASH__')
+    .replace(/\*\*/g, '__GLOBSTAR__')
+    .replace(/\*/g, '[^/]*')
+    .replace(/\?/g, '[^/]')
+    .replace(/__GLOBSTAR_SLASH__/g, '(?:.*/)?')
+    .replace(/__GLOBSTAR__/g, '.*');
+  return new RegExp(`^${escaped}$`);
+}
+
+/** Checks whether `relPath` matches at least one `includes` glob and no `excludes` glob. */
+export function matchesGlobPatterns(
+  relPath: string,
+  includes: readonly string[],
+  excludes: readonly string[] = [],
+): boolean {
+  const norm = relPath.replace(/\\/g, '/');
+  const included = includes.some((p) => globToRegExp(p).test(norm));
+  if (!included) return false;
+  return !excludes.some((p) => globToRegExp(p).test(norm));
+}
+
+const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
+  ['explicit any keyword', 'no-any'],
+  ['forbidden ts suppression', 'no-ts-suppression'],
+  ['double-cast', 'no-double-cast'],
+  ['double cast', 'no-double-cast'],
+  ['navigator.userAgent', 'no-platform-leak'],
+  ['platform leak', 'no-platform-leak'],
+  ['platform media query (matchMedia)', 'no-platform-leak'],
+  ['store.getState()', 'selector-only-state'],
+  ['silent empty catch block', 'no-empty-catch'],
+  ['RFC-001-NO-EMPTY-CATCH', 'no-empty-catch'],
+  ['process.env', 'no-controller-env'],
+  ['RFC-001 §7.5', 'semantic-readability'],
+  ['hardcoded sibling-repo path', 'sibling-paths'],
+  ['empty directory is forbidden', 'empty-dirs'],
+  ['RFC-001-NO-NON-NULL', 'no-non-null'],
+  ['RFC-001-NO-UNSAFE-CAST', 'no-unsafe-cast'],
+  ['RFC-005-NO-INLINE-STYLES', 'no-inline-styles'],
+  ['RFC-005-THEME-TOKENS', 'theme-tokens'],
+  ['RFC-001-BARREL-EXPORTS', 'barrel-exports'],
+  ['RFC-001-NO-SIBLING-SHIMS', 'no-sibling-shims'],
+  ['RFC-001-ONE-CLASS-PER-FILE', 'one-class-per-file'],
+  ['RFC-001-COHESIVE-DIR-BOUNDARIES', 'cohesive-dir-boundaries'],
+  ['RFC-001-STRICT-TSCONFIG', 'strict-tsconfig'],
+  ['RFC-001-COLOCATED-UNIT-TESTS', 'colocated-unit-tests'],
+  ['RFC-001-DOMAIN-TYPE-MODULES', 'domain-type-modules'],
+  ['RFC-001-RUNTIME-VERSION-FLOOR-AND-LATEST', 'runtime-version-floor'],
+  ['RFC-001-WORKFLOW-STAGE-DAG', 'workflow-stage-dag'],
+  ['RFC-001-DIRECTORY-LANDING-README', 'directory-landing-readme'],
+  ['RFC-001-GRANULAR-COLOCATED-UNIT-TESTS', 'granular-colocated-unit-tests'],
+  ['RFC-001-COVERAGE-SCOPE-COMPLETENESS', 'coverage-scope-completeness'],
+  ['RFC-001-SUBPATH-ABSOLUTE-IMPORTS', 'subpath-absolute-imports'],
+  ['RFC-004-COMPOSITION-ROOT-DEFAULTS', 'composition-root-defaults'],
+  ['RFC-001-LIVING-PACKAGE-DOCS-SYNC', 'living-package-docs-sync'],
+  ['RFC-006-HANDOFF-LEDGER', 'handoff-freshness'],
+  ['RFC-001-ASSIGN-AT-WORK-START', 'assign-at-work-start'],
+  ['RFC-004-EXPLICIT-INSTRUCTIONS-AND-MERGE-QUEUES', 'explicit-merge-queue'],
+  ['RFC-004-CLICKABLE-REFERENCE-HYGIENE', 'clickable-reference-hygiene'],
+  ['RFC-005-LIVING-VISUAL-DOCS', 'living-visual-docs'],
+  ['RFC-001-MODULARITY-CEILING', 'max-loc-hard'],
+  ['RFC-001-MODULARITY-TARGET', 'max-loc-soft'],
+];
+
+/** Maps a formatted AST violation message to its manifest `astRule` identifier. */
+export function classifyAstViolation(violation: string): string | null {
+  for (const [needle, ruleKey] of AST_VIOLATION_RULES) {
+    if (violation.includes(needle)) return ruleKey;
+  }
+
+  return null;
+}
+
+/** Parses `file:line: message` or `file: message` strings into structured locations. */
+export function parseViolationLocation(violation: string): {
+  file: string;
+  line: number;
+  message: string;
+} {
+  const withLine = /^([^:]+):(\d+):\s*(.+)$/.exec(violation);
+  if (withLine) {
+    return {
+      file: withLine[1] ?? '',
+      line: Number(withLine[2] ?? '1'),
+      message: withLine[3] ?? violation,
+    };
+  }
+
+  const noLine = /^([^:]+):\s*(.+)$/.exec(violation);
+  return {
+    file: noLine?.[1] ?? '',
+    line: 1,
+    message: noLine?.[2] ?? violation,
+  };
+}
+
+/**
+ * True when the line directly above carries `rfc-allow <RULE-ID>: <non-empty reason>` for this rule.
+ * Scope is exactly the next line; an empty reason never suppresses.
+ */
+export function isLineAllowed(ruleId: string, previousLine: string | undefined): boolean {
+  if (previousLine === undefined) return false;
+
+  const match = /rfc-allow\s+([A-Z0-9-]+)\s*:\s*(\S.*)$/.exec(previousLine);
+  return match !== null && match[1] === ruleId;
+}

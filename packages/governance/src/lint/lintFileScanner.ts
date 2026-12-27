@@ -1,0 +1,76 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import type * as TsModule from 'typescript';
+import type {
+  ReadabilityConfig,
+  ResolvedLintStrictHygieneConfig,
+  ResolvedLintStructureConfig,
+} from '../config/types/index.ts';
+import { collectCoreAstViolations } from './astRuleChecks.ts';
+import { checkDomainTypeModuleFile } from './domainTypesCheck.ts';
+import { isAllowedLintFile, matchesAnyFolder } from './lintPathUtils.ts';
+import { checkSemanticReadability } from './readabilityChecks.ts';
+import { checkStrictHygiene } from './strictHygieneChecks.ts';
+import { countExportedClasses, type FileStructureMetric } from './structureCheck.ts';
+
+/** Normalized rule set passed into `lintSingleFile`. */
+export interface ResolvedLintRules {
+  readonly skipDirs: ReadonlySet<string>;
+  readonly allowedCastFiles: ReadonlySet<string>;
+  readonly forbiddenImports: readonly string[];
+  readonly platformDirs: readonly string[];
+  readonly selectorDirs: readonly string[];
+  readonly controllerDirs: readonly string[];
+  readonly readability: ReadabilityConfig;
+  readonly strictHygiene: ResolvedLintStrictHygieneConfig | undefined;
+  readonly structure: ResolvedLintStructureConfig | undefined;
+}
+
+/** Runs AST, readability, strict-hygiene, and domain-type checks on one TypeScript source file. */
+export function lintSingleFile(
+  ts: typeof TsModule,
+  filePath: string,
+  rootDir: string,
+  rules: ResolvedLintRules,
+): { violations: string[]; warnings: string[]; metric: FileStructureMetric } {
+  const rel = path.relative(rootDir, filePath).replace(/\\/g, '/');
+  const text = fs.readFileSync(filePath, 'utf8');
+  const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
+
+  const inPlatform = matchesAnyFolder(rel, rules.platformDirs);
+  const inSelectors = matchesAnyFolder(rel, rules.selectorDirs);
+  const inControllers = matchesAnyFolder(rel, rules.controllerDirs);
+  const isTest = rel.includes('__tests__') || rel.startsWith('tests/') || rel.includes('.test.');
+  const allowCast = isAllowedLintFile(rel, rules.allowedCastFiles);
+
+  const violations = collectCoreAstViolations({
+    ts, sf, text, relPath: rel, inPlatform, inSelectors, inControllers, isTest, allowCast,
+    forbiddenImports: rules.forbiddenImports,
+  });
+  const warnings: string[] = [];
+
+  if (!isTest) {
+    violations.push(...checkSemanticReadability(ts, sf, text, rel, rules.readability));
+    if (rules.strictHygiene && rules.strictHygiene.mode !== 'off') {
+      const strictHits = checkStrictHygiene({
+        ts, sf, text, lines: text.split('\n'), relPath: rel, inPlatform, allowCast, policy: rules.strictHygiene,
+      });
+      if (rules.strictHygiene.mode === 'audit') warnings.push(...strictHits);
+      else violations.push(...strictHits);
+    }
+  }
+
+  const structureCfg = rules.structure;
+  const domainTypeHits =
+    !isTest && structureCfg && structureCfg.mode !== 'off'
+      ? checkDomainTypeModuleFile(ts, sf, rel, structureCfg)
+      : undefined;
+
+  return {
+    violations, warnings,
+    metric: {
+      relPath: rel, isTest, loc: text.split('\n').length, exportedClasses: countExportedClasses(ts, sf),
+      ...(domainTypeHits?.length ? { domainTypeHits } : {}),
+    },
+  };
+}

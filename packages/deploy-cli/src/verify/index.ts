@@ -9,7 +9,7 @@ export {
   checkPreviewTokenBootstrap,
   checkVersionManifest,
 } from './probes.ts';
-export { VERIFY_PLATFORMS } from './probeTypes.ts';
+export { VERIFY_PLATFORMS } from './platforms.ts';
 export type {
   BareSubpathRedirectInput,
   DeepLinkRewriteProbeInput,
@@ -17,4 +17,4 @@ export type {
   VerifyPlatform,
   VersionManifestProbeInput,
   VersionManifestRetryInput,
-} from './probeTypes.ts';
+} from './types.ts';

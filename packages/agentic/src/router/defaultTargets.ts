@@ -5,7 +5,7 @@ import type {
   FreedomInput,
   FreedomTier,
   RoutingPolicy,
-} from './routerTypes.ts';
+} from './types.ts';
 
 /** Canonical numeric floor `[0, 1]` corresponding to each `FreedomTier`. */
 export const FREEDOM_TIER_FLOORS: Readonly<Record<FreedomTier, number>> = {

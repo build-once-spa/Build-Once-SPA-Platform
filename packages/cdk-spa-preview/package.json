@@ -12,14 +12,21 @@
       "import": "./dist/index.js"
     }
   },
+  "imports": {
+    "#cdk-spa-preview/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "files": [
     "dist",
     "src"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "build": "tsc",
-    "test": "node --test src/__tests__/*.test.ts"
+    "test": "node --test src/__tests__/*.test.ts src/*/__tests__/*.test.ts"
   },
   "peerDependencies": {
     "aws-cdk-lib": "^2.150.0",

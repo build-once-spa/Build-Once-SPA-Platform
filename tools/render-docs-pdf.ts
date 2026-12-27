@@ -3,28 +3,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-/** Cost, space, and time guardrails for Tier 2 portable PDF generation alongside Markdown. */
-export interface RenderPdfLimits {
-  readonly maxSourceBytes: number;
-  readonly timeoutMs: number;
-}
+import { DEFAULT_PDF_LIMITS, resolveChromeCandidates } from './config/defaults.ts';
 
-const DEFAULT_LIMITS: RenderPdfLimits = Object.freeze({
-  maxSourceBytes: 256 * 1024,
-  timeoutMs: 15_000,
-});
-
-const CHROME_CANDIDATES: ReadonlyArray<string> = [
-  process.env.CHROME_PATH ?? '',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/Applications/Chromium.app/Contents/MacOS/Chromium',
-  'google-chrome',
-  'chromium',
-  'chromium-browser',
-];
-
-function findChromeBinary(): string | null {
-  for (const candidate of CHROME_CANDIDATES) {
+function findChromeBinary(candidates: ReadonlyArray<string>): string | null {
+  for (const candidate of candidates) {
     if (!candidate) continue;
 
     if (candidate.startsWith('/') && fs.existsSync(candidate)) {
@@ -86,7 +68,7 @@ function runCli(argv: readonly string[]): number {
     return 0;
   }
 
-  const chrome = findChromeBinary();
+  const chrome = findChromeBinary(resolveChromeCandidates());
   if (!chrome) {
     console.log('[docs:pdf] Headless Chrome/Chromium unavailable; skipping optional PDF export.');
     return 0;
@@ -98,7 +80,7 @@ function runCli(argv: readonly string[]): number {
   try {
     for (const inputPath of inputs) {
       const stat = fs.statSync(inputPath);
-      if (stat.size > DEFAULT_LIMITS.maxSourceBytes) {
+      if (stat.size > DEFAULT_PDF_LIMITS.maxSourceBytes) {
         console.log(`[docs:pdf] Skipped ${path.basename(inputPath)} (${Math.round(stat.size / 1024)} KB exceeds cost/size guard).`);
         continue;
       }
@@ -113,7 +95,7 @@ function runCli(argv: readonly string[]): number {
       const result = spawnSync(
         chrome,
         ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer', `--print-to-pdf=${pdfPath}`, `file://${htmlPath}`],
-        { timeout: DEFAULT_LIMITS.timeoutMs, encoding: 'utf8' },
+        { timeout: DEFAULT_PDF_LIMITS.timeoutMs, encoding: 'utf8' },
       );
 
       if (result.status !== 0 || !fs.existsSync(pdfPath)) {

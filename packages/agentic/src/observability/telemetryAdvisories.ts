@@ -1,4 +1,4 @@
-import type { SessionTelemetryRecord } from './telemetryTypes.ts';
+import type { SessionTelemetryRecord } from './types.ts';
 
 /** Empirical cost/quota advisory emitted by `evaluateTelemetryAdvisories` (`RFC-006 §3.5`, `RFC-007 Ch.02 §4.4`). */
 export interface TelemetryAdvisory {

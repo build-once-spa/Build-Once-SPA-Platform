@@ -15,8 +15,8 @@ import {
   generatePnlDatasets,
   renderPnlExplorerHtml,
   runLivePnlBenchmark,
-} from '../../examples/pnl-explorer/src/index.ts';
-import { createInitialDogfoodState, resolveDisplayLayout } from '../../examples/shared/index.ts';
+} from '@build-once-spa/example-pnl-explorer';
+import { createInitialDogfoodState, resolveDisplayLayout } from '@build-once-spa/example-shared';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FINANCE_DIST = path.resolve(__dirname, '../../examples/pnl-explorer/dist');

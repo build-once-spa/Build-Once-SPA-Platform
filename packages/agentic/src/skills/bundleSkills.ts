@@ -32,12 +32,11 @@ export function loadBundledSkillsManifest(skillsDir = resolveBundledSkillsDir())
 
 function isManifestObject(value: unknown): value is BundledSkillsManifest {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  const candidate = value as Record<string, unknown>;
   return (
-    typeof candidate['schemaVersion'] === 'string' &&
-    typeof candidate['version'] === 'string' &&
-    typeof candidate['name'] === 'string' &&
-    Array.isArray(candidate['skills'])
+    'schemaVersion' in value && typeof value.schemaVersion === 'string' &&
+    'version' in value && typeof value.version === 'string' &&
+    'name' in value && typeof value.name === 'string' &&
+    'skills' in value && Array.isArray(value.skills)
   );
 }
 

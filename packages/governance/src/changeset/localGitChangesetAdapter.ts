@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './changesetTypes.ts';
+import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './types.ts';
 
 /** Injectable git runner signature for `createLocalGitChangesetAdapter`. */
 export type GitRunner = (args: readonly string[], cwd: string) => string;
@@ -69,7 +69,7 @@ export function createLocalGitChangesetAdapter(
         provider: 'local-git',
         title: options.title,
         body: options.body,
-        author: options.author,
+        ...(options.author === undefined ? {} : { author: options.author }),
         headBranch,
         baseBranch: baseRef,
         labels: options.labels ?? [],

@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  DEFAULT_EMPTY_DIRS_CONFIG,
-  type LintEmptyDirsConfig,
-  type ResolvedLintEmptyDirsConfig,
-} from '../config/emptyDirsPolicyTypes.ts';
+import { DEFAULT_EMPTY_DIRS_CONFIG } from '../config/defaults/index.ts';
+import type {
+  LintEmptyDirsConfig,
+  ResolvedLintEmptyDirsConfig,
+} from '../config/types/index.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 
 export { DEFAULT_EMPTY_DIRS_CONFIG };

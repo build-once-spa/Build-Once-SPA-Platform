@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from './platform/index.ts';
+
 /** Minimal structural element shape for in-page section targets and drawers. */
 export interface InPageNavElementLike {
   readonly tagName?: string;
@@ -23,14 +25,6 @@ export interface InPageNavAnchorLike {
 export interface InPageNavRootLike {
   querySelector(selector: string): InPageNavElementLike | null;
   querySelectorAll(selector: string): Iterable<InPageNavAnchorLike>;
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
 }
 
 function escapeIdSelector(id: string): string {

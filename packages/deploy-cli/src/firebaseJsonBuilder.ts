@@ -24,8 +24,13 @@ async function discoverNestedSpaSubpaths(distDir: string, indexFile: string): Pr
     try {
       await fs.access(path.join(distDir, entry.name, indexFile));
       subpaths.push(entry.name);
-    } catch {
-      // Directory is not a nested SPA mount.
+    } catch (err: unknown) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err ? err.code : undefined;
+      if (code === 'ENOENT' || code === 'ENOTDIR') {
+        continue;
+      }
+      throw err;
     }
   }
 

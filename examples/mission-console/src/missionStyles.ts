@@ -1,6 +1,6 @@
-import { DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '../../shared/index.ts';
+import { DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '#shared';
+import { MISSION_FMV_STYLES } from './fmv/index.ts';
 import { MISSION_BASE_STYLES } from './missionBaseStyles.ts';
-import { MISSION_FMV_STYLES } from './missionFmvStyles.ts';
 
 /** Linear/Stripe-grade obsidian enterprise stylesheet for the GovCloud & Flight-Test FMV console. */
 export const MISSION_CONSOLE_STYLES = `${MISSION_BASE_STYLES}

@@ -1,12 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ContextFinding } from './contextTypes.ts';
+import type { AiContextSettings, ContextFinding } from './types.ts';
 import type { ManifestLoader } from './contextPins.ts';
-import { evaluateRuleRegistry } from './contextRules.ts';
+import { evaluateRuleRegistry } from './rules/index.ts';
 import { resolveRfcPin } from './contextPins.ts';
 import { renderTargets } from './contextRender.ts';
 import { loadExtendedContextSources } from './contextSource.ts';
-import type { AiContextSettings } from './contextTypes.ts';
 
 /** Outcome of syncing one adapter target. */
 export interface ContextSyncEntry {

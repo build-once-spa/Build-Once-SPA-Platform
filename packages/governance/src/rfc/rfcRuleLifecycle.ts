@@ -1,49 +1,17 @@
-import type { RfcManifest, RfcRuleSpec } from './rfcScoreTypes.ts';
+import {
+  buildRfcRuleMigrationMap,
+  collectLifecycleMetadataErrors,
+  diffRfcManifests,
+  isNonEmptyString,
+} from './rfcRuleLifecycleDiff.ts';
 import type {
-  RfcManifestDiff,
-  RfcRuleFieldChange,
+  RfcManifest,
   RfcRuleLifecycleValidation,
-  RfcRuleMigrationEntry,
   RfcRuleResolution,
-} from './rfcRuleLifecycleTypes.ts';
+  RfcRuleSpec,
+} from './types/index.ts';
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:T.*)?$/;
-
-function nonEmpty(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0;
-}
-
-function validDate(value: string): boolean {
-  return ISO_DATE.test(value) && !Number.isNaN(Date.parse(value));
-}
-
-function isoDay(value: string): string {
-  return value.slice(0, 10);
-}
-
-function metadataErrors(kind: string, id: string, meta: unknown, now: Date): string[] {
-  const errors: string[] = [];
-  if (!meta || typeof meta !== 'object') return [`${kind} "${id}" is missing lifecycle metadata.`];
-
-  const record = meta as Record<string, unknown>;
-  for (const field of ['since', 'reason', 'owner']) {
-    if (!nonEmpty(record[field])) errors.push(`${kind} "${id}" requires non-empty ${field}.`);
-  }
-
-  const today = isoDay(now.toISOString());
-  for (const field of ['reviewBy', 'expiresAt']) {
-    const value = record[field];
-    if (value === undefined) continue;
-
-    if (!nonEmpty(value) || !validDate(value)) {
-      errors.push(`${kind} "${id}" has invalid ${field} date.`);
-    } else if (field === 'expiresAt' && isoDay(value) < today) {
-      errors.push(`${kind} "${id}" expired on ${value}; retire, refresh, or remove it.`);
-    }
-  }
-
-  return errors;
-}
+export { buildRfcRuleMigrationMap, diffRfcManifests };
 
 function validateAliases(manifest: RfcManifest, rulesById: ReadonlyMap<string, RfcRuleSpec>, now: Date): string[] {
   const errors: string[] = [];
@@ -52,7 +20,7 @@ function validateAliases(manifest: RfcManifest, rulesById: ReadonlyMap<string, R
 
   const seen = new Set<string>();
   for (const alias of aliases) {
-    if (!nonEmpty(alias.id) || !nonEmpty(alias.canonicalId)) {
+    if (!isNonEmptyString(alias.id) || !isNonEmptyString(alias.canonicalId)) {
       errors.push('Every ruleAlias requires non-empty id and canonicalId.');
       continue;
     }
@@ -69,8 +37,8 @@ function validateAliases(manifest: RfcManifest, rulesById: ReadonlyMap<string, R
       errors.push(`Alias "${alias.id}" must target an active rule, not deprecated "${alias.canonicalId}".`);
     }
 
-    errors.push(...metadataErrors('Rule alias', alias.id, alias, now));
-    if (!nonEmpty(alias.retiredIn)) errors.push(`Rule alias "${alias.id}" requires non-empty retiredIn.`);
+    errors.push(...collectLifecycleMetadataErrors('Rule alias', alias.id, alias, now));
+    if (!isNonEmptyString(alias.retiredIn)) errors.push(`Rule alias "${alias.id}" requires non-empty retiredIn.`);
   }
   return errors;
 }
@@ -86,7 +54,7 @@ export function validateRfcRuleLifecycle(
   const deprecatedRuleIds: string[] = [];
 
   for (const rule of manifest.rules) {
-    if (!nonEmpty(rule.id)) {
+    if (!isNonEmptyString(rule.id)) {
       errors.push('Manifest rule is missing a non-empty id.');
       continue;
     }
@@ -101,7 +69,7 @@ export function validateRfcRuleLifecycle(
 
     if (lifecycle === 'deprecated') {
       deprecatedRuleIds.push(rule.id);
-      errors.push(...metadataErrors('Deprecated rule', rule.id, rule.deprecation, now));
+      errors.push(...collectLifecycleMetadataErrors('Deprecated rule', rule.id, rule.deprecation, now));
 
       if (rule.deprecation?.supersededBy) {
         if (rule.deprecation.supersededBy === rule.id) errors.push(`Deprecated rule "${rule.id}" cannot supersede itself.`);
@@ -132,13 +100,14 @@ export function resolveRfcRuleId(manifest: RfcManifest, requestedId: string): Rf
   if (rule) {
     const deprecated = rule.lifecycle === 'deprecated';
     const target = rule.deprecation?.supersededBy;
+    const warning = deprecated ? `Rule "${requestedId}" is deprecated${target ? `; prefer "${target}"` : ''}.` : undefined;
 
     return {
       requestedId,
       canonicalId: target ?? rule.id,
       deprecated,
       deprecatedMetadata: rule.deprecation,
-      warning: deprecated ? `Rule "${requestedId}" is deprecated${target ? `; prefer "${target}"` : ''}.` : undefined,
+      warning,
     };
   }
 
@@ -152,50 +121,5 @@ export function resolveRfcRuleId(manifest: RfcManifest, requestedId: string): Rf
     deprecated: false,
     alias,
     warning: `Rule "${alias.id}" was retired in ${alias.retiredIn} and now resolves to "${alias.canonicalId}": ${alias.reason}`,
-  };
-}
-
-/** Builds a stable compatibility table for every retired alias ID. */
-export function buildRfcRuleMigrationMap(manifest: RfcManifest): readonly RfcRuleMigrationEntry[] {
-  return [...(manifest.ruleAliases ?? [])]
-    .sort((a, b) => a.id.localeCompare(b.id))
-    .map((alias) => ({
-      id: alias.id,
-      canonicalId: alias.canonicalId,
-      since: alias.since,
-      retiredIn: alias.retiredIn,
-      reason: alias.reason,
-      owner: alias.owner,
-      reviewBy: alias.reviewBy,
-      expiresAt: alias.expiresAt,
-    }));
-}
-
-function changedFields(from: RfcRuleSpec, to: RfcRuleSpec): readonly RfcRuleFieldChange[] {
-  const fields: (keyof RfcRuleSpec)[] = ['rfc', 'section', 'title', 'tier', 'weight', 'engine', 'lifecycle'];
-  return fields
-    .filter((field) => JSON.stringify(from[field]) !== JSON.stringify(to[field]))
-    .map((field) => ({ field, from: from[field], to: to[field] }));
-}
-
-/** Computes a deterministic diff of active rule IDs, changed fields, and alias mappings. */
-export function diffRfcManifests(from: RfcManifest, to: RfcManifest): RfcManifestDiff {
-  const fromRules = new Map(from.rules.map((rule) => [rule.id, rule]));
-  const toRules = new Map(to.rules.map((rule) => [rule.id, rule]));
-  const fromAliases = new Map((from.ruleAliases ?? []).map((alias) => [alias.id, alias]));
-  const toAliases = new Map((to.ruleAliases ?? []).map((alias) => [alias.id, alias]));
-
-  return {
-    fromVersion: from.version,
-    toVersion: to.version,
-    addedRuleIds: [...toRules.keys()].filter((id) => !fromRules.has(id)).sort(),
-    removedRuleIds: [...fromRules.keys()].filter((id) => !toRules.has(id)).sort(),
-    changedRules: [...toRules.keys()]
-      .filter((id) => fromRules.has(id))
-      .sort()
-      .map((id) => ({ id, changes: changedFields(fromRules.get(id)!, toRules.get(id)!) }))
-      .filter((entry) => entry.changes.length > 0),
-    addedAliases: [...toAliases.values()].filter((alias) => !fromAliases.has(alias.id)).sort((a, b) => a.id.localeCompare(b.id)),
-    removedAliases: [...fromAliases.values()].filter((alias) => !toAliases.has(alias.id)).sort((a, b) => a.id.localeCompare(b.id)),
   };
 }

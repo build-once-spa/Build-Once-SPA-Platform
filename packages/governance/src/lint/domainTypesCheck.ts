@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import type { ResolvedLintStructureConfig } from '../config/structurePolicyTypes.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
 import { findSourceDirectories } from './lintPathUtils.ts';
 
 const LEAF_TYPE_FILE_RE = /(?:^|\/)(?:types\.ts|types\/[^/]+\.ts)$/;

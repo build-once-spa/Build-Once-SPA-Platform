@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { DEFAULT_AI_CONTEXT_CONFIG } from '../config/defaults.ts';
-import type { AiContextSettings } from '../context/contextTypes.ts';
+import { DEFAULT_AI_CONTEXT_CONFIG } from '../config/defaults/index.ts';
+import type { AiContextSettings } from '../context/types.ts';
 
 /** Creates a temp repo root with a fixture RFC manifest and a minimal `.ai/` pack. */
 export function makeContextRepo(options: { core?: string; manifestVersion?: string; env?: string } = {}): string {

@@ -1,8 +1,15 @@
+import {
+  DEFAULT_ARCHITECT_SITE_URL,
+  DEFAULT_PLATFORM_REPO_URL,
+  DEFAULT_SECURITY_PLANE_REPO_URL,
+} from '#shared';
 import { ENCLAVE_PM_SCORECARD_COPY, type EnclaveBoundaryVerdict } from './enclaveAudit.ts';
-import { DEFENSE_COST_ROWS, ENCLAVE_PROFILES, computeDefenseRoi } from './missionData.ts';
+import { renderFmvConsoleSection } from './fmv/index.ts';
+import { DEFENSE_COST_ROWS } from './missionCatalog.ts';
+import { ENCLAVE_PROFILES, computeDefenseRoi } from './missionData.ts';
 import type { MissionConsoleModel } from './missionRender.ts';
 
-export { renderFmvConsoleSection } from './missionFmvRender.ts';
+export { renderFmvConsoleSection };
 
 /** Escapes HTML special characters for safe template interpolation. */
 export function escapeMissionHtml(raw: string): string {
@@ -113,7 +120,7 @@ export function renderRoiSection(vm: MissionConsoleModel): string {
       ).join('')}
       <div class="kv-box">
         <span class="kv-label">Architect &amp; Source Code</span>
-        <span class="kv-val">Built by <a href="https://bradleyawodu.com/" target="_blank" rel="noopener">Bradley Awodu (Staff Software Engineer) ↗</a> · <a href="https://github.com/build-once-spa/Build-Once-SPA-Platform" target="_blank" rel="noopener">Build-Once-SPA-Platform (MIT) ↗</a> · <a href="https://github.com/openwebclient/openclient-security-plane" target="_blank" rel="noopener">Provider-Agnostic Zero-Trust Security Plane ↗</a></span>
+        <span class="kv-val">Built by <a href="${DEFAULT_ARCHITECT_SITE_URL}" target="_blank" rel="noopener">Bradley Awodu (Staff Software Engineer) ↗</a> · <a href="${DEFAULT_PLATFORM_REPO_URL}" target="_blank" rel="noopener">Build-Once-SPA-Platform (MIT) ↗</a> · <a href="${DEFAULT_SECURITY_PLANE_REPO_URL}" target="_blank" rel="noopener">Provider-Agnostic Zero-Trust Security Plane ↗</a></span>
       </div>
     </section>
   `;

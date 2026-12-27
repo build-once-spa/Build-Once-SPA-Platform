@@ -90,7 +90,7 @@ export function parseStackConfig(
   return {
     appName,
     environment,
-    previewRetentionDays,
+    ...(previewRetentionDays !== undefined ? { previewRetentionDays } : {}),
     ...(domain ? { domain } : {}),
     ...(previewAccessControl ? { previewAccessControl } : {}),
     ...(canary ? { canary } : {}),

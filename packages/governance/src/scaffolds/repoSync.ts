@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ResolvedGovernanceConfig } from '../config/resolvedTypes.ts';
+import type { ResolvedGovernanceConfig } from '../config/types/index.ts';
 import { renderBuildOnceDeliveryWorkflow } from './buildOnceDeliveryWorkflow.ts';
 import { renderPrTemplate } from './prTemplate.ts';
 import { renderPreviewCleanupWorkflow } from './previewCleanupWorkflow.ts';
@@ -10,12 +10,9 @@ import type {
   RepoScaffoldCheckReport,
   RepoScaffoldSyncReport,
   ScaffoldDriftItem,
-} from './types.ts';
-import {
-  renderMergeGateWorkflow,
-  renderTicketSyncWorkflow,
-  renderVerifyWorkflow,
-} from './workflows.ts';
+} from './types/index.ts';
+import { renderVerifyWorkflow } from './verifyWorkflow.ts';
+import { renderMergeGateWorkflow, renderTicketSyncWorkflow } from './workflows.ts';
 
 /** Plans all enabled generated workflows and PR templates from resolved governance config. */
 export function planRepoScaffolds(config: ResolvedGovernanceConfig): PlannedScaffoldFile[] {

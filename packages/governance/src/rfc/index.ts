@@ -1,5 +1,4 @@
-export { runRfcAiAdvisory } from './rfcAiAdvisory.ts';
-export type { RfcAiAdvisoryResult } from './rfcAiAdvisory.ts';
+export { DEFAULT_RFC_SOURCE_CONFIG } from '../config/defaults/index.ts';
 export { detectDependencyCycles } from './rfcCycleCheck.ts';
 export type { DependencyCycleFinding } from './rfcCycleCheck.ts';
 export {
@@ -8,31 +7,13 @@ export {
   loadRfcManifest,
 } from './rfcManifestLoader.ts';
 export type { LoadedRfcManifest } from './rfcManifestLoader.ts';
-export {
-  buildRfcRuleMigrationMap,
-  diffRfcManifests,
-  resolveRfcRuleId,
-  validateRfcRuleLifecycle,
-} from './rfcRuleLifecycle.ts';
-export type {
-  RfcManifestDiff,
-  RfcRuleAlias,
-  RfcRuleDeprecation,
-  RfcRuleFieldChange,
-  RfcRuleLifecycle,
-  RfcRuleLifecycleValidation,
-  RfcRuleMigrationEntry,
-  RfcRuleResolution,
-} from './rfcRuleLifecycleTypes.ts';
-export { auditRfcRuleReferences, formatRfcRuleMigrationMarkdown } from './rfcReferenceAudit.ts';
-export type { RfcRuleReferenceAudit, RfcRuleReferenceFinding } from './rfcRuleLifecycleTypes.ts';
 export { validateProductSpecContract } from './rfcProductSpecCheck.ts';
 export type {
   ProductSpecCheckOptions,
   ProductSpecCheckResult,
   ProductSpecViolation,
 } from './rfcProductSpecCheck.ts';
-export { evaluateProductSpecFindings } from './rfcScoreMetrics.ts';
+export { auditRfcRuleReferences, formatRfcRuleMigrationMarkdown } from './rfcReferenceAudit.ts';
 export {
   classifyAstViolation,
   collectComplianceFiles,
@@ -40,23 +21,41 @@ export {
   matchesGlobPatterns,
   parseViolationLocation,
 } from './rfcRuleEvaluator.ts';
-export { runRfcScore } from './rfcScoreEngine.ts';
+export {
+  buildRfcRuleMigrationMap,
+  diffRfcManifests,
+  resolveRfcRuleId,
+  validateRfcRuleLifecycle,
+} from './rfcRuleLifecycle.ts';
 export {
   RFC_SCORE_COMMENT_MARKER,
+  evaluateProductSpecFindings,
   formatRfcScoreMarkdown,
   formatRfcScoreSarif,
-} from './rfcScoreFormatters.ts';
-export { DEFAULT_RFC_SOURCE_CONFIG } from './rfcScoreTypes.ts';
+  runRfcAiAdvisory,
+  runRfcScore,
+} from './score/index.ts';
+export type { RfcAiAdvisoryResult } from './score/index.ts';
 export type {
   RfcBreakdownEntry,
   RfcFetchLike,
   RfcManifest,
+  RfcManifestDiff,
   RfcManifestThresholds,
+  RfcRuleAlias,
+  RfcRuleDeprecation,
   RfcRuleEngine,
+  RfcRuleFieldChange,
+  RfcRuleLifecycle,
+  RfcRuleLifecycleValidation,
+  RfcRuleMigrationEntry,
+  RfcRuleReferenceAudit,
+  RfcRuleReferenceFinding,
+  RfcRuleResolution,
   RfcRuleSpec,
   RfcRuleTier,
   RfcScoreFinding,
   RfcScoreOptions,
   RfcScoreReport,
   RfcScoreStatus,
-} from './rfcScoreTypes.ts';
+} from './types/index.ts';

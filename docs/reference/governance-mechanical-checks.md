@@ -2,20 +2,23 @@
 
 # Governance Reference — Mechanical vs. Non-Mechanical Check Boundary
 
-**Exact inventory of what `@build-once-spa/governance` enforces mechanically (`lint`, `rfc-score`, `check-changeset`, `coverage-gate`, `check-doc-budget`, `ticket-delivery`, `reconcile-*`), full `lint.structure` configuration contract, and why runtime or judgment rules stay outside static AST.**
+**Exact inventory of what `@build-once-spa/governance` enforces mechanically (`v2.49`: `98` total rules / `43` static mechanical), full `lint.structure` configuration contract, and why runtime or judgment rules stay outside static AST.**
 
 [![RFC-001 §10.10](https://img.shields.io/badge/Contract-lint.structure-22c55e.svg)](#lintstructure-configuration-contract)
-[![Strict Hygiene](https://img.shields.io/badge/Checks-Zero%20Stub%20%26%20Leaf%20Types-0ea5e9.svg)](#what-governance-checks-mechanically)
+[![Manifest v2.49](https://img.shields.io/badge/v2.49-43%20Static%20%2F%2098%20Total-0ea5e9.svg)](#what-governance-checks-mechanically)
 
-**Jump to:** [**← Governance README**](../../packages/governance/README.md) · [**`lint.structure` Contract →**](#lintstructure-configuration-contract) · [**What Is Checked Mechanically →**](#what-governance-checks-mechanically) · [**What Is NOT Static AST (and Why) →**](#what-cannot-be-statically-checked-and-why) · [**Where to Go Next →**](#where-to-go-next)
+**Jump to:** &nbsp; [**← Governance README**](../../packages/governance/README.md) &nbsp;·&nbsp; [**`lint.structure` Contract →**](#lintstructure-configuration-contract) &nbsp;·&nbsp; [**What Is Checked Mechanically →**](#what-governance-checks-mechanically) &nbsp;·&nbsp; [**What Is NOT Static AST (and Why) →**](#what-cannot-be-statically-checked-and-why) &nbsp;·&nbsp; [**Where to Go Next →**](#where-to-go-next)
 
 </div>
+
+> [!NOTE]
+> **Plain-Language Key Terms:** **Static Mechanical Check** = a fast, deterministic AST, regex, file-metric, or dependency-graph rule in `v2.49` (`43` of `98` total manifest rules) that runs offline with `0%` flakiness · **Semantic / Judgment Rule** = architectural, UX craft, or runtime invariants (`55` rules in `v2.49`) verified by behavioral tests, live browser E2E, or human review.
 
 ---
 
 ## `lint.structure` Configuration Contract
 
-Configured in `build-once-spa.config.ts` under `lint.structure` (all interfaces exported from `@build-once-spa/governance`, `src/config/structurePolicyTypes.ts`; merge behavior: booleans/numbers **Replace** via `override ?? base`, arrays `allowedFiles`/`allowedDirs` **Union (dedupe)**).
+Configured in `build-once-spa.config.ts` under `lint.structure` (`packages/governance/src/config/types/structurePolicy.ts`; booleans/numbers **Replace** via `override ?? base`, arrays `allowedFiles`/`allowedDirs`/`coverageExcludes` **Union (dedupe)**).
 
 | Field | Type | Default | What It Checks Mechanically |
 | :--- | :--- | :---: | :--- |
@@ -26,34 +29,38 @@ Configured in `build-once-spa.config.ts` under `lint.structure` (all interfaces 
 | `oneClassPerFile` / `maxFilesPerDir` | `boolean` / `number` | `true` / `15` | Flags multi-class modules and flat directory sprawl (`> 15` non-test files). |
 | `strictTsConfig` / `requiredTsCompilerFlags` | `boolean` / `readonly string[]` | `true` / 6 strict flags | Enforces `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noPropertyAccessFromIndexSignature`, `verbatimModuleSyntax`. |
 | `requireColocatedUnitTests` | `boolean` | `true` | Requires unit tests under co-located `__tests__/` instead of top-level `tests/`. |
-| `domainTypePurity` | `boolean` | `true` | Requires `types.ts` and `types/*.ts` to contain only `type`, `interface`, `import type`, and `export type` (`RFC-001-DOMAIN-TYPE-MODULES`). |
-| `noEmptyTypeModules` | `boolean` | `true` | Flags boilerplate `types.ts` / `types/*.ts` declaring zero types or re-exports. |
-| `noAdHocTypesFiles` | `boolean` | `true` | Flags ad-hoc `*Types.ts` filenames outside `types/` directories. |
-| `requireTypeBarrelReExport` | `boolean` | `true` | Checks folder `index.ts` barrels re-export `./types.ts` or `./types/index.ts` when present. |
-| `runtimeVersionFloor` | `boolean` | `true` | Checks `.nvmrc` presence and major-version parity with `package.json#engines.node` (`RFC-001-RUNTIME-VERSION-FLOOR-AND-LATEST`). |
-| `workflowStageDag` | `boolean` | `true` | Checks `.github/workflows/*.yml` deploy/publish jobs declare `needs:` on build/verify jobs and fail closed (`RFC-001-WORKFLOW-STAGE-DAG`). |
-| `directoryLandingReadmes` | `boolean` | `true` | Checks curated `docs/` and workspace `packages/<pkg>/` roots provide `README.md` and forbids boilerplate `README.md` inside `__tests__/` (`RFC-001-DIRECTORY-LANDING-README`). |
+| `domainTypePurity` / `noEmptyTypeModules` / `noAdHocTypesFiles` / `requireTypeBarrelReExport` | `boolean` | `true` | Enforces leaf-only domain `types.ts`/`types/*.ts` modules, bans empty boilerplate or `*Types.ts` files, and checks barrel re-exports (`RFC-001-DOMAIN-TYPE-MODULES`). |
+| `runtimeVersionFloor` / `workflowStageDag` / `directoryLandingReadmes` | `boolean` | `true` | Checks `.nvmrc` vs `engines.node`, fail-closed workflow `needs:`, and landing `README.md` presence. |
+| `requireMirroredUnitTests` *(v2.49)* | `boolean` | `false` | Requires `<dir>/__tests__/<name>.test.ts` for every non-exempt behavioral `.ts` module (`RFC-001-GRANULAR-COLOCATED-UNIT-TESTS`). |
+| `coverageScopeAudit` / `coverageIncludes` / `coverageExcludes` / `coverageDocumentedExclusions` *(v2.49)* | `boolean` / `string[]` | `false` / `[]` | Audits active behavioral source directories against `coverageIncludes` (`RFC-001-COVERAGE-SCOPE-COMPLETENESS`). |
+| `subpathAbsoluteImports` / `maxRelativeDepth` / `forbidTsConfigPaths` *(v2.49)* | `boolean` / `number` / `boolean` | `false` / `1` / `true` | Enforces `#` `package.json#imports` mappings beyond `maxRelativeDepth` and bans `tsconfig.json` `paths`/`baseUrl` (`RFC-001-SUBPATH-ABSOLUTE-IMPORTS`). |
+| `compositionRootDefaults` / `compositionRootGlobs` / `envAllowedGlobs` / `forbiddenRepoPatterns` *(v2.49)* | `boolean` / `string[]` | `false` / `[]` | Confines `process.env` reads and repo-specific slug defaults to composition roots (`RFC-004-COMPOSITION-ROOT-DEFAULTS`). |
+| `livingDocsSync` *(v2.49)* | `boolean` | `false` | Verifies package `README.md` & `docs/` relative links exist and public exports/subpaths are documented (`RFC-001-LIVING-PACKAGE-DOCS-SYNC`). |
+| `handoffFreshness` / `handoffPath` / `staleHandoffHours` *(v2.49)* | `boolean` / `string` / `number` | `false` / `'HANDOFF.md'` / `48` | Checks `HANDOFF.md` exists and is fresher than `staleHandoffHours` (`RFC-006-HANDOFF-LEDGER`). |
+| `assignAtStart` *(v2.49)* | `boolean` | `false` | Forbids hardcoded `assignees:` in `.github/ISSUE_TEMPLATE/*.{yml,yaml,md}` (`RFC-001-ASSIGN-AT-WORK-START`). |
+| `clickableReferences` *(v2.49)* | `boolean` | `false` | Flags backtick-wrapped raw `http(s)://` URLs and broken relative file links in active Markdown (`RFC-004-CLICKABLE-REFERENCE-HYGIENE`). |
+| `explicitMergeQueues` *(v2.49)* | `boolean` | `false` | Validates `HANDOFF.md` / `MERGE_QUEUE.md` queues have contiguous numbered linked targets or explicit concrete rationale (`RFC-004-EXPLICIT-INSTRUCTIONS-AND-MERGE-QUEUES`). |
+| `livingVisualDocs` *(v2.49)* | `boolean` | `false` | Verifies Markdown image paths resolve on disk and validates optional `visual-manifest.json` metadata (`RFC-005-LIVING-VISUAL-DOCS`). |
 | `sourceRoots` / `allowedFiles` / `allowedDirs` | `readonly string[]` | `['src','packages']` / `[]` / `[]` | Source roots scanned plus explicit per-repo opt-out paths. |
 
 ---
 
 ## What Governance Checks Mechanically
 
-1. **`build-once-gov lint` (AST & Static Repo Hygiene):**
-   - `astRuleChecks.ts`: `: any`, `@ts-*` suppressions, `as unknown as` double casts, forbidden framework imports (`--no-frameworks`), `navigator.*` / `window.tizen|webOS|VIZIO|Hisense` leaks outside `platform/`, `store.getState()` outside `selectors/`, empty `catch {}`, `process.env` inside `controllers/`, and `TODO: implement` / `Not implemented` stubs.
-   - `strictHygieneChecks.ts`: `!` non-null assertions, raw unsafe `as` casts, comment-only `catch`, `matchMedia` outside `platform/`, inline `style=`, and raw `#hex` literals outside theme files.
-   - `structureCheck.ts`, `domainTypesCheck.ts`, `repoStaticChecks.ts`, `workflowDagCheck.ts`, `emptyDirCheck.ts`, `siblingPathCheck.ts`, `readabilityChecks.ts`: LOC limits, barrels, sibling shims, leaf-only domain `types.ts`/`types/`, `*Types.ts` prevention, `.nvmrc`/`engines.node` floor parity, fail-closed workflow DAG `needs:`, landing READMEs, blank-line statement runs, and exported contract JSDoc.
-2. **`build-once-gov rfc-score`:** Runs `lint` + regex patterns + dependency-cycle DAG checks (`madge`-style JS/TS graph) + Markdown `max-words` (`3,500`) + `spec/product-spec.json` test-tag binding (`SPEC-*`).
-3. **Sibling Governance Commands:** `check-changeset` (PR diff budget, ticket refs, secret/workstation path privacy, checklist & UI visual evidence URLs), `coverage-gate` (`80/75/80` non-mutating V8 floor), `check-doc-budget`, `ticket-delivery`, `reconcile-ticket-status`, `reconcile-priority-score`, `audit-repo-hygiene`.
+1. **`build-once-gov lint` (AST, Structural & v2.49 Hygiene):**
+   - `astRuleChecks.ts` & `strictHygieneChecks.ts`: `: any`, `@ts-*` suppressions, `as unknown as` double casts, forbidden framework imports (`--no-frameworks`), `navigator.*` / vendor TV leaks outside `platform/`, `store.getState()` outside `selectors/`, empty `catch {}`, `process.env` in `controllers/`, `TODO: implement` stubs, `!` assertions, inline `style=`, and raw `#hex` literals.
+   - `structureCheck.ts`, `domainTypesCheck.ts`, `repoStaticChecks.ts`, `workflowDagCheck.ts`, `emptyDirCheck.ts`, `siblingPathCheck.ts`, `readabilityChecks.ts`, and `lint/v249/*`: LOC ceilings, barrels, sibling shims, leaf domain `types`, `.nvmrc`, workflow DAG `needs:`, landing READMEs, readability spans, and all 10 `v2.49` opt-in checks above.
+2. **`build-once-gov rfc-score`:** Runs `lint` + regex patterns + dependency-cycle DAG checks (`madge`-style graph) + Markdown `max-words` (`3,500`) + `spec/product-spec.json` (`SPEC-*`) across `v2.49` (`98` rules: `33` AST, `3` file-metric, `6` pattern, `1` graph = `43` static mechanical + `55` semantic).
+3. **Sibling Governance Commands:** `check-changeset`, `coverage-gate` (`80/75/80` + `coverageScopeAudit`), `check-doc-budget` (`2,500` default), `ticket-delivery`, `reconcile-ticket-status`, `reconcile-priority-score`, `audit-repo-hygiene`.
 
 ---
 
 ## What Cannot Be Statically Checked (and Why)
 
 - **Rendered Layout, Box Containment & Zero-FOUC (`RFC-005`):** CSS layout reflows, SVG `<text>` bounding-box escapes, `opacity: 0` stalled reveal cards, and pre-hydration FOUC only exist in a live DOM engine — verified by headless Chromium `test:e2e`, never regex.
-- **Smart TV DRM, MSE & Device-Lab Recovery (`RFC-003 §2.8`):** EME session teardown, FairPlay certificate rotation, and buffer quota recovery require real runtime APIs and wire/hardware suites.
-- **Cloud IAM Semantics & Live-Origin Parity (`RFC-002`, `RFC-003`, `RFC-001 §10.12`):** Beyond banning static `*` wildcards, real tenant isolation (`dynamodb:LeadingKeys`), apex/`www.` TLS cutovers, and `version.json` SHA deployment require CDK assertions and live ingress probes.
-- **Agent Turn & Consent Boundaries (`RFC-004`, `RFC-007`):** Stopping at Zone 2, emitting `Running/Why/Result/Next` progress, and avoiding premature Done claims occur during live agent tool execution — enforced by harness pre-tool hooks, `AGENTIC_KILL_SWITCH`, and `@build-once-spa/agentic` clean-room checks.
+- **Smart TV DRM, MSE & Device-Lab Recovery (`RFC-003 Section 2.8`):** EME session teardown, FairPlay certificate rotation, and buffer quota recovery require real runtime APIs and wire/hardware suites.
+- **Cloud IAM Semantics & Live-Origin Parity (`RFC-002`, `RFC-003`, `RFC-001 Section 10.12`):** Beyond banning static `*` wildcards, real tenant isolation (`dynamodb:LeadingKeys`), apex/`www.` TLS cutovers, and `version.json` SHA deployment require CDK assertions and live ingress probes.
+- **Agent Turn & Consent Boundaries (`RFC-004`, `RFC-007`):** Stopping at Zone 2, emitting `Running/Why/Result/Next` progress, and avoiding premature Done claims occur during live agent execution — enforced by harness hooks, `AGENTIC_KILL_SWITCH`, and `@build-once-spa/agentic`.
 - **Architectural & Pedagogical Quality (`RFC-001`, `RFC-004`):** Problem-first prose, Goodhart audits, domain decomposition boundaries, and UX craft require human judgment backed by non-blocking `--ai-advisory`.
 
 ---
@@ -62,3 +69,4 @@ Configured in `build-once-spa.config.ts` under `lint.structure` (all interfaces 
 
 - **Governance Hub:** [Packages / Governance README →](../../packages/governance/README.md)
 - **Full Schema Contract:** [Governance Config Data Contract →](./governance-config-contract.md)
+- **AI Context Contract:** [Portable AI Context Contract →](./agentic-context-contract.md)

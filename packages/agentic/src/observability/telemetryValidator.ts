@@ -6,7 +6,7 @@ import type {
   TelemetryCostClass,
   TelemetryGateStatus,
   TelemetryTokenEvidence,
-} from './telemetryTypes.ts';
+} from './types.ts';
 
 const MAX_IDENTIFIER_LEN = 120;
 const VALID_GATE_STATUSES: readonly TelemetryGateStatus[] = ['pass', 'fail', 'skip'];

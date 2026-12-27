@@ -1,13 +1,46 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import type { ResolvedLintStructureConfig } from '../config/structurePolicyTypes.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
 
 function isPlainRecord(val: unknown): val is Record<string, unknown> {
   return typeof val === 'object' && val !== null && !Array.isArray(val);
 }
 
-/** Validates `tsconfig.json` strict compiler flags against `policy.requiredTsCompilerFlags`. */
+function readResolvedCompilerOptions(
+  ts: typeof TsModule,
+  configPath: string,
+  seen: Set<string>,
+): { readonly ok: boolean; readonly error?: string; readonly options: Record<string, unknown> } {
+  const canonical = path.resolve(configPath);
+  if (seen.has(canonical)) return { ok: true, options: {} };
+  seen.add(canonical);
+
+  const rawText = fs.readFileSync(canonical, 'utf8');
+  const parsed = ts.parseConfigFileTextToJson(canonical, rawText);
+  if (parsed.error || !isPlainRecord(parsed.config)) {
+    return { ok: false, error: 'invalid JSON/JSONC configuration', options: {} };
+  }
+
+  let merged: Record<string, unknown> = {};
+  const ext = parsed.config['extends'];
+  const extList = typeof ext === 'string' ? [ext] : Array.isArray(ext) ? ext.filter((v): v is string => typeof v === 'string') : [];
+
+  for (const relExt of extList) {
+    if (!relExt.startsWith('.')) continue;
+    const target = path.resolve(path.dirname(canonical), relExt.endsWith('.json') ? relExt : `${relExt}.json`);
+    if (!fs.existsSync(target)) continue;
+    const parent = readResolvedCompilerOptions(ts, target, seen);
+    if (!parent.ok) return parent;
+    merged = { ...merged, ...parent.options };
+  }
+
+  const own = parsed.config['compilerOptions'];
+  if (isPlainRecord(own)) merged = { ...merged, ...own };
+  return { ok: true, options: merged };
+}
+
+/** Validates `tsconfig.json` (or `tsconfig.base.json`) strict compiler flags across local `extends` chains. */
 export function checkStrictTsConfig(
   ts: typeof TsModule,
   rootDir: string,
@@ -15,24 +48,25 @@ export function checkStrictTsConfig(
 ): string[] {
   if (!policy.strictTsConfig) return [];
 
-  const tsconfigPath = path.join(rootDir, 'tsconfig.json');
-  if (!fs.existsSync(tsconfigPath)) return [];
+  const primary = fs.existsSync(path.join(rootDir, 'tsconfig.json'))
+    ? 'tsconfig.json'
+    : fs.existsSync(path.join(rootDir, 'tsconfig.base.json'))
+      ? 'tsconfig.base.json'
+      : null;
+  if (!primary) return [];
 
-  const rawText = fs.readFileSync(tsconfigPath, 'utf8');
-  const parsed = ts.parseConfigFileTextToJson(tsconfigPath, rawText);
-  if (parsed.error || !isPlainRecord(parsed.config)) {
-    return ['tsconfig.json: invalid JSON/JSONC configuration (RFC-001-STRICT-TSCONFIG)'];
+  const resolved = readResolvedCompilerOptions(ts, path.join(rootDir, primary), new Set());
+  if (!resolved.ok) {
+    return [`${primary}: ${resolved.error ?? 'invalid JSON/JSONC configuration'} (RFC-001-STRICT-TSCONFIG)`];
   }
-
-  const compilerOptions = parsed.config['compilerOptions'];
-  if (!isPlainRecord(compilerOptions)) {
-    return ['tsconfig.json: missing compilerOptions block (RFC-001-STRICT-TSCONFIG)'];
+  if (Object.keys(resolved.options).length === 0) {
+    return [`${primary}: missing compilerOptions block (RFC-001-STRICT-TSCONFIG)`];
   }
 
   const hits: string[] = [];
   for (const flag of policy.requiredTsCompilerFlags) {
-    if (compilerOptions[flag] !== true) {
-      hits.push(`tsconfig.json: missing strict compilerOptions.${flag}: true (RFC-001-STRICT-TSCONFIG)`);
+    if (resolved.options[flag] !== true) {
+      hits.push(`${primary}: missing strict compilerOptions.${flag}: true (RFC-001-STRICT-TSCONFIG)`);
     }
   }
 

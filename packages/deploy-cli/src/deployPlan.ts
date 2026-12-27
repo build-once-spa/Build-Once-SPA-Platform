@@ -65,15 +65,15 @@ export function buildDeployPlan(options: DeployPlanOptions): DeployPlan {
           distDir,
           bucket,
           previewPrefix,
-          prNumber: options.prNumber,
-          cleanSiteUrl,
+          ...(options.prNumber !== undefined ? { prNumber: options.prNumber } : {}),
+          ...(cleanSiteUrl !== undefined ? { cleanSiteUrl } : {}),
         })
       : buildReleaseSteps({
           distDir,
           bucket,
           releasePrefix,
-          releaseId: options.releaseId,
-          cleanSiteUrl,
+          ...(options.releaseId !== undefined ? { releaseId: options.releaseId } : {}),
+          ...(cleanSiteUrl !== undefined ? { cleanSiteUrl } : {}),
         });
 
   const steps = [...built.steps];
@@ -94,8 +94,8 @@ export function buildDeployPlan(options: DeployPlanOptions): DeployPlan {
 
   return {
     mode: options.mode,
-    targetUrl: built.targetUrl,
-    manifestUrl: built.manifestUrl,
+    ...(built.targetUrl !== undefined ? { targetUrl: built.targetUrl } : {}),
+    ...(built.manifestUrl !== undefined ? { manifestUrl: built.manifestUrl } : {}),
     invalidationPaths: built.invalidationPaths,
     steps,
   };

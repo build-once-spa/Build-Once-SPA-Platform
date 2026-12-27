@@ -14,7 +14,7 @@ import {
   type DisplayLayoutMode,
   type DisplayMatrixResizeEntryLike,
   type DisplayMatrixTargetElement,
-} from '../../examples/shared/index.ts';
+} from '@build-once-spa/example-shared';
 
 const DESKTOP: DisplayDeviceContext = { clientClass: 'desktop', inputMode: 'pointer' };
 const TV: DisplayDeviceContext = { clientClass: 'tv', inputMode: 'dpad' };

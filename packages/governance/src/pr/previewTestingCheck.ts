@@ -1,11 +1,22 @@
 import {
   DEFAULT_PREVIEW_CLIENT_GLOBS,
   DEFAULT_PREVIEW_EXCLUDE_GLOBS,
-} from '../config/changesetPolicyTypes.ts';
-import type { ResolvedGovernanceConfig } from '../config/types.ts';
+} from '../config/defaults/index.ts';
+import type { ResolvedGovernanceConfig } from '../config/types/index.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
+import {
+  extractTestingSection,
+  injectPreviewUrlIntoBody,
+  PLACEHOLDER_URL_RE,
+  type InjectPreviewUrlResult,
+} from './previewBodyInjector.ts';
 
-export { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS };
+export {
+  DEFAULT_PREVIEW_CLIENT_GLOBS,
+  DEFAULT_PREVIEW_EXCLUDE_GLOBS,
+  injectPreviewUrlIntoBody,
+};
+export type { InjectPreviewUrlResult };
 
 /** Finding emitted by the diff-scoped RFC-001 §10.4 deployed sandbox preview testing check. */
 export interface PreviewTestingFinding {
@@ -22,20 +33,10 @@ export interface PreviewTestingInput {
   readonly changedPaths: readonly string[];
 }
 
-/** Result returned by `injectPreviewUrlIntoBody`. */
-export interface InjectPreviewUrlResult {
-  readonly body: string;
-  readonly updated: boolean;
-}
-
-const TESTING_HEADING_RE = /^##\s+Testing\s+Instructions\b.*$/mi;
 const NO_PREVIEW_RE = /^\s*(?:[-*]\s*)?(?:\*\*)?No deployed preview(?:\*\*)?\s*:\s*\S.+$/mi;
-const PLACEHOLDER_URL_RE = /https?:\/\/[^\s)`]*<[^>]+>[^\s)`]*/i;
 const HTTPS_URL_RE = /https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[^\s)`<>]*)?/gi;
 const HAPPY_PATH_RE = /\bhappy\s+paths?\b/i;
 const SAD_PATH_RE = /\b(?:sad\s+paths?|edge\s+cases?|negative\s+paths?|failure\s+modes?)\b/i;
-const PREVIEW_LINE_RE = /^(\*\*Deployed(?: Ephemeral)? Preview URL:\*\*)\s*.+$/mi;
-const MANIFEST_LINE_RE = /^(\*\*Build Provenance Manifest:\*\*)\s*.+$/mi;
 
 const BOT_ACTORS = new Set(['dependabot[bot]', 'renovate[bot]', 'github-actions[bot]']);
 const NON_PREVIEW_HOSTS = new Set([
@@ -51,18 +52,6 @@ const NON_PREVIEW_HOSTS = new Set([
   'gitlab.com',
   'img.shields.io',
 ]);
-
-function extractTestingSection(body: string): { readonly start: number; readonly end: number; readonly headingEnd: number; readonly content: string } | null {
-  const match = TESTING_HEADING_RE.exec(body);
-  if (!match || match.index === undefined) return null;
-
-  const headingEnd = match.index + match[0].length;
-  const rest = body.slice(headingEnd);
-  const nextHeading = /\n##\s+/.exec(rest);
-  const end = nextHeading ? headingEnd + nextHeading.index : body.length;
-
-  return { start: match.index, end, headingEnd, content: body.slice(headingEnd, end) };
-}
 
 function findLivePreviewUrls(section: string): readonly string[] {
   const matches = section.match(HTTPS_URL_RE) ?? [];
@@ -131,34 +120,4 @@ export function evaluatePreviewTesting(
       message: `Client-side files changed (${matchedClientFiles.slice(0, 3).join(', ')}); "## Testing Instructions" must include ${missing.join('; ')} (RFC-001 §10.4), a "No deployed preview: <reason>" line, or label "${exemptLabel}".`,
     },
   ];
-}
-
-/** Idempotently injects or replaces the deployed ephemeral preview URL inside `## Testing Instructions`. */
-export function injectPreviewUrlIntoBody(
-  body: string,
-  previewUrl: string,
-  manifestUrl?: string,
-): InjectPreviewUrlResult {
-  const section = extractTestingSection(body);
-  if (!section) return { body, updated: false };
-
-  let nextContent = section.content;
-  const trimmedPreview = previewUrl.trim();
-  const trimmedManifest = manifestUrl?.trim();
-
-  if (PREVIEW_LINE_RE.test(nextContent)) {
-    nextContent = nextContent.replace(PREVIEW_LINE_RE, `$1 ${trimmedPreview}`);
-  } else if (PLACEHOLDER_URL_RE.test(nextContent)) {
-    nextContent = nextContent.replace(PLACEHOLDER_URL_RE, trimmedPreview);
-  } else if (!nextContent.includes(trimmedPreview)) {
-    const manifestLine = trimmedManifest ? `\n**Build Provenance Manifest:** ${trimmedManifest}` : '';
-    nextContent = `\n\n**Deployed Ephemeral Preview URL:** ${trimmedPreview}${manifestLine}\n${nextContent.replace(/^\n+/, '\n')}`;
-  }
-
-  if (trimmedManifest && MANIFEST_LINE_RE.test(nextContent)) {
-    nextContent = nextContent.replace(MANIFEST_LINE_RE, `$1 ${trimmedManifest}`);
-  }
-
-  const nextBody = `${body.slice(0, section.headingEnd)}${nextContent}${body.slice(section.end)}`;
-  return { body: nextBody, updated: nextBody !== body };
 }

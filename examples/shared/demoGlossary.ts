@@ -31,10 +31,10 @@ export function buildGlossaryDictionary(
     const key = item.term.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     dict[key] = Object.freeze({
       term: item.term,
-      formalExpansion: item.formalExpansion,
       definition: item.plainLanguage,
-      category: item.category,
-      aliases: item.aliases,
+      ...(item.formalExpansion !== undefined ? { formalExpansion: item.formalExpansion } : {}),
+      ...(item.category !== undefined ? { category: item.category } : {}),
+      ...(item.aliases !== undefined ? { aliases: item.aliases } : {}),
     });
   }
   return Object.freeze(dict);

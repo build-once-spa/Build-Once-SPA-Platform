@@ -541,8 +541,6 @@ describe('deploy-cli router, middleware DI, and controllers', () => {
 
         assert.deepEqual(capturedCalls[0]?.browserSmoke, {
           engine: 'auto',
-          expectSelector: undefined,
-          expectText: undefined,
         });
         assert.deepEqual(capturedCalls[1]?.browserSmoke, {
           engine: 'chrome',

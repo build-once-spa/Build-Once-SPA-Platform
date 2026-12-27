@@ -1,11 +1,12 @@
-import { CLINICAL_PM_SCORECARD_COPY } from './abacPlainCopy.ts';
 import {
   ABAC_PRINCIPALS,
+  CLINICAL_PM_SCORECARD_COPY,
   evaluateAbacAccess,
+  getPrincipalByIndex,
   runFullBoundaryVerificationSuite,
   type AbacPolicyDecision,
   type AbacPrincipalProfile,
-} from './abacSimulator.ts';
+} from './abac/index.ts';
 import { INSTITUTION_MOUNTS, type InstitutionMountProfile, type SyntheticIntakeCase } from './portalData.ts';
 
 /** Mutable interactive state managed by `mountClinicalPortal` and bound DOM controllers. */
@@ -20,7 +21,7 @@ export interface PortalControllerState {
 }
 
 function findPrincipalForSite(siteId: string): AbacPrincipalProfile {
-  return ABAC_PRINCIPALS.find((p) => p.siteId === siteId) ?? ABAC_PRINCIPALS[1]!;
+  return ABAC_PRINCIPALS.find((p) => p.siteId === siteId) ?? getPrincipalByIndex(1);
 }
 
 /** Builds a browser subpath URL anchored to the active host base path. */
@@ -59,7 +60,7 @@ export function bindPortalActionControls(
       state.abacViewMode = mode;
       state.activePrincipal =
         mode === 'sky-high-admin'
-          ? ABAC_PRINCIPALS[0]!
+          ? getPrincipalByIndex(0)
           : state.activePrincipal.id === 'super-admin'
             ? findPrincipalForSite(state.activeMount.id)
             : state.activePrincipal;

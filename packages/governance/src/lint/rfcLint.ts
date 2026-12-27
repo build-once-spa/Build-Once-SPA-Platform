@@ -1,20 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type * as TsModule from 'typescript';
-import { DEFAULT_LINT_CONFIG } from '../config/defaults.ts';
-import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types.ts';
-import type { ResolvedLintStrictHygieneConfig } from '../config/strictLintPolicyTypes.ts';
-import type { ResolvedLintStructureConfig } from '../config/structurePolicyTypes.ts';
-import { DEFAULT_EMPTY_DIRS_CONFIG, type ResolvedLintEmptyDirsConfig } from '../config/emptyDirsPolicyTypes.ts';
-import { collectCoreAstViolations } from './astRuleChecks.ts';
-import { checkDomainTypeModuleFile } from './domainTypesCheck.ts';
+import {
+  DEFAULT_EMPTY_DIRS_CONFIG,
+  DEFAULT_LINT_CONFIG,
+  DEFAULT_SIBLING_PATHS_CONFIG,
+} from '../config/defaults/index.ts';
+import type {
+  LintBoundaryDirsConfig,
+  ReadabilityConfig,
+  ResolvedLintEmptyDirsConfig,
+  ResolvedLintSiblingPathsConfig,
+  ResolvedLintStrictHygieneConfig,
+  ResolvedLintStructureConfig,
+} from '../config/types/index.ts';
 import { checkEmptyDirectories } from './emptyDirCheck.ts';
-import { collectTsFiles, isAllowedLintFile, matchesAnyFolder } from './lintPathUtils.ts';
-import { checkSemanticReadability } from './readabilityChecks.ts';
-import { DEFAULT_SIBLING_PATHS_CONFIG, type ResolvedLintSiblingPathsConfig } from '../config/lintPolicyTypes.ts';
+import { lintSingleFile, type ResolvedLintRules } from './lintFileScanner.ts';
+import { collectTsFiles } from './lintPathUtils.ts';
 import { checkSiblingRepoPaths } from './siblingPathCheck.ts';
-import { checkStrictHygiene } from './strictHygieneChecks.ts';
-import { checkRepoStructure, countExportedClasses, type FileStructureMetric } from './structureCheck.ts';
+import { checkRepoStructure } from './structureCheck.ts';
 
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
@@ -37,66 +40,6 @@ export interface RfcLintReport {
   readonly filesScanned: number;
   readonly violations: readonly string[];
   readonly warnings?: readonly string[];
-}
-
-interface ResolvedLintRules {
-  readonly skipDirs: ReadonlySet<string>;
-  readonly allowedCastFiles: ReadonlySet<string>;
-  readonly forbiddenImports: readonly string[];
-  readonly platformDirs: readonly string[];
-  readonly selectorDirs: readonly string[];
-  readonly controllerDirs: readonly string[];
-  readonly readability: ReadabilityConfig;
-  readonly strictHygiene: ResolvedLintStrictHygieneConfig | undefined;
-  readonly structure: ResolvedLintStructureConfig | undefined;
-}
-
-function lintSingleFile(
-  ts: typeof TsModule,
-  filePath: string,
-  rootDir: string,
-  rules: ResolvedLintRules,
-): { violations: string[]; warnings: string[]; metric: FileStructureMetric } {
-  const rel = path.relative(rootDir, filePath).replace(/\\/g, '/');
-  const text = fs.readFileSync(filePath, 'utf8');
-  const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
-
-  const inPlatform = matchesAnyFolder(rel, rules.platformDirs);
-  const inSelectors = matchesAnyFolder(rel, rules.selectorDirs);
-  const inControllers = matchesAnyFolder(rel, rules.controllerDirs);
-  const isTest = rel.includes('__tests__') || rel.startsWith('tests/') || rel.includes('.test.');
-  const allowCast = isAllowedLintFile(rel, rules.allowedCastFiles);
-
-  const violations = collectCoreAstViolations({
-    ts, sf, text, relPath: rel, inPlatform, inSelectors, inControllers, isTest, allowCast,
-    forbiddenImports: rules.forbiddenImports,
-  });
-  const warnings: string[] = [];
-
-  if (!isTest) {
-    violations.push(...checkSemanticReadability(ts, sf, text, rel, rules.readability));
-    if (rules.strictHygiene && rules.strictHygiene.mode !== 'off') {
-      const strictHits = checkStrictHygiene({
-        ts, sf, text, lines: text.split('\n'), relPath: rel, inPlatform, allowCast, policy: rules.strictHygiene,
-      });
-      if (rules.strictHygiene.mode === 'audit') warnings.push(...strictHits);
-      else violations.push(...strictHits);
-    }
-  }
-
-  const structureCfg = rules.structure;
-  const domainTypeHits =
-    !isTest && structureCfg && structureCfg.mode !== 'off'
-      ? checkDomainTypeModuleFile(ts, sf, rel, structureCfg)
-      : undefined;
-
-  return {
-    violations, warnings,
-    metric: {
-      relPath: rel, isTest, loc: text.split('\n').length, exportedClasses: countExportedClasses(ts, sf),
-      ...(domainTypeHits?.length ? { domainTypeHits } : {}),
-    },
-  };
 }
 
 /** Runs the parameterized zero-escape-hatch RFC-001 TypeScript AST linter. */

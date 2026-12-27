@@ -1,7 +1,7 @@
 import { PNL_ICONS } from './pnlInteractions.ts';
 import type { PnlNetworkProof } from './pnlNetworkProof.ts';
 import { escapePnlHtml } from './pnlSections.ts';
-import type { BenchmarkComparison } from './pnlTypes.ts';
+import type { BenchmarkComparison } from './types.ts';
 
 /** Renders the Live Measured Naive Row-Loop vs. Columnar Typed-Array Benchmark and Live SHA-256 Subpath Proof. */
 export function renderBenchmarkAndProofSection(

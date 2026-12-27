@@ -22,29 +22,38 @@ function resolveProviderFromFlags(event: CliCommandEventWithDeps): HostingProvid
   return 'aws-s3-cloudfront';
 }
 
-/** Handles `build-once-spa preview-cleanup` across AWS S3 and GCP Firebase Hosting preview channels. */
-export async function previewCleanupController(
-  event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
-  const provider = resolveProviderFromFlags(event);
-  if (!provider) {
-    return createFailedResponse('Invalid Provider', `--provider must be one of ${HOSTING_PROVIDERS.join('|')}.`, 400);
-  }
+function buildProviderOptions(event: CliCommandEventWithDeps) {
+  const siteId = getOptionalFlag(event.flags, 'site');
+  const siteUrl = getOptionalFlag(event.flags, 'site-url');
+  const bucketName = getOptionalFlag(event.flags, 'bucket');
+  const distributionId = getOptionalFlag(event.flags, 'distribution-id');
 
-  const prNumber = typeof event.flags.pr === 'string' ? Number(event.flags.pr) : NaN;
+  const releasePrefix = getOptionalFlag(event.flags, 'release-prefix');
+  const previewPrefix = getOptionalFlag(event.flags, 'preview-prefix');
+  const projectId = getOptionalFlag(event.flags, 'project');
+
+  return {
+    ...(siteUrl !== undefined ? { siteUrl } : {}),
+    ...(bucketName !== undefined ? { bucketName } : {}),
+    ...(distributionId !== undefined ? { distributionId } : {}),
+    ...(releasePrefix !== undefined ? { releasePrefix } : {}),
+    ...(previewPrefix !== undefined ? { previewPrefix } : {}),
+    ...(projectId !== undefined ? { projectId } : {}),
+    ...(siteId !== undefined ? { siteId } : {}),
+  };
+}
+
+/** Handles `build-once-spa preview-cleanup` across AWS S3 and GCP Firebase Hosting preview channels. */
+export async function previewCleanupController(event: CliCommandEventWithDeps): Promise<CliResponseEnvelope> {
+  const provider = resolveProviderFromFlags(event);
+  if (!provider) return createFailedResponse('Invalid Provider', `--provider must be one of ${HOSTING_PROVIDERS.join('|')}.`, 400);
+
+  const prNumber = typeof event.flags['pr'] === 'string' ? Number(event.flags['pr']) : NaN;
   if (!Number.isInteger(prNumber) || prNumber <= 0) {
     return createFailedResponse('Invalid Request', 'preview-cleanup requires a positive integer --pr <num>.', 400);
   }
 
-  const adapter = resolveHostingProviderAdapter(provider);
-  const plan = adapter.planPreviewCleanup({
-    prNumber,
-    bucketName: getOptionalFlag(event.flags, 'bucket'),
-    previewPrefix: getOptionalFlag(event.flags, 'preview-prefix'),
-    projectId: getOptionalFlag(event.flags, 'project'),
-    siteId: getOptionalFlag(event.flags, 'site'),
-  });
-
+  const plan = resolveHostingProviderAdapter(provider).planPreviewCleanup({ prNumber, ...buildProviderOptions(event) });
   if (!event.flags['dry-run']) executeHostingPlan(plan);
   return createSuccessfulResponse(event.flags['dry-run'] ? 'Preview cleanup plan generated' : 'Preview cleanup executed', plan, 200);
 }
@@ -69,13 +78,13 @@ export async function rollbackController(
   let resolvedFromIssue: number | undefined;
 
   if (!targetReleaseId && event.flags['auto-last-verified']) {
-    if (!repo) {
-      return createFailedResponse('Invalid Request', '--auto-last-verified requires --repo <owner/repo>.', 400);
-    }
-    const found = await resolveLastLiveVerifiedSha({ repo, failedSha, apiBaseUrl });
-    if (!found) {
-      return createFailedResponse('Not Found', `No prior delivery:live-verified SHA found in ${repo}.`, 404);
-    }
+    if (!repo) return createFailedResponse('Invalid Request', '--auto-last-verified requires --repo <owner/repo>.', 400);
+    const found = await resolveLastLiveVerifiedSha({
+      repo,
+      ...(failedSha !== undefined ? { failedSha } : {}),
+      ...(apiBaseUrl !== undefined ? { apiBaseUrl } : {}),
+    });
+    if (!found) return createFailedResponse('Not Found', `No prior delivery:live-verified SHA found in ${repo}.`, 404);
     targetReleaseId = found.sha;
     resolvedFromIssue = found.issueNumber;
   }
@@ -85,21 +94,13 @@ export async function rollbackController(
   }
 
   const siteId = getOptionalFlag(event.flags, 'site');
-  const adapter = resolveHostingProviderAdapter(provider);
-  const plan = adapter.planRollback({
-    targetReleaseId,
-    siteUrl: getOptionalFlag(event.flags, 'site-url'),
-    bucketName: getOptionalFlag(event.flags, 'bucket'),
-    distributionId: getOptionalFlag(event.flags, 'distribution-id'),
-    releasePrefix: getOptionalFlag(event.flags, 'release-prefix'),
-    projectId: getOptionalFlag(event.flags, 'project'),
-    siteId,
-  });
+  const plan = resolveHostingProviderAdapter(provider).planRollback({ targetReleaseId, ...buildProviderOptions(event) });
 
   let restRollback: { readonly versionName: string; readonly releaseName: string } | undefined;
   if (!event.flags['dry-run']) {
     if (event.flags['execute-rest'] && provider === 'gcp-firebase-hosting' && siteId) {
-      const client = createFirebaseHostingRestClient({ apiBaseUrl: getOptionalFlag(event.flags, 'firebase-api-url') });
+      const firebaseApiUrl = getOptionalFlag(event.flags, 'firebase-api-url');
+      const client = createFirebaseHostingRestClient(firebaseApiUrl !== undefined ? { apiBaseUrl: firebaseApiUrl } : {});
       restRollback = await client.rollbackToCommitSha(siteId, targetReleaseId);
     } else {
       executeHostingPlan(plan);
@@ -117,11 +118,7 @@ export async function rollbackController(
       retryDelayMs: 5000,
     });
     if (!verification.ok) {
-      return createFailedResponse(
-        'Rollback Verification Failed',
-        `Post-rollback origin ${verifyUrl} did not match expected SHA ${targetReleaseId}.`,
-        422,
-      );
+      return createFailedResponse('Rollback Verification Failed', `Post-rollback origin ${verifyUrl} did not match expected SHA ${targetReleaseId}.`, 422);
     }
   }
 
@@ -129,13 +126,16 @@ export async function rollbackController(
   if (!event.flags['dry-run'] && event.flags['open-revert-pr'] && repo && failedSha) {
     const rawIssues = getOptionalFlag(event.flags, 'issues');
     const issues = rawIssues ? rawIssues.split(',').map((s) => s.trim()).filter(Boolean) : [];
+    const baseBranch = getOptionalFlag(event.flags, 'base-branch');
+    const reason = getOptionalFlag(event.flags, 'reason');
+
     revertPr = await openAutoRevertPullRequest({
       repo,
       failedSha,
-      baseBranch: getOptionalFlag(event.flags, 'base-branch'),
+      ...(baseBranch !== undefined ? { baseBranch } : {}),
       issues,
-      reason: getOptionalFlag(event.flags, 'reason'),
-      apiBaseUrl,
+      ...(reason !== undefined ? { reason } : {}),
+      ...(apiBaseUrl !== undefined ? { apiBaseUrl } : {}),
     });
   }
 

@@ -1,5 +1,6 @@
-import type { TrackerFetchLike } from '../tracker/types.ts';
-import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './changesetTypes.ts';
+import type { TrackerFetchLike } from '../tracker/types/index.ts';
+import { parseGitHubFiles, parseGitHubPr } from './githubChangesetParser.ts';
+import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './types.ts';
 
 /** Configuration options for `createGitHubChangesetAdapter`. */
 export interface GitHubChangesetAdapterOptions {
@@ -10,37 +11,22 @@ export interface GitHubChangesetAdapterOptions {
   readonly timeoutMs?: number;
 }
 
-interface RawGitHubPr {
-  readonly title?: string;
-  readonly body?: string | null;
-  readonly html_url?: string;
-  readonly user?: { readonly login?: string };
-  readonly head?: { readonly ref?: string };
-  readonly base?: { readonly ref?: string };
-  readonly labels?: readonly { readonly name?: string }[];
-}
-
-interface RawGitHubFile {
-  readonly filename?: string;
-  readonly additions?: number;
-  readonly deletions?: number;
-  readonly patch?: string;
-}
-
-async function fetchJson<T>(
+async function fetchJson(
   url: string,
   headers: Record<string, string>,
   fetchImpl: TrackerFetchLike,
   timeoutMs: number,
-): Promise<T> {
+): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
     const res = await fetchImpl(url, { method: 'GET', headers, signal: controller.signal });
     const text = await res.text();
     if (!res.ok) throw new Error(`GitHub API HTTP ${res.status} for ${url}: ${text.slice(0, 200)}`);
 
-    return JSON.parse(text) as T;
+    const parsed: unknown = JSON.parse(text);
+    return parsed;
   } finally {
     clearTimeout(timer);
   }
@@ -69,10 +55,12 @@ export function createGitHubChangesetAdapter(
       };
 
       const prUrl = `${baseUrl}/repos/${encodeURIComponent(ref.owner)}/${encodeURIComponent(ref.repo)}/pulls/${ref.number}`;
-      const [pr, files] = await Promise.all([
-        fetchJson<RawGitHubPr>(prUrl, headers, fetchImpl, timeoutMs),
-        fetchJson<readonly RawGitHubFile[]>(`${prUrl}/files?per_page=100`, headers, fetchImpl, timeoutMs),
+      const [rawPr, rawFiles] = await Promise.all([
+        fetchJson(prUrl, headers, fetchImpl, timeoutMs),
+        fetchJson(`${prUrl}/files?per_page=100`, headers, fetchImpl, timeoutMs),
       ]);
+      const pr = parseGitHubPr(rawPr);
+      const files = parseGitHubFiles(rawFiles);
 
       const changedFiles: ChangesetFileDiff[] = files
         .filter((f) => typeof f.filename === 'string' && f.filename.length > 0)

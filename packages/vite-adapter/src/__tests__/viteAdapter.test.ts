@@ -156,7 +156,7 @@ test('Vite bootstrap script resolves root, PR preview deep links, pinned release
   const root = runBootstrapInSandbox({ pathname: '/items/99' });
   assert.equal(root.win.__BUILD_ONCE_BASE_PATH__, '/');
   assert.equal(root.win.__BUILD_ONCE_RESOLVE_ASSET__?.('assets/app.js'), '/assets/app.js');
-  assert.equal(root.insertedNodes[0]?.attrs.href, '/');
+  assert.equal(root.insertedNodes[0]?.attrs['href'], '/');
 
   const preview = runBootstrapInSandbox({ pathname: '/previews/pr-142/items/99' });
   assert.equal(preview.win.__BUILD_ONCE_BASE_PATH__, '/previews/pr-142');
@@ -168,11 +168,11 @@ test('Vite bootstrap script resolves root, PR preview deep links, pinned release
     preview.win.__BUILD_ONCE_RESOLVE_ASSET__?.('https://cdn.example.com/sdk.js'),
     'https://cdn.example.com/sdk.js',
   );
-  assert.equal(preview.insertedNodes[0]?.attrs.href, '/previews/pr-142/');
+  assert.equal(preview.insertedNodes[0]?.attrs['href'], '/previews/pr-142/');
 
   const release = runBootstrapInSandbox({ pathname: '/releases/v2.5.0-rc1/watch/7' });
   assert.equal(release.win.__BUILD_ONCE_BASE_PATH__, '/releases/v2.5.0-rc1');
-  assert.equal(release.insertedNodes[0]?.attrs.href, '/releases/v2.5.0-rc1/');
+  assert.equal(release.insertedNodes[0]?.attrs['href'], '/releases/v2.5.0-rc1/');
 });
 
 test('Vite bootstrap script supports packaged Smart TV file:// fallback and sanitizes unsafe overrides', () => {
@@ -194,7 +194,7 @@ test('Vite bootstrap script supports packaged Smart TV file:// fallback and sani
     predefinedBasePath: '//evil.example/steal',
   });
   assert.equal(unsafe.win.__BUILD_ONCE_BASE_PATH__, '/');
-  assert.equal(unsafe.insertedNodes[0]?.attrs.href, '/');
+  assert.equal(unsafe.insertedNodes[0]?.attrs['href'], '/');
 
   // Reject invalid JS identifier for resolverGlobalName
   assert.throws(() => createRenderBuiltUrl({ resolverGlobalName: '123-bad' }));

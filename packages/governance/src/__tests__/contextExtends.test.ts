@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_AI_CONTEXT_CONFIG, DEFAULT_GOVERNANCE_CONFIG } from '../config/defaults.ts';
-import { mergeGovernanceConfig } from '../config/presets.ts';
+import { DEFAULT_AI_CONTEXT_CONFIG, DEFAULT_GOVERNANCE_CONFIG } from '../config/defaults/index.ts';
+import { mergeGovernanceConfig } from '../config/merge/index.ts';
 import { checkContext } from '../context/contextCheck.ts';
 import { renderContextBody } from '../context/contextRender.ts';
 import { loadContextSources, loadExtendedContextSources } from '../context/contextSource.ts';
 import { syncContext } from '../context/contextSync.ts';
-import type { AiContextSettings, RfcPin } from '../context/contextTypes.ts';
+import type { AiContextSettings, RfcPin } from '../context/types.ts';
 import { cleanup, fixtureSettings, makeContextRepo } from './contextFixtures.ts';
 
 const PIN: RfcPin = { manifestVersion: 'v9.9', rfcs: ['RFC-001', 'RFC-003'] };

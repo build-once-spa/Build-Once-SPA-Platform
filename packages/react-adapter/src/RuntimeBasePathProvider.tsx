@@ -29,7 +29,7 @@ const RuntimeBasePathContext = createContext<RuntimeBasePathContextValue>({
   redirectUrl: (routePath, origin) =>
     resolveAppRedirectUrl(routePath, {
       basePath: defaultSnapshot.basePath,
-      origin,
+      ...(origin !== undefined ? { origin } : {}),
     }),
 });
 

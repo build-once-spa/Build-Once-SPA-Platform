@@ -8,7 +8,7 @@ const route = useRoute();
   <section>
     <h2>Async Chunk Route</h2>
     <p>
-      Loaded item <strong>{{ route.params.id }}</strong> from a dynamically
+      Loaded item <strong>{{ route.params['id'] }}</strong> from a dynamically
       fetched Webpack chunk using the runtime <code>__webpack_public_path__</code>.
     </p>
   </section>

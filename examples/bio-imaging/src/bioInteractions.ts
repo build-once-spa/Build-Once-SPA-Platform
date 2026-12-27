@@ -20,7 +20,8 @@ export function bindBioRovingTablists(
     if (tabs.length < 2) return;
 
     tablist.addEventListener('keydown', (e: KeyboardEvent) => {
-      const idx = tabs.indexOf(e.target as HTMLButtonElement);
+      if (!(e.target instanceof HTMLButtonElement)) return;
+      const idx = tabs.indexOf(e.target);
       if (idx < 0) return;
 
       let nextIdx = -1;

@@ -4,7 +4,7 @@ import type {
   PnlAggregationResult,
   PnlFilterState,
   PnlSortKey,
-} from './pnlTypes.ts';
+} from './types.ts';
 
 /** Escapes dynamic text safely before injecting into HTML templates. */
 export function escapePnlHtml(raw: string): string {

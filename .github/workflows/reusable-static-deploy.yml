@@ -135,14 +135,22 @@ jobs:
           DIST_DIR: ${{ inputs.dist-dir }}
           VERIFY_SUBPATHS: ${{ inputs.verify-subpaths }}
         run: |
+          ABS_DIST_DIR="$(cd "$DIST_DIR" && pwd)"
+          run_deploy_cli() {
+            if [ -n "${{ inputs.artifact-name }}" ]; then
+              (cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.deploy-cli }} "$@")
+            else
+              ${{ inputs.deploy-cli }} "$@"
+            fi
+          }
           if [ "${{ inputs.stamp-version }}" = "true" ]; then
-            ${{ inputs.deploy-cli }} stamp \
-              --dist "$DIST_DIR" \
+            run_deploy_cli stamp \
+              --dist "$ABS_DIST_DIR" \
               --sha "$BUILD_COMMIT_SHA" \
               --ref "${GITHUB_REF_NAME}"
           fi
-          ${{ inputs.deploy-cli }} stamp-static \
-            --dist "$DIST_DIR" \
+          run_deploy_cli stamp-static \
+            --dist "$ABS_DIST_DIR" \
             --platform "${{ inputs.platform }}" \
             --base-path "$BASE_PATH"
           if [ -n "$VERIFY_SUBPATHS" ]; then
@@ -150,15 +158,15 @@ jobs:
             IFS=',' read -ra SUBPATHS <<< "$VERIFY_SUBPATHS"
             for sub in "${SUBPATHS[@]}"; do
               sub=$(echo "$sub" | xargs)
-              [ -n "$sub" ] && [ -d "$DIST_DIR/$sub" ] || continue
+              [ -n "$sub" ] && [ -d "$ABS_DIST_DIR/$sub" ] || continue
               if [ "${{ inputs.stamp-version }}" = "true" ]; then
-                ${{ inputs.deploy-cli }} stamp \
-                  --dist "$DIST_DIR/$sub" \
+                run_deploy_cli stamp \
+                  --dist "$ABS_DIST_DIR/$sub" \
                   --sha "$BUILD_COMMIT_SHA" \
                   --ref "${GITHUB_REF_NAME}"
               fi
-              ${{ inputs.deploy-cli }} stamp-static \
-                --dist "$DIST_DIR/$sub" \
+              run_deploy_cli stamp-static \
+                --dist "$ABS_DIST_DIR/$sub" \
                 --platform "${{ inputs.platform }}" \
                 --base-path "${NORMALIZED_BASE}/${sub}/"
             done
@@ -185,11 +193,18 @@ jobs:
           DEEP_LINK: ${{ inputs.verify-deep-link }}
           IGNORE_URL_PATTERN: ${{ inputs.verify-ignore-url-pattern }}
         run: |
+          run_deploy_cli() {
+            if [ -n "${{ inputs.artifact-name }}" ]; then
+              (cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.deploy-cli }} "$@")
+            else
+              ${{ inputs.deploy-cli }} "$@"
+            fi
+          }
           ARGS=(verify --url "$LIVE_URL" --platform "$VERIFY_PLATFORM" --expected-sha "$EXPECTED_SHA" --retry-attempts 12 --retry-delay-ms 5000 --browser)
           if [ -n "$EXPECT_SELECTOR" ]; then ARGS+=(--expect-selector "$EXPECT_SELECTOR"); fi
           if [ -n "$DEEP_LINK" ]; then ARGS+=(--deep-link "$DEEP_LINK"); fi
           if [ -n "$IGNORE_URL_PATTERN" ]; then ARGS+=(--ignore-url-pattern "$IGNORE_URL_PATTERN"); fi
-          ${{ inputs.deploy-cli }} "${ARGS[@]}"
+          run_deploy_cli "${ARGS[@]}"
           if [ -n "$VERIFY_SUBPATHS" ]; then
             BASE_URL="${LIVE_URL%/}"
             IFS=',' read -ra SUBPATHS <<< "$VERIFY_SUBPATHS"
@@ -199,7 +214,7 @@ jobs:
               SUB_ARGS=(verify --url "${BASE_URL}/${sub}/" --platform "$VERIFY_PLATFORM" --expected-sha "$EXPECTED_SHA" --retry-attempts 12 --retry-delay-ms 5000 --browser)
               if [ -n "$EXPECT_SELECTOR" ]; then SUB_ARGS+=(--expect-selector "$EXPECT_SELECTOR"); fi
               if [ -n "$IGNORE_URL_PATTERN" ]; then SUB_ARGS+=(--ignore-url-pattern "$IGNORE_URL_PATTERN"); fi
-              ${{ inputs.deploy-cli }} "${SUB_ARGS[@]}"
+              run_deploy_cli "${SUB_ARGS[@]}"
             done
           fi
       - name: Transition linked delivery tickets on live verification outcome
@@ -229,7 +244,11 @@ jobs:
           if [ "$DELIVERY_EVENT" = "verification-failed" ]; then
             ARGS+=(--reason "Post-deploy live regression failed for $LIVE_URL")
           fi
-          ${{ inputs.gov-cli }} "${ARGS[@]}"
+          if [ -n "${{ inputs.artifact-name }}" ]; then
+            (cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.gov-cli }} "${ARGS[@]}")
+          else
+            ${{ inputs.gov-cli }} "${ARGS[@]}"
+          fi
       - name: Enforce post-deploy live regression outcome
         if: steps.live-verify.outcome == 'failure'
         run: exit 1

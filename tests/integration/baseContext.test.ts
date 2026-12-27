@@ -10,7 +10,7 @@ import {
   loadGovernanceConfig,
   renderContextBody,
   renderForKind,
-} from '../../packages/governance/src/index.ts';
+} from '@build-once-spa/governance';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const BASE_PACK = path.join(ROOT, 'packages', 'agentic', 'base-context');

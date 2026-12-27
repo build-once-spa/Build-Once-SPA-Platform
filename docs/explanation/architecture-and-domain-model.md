@@ -51,7 +51,7 @@ flowchart TD
 
 **Problem solved:** Manual code reviews miss subtle drift, LLM-only CI judges flake, and "PR merged" gets confused with "working in production".
 
-- **`@build-once-spa/governance`:** Reads one typed `build-once-spa.config.ts` ([**Config Contract**](../reference/governance-config-contract.md)) and executes fast, deterministic gates: AST `lint` (`RFC-001`), pinned `rfc-score` (`bbcawodu/engineering-rfcs@v2.41`, `78` rules across `7` RFCs, polyglot `[0, 1]` strictness + SARIF 2.1.0), `coverage-gate` (`80/75/80`), `render-checklist`, and `check-changeset`.
+- **`@build-once-spa/governance`:** Reads one typed `build-once-spa.config.ts` ([**Config Contract**](../reference/governance-config-contract.md)) and executes fast, deterministic gates: AST & `v2.49` structural `lint` (`RFC-001`), pinned `rfc-score` (`bbcawodu/engineering-rfcs@v2.49`, `98` rules: `43` static mechanical + `55` semantic across `7` RFCs, polyglot `[0, 1]` strictness + SARIF 2.1.0), `coverage-gate` (`80/75/80` + `coverageScopeAudit`), `render-checklist`, and `check-changeset`.
 - **Vendor-Neutral Ports:** `ChangesetProviderAdapter` ([GitHub/GitLab/local-git](../reference/changeset-provider-port.md)) and 5-op `TaskTrackerAdapter` ([GitHub Projects v2/Jira](../reference/task-tracker-provider-port.md)) decouple CI gates from any single vendor.
 - **5-State Delivery FSM:** Tickets stay `delivery:merged-pending-prod` after merge and only auto-close as `delivery:live-verified` once live post-deploy verification passes ([**Tiered Verification FSM**](./tiered-verification-delivery-fsm.md)).
 
@@ -70,7 +70,7 @@ All four regulated/streaming vertical demos compile **once** via `@build-once-sp
 
 | Live Endpoint | Example Workspace | Primary Architectural Proof |
 | :--- | :--- | :--- |
-| **`/`** (`https://build-once-spa-platform.web.app/`) | `examples/clinical-portal` | Healthcare/HIPAA subpath `fetch()` SHA-256 + 7-probe ABAC isolation |
+| **`/`** ([Live Clinical Portal ↗](https://build-once-spa-platform.web.app/)) | `examples/clinical-portal` | Healthcare/HIPAA subpath `fetch()` SHA-256 + 7-probe ABAC isolation |
 | **`/defense/`** | `examples/mission-console` | Air-gapped 4-enclave boundary audit + offline 24fps FMV HUD |
 | **`/finance/`** | `examples/pnl-explorer` | 50,000-row virtualized PnL grid + TypedArray SoA calibration charts |
 | **`/bio/`** | `examples/bio-imaging` | Zero-Three.js WebGL GLSL Shepp-Logan viewer + `4.00x` 2-bit DNA codec |

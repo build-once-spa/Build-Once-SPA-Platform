@@ -36,9 +36,12 @@ export function setWebpackPublicPath(
   if (!options.runtimeGlobal) {
     try {
       __webpack_public_path__ = publicPath;
-    } catch {
+    } catch (err: unknown) {
       // Outside a Webpack bundle (e.g. Node unit tests or Vite), the free
-      // variable is undeclared and safely ignored.
+      // variable is undeclared and throws ReferenceError, which is safely ignored.
+      if (!(err instanceof ReferenceError)) {
+        throw err;
+      }
     }
   }
 

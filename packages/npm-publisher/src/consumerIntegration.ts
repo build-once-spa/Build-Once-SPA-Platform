@@ -45,8 +45,8 @@ export async function syncConsumerPackageDependencies(
         name: pkg.name,
         version: pkg.version,
         registry,
-        fetchImpl: options.fetchImpl,
-        authToken: options.authToken,
+        ...(options.fetchImpl !== undefined ? { fetchImpl: options.fetchImpl } : {}),
+        ...(options.authToken !== undefined ? { authToken: options.authToken } : {}),
       });
       if (!lookup.exists) {
         missingOnRegistry.push(`${pkg.name}@${pkg.version}`);

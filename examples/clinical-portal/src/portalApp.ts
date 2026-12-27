@@ -17,20 +17,22 @@ import {
   resolveInitialDemoLens,
   resolveInitialDemoTheme,
   type RolePerspectiveId,
-} from '../../shared/index.ts';
-import { ABAC_PRINCIPALS } from './abacSimulator.ts';
+} from '#shared';
+import { getPrincipalByIndex } from './abac/index.ts';
 import { runLiveBuildOnceProbe, type LiveNetworkProof } from './liveNetworkProof.ts';
 import { bindPortalActionControls, buildLiveBrowserPath, type PortalControllerState } from './portalActionBindings.ts';
-import { INSTITUTION_MOUNTS, SYNTHETIC_INTAKE_CASES, type InstitutionMountProfile } from './portalData.ts';
+import {
+  createInitialPortalProof,
+  detectInitialMount,
+  fetchPortalVersionSha,
+  getDefaultMount,
+} from './portalAppHelpers.ts';
+import { SYNTHETIC_INTAKE_CASES } from './portalData.ts';
 import { bindMobileDrawer, bindPortalCalculator, bindRovingTablists } from './portalInteractions.ts';
 import { renderClinicalPortalHtml } from './portalRender.ts';
 import { CLINICAL_PORTAL_STYLES } from './portalStyles.ts';
 
 export { renderClinicalPortalHtml, type PortalViewModel } from './portalRender.ts';
-
-function detectInitialMount(pathname: string): InstitutionMountProfile {
-  return INSTITUTION_MOUNTS.find((m) => pathname.includes(m.mountPrefix)) ?? INSTITUTION_MOUNTS[0]!;
-}
 
 /** Boots the regulated clinical portal with real history.pushState URLs, live SHA-256 probes, and Sky-High -> Isolated ABAC testing. */
 export function mountClinicalPortal(rootEl: HTMLElement | null): void {
@@ -51,7 +53,7 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
     activeMount: detectInitialMount(typeof location !== 'undefined' ? location.pathname : ''),
     previewUnlocked: false,
     abacViewMode: 'sky-high-admin',
-    activePrincipal: ABAC_PRINCIPALS[0]!,
+    activePrincipal: getPrincipalByIndex(0),
     suiteSummary: '',
     cases: [...SYNTHETIC_INTAKE_CASES],
     auditLog: [],
@@ -62,11 +64,7 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
   let cleanupDrawer: () => void = () => {};
   let cleanupDogfood: () => void = () => {};
   let cleanupTheme: () => void = () => {};
-  let networkProof: LiveNetworkProof = {
-    status: 'running', brokenUrl: '/assets/clinical-portal.js', brokenHttpStatus: 'probing...',
-    liveUrl: resolveStaticAssetUrl('assets/clinical-portal.js', { basePath: realBasePath }),
-    liveHttpStatus: 'probing...', liveBytes: 0, liveSha256: 'computing...',
-  };
+  let networkProof: LiveNetworkProof = createInitialPortalProof(realBasePath);
 
   const render = (): void => {
     cleanupDrawer();
@@ -89,21 +87,16 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
     });
 
     bindPortalActionControls(rootEl, state, realBasePath, () => {
-      if (state.activeMount.id !== INSTITUTION_MOUNTS[0]!.id) markTourStepComplete(tour, 'switch-mount');
+      if (state.activeMount.id !== getDefaultMount().id) markTourStepComplete(tour, 'switch-mount');
       if (state.suiteSummary) markTourStepComplete(tour, 'run-7-probe');
       render();
     }, refreshProbe);
     bindPortalCalculator(rootEl, calcState);
     bindGuidedTourBar(rootEl, tour, render);
 
-    const onRoleChange = (nextRole: RolePerspectiveId): void => {
-      activeRole = nextRole;
-      markTourStepComplete(tour, 'switch-role');
-      render();
-    };
     bindRolePerspectiveTabs(
       rootEl,
-      onRoleChange,
+      (nextRole) => { activeRole = nextRole; markTourStepComplete(tour, 'switch-role'); render(); },
       (sel) => { pendingFocusSelector = sel; },
       (open) => { rolePerspectiveOpen = open; },
     );
@@ -111,6 +104,7 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
     bindInPageSectionNav(rootEl);
     attachDemoGlossary(rootEl, CLINICAL_GLOSSARY);
     bindRovingTablists(rootEl, (sel) => { pendingFocusSelector = sel; });
+
     cleanupDrawer = bindMobileDrawer(rootEl);
     cleanupDogfood = bindLayoutDogfoodDrawer(rootEl, displayCtrl, dogfood, render);
     cleanupTheme = bindDemoThemeToggle(rootEl);
@@ -135,15 +129,7 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
 
   render();
   void refreshProbe();
-
-  void globalThis
-    .fetch?.(resolveStaticAssetUrl('version.json', { basePath: realBasePath }))
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d: { commitSha?: string; releaseId?: string } | null) => {
-      versionSha = d ? `${(d.commitSha || '').slice(0, 8)} (${d.releaseId || 'stamped'})` : 'local-build-once-sha';
-      render();
-    })
-    .catch(() => { versionSha = 'offline-airgap-bundle'; render(); });
+  fetchPortalVersionSha(realBasePath, (sha) => { versionSha = sha; render(); });
 }
 
 if (typeof document !== 'undefined') {

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import {
   routeBuildOnceEdgeRequest,
   type CloudflareEdgeEnv,
-} from '../../examples/cloudflare-terraform/worker/edgeRouter.ts';
+} from '@build-once-spa/example-cloudflare-terraform';
 
 function createMemoryEnv(previewToken?: string): CloudflareEdgeEnv {
   const objects = new Map<string, { body: string; contentType: string }>([
@@ -14,7 +14,7 @@ function createMemoryEnv(previewToken?: string): CloudflareEdgeEnv {
   ]);
 
   return {
-    PREVIEW_TOKEN: previewToken,
+    ...(previewToken !== undefined ? { PREVIEW_TOKEN: previewToken } : {}),
     SPA_BUCKET: {
       async get(key) {
         const hit = objects.get(key);

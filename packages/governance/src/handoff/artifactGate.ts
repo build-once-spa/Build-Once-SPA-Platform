@@ -39,9 +39,13 @@ export function validateHandoffArtifacts(
   const requirement = options.require ?? 'all';
   const findings: HandoffGateFinding[] = [];
 
-  const queueResult = requirement === 'provenance'
-    ? { findings: [] as HandoffGateFinding[], kind: 'skipped' as const, targets: [] as string[] }
-    : evaluateMergeQueue(markdown);
+  const skippedQueue: {
+    readonly findings: readonly HandoffGateFinding[];
+    readonly kind: 'skipped';
+    readonly targets: readonly string[];
+  } = { findings: [], kind: 'skipped', targets: [] };
+
+  const queueResult = requirement === 'provenance' ? skippedQueue : evaluateMergeQueue(markdown);
   findings.push(...queueResult.findings);
 
   const provenanceFindings = requirement === 'merge-queue' ? [] : evaluateProvenance(markdown);

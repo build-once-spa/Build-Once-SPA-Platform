@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import type { ResolvedLintStructureConfig } from '../config/structurePolicyTypes.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
 import { checkTypeBarrelReExports } from './domainTypesCheck.ts';
 import { findSourceDirectories, isAllowedLintFile, isTestFileName } from './lintPathUtils.ts';
 import { checkDirectoryLandingReadmes, checkRuntimeVersionFloor } from './repoStaticChecks.ts';
 import { checkWorkflowStageDag } from './workflowDagCheck.ts';
 import { checkStrictTsConfig } from './tsconfigCheck.ts';
+import { runV249StructureChecks } from './v249/index.ts';
 
 /** Per-file LOC, exported-class, and domain-type module summary collected during lint scanning. */
 export interface FileStructureMetric {
@@ -76,8 +77,8 @@ function checkTopLevelTests(
       continue;
     }
 
-    if (!isTestFileName(entry.name) || TOP_LEVEL_INTEGRATION_TEST_RE.test(entry.name)) continue;
     const rel = path.relative(rootDir, full).replace(/\\/g, '/');
+    if (!isTestFileName(entry.name) || TOP_LEVEL_INTEGRATION_TEST_RE.test(rel)) continue;
     if (!isAllowedLintFile(rel, allowedFiles)) {
       hits.push(`${rel}: unit test in top-level tests/ should be co-located under __tests__/ (RFC-001-COLOCATED-UNIT-TESTS)`);
     }
@@ -136,6 +137,7 @@ export function checkRepoStructure(
   hits.push(...checkRuntimeVersionFloor(rootDir, allowedFiles, policy));
   hits.push(...checkWorkflowStageDag(rootDir, allowedFiles, policy));
   hits.push(...checkDirectoryLandingReadmes(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
+  hits.push(...runV249StructureChecks(ts, rootDir, skipDirs, allowedFiles, allowedDirs, policy));
 
   return hits;
 }

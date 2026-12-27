@@ -1,0 +1,37 @@
+import type { GovernanceConfig, GovernancePresetName } from '../types/index.ts';
+import { mergeGovernanceConfig } from './mergeConfig.ts';
+
+export { mergeGovernanceConfig };
+
+/** Built-in composable presets selectable via `presets: [...]` in `build-once-spa.config.ts`. */
+export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, GovernanceConfig>> = {
+  'rfc-001': {
+    coverage: { minLines: 80, minBranches: 75, minFuncs: 80 },
+    rfcScore: { failUnder: 85, warnUnder: 95, failOnMust: true },
+  },
+  'zero-framework': {
+    lint: { forbiddenImports: ['react', 'vue', '@angular/core', 'svelte'] },
+  },
+  'spa-app': {
+    lint: { skipDirs: ['dist', 'dist-lib', 'dist-legacy', 'dist-workbench'] },
+    prPolicy: {
+      // Rounded ~25% reduction from 750 (750 * 0.75 = 562.5 -> 560).
+      diffSizeBudget: { warnLines: 560 },
+      previewTesting: { enabled: true, mode: 'error' },
+    },
+  },
+  'backend-service': {
+    lint: { boundaryDirs: { controllers: ['controllers', 'handlers'] } },
+    coverage: { minLines: 80, minBranches: 75, minFuncs: 80 },
+    prPolicy: { previewTesting: { enabled: false } },
+  },
+  'docs-only': {
+    coverage: { minLines: 0, minBranches: 0, minFuncs: 0 },
+    prPolicy: {
+      conventionalTitle: true,
+      ticketPolicy: { required: true },
+      publishSafety: { enabled: true },
+      previewTesting: { enabled: false },
+    },
+  },
+};

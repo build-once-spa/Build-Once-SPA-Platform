@@ -76,15 +76,23 @@ jobs:
           BASE_PATH: ${{ inputs.base-path }}
           VERIFY_SUBPATHS: ${{ inputs.verify-subpaths }}
         run: |
-          ${{ inputs.deploy-cli }} stamp --dist "$DIST_DIR" --sha "$GITHUB_SHA" --ref "${GITHUB_REF_NAME}"
-          ${{ inputs.deploy-cli }} stamp-static --dist "$DIST_DIR" --platform firebase-hosting --base-path "$BASE_PATH"
+          ABS_DIST_DIR="$(cd "$DIST_DIR" && pwd)"
+          run_deploy_cli() {
+            if [ -n "${{ inputs.artifact-name }}" ]; then
+              (cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.deploy-cli }} "$@")
+            else
+              ${{ inputs.deploy-cli }} "$@"
+            fi
+          }
+          run_deploy_cli stamp --dist "$ABS_DIST_DIR" --sha "$GITHUB_SHA" --ref "${GITHUB_REF_NAME}"
+          run_deploy_cli stamp-static --dist "$ABS_DIST_DIR" --platform firebase-hosting --base-path "$BASE_PATH"
           if [ -n "$VERIFY_SUBPATHS" ]; then
             IFS=',' read -ra SUBPATHS <<< "$VERIFY_SUBPATHS"
             for sub in "${SUBPATHS[@]}"; do
               sub=$(echo "$sub" | xargs)
-              [ -n "$sub" ] && [ -d "$DIST_DIR/$sub" ] || continue
-              ${{ inputs.deploy-cli }} stamp --dist "$DIST_DIR/$sub" --sha "$GITHUB_SHA" --ref "${GITHUB_REF_NAME}"
-              ${{ inputs.deploy-cli }} stamp-static --dist "$DIST_DIR/$sub" --platform firebase-hosting --base-path "/$sub"
+              [ -n "$sub" ] && [ -d "$ABS_DIST_DIR/$sub" ] || continue
+              run_deploy_cli stamp --dist "$ABS_DIST_DIR/$sub" --sha "$GITHUB_SHA" --ref "${GITHUB_REF_NAME}"
+              run_deploy_cli stamp-static --dist "$ABS_DIST_DIR/$sub" --platform firebase-hosting --base-path "/$sub"
             done
           fi
           node --input-type=module <<'EOF'
@@ -348,12 +356,19 @@ jobs:
           VERIFY_IGNORE_URL_PATTERN: ${{ inputs.verify-ignore-url-pattern }}
           VERIFY_SUBPATHS: ${{ inputs.verify-subpaths }}
         run: |
+          run_deploy_cli() {
+            if [ -n "${{ inputs.artifact-name }}" ]; then
+              (cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.deploy-cli }} "$@")
+            else
+              ${{ inputs.deploy-cli }} "$@"
+            fi
+          }
           verify_one() {
             local TARGET_URL="$1"
             ARGS=(verify --url "$TARGET_URL" --platform firebase-hosting --expected-sha "$GITHUB_SHA" --retry-attempts 12 --retry-delay-ms 5000 --browser)
             if [ -n "$VERIFY_EXPECT_SELECTOR" ]; then ARGS+=(--expect-selector "$VERIFY_EXPECT_SELECTOR"); fi
             if [ -n "$VERIFY_IGNORE_URL_PATTERN" ]; then ARGS+=(--ignore-url-pattern "$VERIFY_IGNORE_URL_PATTERN"); fi
-            ${{ inputs.deploy-cli }} "${ARGS[@]}"
+            run_deploy_cli "${ARGS[@]}"
           }
           verify_one "$BASE_URL"
           if [ -n "$VERIFY_SUBPATHS" ]; then
@@ -379,15 +394,22 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           GOV_ROOT_ARGS=()
+          run_gov_cli() {
+            if [ -n "${{ inputs.artifact-name }}" ]; then
+              (cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.gov-cli }} "$@")
+            else
+              ${{ inputs.gov-cli }} "$@"
+            fi
+          }
           if [ -n "${{ inputs.artifact-name }}" ]; then
             GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")
           fi
           SYNC_OK=0
-          if ${{ inputs.gov-cli }} --help 2>/dev/null | grep -q 'sync-preview'; then
+          if run_gov_cli --help 2>/dev/null | grep -q 'sync-preview'; then
             ARGS=(sync-preview "${GOV_ROOT_ARGS[@]}" --repo "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" --preview-url "$BASE_URL" --manifest-url "${BASE_URL}version.json" --sha "$GITHUB_SHA" --retention-mechanism "Firebase Hosting preview channel TTL")
             if [ -n "$VERIFY_SUBPATHS" ]; then ARGS+=(--subpaths "$VERIFY_SUBPATHS"); fi
             if [ "$VERIFY_OUTCOME" = "success" ]; then ARGS+=(--verified); else ARGS+=(--failed); fi
-            if ${{ inputs.gov-cli }} "${ARGS[@]}"; then
+            if run_gov_cli "${ARGS[@]}"; then
               SYNC_OK=1
             fi
           fi
@@ -462,7 +484,11 @@ jobs:
           fi
           ARGS=(ticket-delivery "${GOV_ROOT_ARGS[@]}" --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --from-commit "$GITHUB_SHA" --sha "$GITHUB_SHA" --live-url "${{ steps.fb-deploy.outputs.url }}" --tier agentic --run-url "$RUN_URL")
           if [ "$DELIVERY_EVENT" = "live-verified" ]; then ARGS+=(--pending-prod); else ARGS+=(--reason "Firebase Hosting live verification failed"); fi
-          ${{ inputs.gov-cli }} "${ARGS[@]}"
+          if [ -n "${{ inputs.artifact-name }}" ]; then
+            (cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.gov-cli }} "${ARGS[@]}")
+          else
+            ${{ inputs.gov-cli }} "${ARGS[@]}"
+          fi
       - name: Automated origin rollback & unmerged revert PR on live verification failure
         if: inputs.channel-id == 'live' && steps.live-verify.outcome == 'failure' && (inputs.auto-rollback-on-failure || inputs.auto-revert-pr-on-failure)
         continue-on-error: true
@@ -473,7 +499,11 @@ jobs:
         run: |
           ARGS=(rollback --provider gcp-firebase-hosting --project "${{ inputs.gcp-project-id }}" --site "${{ inputs.firebase-site-id }}" --auto-last-verified --repo "$GITHUB_REPOSITORY" --failed-sha "$GITHUB_SHA" --execute-rest --verify-url "${{ steps.fb-deploy.outputs.url }}" --reason "Firebase Hosting live verification failed")
           if [ "${{ inputs.auto-revert-pr-on-failure }}" = "true" ]; then ARGS+=(--open-revert-pr); fi
-          ${{ inputs.deploy-cli }} "${ARGS[@]}"
+          if [ -n "${{ inputs.artifact-name }}" ]; then
+            (cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.deploy-cli }} "${ARGS[@]}")
+          else
+            ${{ inputs.deploy-cli }} "${ARGS[@]}"
+          fi
       - name: Enforce post-deploy regression outcome
         if: steps.live-verify.outcome == 'failure'
         run: exit 1

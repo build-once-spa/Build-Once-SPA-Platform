@@ -13,7 +13,7 @@ export type {
   ChangesetProviderKind,
   ChangesetRef,
   ChangesetReport,
-} from './changesetTypes.ts';
+} from './types.ts';
 export { createGitHubChangesetAdapter } from './githubChangesetAdapter.ts';
 export type { GitHubChangesetAdapterOptions } from './githubChangesetAdapter.ts';
 export { createGitLabChangesetAdapter } from './gitlabChangesetAdapter.ts';

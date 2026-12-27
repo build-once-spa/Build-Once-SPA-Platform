@@ -15,6 +15,13 @@
       "import": "./dist/index.js"
     }
   },
+  "imports": {
+    "#npm-publisher/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "files": [
     "bin",
     "dist",

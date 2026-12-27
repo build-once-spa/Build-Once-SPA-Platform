@@ -55,7 +55,7 @@ test('CloudFront viewer-request redirects bare subpath mount to trailing slash',
   });
 
   assert.equal(response.statusCode, 302);
-  assert.equal(response.headers?.location?.value, '/previews/pr-142/?tab=metrics');
+  assert.equal(response.headers?.['location']?.value, '/previews/pr-142/?tab=metrics');
 });
 
 test('CloudFront viewer-request rewrites subpath deep links to subpath index.html', () => {
@@ -177,9 +177,9 @@ test('preview access gating blocks unauthorized /previews/* while keeping root a
     },
   });
   assert.equal(byQuery.statusCode, 302);
-  assert.equal(byQuery.headers?.location?.value, '/previews/pr-142/?tab=playback');
-  assert.equal(byQuery.cookies?.spa_preview_token?.value, 'qa-secret-token');
-  assert.match(byQuery.cookies?.spa_preview_token?.attributes ?? '', /HttpOnly; Secure/);
+  assert.equal(byQuery.headers?.['location']?.value, '/previews/pr-142/?tab=playback');
+  assert.equal(byQuery.cookies?.['spa_preview_token']?.value, 'qa-secret-token');
+  assert.match(byQuery.cookies?.['spa_preview_token']?.attributes ?? '', /HttpOnly; Secure/);
 });
 
 test('canary edge routing supports overrides, sticky cookies, deterministic percentage split, and never hijacks previews', () => {

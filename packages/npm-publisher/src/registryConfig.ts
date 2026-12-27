@@ -1,10 +1,16 @@
+import {
+  DEFAULT_AUTH_TOKEN_ENV,
+  DEFAULT_NPM_REGISTRY_URL,
+  DEFAULT_PUBLISH_TAG,
+  resolvePublisherProcessEnv,
+} from './config/defaults.ts';
 import type {
   CreateRegistryConfigOptions,
   FetchLike,
   NpmRegistryConfig,
 } from './types.ts';
 
-export const DEFAULT_NPM_REGISTRY_URL = 'https://registry.npmjs.org/';
+export { DEFAULT_NPM_REGISTRY_URL };
 
 export function normalizeRegistryUrl(rawUrl?: string): string {
   const trimmed = String(rawUrl || DEFAULT_NPM_REGISTRY_URL).trim();
@@ -32,7 +38,7 @@ export function normalizeScope(scope?: string | null): string | null {
 export function createRegistryConfig(
   options: CreateRegistryConfigOptions = {},
 ): NpmRegistryConfig {
-  const env = options.env ?? (typeof process !== 'undefined' ? process.env : {});
+  const env = options.env ?? resolvePublisherProcessEnv();
   const registryUrl = normalizeRegistryUrl(
     options.registryUrl || env['NPM_REGISTRY_URL'] || DEFAULT_NPM_REGISTRY_URL,
   );
@@ -40,9 +46,9 @@ export function createRegistryConfig(
     options.scope !== undefined ? options.scope : env['NPM_PUBLISH_SCOPE'] ?? null,
   );
 
-  const authTokenEnv = String(options.authTokenEnv || 'NPM_TOKEN').trim() || 'NPM_TOKEN';
+  const authTokenEnv = String(options.authTokenEnv || DEFAULT_AUTH_TOKEN_ENV).trim() || DEFAULT_AUTH_TOKEN_ENV;
   const access = options.access === 'restricted' ? 'restricted' : 'public';
-  const tag = String(options.tag || env['NPM_PUBLISH_TAG'] || 'latest').trim() || 'latest';
+  const tag = String(options.tag || env['NPM_PUBLISH_TAG'] || DEFAULT_PUBLISH_TAG).trim() || DEFAULT_PUBLISH_TAG;
   const provenance = Boolean(options.provenance);
 
   return Object.freeze({
@@ -108,9 +114,13 @@ export async function checkPackageVersionExists(options: {
     );
   }
 
-  const body = (await res.json()) as { versions?: Record<string, unknown> };
+  const body: unknown = await res.json();
+  const versions =
+    typeof body === 'object' && body !== null && 'versions' in body
+      ? body.versions
+      : undefined;
   const exists = Boolean(
-    body && typeof body.versions === 'object' && body.versions !== null && version in body.versions,
+    typeof versions === 'object' && versions !== null && version in versions,
   );
   return { exists, status: res.status };
 }

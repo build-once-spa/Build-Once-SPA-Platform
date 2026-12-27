@@ -1,6 +1,6 @@
 import type { AgenticTaskClass } from '../profiles/index.ts';
 import { evaluateMcpToolAccess, filterMcpToolsForTaskClass } from './toolFloorPolicy.ts';
-import type { McpToolDescriptor, ToolFloorOverrides } from './toolFloorTypes.ts';
+import type { McpToolDescriptor, ToolFloorOverrides } from './types.ts';
 
 /** Minimal MCP JSON-RPC 2.0 request envelope handled by the least-privilege filter server. */
 export interface McpJsonRpcRequest {
@@ -42,7 +42,10 @@ function makeError(id: string | number | null, code: number, message: string, da
 }
 
 function asRecord(value: unknown): Readonly<Record<string, unknown>> {
-  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Readonly<Record<string, unknown>>) : {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) out[k] = v;
+  return out;
 }
 
 /** Creates a fail-closed MCP JSON-RPC 2.0 server that filters `tools/list` and guards `tools/call`. */

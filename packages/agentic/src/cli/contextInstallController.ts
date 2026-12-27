@@ -4,86 +4,12 @@ import path from 'node:path';
 import {
   applyContextInstallPlan,
   computeContextInstallDrift,
-  resolveHarnessInstallTarget,
-  resolveRegistryInstallPath,
-  type ContextInstallFileSpec,
-  type ContextInstallPlan,
   type ContextInstallRoots,
   type ResolvedAiContextInstallConfig,
 } from '../context/index.ts';
 import { createErr, createOk } from './contextControllerHelpers.ts';
+import { buildContextInstallPlan, expandInstallTargetPath } from './helpers/index.ts';
 import type { AgenticCliResponse } from './types.ts';
-
-function isProtectedSettingsPath(targetPath: string): boolean {
-  const normalized = targetPath.replace(/\\/g, '/');
-  return (
-    normalized.endsWith('/.gemini/antigravity-cli/settings.json') ||
-    normalized.endsWith('/.gemini/config/config.json')
-  );
-}
-
-function expandTargetPath(rawPath: string, roots: ContextInstallRoots, defaultBase: string): string {
-  if (rawPath === '~' || rawPath.startsWith('~/')) {
-    return path.resolve(roots.homeDir, rawPath.slice(2));
-  }
-  return path.isAbsolute(rawPath) ? path.resolve(rawPath) : path.resolve(defaultBase, rawPath);
-}
-
-function buildPlan(
-  rootDir: string,
-  installCfg: ResolvedAiContextInstallConfig,
-  roots: ContextInstallRoots,
-): { readonly plan?: ContextInstallPlan; readonly error?: string } {
-  const files: ContextInstallFileSpec[] = [];
-
-  for (const spec of installCfg.files) {
-    const from = path.resolve(rootDir, spec.from);
-
-    if (spec.harness !== undefined) {
-      const target = resolveHarnessInstallTarget(spec.harness, roots);
-      const optionalDir = spec.optionalDir ? expandTargetPath(spec.optionalDir, roots, rootDir) : target.optionalDir;
-      files.push({ from, to: target.path, ...(optionalDir === undefined ? {} : { optionalDir }) });
-      continue;
-    }
-
-    if (spec.registryTarget) {
-      files.push({ from, to: resolveRegistryInstallPath(roots) });
-      continue;
-    }
-
-    if (spec.to === undefined) {
-      return { error: `aiContext.install.files entry for "${spec.from}" must set harness, registryTarget, or to.` };
-    }
-
-    const optionalDir = spec.optionalDir ? expandTargetPath(spec.optionalDir, roots, rootDir) : undefined;
-    files.push({
-      from,
-      to: expandTargetPath(spec.to, roots, roots.workspaceDir),
-      ...(optionalDir === undefined ? {} : { optionalDir }),
-    });
-  }
-
-  const directories = installCfg.directories.map((dir) => ({
-    from: path.resolve(rootDir, dir.from),
-    to: expandTargetPath(dir.to, roots, roots.workspaceDir),
-  }));
-  const pointers = installCfg.pointers.map((ptr) => ({
-    path: expandTargetPath(ptr.path, roots, roots.workspaceDir),
-    content: ptr.content,
-  }));
-
-  const protectedTargets = [
-    ...files.map((item) => item.to),
-    ...pointers.map((item) => item.path),
-    ...installCfg.cleanupPaths.map((item) => expandTargetPath(item, roots, roots.workspaceDir)),
-  ].filter(isProtectedSettingsPath);
-
-  if (protectedTargets.length > 0) {
-    return { error: `Refusing protected CLI settings target: ${protectedTargets[0]}` };
-  }
-
-  return { plan: { files, directories, pointers } };
-}
 
 function formatCheckText(missingSources: readonly string[], drift: readonly { kind: string; path: string }[]): string {
   if (missingSources.length === 0 && drift.length === 0) return 'PASS context install --check: 0 drift';
@@ -114,7 +40,7 @@ export function handleContextInstallCommand(
     workspaceDir: installCfg.workspaceDir ? path.resolve(rootDir, installCfg.workspaceDir) : path.dirname(rootDir),
   };
 
-  const built = buildPlan(rootDir, installCfg, roots);
+  const built = buildContextInstallPlan(rootDir, installCfg, roots);
   if (built.error || !built.plan) return createErr(built.error ?? 'Invalid aiContext.install configuration.', 400, 2);
 
   const missingSources = installCfg.requiredSources
@@ -140,7 +66,7 @@ export function handleContextInstallCommand(
   const cleaned: string[] = [];
 
   for (const cleanupRel of installCfg.cleanupPaths) {
-    const cleanupTarget = expandTargetPath(cleanupRel, roots, roots.workspaceDir);
+    const cleanupTarget = expandInstallTargetPath(cleanupRel, roots, roots.workspaceDir);
     if (!fs.existsSync(cleanupTarget)) continue;
     cleaned.push(cleanupTarget);
     if (!options.dryRun) fs.rmSync(cleanupTarget, { recursive: true, force: true });

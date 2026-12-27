@@ -23,10 +23,11 @@ export function handleHandoffArtifactAction(
   if (event.flags['template']) {
     const template = renderHandoffArtifactTemplate(workLog);
     const templateResult = validateHandoffArtifacts(template);
+    const raw = text(template);
     return {
       statusCode: 200,
       ok: true,
-      ...(text(template) === undefined ? {} : { rawText: text(template) }),
+      ...(raw === undefined ? {} : { rawText: raw }),
       body: { code: 200, type: 'OK', message: 'Handoff artifact template', data: { template, ok: templateResult.ok } },
     };
   }
@@ -44,8 +45,9 @@ export function handleHandoffArtifactAction(
     return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message: '--require must be one of all|merge-queue|provenance' } };
   }
 
+  const requireMode: HandoffArtifactRequirement = requireRaw;
   const result = validateHandoffArtifacts(fs.readFileSync(checkPath, 'utf8'), {
-    require: requireRaw as HandoffArtifactRequirement,
+    require: requireMode,
   });
 
   const summary = result.ok

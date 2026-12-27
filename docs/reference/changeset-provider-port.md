@@ -70,7 +70,7 @@ Governance checks originally hardcoded GitHub Pull Request terminology (`PrGateI
 | `--provider <github-pr\|gitlab-mr\|local-git>` | Auto-detected | Selects adapter (`--project`+`--mr` -> `gitlab-mr`, `--repo`+`--pr` -> `github-pr`, `--base` -> `local-git`). |
 | `--project <group/sub/repo>` / `CI_PROJECT_PATH` | — | GitLab project path (URL-encoded automatically). |
 | `--mr <iid>` / `CI_MERGE_REQUEST_IID` | — | GitLab Merge Request IID. |
-| `--gitlab-url <url>` / `CI_API_V4_URL` | `https://gitlab.com/api/v4` | GitLab REST v4 base URL. |
+| `--gitlab-url <url>` / `CI_API_V4_URL` | [GitLab REST v4 (`gitlab.com/api/v4`) ↗](https://gitlab.com/api/v4) | GitLab REST v4 base URL. |
 | `--token <tok>` / `GITLAB_TOKEN` / `CI_JOB_TOKEN` | — | Bearer token for GitLab (or GitHub App / `GITHUB_TOKEN` for GitHub). |
 | `--base <gitRef>` / `--head <gitRef>` | `origin/main` / `HEAD` | Git range for `local-git` diff evaluation. |
 | `--title` / `--body` / `--body-file` / `--labels` | `CHANGESET_*` → `CI_MERGE_REQUEST_*` → `PR_*` | Metadata overrides for inline or `local-git` runs. |

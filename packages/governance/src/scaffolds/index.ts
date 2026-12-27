@@ -11,26 +11,21 @@ export {
   renderNpmPublishWorkflow,
   renderRfcComplianceWorkflow,
 } from './rfcAndPublishWorkflows.ts';
-export {
-  renderMergeGateWorkflow,
-  renderTicketSyncWorkflow,
-  renderVerifyWorkflow,
-} from './workflows.ts';
-export type {
-  RepoBuildOnceDeliveryScaffoldConfig,
-  RepoBuildOnceFirebaseTarget,
-  RepoBuildOncePagesTarget,
-  RepoNpmPublishScaffoldConfig,
-  RepoRfcComplianceScaffoldConfig,
-} from './deliveryScaffoldTypes.ts';
+export { renderVerifyWorkflow } from './verifyWorkflow.ts';
+export { renderMergeGateWorkflow, renderTicketSyncWorkflow } from './workflows.ts';
 export type {
   DocBudgetConfig,
   DocBudgetReport,
   DocBudgetViolation,
   PlannedScaffoldFile,
+  RepoBuildOnceDeliveryScaffoldConfig,
+  RepoBuildOnceFirebaseTarget,
+  RepoBuildOncePagesTarget,
   RepoMergeGateScaffoldConfig,
+  RepoNpmPublishScaffoldConfig,
   RepoPreviewCleanupScaffoldConfig,
   RepoPrTemplateScaffoldConfig,
+  RepoRfcComplianceScaffoldConfig,
   RepoScaffoldCheckReport,
   RepoScaffoldSyncReport,
   RepoScaffoldsConfig,
@@ -38,4 +33,4 @@ export type {
   RepoVerifyWorkflowScaffoldConfig,
   RepoWorkflowsScaffoldConfig,
   ScaffoldDriftItem,
-} from './types.ts';
+} from './types/index.ts';

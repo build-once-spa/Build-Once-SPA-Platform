@@ -106,7 +106,7 @@ export async function verifyBrowserSmoke(
 
   const input: ResolvedBrowserSmokeInput = {
     targetUrl: parsed.toString(),
-    expectSelector: options.expectSelector,
+    ...(options.expectSelector !== undefined ? { expectSelector: options.expectSelector } : {}),
     timeoutMs: options.timeoutMs ?? 15000,
     settleMs: options.settleMs ?? 500,
   };

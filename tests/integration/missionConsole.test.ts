@@ -15,7 +15,7 @@ import {
   evaluateEnclaveBoundaryProbe,
   renderMissionConsoleHtml,
   runAllEnclaveBoundaryAudit,
-} from '../../examples/mission-console/src/index.ts';
+} from '@build-once-spa/example-mission-console';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MISSION_DIST = path.resolve(__dirname, '../../examples/mission-console/dist');

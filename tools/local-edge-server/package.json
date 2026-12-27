@@ -1,0 +1,13 @@
+{
+  "name": "@build-once-spa/local-edge-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server": {
+      "@openclient/source": "./server.ts",
+      "types": "./server.ts",
+      "default": "./server.ts"
+    }
+  }
+}

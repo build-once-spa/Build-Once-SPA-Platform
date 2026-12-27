@@ -50,7 +50,7 @@ curl -i "http://127.0.0.1:4173/previews/pr-142/" | head -n 10
 curl -i "http://127.0.0.1:4173/previews/pr-142?preview_token=qa-secret" | head -n 12
 ```
 
-**What to observe:** The exact same JavaScript bundle serves both `/` and `/previews/pr-142/items/99`. Open `http://127.0.0.1:4173/` in Chrome DevTools and inspect `window.__BUILD_ONCE_BASE_PATH__`—it resolves dynamically at boot rather than being frozen at compile time.
+**What to observe:** The exact same JavaScript bundle serves both `/` and `/previews/pr-142/items/99`. Open [Local Root Mount (127.0.0.1:4173)](http://127.0.0.1:4173/) in Chrome DevTools and inspect `window.__BUILD_ONCE_BASE_PATH__`—it resolves dynamically at boot rather than being frozen at compile time.
 
 ---
 

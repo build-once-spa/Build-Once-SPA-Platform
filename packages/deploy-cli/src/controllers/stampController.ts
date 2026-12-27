@@ -22,11 +22,13 @@ export async function stampController(
     );
   }
 
+  const releaseId = getOptionalFlag(event.flags, 'release-id');
+  const appName = getOptionalFlag(event.flags, 'app-name');
   const result = await event.dependencies.stampVersionManifest(distDir, {
     commitSha,
     ref,
-    releaseId: getOptionalFlag(event.flags, 'release-id'),
-    appName: getOptionalFlag(event.flags, 'app-name'),
+    ...(releaseId !== undefined ? { releaseId } : {}),
+    ...(appName !== undefined ? { appName } : {}),
   });
 
   return createSuccessfulResponse('Version manifest stamped', result, 201);

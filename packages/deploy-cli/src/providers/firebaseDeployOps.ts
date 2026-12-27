@@ -11,6 +11,22 @@ interface DeployOpsDeps {
   readonly fetchImpl: HostingFetchLike;
 }
 
+function getField(obj: unknown, key: string): unknown {
+  if (typeof obj !== 'object' || obj === null) return undefined;
+  const hit = Object.entries(obj).find(([k]) => k === key);
+  return hit ? hit[1] : undefined;
+}
+
+function getStr(obj: unknown, key: string): string | undefined {
+  const val = getField(obj, key);
+  return typeof val === 'string' ? val : undefined;
+}
+
+function getStringArray(obj: unknown, key: string): string[] {
+  const val = getField(obj, key);
+  return Array.isArray(val) ? val.filter((item): item is string => typeof item === 'string') : [];
+}
+
 /** Creates version/release and rollback operations bound to Firebase REST helpers. */
 export function createFirebaseDeployOps(deps: DeployOpsDeps) {
   const { apiJson, token, timeoutMs, fetchImpl } = deps;
@@ -32,24 +48,26 @@ export function createFirebaseDeployOps(deps: DeployOpsDeps) {
     if (!quota.ok) throw new Error(`Firebase Spark quota exceeded: ${quota.violations.join('; ')}`);
 
     const site = encodeURIComponent(siteId);
-    const ver = await apiJson<{ readonly name: string }>('POST', `/v1beta1/sites/${site}/versions`, {
+    const ver = await apiJson('POST', `/v1beta1/sites/${site}/versions`, {
       config: { rewrites: [{ glob: '**', path: '/index.html' }] },
     });
+    const versionName = getStr(ver, 'name') ?? '';
 
     const filesMap: Record<string, string> = {};
     for (const item of prepared) filesMap[item.path] = item.hash;
-    const pop = await apiJson<{ readonly uploadRequiredHashes?: readonly string[]; readonly uploadUrl?: string }>(
-      'POST', `/v1beta1/${ver.name}:populateFiles`, { files: filesMap },
-    );
+    const pop = await apiJson('POST', `/v1beta1/${versionName}:populateFiles`, { files: filesMap });
 
     let uploadedCount = 0;
-    const required = new Set(pop.uploadRequiredHashes ?? []);
-    if (pop.uploadUrl && required.size > 0) {
+    const required = new Set(getStringArray(pop, 'uploadRequiredHashes'));
+    const uploadUrl = getStr(pop, 'uploadUrl');
+
+    if (uploadUrl && required.size > 0) {
       for (const item of prepared) {
         if (!required.has(item.hash)) continue;
         const headers: Record<string, string> = { 'Content-Type': 'application/octet-stream' };
-        if (token) headers.Authorization = `Bearer ${token}`;
-        const up = await fetchImpl(`${pop.uploadUrl}/${item.hash}`, {
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const up = await fetchImpl(`${uploadUrl}/${item.hash}`, {
           method: 'POST', headers, body: new Uint8Array(item.gz), signal: AbortSignal.timeout(timeoutMs),
         });
         if (!up.ok) throw new Error(`Upload failed for ${item.path} (${up.status}).`);
@@ -57,15 +75,15 @@ export function createFirebaseDeployOps(deps: DeployOpsDeps) {
       }
     }
 
-    await apiJson('PATCH', `/v1beta1/${ver.name}?update_mask=status`, { status: 'FINALIZED' });
+    await apiJson('PATCH', `/v1beta1/${versionName}?update_mask=status`, { status: 'FINALIZED' });
     const releaseBase = opts.channelId
       ? `/v1beta1/sites/${site}/channels/${encodeURIComponent(opts.channelId)}/releases`
       : `/v1beta1/sites/${site}/releases`;
-    const rel = await apiJson<{ readonly name: string }>(
-      'POST', `${releaseBase}?versionName=${encodeURIComponent(ver.name)}`, opts.message ? { message: opts.message } : {},
+    const rel = await apiJson(
+      'POST', `${releaseBase}?versionName=${encodeURIComponent(versionName)}`, opts.message ? { message: opts.message } : {},
     );
 
-    return { versionName: ver.name, releaseName: rel.name, uploadedCount };
+    return { versionName, releaseName: getStr(rel, 'name') ?? '', uploadedCount };
   }
 
   async function rollbackToCommitSha(
@@ -77,20 +95,25 @@ export function createFirebaseDeployOps(deps: DeployOpsDeps) {
     const base = channelId === 'live'
       ? `/v1beta1/sites/${site}/releases`
       : `/v1beta1/sites/${site}/channels/${encodeURIComponent(channelId)}/releases`;
-    const list = await apiJson<{
-      readonly releases?: ReadonlyArray<{ readonly message?: string; readonly version?: { readonly name?: string } }>;
-    }>('GET', base);
+    const list = await apiJson('GET', base);
+    const releasesRaw = getField(list, 'releases');
+    const releases = Array.isArray(releasesRaw) ? releasesRaw : [];
 
-    const match = (list.releases ?? []).find(
-      (release) => release.version?.name === targetShaOrVersion || (release.message ?? '').includes(targetShaOrVersion),
-    );
-    const versionName = match?.version?.name;
-    if (!versionName) throw new Error(`No Firebase Hosting release found matching "${targetShaOrVersion}" on site "${siteId}".`);
+    let matchedVersionName: string | undefined;
+    for (const release of releases) {
+      const verName = getStr(getField(release, 'version'), 'name');
+      const msg = getStr(release, 'message') ?? '';
+      if (verName === targetShaOrVersion || msg.includes(targetShaOrVersion)) {
+        matchedVersionName = verName;
+        break;
+      }
+    }
+    if (!matchedVersionName) throw new Error(`No Firebase Hosting release found matching "${targetShaOrVersion}" on site "${siteId}".`);
 
-    const rel = await apiJson<{ readonly name: string }>(
-      'POST', `${base}?versionName=${encodeURIComponent(versionName)}`, { message: `rollback:${targetShaOrVersion}` },
+    const rel = await apiJson(
+      'POST', `${base}?versionName=${encodeURIComponent(matchedVersionName)}`, { message: `rollback:${targetShaOrVersion}` },
     );
-    return { versionName, releaseName: rel.name };
+    return { versionName: matchedVersionName, releaseName: getStr(rel, 'name') ?? '' };
   }
 
   return { deployStaticFiles, rollbackToCommitSha };

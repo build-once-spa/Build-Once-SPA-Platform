@@ -107,9 +107,10 @@ export function resolveAppRedirectUrl(
     return `#${normalizedRoute}${suffix}`;
   }
 
+  const resolvedProtocol = options.origin ? 'https:' : options.protocol;
   const resolvedPath = resolveStaticAssetUrl(trimmed || '/', {
     ...options,
-    protocol: options.origin ? 'https:' : options.protocol,
+    ...(resolvedProtocol !== undefined ? { protocol: resolvedProtocol } : {}),
   });
 
   if (options.origin) {

@@ -2,11 +2,32 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { checkWorkflowStageDag, DEFAULT_STRUCTURE_CONFIG } from '../index.ts';
 
-const WORKFLOWS_DIR = path.resolve(import.meta.dirname, '../../../../.github/workflows');
+const REPO_ROOT = path.resolve(import.meta.dirname, '../../../..');
+const WORKFLOWS_DIR = path.join(REPO_ROOT, '.github/workflows');
 
 function readWorkflow(fileName: string): string {
   return fs.readFileSync(path.join(WORKFLOWS_DIR, fileName), 'utf8');
+}
+
+function assertAllCliInvocationsGuarded(content: string, workflowName: string): void {
+  const cliLines = content
+    .split('\n')
+    .filter((line) => /\$\{\{\s*inputs\.(deploy-cli|gov-cli)\s*\}\}/.test(line));
+
+  assert.ok(cliLines.length >= 2, `Expected guarded and fallback CLI invocations in ${workflowName}`);
+  const guardedLines = cliLines.filter((line) =>
+    line.includes('(cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.'),
+  );
+  const unguardedLines = cliLines.filter(
+    (line) => !line.includes('(cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.'),
+  );
+  assert.equal(
+    guardedLines.length,
+    unguardedLines.length,
+    `Every artifact-only deploy-cli/gov-cli call in ${workflowName} must pair a guarded RUNNER_TEMP/npm_config_workspaces=false branch with its non-artifact branch`,
+  );
 }
 
 describe('reusable build-once artifact and npm publish workflows', () => {
@@ -89,5 +110,22 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(caller.includes('uses: ./.github/workflows/reusable-npm-publish.yml'));
     assert.ok(caller.includes("scope: '@build-once-spa'"));
     assert.ok(caller.includes("parallel-verify-scripts: 'typecheck:only lint quality:check test:unit'"));
+  });
+
+  it('artifact-only reusable deploy workflows guard deploy-cli and gov-cli against monorepo workspace interception (#360)', () => {
+    const firebase = readWorkflow('reusable-firebase-hosting-deploy.yml');
+    const staticDeploy = readWorkflow('reusable-static-deploy.yml');
+
+    assertAllCliInvocationsGuarded(firebase, 'reusable-firebase-hosting-deploy.yml');
+    assertAllCliInvocationsGuarded(staticDeploy, 'reusable-static-deploy.yml');
+    assert.ok(firebase.includes('ABS_DIST_DIR="$(cd "$DIST_DIR" && pwd)"'));
+    assert.ok(staticDeploy.includes('ABS_DIST_DIR="$(cd "$DIST_DIR" && pwd)"'));
+    assert.ok(firebase.includes('run_gov_cli --help'));
+    assert.ok(firebase.includes('run_gov_cli "${ARGS[@]}"'));
+  });
+
+  it('all repository workflows pass RFC-001-WORKFLOW-STAGE-DAG with zero violations (#292)', () => {
+    const hits = checkWorkflowStageDag(REPO_ROOT, new Set(), DEFAULT_STRUCTURE_CONFIG);
+    assert.deepEqual(hits, []);
   });
 });

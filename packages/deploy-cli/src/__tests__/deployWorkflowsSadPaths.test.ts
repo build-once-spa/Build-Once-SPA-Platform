@@ -44,7 +44,7 @@ describe('deploy-cli workflow validation and sad-path behavior', () => {
               mode: 'preview',
               distDir: 'dist',
               bucketName: 'spa-bucket',
-              prNumber: badPr,
+              ...(badPr !== undefined ? { prNumber: badPr } : {}),
             }),
           /positive integer prNumber/,
         );

@@ -1,4 +1,4 @@
-import type { ColormapLut, SliceViewerSettings } from './bioTypes.ts';
+import type { ColormapLut, SliceViewerSettings } from './types.ts';
 
 /** Fixed 256x256 resolution of the procedural 16-bit Shepp-Logan CT/MRI phantom. */
 export const PHANTOM_SIZE = 256;
@@ -52,8 +52,7 @@ export function generateSheppLoganPhantom(sliceZ = 0.5, size = PHANTOM_SIZE): Ui
       const nx = (2 * x) / (size - 1) - 1;
       let val = 0;
 
-      for (let k = 0; k < pre.length; k += 1) {
-        const e = pre[k]!;
+      for (const e of pre) {
         const dx = nx - e.cx;
         const dy = ny - e.cy;
         const rx = dx * e.cos + dy * e.sin;

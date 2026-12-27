@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { createAwsS3CloudFrontAdapter } from './awsS3CloudFrontAdapter.ts';
 import { createGcpFirebaseHostingAdapter } from './gcpFirebaseHostingAdapter.ts';
-import type { HostingExecutionPlan, HostingProviderAdapter, HostingProviderId } from './hostingTypes.ts';
+import type { HostingExecutionPlan, HostingProviderAdapter, HostingProviderId } from './types.ts';
 
 export { createAwsS3CloudFrontAdapter } from './awsS3CloudFrontAdapter.ts';
 export { createFirebaseHostingRestClient, evaluateFirebaseSparkQuotas } from './firebaseRestClient.ts';
@@ -27,11 +27,11 @@ export type {
   OpenAutoRevertPrOptions,
   ResolveLastVerifiedOptions,
 } from './rollbackOrchestrator.ts';
-export { FIREBASE_SPARK_QUOTAS, HOSTING_PROVIDERS, isHostingProviderId } from './hostingTypes.ts';
+export { FIREBASE_SPARK_QUOTAS, HOSTING_PROVIDERS, isHostingProviderId } from './constants.ts';
 export type {
   HostingExecutionPlan, HostingPreviewCleanupSpec, HostingPreviewSpec, HostingProviderAdapter,
   HostingProviderId, HostingReleaseSpec, HostingRollbackSpec, ProviderCommandStep, SparkQuotaEvaluation,
-} from './hostingTypes.ts';
+} from './types.ts';
 
 /** Resolves a built-in `HostingProviderAdapter` by provider identifier. */
 export function resolveHostingProviderAdapter(provider: HostingProviderId): HostingProviderAdapter {

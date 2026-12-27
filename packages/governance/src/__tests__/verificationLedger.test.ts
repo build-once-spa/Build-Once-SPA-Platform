@@ -86,17 +86,17 @@ describe('Tiered Verification Ledger & Delivery FSM v2 (#56)', () => {
       } else if (req.method === 'GET' && url.pathname === '/repos/acme/web/issues/56/comments') {
         send(200, ghComments);
       } else if (req.method === 'POST' && url.pathname === '/repos/acme/web/issues/56/comments') {
-        ghComments.push({ id: ghComments.length + 1, body: String(body.body ?? '') });
+        ghComments.push({ id: ghComments.length + 1, body: String(body['body'] ?? '') });
         send(201, { id: ghComments.length });
       } else if (req.method === 'PATCH' && url.pathname.startsWith('/repos/acme/web/issues/comments/')) {
         const found = ghComments.find((c) => String(c.id) === url.pathname.split('/').pop());
-        if (found) found.body = String(body.body ?? '');
+        if (found) found.body = String(body['body'] ?? '');
         send(200, found ?? {});
       } else if (req.method === 'PATCH' && url.pathname === '/repos/acme/web/issues/56') {
-        ghState = String(body.state ?? ghState);
+        ghState = String(body['state'] ?? ghState);
         send(200, { state: ghState });
       } else if (req.method === 'POST' && url.pathname === '/repos/acme/web/issues/56/labels') {
-        ghLabels = [...new Set([...ghLabels, ...((body.labels as string[]) ?? [])])];
+        ghLabels = [...new Set([...ghLabels, ...((body['labels'] as string[]) ?? [])])];
         send(200, ghLabels);
       } else if (req.method === 'DELETE' && url.pathname.includes('/labels/')) {
         const rm = decodeURIComponent(url.pathname.split('/').pop() ?? '');
@@ -123,20 +123,20 @@ describe('Tiered Verification Ledger & Delivery FSM v2 (#56)', () => {
         send(200, { key: 'PROJ-56', fields: { summary: 'Tiered', status: { name: jiraClosed ? 'Done' : 'In Progress', statusCategory: { key: jiraClosed ? 'done' : 'indeterminate' } }, labels: jiraLabels } });
       } else if (req.method === 'PUT' && url.pathname.includes('/comment/')) {
         const found = jiraComments.find((c) => c.id === url.pathname.split('/').pop());
-        if (found) found.body = body.body;
+        if (found) found.body = body['body'];
         send(200, found ?? {});
       } else if (req.method === 'PUT' && url.pathname.startsWith('/rest/api/3/issue/')) {
-        jiraLabels = ((body.fields as { labels?: string[] })?.labels) ?? jiraLabels;
+        jiraLabels = ((body['fields'] as { labels?: string[] })?.labels) ?? jiraLabels;
         send(204);
       } else if (req.method === 'GET' && url.pathname.endsWith('/comment')) {
         send(200, { comments: jiraComments });
       } else if (req.method === 'POST' && url.pathname.endsWith('/comment')) {
-        jiraComments.push({ id: String(jiraComments.length + 1), body: body.body });
+        jiraComments.push({ id: String(jiraComments.length + 1), body: body['body'] });
         send(201, { id: String(jiraComments.length) });
       } else if (req.method === 'GET' && url.pathname.endsWith('/transitions')) {
         send(200, { transitions: [{ id: '31', to: { name: 'Done', statusCategory: { key: 'done' } } }, { id: '11', to: { name: 'In Progress', statusCategory: { key: 'indeterminate' } } }] });
       } else if (req.method === 'POST' && url.pathname.endsWith('/transitions')) {
-        jiraClosed = (body.transition as { id?: string })?.id === '31';
+        jiraClosed = (body['transition'] as { id?: string })?.id === '31';
         send(204);
       } else send(404);
     });

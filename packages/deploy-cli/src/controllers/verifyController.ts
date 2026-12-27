@@ -12,7 +12,13 @@ import type { VerifyPlatform } from '../verify/index.ts';
 import { getOptionalFlag, getRequiredFlag } from './flagUtils.ts';
 
 function isVerifyPlatform(value: string): value is VerifyPlatform {
-  return (VERIFY_PLATFORMS as readonly string[]).includes(value);
+  return VERIFY_PLATFORMS.some((platform) => platform === value);
+}
+
+function parseBrowserEngine(raw: string | undefined): BrowserSmokeEngine | null {
+  if (raw === undefined || raw === 'auto') return 'auto';
+  if (raw === 'playwright' || raw === 'chrome') return raw;
+  return null;
 }
 
 function parseBoundedIntFlag(
@@ -84,33 +90,39 @@ export async function verifyController(
 
   const ignoreUrlPatternRaw = getOptionalFlag(event.flags, 'ignore-url-pattern');
   const ignoreUrlPatterns = ignoreUrlPatternRaw
-    ? ignoreUrlPatternRaw
-        .split(',')
-        .map((pattern) => pattern.trim())
-        .filter((pattern) => pattern.length > 0)
+    ? ignoreUrlPatternRaw.split(',').map((pattern) => pattern.trim()).filter((pattern) => pattern.length > 0)
     : undefined;
 
-  const browserSmoke = event.flags.browser
+  const rawEngine = getOptionalFlag(event.flags, 'browser-engine');
+  const browserEngine = parseBrowserEngine(rawEngine);
+  if (event.flags['browser'] && browserEngine === null) {
+    return createFailedResponse('Invalid Request', `Invalid --browser-engine "${rawEngine}". Expected one of: auto, playwright, chrome.`, 400);
+  }
+
+  const expectSelector = getOptionalFlag(event.flags, 'expect-selector');
+  const expectText = getOptionalFlag(event.flags, 'expect-text');
+  const browserSmoke = event.flags['browser']
     ? {
-        engine: (getOptionalFlag(event.flags, 'browser-engine') ??
-          'auto') as BrowserSmokeEngine,
-        expectSelector: getOptionalFlag(event.flags, 'expect-selector'),
-        expectText: getOptionalFlag(event.flags, 'expect-text'),
-        ...(ignoreUrlPatterns && ignoreUrlPatterns.length > 0
-          ? { ignoreUrlPatterns }
-          : {}),
+        engine: browserEngine ?? 'auto',
+        ...(expectSelector !== undefined ? { expectSelector } : {}),
+        ...(expectText !== undefined ? { expectText } : {}),
+        ...(ignoreUrlPatterns && ignoreUrlPatterns.length > 0 ? { ignoreUrlPatterns } : {}),
       }
     : undefined;
 
+  const expectedSha = getOptionalFlag(event.flags, 'expected-sha');
+  const deepLinkPath = getOptionalFlag(event.flags, 'deep-link');
+  const previewToken = getOptionalFlag(event.flags, 'preview-token');
+
   const report = await event.dependencies.verifyLiveDeployment({
     url,
-    platform,
-    expectedSha: getOptionalFlag(event.flags, 'expected-sha'),
-    deepLinkPath: getOptionalFlag(event.flags, 'deep-link'),
-    previewToken: getOptionalFlag(event.flags, 'preview-token'),
-    retryAttempts: attemptsParsed.value,
-    retryDelayMs: delayParsed.value,
-    browserSmoke,
+    ...(platform !== undefined ? { platform } : {}),
+    ...(expectedSha !== undefined ? { expectedSha } : {}),
+    ...(deepLinkPath !== undefined ? { deepLinkPath } : {}),
+    ...(previewToken !== undefined ? { previewToken } : {}),
+    ...(attemptsParsed.value !== undefined ? { retryAttempts: attemptsParsed.value } : {}),
+    ...(delayParsed.value !== undefined ? { retryDelayMs: delayParsed.value } : {}),
+    ...(browserSmoke !== undefined ? { browserSmoke } : {}),
   });
 
   if (!report.ok) {

@@ -1,0 +1,64 @@
+import type { GovernanceCliResponse } from './types.ts';
+
+export const GOVERNANCE_CLI_USAGE = `build-once-gov <command> [options]
+
+Commands:
+  lint               [--root <dir>] [--config <path>] [--no-frameworks]
+  coverage-gate      [--root <dir>] [--config <path>] [--tests <globs>] [--min-lines 80] [--min-branches 75] [--min-funcs 80] [--include <globs>] [--exclude <globs>]
+  rfc-rules          <list|resolve|diff|validate|migration-map> [--root <dir>] [--config <path>] [--rfc-source <path|url>] [--rfc-repo <owner/repo>] [--ref <tag>] [--id <ruleId>] [--from <ref|path>] [--to <ref|path>] [--check-references] [--fail-on-references] [--format json|markdown]
+  rfc-score          [--root <dir>] [--config <path>] [--rfc-source <path|url>] [--rfc-repo <owner/repo>] [--ref <tag>] [--base <gitRef>] [--all] [--language <lang>] [--runtime <rt>] [--typing-strictness <0..1|alias>] [--sarif-in <paths>] [--fail-under 85] [--warn-under 95] [--warn-only] [--allow-floating-ref] [--strict-remote] [--ai-advisory] [--format json|markdown] [--markdown-out <file>] [--sarif-out <file>]
+  check-quality      [--root <dir>] [--config <path>]
+  check-doc-budget   [--root <dir>] [--config <path>] [--max-words 2500]
+  repo               <sync|check> [--root <dir>] [--config <path>] [--dry-run]
+  run-parallel       <targets...> [--tasks <a,b>] [--cwd <dir>] [--concurrency <n>] [--settle|--fail-fast] [--stream] [--verbose] [--compact] [--json]
+  check-changeset    [--provider github-pr|gitlab-mr|local-git] [--project <group/repo> --mr <iid> --gitlab-url <url>] [--repo <owner/repo> --pr <num>] [--base <gitRef>] [--title <str>] [--body <str>] [--body-file <path>] [--labels <a,b>] [--no-ticket-required]
+  check-pr           (deprecated alias for check-changeset; sunset 0.2.0) [--root <dir>] [--config <path>] [--title <str>] [--body <str>] [--body-file <path>] [--author <login>] [--head-branch <name>] [--labels <a,b>] [--repo <owner/repo> --pr <num>] [--no-ticket-required]
+  render-checklist   [--root <dir>] [--config <path>] [--files <a,b>] [--base <gitRef>] [--labels <a,b>] [--format markdown|json]
+  sync-preview       (--repo <owner/repo> --pr <num> | --project <group/repo> --mr <iid>) --preview-url <url> --sha <sha> [--manifest-url <url>] [--subpaths <csv>] [--retention-days <n>] [--retention-mechanism <str>] [--verified|--failed] [--no-update-body] [--dry-run]
+  sync-parent-issue  (--repo <owner/repo> --issue <num> | --repos <o/r,...> [--reconcile-boards] | --project-ids <PVT_...> | --work-item <PROJ-123>) [--jira-url <url>] [--root <dir>] [--config <path>] [--dry-run]
+  reconcile-ticket-status [--project-ids <PVT_...>] [--owners <login,...>] [--root <dir>] [--config <path>] [--format json|markdown] [--dry-run]
+  reconcile-priority-score [--project-ids <PVT_...>] [--owners <login,...>] [--root <dir>] [--config <path>] [--format json|markdown] [--dry-run]
+  audit-ticket-drift --repos <owner/repo,...> [--root <dir>] [--config <path>] [--lookback-days 7] [--format json|markdown]
+  audit-repo-hygiene --repos <owner/repo,...> [--root <dir>] [--config <path>] [--format json|markdown]
+  ticket-delivery    --event <pr-opened|pr-merged|verification-failed|fix-pr-opened|live-verified> (--repo <owner/repo> (--issues <1,2> | --from-commit <sha> | --pending-prod) | --work-items <PROJ-123,...>) [--resolve-closing-prs] [--tracker github|jira] [--jira-url <url>] [--tier agentic|dev|qa] [--stage pre-prod|post-prod] [--floor agentic|dev|qa|all] [--verifier <actor>] [--text <str>] [--sha <sha>] [--run-url <url>] [--live-url <url>] [--package <spec>] [--reason <text>] [--dry-run]
+  setup-app-secrets  --app-id <id> [--pem <file>] [--orgs <a,b>] [--repos <o/r,...>] [--visibility all|private|selected] [--vault] [--cleanup-pem] [--dry-run]
+  context <init|sync|check|handoff|rule resolve <ID>> [--root <dir>] [--config <path>] [--dry-run] [--report] [--json] [--force] [--notes <file>]
+  mcp                [--task-class <read-only-audit|docs-only|code-and-unit-test|ui-surface|cloud-iam-or-ci|release-or-incident>] [--describe] [--compact]
+
+Global output flag:  --compact (1-line pass / delta-only failure output on lint, rfc-score, check-changeset, check-pr, check-quality, coverage-gate)`;
+
+/** Creates a standard success envelope for CLI controllers. */
+export function createGovSuccess<T>(
+  message: string,
+  data: T,
+  statusCode = 200,
+  rawText?: string,
+): GovernanceCliResponse<T> {
+  return {
+    statusCode,
+    ok: true,
+    ...(rawText === undefined ? {} : { rawText }),
+    body: { code: statusCode, type: 'OK', message, data },
+  };
+}
+
+/** Creates a standard failure envelope for CLI controllers. */
+export function createGovFailure<T = undefined>(
+  type: string,
+  message: string,
+  statusCode = 400,
+  data?: T,
+  rawText?: string,
+): GovernanceCliResponse<T> {
+  return {
+    statusCode,
+    ok: false,
+    ...(rawText === undefined ? {} : { rawText }),
+    body: {
+      code: statusCode,
+      type,
+      message,
+      ...(data === undefined ? {} : { data }),
+    },
+  };
+}

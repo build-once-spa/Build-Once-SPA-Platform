@@ -1,4 +1,4 @@
-import type { RolePerspectiveId, RolePerspectiveTab } from './layoutDogfoodTypes.ts';
+import type { RolePerspectiveId, RolePerspectiveTab } from './layoutDogfood/index.ts';
 
 /** Browser localStorage key persisting the selected stakeholder persona lens across demos. */
 export const DEMO_LENS_STORAGE_KEY = 'bos-demo-lens';
@@ -48,35 +48,29 @@ export function resolveInitialDemoLens(search?: string): RolePerspectiveId {
   return 'staff';
 }
 
-function writeStoredLens(role: RolePerspectiveId): boolean {
+/** Persists the active persona lens to `localStorage` and updates `?lens=<id>` via `history.replaceState`. */
+export function persistDemoLens(role: RolePerspectiveId): void {
+  let stored = false;
   try {
-    if (typeof localStorage === 'undefined') return false;
-    localStorage.setItem(DEMO_LENS_STORAGE_KEY, role);
-    return true;
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(DEMO_LENS_STORAGE_KEY, role);
+      stored = true;
+    }
   } catch {
-    return false;
+    stored = false;
   }
-}
 
-function replaceLensQueryParam(role: RolePerspectiveId): boolean {
   if (typeof window === 'undefined' || typeof history === 'undefined' || typeof history.replaceState !== 'function') {
-    return false;
+    return;
   }
 
   try {
     const url = new URL(window.location.href);
     url.searchParams.set('lens', role);
     history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
-    return true;
   } catch {
-    return false;
+    if (!stored) return;
   }
-}
-
-/** Persists the active persona lens to `localStorage` and updates `?lens=<id>` via `history.replaceState`. */
-export function persistDemoLens(role: RolePerspectiveId): void {
-  writeStoredLens(role);
-  replaceLensQueryParam(role);
 }
 
 /** Renders the whisper-quiet single-row `Viewing as:` hero lens switcher + 1-sentence role callout. */
@@ -84,7 +78,8 @@ export function renderHeroLensStrip(
   tabs: ReadonlyArray<RolePerspectiveTab>,
   activeId: RolePerspectiveId,
 ): string {
-  const active = tabs.find((t) => t.id === activeId) ?? tabs[0]!;
+  const active = tabs.find((t) => t.id === activeId) ?? tabs[0];
+  if (!active) return '';
 
   return `
     <section class="hero-lens-strip" aria-label="Stakeholder Persona Lens">
@@ -125,7 +120,8 @@ export function bindHeroLensStrip(
   if (!tablist || tabs.length < 2) return;
 
   tablist.addEventListener('keydown', (e: KeyboardEvent) => {
-    const idx = tabs.indexOf(e.target as HTMLButtonElement);
+    if (!(e.target instanceof HTMLButtonElement)) return;
+    const idx = tabs.indexOf(e.target);
     if (idx < 0) return;
 
     let nextIdx = -1;

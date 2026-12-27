@@ -5,10 +5,10 @@ import { describe, it } from 'node:test';
 import { DEFAULT_GOVERNANCE_CONFIG, mergeGovernanceConfig } from '../config/index.ts';
 import { checkContext } from '../context/contextCheck.ts';
 import { renderContextBody } from '../context/contextRender.ts';
-import { evaluateRuleRegistry, renderRuleDigest } from '../context/contextRules.ts';
+import { evaluateRuleRegistry, renderRuleDigest } from '../context/rules/index.ts';
 import { syncContext } from '../context/contextSync.ts';
 import { loadContextSources } from '../context/contextSource.ts';
-import type { ContextFindingCode, RfcPin } from '../context/contextTypes.ts';
+import type { ContextFindingCode, RfcPin } from '../context/types.ts';
 import { cleanup, fixtureSettings, makeContextRepo } from './contextFixtures.ts';
 
 const PIN: RfcPin = { manifestVersion: 'v9.9', rfcs: ['RFC-001', 'RFC-003'] };

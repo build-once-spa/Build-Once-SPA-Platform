@@ -49,14 +49,19 @@ export async function dispatchPublishCliCommand(
   const flags = parseFlags(argv.slice(1));
   const cwd = context.cwd ?? process.cwd();
 
+  const access: 'public' | 'restricted' =
+    getStringFlag(flags, 'access') === 'restricted' ? 'restricted' : 'public';
+  const registryUrl = getStringFlag(flags, 'registry');
+  const scope = getStringFlag(flags, 'scope');
+  const tag = getStringFlag(flags, 'tag');
+  const authTokenEnv = getStringFlag(flags, 'auth-token-env');
+
   const registryOpts = {
-    registryUrl: getStringFlag(flags, 'registry'),
-    scope: getStringFlag(flags, 'scope'),
-    tag: getStringFlag(flags, 'tag'),
-    authTokenEnv: getStringFlag(flags, 'auth-token-env'),
-    access: (getStringFlag(flags, 'access') === 'restricted' ? 'restricted' : 'public') as
-      | 'public'
-      | 'restricted',
+    ...(registryUrl !== undefined ? { registryUrl } : {}),
+    ...(scope !== undefined ? { scope } : {}),
+    ...(tag !== undefined ? { tag } : {}),
+    ...(authTokenEnv !== undefined ? { authTokenEnv } : {}),
+    access,
     provenance: Boolean(flags['provenance']),
   };
 
@@ -77,7 +82,7 @@ export async function dispatchPublishCliCommand(
       ...registryOpts,
       packagesDir,
       skipRegistryCheck,
-      fetchImpl: context.fetchImpl,
+      ...(context.fetchImpl !== undefined ? { fetchImpl: context.fetchImpl } : {}),
     });
 
     if (command === 'plan') {
@@ -94,7 +99,7 @@ export async function dispatchPublishCliCommand(
 
     const report = await executePublishPlan(plan, {
       dryRun: Boolean(flags['dry-run']),
-      runner: context.runner,
+      ...(context.runner !== undefined ? { runner: context.runner } : {}),
     });
     return {
       ok: report.ok,

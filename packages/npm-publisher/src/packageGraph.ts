@@ -1,12 +1,13 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { parsePackageManifest } from './manifestParser.ts';
 import type { DiscoveredPackage, PackageManifestLike } from './types.ts';
 
 async function readManifestIfPresent(dir: string): Promise<PackageManifestLike | null> {
   const manifestPath = path.join(dir, 'package.json');
   try {
     const raw = await fs.readFile(manifestPath, 'utf8');
-    return JSON.parse(raw) as PackageManifestLike;
+    return parsePackageManifest(raw);
   } catch {
     return null;
   }

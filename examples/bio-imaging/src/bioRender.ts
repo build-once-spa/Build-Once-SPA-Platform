@@ -1,6 +1,6 @@
-import { BIO_PERSPECTIVES } from '../../shared/perspectivePresetsBio.ts';
 import {
   BIO_GLOSSARY,
+  BIO_PERSPECTIVES,
   createGuidedTourState,
   renderDemoGlossaryPanel,
   renderDemoThemeToggleButton,
@@ -13,19 +13,19 @@ import {
   type GuidedTourStep,
   type ResolvedDisplayLayout,
   type RolePerspectiveId,
-} from '../../shared/index.ts';
+} from '#shared';
 import { BIO_ICONS } from './bioInteractions.ts';
 import {
   renderBenchmarkAndProofSection,
   renderHelixAndMutationSection,
   renderSliceViewerSection,
-} from './bioSections.ts';
+} from './sections/index.ts';
 import type {
   BioNetworkProof,
   Dna2BitBenchmarkResult,
   PointMutationReport,
   SliceViewerSettings,
-} from './bioTypes.ts';
+} from './types.ts';
 
 /** Immutable render snapshot for the WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench. */
 export interface BioWorkbenchViewModel {
