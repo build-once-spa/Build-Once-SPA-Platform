@@ -104,6 +104,10 @@ const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
   ['RFC-001-COHESIVE-DIR-BOUNDARIES', 'cohesive-dir-boundaries'],
   ['RFC-001-STRICT-TSCONFIG', 'strict-tsconfig'],
   ['RFC-001-COLOCATED-UNIT-TESTS', 'colocated-unit-tests'],
+  ['RFC-001-DOMAIN-TYPE-MODULES', 'domain-type-modules'],
+  ['RFC-001-RUNTIME-VERSION-FLOOR-AND-LATEST', 'runtime-version-floor'],
+  ['RFC-001-WORKFLOW-STAGE-DAG', 'workflow-stage-dag'],
+  ['RFC-001-DIRECTORY-LANDING-README', 'directory-landing-readme'],
   ['RFC-001-MODULARITY-CEILING', 'max-loc-hard'],
   ['RFC-001-MODULARITY-TARGET', 'max-loc-soft'],
 ];

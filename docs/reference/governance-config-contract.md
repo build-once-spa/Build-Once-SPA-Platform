@@ -42,6 +42,7 @@ All TypeScript interfaces are exported from `@build-once-spa/governance` (`src/c
 | `lint.forbiddenImports` | `readonly string[]` | `[]` | Union (dedupe) | Package/module specifiers banned from `import`/`require`. |
 | `lint.boundaryDirs.{platform,selectors,controllers}` | `readonly string[]` | `['platform']` / `['selectors', 'store']` / `['controllers']` | Replace | Folders allowed UA/vendor globals, nested store reads, or forbidden raw `process.env.*`. |
 | `lint.readability.{maxBlockStatements,minStatementsForSpanCheck,maxBlockLines,requireExportedJsDoc}` | `number \| boolean` | `7` / `4` / `12` / `true` | Replace | RFC-001 §7.5 semantic blank-line phase breaks and exported contract JSDoc enforcement. |
+| `lint.structure.*` | `LintStructureConfig` | `mode: 'off'` | Merge / Union | Structural modularity (`softMaxLoc`, `requireBarrels`, `noSiblingShims`, `domainTypePurity`, `noAdHocTypesFiles`, `runtimeVersionFloor`, `workflowStageDag`, `directoryLandingReadmes`); full table in [Mechanical Checks Reference](./governance-mechanical-checks.md). |
 
 ### `coverage` (`CoverageConfig`)
 

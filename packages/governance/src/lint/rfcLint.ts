@@ -7,6 +7,7 @@ import type { ResolvedLintStrictHygieneConfig } from '../config/strictLintPolicy
 import type { ResolvedLintStructureConfig } from '../config/structurePolicyTypes.ts';
 import { DEFAULT_EMPTY_DIRS_CONFIG, type ResolvedLintEmptyDirsConfig } from '../config/emptyDirsPolicyTypes.ts';
 import { collectCoreAstViolations } from './astRuleChecks.ts';
+import { checkDomainTypeModuleFile } from './domainTypesCheck.ts';
 import { checkEmptyDirectories } from './emptyDirCheck.ts';
 import { collectTsFiles, isAllowedLintFile, matchesAnyFolder } from './lintPathUtils.ts';
 import { checkSemanticReadability } from './readabilityChecks.ts';
@@ -47,6 +48,7 @@ interface ResolvedLintRules {
   readonly controllerDirs: readonly string[];
   readonly readability: ReadabilityConfig;
   readonly strictHygiene: ResolvedLintStrictHygieneConfig | undefined;
+  readonly structure: ResolvedLintStructureConfig | undefined;
 }
 
 function lintSingleFile(
@@ -82,14 +84,19 @@ function lintSingleFile(
     }
   }
 
-  const metric: FileStructureMetric = {
-    relPath: rel,
-    isTest,
-    loc: text.split('\n').length,
-    exportedClasses: countExportedClasses(ts, sf),
-  };
+  const structureCfg = rules.structure;
+  const domainTypeHits =
+    !isTest && structureCfg && structureCfg.mode !== 'off'
+      ? checkDomainTypeModuleFile(ts, sf, rel, structureCfg)
+      : undefined;
 
-  return { violations, warnings, metric };
+  return {
+    violations, warnings,
+    metric: {
+      relPath: rel, isTest, loc: text.split('\n').length, exportedClasses: countExportedClasses(ts, sf),
+      ...(domainTypeHits?.length ? { domainTypeHits } : {}),
+    },
+  };
 }
 
 /** Runs the parameterized zero-escape-hatch RFC-001 TypeScript AST linter. */
@@ -99,12 +106,10 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
     throw new Error(`Lint root directory does not exist: ${rootDir}`);
   }
 
-  const forbiddenImports = [...(options.forbiddenImports ?? DEFAULT_LINT_CONFIG.forbiddenImports)];
-  if (options.noFrameworks) {
-    for (const fw of ['react', 'vue']) {
-      if (!forbiddenImports.includes(fw)) forbiddenImports.push(fw);
-    }
-  }
+  const baseForbidden = options.forbiddenImports ?? DEFAULT_LINT_CONFIG.forbiddenImports;
+  const forbiddenImports = options.noFrameworks
+    ? [...new Set([...baseForbidden, 'react', 'vue'])]
+    : [...baseForbidden];
 
   const rules: ResolvedLintRules = {
     skipDirs: new Set(options.skipDirs ?? DEFAULT_LINT_CONFIG.skipDirs),
@@ -115,6 +120,7 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
     controllerDirs: options.boundaryDirs?.controllers ?? DEFAULT_LINT_CONFIG.boundaryDirs.controllers,
     readability: options.readability ?? DEFAULT_LINT_CONFIG.readability,
     strictHygiene: options.strictHygiene,
+    structure: options.structure,
   };
 
   const tsMod = (await import('typescript')).default;
