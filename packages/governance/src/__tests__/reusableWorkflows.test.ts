@@ -33,6 +33,8 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(content.includes("inputs.artifact-name != ''"));
     assert.ok(content.includes('@build-once-spa/deploy-cli@0.5.10'));
     assert.ok(content.includes('@build-once-spa/governance@0.18.0'));
+    assert.ok(content.includes('GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")'));
+    assert.ok(content.includes('SYNC_OK=0'));
   });
 
   it('reusable-static-deploy supports pre-built artifact download, stamp-version, and exposes page-url output', () => {
@@ -44,6 +46,7 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(content.includes('uses: actions/download-artifact@v4'));
     assert.ok(content.includes("inputs.artifact-name == ''"));
     assert.ok(content.includes('steps.deployment.outputs.page_url'));
+    assert.ok(content.includes('GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")'));
   });
 
   it('reusable-npm-publish parameterizes topological publishing and parallel verification cleanly', () => {

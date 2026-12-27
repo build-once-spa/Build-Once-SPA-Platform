@@ -368,12 +368,20 @@ jobs:
           VERIFY_OUTCOME: ${{ steps.live-verify.outcome }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
+          GOV_ROOT_ARGS=()
+          if [ -n "${{ inputs.artifact-name }}" ]; then
+            GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")
+          fi
+          SYNC_OK=0
           if ${{ inputs.gov-cli }} --help 2>/dev/null | grep -q 'sync-preview'; then
-            ARGS=(sync-preview --repo "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" --preview-url "$BASE_URL" --manifest-url "${BASE_URL}version.json" --sha "$GITHUB_SHA" --retention-mechanism "Firebase Hosting preview channel TTL")
+            ARGS=(sync-preview "${GOV_ROOT_ARGS[@]}" --repo "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" --preview-url "$BASE_URL" --manifest-url "${BASE_URL}version.json" --sha "$GITHUB_SHA" --retention-mechanism "Firebase Hosting preview channel TTL")
             if [ -n "$VERIFY_SUBPATHS" ]; then ARGS+=(--subpaths "$VERIFY_SUBPATHS"); fi
             if [ "$VERIFY_OUTCOME" = "success" ]; then ARGS+=(--verified); else ARGS+=(--failed); fi
-            ${{ inputs.gov-cli }} "${ARGS[@]}"
-          else
+            if ${{ inputs.gov-cli }} "${ARGS[@]}"; then
+              SYNC_OK=1
+            fi
+          fi
+          if [ "$SYNC_OK" -ne 1 ]; then
             node --input-type=module <<'EOF'
             const token = process.env.SYNC_TOKEN || process.env.GITHUB_TOKEN || '';
             const [owner, repo] = (process.env.GITHUB_REPOSITORY || '').split('/');
@@ -438,7 +446,11 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           DELIVERY_EVENT: ${{ steps.live-verify.outcome == 'success' && 'live-verified' || 'verification-failed' }}
         run: |
-          ARGS=(ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --from-commit "$GITHUB_SHA" --sha "$GITHUB_SHA" --live-url "${{ steps.fb-deploy.outputs.url }}" --tier agentic --run-url "$RUN_URL")
+          GOV_ROOT_ARGS=()
+          if [ -n "${{ inputs.artifact-name }}" ]; then
+            GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")
+          fi
+          ARGS=(ticket-delivery "${GOV_ROOT_ARGS[@]}" --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --from-commit "$GITHUB_SHA" --sha "$GITHUB_SHA" --live-url "${{ steps.fb-deploy.outputs.url }}" --tier agentic --run-url "$RUN_URL")
           if [ "$DELIVERY_EVENT" = "live-verified" ]; then ARGS+=(--pending-prod); else ARGS+=(--reason "Firebase Hosting live verification failed"); fi
           ${{ inputs.gov-cli }} "${ARGS[@]}"
       - name: Automated origin rollback & unmerged revert PR on live verification failure
