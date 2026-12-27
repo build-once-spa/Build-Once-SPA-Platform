@@ -6,7 +6,11 @@ import type { RfcScoreReport } from '#rfc/types/index.ts';
 
 /** Formats `build-once-gov lint --compact` as 1 line on pass or delta-only violations on failure. */
 export function formatCompactLint(report: RfcLintReport): string {
-  if (report.ok) return `PASS lint: 0 violations (${report.filesScanned} files)`;
+  if (report.ok) {
+    const warnCount = report.warnings?.length ?? 0;
+    const warningSuffix = warnCount > 0 ? `, ${warnCount} warning(s)` : '';
+    return `PASS lint: 0 violations (${report.filesScanned} files${warningSuffix})`;
+  }
 
   const lines = report.violations.slice(0, 20).map((v) => `- ${v}`);
   const tail = report.violations.length > 20 ? `\n... +${report.violations.length - 20} more` : '';

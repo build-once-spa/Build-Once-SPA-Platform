@@ -30,7 +30,9 @@ Configured in `build-once-spa.config.ts` under `lint.structure` (`packages/gover
 | `strictTsConfig` / `requiredTsCompilerFlags` | `boolean` / `readonly string[]` | `true` / 6 strict flags | Enforces `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noPropertyAccessFromIndexSignature`, `verbatimModuleSyntax`. |
 | `requireColocatedUnitTests` | `boolean` | `true` | Requires unit tests under co-located `__tests__/` instead of top-level `tests/`. |
 | `domainTypePurity` / `noEmptyTypeModules` / `noAdHocTypesFiles` / `requireTypeBarrelReExport` | `boolean` | `true` | Enforces leaf-only domain `types.ts`/`types/*.ts` modules, bans empty boilerplate or `*Types.ts` files, and checks barrel re-exports (`RFC-001-DOMAIN-TYPE-MODULES`). |
-| `runtimeVersionFloor` / `workflowStageDag` / `directoryLandingReadmes` | `boolean` | `true` | Checks `.nvmrc` vs `engines.node`, fail-closed workflow `needs:`, and landing `README.md` presence. |
+| `runtimeVersionFloor` / `workflowStageDag` | `boolean` | `true` | Checks `.nvmrc` vs `engines.node` and fail-closed workflow `needs:`. |
+| `directoryLandingReadmes` | `boolean \| { enabled?, mode?, includeDirs?, excludeDirs?, exemptions? }` | `{ enabled: true, mode: 'inherit', ... }` | Audits curated docs/hub dirs (`docs`, RFC/ADR collections) and workspace package roots for landing `README.md` files; supports exclusions, reason-bearing exemptions (`{ path, reason, sunsetIssue? }`), and `off`/`audit`/`enforce` (or `inherit`). |
+| `spaSrcTopology` *(#367)* | `{ mode?, roots?, allowedRootDirs?, allowedRootFiles? }` | `mode: 'off'`, `roots: ['src']`, canonical dir/file allowlists | Enforces feature-first SPA src layout, required `index.ts` + `main.ts`, route/feature barrels (`RFC-001-SPA-SRC-TOPOLOGY`), and import direction/facade rules (`RFC-001-SPA-LAYER-BOUNDARIES`). |
 | `requireMirroredUnitTests` *(v2.49)* | `boolean` | `false` | Requires `<dir>/__tests__/<name>.test.ts` for every non-exempt behavioral `.ts` module (`RFC-001-GRANULAR-COLOCATED-UNIT-TESTS`). |
 | `coverageScopeAudit` / `coverageIncludes` / `coverageExcludes` / `coverageDocumentedExclusions` *(v2.49)* | `boolean` / `string[]` | `false` / `[]` | Audits active behavioral source directories against `coverageIncludes` (`RFC-001-COVERAGE-SCOPE-COMPLETENESS`). |
 | `subpathAbsoluteImports` / `maxRelativeDepth` / `forbidTsConfigPaths` *(v2.49)* | `boolean` / `number` / `boolean` | `false` / `1` / `true` | Enforces `#` `package.json#imports` mappings beyond `maxRelativeDepth` and bans `tsconfig.json` `paths`/`baseUrl` (`RFC-001-SUBPATH-ABSOLUTE-IMPORTS`). |
@@ -43,13 +45,32 @@ Configured in `build-once-spa.config.ts` under `lint.structure` (`packages/gover
 | `livingVisualDocs` *(v2.49)* | `boolean` | `false` | Verifies Markdown image paths resolve on disk and validates optional `visual-manifest.json` metadata (`RFC-005-LIVING-VISUAL-DOCS`). |
 | `sourceRoots` / `allowedFiles` / `allowedDirs` | `readonly string[]` | `['src','packages']` / `[]` / `[]` | Source roots scanned plus explicit per-repo opt-out paths. |
 
+### SPA `src/` Topology Contract (`#367`)
+
+`lint.structure.spaSrcTopology` is opt-in (`mode: 'off'` by default) and can run independently of `lint.structure.mode`:
+
+- Defaults: `roots: ['src']`, `allowedRootDirs: ['app', 'routes', 'features', 'components', 'shared', 'assets', '__tests__', '__fixtures__']`, `allowedRootFiles: ['index.ts', 'main.ts']`.
+- Merge semantics: `mode` and `roots` replace base values; `allowedRootDirs` and `allowedRootFiles` union/dedupe additions. Additions should reference a linked sunset issue.
+- `RFC-001-SPA-SRC-TOPOLOGY`: flags non-allowlisted root files/directories, missing `index.ts`/`main.ts`, and missing `index.ts` barrels under `routes/<route>/` or `features/<domain>/`.
+- `RFC-001-SPA-LAYER-BOUNDARIES`: flags upward imports across `app → routes → features → components → shared`, deep cross-feature imports that bypass `features/<domain>/index.ts`, sibling route-to-route imports, and `main.ts` imports outside `app/`. Line-scoped `rfc-allow` comments and existing `allowedFiles`/`allowedDirs` remain supported.
+- `mode: 'audit'` emits non-blocking `warnings`; `mode: 'enforce'` emits deterministic `file:line` `violations` and fails `lint` with exit code `1` (`422` response).
+
+### Curated Landing README Policy (`#159`)
+
+`directoryLandingReadmes: true` keeps legacy behavior under `lint.structure.mode`; passing an object enables policy overrides and explicit `mode`:
+
+- Applicable directories: configured curated docs/hub roots (`docs`, `rfcs`, `adr`, `adrs`, `decisions`) with at least two navigable entries and Markdown descendants, plus workspace package roots (`packages/<pkg>/package.json`).
+- Excluded by default: assets/static folders (`assets`, `images`, `img`, `fonts`, `icons`, `media`), generated/build directories (`dist*`, `coverage`, `generated`), `__tests__`, and `__fixtures__`; trivial one-file folders are skipped. Add repo-specific patterns through `excludeDirs`.
+- Exemptions require a non-empty reason: `{ path: 'docs/generated', reason: '...', sunsetIssue?: '#123' }`. Blank reasons do not suppress findings.
+- Use `mode: 'audit'` for warn-first migration; `mode: 'enforce'` fails `lint`; `off` disables the check.
+
 ---
 
 ## What Governance Checks Mechanically
 
 1. **`build-once-gov lint` (AST, Structural & v2.49 Hygiene):**
    - `astRuleChecks.ts` & `strictHygieneChecks.ts`: `: any`, `@ts-*` suppressions, `as unknown as` double casts, forbidden framework imports (`--no-frameworks`), `navigator.*` / vendor TV leaks outside `platform/`, `store.getState()` outside `selectors/`, empty `catch {}`, `process.env` in `controllers/`, `TODO: implement` stubs, `!` assertions, inline `style=`, and raw `#hex` literals.
-   - `structureCheck.ts`, `domainTypesCheck.ts`, `repoStaticChecks.ts`, `workflowDagCheck.ts`, `emptyDirCheck.ts`, `siblingPathCheck.ts`, `readabilityChecks.ts`, and `lint/v249/*`: LOC ceilings, barrels, sibling shims, leaf domain `types`, `.nvmrc`, workflow DAG `needs:`, landing READMEs, readability spans, and all 10 `v2.49` opt-in checks above.
+   - `structureCheck.ts`, `domainTypesCheck.ts`, `repoStaticChecks.ts`, `workflowDagCheck.ts`, `emptyDirCheck.ts`, `siblingPathCheck.ts`, `readabilityChecks.ts`, `spaTopologyCheck.ts`, `lint/v250/*`, and `lint/v249/*`: LOC ceilings, barrels, sibling shims, leaf domain `types`, `.nvmrc`, workflow DAG `needs:`, SPA src topology/import boundaries, landing READMEs, readability spans, and all 10 `v2.49` opt-in checks above.
 2. **`build-once-gov rfc-score`:** Runs `lint` + regex patterns + dependency-cycle DAG checks (`madge`-style graph) + Markdown `max-words` (`3,500`) + `spec/product-spec.json` (`SPEC-*`) across `v2.49` (`98` rules: `33` AST, `3` file-metric, `6` pattern, `1` graph = `43` static mechanical + `55` semantic).
 3. **Sibling Governance Commands:** `check-changeset`, `coverage-gate` (`80/75/80` + `coverageScopeAudit`), `check-doc-budget` (`2,500` default), `ticket-delivery`, `reconcile-ticket-status`, `reconcile-priority-score`, `audit-repo-hygiene`.
 

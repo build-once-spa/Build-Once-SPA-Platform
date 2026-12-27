@@ -51,6 +51,8 @@ const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
   ['RFC-001-RUNTIME-VERSION-FLOOR-AND-LATEST', 'runtime-version-floor'],
   ['RFC-001-WORKFLOW-STAGE-DAG', 'workflow-stage-dag'],
   ['RFC-001-DIRECTORY-LANDING-README', 'directory-landing-readme'],
+  ['RFC-001-SPA-SRC-TOPOLOGY', 'spa-src-topology'],
+  ['RFC-001-SPA-LAYER-BOUNDARIES', 'spa-layer-boundaries'],
   ['RFC-001-GRANULAR-COLOCATED-UNIT-TESTS', 'granular-colocated-unit-tests'],
   ['RFC-001-COVERAGE-SCOPE-COMPLETENESS', 'coverage-scope-completeness'],
   ['RFC-001-SUBPATH-ABSOLUTE-IMPORTS', 'subpath-absolute-imports'],

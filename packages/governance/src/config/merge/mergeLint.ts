@@ -6,6 +6,7 @@ import type {
   ResolvedGovernanceConfig,
 } from '../types/index.ts';
 import { mergeEmptyDirsConfig } from './mergeEmptyDirs.ts';
+import { mergeDirectoryLandingReadmesConfig, mergeSpaSrcTopologyConfig } from './mergeStructurePolicies.ts';
 
 function dedupeStrings(base: readonly string[], override?: readonly string[]): readonly string[] {
   if (!override) return base;
@@ -70,7 +71,11 @@ function mergeStructureConfig(
     requireTypeBarrelReExport: override.requireTypeBarrelReExport ?? base.requireTypeBarrelReExport,
     runtimeVersionFloor: override.runtimeVersionFloor ?? base.runtimeVersionFloor,
     workflowStageDag: override.workflowStageDag ?? base.workflowStageDag,
-    directoryLandingReadmes: override.directoryLandingReadmes ?? base.directoryLandingReadmes,
+    directoryLandingReadmes: mergeDirectoryLandingReadmesConfig(
+      base.directoryLandingReadmes,
+      override.directoryLandingReadmes,
+    ),
+    spaSrcTopology: mergeSpaSrcTopologyConfig(base.spaSrcTopology, override.spaSrcTopology),
     requireMirroredUnitTests: override.requireMirroredUnitTests ?? base.requireMirroredUnitTests,
     coverageScopeAudit: override.coverageScopeAudit ?? base.coverageScopeAudit,
     coverageIncludes: override.coverageIncludes ?? base.coverageIncludes,

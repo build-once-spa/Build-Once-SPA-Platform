@@ -2,9 +2,17 @@ import type {
   ResolvedLintEmptyDirsConfig,
   ResolvedLintSiblingPathsConfig,
   ResolvedLintStrictHygieneConfig,
-  ResolvedLintStructureConfig,
 } from '../types/index.ts';
 import type { ResolvedGovernanceConfig } from '../types/index.ts';
+import { DEFAULT_STRUCTURE_CONFIG } from './structureDefaults.ts';
+
+export {
+  DEFAULT_DIRECTORY_LANDING_README_EXCLUDE_DIRS,
+  DEFAULT_DIRECTORY_LANDING_README_INCLUDE_DIRS,
+  DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
+  DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
+  DEFAULT_STRUCTURE_CONFIG,
+} from './structureDefaults.ts';
 
 /** Default empty-directory policy used by `DEFAULT_LINT_CONFIG`. */
 export const DEFAULT_EMPTY_DIRS_CONFIG: ResolvedLintEmptyDirsConfig = {
@@ -70,57 +78,6 @@ export const DEFAULT_STRICT_HYGIENE_CONFIG: ResolvedLintStrictHygieneConfig = {
   themeFilePatterns: ['theme', 'token', 'palette'],
   uiDirs: ['views', 'components', 'styles'],
   allowedFiles: [],
-};
-
-/** Default structural lint policy (`mode: 'off'` for backwards compatibility; enable via `'audit'` or `'enforce'`). */
-export const DEFAULT_STRUCTURE_CONFIG: ResolvedLintStructureConfig = {
-  mode: 'off',
-  softMaxLoc: 150,
-  hardMaxLoc: 250,
-  requireBarrels: true,
-  noSiblingShims: true,
-  oneClassPerFile: true,
-  maxFilesPerDir: 15,
-  strictTsConfig: true,
-  requiredTsCompilerFlags: [
-    'strict',
-    'noUncheckedIndexedAccess',
-    'exactOptionalPropertyTypes',
-    'noImplicitReturns',
-    'noPropertyAccessFromIndexSignature',
-    'verbatimModuleSyntax',
-  ],
-  requireColocatedUnitTests: true,
-  domainTypePurity: true,
-  noEmptyTypeModules: true,
-  noAdHocTypesFiles: true,
-  requireTypeBarrelReExport: true,
-  runtimeVersionFloor: true,
-  workflowStageDag: true,
-  directoryLandingReadmes: true,
-  requireMirroredUnitTests: false,
-  coverageScopeAudit: false,
-  coverageIncludes: [],
-  coverageExcludes: [],
-  coverageDocumentedExclusions: [],
-  subpathAbsoluteImports: false,
-  maxRelativeDepth: 1,
-  forbidTsConfigPaths: true,
-  compositionRootDefaults: false,
-  compositionRootGlobs: [],
-  envAllowedGlobs: [],
-  forbiddenRepoPatterns: [],
-  livingDocsSync: false,
-  handoffFreshness: false,
-  handoffPath: 'HANDOFF.md',
-  staleHandoffHours: 48,
-  assignAtStart: false,
-  clickableReferences: false,
-  explicitMergeQueues: false,
-  livingVisualDocs: false,
-  sourceRoots: ['src', 'packages'],
-  allowedFiles: [],
-  allowedDirs: [],
 };
 
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */

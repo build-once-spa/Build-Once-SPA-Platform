@@ -13,6 +13,7 @@ import type {
   ResolvedLintStrictHygieneConfig,
   ResolvedLintStructureConfig,
 } from '../config/types/index.ts';
+import { resolveDirectoryLandingReadmesMode } from './v250/index.ts';
 import { checkEmptyDirectories } from './emptyDirCheck.ts';
 import { lintSingleFile, type ResolvedLintRules } from './lintFileScanner.ts';
 import { collectTsFiles } from './lintPathUtils.ts';
@@ -40,6 +41,16 @@ export interface RfcLintReport {
   readonly filesScanned: number;
   readonly violations: readonly string[];
   readonly warnings?: readonly string[];
+}
+
+function pushModeHit(
+  hit: string,
+  mode: 'off' | 'audit' | 'enforce',
+  warnings: string[],
+  violations: string[],
+): void {
+  if (mode === 'audit') warnings.push(hit);
+  else if (mode === 'enforce') violations.push(hit);
 }
 
 /** Runs the parameterized zero-escape-hatch RFC-001 TypeScript AST linter. */
@@ -83,9 +94,21 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
 
   (emptyDirsCfg.mode === 'audit' ? warnings : violations).push(...emptyHits);
   (siblingCfg.mode === 'audit' ? warnings : violations).push(...siblingHits);
-  if (options.structure && options.structure.mode !== 'off') {
-    const structHits = checkRepoStructure(tsMod, rootDir, perFile.map((r) => r.metric), rules.skipDirs, options.structure);
-    (options.structure.mode === 'audit' ? warnings : violations).push(...structHits);
+  if (options.structure) {
+    const structure = options.structure;
+    const landingMode = resolveDirectoryLandingReadmesMode(structure);
+    if (structure.mode !== 'off' || structure.spaSrcTopology.mode !== 'off' || landingMode !== 'off') {
+      const structHits = checkRepoStructure(tsMod, rootDir, perFile.map((r) => r.metric), rules.skipDirs, structure);
+      for (const hit of structHits) {
+        if (hit.includes('RFC-001-SPA-SRC-TOPOLOGY') || hit.includes('RFC-001-SPA-LAYER-BOUNDARIES')) {
+          pushModeHit(hit, structure.spaSrcTopology.mode, warnings, violations);
+        } else if (hit.includes('RFC-001-DIRECTORY-LANDING-README')) {
+          pushModeHit(hit, landingMode, warnings, violations);
+        } else {
+          pushModeHit(hit, structure.mode, warnings, violations);
+        }
+      }
+    }
   }
 
   return {
