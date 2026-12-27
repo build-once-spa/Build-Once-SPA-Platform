@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.17.0
+
+### Minor Changes
+
+- 2dd90b7: Add opt-in `runInstall`, `nodeVersionFile`, and `nodeVersion` support to `reusable-ticket-sync.yml` and `repoScaffolds.workflows.ticketSync`, defaulting `gov-cli` to lockfile-backed `npm exec --no -- build-once-gov` whenever `runInstall: true` on `mergeGate` or `ticketSync`.
+
 ## 0.16.0
 
 ### Minor Changes
