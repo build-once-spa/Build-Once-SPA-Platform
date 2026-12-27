@@ -15,7 +15,7 @@ description: >-
 Never hand-roll `.npmrc` token strings, topological publish loops, or registry existence checks inside consumer repos. Delegate strictly to **`@build-once-spa/npm-publisher`** (`build-once-spa-platform/packages/npm-publisher`):
 - **CLI binary:** `build-once-spa-publish` (`plan`, `publish`, `render-npmrc`)
 - **Programmatic API:** `createRegistryConfig`, `renderNpmrc`, `discoverPublishablePackages`, `topologicalSortPackages`, `buildPublishPlan`, `executePublishPlan`, `rewriteFileDepsForPublish`, `syncConsumerPackageDependencies`
-- **Reusable GitHub Actions workflow:** `build-once-spa/Build-Once-SPA-Platform/.github/workflows/npm-publish.yml@main`
+- **Reusable GitHub Actions workflow:** `build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-npm-publish.yml@main`
 
 ## 2. Injectable Registry Configuration
 

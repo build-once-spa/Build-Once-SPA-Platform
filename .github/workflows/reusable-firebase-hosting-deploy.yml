@@ -74,9 +74,19 @@ jobs:
           GCP_PROJECT_ID: ${{ inputs.gcp-project-id }}
           FIREBASE_SITE_ID: ${{ inputs.firebase-site-id }}
           BASE_PATH: ${{ inputs.base-path }}
+          VERIFY_SUBPATHS: ${{ inputs.verify-subpaths }}
         run: |
           ${{ inputs.deploy-cli }} stamp --dist "$DIST_DIR" --sha "$GITHUB_SHA" --ref "${GITHUB_REF_NAME}"
           ${{ inputs.deploy-cli }} stamp-static --dist "$DIST_DIR" --platform firebase-hosting --base-path "$BASE_PATH"
+          if [ -n "$VERIFY_SUBPATHS" ]; then
+            IFS=',' read -ra SUBPATHS <<< "$VERIFY_SUBPATHS"
+            for sub in "${SUBPATHS[@]}"; do
+              sub=$(echo "$sub" | xargs)
+              [ -n "$sub" ] && [ -d "$DIST_DIR/$sub" ] || continue
+              ${{ inputs.deploy-cli }} stamp --dist "$DIST_DIR/$sub" --sha "$GITHUB_SHA" --ref "${GITHUB_REF_NAME}"
+              ${{ inputs.deploy-cli }} stamp-static --dist "$DIST_DIR/$sub" --platform firebase-hosting --base-path "/$sub"
+            done
+          fi
           node --input-type=module <<'EOF'
           import fs from 'node:fs/promises';
           import path from 'node:path';

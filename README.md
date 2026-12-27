@@ -4,7 +4,7 @@
 
 **Build-once, deploy-anywhere SPA platform for constrained-app parity—Smart TVs, Healthcare/HIPAA portals, kiosks, and multi-cloud hosting (GCP Firebase Spark $0/mo, AWS, Cloudflare, GitHub Pages)**
 
-[![Merge Gate](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/pr-merge-gate.yml/badge.svg)](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/pr-merge-gate.yml)
+[![Build-Once Delivery](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/build-once-delivery.yml/badge.svg)](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/build-once-delivery.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node >= 22.18](https://img.shields.io/badge/Node-%3E%3D22.18-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -231,7 +231,7 @@ Each package owns one focused responsibility and includes its own standalone **`
 | **`@build-once-spa/vue`** | Problem 1 | **Vue 3 apps only** *(optional; skip for React or plain JS)* | [README](./packages/vue-adapter/README.md) · [DEMO](./packages/vue-adapter/DEMO.md) |
 | **`@build-once-spa/cdk-spa-preview`** | Problems 2 & 3 | **AWS S3 + CloudFront hosting** *(drop into `infra/` in a single frontend repo OR a shared IaC repo; deploy via any CI runner)* | [README](./packages/cdk-spa-preview/README.md) · [DEMO](./packages/cdk-spa-preview/DEMO.md) |
 | **`@build-once-spa/deploy-cli`** | Problems 3 & 4 | **CI/CD SPA stamping, deploy plans, live HTTP/Chromium verification & PR quality gates** *(any CI runner or `spa-preview-release.yml`)* | [README](./packages/deploy-cli/README.md) · [DEMO](./packages/deploy-cli/DEMO.md) |
-| **`@build-once-spa/npm-publisher`** | Problem 5 | **Multi-package npm publishing & consumer `.npmrc` sync** *(completely independent of SPA hosting/bundlers; or `npm-publish.yml`)* | [README](./packages/npm-publisher/README.md) · [DEMO](./packages/npm-publisher/DEMO.md) |
+| **`@build-once-spa/npm-publisher`** | Problem 5 | **Multi-package npm publishing & consumer `.npmrc` sync** *(completely independent of SPA hosting/bundlers; or `reusable-npm-publish.yml`)* | [README](./packages/npm-publisher/README.md) · [DEMO](./packages/npm-publisher/DEMO.md) |
 | **`@build-once-spa/governance`** | Problems 4 & 6 | **Deterministic `RFC-001..007` scoring (`rfc-score`), strict AST lint, PR/changeset & ticket sync (`check-changeset`, `render-checklist`, `ticket-delivery`), and `<= 600`-token stdio MCP server** | [README](./packages/governance/README.md) · [DEMO](./packages/governance/DEMO.md) · [RFC-004 ↗](https://github.com/bbcawodu/engineering-rfcs/blob/main/rfcs/rfc-004/README.md) |
 | **`@build-once-spa/agentic`** | Problem 6 | **Portable `.ai/` context compilation, `RFC-007` focused context profiles, 11-target `C0–C3`/`F0–F3` router, privacy-guarded `handoff --to <tool>` + Turn-1 `CONTEXT_ECHO`, and JSONL observability** | [README](./packages/agentic/README.md) · [AI Playbook](./docs/how-to/ai-assisted-development.md) · [ADR-0001](./docs/adr/0001-agentic-package-and-repo-topology.md) |
 
@@ -372,7 +372,7 @@ llms.txt                  # Compact machine-readable documentation & package ind
 DEMO.md                   # Complete screenshot-first walkthrough covering all 7 packages
 tests/integration/        # Live HTTP + headless Chromium integration tests
 .github/
-├── workflows/            # pr-merge-gate.yml, release.yml, spa-preview-release.yml, npm-publish.yml
+├── workflows/            # build-once-delivery.yml, rfc-compliance.yml, ticket-sync.yml, release.yml, reusable-*.yml
 ├── rulesets/             # main-branch-protection.json (PR & main merge-gate ruleset)
 └── CODEOWNERS            # Required reviewer ownership for main branch protection
 ```

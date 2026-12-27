@@ -47,6 +47,10 @@ on:
         description: Optional CSS selector asserted in headless Chromium post-deploy regression
         type: string
         default: ""
+      verify-subpaths:
+        description: Optional comma-separated subpath directories under dist-dir to stamp and verify
+        type: string
+        default: ""
       verify-deep-link:
         description: Optional SPA deep-link path probed for HTML fallback during post-deploy regression
         type: string
@@ -127,17 +131,38 @@ jobs:
       - name: Stamp version.json and platform-agnostic static host adapter
         env:
           BUILD_COMMIT_SHA: ${{ inputs.commit-sha || github.sha }}
+          BASE_PATH: ${{ inputs.base-path }}
+          DIST_DIR: ${{ inputs.dist-dir }}
+          VERIFY_SUBPATHS: ${{ inputs.verify-subpaths }}
         run: |
           if [ "${{ inputs.stamp-version }}" = "true" ]; then
             ${{ inputs.deploy-cli }} stamp \
-              --dist "${{ inputs.dist-dir }}" \
-              --sha "${{ inputs.commit-sha || github.sha }}" \
+              --dist "$DIST_DIR" \
+              --sha "$BUILD_COMMIT_SHA" \
               --ref "${GITHUB_REF_NAME}"
           fi
           ${{ inputs.deploy-cli }} stamp-static \
-            --dist "${{ inputs.dist-dir }}" \
+            --dist "$DIST_DIR" \
             --platform "${{ inputs.platform }}" \
-            --base-path "${{ inputs.base-path }}"
+            --base-path "$BASE_PATH"
+          if [ -n "$VERIFY_SUBPATHS" ]; then
+            NORMALIZED_BASE="${BASE_PATH%/}"
+            IFS=',' read -ra SUBPATHS <<< "$VERIFY_SUBPATHS"
+            for sub in "${SUBPATHS[@]}"; do
+              sub=$(echo "$sub" | xargs)
+              [ -n "$sub" ] && [ -d "$DIST_DIR/$sub" ] || continue
+              if [ "${{ inputs.stamp-version }}" = "true" ]; then
+                ${{ inputs.deploy-cli }} stamp \
+                  --dist "$DIST_DIR/$sub" \
+                  --sha "$BUILD_COMMIT_SHA" \
+                  --ref "${GITHUB_REF_NAME}"
+              fi
+              ${{ inputs.deploy-cli }} stamp-static \
+                --dist "$DIST_DIR/$sub" \
+                --platform "${{ inputs.platform }}" \
+                --base-path "${NORMALIZED_BASE}/${sub}/"
+            done
+          fi
       - if: inputs.platform == 'github-pages'
         uses: actions/configure-pages@v5
       - if: inputs.platform == 'github-pages'
@@ -156,6 +181,7 @@ jobs:
           EXPECTED_SHA: ${{ inputs.commit-sha || github.sha }}
           VERIFY_PLATFORM: ${{ inputs.platform == 's3-cloudfront' && 'cloudfront' || inputs.platform }}
           EXPECT_SELECTOR: ${{ inputs.verify-expect-selector }}
+          VERIFY_SUBPATHS: ${{ inputs.verify-subpaths }}
           DEEP_LINK: ${{ inputs.verify-deep-link }}
           IGNORE_URL_PATTERN: ${{ inputs.verify-ignore-url-pattern }}
         run: |
@@ -164,6 +190,18 @@ jobs:
           if [ -n "$DEEP_LINK" ]; then ARGS+=(--deep-link "$DEEP_LINK"); fi
           if [ -n "$IGNORE_URL_PATTERN" ]; then ARGS+=(--ignore-url-pattern "$IGNORE_URL_PATTERN"); fi
           ${{ inputs.deploy-cli }} "${ARGS[@]}"
+          if [ -n "$VERIFY_SUBPATHS" ]; then
+            BASE_URL="${LIVE_URL%/}"
+            IFS=',' read -ra SUBPATHS <<< "$VERIFY_SUBPATHS"
+            for sub in "${SUBPATHS[@]}"; do
+              sub=$(echo "$sub" | xargs)
+              [ -n "$sub" ] || continue
+              SUB_ARGS=(verify --url "${BASE_URL}/${sub}/" --platform "$VERIFY_PLATFORM" --expected-sha "$EXPECTED_SHA" --retry-attempts 12 --retry-delay-ms 5000 --browser)
+              if [ -n "$EXPECT_SELECTOR" ]; then SUB_ARGS+=(--expect-selector "$EXPECT_SELECTOR"); fi
+              if [ -n "$IGNORE_URL_PATTERN" ]; then SUB_ARGS+=(--ignore-url-pattern "$IGNORE_URL_PATTERN"); fi
+              ${{ inputs.deploy-cli }} "${SUB_ARGS[@]}"
+            done
+          fi
       - name: Transition linked delivery tickets on live verification outcome
         if: (inputs.track-delivery-issues != '' || inputs.auto-discover-delivery-issues == true) && (steps.live-verify.outcome == 'success' || steps.live-verify.outcome == 'failure')
         env:

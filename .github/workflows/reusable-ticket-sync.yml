@@ -55,6 +55,10 @@ on:
         description: Optional commit SHA to auto-discover linked Closes #N issues via commits/pulls API
         type: string
         default: ""
+      resolve-closing-prs:
+        description: Resolve closing PRs via GraphQL for cross-repo issue-closed ticket-delivery transitions
+        type: boolean
+        default: false
       pending-prod:
         description: Sweep repository issues currently labeled delivery:merged-pending-prod
         type: boolean
@@ -220,6 +224,7 @@ jobs:
             ARGS+=(--text "$SOURCE_TEXT")
           fi
           if [ -n "${{ inputs.from-commit }}" ]; then ARGS+=(--from-commit "${{ inputs.from-commit }}"); fi
+          if [ "${{ inputs.resolve-closing-prs }}" = "true" ]; then ARGS+=(--resolve-closing-prs); fi
           if [ "${{ inputs.pending-prod }}" = "true" ]; then ARGS+=(--pending-prod); fi
           if [ -n "${{ inputs.verification-tier }}" ]; then ARGS+=(--tier "${{ inputs.verification-tier }}"); fi
           if [ -n "${{ inputs.verification-floor }}" ]; then ARGS+=(--floor "${{ inputs.verification-floor }}"); fi

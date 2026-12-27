@@ -5,7 +5,7 @@
 **One source of truth for AI agent instructions: generated vendor adapters, a hard size budget, pinned RFC versions, and a handoff ledger, all checked by one command.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../../LICENSE)
-[![Merge Gate](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/pr-merge-gate.yml/badge.svg)](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/pr-merge-gate.yml)
+[![Build-Once Delivery](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/build-once-delivery.yml/badge.svg)](https://github.com/build-once-spa/Build-Once-SPA-Platform/actions/workflows/build-once-delivery.yml)
 
 **Jump to:** [**Problems →**](#the-problems) · [**How it works →**](#how-it-works) · [**Before vs After →**](#before-vs-after) · [**Where not to adopt →**](#where-not-to-adopt) · [**Perspectives →**](#perspectives) · [**Where to Go Next →**](#where-to-go-next)
 

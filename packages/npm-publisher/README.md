@@ -164,22 +164,20 @@ export type FetchLike = (
 
 ### Reusable GitHub Actions Workflow
 
-Adopt injectable-registry topological publishing via [`../../.github/workflows/npm-publish.yml`](../../.github/workflows/npm-publish.yml):
+Adopt injectable-registry topological publishing via [`../../.github/workflows/reusable-npm-publish.yml`](../../.github/workflows/reusable-npm-publish.yml):
 
 ```yaml
 jobs:
   publish:
-    uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/npm-publish.yml@main
+    uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-npm-publish.yml@main
     with:
-      registry_url: https://registry.npmjs.org/
+      registry-url: https://registry.npmjs.org/
       scope: '@openclient'
-      packages_dir: packages
-      prepare_command: npm run build
-      tag: latest
-      access: public
-      dry_run: true
+      packages-dir: packages
+      build-command: npm run build
+      dry-run: true
     secrets:
-      NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 ```
 
 ---

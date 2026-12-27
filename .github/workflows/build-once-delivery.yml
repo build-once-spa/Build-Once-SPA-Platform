@@ -1,0 +1,138 @@
+name: Build-Once SPA Verify & Multi-Target Delivery
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+
+concurrency:
+  group: build-once-delivery-${{ github.event_name == 'pull_request' && github.event.action == 'closed' && format('cleanup-pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
+
+permissions:
+  # contents: write supports reusable-firebase-hosting-deploy unmerged revert-branch creation on live failure.
+  contents: write
+  id-token: write
+  issues: write
+  pull-requests: write
+  pages: write
+
+jobs:
+  typecheck-and-lint:
+    name: typecheck-and-lint
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build workspace packages once
+        run: npm run build:packages
+      - name: Strict TypeScript check
+        run: npm run typecheck:only
+      - name: Lint
+        run: npm run lint
+      - name: Verify repository quality contract
+        run: npm run quality:check
+      - name: Verify portable AI context has zero adapter drift
+        run: npm run context:check
+
+  coverage-and-integration-gate:
+    name: coverage-and-integration-gate
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build workspace packages and demo SPAs once
+        run: npm run build
+      - name: Assemble combined demo distribution bundle
+        run: |
+          mkdir -p examples/clinical-portal/dist/defense examples/clinical-portal/dist/finance examples/clinical-portal/dist/bio
+          cp -R examples/mission-console/dist/. examples/clinical-portal/dist/defense/
+          cp -R examples/pnl-explorer/dist/. examples/clinical-portal/dist/finance/
+          cp -R examples/bio-imaging/dist/. examples/clinical-portal/dist/bio/
+      - name: Upload immutable build-once demo bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: platform-demos-dist-${{ github.sha }}
+          path: examples/clinical-portal/dist
+          retention-days: 1
+      - name: Run coverage gate (includes full unit + integration suite)
+        run: npm run test:coverage:gate
+      - name: Run AWS CDK synthesis assertions
+        run: npm run test:cdk
+      - name: Verify release readiness
+        run: npm run release:check
+
+  deploy-firebase:
+    needs: [typecheck-and-lint, coverage-and-integration-gate]
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && always() && ((needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success') || (github.event_name == 'pull_request' && github.event.action == 'closed')) }}
+    uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml
+    with:
+      gcp-project-id: openweb-static-hosting
+      firebase-site-id: build-once-spa-platform
+      artifact-name: platform-demos-dist-${{ github.sha }}
+      dist-dir: examples/clinical-portal/dist
+      channel-id: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
+      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.5.11
+      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+      verify-expect-selector: '[role="tablist"]'
+      verify-subpaths: defense,finance,bio
+      verify-ignore-url-pattern: /assets/clinical-portal.js,/assets/mission-console.js,/assets/pnl-explorer.js,/assets/bio-imaging.js
+    secrets: inherit
+
+  deploy-pages:
+    needs: [typecheck-and-lint, coverage-and-integration-gate]
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/reusable-static-deploy.yml
+    with:
+      platform: github-pages
+      artifact-name: platform-demos-dist-${{ github.sha }}
+      dist-dir: examples/clinical-portal/dist
+      base-path: /Build-Once-SPA-Platform/
+      verify-live-url: https://build-once-spa.github.io/Build-Once-SPA-Platform/
+      verify-expect-selector: '[role="tablist"]'
+      verify-subpaths: defense,finance,bio
+      verify-ignore-url-pattern: /assets/clinical-portal.js,/assets/mission-console.js,/assets/pnl-explorer.js,/assets/bio-imaging.js
+      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.5.11
+      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+    secrets: inherit
+
+  pr-quality-and-security-gate:
+    name: pr-quality-and-security-gate
+    needs: [typecheck-and-lint, coverage-and-integration-gate, deploy-firebase]
+    if: ${{ always() && github.event_name == 'pull_request' && github.event.action != 'closed' && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success' && (needs.deploy-firebase.result == 'success' || needs.deploy-firebase.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Enforce PR sections, conventional title, and ticket linkage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          LABEL_ARG=""
+          if [ -n "$PR_LABELS" ]; then LABEL_ARG="--labels $PR_LABELS"; fi
+          node packages/governance/bin/cli.mjs check-changeset --root . --provider github-pr --repo "$GITHUB_REPOSITORY" --pr "${{ github.event.pull_request.number }}" $LABEL_ARG
