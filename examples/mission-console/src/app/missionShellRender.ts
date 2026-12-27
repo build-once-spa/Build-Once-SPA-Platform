@@ -1,4 +1,6 @@
 import {
+  actionStatusView,
+  renderActionStatus,
   renderDemoThemeToggleButton,
   renderDogfoodTriggerButton,
   type GuidedTourStep,
@@ -70,6 +72,8 @@ export function renderEnclavePromotionSection(
   isSkyHigh: boolean,
   gated: boolean,
 ): string {
+  const auditStatus = actionStatusView(vm.auditRunStamp);
+
   return `
       <section class="panel" id="enclave-promotion" aria-label="Air-Gapped Low-to-High Enclave Promotion">
         <div class="panel-head">
@@ -81,10 +85,11 @@ export function renderEnclavePromotionSection(
         </div>
         <p class="problem-note"><strong>Why this matters:</strong> Standard web apps hardcode <code>/assets/</code> at compile time, forcing 4 separate CI rebuilds and invalidating ATO hashes on the high side. Use the Sky-High Matrix to inspect all 4 enclaves at once, or click any enclave below to verify live <code>fetch()</code> + Web Crypto <code>SHA-256</code> parity.</p>
         <div class="btn-row">
-          <button type="button" class="primary" id="btn-audit-all-enclaves">${MISSION_ICONS['play']}<span>Verify All 4 Enclave Boundaries (Zero-Rebuild Audit)</span></button>
+          <button type="button" class="primary" id="btn-audit-all-enclaves">${MISSION_ICONS['play']}<span data-action-label>Verify All 4 Enclave Boundaries (Zero-Rebuild Audit)</span></button>
           <button type="button" class="secondary-cta" id="btn-promote-next">Promote Same SHA to Next Enclave →</button>
           <button type="button" id="btn-probe-enclave-boundary">Probe Active Enclave Security Boundary</button>
         </div>
+        ${renderActionStatus('enclave-audit-status', auditStatus)}
         ${isSkyHigh ? renderSkyHighEnclaveMatrix(vm) : ''}
         <div class="btn-row" role="tablist" aria-label="Enclave Promotion Stages">
           ${ENCLAVE_PROFILES.map((p) => {

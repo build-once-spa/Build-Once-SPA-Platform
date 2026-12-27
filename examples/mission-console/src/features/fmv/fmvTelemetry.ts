@@ -1,4 +1,5 @@
 import { formatTimecode } from '@openwebclient/ui-player';
+import type { ActionRunStamp, ActionRunState } from '#shared';
 import type { EnclaveBoundaryVerdict } from '../enclave-audit/index.ts';
 import { FMV_DURATION_SEC, FMV_FPS, computeTelemetryAtTime, type EnclaveTargetProfile, type FmvSourceTab } from '#mission/shared/data/missionData';
 
@@ -19,6 +20,8 @@ export interface MissionConsoleState {
   calcEnclaves: number;
   calcReleasesPerMonth: number;
   markers: Array<{ timeSec: number; note: string }>;
+  auditRunState: ActionRunState;
+  auditRunStamp: ActionRunStamp | null;
 }
 
 /** Updates synchronized telemetry DOM fields, Cinema HUD timecode, and timeline scrubber. */

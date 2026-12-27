@@ -1,24 +1,20 @@
 import { createClientRouter, type ClientRouter } from '@build-once-spa/client-router';
+import type { ActionFocusTarget } from '#shared';
 import {
   ABAC_PRINCIPALS,
-  CLINICAL_PM_SCORECARD_COPY,
   evaluateAbacAccess,
   getPrincipalByIndex,
-  runFullBoundaryVerificationSuite,
-  type AbacPolicyDecision,
   type AbacPrincipalProfile,
 } from '#portal/features/abac/index';
 import { INSTITUTION_MOUNTS, type InstitutionMountProfile, type SyntheticIntakeCase } from '#portal/shared/data/portalData';
+import { runPortalBoundarySuite, type PortalSuiteRunState } from './portalSuiteAction.ts';
 
 /** Mutable interactive state managed by `mountClinicalPortal` and bound DOM controllers. */
-export interface PortalControllerState {
+export interface PortalControllerState extends PortalSuiteRunState {
   activeMount: InstitutionMountProfile;
   previewUnlocked: boolean;
   abacViewMode: 'sky-high-admin' | 'isolated-role';
   activePrincipal: AbacPrincipalProfile;
-  suiteSummary: string;
-  cases: SyntheticIntakeCase[];
-  auditLog: AbacPolicyDecision[];
 }
 
 function findPrincipalForSite(siteId: string): AbacPrincipalProfile {
@@ -37,7 +33,7 @@ export function bindPortalActionControls(
   state: PortalControllerState,
   router: Pick<ClientRouter, 'navigate'>,
   render: () => void,
-  refreshProbe: () => Promise<void>,
+  refreshProbe: (focusTarget?: ActionFocusTarget) => Promise<unknown>,
 ): void {
   rootEl.querySelectorAll<HTMLButtonElement>('button[data-mount-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -49,7 +45,8 @@ export function bindPortalActionControls(
       router.navigate(`${next.mountPrefix}/cases`);
 
       render();
-      void refreshProbe();
+      rootEl.querySelector<HTMLElement>(`button[data-mount-id="${next.id}"]`)?.focus({ preventScroll: true });
+      void refreshProbe(null);
     });
   });
 
@@ -110,18 +107,14 @@ export function bindPortalActionControls(
     render();
   });
 
-  const runBoundarySuite = (scrollSelector: string): void => {
-    const suite = runFullBoundaryVerificationSuite(state.cases);
-    state.suiteSummary = suite.passedAssertions === suite.totalProbes
-      ? CLINICAL_PM_SCORECARD_COPY.headline
-      : `${suite.passedAssertions} of ${suite.totalProbes} Security Checks Passed`;
-    state.auditLog = [...suite.decisions, ...state.auditLog].slice(0, 12);
-    render();
-    rootEl.querySelector(scrollSelector)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  const runBoundarySuite = (triggerId: string): void => {
+    const suiteButtonLabel =
+      state.abacViewMode === 'isolated-role' ? 'Run Full 7-Probe Boundary Suite' : 'Run Full Boundary Verification Suite (7 Probes)';
+    void runPortalBoundarySuite({ rootEl, state, render, triggerId, scrollSelector: '#abac-audit-panel', suiteButtonLabel });
   };
 
-  rootEl.querySelector('#btn-run-boundary-suite')?.addEventListener('click', () => runBoundarySuite('#abac-audit-panel'));
-  rootEl.querySelector('#btn-cold-start-proof')?.addEventListener('click', () => runBoundarySuite('#abac-audit-panel'));
+  rootEl.querySelector('#btn-run-boundary-suite')?.addEventListener('click', () => runBoundarySuite('btn-run-boundary-suite'));
+  rootEl.querySelector('#btn-cold-start-proof')?.addEventListener('click', () => runBoundarySuite('btn-cold-start-proof'));
   rootEl.querySelector('#btn-run-probe')?.addEventListener('click', () => { void refreshProbe(); });
   rootEl.querySelector('#btn-unlock-preview')?.addEventListener('click', () => { state.previewUnlocked = true; render(); });
   rootEl.querySelector('#btn-lock-preview')?.addEventListener('click', () => { state.previewUnlocked = false; render(); });

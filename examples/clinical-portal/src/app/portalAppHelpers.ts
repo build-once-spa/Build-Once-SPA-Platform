@@ -1,6 +1,9 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
+import { createActionRunState } from '#shared';
+import { getPrincipalByIndex } from '../features/abac/index.ts';
+import type { PortalControllerState } from '../routes/cases/portalActionBindings.ts';
 import type { LiveNetworkProof } from '../shared/api/liveNetworkProof.ts';
-import { INSTITUTION_MOUNTS, type InstitutionMountProfile } from '../shared/data/portalData.ts';
+import { INSTITUTION_MOUNTS, SYNTHETIC_INTAKE_CASES, type InstitutionMountProfile } from '../shared/data/portalData.ts';
 
 /** Returns the default hospital mount profile safely. */
 export function getDefaultMount(): InstitutionMountProfile {
@@ -24,6 +27,21 @@ export function createInitialPortalProof(realBasePath: string): LiveNetworkProof
     liveHttpStatus: 'probing...',
     liveBytes: 0,
     liveSha256: 'computing...',
+  };
+}
+
+/** Creates the initial interactive portal controller state including shared suite run feedback. */
+export function createInitialPortalState(activeMount: InstitutionMountProfile): PortalControllerState {
+  return {
+    activeMount,
+    previewUnlocked: false,
+    abacViewMode: 'sky-high-admin',
+    activePrincipal: getPrincipalByIndex(0),
+    suiteSummary: '',
+    cases: [...SYNTHETIC_INTAKE_CASES],
+    auditLog: [],
+    suiteRunState: createActionRunState(),
+    suiteRunStamp: null,
   };
 }
 

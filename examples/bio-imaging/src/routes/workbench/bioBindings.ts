@@ -23,7 +23,7 @@ export interface BioControlCallbacks {
   readonly onSliceLiveUpdate: (regeneratePhantom: boolean) => void;
   readonly onLutChange: (lut: ColormapLut) => void;
   readonly onMutationPreset: (presetId: string) => void;
-  readonly onRunBenchmark: (scrollIntoView: boolean) => void;
+  readonly onRunBenchmark: (scrollIntoView: boolean, triggerId: string) => void;
 }
 
 /** Wires WW/WL/Z sliders, colormap LUT tabs, Mutate 1 DNA Letter buttons, and Speed Race actions. */
@@ -84,6 +84,6 @@ export function bindBioControls(
     });
   });
 
-  rootEl.querySelector('#btn-run-dna-race')?.addEventListener('click', () => cb.onRunBenchmark(false));
-  rootEl.querySelector('#btn-hero-race')?.addEventListener('click', () => cb.onRunBenchmark(true));
+  rootEl.querySelector('#btn-run-dna-race')?.addEventListener('click', () => cb.onRunBenchmark(false, 'btn-run-dna-race'));
+  rootEl.querySelector('#btn-hero-race')?.addEventListener('click', () => cb.onRunBenchmark(true, 'btn-hero-race'));
 }

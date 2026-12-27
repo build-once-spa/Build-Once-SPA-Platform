@@ -1,6 +1,7 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import type { ClientRouter } from '@build-once-spa/client-router';
 import {
+  createActionRunState,
   prefersReducedMotion,
   type DogfoodDrawerState,
   type GuidedTourState,
@@ -41,7 +42,7 @@ export function buildMissionViewModel(params: {
     previewUnlocked: state.previewUnlocked, activeSourceId: state.activeSourceId, activeClipLabel: state.activeClipLabel,
     hasLoadedLocalFile: Boolean(state.activeObjectUrl), isPlaying: state.isPlaying, isMuted: state.isMuted,
     markers: state.markers, calcEnclaves: state.calcEnclaves, calcReleasesPerMonth: state.calcReleasesPerMonth,
-    activeRole, rolePerspectiveOpen, layout, dogfood, tour,
+    auditRunStamp: state.auditRunStamp, activeRole, rolePerspectiveOpen, layout, dogfood, tour,
   };
 }
 
@@ -107,6 +108,8 @@ export function createInitialMissionState(
     calcEnclaves: 4,
     calcReleasesPerMonth: 8,
     markers: [],
+    auditRunState: createActionRunState(),
+    auditRunStamp: null,
   };
 }
 

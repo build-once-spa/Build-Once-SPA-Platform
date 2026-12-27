@@ -1,8 +1,9 @@
 import type { ClientRouter } from '@build-once-spa/client-router';
-import { evaluateEnclaveBoundaryProbe, runAllEnclaveBoundaryAudit } from '../features/enclave-audit/index.ts';
+import { evaluateEnclaveBoundaryProbe } from '../features/enclave-audit/index.ts';
 import type { MissionConsoleState } from '../features/fmv/index.ts';
 import { FMV_SOURCE_TABS } from '../shared/data/missionCatalog.ts';
 import { ENCLAVE_PROFILES, computeDefenseRoi } from '../shared/data/missionData.ts';
+import { runMissionEnclaveAudit } from './missionAuditAction.ts';
 import { buildMissionEnclaveHref, type MissionRouteView } from './missionRouter.ts';
 
 /** Builds a hash-prefixed enclave route anchored to the active host base path. */
@@ -51,15 +52,12 @@ export function bindMissionEnclaveActions(
     render();
   });
 
-  const runAllAudit = (): void => {
-    const audit = runAllEnclaveBoundaryAudit(state.previewUnlocked);
-    state.boundaryVerdicts = [...audit.verdicts];
-    render();
-    rootEl.querySelector('#enclave-audit-results')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  const runAllAudit = (triggerId: string): void => {
+    void runMissionEnclaveAudit({ rootEl, state, render, triggerId, scrollSelector: '#enclave-audit-results' });
   };
 
-  rootEl.querySelector('#btn-audit-all-enclaves')?.addEventListener('click', runAllAudit);
-  rootEl.querySelector('#btn-cold-start-audit')?.addEventListener('click', runAllAudit);
+  rootEl.querySelector('#btn-audit-all-enclaves')?.addEventListener('click', () => runAllAudit('btn-audit-all-enclaves'));
+  rootEl.querySelector('#btn-cold-start-audit')?.addEventListener('click', () => runAllAudit('btn-cold-start-audit'));
 
   rootEl.querySelector('#btn-probe-enclave-boundary')?.addEventListener('click', () => {
     const probe = state.enclave.previewGate

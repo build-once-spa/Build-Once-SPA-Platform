@@ -1,4 +1,4 @@
-import { DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '#shared';
+import { ACTION_FEEDBACK_STYLES, DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '#shared';
 import { CLINICAL_BASE_STYLES } from './portalBaseStyles.ts';
 
 /** Linear/Stripe-grade obsidian enterprise stylesheet for the regulated Clinical Portal demo. */
@@ -124,6 +124,7 @@ export const CLINICAL_PORTAL_STYLES = `${CLINICAL_BASE_STYLES}
     .panel, .kv-box, .matrix-card, .policy-box, .audit-panel, .diff-card, .cold-start-strip, button, .pill, .badge { border: 1px solid CanvasText; box-shadow: none; }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; box-shadow: none; }
   }
+${ACTION_FEEDBACK_STYLES}
 ${DISPLAY_MATRIX_STYLES}
 ${LAYOUT_DOGFOOD_STYLES}
 ${DEMO_LIGHT_THEME_STYLES}

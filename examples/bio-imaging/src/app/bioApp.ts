@@ -14,18 +14,19 @@ import {
   detectDisplayDeviceContext,
   ensureHeadStylesheet,
   markTourStepComplete,
+  createActionRunState,
   resolveInitialDemoLens,
   resolveInitialDemoTheme,
+  type ActionRunStamp,
   type RolePerspectiveId,
 } from '#shared';
-import { createDefaultSliceSettings, createInitialBioProof, fetchBioVersionSha } from './bioAppHelpers.ts';
+import { createDefaultSliceSettings, createInitialBioProof, loadBioLiveProof } from './bioAppHelpers.ts';
 import { bindBioControls } from '../routes/workbench/bioBindings.ts';
+import { createBioBenchmarkController } from '../routes/workbench/bioBenchmarkAction.ts';
 import { bindBioMobileDrawer, bindBioRovingTablists } from '../components/bioInteractions.ts';
-import { runBioNetworkProbe } from '../shared/api/bioNetworkProof.ts';
 import { renderBioWorkbenchHtml } from './bioRender.ts';
 import { BIO_IMAGING_STYLES } from '../shared/styles/bioStyles.ts';
-import { DEFAULT_REFERENCE_DNA, MUTATION_PRESETS, applyPointMutation } from '../features/codec/index.ts';
-import { DEFAULT_BENCHMARK_BASES, runDna2BitBenchmark } from '../features/codec/index.ts';
+import { DEFAULT_BENCHMARK_BASES, DEFAULT_REFERENCE_DNA, MUTATION_PRESETS, applyPointMutation, runDna2BitBenchmark } from '../features/codec/index.ts';
 import { generateSheppLoganPhantom } from '../features/imaging/index.ts';
 import type { BioNetworkProof } from '../shared/types.ts';
 import {
@@ -55,6 +56,7 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
   let activePresetId = 'reset';
   let mutation = applyPointMutation(DEFAULT_REFERENCE_DNA, 8, 'C');
   let benchmark = runDna2BitBenchmark(DEFAULT_BENCHMARK_BASES, 'GATTACA', 4);
+  let benchmarkRunStamp: ActionRunStamp | null = null;
 
   let activeRole: RolePerspectiveId = resolveInitialDemoLens();
   let rolePerspectiveOpen = false;
@@ -70,6 +72,13 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
   let sliceHandle: SliceViewerHandle | null = null;
   let helixHandle: HelixViewerHandle | null = null;
   let networkProof: BioNetworkProof = createInitialBioProof(realBasePath);
+  const benchmarkAction = createBioBenchmarkController({
+    rootEl,
+    state: createActionRunState(),
+    compute: () => runDna2BitBenchmark(DEFAULT_BENCHMARK_BASES, 'GATTACA', 6),
+    onBenchmark: (next) => { benchmark = next; },
+    onStamp: (stamp) => { benchmarkRunStamp = stamp; },
+  });
 
   const render = (): void => {
     cleanupDrawer();
@@ -81,7 +90,7 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
     const browserPathname = initialRoute.href ?? realBasePath;
     rootEl.innerHTML = renderBioWorkbenchHtml({
       sliceSettings, sliceBackend, helixBackend, mutation, activePresetId,
-      benchmark, networkProof, browserPathname, versionSha, activeRole, rolePerspectiveOpen,
+      benchmark, benchmarkRunStamp, networkProof, browserPathname, versionSha, activeRole, rolePerspectiveOpen,
       layout: displayCtrl.getLayout(), dogfood, tour,
     });
 
@@ -109,11 +118,9 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
         if (preset.id !== 'reset') markTourStepComplete(tour, 'mutate-dna');
         render();
       },
-      onRunBenchmark: (scrollIntoView) => {
-        benchmark = runDna2BitBenchmark(DEFAULT_BENCHMARK_BASES, 'GATTACA', 6);
+      onRunBenchmark: (scrollIntoView, triggerId) => {
         markTourStepComplete(tour, 'run-race');
-        render();
-        if (scrollIntoView) rootEl.querySelector('#dna-benchmark')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        void benchmarkAction.run(triggerId, scrollIntoView);
       },
     });
 
@@ -135,6 +142,5 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
   };
 
   render();
-  void runBioNetworkProbe(realBasePath).then((p) => { networkProof = p; render(); });
-  fetchBioVersionSha(realBasePath, (sha) => { versionSha = sha; render(); });
+  loadBioLiveProof(rootEl, realBasePath, (proof) => { networkProof = proof; }, (sha) => { versionSha = sha; });
 }

@@ -18,16 +18,17 @@ import {
   resolveInitialDemoTheme,
   type RolePerspectiveId,
 } from '#shared';
-import { getPrincipalByIndex } from '../features/abac/index.ts';
 import { runLiveBuildOnceProbe, type LiveNetworkProof } from '../shared/api/liveNetworkProof.ts';
-import { bindPortalActionControls, buildLiveBrowserPath, type PortalControllerState } from '../routes/cases/portalActionBindings.ts';
+import { bindPortalActionControls, buildLiveBrowserPath } from '../routes/cases/portalActionBindings.ts';
+import { createPortalProbeController } from '../routes/cases/portalProbeAction.ts';
 import {
   createInitialPortalProof,
+  createInitialPortalState,
   detectInitialMount,
   fetchPortalVersionSha,
   getDefaultMount,
 } from './portalAppHelpers.ts';
-import { INSTITUTION_MOUNTS, SYNTHETIC_INTAKE_CASES, type InstitutionMountProfile } from '../shared/data/portalData.ts';
+import { INSTITUTION_MOUNTS, type InstitutionMountProfile } from '../shared/data/portalData.ts';
 import { bindMobileDrawer, bindPortalCalculator, bindRovingTablists } from '../components/portalInteractions.ts';
 import { renderClinicalPortalHtml } from './portalRender.ts';
 import { CLINICAL_PORTAL_STYLES } from '../shared/styles/portalStyles.ts';
@@ -59,22 +60,20 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
 
   const realBasePath = router.basePath;
   const calcState = { calcTenants: 4, calcSeats: 10 };
-  const state: PortalControllerState = {
-    activeMount: detectInitialMount(router.resolveCurrent().path),
-    previewUnlocked: false,
-    abacViewMode: 'sky-high-admin',
-    activePrincipal: getPrincipalByIndex(0),
-    suiteSummary: '',
-    cases: [...SYNTHETIC_INTAKE_CASES],
-    auditLog: [],
-  };
+  const state = createInitialPortalState(detectInitialMount(router.resolveCurrent().path));
 
   let versionSha = 'loading version.json...';
   let pendingFocusSelector = '';
   let cleanupDrawer: () => void = () => {};
   let cleanupDogfood: () => void = () => {};
   let cleanupTheme: () => void = () => {};
+
   let networkProof: LiveNetworkProof = createInitialPortalProof(realBasePath);
+  const probeController = createPortalProbeController({
+    rootEl,
+    runProbe: () => runLiveBuildOnceProbe(realBasePath, '/assets/clinical-portal.js', 'assets/clinical-portal.js'),
+    onProof: (proof) => { networkProof = proof; },
+  });
 
   const render = (): void => {
     cleanupDrawer();
@@ -93,7 +92,9 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
       activeMount: state.activeMount, resolvedBasePath: simulatedBase, browserPathname, assetUrl,
       previewUnlocked: state.previewUnlocked, abacViewMode: state.abacViewMode,
       activePrincipal: state.activePrincipal, versionSha, cases: state.cases, auditLog: state.auditLog,
-      suiteSummary: state.suiteSummary, networkProof, calcTenants: calcState.calcTenants, calcSeats: calcState.calcSeats,
+      suiteSummary: state.suiteSummary, suiteRunStamp: state.suiteRunStamp,
+      probeStatus: probeController.getStatus(), networkProof,
+      calcTenants: calcState.calcTenants, calcSeats: calcState.calcSeats,
       activeRole, rolePerspectiveOpen, layout: displayCtrl.getLayout(), dogfood, tour,
     });
 
@@ -101,7 +102,7 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
       if (state.activeMount.id !== getDefaultMount().id) markTourStepComplete(tour, 'switch-mount');
       if (state.suiteSummary) markTourStepComplete(tour, 'run-7-probe');
       render();
-    }, refreshProbe);
+    }, probeController.refresh);
     bindPortalCalculator(rootEl, calcState);
     bindGuidedTourBar(rootEl, tour, render);
 
@@ -127,16 +128,15 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
     }
   };
 
-  const refreshProbe = async (): Promise<void> => {
-    networkProof = await runLiveBuildOnceProbe(realBasePath, '/assets/clinical-portal.js', 'assets/clinical-portal.js');
-    render();
-  };
-
   if (!router.getCurrent().path.includes(state.activeMount.mountPrefix)) {
     router.navigate(`${state.activeMount.mountPrefix}/cases`, { replace: true });
   }
 
   render();
-  void refreshProbe();
-  fetchPortalVersionSha(realBasePath, (sha) => { versionSha = sha; render(); });
+  void probeController.refresh(null);
+  fetchPortalVersionSha(realBasePath, (sha) => {
+    versionSha = sha;
+    const el = rootEl.querySelector('#probe-version-sha');
+    if (el) el.textContent = sha;
+  });
 }
