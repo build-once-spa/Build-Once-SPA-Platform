@@ -140,6 +140,15 @@ Single `.ai/` source generating vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMI
 
 **Rule resolver (`context rule resolve <ID>`):** resolves registry ids/aliases to authoritative anchored module text offline (`--compact` one-line; `--json` structured `{requestedId, canonicalId, source, rule, text, warning?}`); `RFC-*` ids resolve via pinned RFC manifest. Exit codes: `0` resolved, `1` unknown/dangling/invalid registry, `2` usage/config error (missing id or `registryPath` unconfigured).
 
+### `repoScaffolds` (`RepoScaffoldsConfig`)
+
+Deterministic workflow and PR template generation (`build-once-gov repo sync|check`).
+
+| Field | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `repoScaffolds.workflows.mergeGate.{runInstall,govCli,nodeVersionFile,nodeVersion}` | `boolean \| string` | `undefined` | When `runInstall: true` and `govCli` is omitted, defaults `gov-cli` to lockfile-backed `npm exec --no -- build-once-gov`; otherwise defaults to `npx --yes @build-once-spa/governance@...`. |
+| `repoScaffolds.workflows.ticketSync.{runInstall,nodeVersionFile,nodeVersion,govCli}` | `boolean \| string` | `undefined` | Opts `ticket-sync.yml` into `reusable-ticket-sync.yml` checkout + `npm ci` (`working-directory: github.workspace`) and defaults `gov-cli` to `npm exec --no -- build-once-gov` when `runInstall: true`; omitted/`false` preserves zero-checkout `runner.temp` execution. |
+
 ### Portable Bundle & Duplicate Gate Exports (`contextBundle.ts`, `contextDuplicates.ts`)
 
 | Export | Contract |

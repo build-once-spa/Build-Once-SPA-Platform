@@ -83,6 +83,18 @@ on:
         description: Optional output format for delivery-status-sync/priority-score-sync modes (json|markdown)
         type: string
         default: markdown
+      run-install:
+        description: Run actions/checkout and npm ci before invoking gov-cli (enables lockfile-backed npm exec --no -- build-once-gov)
+        type: boolean
+        default: false
+      node-version-file:
+        description: Optional path to .nvmrc or Node version file (used when run-install is true)
+        type: string
+        default: ""
+      node-version:
+        description: Explicit Node version (used when node-version-file is empty)
+        type: string
+        default: "22.18.0"
       gov-cli:
         description: Command prefix invoking @build-once-spa/governance CLI
         type: string
@@ -108,12 +120,28 @@ jobs:
     name: Run ${{ inputs.mode }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-node@v4
+      - if: ${{ inputs.run-install }}
+        uses: actions/checkout@v4
+      - if: ${{ inputs.run-install && inputs.node-version-file != '' }}
+        uses: actions/setup-node@v4
         with:
-          node-version: "22.18.0"
+          node-version-file: ${{ inputs.node-version-file }}
+          cache: npm
+      - if: ${{ inputs.run-install && inputs.node-version-file == '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+      - if: ${{ ! inputs.run-install }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+      - name: Install dependencies
+        if: ${{ inputs.run-install }}
+        run: npm ci
       - name: Sync parent Epic on sub-issue state transition
         if: inputs.mode == 'parent-rollup'
-        working-directory: ${{ runner.temp }}
+        working-directory: ${{ inputs.run-install && github.workspace || runner.temp }}
         env:
           GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
           GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
@@ -132,7 +160,7 @@ jobs:
           fi
       - name: Run scheduled or manual ticket drift audit
         if: inputs.mode == 'drift-audit'
-        working-directory: ${{ runner.temp }}
+        working-directory: ${{ inputs.run-install && github.workspace || runner.temp }}
         env:
           GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
           GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
@@ -145,7 +173,7 @@ jobs:
             --format markdown >> "$GITHUB_STEP_SUMMARY"
       - name: Reconcile delivery label/state/board-status parity
         if: inputs.mode == 'delivery-status-sync'
-        working-directory: ${{ runner.temp }}
+        working-directory: ${{ inputs.run-install && github.workspace || runner.temp }}
         env:
           GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
           GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
@@ -160,7 +188,7 @@ jobs:
           ${{ inputs.gov-cli }} "${ARGS[@]}"
       - name: Reconcile computed Priority Score fields and default-order advisories
         if: inputs.mode == 'priority-score-sync'
-        working-directory: ${{ runner.temp }}
+        working-directory: ${{ inputs.run-install && github.workspace || runner.temp }}
         env:
           GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
           GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
@@ -175,7 +203,7 @@ jobs:
           ${{ inputs.gov-cli }} "${ARGS[@]}"
       - name: Transition ticket delivery lifecycle state
         if: inputs.mode == 'ticket-delivery'
-        working-directory: ${{ runner.temp }}
+        working-directory: ${{ inputs.run-install && github.workspace || runner.temp }}
         env:
           GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
           GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
