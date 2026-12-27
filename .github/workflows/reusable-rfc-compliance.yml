@@ -19,6 +19,10 @@ on:
         description: Pinned immutable RFC release tag or commit SHA (FM-1)
         type: string
         default: v2.42
+      all-files:
+        description: Score every source file in the repository instead of only PR-changed files
+        type: boolean
+        default: false
       fail-under:
         description: Minimum compliance score required to pass
         type: number
@@ -72,6 +76,7 @@ jobs:
           BASE_REF="origin/${{ github.base_ref || 'main' }}"
           EXTRA=""
           if [ -n "${{ inputs.config-path }}" ]; then EXTRA="$EXTRA --config ${{ inputs.config-path }}"; fi
+          if [ "${{ inputs.all-files }}" = "true" ]; then EXTRA="$EXTRA --all-files"; fi
           if [ "${{ inputs.ai-advisory }}" = "true" ]; then EXTRA="$EXTRA --ai-advisory"; fi
           ${{ inputs.gov-cli }} rfc-score \
             --root . \
