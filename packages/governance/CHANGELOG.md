@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.19.1
+
+### Patch Changes
+
+- 37b375a: Isolate metadata-only PR events (`edited`, `labeled`, `unlabeled`) into `meta-pr-{N}` concurrency and skip `build-and-verify` + `deploy-firebase` so `sync-preview` PR body edits never cancel in-flight delivery runs.
+
 ## 0.19.0
 
 ### Minor Changes
