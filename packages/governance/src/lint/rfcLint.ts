@@ -4,20 +4,16 @@ import type * as TsModule from 'typescript';
 import { DEFAULT_LINT_CONFIG } from '../config/defaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types.ts';
 import type { ResolvedLintStrictHygieneConfig } from '../config/strictLintPolicyTypes.ts';
-import {
-  DEFAULT_EMPTY_DIRS_CONFIG,
-  type ResolvedLintEmptyDirsConfig,
-} from '../config/emptyDirsPolicyTypes.ts';
+import type { ResolvedLintStructureConfig } from '../config/structurePolicyTypes.ts';
+import { DEFAULT_EMPTY_DIRS_CONFIG, type ResolvedLintEmptyDirsConfig } from '../config/emptyDirsPolicyTypes.ts';
 import { collectCoreAstViolations } from './astRuleChecks.ts';
 import { checkEmptyDirectories } from './emptyDirCheck.ts';
 import { collectTsFiles, isAllowedLintFile, matchesAnyFolder } from './lintPathUtils.ts';
 import { checkSemanticReadability } from './readabilityChecks.ts';
-import {
-  DEFAULT_SIBLING_PATHS_CONFIG,
-  type ResolvedLintSiblingPathsConfig,
-} from '../config/lintPolicyTypes.ts';
+import { DEFAULT_SIBLING_PATHS_CONFIG, type ResolvedLintSiblingPathsConfig } from '../config/lintPolicyTypes.ts';
 import { checkSiblingRepoPaths } from './siblingPathCheck.ts';
 import { checkStrictHygiene } from './strictHygieneChecks.ts';
+import { checkRepoStructure, countExportedClasses, type FileStructureMetric } from './structureCheck.ts';
 
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
@@ -31,6 +27,7 @@ export interface RfcLintOptions {
   readonly emptyDirs?: ResolvedLintEmptyDirsConfig;
   readonly siblingPaths?: ResolvedLintSiblingPathsConfig;
   readonly strictHygiene?: ResolvedLintStrictHygieneConfig;
+  readonly structure?: ResolvedLintStructureConfig;
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
@@ -57,7 +54,7 @@ function lintSingleFile(
   filePath: string,
   rootDir: string,
   rules: ResolvedLintRules,
-): { violations: string[]; warnings: string[] } {
+): { violations: string[]; warnings: string[]; metric: FileStructureMetric } {
   const rel = path.relative(rootDir, filePath).replace(/\\/g, '/');
   const text = fs.readFileSync(filePath, 'utf8');
   const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
@@ -85,7 +82,14 @@ function lintSingleFile(
     }
   }
 
-  return { violations, warnings };
+  const metric: FileStructureMetric = {
+    relPath: rel,
+    isTest,
+    loc: text.split('\n').length,
+    exportedClasses: countExportedClasses(ts, sf),
+  };
+
+  return { violations, warnings, metric };
 }
 
 /** Runs the parameterized zero-escape-hatch RFC-001 TypeScript AST linter. */
@@ -123,17 +127,17 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
   const emptyHits = checkEmptyDirectories(rootDir, emptyDirsCfg, rules.skipDirs).map(
     (hit) => `${hit.dir}: empty directory is forbidden; remove or allowlist via lint.emptyDirs.allowlist`,
   );
-
   const siblingCfg = options.siblingPaths ?? DEFAULT_SIBLING_PATHS_CONFIG;
   const siblingHits = checkSiblingRepoPaths(rootDir, siblingCfg, rules.skipDirs).map(
     (hit) => `${hit.file}:${hit.line}: hardcoded sibling-repo path (${hit.snippet}) is forbidden; use package-resolved CLI or config instead (RFC-001 §7.8)`,
   );
 
-  if (emptyDirsCfg.mode === 'audit') warnings.push(...emptyHits);
-  else violations.push(...emptyHits);
-
-  if (siblingCfg.mode === 'audit') warnings.push(...siblingHits);
-  else violations.push(...siblingHits);
+  (emptyDirsCfg.mode === 'audit' ? warnings : violations).push(...emptyHits);
+  (siblingCfg.mode === 'audit' ? warnings : violations).push(...siblingHits);
+  if (options.structure && options.structure.mode !== 'off') {
+    const structHits = checkRepoStructure(tsMod, rootDir, perFile.map((r) => r.metric), rules.skipDirs, options.structure);
+    (options.structure.mode === 'audit' ? warnings : violations).push(...structHits);
+  }
 
   return {
     ok: violations.length === 0,
