@@ -12,6 +12,11 @@ export function formatRfcScoreMarkdown(report: RfcScoreReport): string {
     `- **Manifest:** \`${report.manifestVersion}\` (${report.manifestSourceMode})`,
     `- **Source:** ${report.manifestSource}`,
     `- **Scope:** ${report.filesEvaluated} file(s) evaluated`,
+    ...(report.mechanicalRulesTotal !== undefined
+      ? [
+          `- **Rule Coverage:** ${report.mechanicalRulesTotal}/${report.mechanicalRulesTotal + (report.semanticRulesTotal ?? 0)} rules mechanically verified (${report.semanticRulesTotal ?? 0} semantic/advisory)`,
+        ]
+      : []),
     `- **Thresholds:** Fail \`< ${report.failUnder}\` | Warn \`< ${report.warnUnder}\` | Mode: ${report.warnOnly ? 'warn-only' : 'hard-gate'}`,
     `- **Findings:** ${report.mustFindings} \`MUST\`, ${report.shouldFindings} \`SHOULD\`, ${report.advisoryFindings} advisory`,
   ];

@@ -142,6 +142,8 @@ export interface RfcScoreReport {
   readonly target?: ResolvedTargetSpec;
   readonly sarifFindingsCount?: number;
   readonly filesEvaluated: number;
+  readonly mechanicalRulesTotal?: number;
+  readonly semanticRulesTotal?: number;
   readonly mustFindings: number;
   readonly shouldFindings: number;
   readonly advisoryFindings: number;

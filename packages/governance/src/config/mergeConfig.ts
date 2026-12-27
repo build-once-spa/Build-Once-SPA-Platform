@@ -168,6 +168,7 @@ export function mergeGovernanceConfig(
       rawBaseUrl: override.rfcScore?.rawBaseUrl ?? base.rfcScore.rawBaseUrl,
       manifestPath: override.rfcScore?.manifestPath ?? base.rfcScore.manifestPath,
       baseRef: override.rfcScore?.baseRef ?? base.rfcScore.baseRef,
+      allFiles: override.rfcScore?.allFiles ?? base.rfcScore.allFiles,
       failUnder: override.rfcScore?.failUnder ?? base.rfcScore.failUnder,
       warnUnder: override.rfcScore?.warnUnder ?? base.rfcScore.warnUnder,
       failOnMust: override.rfcScore?.failOnMust ?? base.rfcScore.failOnMust,

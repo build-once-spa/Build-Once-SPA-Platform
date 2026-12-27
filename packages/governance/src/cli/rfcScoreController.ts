@@ -51,7 +51,7 @@ export async function handleRfcScore(event: GovernanceCliEvent): Promise<Governa
       skipDirs: loaded.config.lint.skipDirs,
       lintOptions: loaded.config.lint,
       baseRef: getOptionalFlag(event.flags, 'base') ?? cfg.baseRef,
-      allFiles: Boolean(event.flags['all']),
+      allFiles: Boolean(event.flags['all'] || event.flags['all-files']) || cfg.allFiles,
       failUnder: getOptionalNumberFlag(event.flags, 'fail-under') ?? cfg.failUnder,
       warnUnder: getOptionalNumberFlag(event.flags, 'warn-under') ?? cfg.warnUnder,
       failOnMust: cfg.failOnMust,

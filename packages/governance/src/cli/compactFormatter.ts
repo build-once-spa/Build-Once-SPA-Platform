@@ -15,7 +15,11 @@ export function formatCompactLint(report: RfcLintReport): string {
 
 /** Formats `build-once-gov rfc-score --compact` as 1 line on pass or delta-only findings on failure. */
 export function formatCompactRfcScore(report: RfcScoreReport): string {
-  const header = `${report.ok ? 'PASS' : 'FAIL'} rfc-score: ${report.score}/100 (MUST=${report.mustFindings}, SHOULD=${report.shouldFindings}, files=${report.filesEvaluated})`;
+  const mech =
+    report.mechanicalRulesTotal !== undefined
+      ? `, mech=${report.mechanicalRulesTotal}/${report.mechanicalRulesTotal + (report.semanticRulesTotal ?? 0)}`
+      : '';
+  const header = `${report.ok ? 'PASS' : 'FAIL'} rfc-score: ${report.score}/100 (MUST=${report.mustFindings}, SHOULD=${report.shouldFindings}, files=${report.filesEvaluated}${mech})`;
   if (report.ok) return header;
 
   const items = report.findings

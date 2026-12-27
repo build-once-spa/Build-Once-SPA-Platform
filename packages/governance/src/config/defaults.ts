@@ -11,7 +11,7 @@ export { DEFAULT_DOC_BUDGET_CONFIG };
 /** Default injectable RFC manifest coordinates and GitHub Models advisory endpoint. */
 export const DEFAULT_RFC_SOURCE_CONFIG = {
   repo: 'bbcawodu/engineering-rfcs',
-  ref: 'v2.17',
+  ref: 'v2.45',
   rawBaseUrl: 'https://raw.githubusercontent.com',
   manifestPath: 'rules/rfc-manifest.json',
   aiEndpoint: 'https://models.github.ai/inference/chat/completions',
@@ -225,6 +225,7 @@ export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
     rawBaseUrl: DEFAULT_RFC_SOURCE_CONFIG.rawBaseUrl,
     manifestPath: DEFAULT_RFC_SOURCE_CONFIG.manifestPath,
     baseRef: 'origin/main',
+    allFiles: false,
     failUnder: 85,
     warnUnder: 95,
     failOnMust: true,
