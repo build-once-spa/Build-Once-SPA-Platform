@@ -22,6 +22,7 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
+    "@build-once-spa/client-router": "0.1.0",
     "@build-once-spa/runtime-base-path": "0.1.2",
     "@openwebclient/ui-kit": "^0.1.15",
     "@openwebclient/ui-player": "^0.1.12"

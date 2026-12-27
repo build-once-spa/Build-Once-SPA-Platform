@@ -1,4 +1,4 @@
-import { resolveBasePath } from '@build-once-spa/runtime-base-path';
+import { createClientRouter } from '@build-once-spa/client-router';
 import {
   BIO_GLOSSARY,
   applyDemoTheme,
@@ -45,7 +45,10 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
   const displayCtrl = bindContainerDisplayMatrix(rootEl, detectDisplayDeviceContext());
   const dogfood = createInitialDogfoodState();
   const tour = createGuidedTourState();
-  const realBasePath = resolveBasePath();
+
+  const router = createClientRouter();
+  const realBasePath = router.basePath;
+  const initialRoute = router.resolveCurrent();
   const sliceSettings = createDefaultSliceSettings();
 
   let phantom = generateSheppLoganPhantom(sliceSettings.sliceZ);
@@ -75,7 +78,7 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
     sliceHandle?.dispose();
     helixHandle?.dispose();
 
-    const browserPathname = typeof location !== 'undefined' ? location.pathname : realBasePath;
+    const browserPathname = initialRoute.href ?? realBasePath;
     rootEl.innerHTML = renderBioWorkbenchHtml({
       sliceSettings, sliceBackend, helixBackend, mutation, activePresetId,
       benchmark, networkProof, browserPathname, versionSha, activeRole, rolePerspectiveOpen,

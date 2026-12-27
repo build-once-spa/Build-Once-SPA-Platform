@@ -1,0 +1,58 @@
+{
+  "name": "@build-once-spa/client-router",
+  "version": "0.1.0",
+  "description": "Strict TypeScript, framework-agnostic SPA browser router and query sync helpers for root, subpath, and packaged Smart TV mounts.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "imports": {
+    "#client-router/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "build": "tsc",
+    "test": "node --test src/__tests__/*.test.ts"
+  },
+  "dependencies": {
+    "@build-once-spa/runtime-base-path": "0.1.2"
+  },
+  "keywords": [
+    "spa",
+    "router",
+    "history",
+    "hash-routing",
+    "base-path",
+    "build-once",
+    "pr-preview",
+    "smart-tv"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform.git",
+    "directory": "packages/client-router"
+  },
+  "homepage": "https://github.com/build-once-spa/Build-Once-SPA-Platform#readme",
+  "bugs": {
+    "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform/issues"
+  },
+  "license": "MIT"
+}

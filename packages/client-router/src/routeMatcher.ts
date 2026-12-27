@@ -1,0 +1,63 @@
+import { normalizeBasePath } from '@build-once-spa/runtime-base-path';
+import type { RouteDefinition, RouteMatchResult } from './types.ts';
+
+function safeDecodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+function splitPath(path: string): string[] {
+  const normalized = normalizeBasePath(path || '/');
+  if (normalized === '/') return [];
+  return normalized.slice(1).split('/');
+}
+
+function matchSegments(
+  patternSegments: readonly string[],
+  pathSegments: readonly string[],
+): Record<string, string> | null {
+  const params: Record<string, string> = {};
+
+  for (let index = 0; index < patternSegments.length; index += 1) {
+    const patternSegment = patternSegments[index];
+    if (patternSegment === undefined) continue;
+
+    if (patternSegment === '*') {
+      params['wildcard'] = `/${pathSegments.slice(index).join('/')}`;
+      return params;
+    }
+
+    const pathSegment = pathSegments[index];
+    if (pathSegment === undefined) return null;
+
+    if (patternSegment.startsWith(':')) {
+      params[patternSegment.slice(1)] = safeDecodeSegment(pathSegment);
+      continue;
+    }
+
+    if (patternSegment !== pathSegment) return null;
+  }
+
+  return patternSegments.length === pathSegments.length ? params : null;
+}
+
+/**
+ * Matches an application path against ordered route definitions.
+ * Supports static segments, decoded `:param` segments, and `*` wildcard capture.
+ */
+export function matchRoutePattern<TView extends string = string>(
+  routes: ReadonlyArray<RouteDefinition<TView>>,
+  appPath: string,
+): RouteMatchResult<TView> {
+  const pathSegments = splitPath(appPath);
+
+  for (const route of routes) {
+    const params = matchSegments(splitPath(route.path), pathSegments);
+    if (params !== null) return { matched: route, params };
+  }
+
+  return { matched: null, params: {} };
+}

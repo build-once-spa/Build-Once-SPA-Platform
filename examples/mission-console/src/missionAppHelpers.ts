@@ -1,4 +1,5 @@
-import { resolveBasePath, resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
+import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
+import type { ClientRouter } from '@build-once-spa/client-router';
 import {
   prefersReducedMotion,
   type DogfoodDrawerState,
@@ -8,9 +9,13 @@ import {
 } from '#shared';
 import type { MissionConsoleState } from './fmv/index.ts';
 import type { MissionNetworkProof } from './liveNetworkProof.ts';
-import { buildEnclaveBrowserPath } from './missionActionBindings.ts';
 import { FMV_SOURCE_TABS } from './missionCatalog.ts';
 import { ENCLAVE_PROFILES, type EnclaveTargetProfile } from './missionData.ts';
+import {
+  buildMissionEnclaveHref,
+  createMissionRouter,
+  type MissionRouteView,
+} from './missionRouter.ts';
 import type { MissionConsoleModel } from './missionRender.ts';
 
 /** Builds the immutable render model snapshot for `renderMissionConsoleHtml`. */
@@ -23,11 +28,11 @@ export function buildMissionViewModel(params: {
   readonly layout: ResolvedDisplayLayout;
   readonly dogfood: DogfoodDrawerState;
   readonly tour: GuidedTourState;
+  readonly router?: ClientRouter<MissionRouteView>;
 }): MissionConsoleModel {
-  const { state, realBasePath, networkProof, activeRole, rolePerspectiveOpen, layout, dogfood, tour } = params;
-  const browserPathname = typeof location !== 'undefined'
-    ? `${location.pathname}${location.hash}`
-    : buildEnclaveBrowserPath(realBasePath, state.enclave.id);
+  const { state, realBasePath, networkProof, activeRole, rolePerspectiveOpen, layout, dogfood, tour, router } = params;
+  const browserPathname = router?.getCurrent().href ??
+    buildMissionEnclaveHref(state.enclave.id, { override: realBasePath });
   const { simulatedBase, assetUrl } = resolveMissionEnclaveUrls(state.enclave);
 
   return {
@@ -40,13 +45,17 @@ export function buildMissionViewModel(params: {
   };
 }
 
-/** Stamps initial hash-prefixed enclave route if the browser URL has no enclave segment yet. */
-export function ensureInitialEnclaveRoute(realBasePath: string, enclaveId: string): void {
-  if (typeof history !== 'undefined' && typeof history.replaceState === 'function') {
-    if (typeof location !== 'undefined' && !`${location.pathname}${location.hash}`.includes('/enclave/')) {
-      history.replaceState({ enclaveId }, '', buildEnclaveBrowserPath(realBasePath, enclaveId));
-    }
-  }
+/** Stamps the initial hash-prefixed enclave route through the shared router when not already on one. */
+export function ensureInitialEnclaveRoute(
+  realBasePath: string,
+  enclaveId: string,
+  activeRouter?: ClientRouter<MissionRouteView>,
+): void {
+  const router = activeRouter ?? createMissionRouter({ override: realBasePath });
+  const current = router.resolveCurrent();
+  if (current.matched?.view === 'single-enclave') return;
+
+  router.navigate(`/enclave/${encodeURIComponent(enclaveId)}`, { replace: true });
 }
 
 /** Resolves simulated base path and live asset URL for the active enclave profile. */
@@ -54,15 +63,14 @@ export function resolveMissionEnclaveUrls(enclave: EnclaveTargetProfile): {
   readonly simulatedBase: string;
   readonly assetUrl: string;
 } {
-  const simulatedBase = resolveBasePath({
+  const simulatedRouter = createMissionRouter({
     runtimeGlobal: { location: { protocol: enclave.protocol, pathname: enclave.pathname } },
     mountPatterns: [/^\/(?:dev-nipr|govcloud\/previews\/pr-\d+|scif-enclave\/ops-v4)/],
   });
-  const assetUrl = resolveStaticAssetUrl('assets/mission-console.js', {
-    basePath: simulatedBase,
-    runtimeGlobal: { location: { protocol: enclave.protocol, pathname: enclave.pathname } },
-  });
-  return { simulatedBase, assetUrl };
+  return {
+    simulatedBase: simulatedRouter.basePath,
+    assetUrl: simulatedRouter.resolveAsset('assets/mission-console.js'),
+  };
 }
 
 /** Returns the default NIPR enclave profile safely. */
@@ -72,15 +80,20 @@ export function getDefaultEnclave(): EnclaveTargetProfile {
   return first;
 }
 
-/** Creates initial mutable Mission Console state from the current URL and reduced-motion preference. */
-export function createInitialMissionState(): MissionConsoleState {
-  const currentUrl = typeof location !== 'undefined' ? `${location.pathname}${location.hash}` : '';
-  const initialEnclave = ENCLAVE_PROFILES.find((p) => currentUrl.includes(`/enclave/${p.id}`)) ?? getDefaultEnclave();
+/** Creates initial mutable Mission Console state from the resolved route and reduced-motion preference. */
+export function createInitialMissionState(
+  activeRouter?: ClientRouter<MissionRouteView>,
+): MissionConsoleState {
+  const router = activeRouter ?? createMissionRouter();
+  const current = router.resolveCurrent();
+  const isEnclaveRoute = current.matched?.view === 'single-enclave';
+  const routeEnclaveId = isEnclaveRoute ? current.params['id'] : undefined;
+  const initialEnclave = ENCLAVE_PROFILES.find((p) => p.id === routeEnclaveId) ?? getDefaultEnclave();
   const initialClipLabel = FMV_SOURCE_TABS[0]?.label ?? 'EO Daylight Gimbal (Offline 24fps)';
 
   return {
     enclave: initialEnclave,
-    enclaveViewMode: currentUrl.includes('/enclave/') ? 'single-enclave' : 'sky-high-matrix',
+    enclaveViewMode: isEnclaveRoute ? 'single-enclave' : 'sky-high-matrix',
     boundaryVerdicts: [],
     previewUnlocked: false,
     versionSha: 'loading version.json...',

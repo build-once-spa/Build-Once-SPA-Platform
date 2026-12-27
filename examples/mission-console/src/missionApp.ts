@@ -1,4 +1,4 @@
-import { resolveBasePath } from '@build-once-spa/runtime-base-path';
+import { createMissionRouter } from './missionRouter.ts';
 import {
   applyDemoTheme,
   attachDemoGlossary,
@@ -42,8 +42,9 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
   const displayCtrl = bindContainerDisplayMatrix(rootEl, detectDisplayDeviceContext());
   const dogfood = createInitialDogfoodState();
   const tour = createGuidedTourState();
-  const state = createInitialMissionState();
-  const realBasePath = resolveBasePath();
+  const router = createMissionRouter();
+  const state = createInitialMissionState(router);
+  const realBasePath = router.basePath;
 
   let activeRole: RolePerspectiveId = resolveInitialDemoLens();
   let rolePerspectiveOpen = false;
@@ -63,7 +64,7 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
     stopLoop(); cleanupDrawer(); cleanupDogfood(); cleanupFmvHud(); cleanupTheme();
 
     rootEl.innerHTML = renderMissionConsoleHtml(buildMissionViewModel({
-      state, realBasePath, networkProof, activeRole, rolePerspectiveOpen, layout: displayCtrl.getLayout(), dogfood, tour,
+      state, realBasePath, networkProof, activeRole, rolePerspectiveOpen, layout: displayCtrl.getLayout(), dogfood, tour, router,
     }));
 
     const { canvas, ctx, video } = resolveFmvMediaElements(rootEl);
@@ -98,7 +99,7 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
       paintFrame();
     };
 
-    bindMissionEnclaveActions(rootEl, state, realBasePath, () => {
+    bindMissionEnclaveActions(rootEl, state, router, () => {
       if (state.boundaryVerdicts.length > 0) markTourStepComplete(tour, 'audit-enclaves');
       if (state.enclave.id !== getDefaultEnclave().id) markTourStepComplete(tour, 'promote-enclave');
       if (state.activeSourceId !== 'eo-daylight') markTourStepComplete(tour, 'switch-sensor');
@@ -129,7 +130,7 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
     }
   };
 
-  ensureInitialEnclaveRoute(realBasePath, state.enclave.id);
+  ensureInitialEnclaveRoute(realBasePath, state.enclave.id, router);
   render();
   void runMissionNetworkProbe(realBasePath).then((p) => { networkProof = p; render(); });
   fetchMissionVersionSha(realBasePath, (sha) => { state.versionSha = sha; render(); });

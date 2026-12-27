@@ -1,3 +1,4 @@
+import { createClientRouter, type ClientRouter } from '@build-once-spa/client-router';
 import {
   ABAC_PRINCIPALS,
   CLINICAL_PM_SCORECARD_COPY,
@@ -24,17 +25,17 @@ function findPrincipalForSite(siteId: string): AbacPrincipalProfile {
   return ABAC_PRINCIPALS.find((p) => p.siteId === siteId) ?? getPrincipalByIndex(1);
 }
 
-/** Builds a browser subpath URL anchored to the active host base path. */
+/** Builds a browser subpath URL anchored to the active host base path via the shared router. */
 export function buildLiveBrowserPath(realBasePath: string, mountPrefix: string): string {
-  const base = realBasePath === '/' ? '' : realBasePath.replace(/\/+$/, '');
-  return `${base}${mountPrefix}/cases`;
+  const router = createClientRouter({ override: realBasePath, historyMode: 'history' });
+  return router.resolveHref(`${mountPrefix}/cases`);
 }
 
 /** Binds mount switcher, ABAC role/probe actions, preview unlock, and boundary suite triggers. */
 export function bindPortalActionControls(
   rootEl: HTMLElement,
   state: PortalControllerState,
-  realBasePath: string,
+  router: Pick<ClientRouter, 'navigate'>,
   render: () => void,
   refreshProbe: () => Promise<void>,
 ): void {
@@ -45,9 +46,7 @@ export function bindPortalActionControls(
 
       state.activeMount = next;
       if (state.abacViewMode === 'isolated-role') state.activePrincipal = findPrincipalForSite(next.id);
-      if (typeof history !== 'undefined' && typeof history.pushState === 'function') {
-        history.pushState({ mountId: next.id }, '', buildLiveBrowserPath(realBasePath, next.mountPrefix));
-      }
+      router.navigate(`${next.mountPrefix}/cases`);
 
       render();
       void refreshProbe();
