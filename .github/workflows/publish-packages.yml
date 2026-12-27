@@ -24,83 +24,20 @@ permissions:
 
 jobs:
   publish-npm:
-    name: Publish @build-once-spa/* to npmjs.org
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-
-      - name: Install and verify workspace packages
-        run: |
-          npm ci
-          npm run build
-          npm run typecheck
-          npm run lint
-          npm test
-
-      - name: Publish unpublished @build-once-spa/* packages in topological order
-        id: npm-publish
-        env:
-          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          node --input-type=module <<'EOF'
-          import { spawnSync } from 'node:child_process';
-          import fs from 'node:fs/promises';
-          import os from 'node:os';
-          import path from 'node:path';
-
-          const dryRun = process.env.DRY_RUN === 'true';
-          const token = (process.env.NPM_TOKEN || '').trim();
-          const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'npm-auth-'));
-          const userConfig = path.join(tmpDir, '.npmrc');
-
-          try {
-            const env = { ...process.env };
-            if (token) {
-              await fs.writeFile(
-                userConfig,
-                `registry=https://registry.npmjs.org/\n//registry.npmjs.org/:_authToken=${token}\n`,
-                { mode: 0o600 },
-              );
-              env.NPM_CONFIG_USERCONFIG = userConfig;
-            }
-
-            const args = [
-              'packages/npm-publisher/bin/cli.mjs',
-              'publish',
-              '--packages-dir', 'packages',
-              '--scope', '@build-once-spa',
-              '--registry', 'https://registry.npmjs.org/',
-              '--access', 'public',
-              '--provenance',
-            ];
-            if (dryRun) args.push('--dry-run');
-
-            const res = spawnSync(process.execPath, args, { env, stdio: 'inherit' });
-            process.exit(res.status ?? 1);
-          } finally {
-            await fs.rm(tmpDir, { recursive: true, force: true });
-          }
-          EOF
-
-      - name: Transition delivery tickets after npm publish
-        if: always() && inputs.dry_run != true && (steps.npm-publish.outcome == 'success' || steps.npm-publish.outcome == 'failure')
-        env:
-          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
-          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
-          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          DELIVERY_EVENT: ${{ steps.npm-publish.outcome == 'success' && 'live-verified' || 'verification-failed' }}
-        run: |
-          ARGS=(packages/governance/bin/cli.mjs ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --from-commit "$GITHUB_SHA" --sha "$GITHUB_SHA" --tier agentic --run-url "$RUN_URL")
-          if [ "$DELIVERY_EVENT" = "live-verified" ]; then
-            ARGS+=(--pending-prod)
-          else
-            ARGS+=(--reason "Publish Platform Packages (npmjs.org) failed")
-          fi
-          node "${ARGS[@]}"
+    uses: ./.github/workflows/reusable-npm-publish.yml
+    with:
+      scope: '@build-once-spa'
+      packages-dir: packages
+      include-root: false
+      dry-run: ${{ inputs.dry_run == true }}
+      build-command: 'npm run build'
+      parallel-verify-scripts: 'typecheck:only lint quality:check test:unit'
+      verify-command: 'npm run test:integration'
+      publisher-cli: 'node packages/npm-publisher/bin/cli.mjs'
+      track-delivery-tickets: true
+      gov-cli: 'node packages/governance/bin/cli.mjs'
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+      GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+      SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}

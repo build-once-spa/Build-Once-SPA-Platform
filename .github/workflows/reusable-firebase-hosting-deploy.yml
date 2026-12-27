@@ -6,6 +6,7 @@ on:
       node-version-file: { type: string, default: .nvmrc }
       build-command: { type: string, default: npm run build }
       post-build-command: { type: string, default: "" }
+      artifact-name: { type: string, default: "" }
       dist-dir: { type: string, default: dist }
       gcp-project-id: { type: string, required: true }
       firebase-site-id: { type: string, required: true }
@@ -17,8 +18,8 @@ on:
       verify-ignore-url-pattern: { type: string, default: "" }
       auto-rollback-on-failure: { type: boolean, default: true }
       auto-revert-pr-on-failure: { type: boolean, default: true }
-      deploy-cli: { type: string, default: npx --yes @build-once-spa/deploy-cli@0.4.2 }
-      gov-cli: { type: string, default: npx --yes @build-once-spa/governance@0.4.0 }
+      deploy-cli: { type: string, default: npx --yes @build-once-spa/deploy-cli@0.5.10 }
+      gov-cli: { type: string, default: npx --yes @build-once-spa/governance@0.18.0 }
     secrets:
       GCP_WORKLOAD_IDENTITY_PROVIDER: { required: true }
       GCP_SERVICE_ACCOUNT: { required: true }
@@ -39,17 +40,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - if: inputs.artifact-name == ''
+        uses: actions/setup-node@v4
         with:
           node-version-file: ${{ inputs.node-version-file }}
           cache: npm
-      - run: npm ci
+      - if: inputs.artifact-name != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+      - if: inputs.artifact-name == ''
+        run: npm ci
+      - name: Download pre-built SPA bundle artifact
+        if: inputs.artifact-name != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.dist-dir }}
       - name: Build static bundle
+        if: inputs.artifact-name == ''
         env:
           BUILD_COMMIT_SHA: ${{ github.sha }}
         run: ${{ inputs.build-command }}
       - name: Run optional post-build command
-        if: inputs.post-build-command != ''
+        if: inputs.artifact-name == '' && inputs.post-build-command != ''
         env:
           BUILD_COMMIT_SHA: ${{ github.sha }}
         run: ${{ inputs.post-build-command }}

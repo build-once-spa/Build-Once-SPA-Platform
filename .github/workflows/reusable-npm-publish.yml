@@ -1,0 +1,187 @@
+name: Reusable Topological npm Package Publish
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node version used for build, test, and npm OIDC provenance publishing
+        type: string
+        default: '24'
+      packages-dir:
+        description: Relative directory holding workspace packages
+        type: string
+        default: packages
+      scope:
+        description: npm scope published in topological order (e.g. @build-once-spa or @openwebclient)
+        type: string
+        required: true
+      registry-url:
+        description: Target npm registry base URL
+        type: string
+        default: https://registry.npmjs.org/
+      access:
+        description: npm access policy passed to publish
+        type: string
+        default: public
+      provenance:
+        description: Pass --provenance when publishing workspace packages
+        type: boolean
+        default: true
+      dry-run:
+        description: Validate and dry-run publish without mutating the registry
+        type: boolean
+        default: false
+      include-root:
+        description: Also publish non-private root package.json after workspace packages
+        type: boolean
+        default: false
+      build-command:
+        description: Prerequisite build command run before verification and publish (empty to skip)
+        type: string
+        default: npm run build
+      parallel-verify-scripts:
+        description: Space-separated npm scripts executed via build-once-gov run-parallel before publish
+        type: string
+        default: ""
+      verify-command:
+        description: Optional serial pre-publish verification command (empty to skip)
+        type: string
+        default: ""
+      publisher-cli:
+        description: Command prefix invoking @build-once-spa/npm-publisher
+        type: string
+        default: npx --yes @build-once-spa/npm-publisher@latest
+      track-delivery-tickets:
+        description: Transition linked delivery tickets via ticket-delivery after live publish
+        type: boolean
+        default: false
+      gov-cli:
+        description: Command prefix invoking @build-once-spa/governance for ticket-delivery
+        type: string
+        default: npx --yes @build-once-spa/governance@0.18.0
+    secrets:
+      NPM_TOKEN:
+        description: Optional npm automation token when OIDC trusted publishing is not configured
+        required: false
+      GOV_APP_ID:
+        description: Optional GitHub App ID for cross-org ticket-delivery transitions
+        required: false
+      GOV_APP_PRIVATE_KEY:
+        description: Optional GitHub App PEM private key paired with GOV_APP_ID
+        required: false
+      SYNC_TOKEN:
+        description: Optional fallback token for delivery transitions
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+
+jobs:
+  publish-npm:
+    name: Publish ${{ inputs.scope }} packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+      - run: npm ci
+      - name: Run pre-publish build
+        if: inputs.build-command != ''
+        run: ${{ inputs.build-command }}
+      - name: Run parallel pre-publish verification
+        if: inputs.parallel-verify-scripts != ''
+        run: ${{ inputs.gov-cli }} run-parallel ${{ inputs.parallel-verify-scripts }} --compact
+      - name: Run extra pre-publish verification
+        if: inputs.verify-command != ''
+        run: ${{ inputs.verify-command }}
+      - name: Publish ${{ inputs.scope }} packages in topological order
+        id: npm-publish
+        env:
+          DRY_RUN: ${{ inputs.dry-run == true && 'true' || 'false' }}
+          INCLUDE_ROOT: ${{ inputs.include-root == true && 'true' || 'false' }}
+          PACKAGES_DIR: ${{ inputs.packages-dir }}
+          SCOPE: ${{ inputs.scope }}
+          REGISTRY_URL: ${{ inputs.registry-url }}
+          ACCESS_POLICY: ${{ inputs.access }}
+          PROVENANCE: ${{ inputs.provenance == true && 'true' || 'false' }}
+          PUBLISHER_CLI: ${{ inputs.publisher-cli }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          node --input-type=module <<'EOF'
+          import { spawnSync } from 'node:child_process';
+          import fs from 'node:fs/promises';
+          import os from 'node:os';
+          import path from 'node:path';
+
+          const dryRun = process.env.DRY_RUN === 'true';
+          const token = (process.env.NPM_TOKEN || '').trim();
+          const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'npm-auth-'));
+          const userConfig = path.join(tmpDir, '.npmrc');
+
+          try {
+            const env = { ...process.env };
+            if (token) {
+              const host = process.env.REGISTRY_URL.replace(/^https?:/, '');
+              await fs.writeFile(
+                userConfig,
+                `registry=${process.env.REGISTRY_URL}\n${host}:_authToken=${token}\n`,
+                { mode: 0o600 },
+              );
+              env.NPM_CONFIG_USERCONFIG = userConfig;
+            }
+
+            const args = [
+              ...process.env.PUBLISHER_CLI.split(/\s+/).filter(Boolean),
+              'publish',
+              '--packages-dir', process.env.PACKAGES_DIR,
+              '--scope', process.env.SCOPE,
+              '--registry', process.env.REGISTRY_URL,
+              '--access', process.env.ACCESS_POLICY,
+            ];
+            if (process.env.PROVENANCE === 'true') args.push('--provenance');
+            if (dryRun) args.push('--dry-run');
+
+            const res = spawnSync(args[0], args.slice(1), { env, stdio: 'inherit' });
+            if ((res.status ?? 1) !== 0) process.exit(res.status ?? 1);
+
+            if (process.env.INCLUDE_ROOT === 'true') {
+              const rootPkg = JSON.parse(await fs.readFile('package.json', 'utf8'));
+              if (!rootPkg.private && rootPkg.name && rootPkg.version) {
+                const exists = spawnSync(
+                  'npm',
+                  ['view', `${rootPkg.name}@${rootPkg.version}`, 'version', '--prefer-online'],
+                  { encoding: 'utf8', env },
+                );
+                if (dryRun || exists.status !== 0 || exists.stdout.trim() !== rootPkg.version) {
+                  const rootArgs = ['publish', '--registry', process.env.REGISTRY_URL, '--access', process.env.ACCESS_POLICY];
+                  if (process.env.PROVENANCE === 'true') rootArgs.push('--provenance');
+                  if (dryRun) rootArgs.push('--dry-run');
+                  const rootRes = spawnSync('npm', rootArgs, { env, stdio: 'inherit' });
+                  process.exit(rootRes.status ?? 1);
+                }
+              }
+            }
+          } finally {
+            await fs.rm(tmpDir, { recursive: true, force: true });
+          }
+          EOF
+      - name: Transition delivery tickets after npm publish
+        if: always() && inputs.track-delivery-tickets == true && inputs.dry-run != true && (steps.npm-publish.outcome == 'success' || steps.npm-publish.outcome == 'failure')
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DELIVERY_EVENT: ${{ steps.npm-publish.outcome == 'success' && 'live-verified' || 'verification-failed' }}
+        run: |
+          ARGS=(ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --from-commit "$GITHUB_SHA" --sha "$GITHUB_SHA" --tier agentic --run-url "$RUN_URL")
+          if [ "$DELIVERY_EVENT" = "live-verified" ]; then
+            ARGS+=(--pending-prod)
+          else
+            ARGS+=(--reason "Publish ${{ inputs.scope }} packages failed")
+          fi
+          ${{ inputs.gov-cli }} "${ARGS[@]}"
