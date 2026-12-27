@@ -89,7 +89,13 @@ export type {
   ResolvedWorkLogConfig,
 } from './resolvedPolicies.ts';
 export type {
+  DirectoryLandingReadmeExemption,
+  DirectoryLandingReadmesMode,
+  LintDirectoryLandingReadmesConfig,
+  LintSpaSrcTopologyConfig,
   LintStructureConfig,
+  ResolvedLintDirectoryLandingReadmesConfig,
+  ResolvedLintSpaSrcTopologyConfig,
   ResolvedLintStructureConfig,
   StructureCheckMode,
 } from './structurePolicy.ts';

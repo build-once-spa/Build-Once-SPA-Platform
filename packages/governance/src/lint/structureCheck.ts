@@ -4,7 +4,9 @@ import type * as TsModule from 'typescript';
 import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
 import { checkTypeBarrelReExports } from './domainTypesCheck.ts';
 import { findSourceDirectories, isAllowedLintFile, isTestFileName } from './lintPathUtils.ts';
+import { resolveDirectoryLandingReadmesMode } from './v250/index.ts';
 import { checkDirectoryLandingReadmes, checkRuntimeVersionFloor } from './repoStaticChecks.ts';
+import { checkSpaSrcTopology } from './spaTopologyCheck.ts';
 import { checkWorkflowStageDag } from './workflowDagCheck.ts';
 import { checkStrictTsConfig } from './tsconfigCheck.ts';
 import { runV249StructureChecks } from './v249/index.ts';
@@ -99,45 +101,49 @@ export function countExportedClasses(ts: typeof TsModule, sf: TsModule.SourceFil
 
 /** Checks RFC-001 LOC ceilings, class cohesion, barrels, sibling shims, tsconfig strictness, and test layout. */
 export function checkRepoStructure(
-  ts: typeof TsModule,
-  rootDir: string,
-  metrics: readonly FileStructureMetric[],
-  skipDirs: ReadonlySet<string>,
-  policy: ResolvedLintStructureConfig,
+  ts: typeof TsModule, rootDir: string, metrics: readonly FileStructureMetric[],
+  skipDirs: ReadonlySet<string>, policy: ResolvedLintStructureConfig,
 ): string[] {
-  if (policy.mode === 'off') return [];
+  const structureActive = policy.mode !== 'off';
+  const spaMode = policy.spaSrcTopology.mode;
+  const landingMode = resolveDirectoryLandingReadmesMode(policy);
+  if (!structureActive && spaMode === 'off' && landingMode === 'off') return [];
 
   const allowedFiles = new Set(policy.allowedFiles);
   const allowedDirs = new Set(policy.allowedDirs.map((d) => d.replace(/\\/g, '/')));
   const hits: string[] = [];
 
-  for (const m of metrics) {
-    if (m.isTest || isAllowedLintFile(m.relPath, allowedFiles)) continue;
-
-    if (policy.hardMaxLoc > 0 && m.loc > policy.hardMaxLoc) {
-      hits.push(`${m.relPath}:1: file has ${m.loc} LOC (exceeds ${policy.hardMaxLoc} LOC hard ceiling; RFC-001-MODULARITY-CEILING)`);
-    } else if (policy.softMaxLoc > 0 && m.loc > policy.softMaxLoc) {
-      hits.push(`${m.relPath}:1: file has ${m.loc} LOC (exceeds ${policy.softMaxLoc} LOC target; RFC-001-MODULARITY-TARGET)`);
+  if (structureActive) {
+    for (const m of metrics) {
+      if (m.isTest || isAllowedLintFile(m.relPath, allowedFiles)) continue;
+      if (policy.hardMaxLoc > 0 && m.loc > policy.hardMaxLoc) {
+        hits.push(`${m.relPath}:1: file has ${m.loc} LOC (exceeds ${policy.hardMaxLoc} LOC hard ceiling; RFC-001-MODULARITY-CEILING)`);
+      } else if (policy.softMaxLoc > 0 && m.loc > policy.softMaxLoc) {
+        hits.push(`${m.relPath}:1: file has ${m.loc} LOC (exceeds ${policy.softMaxLoc} LOC target; RFC-001-MODULARITY-TARGET)`);
+      }
+      if (policy.oneClassPerFile && m.exportedClasses > 1) {
+        hits.push(`${m.relPath}:1: file exports ${m.exportedClasses} classes (max 1 per file; RFC-001-ONE-CLASS-PER-FILE)`);
+      }
+      if (m.domainTypeHits && m.domainTypeHits.length > 0) hits.push(...m.domainTypeHits);
     }
 
-    if (policy.oneClassPerFile && m.exportedClasses > 1) {
-      hits.push(`${m.relPath}:1: file exports ${m.exportedClasses} classes (max 1 per file; RFC-001-ONE-CLASS-PER-FILE)`);
-    }
-
-    if (m.domainTypeHits && m.domainTypeHits.length > 0) {
-      hits.push(...m.domainTypeHits);
-    }
+    hits.push(...checkDirectoryStructure(rootDir, skipDirs, allowedDirs, policy));
+    hits.push(...checkTypeBarrelReExports(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
+    if (policy.requireColocatedUnitTests) checkTopLevelTests(path.join(rootDir, 'tests'), rootDir, skipDirs, allowedFiles, hits);
+    hits.push(
+      ...checkStrictTsConfig(ts, rootDir, policy),
+      ...checkRuntimeVersionFloor(rootDir, allowedFiles, policy),
+      ...checkWorkflowStageDag(rootDir, allowedFiles, policy),
+      ...runV249StructureChecks(ts, rootDir, skipDirs, allowedFiles, allowedDirs, policy),
+    );
   }
 
-  hits.push(...checkDirectoryStructure(rootDir, skipDirs, allowedDirs, policy));
-  hits.push(...checkTypeBarrelReExports(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
-  if (policy.requireColocatedUnitTests) checkTopLevelTests(path.join(rootDir, 'tests'), rootDir, skipDirs, allowedFiles, hits);
+  if (spaMode !== 'off') {
+    hits.push(...checkSpaSrcTopology(ts, rootDir, policy.spaSrcTopology, { skipDirs, allowedFiles, allowedDirs }));
+  }
 
-  hits.push(...checkStrictTsConfig(ts, rootDir, policy));
-  hits.push(...checkRuntimeVersionFloor(rootDir, allowedFiles, policy));
-  hits.push(...checkWorkflowStageDag(rootDir, allowedFiles, policy));
-  hits.push(...checkDirectoryLandingReadmes(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
-  hits.push(...runV249StructureChecks(ts, rootDir, skipDirs, allowedFiles, allowedDirs, policy));
-
+  if (landingMode !== 'off') {
+    hits.push(...checkDirectoryLandingReadmes(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
+  }
   return hits;
 }

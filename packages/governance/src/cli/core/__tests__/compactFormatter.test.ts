@@ -12,6 +12,10 @@ import {
 describe('compactFormatter', () => {
   it('renders single-line pass and delta-only failure output for all compact commands', () => {
     assert.equal(formatCompactLint({ ok: true, filesScanned: 5, violations: [] }), 'PASS lint: 0 violations (5 files)');
+    assert.equal(
+      formatCompactLint({ ok: true, filesScanned: 5, violations: [], warnings: ['w1', 'w2'] }),
+      'PASS lint: 0 violations (5 files, 2 warning(s))',
+    );
     assert.match(formatCompactLint({ ok: false, filesScanned: 5, violations: ['a.ts:1: err'] }), /^FAIL lint: 1 violation\(s\)/);
 
     assert.match(

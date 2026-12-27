@@ -32,7 +32,7 @@ describe('structureCheck', () => {
           strictTsConfig: false,
           runtimeVersionFloor: false,
           workflowStageDag: false,
-          directoryLandingReadmes: false,
+          directoryLandingReadmes: { ...DEFAULT_STRUCTURE_CONFIG.directoryLandingReadmes, enabled: false },
         },
       );
 
