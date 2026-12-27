@@ -72,3 +72,13 @@ export interface RuntimeBasePathSnapshot {
   /** True when executing inside a local packaged app container (`file:`, `app:`, `widget:`, etc.). */
   isPackagedApp: boolean;
 }
+
+/** Options controlling zero-flash delayed boot shell rendering and CSS reveal threshold. */
+export interface ZeroFlashBootShellOptions {
+  /** Human-readable application label shown only if boot exceeds `delayMs`. */
+  label: string;
+  /** Milliseconds to hold `opacity: 0` before revealing the shell (clamped to `[0, 10000]`, defaults to `180`). */
+  delayMs?: number;
+  /** Optional CSS accent color (`#hex`, `rgb(...)`, `hsl(...)`, or `var(--...)`) for the boot indicator. */
+  accentColor?: string;
+}

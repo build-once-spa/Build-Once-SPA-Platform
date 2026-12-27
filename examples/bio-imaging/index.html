@@ -17,7 +17,14 @@
     <style id="demo-critical-css">
       html, body { margin: 0; min-height: 100%; background: #090a0f; color: #f3f5f8; font: 400 15px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
       html[data-theme="light"], html[data-theme="light"] body { background: #f8fafc; color: #0f172a; }
-      #bio-root:not([data-layout-mode]) { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; text-align: center; font-weight: 500; opacity: 0.85; }
+      :not(:defined) { visibility: hidden; }
+      #bio-root:not([data-layout-mode]) { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; text-align: center; font-weight: 500; }
+      @keyframes buildOnceBootReveal { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes buildOnceBootPulse { 0%, 100% { opacity: 0.45; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1); } }
+      [data-boot-shell] { opacity: 0; display: inline-flex; align-items: center; gap: 0.65rem; padding: 0.6rem 1rem; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.24); background: rgba(15, 23, 42, 0.65); color: inherit; animation: buildOnceBootReveal 160ms ease-out; animation-delay: 180ms; animation-fill-mode: forwards; }
+      html[data-theme="light"] [data-boot-shell] { background: rgba(241, 245, 249, 0.9); border-color: rgba(15, 23, 42, 0.14); }
+      .build-once-boot-shell__dot { width: 8px; height: 8px; border-radius: 999px; background: var(--boot-shell-accent, #38bdf8); animation: buildOnceBootPulse 1.2s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) { [data-boot-shell] { animation-duration: 0.01ms; animation-delay: 180ms; animation-fill-mode: forwards; } .build-once-boot-shell__dot { animation: none; } }
     </style>
     <title>WebGL Bio-Imaging &amp; 2-Bit Genetic Codec Workbench — Build-Once-SPA Demo</title>
     <meta
@@ -39,7 +46,12 @@
     />
   </head>
   <body>
-    <div id="bio-root">Loading WebGL Bio-Imaging &amp; 2-Bit Genetic Codec Workbench...</div>
+    <div id="bio-root">
+      <div class="build-once-boot-shell" data-boot-shell role="status" aria-live="polite" style="--boot-shell-accent:#38bdf8;">
+        <span class="build-once-boot-shell__dot" aria-hidden="true"></span>
+        <span class="build-once-boot-shell__label">WebGL Bio-Imaging &amp; 2-Bit Genetic Codec Workbench</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

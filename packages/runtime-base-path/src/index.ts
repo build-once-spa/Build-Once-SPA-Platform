@@ -20,6 +20,12 @@ export {
   resolveStaticAssetUrl,
 } from './assetUrl.ts';
 
+export {
+  DEFAULT_BOOT_SHELL_DELAY_MS,
+  buildBootShellStyleCss,
+  renderZeroFlashBootShell,
+} from './bootShell.ts';
+
 export type {
   AppRedirectOptions,
   BasePathPattern,
@@ -30,4 +36,5 @@ export type {
   RuntimeBasePathSnapshot,
   StaticAssetOptions,
   WebpackPublicPathOptions,
+  ZeroFlashBootShellOptions,
 } from './types.ts';
