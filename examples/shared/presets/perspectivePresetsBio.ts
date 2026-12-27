@@ -1,4 +1,4 @@
-import type { RolePerspectiveTab } from '../layoutDogfood/index.ts';
+import type { RolePerspectiveTab } from '../layout-dogfood/index.ts';
 
 /** Domain-tailored 6-role deep-dive perspectives for the WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench. */
 export const BIO_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [

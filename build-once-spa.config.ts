@@ -9,12 +9,19 @@ export default defineGovernanceConfig({
     allowedCastFiles: ['playwrightRunner.ts', 'getSafeRuntimeGlobal.ts'],
     strictHygiene: {
       mode: 'enforce',
+      themeFilePatterns: ['theme', 'token', 'palette', 'styles'],
     },
     structure: {
       mode: 'enforce',
       sourceRoots: ['packages', 'examples'],
+      allowedFiles: ['examples/shared/main.ts', 'examples/shared/package.json'],
       requireMirroredUnitTests: true,
       coverageScopeAudit: true,
+      spaSrcTopology: {
+        mode: 'enforce',
+        roots: ['examples/clinical-portal/src', 'examples/bio-imaging/src', 'examples/mission-console/src', 'examples/pnl-explorer/src', 'examples/shared'],
+        allowedRootDirs: ['config', 'display-matrix', 'glossary', 'guided-tour', 'in-page-nav', 'layout-dogfood', 'persona-lens', 'platform', 'presets', 'theme'],
+      },
       coverageIncludes: [
         'packages/*/src/**',
         'examples/*/src/**',

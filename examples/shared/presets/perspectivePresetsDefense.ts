@@ -1,4 +1,4 @@
-import type { RolePerspectiveTab } from '../layoutDogfood/index.ts';
+import type { RolePerspectiveTab } from '../layout-dogfood/index.ts';
 
 /** Domain-tailored 6-role deep-dive perspectives for the Air-Gapped GovCloud & Defense FMV Console. */
 export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [

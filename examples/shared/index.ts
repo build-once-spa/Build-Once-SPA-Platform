@@ -40,7 +40,7 @@ export {
   type ParsedLayoutQuery,
   type ResolveDisplayLayoutOptions,
   type ResolvedDisplayLayout,
-} from './displayMatrix/index.ts';
+} from './display-matrix/index.ts';
 export {
   DOGFOOD_DEVICE_PRESETS,
   LAYOUT_DOGFOOD_STYLES,
@@ -58,16 +58,16 @@ export {
   type RolePerspectiveId,
   type RolePerspectiveMetric,
   type RolePerspectiveTab,
-} from './layoutDogfood/index.ts';
+} from './layout-dogfood/index.ts';
 export {
+  GUIDED_TOUR_STYLES,
   bindGuidedTourBar,
   createGuidedTourState,
   markTourStepComplete,
   renderGuidedTourBar,
   type GuidedTourState,
   type GuidedTourStep,
-} from './guidedTour.ts';
-export { GUIDED_TOUR_STYLES } from './guidedTourStyles.ts';
+} from './guided-tour/index.ts';
 export {
   DEMO_LIGHT_THEME_STYLES,
   DEMO_THEME_STORAGE_KEY,
@@ -79,7 +79,7 @@ export {
   resolveInitialDemoTheme,
   toggleDemoTheme,
   type DemoTheme,
-} from './demoTheme.ts';
+} from './theme/index.ts';
 export {
   DEMO_LENS_STORAGE_KEY,
   bindHeroLensStrip,
@@ -87,7 +87,7 @@ export {
   persistDemoLens,
   renderHeroLensStrip,
   resolveInitialDemoLens,
-} from './heroLens.ts';
+} from './persona-lens/index.ts';
 export {
   BIO_PERSPECTIVES,
   CLINICAL_PERSPECTIVES,
@@ -99,7 +99,7 @@ export {
   type InPageNavAnchorLike,
   type InPageNavElementLike,
   type InPageNavRootLike,
-} from './inPageNav.ts';
+} from './in-page-nav/index.ts';
 export {
   BIO_GLOSSARY,
   CLINICAL_GLOSSARY,
@@ -109,4 +109,4 @@ export {
   ensureGlossaryElementsRegistered,
   renderDemoGlossaryPanel,
   type DemoGlossaryInput,
-} from './demoGlossary.ts';
+} from './glossary/index.ts';

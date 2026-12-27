@@ -1,4 +1,4 @@
-import type { RolePerspectiveTab } from '../layoutDogfood/index.ts';
+import type { RolePerspectiveTab } from '../layout-dogfood/index.ts';
 
 /** Domain-tailored 6-role deep-dive perspectives for the Global Financial PnL & Forecast Time-Series Explorer. */
 export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [

@@ -1,4 +1,4 @@
-import type { RolePerspectiveTab } from '../layoutDogfood/index.ts';
+import type { RolePerspectiveTab } from '../layout-dogfood/index.ts';
 
 /** Domain-tailored 6-role deep-dive perspectives for the Regulated Clinical & HIPAA ABAC Portal. */
 export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [

@@ -1,6 +1,6 @@
-export { mountPnlExplorer } from './pnlApp.ts';
-export { drawCalibrationChart } from './pnlCalibrationChart.ts';
-export { drawIntradayPnlChart } from './pnlCharts.ts';
+export { mountPnlExplorer } from './app/pnlApp.ts';
+export { drawCalibrationChart } from './features/charts/index.ts';
+export { drawIntradayPnlChart } from './features/charts/index.ts';
 export {
   ASSET_CLASS_LIST,
   DEFAULT_TICK_COUNT,
@@ -18,8 +18,8 @@ export {
   runLivePnlBenchmark,
   type GeneratedPnlBundle,
   type VirtualWindowStats,
-} from './engine/index.ts';
-export { renderPnlExplorerHtml, type PnlExplorerViewModel } from './pnlRender.ts';
+} from './features/engine/index.ts';
+export { renderPnlExplorerHtml, type PnlExplorerViewModel } from './app/pnlRender.ts';
 export type {
   AssetClassId,
   BenchmarkComparison,
@@ -35,4 +35,4 @@ export type {
   PnlTickRow,
   RegionId,
   SortDirection,
-} from './types.ts';
+} from './shared/types.ts';
