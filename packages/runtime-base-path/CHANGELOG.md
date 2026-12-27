@@ -1,5 +1,13 @@
 # @build-once-spa/runtime-base-path
 
+## 0.1.2
+
+### Patch Changes
+
+- 4d1c22d: **What Changed & Why It Matters:** Updated `package.json` `#subpath` `"imports"` condition maps across all seven `@build-once-spa/*` packages to resolve `"types"` to compiled `./dist/*.d.ts` declarations rather than raw `./src/*.ts` files, while enabling `"customConditions": ["@openclient/source"]` in monorepo `tsconfig.base.json` so workspace builds stay cleanly source-linked. Downstream consumers using `moduleResolution: NodeNext` without `esModuleInterop: true` no longer fail `tsc --noEmit` inside packaged `src/*.ts` files.
+  
+  - Resolves `build-once-spa/Build-Once-SPA-Platform#365`.
+
 ## 0.1.1
 
 ### Patch Changes
