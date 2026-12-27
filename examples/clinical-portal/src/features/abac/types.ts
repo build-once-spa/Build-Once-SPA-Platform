@@ -1,3 +1,4 @@
+import type { ActionRunStamp } from '#shared';
 import type { SyntheticIntakeCase } from '#portal/shared/data/portalData';
 
 /** Simulated IAM/RBAC principal with explicit tenant partition, group, and action permissions. */
@@ -37,4 +38,5 @@ export interface AbacSectionViewModel {
   cases: ReadonlyArray<SyntheticIntakeCase>;
   auditLog: ReadonlyArray<AbacPolicyDecision>;
   suiteSummary: string;
+  suiteRunStamp?: ActionRunStamp | null;
 }

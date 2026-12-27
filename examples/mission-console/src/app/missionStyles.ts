@@ -1,4 +1,4 @@
-import { DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '#shared';
+import { ACTION_FEEDBACK_STYLES, DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '#shared';
 import { MISSION_FMV_STYLES } from '../features/fmv/index.ts';
 import { MISSION_BASE_STYLES } from '../shared/styles/missionBaseStyles.ts';
 
@@ -109,6 +109,7 @@ ${MISSION_FMV_STYLES}
     .panel, .kv-box, .telem-card, .calc-box, .cost-row, .matrix-card, .diff-card, .cold-start-strip, .glossary-panel, button, select, .status-pill, .badge-chip { border: 1px solid CanvasText; box-shadow: none; }
     button:focus-visible, select:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; box-shadow: none; }
   }
+${ACTION_FEEDBACK_STYLES}
 ${DISPLAY_MATRIX_STYLES}
 ${LAYOUT_DOGFOOD_STYLES}
 ${DEMO_LIGHT_THEME_STYLES}

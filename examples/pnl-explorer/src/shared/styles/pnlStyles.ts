@@ -1,4 +1,4 @@
-import { DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '#shared';
+import { ACTION_FEEDBACK_STYLES, DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '#shared';
 import { PNL_BASE_STYLES } from './pnlBaseStyles.ts';
 
 /** Component styles for the 50K virtualized PnL pivot grid, dual charts, and measured benchmark cards. */
@@ -93,6 +93,7 @@ export const PNL_EXPLORER_STYLES = `${PNL_BASE_STYLES}
   @media (forced-colors: active) {
     .panel, .kv-box, .pivot-card, .chart-card, .diff-card, .cold-start-strip, button, .pill, .http-pill { border: 1px solid CanvasText; box-shadow: none; }
   }
+${ACTION_FEEDBACK_STYLES}
 ${DISPLAY_MATRIX_STYLES}
 ${LAYOUT_DOGFOOD_STYLES}
 ${DEMO_LIGHT_THEME_STYLES}

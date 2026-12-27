@@ -1,3 +1,4 @@
+import { actionStatusView, renderActionStatus, type ActionRunStamp } from '#shared';
 import { BIO_ICONS } from '#bio/components/bioInteractions';
 import { MUTATION_PRESETS, transcribeToMrna, translateMrna } from '#bio/features/codec/index';
 import type { BioNetworkProof, Dna2BitBenchmarkResult, PointMutationReport } from '#bio/shared/types';
@@ -64,36 +65,46 @@ export function renderHelixAndMutationSection(
     </section>`;
 }
 
+/** Renders the in-place update cards for the 100K-base DNA benchmark metrics. */
+export function renderDnaBenchmarkMetricCards(bench: Dna2BitBenchmarkResult): string {
+  return `
+        <div class="kv-box metric-card readout"><span class="kv-label"><span>Exact Memory Reduction</span><span class="readout-tag">READOUT</span></span><span class="kv-val bio-good">${(bench.asciiBytes / 1000).toFixed(0)} KB → ${(bench.packedBytes / 1000).toFixed(0)} KB (${bench.compressionRatio.toFixed(2)}×)</span></div>
+        <div class="kv-box metric-card readout"><span class="kv-label"><span>Naive ASCII Scan (${bench.motif})</span><span class="readout-tag">READOUT</span></span><span class="kv-val">${bench.asciiMs.toFixed(2)} ms (${bench.asciiMatches} hits)</span></div>
+        <div class="kv-box metric-card readout"><span class="kv-label"><span>2-Bit Packed Bitwise Scan</span><span class="readout-tag">READOUT</span></span><span class="kv-val bio-good">${bench.packedMs.toFixed(2)} ms (${bench.speedupFactor.toFixed(2)}×)</span></div>
+        <div class="kv-box metric-card readout"><span class="kv-label"><span>Roundtrip &amp; Match Parity</span><span class="readout-tag">READOUT</span></span><span class="kv-val bio-good">${bench.roundtripExact && bench.matchesExact ? 'EXACT 100%' : 'MISMATCH'} · CRC ${bench.crc32Hex}</span></div>`;
+}
+
 /** Renders Section 3: 100,000-Base Speed & Memory Race + Live Build-Once Subpath Proof. */
 export function renderBenchmarkAndProofSection(
   bench: Dna2BitBenchmarkResult,
   proof: BioNetworkProof,
   browserPathname: string,
   versionSha: string,
+  benchmarkRunStamp?: ActionRunStamp | null,
 ): string {
+  const rerun = Boolean(benchmarkRunStamp);
+  const benchmarkStatus = actionStatusView(benchmarkRunStamp);
+
   return `
     <section class="panel" id="dna-benchmark" aria-label="100,000-Base 2-Bit Genetic Codec Speed and Memory Race">
       <div class="subhead-row">
         <h2>3. Live 100,000-Base Speed &amp; Memory Race + Build-Once Subpath Proof</h2>
-        <button type="button" class="btn primary race-btn" id="btn-run-dna-race">${BIO_ICONS['play']}<span>Run 100,000-Base Speed &amp; Memory Race</span></button>
+        <button type="button" class="btn primary race-btn" id="btn-run-dna-race">${BIO_ICONS['play']}<span data-action-label>${rerun ? 'Re-Run 100,000-Base Speed &amp; Memory Race' : 'Run 100,000-Base Speed &amp; Memory Race'}</span></button>
       </div>
+      ${renderActionStatus('dna-benchmark-status', benchmarkStatus)}
       <p class="problem-note"><strong>Why 2-Bit Packing Works:</strong> DNA only has 4 letters (<code>A, C, G, T</code>). Plain text wastes 8 bits per letter, whereas 2 bits (<code>00, 01, 10, 11</code>) pack <strong>4 letters into every single byte</strong>—shrinking 100,000 bases from <strong>100 KB → 25 KB</strong> losslessly with exact CRC-32 verification.</p>
-      <div class="kv-grid" id="dna-benchmark-metrics" aria-live="polite">
-        <div class="kv-box metric-card readout"><span class="kv-label"><span>Exact Memory Reduction</span><span class="readout-tag">READOUT</span></span><span class="kv-val bio-good">${(bench.asciiBytes / 1000).toFixed(0)} KB → ${(bench.packedBytes / 1000).toFixed(0)} KB (${bench.compressionRatio.toFixed(2)}×)</span></div>
-        <div class="kv-box metric-card readout"><span class="kv-label"><span>Naive ASCII Scan (${bench.motif})</span><span class="readout-tag">READOUT</span></span><span class="kv-val">${bench.asciiMs.toFixed(2)} ms (${bench.asciiMatches} hits)</span></div>
-        <div class="kv-box metric-card readout"><span class="kv-label"><span>2-Bit Packed Bitwise Scan</span><span class="readout-tag">READOUT</span></span><span class="kv-val bio-good">${bench.packedMs.toFixed(2)} ms (${bench.speedupFactor.toFixed(2)}×)</span></div>
-        <div class="kv-box metric-card readout"><span class="kv-label"><span>Roundtrip &amp; Match Parity</span><span class="readout-tag">READOUT</span></span><span class="kv-val bio-good">${bench.roundtripExact && bench.matchesExact ? 'EXACT 100%' : 'MISMATCH'} · CRC ${bench.crc32Hex}</span></div>
+      <div class="kv-grid" id="dna-benchmark-metrics" aria-live="polite">${renderDnaBenchmarkMetricCards(bench)}
       </div>
       <div class="diff-grid">
         <div class="diff-card diff-fail">
           <span class="diff-title">${BIO_ICONS['xCircle']}<span>Standard Hardcoded SPA</span></span>
-          <div class="diff-code">fetch("${escapeBioHtml(proof.brokenUrl)}") → ${escapeBioHtml(proof.brokenHttpStatus)}</div>
+          <div class="diff-code" id="bio-proof-broken">fetch("${escapeBioHtml(proof.brokenUrl)}") → ${escapeBioHtml(proof.brokenHttpStatus)}</div>
           <div>Root-relative <code>/assets/</code> paths break when mounted at <code>/bio/</code> without a dedicated CI rebuild.</div>
         </div>
         <div class="diff-card diff-pass">
           <span class="diff-title">${BIO_ICONS['check']}<span>Build-Once-SPA Runtime (/bio/)</span></span>
-          <div class="diff-code">fetch(resolvedBundle) → ${escapeBioHtml(proof.liveHttpStatus)} · ${(proof.liveBytes / 1024).toFixed(1)} KB · SHA-256: ${escapeBioHtml(proof.liveSha256)}</div>
-          <div>Live path: <code>${escapeBioHtml(browserPathname)}</code> · Stamped release: <code>${escapeBioHtml(versionSha)}</code>.</div>
+          <div class="diff-code" id="bio-proof-live">fetch(resolvedBundle) → ${escapeBioHtml(proof.liveHttpStatus)} · ${(proof.liveBytes / 1024).toFixed(1)} KB · SHA-256: ${escapeBioHtml(proof.liveSha256)}</div>
+          <div>Live path: <code>${escapeBioHtml(browserPathname)}</code> · Stamped release: <code id="bio-version-sha">${escapeBioHtml(versionSha)}</code>.</div>
         </div>
       </div>
     </section>`;

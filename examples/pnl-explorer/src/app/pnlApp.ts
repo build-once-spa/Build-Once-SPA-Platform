@@ -14,8 +14,10 @@ import {
   detectDisplayDeviceContext,
   ensureHeadStylesheet,
   markTourStepComplete,
+  createActionRunState,
   resolveInitialDemoLens,
   resolveInitialDemoTheme,
+  type ActionRunStamp,
   type RolePerspectiveId,
 } from '#shared';
 import {
@@ -27,12 +29,13 @@ import {
   generatePnlDatasets,
   runLivePnlBenchmark,
 } from '../features/engine/index.ts';
-import { createInitialPnlFilter, createInitialPnlProof, fetchPnlVersionSha } from './pnlAppHelpers.ts';
+import { createInitialPnlFilter, createInitialPnlProof, loadPnlLiveProof } from './pnlAppHelpers.ts';
 import { bindPnlControls } from '../routes/finance/pnlBindings.ts';
+import { createPnlBenchmarkController } from '../routes/finance/pnlBenchmarkAction.ts';
 import { drawCalibrationChart } from '../features/charts/index.ts';
 import { drawIntradayPnlChart } from '../features/charts/index.ts';
 import { bindPnlMobileDrawer, bindPnlRovingTablists } from '../components/pnlInteractions.ts';
-import { runPnlNetworkProbe, type PnlNetworkProof } from '../shared/api/pnlNetworkProof.ts';
+import type { PnlNetworkProof } from '../shared/api/pnlNetworkProof.ts';
 import { renderPnlExplorerHtml } from './pnlRender.ts';
 import { PNL_EXPLORER_STYLES } from '../shared/styles/pnlStyles.ts';
 import type { ChartViewMode } from '../shared/types.ts';
@@ -59,6 +62,7 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
   let activeRole: RolePerspectiveId = resolveInitialDemoLens();
   let rolePerspectiveOpen = false;
   let benchmark = runLivePnlBenchmark(dataset.rows, dataset.columnar, 4);
+  let benchmarkRunStamp: ActionRunStamp | null = null;
   let versionSha = 'loading version.json...';
 
   let pendingFocusSelector = '';
@@ -68,6 +72,13 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
   let cleanupTheme: () => void = () => {};
   let disposeVirtual: () => void = () => {};
   let networkProof: PnlNetworkProof = createInitialPnlProof(realBasePath);
+  const benchmarkAction = createPnlBenchmarkController({
+    rootEl,
+    state: createActionRunState(),
+    compute: () => runLivePnlBenchmark(dataset.rows, dataset.columnar, 8),
+    onBenchmark: (next) => { benchmark = next; },
+    onStamp: (stamp) => { benchmarkRunStamp = stamp; },
+  });
 
   const render = (): void => {
     cleanupDrawer();
@@ -81,7 +92,7 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
 
     rootEl.innerHTML = renderPnlExplorerHtml({
       totalRows: dataset.columnar.length, filter, chartMode, aggregation, deskPivot, benchmark,
-      networkProof, browserPathname, versionSha, activeRole, rolePerspectiveOpen,
+      benchmarkRunStamp, networkProof, browserPathname, versionSha, activeRole, rolePerspectiveOpen,
       layout: displayCtrl.getLayout(), dogfood, tour,
     });
 
@@ -104,11 +115,9 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
         render();
       },
       onChartModeChange: (next) => { chartMode = next; markTourStepComplete(tour, 'switch-chart'); render(); },
-      onRerunBenchmark: (scrollIntoView) => {
-        benchmark = runLivePnlBenchmark(dataset.rows, dataset.columnar, 8);
+      onRerunBenchmark: (scrollIntoView, triggerId) => {
         markTourStepComplete(tour, 'run-benchmark');
-        render();
-        if (scrollIntoView) rootEl.querySelector('#columnar-benchmark')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        void benchmarkAction.run(triggerId, scrollIntoView);
       },
       onFocusRestore: (sel) => { pendingFocusSelector = sel; },
     });
@@ -131,6 +140,5 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
   };
 
   render();
-  void runPnlNetworkProbe(realBasePath).then((p) => { networkProof = p; render(); });
-  fetchPnlVersionSha(realBasePath, (sha) => { versionSha = sha; render(); });
+  loadPnlLiveProof(rootEl, realBasePath, (proof) => { networkProof = proof; }, (sha) => { versionSha = sha; });
 }

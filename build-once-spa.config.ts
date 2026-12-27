@@ -20,7 +20,7 @@ export default defineGovernanceConfig({
       spaSrcTopology: {
         mode: 'enforce',
         roots: ['examples/clinical-portal/src', 'examples/bio-imaging/src', 'examples/mission-console/src', 'examples/pnl-explorer/src', 'examples/shared'],
-        allowedRootDirs: ['config', 'display-matrix', 'glossary', 'guided-tour', 'in-page-nav', 'layout-dogfood', 'persona-lens', 'platform', 'presets', 'theme'],
+        allowedRootDirs: ['action-feedback', 'config', 'display-matrix', 'glossary', 'guided-tour', 'in-page-nav', 'layout-dogfood', 'persona-lens', 'platform', 'presets', 'theme'],
       },
       coverageIncludes: [
         'packages/*/src/**',

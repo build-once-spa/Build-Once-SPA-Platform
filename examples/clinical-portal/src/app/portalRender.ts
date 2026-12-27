@@ -8,6 +8,8 @@ import {
   renderLayoutDogfoodDrawer,
   renderRolePerspectiveSection,
   resolveDisplayLayout,
+  type ActionRunStamp,
+  type ActionStatusMarkupOptions,
   type DogfoodDrawerState,
   type GuidedTourState,
   type GuidedTourStep,
@@ -41,6 +43,8 @@ export interface PortalViewModel {
   cases: ReadonlyArray<SyntheticIntakeCase>;
   auditLog: ReadonlyArray<AbacPolicyDecision>;
   suiteSummary: string;
+  suiteRunStamp?: ActionRunStamp | null;
+  probeStatus?: ActionStatusMarkupOptions;
   networkProof: LiveNetworkProof;
   calcTenants: number;
   calcSeats: number;
@@ -94,8 +98,8 @@ export function renderClinicalPortalHtml(vm: PortalViewModel): string {
           <div class="cold-step"><strong>3. Attack Neighboring Tenant:</strong> Click <strong>Attempt Cross-Tenant Read</strong> on any redacted row to verify infrastructure policy <code>row-prefix ABAC</code> blocks it (<code>HTTP 403</code>).</div>
         </div>
       </section>
-      ${renderSubpathProofSection(vm.activeMount, vm.previewUnlocked, vm.browserPathname, vm.assetUrl, vm.versionSha, vm.networkProof)}
-      ${renderAbacSimulatorSection({ viewMode: vm.abacViewMode, activePrincipal: vm.activePrincipal, activeMountId: vm.activeMount.id, cases: vm.cases, auditLog: vm.auditLog, suiteSummary: vm.suiteSummary })}
+      ${renderSubpathProofSection(vm.activeMount, vm.previewUnlocked, vm.browserPathname, vm.assetUrl, vm.versionSha, vm.networkProof, vm.probeStatus)}
+      ${renderAbacSimulatorSection({ viewMode: vm.abacViewMode, activePrincipal: vm.activePrincipal, activeMountId: vm.activeMount.id, cases: vm.cases, auditLog: vm.auditLog, suiteSummary: vm.suiteSummary, ...(vm.suiteRunStamp ? { suiteRunStamp: vm.suiteRunStamp } : {}) })}
       ${renderCostModelSection(vm.calcTenants, vm.calcSeats)}
       ${renderDemoGlossaryPanel(
         CLINICAL_GLOSSARY,

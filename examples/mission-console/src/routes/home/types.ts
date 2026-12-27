@@ -4,6 +4,7 @@ import type {
   ResolvedDisplayLayout,
   RolePerspectiveId,
 } from '#shared';
+import type { ActionRunStamp } from '#shared';
 import type { EnclaveBoundaryVerdict } from '#mission/features/enclave-audit/index';
 import type { MissionNetworkProof } from '#mission/shared/api/liveNetworkProof';
 import type { EnclaveTargetProfile, FmvSourceTab } from '#mission/shared/data/missionData';
@@ -27,6 +28,7 @@ export interface MissionConsoleModel {
   markers: ReadonlyArray<{ timeSec: number; note: string }>;
   calcEnclaves: number;
   calcReleasesPerMonth: number;
+  auditRunStamp?: ActionRunStamp | null;
   activeRole?: RolePerspectiveId;
   rolePerspectiveOpen?: boolean;
   layout?: ResolvedDisplayLayout;

@@ -1,8 +1,10 @@
 import {
   DEFAULT_ARCHITECT_SITE_URL,
   DEFAULT_PLATFORM_REPO_URL,
+  renderActionStatus,
   renderDemoThemeToggleButton,
   renderDogfoodTriggerButton,
+  type ActionStatusMarkupOptions,
 } from '#shared';
 import type { LiveNetworkProof } from '#portal/shared/api/liveNetworkProof';
 import {
@@ -71,6 +73,7 @@ export function renderSubpathProofSection(
   assetUrl: string,
   versionSha: string,
   networkProof: LiveNetworkProof,
+  probeStatus?: ActionStatusMarkupOptions,
 ): string {
   const blockedByGate = activeMount.previewTokenRequired && !previewUnlocked;
 
@@ -78,8 +81,9 @@ export function renderSubpathProofSection(
       <section class="panel" id="subpath-proof" aria-label="Multi-Institution Mount Switcher">
         <div class="subhead-row">
           <h2>1. Live Browser Subpath Routing &amp; Real fetch() SHA-256 Proof</h2>
-          <button type="button" id="btn-run-probe">${PORTAL_ICONS['refresh']}<span>Re-Run Live fetch() + SHA-256 Check</span></button>
+          <button type="button" id="btn-run-probe">${PORTAL_ICONS['refresh']}<span data-action-label>Re-Run Live fetch() + SHA-256 Check</span></button>
         </div>
+        ${renderActionStatus('probe-status', probeStatus ?? {})}
         <p class="problem-note"><strong>Watch your browser address bar change:</strong> Clicking any tenant below calls <code>history.pushState()</code> to mount this live page under that institutional prefix (currently <code>${escapePortalHtml(browserPathname)}</code>) and executes real <code>fetch()</code> probes comparing a hardcoded SPA path against runtime base-path resolution.</p>
         <div class="btn-row" role="tablist" aria-label="Institutional Environments">
           ${INSTITUTION_MOUNTS.map((m) => {
@@ -95,19 +99,19 @@ export function renderSubpathProofSection(
         <div class="diff-grid">
           <div class="diff-card diff-fail">
             <span class="diff-title">${PORTAL_ICONS['xCircle']}<span>Live Browser Probe: Standard Hardcoded SPA</span></span>
-            <div class="diff-code">fetch("${escapePortalHtml(networkProof.brokenUrl)}") → ${escapePortalHtml(networkProof.brokenHttpStatus)}</div>
+            <div class="diff-code" id="probe-broken-status">fetch("${escapePortalHtml(networkProof.brokenUrl)}") → ${escapePortalHtml(networkProof.brokenHttpStatus)}</div>
             <div>Hardcoded root <code>/assets/</code> paths break on subpaths, forcing a separate CI build per hospital or enclave.</div>
           </div>
           <div class="diff-card diff-pass">
             <span class="diff-title">${PORTAL_ICONS['check']}<span>Live Browser Probe: Build-Once-SPA Runtime</span></span>
-            <div class="diff-code">fetch(resolvedBundle) → ${escapePortalHtml(networkProof.liveHttpStatus)} · ${(networkProof.liveBytes / 1024).toFixed(1)} KB · SHA-256: ${escapePortalHtml(networkProof.liveSha256)}</div>
+            <div class="diff-code" id="probe-live-status">fetch(resolvedBundle) → ${escapePortalHtml(networkProof.liveHttpStatus)} · ${(networkProof.liveBytes / 1024).toFixed(1)} KB · SHA-256: ${escapePortalHtml(networkProof.liveSha256)}</div>
             <div>Same byte-for-byte bundle verified live via Web Crypto <code>SHA-256</code> while mounted at <code>${escapePortalHtml(browserPathname)}</code>.</div>
           </div>
         </div>
         <div class="kv-grid">
           <div class="kv-box"><span class="kv-label">Live Browser URL Path</span><span class="kv-val">${escapePortalHtml(browserPathname)}</span></div>
           <div class="kv-box"><span class="kv-label">Resolved Asset URL</span><span class="kv-val">${escapePortalHtml(assetUrl)}</span></div>
-          <div class="kv-box"><span class="kv-label">Stamped Commit (version.json)</span><span class="kv-val">${escapePortalHtml(versionSha)}</span></div>
+          <div class="kv-box"><span class="kv-label">Stamped Commit (version.json)</span><span class="kv-val" id="probe-version-sha">${escapePortalHtml(versionSha)}</span></div>
           <div class="kv-box"><span class="kv-label">Cloud Residency &amp; Auth</span><span class="kv-val">${escapePortalHtml(activeMount.residency)}</span></div>
         </div>
       </section>`;

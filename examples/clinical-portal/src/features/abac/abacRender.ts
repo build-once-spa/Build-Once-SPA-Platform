@@ -1,3 +1,4 @@
+import { actionStatusView, renderActionStatus } from '#shared';
 import { PORTAL_ICONS } from '#portal/components/portalInteractions';
 import { renderAbacAuditTrace, renderAbacPmScorecard } from './abacAuditRender.ts';
 import { renderIsolatedRoleView, renderSkyHighView } from './abacViews.ts';
@@ -6,6 +7,7 @@ import type { AbacSectionViewModel } from './types.ts';
 /** Renders the 4-stage Overview-to-Isolation ABAC Simulator (Sky-High Admin -> Isolated Role -> Active Probes -> Blast-Radius Contrast). */
 export function renderAbacSimulatorSection(vm: AbacSectionViewModel): string {
   const isSkyHigh = vm.viewMode === 'sky-high-admin';
+  const suiteStatus = actionStatusView(vm.suiteRunStamp);
 
   return `
     <section class="panel" id="abac-proof-results" aria-label="Tenant Isolation and ABAC Demo">
@@ -28,7 +30,7 @@ export function renderAbacSimulatorSection(vm: AbacSectionViewModel): string {
       </div>
       ${isSkyHigh ? renderSkyHighView(vm) : renderIsolatedRoleView(vm)}
       <div class="audit-panel" id="abac-audit-panel" aria-label="Live IAM Policy Evaluation Trace" aria-live="polite" aria-atomic="false">
-        <div class="subhead-row"><h3>Live Product Security Scorecard &amp; IAM Policy Audit Trace</h3></div>
+        <div class="subhead-row"><h3>Live Product Security Scorecard &amp; IAM Policy Audit Trace</h3>${renderActionStatus('abac-suite-status', suiteStatus)}</div>
         ${renderAbacPmScorecard(vm.suiteSummary, vm.auditLog)}
         ${renderAbacAuditTrace(vm.auditLog)}
       </div>

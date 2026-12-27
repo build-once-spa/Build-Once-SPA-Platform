@@ -1,4 +1,4 @@
-import { DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '#shared';
+import { ACTION_FEEDBACK_STYLES, DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '#shared';
 import { BIO_BASE_STYLES } from './bioBaseStyles.ts';
 
 /** Complete Bio-Imaging & 2-Bit Genetic Codec Workbench stylesheet. */
@@ -86,6 +86,7 @@ export const BIO_IMAGING_STYLES = `${BIO_BASE_STYLES}
   .legend-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; margin-right: 0.32rem; vertical-align: middle; }
   .bio-good { color: #6ee7b7; }
   @media (max-width: 880px) { .bio-split-grid, .diff-grid { grid-template-columns: minmax(0, 1fr); } }
+  ${ACTION_FEEDBACK_STYLES}
   ${DISPLAY_MATRIX_STYLES}
   ${LAYOUT_DOGFOOD_STYLES}
   ${DEMO_LIGHT_THEME_STYLES}

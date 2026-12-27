@@ -41,7 +41,7 @@ export function renderMissionConsoleHtml(vm: MissionConsoleModel): string {
           <h1>Zero-Rebuild Enclave Delivery &amp; Offline Flight-Test Video Console</h1>
           <p class="sub">Start from the <strong>Sky-High 4-Enclave Overview</strong> to watch one cryptographically verified (<abbr title="Secure Hash Algorithm 256-bit — unique tamper-evident file fingerprint">SHA-256</abbr>) web bundle run unchanged across <abbr title="Non-classified Internet Protocol Router Network — unclassified dev network">NIPR</abbr> Dev, <abbr title="Sovereign Cloud Impact Level 4/5 — isolated US government cloud enclaves for controlled data">Sovereign IL4/5</abbr> previews, air-gapped <abbr title="Sensitive Compartmented Information Facility — physically disconnected classified network">SCIF</abbr> networks, and offline <code>file://</code> lab rigs — paired with an offline <abbr title="Electro-Optical daylight & Infrared thermal camera feeds">EO/IR</abbr> flight-test video &amp; telemetry console.</p>
         </div>
-        <button type="button" class="primary" id="btn-cold-start-audit">${vm.boundaryVerdicts.length > 0 ? `Re-Run 4-Enclave Audit (${vm.boundaryVerdicts.length} Logged)` : 'Run 4-Enclave Audit Now'}</button>
+        <button type="button" class="primary" id="btn-cold-start-audit"><span data-action-label>${vm.boundaryVerdicts.length > 0 ? `Re-Run 4-Enclave Audit (${vm.boundaryVerdicts.length} Logged)` : 'Run 4-Enclave Audit Now'}</span></button>
       </header>
       ${renderRolePerspectiveSection(
         DEFENSE_PERSPECTIVES,

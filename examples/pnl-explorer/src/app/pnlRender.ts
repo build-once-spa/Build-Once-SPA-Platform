@@ -6,6 +6,7 @@ import {
   renderGuidedTourBar,
   renderLayoutDogfoodDrawer,
   renderRolePerspectiveSection,
+  type ActionRunStamp,
   type DogfoodDrawerState,
   type GuidedTourState,
   type ResolvedDisplayLayout,
@@ -38,6 +39,7 @@ export interface PnlExplorerViewModel {
   readonly aggregation: PnlAggregationResult;
   readonly deskPivot: ReadonlyArray<HierarchyDeskSummary>;
   readonly benchmark: BenchmarkComparison;
+  readonly benchmarkRunStamp?: ActionRunStamp | null;
   readonly networkProof: PnlNetworkProof;
   readonly browserPathname: string;
   readonly versionSha: string;
@@ -53,6 +55,7 @@ export function renderPnlExplorerHtml(vm: PnlExplorerViewModel): string {
   const regions: ReadonlyArray<'ALL' | (typeof REGION_LIST)[number]> = ['ALL', ...REGION_LIST];
   const assets: ReadonlyArray<'ALL' | (typeof ASSET_CLASS_LIST)[number]> = ['ALL', ...ASSET_CLASS_LIST];
   const tour = vm.tour ?? createGuidedTourState();
+  const rerunBenchmark = Boolean(vm.benchmarkRunStamp);
 
   return `
     ${renderPnlTopbar(vm.dogfood.isOpen)}
@@ -63,7 +66,7 @@ export function renderPnlExplorerHtml(vm: PnlExplorerViewModel): string {
           <h1>Global Financial PnL &amp; Forecast Time-Series Explorer</h1>
           <p class="sub">Virtualized <strong>50,000-tick multi-region PnL pivot grid</strong> (Americas / EMEA / APAC → Asset Class → Desk), synchronized <strong>intraday cumulative PnL &amp; probabilistic forecast calibration curves</strong>, and a <strong>live measured naive vs. columnar TypedArray benchmark</strong> — compiled once and mounted cleanly at <code>/finance/</code>.</p>
         </div>
-        <button type="button" class="primary" id="btn-hero-benchmark">${PNL_ICONS['zap']}<span>Run Live 50K Benchmark</span></button>
+        <button type="button" class="primary" id="btn-hero-benchmark">${PNL_ICONS['zap']}<span data-action-label>${rerunBenchmark ? 'Re-Run Live 50K Benchmark' : 'Run Live 50K Benchmark'}</span></button>
       </header>
       ${renderRolePerspectiveSection(
         FINANCE_PERSPECTIVES,
@@ -109,7 +112,7 @@ export function renderPnlExplorerHtml(vm: PnlExplorerViewModel): string {
         ${renderVirtualGridShell(vm.filter)}
       </section>
       ${renderChartsSection(vm.aggregation, vm.chartMode)}
-      ${renderBenchmarkAndProofSection(vm.benchmark, vm.networkProof, vm.browserPathname, vm.versionSha)}
+      ${renderBenchmarkAndProofSection(vm.benchmark, vm.networkProof, vm.browserPathname, vm.versionSha, vm.benchmarkRunStamp)}
       ${renderDemoGlossaryPanel(
         FINANCE_GLOSSARY,
         'Terminology & Plain-English Reference',

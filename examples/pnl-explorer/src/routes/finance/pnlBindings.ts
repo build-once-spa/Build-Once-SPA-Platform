@@ -4,7 +4,7 @@ import type { AssetClassId, ChartViewMode, PnlFilterState, PnlSortKey, RegionId 
 export interface PnlControlCallbacks {
   readonly onFilterChange: () => void;
   readonly onChartModeChange: (next: ChartViewMode) => void;
-  readonly onRerunBenchmark: (scrollIntoView: boolean) => void;
+  readonly onRerunBenchmark: (scrollIntoView: boolean, triggerId: string) => void;
   readonly onFocusRestore: (selector: string) => void;
 }
 
@@ -108,6 +108,6 @@ export function bindPnlControls(rootEl: HTMLElement, filter: PnlFilterState, cb:
     cb.onFilterChange();
   });
 
-  rootEl.querySelector('#btn-run-benchmark')?.addEventListener('click', () => cb.onRerunBenchmark(false));
-  rootEl.querySelector('#btn-hero-benchmark')?.addEventListener('click', () => cb.onRerunBenchmark(true));
+  rootEl.querySelector('#btn-run-benchmark')?.addEventListener('click', () => cb.onRerunBenchmark(false, 'btn-run-benchmark'));
+  rootEl.querySelector('#btn-hero-benchmark')?.addEventListener('click', () => cb.onRerunBenchmark(true, 'btn-hero-benchmark'));
 }

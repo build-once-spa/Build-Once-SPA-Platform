@@ -8,6 +8,7 @@ import {
   renderGuidedTourBar,
   renderLayoutDogfoodDrawer,
   renderRolePerspectiveSection,
+  type ActionRunStamp,
   type DogfoodDrawerState,
   type GuidedTourState,
   type GuidedTourStep,
@@ -35,6 +36,7 @@ export interface BioWorkbenchViewModel {
   readonly mutation: PointMutationReport;
   readonly activePresetId: string;
   readonly benchmark: Dna2BitBenchmarkResult;
+  readonly benchmarkRunStamp?: ActionRunStamp | null;
   readonly networkProof: BioNetworkProof;
   readonly browserPathname: string;
   readonly versionSha: string;
@@ -99,6 +101,7 @@ function renderTopbar(dogfoodOpen: boolean): string {
 /** Pure HTML renderer for the WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench. */
 export function renderBioWorkbenchHtml(vm: BioWorkbenchViewModel): string {
   const tour = vm.tour ?? createGuidedTourState();
+  const rerunBenchmark = Boolean(vm.benchmarkRunStamp);
 
   return `
     ${renderTopbar(vm.dogfood.isOpen)}
@@ -109,7 +112,7 @@ export function renderBioWorkbenchHtml(vm: BioWorkbenchViewModel): string {
           <h1>WebGL Bio-Imaging &amp; 2-Bit Genetic Codec Workbench</h1>
           <p class="sub">Zero-dependency <strong>WebGL GLSL 16-bit Shepp-Logan medical imaging slice viewer</strong>, interactive <strong>3D B-DNA double helix</strong> with live Silent/Missense/Nonsense point-mutation lab, and an exact <strong>4.00× lossless 2-bit DNA codec</strong> benchmarked over 100,000 bases — compiled once and mounted at <code>/bio/</code>.</p>
         </div>
-        <button type="button" class="btn primary race-btn" id="btn-hero-race">${BIO_ICONS['zap']}<span>Run 100K-Base Speed Race</span></button>
+        <button type="button" class="btn primary race-btn" id="btn-hero-race">${BIO_ICONS['zap']}<span data-action-label>${rerunBenchmark ? 'Re-Run 100K-Base Speed Race' : 'Run 100K-Base Speed Race'}</span></button>
       </header>
       ${renderRolePerspectiveSection(
         BIO_PERSPECTIVES,
@@ -121,7 +124,7 @@ export function renderBioWorkbenchHtml(vm: BioWorkbenchViewModel): string {
       ${renderGuidedTourBar('Explore Medical Shaders, 3D DNA & 4.00× Compression in 4 Steps', BIO_TOUR_STEPS, tour)}
       ${renderSliceViewerSection(vm.sliceSettings, vm.sliceBackend)}
       ${renderHelixAndMutationSection(vm.mutation, vm.activePresetId, vm.helixBackend)}
-      ${renderBenchmarkAndProofSection(vm.benchmark, vm.networkProof, vm.browserPathname, vm.versionSha)}
+      ${renderBenchmarkAndProofSection(vm.benchmark, vm.networkProof, vm.browserPathname, vm.versionSha, vm.benchmarkRunStamp)}
       ${renderDemoGlossaryPanel(
         BIO_GLOSSARY,
         'Terminology & Plain-English Reference',
