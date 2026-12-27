@@ -14,6 +14,7 @@ Repo-agnostic baseline beneath overlays; normative spec lives in pinned `enginee
 - **Evidence first (`MUST`):** verify after final edit; clean-room regression tests for behavior rules (`RFC-004-AI-ACCOUNTABILITY-AND-VERIFICATION`).
 - **Fail-closed delivery (`MUST`):** stage DAGs; audit post-merge runs; verify live origins (`RFC-001-WORKFLOW-STAGE-DAG`, `RFC-001-POST-DEPLOY-REGRESSION`).
 - **Upstream fan-out (`SHOULD`):** fix shared root causes upstream; sequence consumers (`RFC-004-SHARED-DEPENDENCY-FANOUT`).
+- **Parallel work (`SHOULD`):** batch independent reads/edits/checks; serialize shared state or Zone 1 (`RFC-006-PARALLEL-INDEPENDENT-EXECUTION`).
 
 ## Safety, gates & checkpoints
 - **Privacy (`MUST`):** no secrets, tokens, personal/legal data, prior-employer code, `.env`, or workstation paths (`RFC-004-PRIVACY-AND-NO-FABRICATION`).
