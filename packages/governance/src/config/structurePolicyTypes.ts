@@ -15,6 +15,13 @@ export interface LintStructureConfig {
   readonly strictTsConfig?: boolean;
   readonly requiredTsCompilerFlags?: readonly string[];
   readonly requireColocatedUnitTests?: boolean;
+  readonly domainTypePurity?: boolean;
+  readonly noEmptyTypeModules?: boolean;
+  readonly noAdHocTypesFiles?: boolean;
+  readonly requireTypeBarrelReExport?: boolean;
+  readonly runtimeVersionFloor?: boolean;
+  readonly workflowStageDag?: boolean;
+  readonly directoryLandingReadmes?: boolean;
   readonly sourceRoots?: readonly string[];
   readonly allowedFiles?: readonly string[];
   readonly allowedDirs?: readonly string[];
@@ -32,6 +39,13 @@ export interface ResolvedLintStructureConfig {
   readonly strictTsConfig: boolean;
   readonly requiredTsCompilerFlags: readonly string[];
   readonly requireColocatedUnitTests: boolean;
+  readonly domainTypePurity: boolean;
+  readonly noEmptyTypeModules: boolean;
+  readonly noAdHocTypesFiles: boolean;
+  readonly requireTypeBarrelReExport: boolean;
+  readonly runtimeVersionFloor: boolean;
+  readonly workflowStageDag: boolean;
+  readonly directoryLandingReadmes: boolean;
   readonly sourceRoots: readonly string[];
   readonly allowedFiles: readonly string[];
   readonly allowedDirs: readonly string[];
@@ -56,6 +70,13 @@ export const DEFAULT_STRUCTURE_CONFIG: ResolvedLintStructureConfig = {
     'verbatimModuleSyntax',
   ],
   requireColocatedUnitTests: true,
+  domainTypePurity: true,
+  noEmptyTypeModules: true,
+  noAdHocTypesFiles: true,
+  requireTypeBarrelReExport: true,
+  runtimeVersionFloor: true,
+  workflowStageDag: true,
+  directoryLandingReadmes: true,
   sourceRoots: ['src', 'packages'],
   allowedFiles: [],
   allowedDirs: [],

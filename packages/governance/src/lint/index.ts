@@ -1,9 +1,12 @@
+export { checkDomainTypeModuleFile, checkTypeBarrelReExports } from './domainTypesCheck.ts';
 export { checkEmptyDirectories, DEFAULT_EMPTY_DIRS_CONFIG } from './emptyDirCheck.ts';
 export type {
   EmptyDirectoryViolation,
   LintEmptyDirsConfig,
   ResolvedLintEmptyDirsConfig,
 } from './emptyDirCheck.ts';
+export { checkDirectoryLandingReadmes, checkRuntimeVersionFloor } from './repoStaticChecks.ts';
+export { checkWorkflowStageDag } from './workflowDagCheck.ts';
 export { checkSemanticReadability } from './readabilityChecks.ts';
 export { runRfcLint } from './rfcLint.ts';
 export type { RfcLintOptions, RfcLintReport } from './rfcLint.ts';

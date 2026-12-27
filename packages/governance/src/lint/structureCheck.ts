@@ -2,15 +2,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 import type { ResolvedLintStructureConfig } from '../config/structurePolicyTypes.ts';
+import { checkTypeBarrelReExports } from './domainTypesCheck.ts';
 import { findSourceDirectories, isAllowedLintFile, isTestFileName } from './lintPathUtils.ts';
+import { checkDirectoryLandingReadmes, checkRuntimeVersionFloor } from './repoStaticChecks.ts';
+import { checkWorkflowStageDag } from './workflowDagCheck.ts';
 import { checkStrictTsConfig } from './tsconfigCheck.ts';
 
-/** Per-file LOC and exported-class summary collected during lint scanning. */
+/** Per-file LOC, exported-class, and domain-type module summary collected during lint scanning. */
 export interface FileStructureMetric {
   readonly relPath: string;
   readonly isTest: boolean;
   readonly loc: number;
   readonly exportedClasses: number;
+  readonly domainTypeHits?: readonly string[];
 }
 
 const TOP_LEVEL_INTEGRATION_TEST_RE = /(?:e2e|integration|wire|cdk|live|smoke|contract)/i;
@@ -118,10 +122,20 @@ export function checkRepoStructure(
     if (policy.oneClassPerFile && m.exportedClasses > 1) {
       hits.push(`${m.relPath}:1: file exports ${m.exportedClasses} classes (max 1 per file; RFC-001-ONE-CLASS-PER-FILE)`);
     }
+
+    if (m.domainTypeHits && m.domainTypeHits.length > 0) {
+      hits.push(...m.domainTypeHits);
+    }
   }
 
   hits.push(...checkDirectoryStructure(rootDir, skipDirs, allowedDirs, policy));
+  hits.push(...checkTypeBarrelReExports(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
   if (policy.requireColocatedUnitTests) checkTopLevelTests(path.join(rootDir, 'tests'), rootDir, skipDirs, allowedFiles, hits);
+
   hits.push(...checkStrictTsConfig(ts, rootDir, policy));
+  hits.push(...checkRuntimeVersionFloor(rootDir, allowedFiles, policy));
+  hits.push(...checkWorkflowStageDag(rootDir, allowedFiles, policy));
+  hits.push(...checkDirectoryLandingReadmes(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
+
   return hits;
 }
