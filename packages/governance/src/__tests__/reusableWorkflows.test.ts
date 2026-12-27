@@ -37,16 +37,35 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(content.includes('SYNC_OK=0'));
   });
 
-  it('reusable-static-deploy supports pre-built artifact download, stamp-version, and exposes page-url output', () => {
+  it('reusable-static-deploy supports pre-built artifact download, subpaths, stamp-version, and exposes page-url output', () => {
     const content = readWorkflow('reusable-static-deploy.yml');
 
     assert.match(content, /^\s+artifact-name:/m);
+    assert.match(content, /^\s+verify-subpaths:/m);
     assert.match(content, /^\s+stamp-version:/m);
     assert.match(content, /^\s+page-url:/m);
     assert.ok(content.includes('uses: actions/download-artifact@v4'));
     assert.ok(content.includes("inputs.artifact-name == ''"));
     assert.ok(content.includes('steps.deployment.outputs.page_url'));
     assert.ok(content.includes('GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")'));
+  });
+
+  it('reusable-ticket-sync exposes resolve-closing-prs and delegates safely from ticket-sync.yml', () => {
+    const reusable = readWorkflow('reusable-ticket-sync.yml');
+    const caller = readWorkflow('ticket-sync.yml');
+
+    assert.match(reusable, /^\s+resolve-closing-prs:/m);
+    assert.ok(reusable.includes('--resolve-closing-prs'));
+    assert.ok(caller.includes('uses: ./.github/workflows/reusable-ticket-sync.yml'));
+  });
+
+  it('build-once-delivery consolidates verification and multi-target deployment without pull_request edited churn', () => {
+    const dag = readWorkflow('build-once-delivery.yml');
+
+    assert.ok(!dag.includes('edited'));
+    assert.ok(dag.includes('uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml'));
+    assert.ok(dag.includes('uses: ./.github/workflows/reusable-static-deploy.yml'));
+    assert.ok(dag.includes('artifact-name: platform-demos-dist-${{ github.sha }}'));
   });
 
   it('reusable-npm-publish parameterizes topological publishing and parallel verification cleanly', () => {

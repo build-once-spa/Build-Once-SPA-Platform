@@ -36,147 +36,63 @@ concurrency:
 jobs:
   parent-rollup:
     if: github.event_name == 'issues' || (github.event_name == 'workflow_dispatch' && inputs.issue_number != '')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build:packages
-      - name: Sync parent Epic progress
-        env:
-          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
-          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
-          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
-        run: |
-          if ! node packages/governance/bin/cli.mjs sync-parent-issue \
-            --repo "${{ github.repository }}" \
-            --issue "${{ github.event.issue.number }}"; then
-            if [ -z "${{ secrets.SYNC_TOKEN }}" ] && [ -z "${{ secrets.GOV_APP_PRIVATE_KEY }}" ]; then
-              echo "::notice::Cross-repo parent rollup requires GOV_APP_ID/GOV_APP_PRIVATE_KEY (or SYNC_TOKEN); default GITHUB_TOKEN is scoped to ${{ github.repository }}."
-              exit 0
-            fi
-            exit 1
-          fi
+    uses: ./.github/workflows/reusable-ticket-sync.yml
+    with:
+      mode: parent-rollup
+      issue-number: ${{ inputs.issue_number || github.event.issue.number }}
+      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+    secrets: inherit
 
   issue-closed-delivery-fsm:
     if: github.event_name == 'issues' && github.event.action == 'closed' && github.event.issue.state_reason != 'not_planned'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build:packages
-      - name: Advance delivery FSM for tickets closed by merged cross-repo PRs
-        env:
-          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
-          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
-          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
-        run: |
-          node packages/governance/bin/cli.mjs ticket-delivery \
-            --event pr-merged \
-            --resolve-closing-prs \
-            --repo "${{ github.repository }}" \
-            --issues "${{ github.event.issue.number }}" \
-            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+    uses: ./.github/workflows/reusable-ticket-sync.yml
+    with:
+      mode: ticket-delivery
+      delivery-event: pr-merged
+      delivery-issues: ${{ github.event.issue.number }}
+      resolve-closing-prs: true
+      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+    secrets: inherit
 
   pr-delivery-fsm:
     if: github.event_name == 'pull_request' && (github.event.action != 'closed' || github.event.pull_request.merged == true)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build:packages
-      - name: Transition linked issues and GitHub Projects v2 FSM columns
-        env:
-          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
-          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
-          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
-          PR_EVENT: ${{ github.event.action == 'closed' && 'pr-merged' || 'pr-opened' }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-          COMMIT_SHA: ${{ github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          SOURCE_TEXT=$(printf '%s\n%s' "$PR_TITLE" "$PR_BODY")
-          node packages/governance/bin/cli.mjs ticket-delivery \
-            --event "$PR_EVENT" \
-            --repo "${{ github.repository }}" \
-            --text "$SOURCE_TEXT" \
-            --sha "$COMMIT_SHA" \
-            --run-url "$RUN_URL"
+    uses: ./.github/workflows/reusable-ticket-sync.yml
+    with:
+      mode: ticket-delivery
+      delivery-event: ${{ github.event.action == 'closed' && 'pr-merged' || 'pr-opened' }}
+      source-text: ${{ format('{0}\n{1}', github.event.pull_request.title, github.event.pull_request.body) }}
+      commit-sha: ${{ github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha }}
+      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+    secrets: inherit
 
   delivery-parity:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build:packages
-      - name: Reconcile delivery label/state/board-status parity across configured boards
-        env:
-          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
-          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
-          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
-        run: |
-          set -o pipefail
-          ARGS=(reconcile-ticket-status --format markdown)
-          if [ "${{ inputs.parity_dry_run }}" = "true" ]; then ARGS+=(--dry-run); fi
-          node packages/governance/bin/cli.mjs "${ARGS[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+    uses: ./.github/workflows/reusable-ticket-sync.yml
+    with:
+      mode: delivery-status-sync
+      project-ids: 'PVT_kwHOAPuoJM4BwLXn,PVT_kwDOFg34Xs4BwLwu,PVT_kwDOFg35Hc4BwLwt'
+      project-owners: 'bbcawodu,build-once-spa,openwebclient'
+      dry-run: ${{ inputs.parity_dry_run == true }}
+      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+    secrets: inherit
 
   priority-score:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build:packages
-      - name: Reconcile computed Priority Score fields and values across configured boards
-        env:
-          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
-          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
-          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
-        run: |
-          set -o pipefail
-          ARGS=(reconcile-priority-score --format markdown)
-          if [ "${{ inputs.priority_score_dry_run }}" = "true" ]; then ARGS+=(--dry-run); fi
-          node packages/governance/bin/cli.mjs "${ARGS[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+    uses: ./.github/workflows/reusable-ticket-sync.yml
+    with:
+      mode: priority-score-sync
+      project-ids: 'PVT_kwHOAPuoJM4BwLXn,PVT_kwDOFg34Xs4BwLwu,PVT_kwDOFg35Hc4BwLwt'
+      project-owners: 'bbcawodu,build-once-spa,openwebclient'
+      dry-run: ${{ inputs.priority_score_dry_run == true }}
+      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+    secrets: inherit
 
   weekly-drift-audit:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build:packages
-      - name: Audit ticket synchronization drift across active repositories
-        env:
-          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
-          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
-          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
-        run: |
-          node packages/governance/bin/cli.mjs audit-ticket-drift \
-            --repos "build-once-spa/Build-Once-SPA-Platform,bbcawodu/portfolio,bbcawodu/engineering-rfcs,openwebclient/openwebclient,openwebclient/best-media-software-system-ever,openwebclient/openclient-security-plane" \
-            --lookback-days 7 \
-            --format markdown >> "$GITHUB_STEP_SUMMARY" || true
+    uses: ./.github/workflows/reusable-ticket-sync.yml
+    with:
+      mode: drift-audit
+      repos: 'build-once-spa/Build-Once-SPA-Platform,bbcawodu/portfolio,bbcawodu/engineering-rfcs,openwebclient/openwebclient,openwebclient/best-media-software-system-ever,openwebclient/openclient-security-plane'
+      lookback-days: 7
+      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+    secrets: inherit
