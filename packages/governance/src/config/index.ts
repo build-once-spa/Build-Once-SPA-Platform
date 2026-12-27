@@ -11,6 +11,12 @@ export { DEFAULT_EMPTY_DIRS_CONFIG } from './emptyDirsPolicyTypes.ts';
 export type { LintEmptyDirsConfig, ResolvedLintEmptyDirsConfig } from './emptyDirsPolicyTypes.ts';
 export { DEFAULT_SIBLING_PATHS_CONFIG } from './lintPolicyTypes.ts';
 export type { LintSiblingPathsConfig, ResolvedLintSiblingPathsConfig } from './lintPolicyTypes.ts';
+export { DEFAULT_STRICT_HYGIENE_CONFIG } from './strictLintPolicyTypes.ts';
+export type {
+  LintStrictHygieneConfig,
+  ResolvedLintStrictHygieneConfig,
+  StrictHygieneMode,
+} from './strictLintPolicyTypes.ts';
 export {
   DEFAULT_AI_CONTEXT_CONFIG,
   DEFAULT_CHANGESET_POLICY,

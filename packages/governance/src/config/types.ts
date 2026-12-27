@@ -7,6 +7,7 @@ import type {
 } from './contextRulesTypes.ts';
 import type { LintEmptyDirsConfig } from './emptyDirsPolicyTypes.ts';
 import type { LintSiblingPathsConfig } from './lintPolicyTypes.ts';
+import type { LintStrictHygieneConfig } from './strictLintPolicyTypes.ts';
 import type { TargetSpec, TypingStrictnessInput } from '../polyglot/types.ts';
 import type { AiContextBundleConfig, AiContextDuplicatesConfig } from './contextToolsTypes.ts';
 import type { AiContextCoverageConfig, AiContextHooksConfig } from './contextVerificationTypes.ts';
@@ -53,6 +54,7 @@ export interface LintConfig {
   readonly readability?: ReadabilityConfig;
   readonly emptyDirs?: LintEmptyDirsConfig;
   readonly siblingPaths?: LintSiblingPathsConfig;
+  readonly strictHygiene?: LintStrictHygieneConfig;
 }
 
 /** Parameterized coverage floor and glob policy for Node's native coverage runner. */

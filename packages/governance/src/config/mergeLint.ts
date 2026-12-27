@@ -1,4 +1,5 @@
 import type { LintSiblingPathsConfig } from './lintPolicyTypes.ts';
+import type { LintStrictHygieneConfig } from './strictLintPolicyTypes.ts';
 import { mergeEmptyDirsConfig } from './mergeEmptyDirs.ts';
 import type { GovernanceConfig, ResolvedGovernanceConfig } from './types.ts';
 
@@ -19,6 +20,26 @@ function mergeSiblingPaths(
     siblingRepos: dedupeStrings(base.siblingRepos, override.siblingRepos),
     allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
     excludeGlobs: override.excludeGlobs ?? base.excludeGlobs,
+  };
+}
+
+function mergeStrictHygiene(
+  base: ResolvedGovernanceConfig['lint']['strictHygiene'],
+  override?: LintStrictHygieneConfig,
+): ResolvedGovernanceConfig['lint']['strictHygiene'] {
+  if (!override) return base;
+
+  return {
+    mode: override.mode ?? base.mode,
+    noNonNullAssertion: override.noNonNullAssertion ?? base.noNonNullAssertion,
+    noUnsafeTypeAssertion: override.noUnsafeTypeAssertion ?? base.noUnsafeTypeAssertion,
+    noCommentOnlyCatch: override.noCommentOnlyCatch ?? base.noCommentOnlyCatch,
+    noPlatformMatchMedia: override.noPlatformMatchMedia ?? base.noPlatformMatchMedia,
+    noInlineStyles: override.noInlineStyles ?? base.noInlineStyles,
+    noRawHexColors: override.noRawHexColors ?? base.noRawHexColors,
+    themeFilePatterns: override.themeFilePatterns ?? base.themeFilePatterns,
+    uiDirs: override.uiDirs ?? base.uiDirs,
+    allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
   };
 }
 
@@ -46,5 +67,6 @@ export function mergeLintConfig(
     },
     emptyDirs: mergeEmptyDirsConfig(base.emptyDirs, override.emptyDirs),
     siblingPaths: mergeSiblingPaths(base.siblingPaths, override.siblingPaths),
+    strictHygiene: mergeStrictHygiene(base.strictHygiene, override.strictHygiene),
   };
 }

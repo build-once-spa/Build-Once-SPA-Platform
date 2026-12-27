@@ -1,5 +1,6 @@
 import { DEFAULT_EMPTY_DIRS_CONFIG } from './emptyDirsPolicyTypes.ts';
 import { DEFAULT_SIBLING_PATHS_CONFIG } from './lintPolicyTypes.ts';
+import { DEFAULT_STRICT_HYGIENE_CONFIG } from './strictLintPolicyTypes.ts';
 import { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS } from './changesetPolicyTypes.ts';
 import { DEFAULT_DOC_BUDGET_CONFIG } from '../scaffolds/defaults.ts';
 import type { ResolvedGovernanceConfig } from './types.ts';
@@ -41,6 +42,7 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   },
   emptyDirs: DEFAULT_EMPTY_DIRS_CONFIG,
   siblingPaths: DEFAULT_SIBLING_PATHS_CONFIG,
+  strictHygiene: DEFAULT_STRICT_HYGIENE_CONFIG,
 };
 
 /** Default changeset template, body section, conventional title, size budget, safety, and ticket-link policy. */
