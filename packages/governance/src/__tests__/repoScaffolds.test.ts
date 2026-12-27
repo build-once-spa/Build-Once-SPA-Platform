@@ -112,4 +112,51 @@ describe('repo scaffolds generator and drift gate', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('should default gov-cli to lockfile-backed npm exec when runInstall is true and keep npx fallback opt-in', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gov-lockfile-npm-'));
+    try {
+      writeJson(path.join(dir, 'build-once-spa.config.json'), {
+        repoScaffolds: {
+          workflows: {
+            mergeGate: { configPath: 'build-once-spa.config.json', runInstall: true },
+            ticketSync: { nodeVersionFile: '.nvmrc', runInstall: true },
+          },
+        },
+      });
+
+      const synced = await dispatchGovernanceCli(['repo', 'sync', '--root', dir, '--compact'], { cwd: dir });
+      assert.equal(synced.ok, true);
+
+      const mergeYml = fs.readFileSync(path.join(dir, '.github/workflows/pr-merge-gate.yml'), 'utf8');
+      const syncYml = fs.readFileSync(path.join(dir, '.github/workflows/ticket-sync.yml'), 'utf8');
+
+      assert.match(mergeYml, /gov-cli: npm exec --no -- build-once-gov/);
+      assert.doesNotMatch(mergeYml, /npx/);
+      assert.match(syncYml, /node-version-file: \.nvmrc/);
+      assert.match(syncYml, /run-install: true/);
+      assert.equal((syncYml.match(/gov-cli: npm exec --no -- build-once-gov/g) ?? []).length, 2);
+      assert.doesNotMatch(syncYml, /npx/);
+
+      writeJson(path.join(dir, 'build-once-spa.config.json'), {
+        repoScaffolds: { workflows: { ticketSync: {} } },
+      });
+      await dispatchGovernanceCli(['repo', 'sync', '--root', dir, '--compact'], { cwd: dir });
+      const legacySyncYml = fs.readFileSync(path.join(dir, '.github/workflows/ticket-sync.yml'), 'utf8');
+      assert.doesNotMatch(legacySyncYml, /run-install:/);
+      assert.match(legacySyncYml, /gov-cli: npx --yes @build-once-spa\/governance@/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('should verify reusable-ticket-sync workflow supports opt-in run-install checkout, npm ci, and github.workspace cwd', () => {
+    const reusablePath = path.resolve(import.meta.dirname, '../../../../.github/workflows/reusable-ticket-sync.yml');
+    const yml = fs.readFileSync(reusablePath, 'utf8');
+    assert.match(yml, /\n {6}run-install:/);
+    assert.match(yml, /\n {6}node-version-file:/);
+    assert.match(yml, /if: \$\{\{ inputs\.run-install \}\}[\s\S]*actions\/checkout@v4/);
+    assert.match(yml, /if: \$\{\{ inputs\.run-install \}\}[\s\S]*run: npm ci/);
+    assert.equal((yml.match(/working-directory: \$\{\{ inputs\.run-install && github\.workspace \|\| runner\.temp \}\}/g) ?? []).length, 5);
+  });
 });

@@ -23,6 +23,9 @@ export interface RepoTicketSyncScaffoldConfig {
   readonly enabled?: boolean;
   readonly path?: string;
   readonly reusableRef?: string;
+  readonly nodeVersionFile?: string;
+  readonly nodeVersion?: string;
+  readonly runInstall?: boolean;
   readonly govCli?: string;
   readonly includeParentRollup?: boolean;
   readonly includePrDelivery?: boolean;
