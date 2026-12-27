@@ -1,3 +1,9 @@
+import type {
+  RepoBuildOnceDeliveryScaffoldConfig,
+  RepoNpmPublishScaffoldConfig,
+  RepoRfcComplianceScaffoldConfig,
+} from './deliveryScaffoldTypes.ts';
+
 /** Configuration for generating `.github/workflows/pr-merge-gate.yml`. */
 export interface RepoMergeGateScaffoldConfig {
   readonly enabled?: boolean;
@@ -12,6 +18,11 @@ export interface RepoMergeGateScaffoldConfig {
   readonly buildCommand?: string;
   readonly testCommand?: string;
   readonly extraCommand?: string;
+  readonly parallelCheckScripts?: string;
+  readonly parallelTestScripts?: string;
+  readonly uploadArtifactName?: string;
+  readonly uploadArtifactPath?: string;
+  readonly uploadArtifactRetentionDays?: number;
   readonly runQualityCheck?: boolean;
   readonly runPrGate?: boolean;
   readonly requireTicket?: boolean;
@@ -62,6 +73,9 @@ export interface RepoWorkflowsScaffoldConfig {
   readonly ticketSync?: RepoTicketSyncScaffoldConfig;
   readonly verify?: RepoVerifyWorkflowScaffoldConfig;
   readonly previewCleanup?: RepoPreviewCleanupScaffoldConfig;
+  readonly rfcCompliance?: RepoRfcComplianceScaffoldConfig;
+  readonly npmPublish?: RepoNpmPublishScaffoldConfig;
+  readonly buildOnceDelivery?: RepoBuildOnceDeliveryScaffoldConfig;
 }
 
 /** PR template generation settings aligned with `changesetPolicy.requiredTemplateSections`. */
@@ -87,7 +101,9 @@ export interface RepoScaffoldsConfig {
 
 /** One planned generated repository scaffold file. */
 export interface PlannedScaffoldFile {
-  readonly kind: 'merge-gate' | 'ticket-sync' | 'verify' | 'preview-cleanup' | 'pr-template';
+  readonly kind:
+    | 'merge-gate' | 'ticket-sync' | 'verify' | 'preview-cleanup'
+    | 'rfc-compliance' | 'npm-publish' | 'build-once-delivery' | 'pr-template';
   readonly path: string;
   readonly content: string;
 }

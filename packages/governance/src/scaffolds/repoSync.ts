@@ -1,14 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ResolvedGovernanceConfig } from '../config/resolvedTypes.ts';
+import { renderBuildOnceDeliveryWorkflow } from './buildOnceDeliveryWorkflow.ts';
 import { renderPrTemplate } from './prTemplate.ts';
+import { renderPreviewCleanupWorkflow } from './previewCleanupWorkflow.ts';
+import { renderNpmPublishWorkflow, renderRfcComplianceWorkflow } from './rfcAndPublishWorkflows.ts';
 import type {
   PlannedScaffoldFile,
   RepoScaffoldCheckReport,
   RepoScaffoldSyncReport,
   ScaffoldDriftItem,
 } from './types.ts';
-import { renderPreviewCleanupWorkflow } from './previewCleanupWorkflow.ts';
 import {
   renderMergeGateWorkflow,
   renderTicketSyncWorkflow,
@@ -19,50 +21,40 @@ import {
 export function planRepoScaffolds(config: ResolvedGovernanceConfig): PlannedScaffoldFile[] {
   const planned: PlannedScaffoldFile[] = [];
   const wf = config.repoScaffolds?.workflows;
+  const add = (kind: PlannedScaffoldFile['kind'], filePath: string, content: string): void => {
+    planned.push({ kind, path: filePath, content });
+  };
 
   if (wf?.mergeGate && wf.mergeGate.enabled !== false) {
-    planned.push({
-      kind: 'merge-gate',
-      path: wf.mergeGate.path ?? '.github/workflows/pr-merge-gate.yml',
-      content: renderMergeGateWorkflow(wf.mergeGate),
-    });
+    add('merge-gate', wf.mergeGate.path ?? '.github/workflows/pr-merge-gate.yml', renderMergeGateWorkflow(wf.mergeGate));
   }
-
   if (wf?.ticketSync && wf.ticketSync.enabled !== false) {
-    planned.push({
-      kind: 'ticket-sync',
-      path: wf.ticketSync.path ?? '.github/workflows/ticket-sync.yml',
-      content: renderTicketSyncWorkflow(wf.ticketSync),
-    });
+    add('ticket-sync', wf.ticketSync.path ?? '.github/workflows/ticket-sync.yml', renderTicketSyncWorkflow(wf.ticketSync));
   }
-
   if (wf?.verify && wf.verify.enabled !== false) {
-    planned.push({
-      kind: 'verify',
-      path: wf.verify.path ?? '.github/workflows/verify.yml',
-      content: renderVerifyWorkflow(wf.verify),
-    });
+    add('verify', wf.verify.path ?? '.github/workflows/verify.yml', renderVerifyWorkflow(wf.verify));
   }
 
   if (wf?.previewCleanup && wf.previewCleanup.enabled !== false) {
-    const defaultPath =
-      wf.previewCleanup.provider === 'firebase-hosting'
-        ? '.github/workflows/firebase-hosting.yml'
-        : '.github/workflows/spa-preview.yml';
-    planned.push({
-      kind: 'preview-cleanup',
-      path: wf.previewCleanup.path ?? defaultPath,
-      content: renderPreviewCleanupWorkflow(wf.previewCleanup),
-    });
+    const defaultPath = wf.previewCleanup.provider === 'firebase-hosting'
+      ? '.github/workflows/firebase-hosting.yml'
+      : '.github/workflows/spa-preview.yml';
+    add('preview-cleanup', wf.previewCleanup.path ?? defaultPath, renderPreviewCleanupWorkflow(wf.previewCleanup));
+  }
+  if (wf?.rfcCompliance && wf.rfcCompliance.enabled !== false) {
+    add('rfc-compliance', wf.rfcCompliance.path ?? '.github/workflows/rfc-compliance.yml', renderRfcComplianceWorkflow(wf.rfcCompliance));
+  }
+
+  if (wf?.npmPublish && wf.npmPublish.enabled !== false) {
+    add('npm-publish', wf.npmPublish.path ?? '.github/workflows/publish-packages.yml', renderNpmPublishWorkflow(wf.npmPublish));
+  }
+  if (wf?.buildOnceDelivery && wf.buildOnceDelivery.enabled !== false) {
+    add('build-once-delivery', wf.buildOnceDelivery.path ?? '.github/workflows/build-once-delivery.yml', renderBuildOnceDeliveryWorkflow(wf.buildOnceDelivery));
   }
 
   const prTpl = config.repoScaffolds?.prTemplate;
   if (prTpl && prTpl.enabled !== false) {
-    planned.push({
-      kind: 'pr-template',
-      path: prTpl.path ?? '.github/PULL_REQUEST_TEMPLATE.md',
-      content: renderPrTemplate(config.changesetPolicy, prTpl),
-    });
+    add('pr-template', prTpl.path ?? '.github/PULL_REQUEST_TEMPLATE.md', renderPrTemplate(config.changesetPolicy, prTpl));
   }
 
   return planned;
