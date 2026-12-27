@@ -1,4 +1,4 @@
-export * from './enclaveAudit.ts';
+export * from './features/enclave-audit/index.ts';
 export {
   MISSION_FMV_STYLES,
   bindFmvTransport,
@@ -8,11 +8,11 @@ export {
   updateTelemetryDom,
   type MissionConsoleState,
   type MissionHudActions,
-} from './fmv/index.ts';
-export * from './liveNetworkProof.ts';
-export * from './missionApp.ts';
-export * from './missionCatalog.ts';
-export * from './missionData.ts';
-export * from './missionGlossary.ts';
-export * from './missionRender.ts';
-export * from './missionStyles.ts';
+} from './features/fmv/index.ts';
+export * from './shared/api/liveNetworkProof.ts';
+export * from './app/missionApp.ts';
+export * from './shared/data/missionCatalog.ts';
+export * from './shared/data/missionData.ts';
+export * from './shared/data/missionGlossary.ts';
+export * from './app/missionRender.ts';
+export * from './app/missionStyles.ts';

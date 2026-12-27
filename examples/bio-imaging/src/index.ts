@@ -1,10 +1,10 @@
-export { mountBioWorkbench } from './bioApp.ts';
-export { renderBioWorkbenchHtml, type BioWorkbenchViewModel } from './bioRender.ts';
+export { mountBioWorkbench } from './app/bioApp.ts';
+export { renderBioWorkbenchHtml, type BioWorkbenchViewModel } from './app/bioRender.ts';
 export {
   DEFAULT_BENCHMARK_BASES,
   generateSyntheticGenome,
   runDna2BitBenchmark,
-} from './dnaBenchmark.ts';
+} from './features/codec/index.ts';
 export {
   CODON_TABLE,
   DEFAULT_REFERENCE_DNA,
@@ -16,19 +16,19 @@ export {
   encodeDna2Bit,
   transcribeToMrna,
   translateMrna,
-} from './codec/index.ts';
+} from './features/codec/index.ts';
 export {
   PHANTOM_SIZE,
   generateSheppLoganPhantom,
   mapIntensityToRgb,
-} from './sheppLogan.ts';
+} from './features/imaging/index.ts';
 export {
   SLICE_DEPTH_RANGE,
   WINDOW_LEVEL_RANGE,
   WINDOW_WIDTH_RANGE,
   formatRawIntensity,
   type BioSliderRange,
-} from './bioSliderSpecs.ts';
+} from './shared/data/bioSliderSpecs.ts';
 export type {
   BioNetworkProof,
   CodonTranslation,
@@ -39,4 +39,4 @@ export type {
   MutationPresetSpec,
   PointMutationReport,
   SliceViewerSettings,
-} from './types.ts';
+} from './shared/types.ts';

@@ -13,9 +13,9 @@ export {
   type AbacPolicyDecision,
   type AbacPrincipalProfile,
   type AbacSectionViewModel,
-} from './abac/index.ts';
-export * from './liveNetworkProof.ts';
-export * from './portalApp.ts';
-export * from './portalData.ts';
-export * from './portalRender.ts';
-export * from './portalStyles.ts';
+} from './features/abac/index.ts';
+export * from './shared/api/liveNetworkProof.ts';
+export * from './app/portalApp.ts';
+export * from './shared/data/portalData.ts';
+export * from './app/portalRender.ts';
+export * from './shared/styles/portalStyles.ts';
