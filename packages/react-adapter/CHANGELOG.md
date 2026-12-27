@@ -1,5 +1,12 @@
 # @build-once-spa/react
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [4d1c22d]
+  - @build-once-spa/runtime-base-path@0.1.2
+
 ## 0.1.1
 
 ### Patch Changes
