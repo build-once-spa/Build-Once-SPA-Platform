@@ -1,6 +1,8 @@
 import { loadGovernanceConfig } from '../context/index.ts';
+import { handleAgenticBudget } from './handlers/budgetController.ts';
 import { handleAgenticContext } from './contextController.ts';
 import { handleAgenticHandoff } from './handoffController.ts';
+import { handleAgenticHooks } from './handlers/hooksController.ts';
 import { handleAgenticObserve } from './observeController.ts';
 import { handleAgenticRoute } from './routeController.ts';
 import { handleAgenticToolFloor } from './toolFloorController.ts';
@@ -16,6 +18,8 @@ export const AGENTIC_CLI_USAGE = [
   '  handoff --to <agy|claude-code|codex|gemini-cli|cursor|copilot|freebuff|opencode|aider> [--model <id>] [--task-class <cls>] [--role <tier>] [--data <public-oss|private-repo|restricted-local>] [--out <file>] [--verify-echo <str> --expected-digest <hex>] [--dry-run] [--compact] [--json]',
   '  tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--compact] [--json]',
   '  observe <record|summary|pr-summary> [--repo <slug>] [--task-class <cls>] [--tool <id>] [--model <id>] [--cost-class <C0..C3>] [--agy-remaining-pct <0..100>] [--ledger <path>] [--compact] [--json]',
+  '  budget <status|check|raise|reset|hook> [--tool <name>] [--tokens <n>] [--usd <n>] [--calls <n>] [--retries <n>] [--spawns <n>] [--add-calls <n>] [--add-usd <n>] [--add-tokens <n>] [--reason <text>] [--json]',
+  '  hooks <run|check> [--kind <pre-commit|pre-push|pre-tool|pr-check>] [--tool <name>] [--json]',
   '  route --role <planner|executor|mechanical> --data <public-oss|private-repo|restricted-local> [--min-freedom <0..1|F0..F3>] [--region <code|offline>] [--pools-json <json|file>] [--policy <file>] [--compact] [--json]',
   '  watch-checks --repo <owner/repo> --pr <N> [--fail-fast] [--compact] [--json]',
   '  version | --version',
@@ -81,8 +85,10 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
     rawText: AGENTIC_CLI_VERSION,
     body: { code: 200, type: 'OK', message: 'Version', data: { version: AGENTIC_CLI_VERSION } },
   }),
+  budget: handleAgenticBudget,
   context: handleAgenticContext,
   handoff: handleAgenticHandoff,
+  hooks: handleAgenticHooks,
   'tool-floor': handleAgenticToolFloor,
   observe: handleAgenticObserve,
   route: handleAgenticRoute,

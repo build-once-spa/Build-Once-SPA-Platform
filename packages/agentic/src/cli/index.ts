@@ -1,5 +1,7 @@
+export { handleAgenticBudget } from './handlers/budgetController.ts';
 export { handleAgenticContext } from './contextController.ts';
 export { handleAgenticHandoff } from './handoffController.ts';
+export { handleAgenticHooks } from './handlers/hooksController.ts';
 export { runAgenticCli } from './main.ts';
 export { handleAgenticObserve } from './observeController.ts';
 export { handleAgenticRoute } from './routeController.ts';

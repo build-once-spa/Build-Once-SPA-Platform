@@ -1,0 +1,134 @@
+import path from 'node:path';
+import type { EfficiencyCounters } from '#agentic/budget/index';
+import {
+  AGENTIC_HOOK_KINDS,
+  isAgenticHookKind,
+  runAgenticHook,
+  type AgenticHookReport,
+} from '#agentic/hooks/index';
+import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
+
+const SUBCOMMANDS = ['run', 'check'] as const;
+
+function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+  const value = flags[key];
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+function parseNonNegFlag(flags: AgenticCliFlags, ...keys: string[]): number | undefined {
+  for (const key of keys) {
+    const raw = getFlag(flags, key);
+    if (raw === undefined) continue;
+    const num = Number(raw);
+    if (!Number.isFinite(num) || num < 0) {
+      throw new Error(`Invalid --${key} "${raw}" (expected non-negative finite number).`);
+    }
+    return num;
+  }
+  return undefined;
+}
+
+function parseCountersOverride(flags: AgenticCliFlags): EfficiencyCounters | undefined {
+  const tokens = parseNonNegFlag(flags, 'tokens');
+  const usd = parseNonNegFlag(flags, 'usd');
+  const transcriptBytes = parseNonNegFlag(flags, 'transcript-bytes');
+  const toolCalls = parseNonNegFlag(flags, 'calls', 'tool-calls');
+  const consecutiveRetries = parseNonNegFlag(flags, 'retries', 'consecutive-retries');
+  const subagentSpawns = parseNonNegFlag(flags, 'spawns', 'subagent-spawns');
+
+  if (
+    tokens === undefined
+    && usd === undefined
+    && transcriptBytes === undefined
+    && toolCalls === undefined
+    && consecutiveRetries === undefined
+    && subagentSpawns === undefined
+  ) {
+    return undefined;
+  }
+
+  return {
+    ...(tokens === undefined ? {} : { tokens }),
+    ...(usd === undefined ? {} : { usd }),
+    ...(transcriptBytes === undefined ? {} : { transcriptBytes }),
+    ...(toolCalls === undefined ? {} : { toolCalls }),
+    ...(consecutiveRetries === undefined ? {} : { consecutiveRetries }),
+    ...(subagentSpawns === undefined ? {} : { subagentSpawns }),
+  };
+}
+
+function formatHookReport(report: AgenticHookReport, compact: boolean): string {
+  const header = `HOOKS ${report.kind} ${report.ok ? 'PASS' : 'FAIL'} exit=${report.exitCode} dimensions=${report.dimensions.length} findings=${report.findings.length}`;
+  if (compact || report.findings.length === 0) return header;
+
+  const lines = report.findings.map((f) => `- [${f.dimension}] ${f.severity.toUpperCase()} ${f.code}: ${f.message}`);
+  return [header, ...lines].join('\n');
+}
+
+function usageErr(message: string): AgenticCliResponse {
+  return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
+}
+
+/** Handles `build-once-agentic hooks <run|check> [--kind <pre-commit|pre-push|pre-tool|pr-check>] [flags]`. */
+export async function handleAgenticHooks(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+  const sub = event.args?.[0];
+  if (!sub || !SUBCOMMANDS.some((item) => item === sub)) {
+    return usageErr(`Usage: build-once-agentic hooks <${SUBCOMMANDS.join('|')}> --kind <${AGENTIC_HOOK_KINDS.join('|')}> [flags]`);
+  }
+
+  const kindRaw = getFlag(event.flags, 'kind') ?? (sub === 'check' ? 'pre-commit' : undefined);
+  if (!kindRaw || !isAgenticHookKind(kindRaw)) {
+    return usageErr(`Missing or invalid --kind "${kindRaw ?? ''}". Expected one of: ${AGENTIC_HOOK_KINDS.join(', ')}.`);
+  }
+
+  const json = Boolean(event.flags['json']);
+  const compact = Boolean(event.flags['compact']);
+  const rootArg = getFlag(event.flags, 'root');
+  const rootDir = rootArg ? path.resolve(event.cwd, rootArg) : event.cwd;
+
+  const toolName = getFlag(event.flags, 'tool');
+  const statePath = getFlag(event.flags, 'state');
+  const stagedRaw = getFlag(event.flags, 'staged-files');
+  const commitMessage = getFlag(event.flags, 'commit-msg');
+
+  try {
+    const counters = parseCountersOverride(event.flags);
+    const report = await runAgenticHook({
+      kind: kindRaw,
+      rootDir,
+      ...(toolName === undefined ? {} : { toolName }),
+      ...(counters === undefined ? {} : { counters }),
+      ...(statePath === undefined ? {} : { statePath }),
+      ...(stagedRaw === undefined ? {} : { stagedFiles: stagedRaw.split(',').map((s) => s.trim()).filter(Boolean) }),
+      ...(commitMessage === undefined ? {} : { commitMessage }),
+    });
+
+    const rawText = json ? undefined : formatHookReport(report, compact);
+    if (!report.ok) {
+      const blocked = report.circuitBreaker?.decision === 'block';
+      const statusCode = blocked ? 429 : 422;
+      const type = blocked ? 'EFFICIENCY_THRESHOLD_EXCEEDED' : 'HOOK_FAILED';
+      const message = blocked
+        ? (report.circuitBreaker?.stopAndAskPrompt ?? 'Efficiency threshold exceeded.')
+        : `Agentic hook "${kindRaw}" failed with ${report.findings.length} finding(s).`;
+
+      return {
+        statusCode,
+        ok: false,
+        exitCode: report.exitCode,
+        ...(rawText === undefined ? {} : { rawText }),
+        body: { code: statusCode, type, message, data: report },
+      };
+    }
+
+    return {
+      statusCode: 200,
+      ok: true,
+      exitCode: 0,
+      ...(rawText === undefined ? {} : { rawText }),
+      body: { code: 200, type: 'OK', message: `Agentic hook "${kindRaw}" passed.`, data: report },
+    };
+  } catch (err: unknown) {
+    return usageErr(err instanceof Error ? err.message : String(err));
+  }
+}

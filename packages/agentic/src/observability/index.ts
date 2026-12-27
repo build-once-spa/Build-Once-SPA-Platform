@@ -18,6 +18,20 @@ export {
   normalizeTelemetryCostClass,
   type TelemetryValidationErrorCode,
 } from './telemetryValidator.ts';
+export {
+  ProgressContractError,
+  formatCheckpointBlock,
+  formatRunningPrelude,
+  type ProgressCheckpointEntry,
+  type ProgressPreludeInput,
+} from './progressContract.ts';
+export {
+  validateVisibleWorkLog,
+  type WorkLogValidationOptions,
+  type WorkLogValidationResult,
+  type WorkLogViolation,
+  type WorkLogViolationCode,
+} from './workLogValidator.ts';
 export type {
   SessionTelemetryInput,
   SessionTelemetryRecord,
