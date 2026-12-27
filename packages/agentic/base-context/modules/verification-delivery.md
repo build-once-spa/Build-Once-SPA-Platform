@@ -31,3 +31,11 @@ description: Evidence-first verification, behavioral tests, fail-closed workflow
 
 - Keep changes revertible with deterministic gates; verify compatibility and publish-safety checks before release (`RFC-007-AUTOMATED-ROLLBACK-AND-REVERT`, `RFC-004-CONSUMER-REFERENCE-HYGIENE`).
 - Prefer durable consumer references (released semver, immutable SHA/tag) over mutable feature-branch wiring; document any temporary exception (`RFC-004-CONSUMER-REFERENCE-HYGIENE`).
+
+<!-- rule:RFC-006-PARALLEL-INDEPENDENT-EXECUTION -->
+## Parallel independent execution
+
+- Batch independent read, search, disjoint-edit, and read-only command tool calls in parallel within one turn to avoid redundant full-context replays.
+- Run independent local and CI verification checks concurrently (for example, `build-once-gov run-parallel` or parallel DAG jobs) when they share no write targets or stage ordering dependency.
+- Fan out parallel subagents only when slices are write-isolated (disjoint files or `share`/`branch` worktrees) and net-positive on token/quota cost.
+- Never parallelize across shared mutable state (same file, lockfiles, `.git/index.lock`, `dist/`), overlapping PR/CI concurrency triggers, strict DAG stage dependencies, trivial quota-amplifying subagents, or Zone 1 human-consent actions.

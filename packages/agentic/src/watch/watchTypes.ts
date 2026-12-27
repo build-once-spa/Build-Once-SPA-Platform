@@ -1,3 +1,5 @@
+import type { AdaptivePollConfig } from './adaptivePoll.ts';
+
 /** Result from invoking one `gh` CLI command. */
 export interface GhCommandResult {
   readonly exitCode: number;
@@ -22,6 +24,10 @@ export interface WatchChecksOptions {
   readonly pr: number;
   readonly failFast: boolean;
   readonly runner: GhCommandRunner;
+  readonly adaptive?: boolean;
+  readonly pollConfig?: Partial<AdaptivePollConfig>;
+  readonly now?: () => number;
+  readonly sleep?: (ms: number) => Promise<void>;
 }
 
 /** Deterministic classification of the watched PR check outcome. */
@@ -38,4 +44,5 @@ export interface WatchChecksResult {
   readonly failedChecks: readonly PrCheckSnapshot[];
   readonly diagnostics: string;
   readonly message: string;
+  readonly pollCount?: number;
 }

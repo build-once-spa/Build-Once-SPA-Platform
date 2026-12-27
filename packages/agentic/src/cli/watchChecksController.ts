@@ -38,7 +38,7 @@ function formatText(result: WatchChecksResult, compact: boolean): string {
   return lines.join('\n');
 }
 
-/** Handles `build-once-agentic watch-checks --repo <owner/repo> --pr <N> [--fail-fast] [--compact] [--json]`. */
+/** Handles `build-once-agentic watch-checks --repo <owner/repo> --pr <N> [--fail-fast] [--adaptive] [--compact] [--json]`. */
 export async function handleAgenticWatchChecks(event: AgenticCliEvent): Promise<AgenticCliResponse> {
   const repo = getStringFlag(event.flags, 'repo');
   const prRaw = getStringFlag(event.flags, 'pr');
@@ -62,12 +62,13 @@ export async function handleAgenticWatchChecks(event: AgenticCliEvent): Promise<
   }
 
   const failFast = isPresentFlag(event.flags, 'fail-fast');
+  const adaptive = isPresentFlag(event.flags, 'adaptive');
   const compact = isPresentFlag(event.flags, 'compact');
   const json = isPresentFlag(event.flags, 'json');
 
   try {
     const runner = event.services.ghRunner ?? createGhCommandRunner();
-    const result = await watchPullRequestChecks({ repo, pr: Number(prRaw), failFast, runner });
+    const result = await watchPullRequestChecks({ repo, pr: Number(prRaw), failFast, adaptive, runner });
     const rawText = json ? undefined : formatText(result, compact);
 
     if (!result.ok) {
