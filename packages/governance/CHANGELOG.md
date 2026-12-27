@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.19.2
+
+### Patch Changes
+
+- 080dc02: Drop `edited`, `labeled`, and `unlabeled` from `buildOnceDelivery` `on.pull_request.types` so `sync-preview` PR body edits never spawn a skipped `build-and-verify` run that shadows required GitHub Ruleset status checks.
+
 ## 0.19.1
 
 ### Patch Changes
