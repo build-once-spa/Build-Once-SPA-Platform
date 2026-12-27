@@ -26,7 +26,7 @@ function buildTicketSyncInstallEntries(cfg: RepoTicketSyncScaffoldConfig): strin
 
 /** Renders `.github/workflows/pr-merge-gate.yml` calling the shared reusable merge gate. */
 export function renderMergeGateWorkflow(cfg: RepoMergeGateScaffoldConfig): string {
-  const fields: readonly [string, string | boolean | undefined, boolean][] = [
+  const fields: readonly [string, string | boolean | number | undefined, boolean][] = [
     ['config-path', cfg.configPath, false],
     ['node-version-file', cfg.nodeVersionFile, false],
     ['node-version', cfg.nodeVersion, true],
@@ -36,6 +36,11 @@ export function renderMergeGateWorkflow(cfg: RepoMergeGateScaffoldConfig): strin
     ['build-command', cfg.buildCommand, true],
     ['test-command', cfg.testCommand, true],
     ['extra-command', cfg.extraCommand, true],
+    ['parallel-check-scripts', cfg.parallelCheckScripts, true],
+    ['parallel-test-scripts', cfg.parallelTestScripts, true],
+    ['upload-artifact-name', cfg.uploadArtifactName, true],
+    ['upload-artifact-path', cfg.uploadArtifactPath, true],
+    ['upload-artifact-retention-days', cfg.uploadArtifactRetentionDays, false],
     ['run-quality-check', cfg.runQualityCheck, false],
     ['run-pr-gate', cfg.runPrGate, false],
     ['require-ticket', cfg.requireTicket, false],
