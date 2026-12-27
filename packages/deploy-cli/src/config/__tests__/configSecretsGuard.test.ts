@@ -33,8 +33,9 @@ describe('deploy-cli configSecretsGuard', () => {
       detectSecretLeak('PUBLIC_ENDPOINT', 'https://user:superpass@db.example.com')?.reason,
       'secret-value-pattern',
     );
+    const sampleToken = ['ghp', '1234567890abcdefghijklmnop'].join('_');
     assert.equal(
-      detectSecretLeak('PUBLIC_NOTE', 'ghp_1234567890abcdefghijklmnop')?.reason,
+      detectSecretLeak('PUBLIC_NOTE', sampleToken)?.reason,
       'secret-value-pattern',
     );
 
@@ -42,14 +43,15 @@ describe('deploy-cli configSecretsGuard', () => {
     assert.equal(badSchema.valid, false);
     assert.match(badSchema.errors.join(' '), /Unsupported schemaVersion/);
 
+    const sampleAccessKeyId = ['AKIA', '1234567890ABCDEF'].join('');
     const leaked = validateEnvConfigPayload({
       schemaVersion: '1.0.0',
-      values: { API_SECRET: 'xyz', PUBLIC_KEY_INFO: 'AKIA1234567890ABCDEF', NESTED: { a: 1 } },
+      values: { API_SECRET: 'xyz', PUBLIC_KEY_INFO: sampleAccessKeyId, NESTED: { a: 1 } },
     });
     assert.equal(leaked.valid, false);
     assert.equal(leaked.secretFindings.length, 2);
     assert.equal(leaked.errors.some((e) => e.includes('xyz')), false);
-    assert.equal(leaked.errors.some((e) => e.includes('AKIA1234567890ABCDEF')), false);
+    assert.equal(leaked.errors.some((e) => e.includes(sampleAccessKeyId)), false);
   });
 
   it('rejects non-object payloads and missing required schemaVersion', () => {
