@@ -84,6 +84,8 @@ describe('delivery, rfc-compliance, and npm-publish repo scaffolds', () => {
       assert.ok(delivery.includes('needs: build-and-verify'));
       assert.ok(delivery.includes('pr-policy-gate:'));
       assert.ok(delivery.includes('sync-root-domain:'));
+      assert.ok(delivery.includes("format('meta-pr-{0}', github.event.pull_request.number)"));
+      assert.ok(delivery.includes("github.event.action == 'edited'"));
 
       const syncRes = syncRepoScaffolds(dir, cfg);
       assert.equal(syncRes.written.length, 4);
