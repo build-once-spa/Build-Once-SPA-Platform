@@ -1,0 +1,38 @@
+import type { ParallelRunReport, ParallelTaskResult } from './types.ts';
+
+function formatOutputBlock(result: ParallelTaskResult): string {
+  const chunks: string[] = [];
+  if (result.stdout.trim()) chunks.push(result.stdout.trimEnd());
+  if (result.stderr.trim()) chunks.push(result.stderr.trimEnd());
+  if (chunks.length === 0) return '';
+  return `--- output (${result.label}) ---\n${chunks.join('\n')}`;
+}
+
+/** Formats a deterministic human-readable or compact CI summary for `run-parallel`. */
+export function formatParallelReport(
+  report: ParallelRunReport,
+  options: { readonly compact?: boolean; readonly verbose?: boolean } = {},
+): string {
+  const failedTasks = report.results.filter((r) => r.status === 'fail');
+
+  if (options.compact) {
+    if (report.ok) {
+      return `PASS run-parallel: ${report.passed}/${report.results.length} tasks (${report.totalDurationMs}ms, concurrency=${report.concurrency})`;
+    }
+    const names = failedTasks.map((r) => r.label).join(', ');
+    const logs = failedTasks.map(formatOutputBlock).filter(Boolean).join('\n');
+    const summary = `FAIL run-parallel: ${report.failed} failed, ${report.passed} passed, ${report.cancelled} cancelled (${names})`;
+    return logs ? `${summary}\n${logs}` : summary;
+  }
+
+  const lines = report.results.map((r) => {
+    const tag = r.status === 'pass' ? 'PASS' : r.status === 'fail' ? 'FAIL' : 'CANCELLED';
+    const exit = r.exitCode === null ? (r.signal ? `signal=${r.signal}` : 'aborted') : `exit=${r.exitCode}`;
+    return `${tag} [${r.kind}] ${r.label} (${r.durationMs}ms, ${exit})`;
+  });
+  const totalLine = `${report.ok ? 'PASS' : 'FAIL'} run-parallel: ${report.passed} passed, ${report.failed} failed, ${report.cancelled} cancelled in ${report.totalDurationMs}ms`;
+  const detailResults = options.verbose ? report.results : failedTasks;
+  const details = detailResults.map(formatOutputBlock).filter(Boolean);
+
+  return [totalLine, ...lines, ...details].join('\n');
+}
