@@ -73,7 +73,6 @@ export function runCoverageGate(options: CoverageGateOptions): CoverageGateRepor
 
   const nodeArgs = [
     '--test',
-    '--test-concurrency=1',
     '--experimental-test-coverage',
     ...includes.map((inc) => `--test-coverage-include=${inc}`),
     ...excludes.map((exc) => `--test-coverage-exclude=${exc}`),

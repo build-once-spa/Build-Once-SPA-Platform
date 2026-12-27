@@ -21,8 +21,8 @@ jobs:
     with:
       node-version-file: .nvmrc
       rfc-repo: bbcawodu/engineering-rfcs
-      rfc-ref: v2.48
+      rfc-ref: v2.49
       fail-under: 85
       warn-under: 95
       ai-advisory: true
-      gov-cli: node packages/governance/bin/cli.mjs
+      gov-cli: node --conditions=@openclient/source packages/governance/bin/cli.mjs

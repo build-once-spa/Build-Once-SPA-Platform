@@ -76,7 +76,11 @@ export function defaultCoverageRunner(
   nodeArgs: readonly string[],
   cwd: string,
 ): { status: number | null; stdout: string; stderr: string } {
-  const proc = spawnSync(process.execPath, [...nodeArgs], { cwd, encoding: 'utf8' });
+  const proc = spawnSync(process.execPath, [...nodeArgs], {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
 
   return {
     status: proc.status,
