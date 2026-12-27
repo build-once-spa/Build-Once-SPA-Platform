@@ -1,5 +1,16 @@
 # @build-once-spa/agentic
 
+## 0.13.0
+
+### Minor Changes
+
+- b7e653c: Promote universal multi-step/non-repo plan gating and `Running/Why/Result/Next` progress checkpoints (`MUST`) directly into `@build-once-spa/agentic/base-context`, document and test global `~/.config/ai-context/{modules,base-modules}` installation, and add the dual-mode clean-room non-repo transfer regression test suite (`cleanRoomTransfer.test.ts`) for Build-Once-SPA-Platform#314.
+
+### Patch Changes
+
+- Updated dependencies [72632ac]
+  - @build-once-spa/governance@0.16.0
+
 ## 0.12.0
 
 ### Minor Changes
