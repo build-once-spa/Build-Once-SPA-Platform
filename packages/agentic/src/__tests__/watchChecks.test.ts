@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   compactFailedLog,
+  computeAdaptivePollDelayMs,
   dispatchAgenticCli,
   type GhCommandResult,
   type GhCommandRunner,
@@ -142,5 +143,101 @@ describe('build-once-agentic watch-checks', () => {
     assert.equal(missing.exitCode, 2);
     const badRepo = await dispatchAgenticCli(['watch-checks', '--repo', 'not-a-slug', '--pr', '1']);
     assert.equal(badRepo.exitCode, 2);
+  });
+
+  it('computes adaptive poll delays (8s -> 2s) and enforces maxPolls cap cleanly', async () => {
+    assert.equal(computeAdaptivePollDelayMs(5_000, 4), 8_000);
+    assert.equal(computeAdaptivePollDelayMs(30_000, 4), 2_000);
+    assert.equal(computeAdaptivePollDelayMs(5_000, 2), 2_000);
+
+    let tick = 0;
+    const sleeps: number[] = [];
+    const { runner } = scriptedRunner(() => {
+      tick += 1;
+      if (tick === 1) {
+        return {
+          exitCode: 0,
+          stdout: JSON.stringify([
+            { name: 'build', bucket: 'pending', workflow: 'CI' },
+            { name: 'lint', bucket: 'pending', workflow: 'CI' },
+            { name: 'test', bucket: 'pending', workflow: 'CI' },
+          ]),
+          stderr: '',
+        };
+      }
+      if (tick === 2) {
+        return {
+          exitCode: 0,
+          stdout: JSON.stringify([
+            { name: 'build', bucket: 'pass', workflow: 'CI' },
+            { name: 'lint', bucket: 'pending', workflow: 'CI' },
+          ]),
+          stderr: '',
+        };
+      }
+      return {
+        exitCode: 0,
+        stdout: JSON.stringify([
+          { name: 'build', bucket: 'pass', workflow: 'CI' },
+          { name: 'lint', bucket: 'pass', workflow: 'CI' },
+        ]),
+        stderr: '',
+      };
+    });
+
+    const res = await dispatchAgenticCli(
+      ['watch-checks', '--repo', 'org/repo', '--pr', '99', '--adaptive', '--json'],
+      {
+        serviceOverrides: {
+          ghRunner: async () => ({
+            exitCode: 0,
+            stdout: JSON.stringify([
+              { name: 'build', bucket: 'pass', workflow: 'CI' },
+              { name: 'lint', bucket: 'pass', workflow: 'CI' },
+            ]),
+            stderr: '',
+          }),
+        },
+      },
+    );
+    assert.equal(res.exitCode, 0);
+    assert.equal((res.body.data as { pollCount?: number }).pollCount, 1);
+
+    const { watchPullRequestChecks } = await import('../watch/index.ts');
+    tick = 0;
+    let fakeTime = 0;
+    const direct = await watchPullRequestChecks({
+      repo: 'org/repo',
+      pr: 99,
+      failFast: true,
+      adaptive: true,
+      runner,
+      now: () => fakeTime,
+      sleep: async (ms) => {
+        sleeps.push(ms);
+        fakeTime += ms;
+      },
+    });
+    assert.equal(direct.ok, true);
+    assert.equal(direct.pollCount, 3);
+    assert.deepEqual(sleeps, [8_000, 2_000]);
+
+    const capped = await watchPullRequestChecks({
+      repo: 'org/repo',
+      pr: 99,
+      failFast: false,
+      adaptive: true,
+      pollConfig: { maxPolls: 2 },
+      runner: async () => ({
+        exitCode: 0,
+        stdout: JSON.stringify([{ name: 'build', bucket: 'pending' }]),
+        stderr: '',
+      }),
+      now: () => 0,
+      sleep: async () => {},
+    });
+    assert.equal(capped.ok, false);
+    assert.equal(capped.classification, 'runner-error');
+    assert.equal(capped.pollCount, 2);
   });
 });

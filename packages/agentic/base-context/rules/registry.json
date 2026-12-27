@@ -133,6 +133,18 @@
       ],
       "module": "collaboration-worklog",
       "anchor": "RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY"
+    },
+    {
+      "id": "BASE-PARALLEL-EXECUTION-11",
+      "scope": "global",
+      "tier": "SHOULD",
+      "title": "Run Independent Tool Calls and Verification Tasks in Parallel With Safety Guards",
+      "cues": [
+        "ALWAYS",
+        "PRE-VERIFY"
+      ],
+      "module": "verification-delivery",
+      "anchor": "RFC-006-PARALLEL-INDEPENDENT-EXECUTION"
     }
   ]
 }

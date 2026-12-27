@@ -1,5 +1,11 @@
 import { spawnSync } from 'node:child_process';
 
+import {
+  computeAdaptivePollDelayMs,
+  isFailedCheckBucket,
+  isPendingCheckBucket,
+  resolveAdaptivePollConfig,
+} from './adaptivePoll.ts';
 import type {
   GhCommandRunner,
   PrCheckSnapshot,
@@ -90,22 +96,78 @@ async function collectFailedLogs(
   return `${watchStdout}\n${watchStderr}`;
 }
 
-/**
- * Watches PR checks with optional fail-fast short-circuiting, snapshots all sibling checks,
- * fetches compact failed-step logs, and classifies metadata-only vs code failures.
- */
-export async function watchPullRequestChecks(options: WatchChecksOptions): Promise<WatchChecksResult> {
+const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function runAdaptivePollLoop(options: WatchChecksOptions): Promise<{
+  readonly ok: boolean;
+  readonly checks: readonly PrCheckSnapshot[];
+  readonly failedChecks: readonly PrCheckSnapshot[];
+  readonly stderr: string;
+  readonly stdout: string;
+  readonly exitCode: number;
+  readonly pollCount: number;
+}> {
+  const { repo, pr, failFast, runner } = options;
+  const cfg = resolveAdaptivePollConfig(options.pollConfig);
+  const now = options.now ?? (() => Date.now());
+  const sleep = options.sleep ?? defaultSleep;
+  const startedAt = now();
+  let pollCount = 0;
+
+  while (true) {
+    pollCount += 1;
+    const snap = await runner(['pr', 'checks', String(pr), '-R', repo, '--json', 'name,bucket,link,workflow']);
+    if (snap.exitCode !== 0) {
+      return { ok: false, checks: [], failedChecks: [], stderr: snap.stderr, stdout: snap.stdout, exitCode: snap.exitCode, pollCount };
+    }
+
+    const checks = parseChecks(snap.stdout);
+    const failedChecks = checks.filter((check) => isFailedCheckBucket(check.bucket));
+    const pendingCount = checks.filter((check) => isPendingCheckBucket(check.bucket)).length;
+
+    if (failFast && failedChecks.length > 0) {
+      return { ok: false, checks, failedChecks, stderr: snap.stderr, stdout: snap.stdout, exitCode: 1, pollCount };
+    }
+    if (checks.length > 0 && pendingCount === 0) {
+      return { ok: failedChecks.length === 0, checks, failedChecks, stderr: snap.stderr, stdout: snap.stdout, exitCode: failedChecks.length === 0 ? 0 : 1, pollCount };
+    }
+    if (pollCount >= cfg.maxPolls) {
+      return { ok: false, checks, failedChecks, stderr: `Adaptive poll budget exceeded after ${pollCount} polls`, stdout: '', exitCode: 1, pollCount };
+    }
+    await sleep(computeAdaptivePollDelayMs(Math.max(0, now() - startedAt), pendingCount, cfg));
+  }
+}
+
+async function runBlockingWatch(options: WatchChecksOptions) {
   const { repo, pr, failFast, runner } = options;
   const watchArgs = ['pr', 'checks', String(pr), '-R', repo, '--watch'];
   if (failFast) watchArgs.push('--fail-fast');
-  const watchRes = await runner(watchArgs);
 
-  const snapshotRes = await runner([
-    'pr', 'checks', String(pr), '-R', repo, '--json', 'name,bucket,link,workflow',
-  ]);
+  const watchRes = await runner(watchArgs);
+  const snapshotRes = await runner(['pr', 'checks', String(pr), '-R', repo, '--json', 'name,bucket,link,workflow']);
   const checks = snapshotRes.exitCode === 0 ? parseChecks(snapshotRes.stdout) : [];
-  const failedChecks = checks.filter((check) => check.bucket === 'fail' || check.bucket === 'cancel');
-  const ok = watchRes.exitCode === 0 && failedChecks.length === 0;
+  const failedChecks = checks.filter((check) => isFailedCheckBucket(check.bucket));
+
+  return {
+    ok: watchRes.exitCode === 0 && failedChecks.length === 0,
+    checks,
+    failedChecks,
+    stdout: watchRes.stdout,
+    stderr: watchRes.stderr,
+    exitCode: watchRes.exitCode,
+    pollCount: undefined as number | undefined,
+  };
+}
+
+/**
+ * Watches PR checks with optional fail-fast short-circuiting and adaptive poll decay (`--adaptive`),
+ * snapshots sibling checks, fetches compact failed-step logs, and classifies metadata vs code failures.
+ */
+export async function watchPullRequestChecks(options: WatchChecksOptions): Promise<WatchChecksResult> {
+  const { repo, pr, failFast, runner, adaptive } = options;
+  const outcome = adaptive ? await runAdaptivePollLoop(options) : await runBlockingWatch(options);
+  const { ok, checks, failedChecks, stdout: watchStdout, stderr: watchStderr, exitCode: watchExitCode, pollCount } =
+    outcome;
 
   if (ok) {
     return {
@@ -118,17 +180,18 @@ export async function watchPullRequestChecks(options: WatchChecksOptions): Promi
       failedChecks: [],
       diagnostics: '',
       message: `All ${checks.length} check(s) passed for ${repo}#${pr}.`,
+      ...(pollCount === undefined ? {} : { pollCount }),
     };
   }
 
-  const rawLogs = await collectFailedLogs(runner, failedChecks, watchRes.stdout, watchRes.stderr);
+  const rawLogs = await collectFailedLogs(runner, failedChecks, watchStdout, watchStderr);
   const metadataOnly = failedChecks.length > 0 && failedChecks.every((check) => METADATA_CHECK_PATTERN.test(check.name));
-  const fallbackLog = rawLogs.trim() || watchRes.stderr.trim() || watchRes.stdout.trim() || `gh exited with code ${watchRes.exitCode}`;
+  const fallbackLog = rawLogs.trim() || watchStderr.trim() || watchStdout.trim() || `gh exited with code ${watchExitCode}`;
 
   const diagnostics = metadataOnly
     ? (extractMetadataHints(rawLogs) || compactFailedLog(fallbackLog, 20, 200))
     : compactFailedLog(fallbackLog, 30, 200);
-  const classification = failedChecks.length === 0 && watchRes.stderr.trim() && !watchRes.stdout.trim()
+  const classification = failedChecks.length === 0 && watchStderr.trim() && !watchStdout.trim()
     ? 'runner-error'
     : metadataOnly
       ? 'metadata-only'
@@ -151,5 +214,6 @@ export async function watchPullRequestChecks(options: WatchChecksOptions): Promi
     failedChecks,
     diagnostics,
     message,
+    ...(pollCount === undefined ? {} : { pollCount }),
   };
 }

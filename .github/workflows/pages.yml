@@ -24,15 +24,21 @@ jobs:
         with:
           node-version: '22.18.0'
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: mkdir -p examples/clinical-portal/dist/defense && cp -R examples/mission-console/dist/. examples/clinical-portal/dist/defense/
-      - run: mkdir -p examples/clinical-portal/dist/finance && cp -R examples/pnl-explorer/dist/. examples/clinical-portal/dist/finance/
-      - run: mkdir -p examples/clinical-portal/dist/bio && cp -R examples/bio-imaging/dist/. examples/clinical-portal/dist/bio/
-      - run: node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist --platform github-pages --base-path /Build-Once-SPA-Platform/
-      - run: node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/defense --platform github-pages --base-path /Build-Once-SPA-Platform/defense/
-      - run: node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/finance --platform github-pages --base-path /Build-Once-SPA-Platform/finance/
-      - run: node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/bio --platform github-pages --base-path /Build-Once-SPA-Platform/bio/
+      - name: Install dependencies
+        run: npm ci
+      - name: Build platform packages and demo SPAs
+        run: npm run build
+      - name: Assemble combined demo distribution bundle
+        run: |
+          mkdir -p examples/clinical-portal/dist/defense && cp -R examples/mission-console/dist/. examples/clinical-portal/dist/defense/
+          mkdir -p examples/clinical-portal/dist/finance && cp -R examples/pnl-explorer/dist/. examples/clinical-portal/dist/finance/
+          mkdir -p examples/clinical-portal/dist/bio && cp -R examples/bio-imaging/dist/. examples/clinical-portal/dist/bio/
+      - name: Stamp static bundles with injectable hosting adapter
+        run: |
+          node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist --platform github-pages --base-path /Build-Once-SPA-Platform/
+          node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/defense --platform github-pages --base-path /Build-Once-SPA-Platform/defense/
+          node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/finance --platform github-pages --base-path /Build-Once-SPA-Platform/finance/
+          node packages/deploy-cli/bin/cli.mjs stamp-static --dist examples/clinical-portal/dist/bio --platform github-pages --base-path /Build-Once-SPA-Platform/bio/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

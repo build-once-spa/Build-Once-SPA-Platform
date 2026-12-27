@@ -91,6 +91,7 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
       'non-repo/desktop',
       'END TURN',
       'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY',
+      'RFC-006-PARALLEL-INDEPENDENT-EXECUTION',
       '**Running:**',
       '**Result/evidence:**',
       'Checkpoint #',
