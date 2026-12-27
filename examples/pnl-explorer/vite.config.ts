@@ -11,7 +11,17 @@ const DIST_DIR = path.join(__dirname, 'dist');
 
 export default defineConfig({
   plugins: [
-    buildOnceSpaVitePlugin(),
+    buildOnceSpaVitePlugin({
+      appShell: {
+        mode: 'delayed',
+        rootSelector: '#pnl-root',
+        label: 'Global Financial PnL & Forecast Explorer',
+        delayMs: 180,
+        accentColor: '#10b981',
+        styleId: 'demo-critical-css',
+        themeStorageKey: 'bos-demo-theme',
+      },
+    }),
     {
       name: 'stamp-pnl-explorer-version-manifest',
       async closeBundle() {

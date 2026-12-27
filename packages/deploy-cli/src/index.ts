@@ -51,6 +51,7 @@ export type {
 } from './verifyDeployment.ts';
 
 export * from './governanceExports.ts';
+export * from './config/index.ts';
 
 export {
   CLI_USAGE_TEXT,

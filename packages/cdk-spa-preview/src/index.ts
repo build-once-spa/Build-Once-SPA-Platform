@@ -13,6 +13,16 @@ export {
 } from './cloud/index.ts';
 export { CodeArtifactRegistryConstruct } from './CodeArtifactRegistryConstruct.ts';
 export type { CodeArtifactRegistryConstructProps } from './CodeArtifactRegistryConstruct.ts';
+export {
+  RUNTIME_CONFIG_SCHEMA_VERSION,
+  attachRuntimeConfigOverlayOutput,
+  createSignedRuntimeConfigOverlayArtifact,
+  emitRuntimeConfigOverlayArtifact,
+  verifySignedRuntimeConfigOverlayArtifact,
+  type CreateRuntimeConfigOverlayOptions,
+  type EmitRuntimeConfigOverlayResult,
+  type RuntimeConfigOverlayArtifact,
+} from './construct/index.ts';
 export { createViewerRequestFunctionCode } from './viewerRequestSource.ts';
 export type {
   CanaryRoutingConfig,

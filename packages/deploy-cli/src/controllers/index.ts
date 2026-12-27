@@ -9,3 +9,4 @@ export { checkQualityController } from './checkQualityController.ts';
 export { lintController } from './lintController.ts';
 export { coverageGateController } from './coverageGateController.ts';
 export { rfcScoreController } from './rfcScoreController.ts';
+export { configController } from './configController.ts';

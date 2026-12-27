@@ -1,0 +1,65 @@
+{
+  "name": "@build-once-spa/webpack",
+  "version": "0.1.0",
+  "description": "Zero-dependency Webpack 5 plugin (processAssets hook) pairing synchronous runtime __webpack_public_path__ bootstrap with bundler-agnostic app-shell transforms.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "imports": {
+    "#webpack-adapter/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "build": "tsc",
+    "test": "node --test src/__tests__/*.test.ts"
+  },
+  "dependencies": {
+    "@build-once-spa/runtime-base-path": "^0.1.2"
+  },
+  "peerDependencies": {
+    "webpack": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "webpack": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "webpack",
+    "spa",
+    "build-once",
+    "runtime-base-path",
+    "public-path",
+    "cloudfront",
+    "pr-preview"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform.git",
+    "directory": "packages/webpack-adapter"
+  },
+  "homepage": "https://github.com/build-once-spa/Build-Once-SPA-Platform#readme",
+  "bugs": {
+    "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform/issues"
+  },
+  "license": "MIT"
+}

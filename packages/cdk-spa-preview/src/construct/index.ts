@@ -9,4 +9,15 @@ export {
   createSpaDistributionBehaviors,
   type SpaDistributionBehaviorOptions,
 } from './createDistributionBehaviors.ts';
+export type * from './types.ts';
 export { createSpaCfnOutputs } from './createOutputs.ts';
+export {
+  RUNTIME_CONFIG_SCHEMA_VERSION,
+  attachRuntimeConfigOverlayOutput,
+  createSignedRuntimeConfigOverlayArtifact,
+  emitRuntimeConfigOverlayArtifact,
+  verifySignedRuntimeConfigOverlayArtifact,
+  type CreateRuntimeConfigOverlayOptions,
+  type EmitRuntimeConfigOverlayResult,
+  type RuntimeConfigOverlayArtifact,
+} from './runtimeConfigOverlay.ts';

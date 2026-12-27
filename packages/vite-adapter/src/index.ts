@@ -3,13 +3,19 @@ import {
   isPackagedAppRuntime,
   resolveBasePath,
   resolveStaticAssetUrl,
+  transformAppShellHtml,
 } from '@build-once-spa/runtime-base-path';
 import {
   DEFAULT_RESOLVER_GLOBAL,
   assertSafeIdentifier,
   createViteRuntimeBootstrapScript,
 } from './bootstrapScript.ts';
+import {
+  extractModulePreloadHrefs,
+  rewriteStaticPreloadTags,
+} from './htmlPreloadRewrite.ts';
 import type {
+  BuildOnceSpaViteOptions,
   BuildOnceVitePluginOptions,
   InstallViteAssetResolverOptions,
   ViteHtmlTagDescriptor,
@@ -20,6 +26,7 @@ import type {
 
 export { createViteRuntimeBootstrapScript };
 export type {
+  BuildOnceSpaViteOptions,
   BuildOnceVitePluginOptions,
   InstallViteAssetResolverOptions,
   ViteHtmlTagDescriptor,
@@ -52,20 +59,6 @@ export function createRenderBuiltUrl(
   };
 }
 
-function rewriteStaticPreloadTags(html: string, resolverName: string): string {
-  const withScripts = html.replace(
-    /<script\b[^>]*\btype=["']module["'][^>]*\bsrc=["']\.\/([^"']+\.js)["'][^>]*><\/script>/gi,
-    (_match, relPath: string) =>
-      `<script>(function(){var s=document.createElement('script');s.type='module';s.src=window.${resolverName}(${JSON.stringify(relPath)});document.head.appendChild(s);})();</script>`,
-  );
-
-  return withScripts.replace(
-    /<link\b[^>]*\brel=["']stylesheet["'][^>]*\bhref=["']\.\/([^"']+\.css)["'][^>]*\/?>/gi,
-    (_match, relPath: string) =>
-      `<script>(function(){var l=document.createElement('link');l.rel='stylesheet';l.href=window.${resolverName}(${JSON.stringify(relPath)});document.head.appendChild(l);})();</script>`,
-  );
-}
-
 /**
  * Drop-in Vite plugin enabling build-once runtime base-path resolution for
  * SPAs deployed to S3/CloudFront subpaths or packaged Smart TV containers.
@@ -89,8 +82,19 @@ export function buildOnceSpaVitePlugin(
       };
     },
     transformIndexHtml(html: string) {
+      let nextHtml = html;
+
+      if (options.appShell) {
+        const extractedPreloads = extractModulePreloadHrefs(html);
+        const mergedPreloads = [...(options.appShell.modulePreloads ?? []), ...extractedPreloads];
+        nextHtml = transformAppShellHtml(html, {
+          ...options.appShell,
+          ...(mergedPreloads.length > 0 ? { modulePreloads: mergedPreloads } : {}),
+        });
+      }
+
       return {
-        html: rewriteStaticPreloadTags(html, resolverName),
+        html: rewriteStaticPreloadTags(nextHtml, resolverName),
         tags: [{ tag: 'script', children: bootstrapScript, injectTo: 'head-prepend' }],
       };
     },

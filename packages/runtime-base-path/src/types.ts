@@ -82,3 +82,30 @@ export interface ZeroFlashBootShellOptions {
   /** Optional CSS accent color (`#hex`, `rgb(...)`, `hsl(...)`, or `var(--...)`) for the boot indicator. */
   accentColor?: string;
 }
+
+/** Supported build-time HTML app-shell injection strategies. */
+export type AppShellMode = 'prerender' | 'delayed' | 'canvas-only';
+
+/** Configuration for bundler-agnostic build-time app-shell and pre-paint HTML transformation. */
+export interface AppShellTransformOptions {
+  /** Shell strategy: `'prerender'` (0ms FCP HTML), `'delayed'` (180ms zero-flash shell), or `'canvas-only'` (theme pre-paint only). */
+  mode: AppShellMode;
+  /** CSS id selector for the mount root element (defaults to `'#app'`). */
+  rootSelector?: string;
+  /** Application label rendered inside the delayed boot shell (defaults to `'Application'`). */
+  label?: string;
+  /** Delay in milliseconds before revealing `[data-boot-shell]` in `'delayed'` mode (defaults to `180`). */
+  delayMs?: number;
+  /** Optional accent color for the delayed boot indicator dot. */
+  accentColor?: string;
+  /** Pre-rendered HTML fragment injected into the mount root when `mode === 'prerender'`. */
+  prerenderHtml?: string;
+  /** Optional critical CSS rules appended to the injected `<style>` tag. */
+  criticalCss?: string;
+  /** ID attribute assigned to the injected `<style>` tag (defaults to `'build-once-app-shell-css'`). */
+  styleId?: string;
+  /** Module script hrefs emitted as `<link rel="modulepreload">` tags inside `<head>`. */
+  modulePreloads?: readonly string[];
+  /** Optional `localStorage` key for synchronous pre-paint `data-theme` hydration. */
+  themeStorageKey?: string;
+}

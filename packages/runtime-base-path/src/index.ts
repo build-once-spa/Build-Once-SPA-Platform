@@ -26,6 +26,8 @@ export {
   renderZeroFlashBootShell,
 } from './bootShell.ts';
 
+export { APP_SHELL_MODES, transformAppShellHtml } from './appShellTransform.ts';
+
 export {
   DEFAULT_VERSION_LOADING_LABEL,
   DEFAULT_VERSION_MANIFEST_PATH,
@@ -37,6 +39,8 @@ export {
 
 export type {
   AppRedirectOptions,
+  AppShellMode,
+  AppShellTransformOptions,
   BasePathPattern,
   DocumentLike,
   GlobalRuntimeLike,
