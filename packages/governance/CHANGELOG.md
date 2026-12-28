@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.28.0
+
+### Minor Changes
+
+- 93e2774: Add reusable continuous-to-discrete quantizer (`createContinuousQuantizer`, `createUniformQuantizer`), configurable continuous arrow-first function lint (`lint.functions` / `RFC-001-PREFER-ARROW-FUNCTIONS`), and `pull_request.types` (`ready_for_review`, `edited`, `labeled`, `unlabeled`) across Platform workflows and governance scaffolds.
+
 ## 0.27.0
 
 ### Minor Changes
