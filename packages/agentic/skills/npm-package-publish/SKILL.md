@@ -24,11 +24,11 @@ Pass the registry via `--registry <url>` or `NPM_REGISTRY_URL` (never hardcode t
 ```bash
 # Plan all 14 @openclient/* component packages against a custom registry
 NPM_REGISTRY_URL=https://npm.pkg.github.com/ \
-  npm --prefix shared-browser-client-components run publish:plan
+  npm --prefix openwebclient run publish:plan
 
 # Dry-run topological publish (core/dom-utils -> atoms/platform/backend -> media/families -> components -> umbrella)
 NPM_REGISTRY_URL=http://127.0.0.1:4873/ \
-  npm --prefix shared-browser-client-components run publish:dry-run
+  npm --prefix openwebclient run publish:dry-run
 
 # Render a secret-free scoped .npmrc for composer consumption
 NPM_REGISTRY_URL=https://npm.pkg.github.com/ \
@@ -37,9 +37,9 @@ NPM_REGISTRY_URL=https://npm.pkg.github.com/ \
 
 ## 3. Adding or Modifying a Publishable `@openclient/*` Package
 
-1. Register the package in `shared-browser-client-components/src/packaging/packageSpecs.ts` (keep `<= 150 LOC`, zero cycles).
+1. Register the package in `openwebclient/src/packaging/packageSpecs.ts` (keep `<= 150 LOC`, zero cycles).
 2. Confirm `scripts/prepare-component-packages.ts` emits valid `dist/index.js` + `dist/index.d.ts`, `"sideEffects": false`, clean subpath exports (`@openclient/core/{consent,ssr,pwa,router,i18n}`, `@openclient/ui-ecosystem/{live-tv,music,books,admin,syncplay}`), and rewrites cross-package imports cleanly (`../domUtils.js` -> `@openclient/ui-kit/dom-utils`, `../../core/...` -> `@openclient/core/...`).
-3. Verify offline with a live local HTTP mock registry test (see `shared-browser-client-components/tests/packagePublishing.test.mjs` and `best-media-software-system-ever/src/release/__tests__/componentRegistry.test.mjs`):
+3. Verify offline with a live local HTTP mock registry test (see `openwebclient/tests/packagePublishing.test.mjs` and `best-media-software-system-ever/src/release/__tests__/componentRegistry.test.mjs`):
    - First `buildPublishPlan` -> marks all new versions `publish` in strict topological order.
    - Second `buildPublishPlan` after publish -> marks all existing versions `skip-existing` idempotently.
    - `resolveComposerComponentRegistry({ registryUrl, verifyOnRegistry: true })` -> `ok: true`, `missingOnRegistry: []`.
@@ -57,5 +57,5 @@ Before publishing packages or pushing new repos publicly:
 3. **Registry-Ingested Consumer Dependencies (`SHOULD` — Tier 2 Soft Heuristic):** Keep independent consumer repos on semver ranges (`^x.y.z`) installed via `npm install` against an injectable registry (local Verdaccio via `build-once-spa-platform/tools/verdaccio.config.yaml` for incremental dev; GitHub Packages / CodeArtifact / Artifactory / npmjs in CI/prod) instead of `file:../` links. Keep `.npmrc` gitignored and ship secret-free `.npmrc.example` templates; use `rewriteFileDepsForPublish` / `syncConsumerPackageDependencies` for automated syncs and confirm git author email matches the intended public identity.
 4. **Iterative Topological Publish-Before-Consume Rollout (`SHOULD` — Tier 2 Soft Heuristic):** Assume any unpublished internal package will fail downstream `npm ci` (`E404`) if referenced prematurely. Roll out iteratively in strict topological order until every internal package is published and CI-tested end-to-end:
    - **Layer 0 (`build-once-spa-platform`):** Ensure self-contained builds/typechecks and bundle any shared CI scripts (`lint`, `coverage-gate`, `check-quality`) inside published `@build-once-spa/*` packages (zero `../` sibling paths in downstream repos) → commit, pass CI, publish Layer 0, verify with `npm view`.
-   - **Layer 1 (`shared-browser-client-components`, `openclient-security-plane`):** Verify `npm ci` resolves published Layer 0 packages cleanly → pass standalone CI → publish Layer 1 (`@openclient/*` / `shared-browser-client-components`), verify with `npm view`.
+   - **Layer 1 (`openwebclient`, `openclient-security-plane`):** Verify `npm ci` resolves published Layer 0 packages cleanly → pass standalone CI → publish Layer 1 (`@openclient/*` / `shared-browser-client-components`), verify with `npm view`.
    - **Layer 2 (`best-media-software-system-ever`):** Verify `npm ci` resolves published Layer 0 + Layer 1 packages cleanly → pass full standalone CI (`typecheck`, `lint`, `coverage`, `build:all-targets`, `test:e2e`).

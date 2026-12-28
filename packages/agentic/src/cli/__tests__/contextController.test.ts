@@ -29,5 +29,15 @@ describe('agentic cli contextController', () => {
       },
     });
     assert.equal(ruleRes.ok, false);
+
+    const mineMissing = await handleAgenticContext({
+      command: 'context',
+      args: ['mine-signals'],
+      flags: {},
+      cwd: process.cwd(),
+      services: { loadGovernanceConfig },
+    });
+    assert.equal(mineMissing.statusCode, 400);
+    assert.equal(mineMissing.exitCode, 2);
   });
 });

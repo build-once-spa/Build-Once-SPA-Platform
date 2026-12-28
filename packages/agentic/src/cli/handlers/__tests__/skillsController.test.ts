@@ -48,6 +48,9 @@ describe('cli/handlers/skillsController (#442)', () => {
 
       const badSub = await handleAgenticSkills({ command: 'skills', args: ['bogus'], flags: {}, cwd: tmp, services });
       assert.equal(badSub.exitCode, 2);
+
+      const mined = await handleAgenticSkills({ command: 'skills', args: ['mine'], flags: { json: true }, cwd: tmp, services });
+      assert.equal(mined.statusCode, 200);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

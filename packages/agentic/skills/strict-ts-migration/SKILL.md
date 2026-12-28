@@ -56,7 +56,7 @@ Choose the right pattern per package type:
     detail: T,
   ): void
   ```
-- **Domain type files**: Put shared interfaces/contracts in dedicated `types.ts` files (`core/types.ts`, `platform/types.ts`, `backend/types.ts`, `media/types.ts`) and re-export types from each directory's `index.ts` barrel. Keep every file `<= 150 LOC` per RFC-001.
+- **Domain type files (`RFC-001 §7.1`)**: Follow the conditional ladder per feature/layer directory (retiring ad-hoc `*Types.ts` filenames): keep trivial/file-local types inline (no boilerplate empty `types.ts`); place shared/exported contracts (`<= 150 LOC`) in `<folder>/types.ts` re-exported from `<folder>/index.ts` (e.g., `core/types.ts`, `platform/types.ts`, `state/types.ts`); promote `> 150 LOC` contracts to `<folder>/types/<domain>.ts` + `<folder>/types/index.ts` and delete `<folder>/types.ts` (never keep both). Keep `types.ts` / `types/*.ts` strictly leaf-only (`type`, `interface`, `import type` only — zero runtime code).
 - **Unknown catch blocks & zero empty catches**: Narrow errors with `error instanceof Error ? error.message : String(error)`; never write silent empty `catch {}` blocks in production code (RFC-001 §8.2).
 - **ES2017-safe `Error` subclass `cause`**: Declare `readonly cause?: unknown;` and assign `if (cause !== undefined) this.cause = cause;` explicitly after `super(message)` rather than relying solely on ES2022 `super(message, { cause })`, which legacy Smart TV WebViews silently drop (RFC-001 §6.5 / RFC-003 §2.6).
 - **Toolchain pinning**: Keep a root `.nvmrc` aligned with `package.json` `"engines"` so `package-lock.json` stays deterministic across machines and CI (RFC-002 §2.4).

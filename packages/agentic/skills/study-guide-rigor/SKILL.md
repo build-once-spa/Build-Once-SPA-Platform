@@ -48,7 +48,7 @@ When asked to assess, poke holes in, or upgrade a study guide, evaluate every di
    - Always quote node labels containing parentheses, brackets, or punctuation: `id["Label (Detail)"]`.
    - Never embed HTML tags (`<br>`, `<b>`) inside Mermaid labels.
 6. **Repository isolation**:
-   - Guides under `ComputerScienceGuide/` must stay strictly self-contained and general—never reference personal portfolio repos (`build-once-spa-platform`, `shared-browser-client-components`, `best-media-software-system-ever`).
+   - Guides under `ComputerScienceGuide/` must stay strictly self-contained and general—never reference personal portfolio repos (`build-once-spa-platform`, `openwebclient`, `best-media-software-system-ever`).
 7. **Centered hero & `<kbd>` tab bar order**:
    - Place `# Title` first inside `<div align="center">`, followed by optional subtitle/badges, with `<kbd>` quick-nav tabs at the bottom of `<div align="center">` (never above `# Title`). Verify via `python3 <installed-skills-dir>/oss-docs-and-demos/scripts/audit_doc_hero.py`.
 

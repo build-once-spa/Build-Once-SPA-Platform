@@ -2,7 +2,7 @@
 name: modular-web-components
 description: >-
   Guides decomposing and authoring zero-framework, strict-TypeScript Custom
-  Elements (sbc-*) in shared-browser-client-components, wiring them into
+  Elements (sbc-*) in openwebclient, wiring them into
   granular @openclient/* packages, workbench bundling, composer views, and
   jellyfin-web-parity OSS docs. Use when adding or refactoring UI components.
 ---
@@ -44,7 +44,7 @@ Hard invariants:
 
 ## 3. `jellyfin-web`-Parity OSS Documentation Checklist
 
-Keep both `shared-browser-client-components` and `best-media-software-system-ever` aligned with:
+Keep both `openwebclient` and `best-media-software-system-ever` aligned with:
 - Centered hero order in every doc (`<div align="center">`): `# Title` -> `**Subtitle**` -> Shields.io badge row (`License: MIT`, counts, coverage) -> bold **`Jump to:`** clickable knowledge-anchor links (`→` / `↗`) directly below the badge row (verified via `audit_doc_hero.py`).
 - Root files: `README.md` (problem-first, prerequisites, supported targets matrix, clean Mermaid diagram with **zero HTML tags** like `<br/>`), `CODEBASE_TOUR.md`, `DEMO.md`, `CONTRIBUTING.md`, `SECURITY.md` (human-validated PoC policy), `CODE_OF_CONDUCT.md`.
 - `docs/`: `architecture.md`, `directory-structure.md`, `testing-and-ci.md`, `localization.md`.

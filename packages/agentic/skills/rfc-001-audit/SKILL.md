@@ -9,7 +9,7 @@ description: >-
 
 # RFC-001 Code Quality & Architecture Audit
 
-Governing specification: `engineering-rfcs/rfcs/rfc-001/README.md` (RFC-001 v2.20 multi-file hub + 5 normative chapters; manifest `v2.49` (`98` active rules: `43` static mechanical + `55` semantic, plus `15` aliases)).
+Governing specification: `engineering-rfcs/rfcs/rfc-001/README.md` (RFC-001 v2.20 multi-file hub + 7 chapters; manifest `v2.50`, `100` rules: `45` mechanical / `55` semantic).
 
 ## 1. Run the Automated Gate First
 
@@ -42,6 +42,23 @@ Useful flags:
    - **Zero direct `process.env.*` reads inside `controllers/`** (§6.6 Middleware-DI).
    - **Legacy-safe `Error.cause` assignment** (`this.cause = ...` rather than relying solely on ES2022 `super(msg, { cause })` in browser/legacy libraries, §6.5 / RFC-003 §2.6).
    - **Zero `autoUpdate: true` coverage threshold mutation** in test/Vite configs (§10.4).
+10. **Feature / domain-level type modules (RFC-001 §7.1 `RFC-001-DOMAIN-TYPE-MODULES`)**:
+   - Place shared/exported folder contracts in a leaf-only `<folder>/types.ts` (`<= 150 LOC`, re-exported via `index.ts`) or promote to `<folder>/types/` (`> 150 LOC`), never keeping empty boilerplate `types.ts`, ad-hoc `*Types.ts` suffixes, sibling `types.ts` + `types/`, or runtime logic inside type modules.
+11. **Behavioral 1:1 mirrored unit tests & `coverage.includes` completeness (`#358` — RFC-001 §10)**:
+   - Every behavioral module `<dir>/<name>.ts` under `lint.structure.sourceRoots` must have `<dir>/__tests__/<name>.test.ts` (deterministic exemptions: `index.ts`, `types.ts`, `*.d.ts`, integration-tested `main.ts`, and pure static `*Data.ts`/`*Styles.ts` catalogs validated by folder contract tests).
+   - `coverage.includes` in `build-once-spa.config.ts` must cover every active non-CLI directory under `sourceRoots` (no silent layer omissions).
+12. **Node `package.json` `"imports"` `#...` subpaths & `../../` ban (`#359` — RFC-001 §7.1)**:
+   - Enforce `maxRelativeDepth: 1` (keep `./` and `../` inside self-contained folders/tests; ban `../../` or deeper parent ladders).
+   - Require `#...` imports to map to declared `package.json` `"imports"` entries (or use `@scope/pkg`) and forbid compiler-only `tsconfig.json` `paths`/`baseUrl` in Node type-stripping or publishable npm repos.
+13. **Composition-root defaults & env boundary (`#152` — RFC-004 §4.7)**:
+   - Repo/org/account/owner/region defaults live strictly in a named composition-root defaults module (`defaults.ts` / entrypoint) with documented override seams; `process.env` reads stay at the composition-root/entrypoint boundary (never in `controllers/` or reusable modules), and reusable libraries/stacks require injected identifiers.
+14. **Living package README & relative link sync (`#150`)**:
+   - Package `README.md` must document all public `package.json` `exports`/subpaths and major source suites (e.g., store, signals, CLI commands), and active architecture/guide Markdown links and `src/...` path references must resolve to current files and headings.
+15. **Feature-first browser SPA `src/` topology & layer boundaries (`RFC-001 §7.1.1`, `RFC-001-SPA-SRC-TOPOLOGY`, `RFC-001-SPA-LAYER-BOUNDARIES`, `#367`)**:
+   - When a repository opts into `lint.structure.spaSrcTopology` (`mode: 'off'` default → `'audit'` → `'enforce'`), verify configured SPA roots (`roots`, default `['src']`) contain only `app/`, `routes/`, `features/`, `components/`, `shared/`, optional `assets/`, `__tests__/`, `__fixtures__/`, plus root `index.ts` + `main.ts` (or documented `allowedRootDirs`/`allowedRootFiles`/`rfc-allow` exceptions with linked sunset issues).
+   - Check `index.ts`/`main.ts` presence, per-route and per-feature `index.ts` barrels, one screen per `routes/<route-name>/` (no sibling route imports), feature façade-only imports (`features/<domain>/index.ts`, no deep cross-feature imports), one-way `app → routes → features → components → shared` imports, `shared/` external-only imports, `main.ts → app/` only, and `index.ts` re-exports only.
+16. **Curated directory landing READMEs (`RFC-001 §15.6`, `RFC-001-DIRECTORY-LANDING-README`, `#159`)**:
+   - Flag missing landing `README.md` only in applicable user-browsable doc/hub directories (`docs/` quadrants, `docs/post-mortems/`, RFC/ADR indexes, curated package/module collections, complex source domains without parent coverage); exempt generated, leaf-asset, archive, test/fixture, helper, empty, and trivial one-file folders. Landing pages state purpose, relative-link contents index, brief usage/contribution guidance, and `Where to Go Next` where appropriate without duplicating child prose (exemplar: `engineering-rfcs/docs/post-mortems/README.md`).
 
 ## 3. Refactoring Playbook (When Violations Are Found)
 
