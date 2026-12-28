@@ -1,9 +1,11 @@
 import {
   SbcGlossaryTerm,
   bindGlossaryTooltips,
+  normalizeGlossaryKey,
   type GlossaryDictionary,
   type GlossaryEntry,
-} from '@openwebclient/ui-kit/glossary';
+} from '@openwebclient/ui-chrome/glossary';
+import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 
 /** Minimal input shape for converting domain glossary lists into a `GlossaryDictionary`. */
 export interface DemoGlossaryInput {
@@ -14,21 +16,13 @@ export interface DemoGlossaryInput {
   readonly aliases?: readonly string[];
 }
 
-function escapeGlossaryHtml(raw: string): string {
-  return raw
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-/** Converts a readonly array of plain-English glossary items into an `@openwebclient/ui-kit` dictionary. */
+/** Converts a readonly array of plain-English glossary items into an `@openwebclient/ui-chrome` dictionary. */
 export function buildGlossaryDictionary(
   items: ReadonlyArray<DemoGlossaryInput>,
 ): GlossaryDictionary {
   const dict: Record<string, GlossaryEntry> = {};
   for (const item of items) {
-    const key = item.term.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const key = normalizeGlossaryKey(item.term);
     dict[key] = Object.freeze({
       term: item.term,
       definition: item.plainLanguage,
@@ -86,10 +80,10 @@ export function renderDemoGlossaryPanel(
 ): string {
   const entries = Object.values(dict);
   return `
-    <details class="panel glossary-panel" id="demo-glossary" data-glossary-skip="true" aria-label="${escapeGlossaryHtml(title)}">
+    <details class="panel glossary-panel" id="demo-glossary" data-glossary-skip="true" aria-label="${escapeHtml(title)}">
       <summary class="glossary-summary">
         <span class="glossary-summary-copy">
-          <strong>${escapeGlossaryHtml(title)}</strong> — ${escapeGlossaryHtml(subtitle)} (${entries.length} terms)
+          <strong>${escapeHtml(title)}</strong> — ${escapeHtml(subtitle)} (${entries.length} terms)
         </span>
         <span class="http-pill glossary-toggle-pill">
           <span class="disclosure-expand-label">Click to Expand</span>
@@ -102,13 +96,13 @@ export function renderDemoGlossaryPanel(
             (entry) => `
           <div class="glossary-card">
             <div class="glossary-term">
-              <strong>${escapeGlossaryHtml(entry.term)}</strong>${
+              <strong>${escapeHtml(entry.term)}</strong>${
                 entry.formalExpansion
-                  ? ` <span class="glossary-formal">— ${escapeGlossaryHtml(entry.formalExpansion)}</span>`
+                  ? ` <span class="glossary-formal">— ${escapeHtml(entry.formalExpansion)}</span>`
                   : ''
               }
             </div>
-            <div class="glossary-plain">${escapeGlossaryHtml(entry.definition)}</div>
+            <div class="glossary-plain">${escapeHtml(entry.definition)}</div>
           </div>`,
           )
           .join('')}

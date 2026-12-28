@@ -1,4 +1,5 @@
 import { parseQuery, syncQueryParam } from '@build-once-spa/client-router';
+import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import type { RolePerspectiveId, RolePerspectiveTab } from '../layout-dogfood/types.ts';
 
 /** Browser localStorage key persisting the selected stakeholder persona lens across demos. */
@@ -16,10 +17,6 @@ const LENS_ALIASES: Readonly<Record<string, RolePerspectiveId>> = Object.freeze(
   'academic-researcher': 'academic-researcher',
   researcher: 'academic-researcher',
 });
-
-function escapeLensHtml(raw: string): string {
-  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 /** Normalizes a URL query or storage lens token (including friendly aliases) to a valid RolePerspectiveId. */
 export function parseLensParam(raw: string | null | undefined): RolePerspectiveId | null {
@@ -80,12 +77,12 @@ export function renderHeroLensStrip(
         <div class="hero-lens-pills" role="tablist" aria-label="Quick Stakeholder Lens Switcher">
           ${tabs.map((tab) => {
             const on = tab.id === active.id;
-            return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="hero-lens-btn${on ? ' active' : ''}" data-hero-lens-tab="${escapeLensHtml(tab.id)}">${escapeLensHtml(tab.label)}</button>`;
+            return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="hero-lens-btn${on ? ' active' : ''}" data-hero-lens-tab="${escapeHtml(tab.id)}">${escapeHtml(tab.label)}</button>`;
           }).join('')}
         </div>
       </div>
       <p class="hero-lens-callout" id="hero-lens-callout" aria-live="polite">
-        <strong>Why this matters to a ${escapeLensHtml(active.label)}:</strong> ${escapeLensHtml(active.headline)}
+        <strong>Why this matters to a ${escapeHtml(active.label)}:</strong> ${escapeHtml(active.headline)}
       </p>
     </section>`;
 }

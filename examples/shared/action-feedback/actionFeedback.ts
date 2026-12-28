@@ -1,3 +1,4 @@
+import { yieldToNextPaint } from '@openwebclient/ui-chrome/chrome';
 import { formatActionStamp, setActionStatus } from './actionStatus.ts';
 import type {
   ActionButtonLike,
@@ -50,19 +51,13 @@ function applyButtonState(button: ActionButtonLike | null, state: ActionUiState,
 }
 
 function defaultScheduleAfterPaint(task: () => void): void {
-  if (typeof requestAnimationFrame === 'function' && typeof setTimeout === 'function') {
-    requestAnimationFrame(() => {
+  void yieldToNextPaint().then(() => {
+    if (typeof setTimeout === 'function') {
       setTimeout(task, 0);
-    });
-    return;
-  }
-
-  if (typeof setTimeout === 'function') {
-    setTimeout(task, 0);
-    return;
-  }
-
-  task();
+      return;
+    }
+    task();
+  });
 }
 
 function resolveFocus(binding: FocusBinding): ActionButtonLike | null {

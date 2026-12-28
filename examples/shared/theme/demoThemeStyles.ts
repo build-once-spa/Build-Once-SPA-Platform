@@ -1,5 +1,7 @@
+import { SBC_LIGHT_THEME_CSS } from '@openwebclient/ui-tokens/theme';
+
 /** Shared theme-toggle button chrome and high-contrast Light Theme (`:root[data-theme="light"]`) overrides across all 4 demos. */
-export const DEMO_LIGHT_THEME_STYLES = `
+export const DEMO_LIGHT_THEME_STYLES = `${SBC_LIGHT_THEME_CSS}
   .theme-toggle-btn {
     min-width: 36px; width: 36px; min-height: 36px; height: 36px; padding: 0;
     border-radius: 9px; justify-content: center; align-items: center; flex-shrink: 0;

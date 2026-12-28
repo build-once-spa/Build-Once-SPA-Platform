@@ -1,9 +1,14 @@
-import { prefersLightColorScheme } from '../platform/index.ts';
+import {
+  applyDisplayTheme,
+  resolveInitialTheme,
+  toggleTheme,
+  type SbcThemeMode,
+} from '@openwebclient/ui-tokens/theme';
 
 export { DEMO_LIGHT_THEME_STYLES } from './demoThemeStyles.ts';
 
 /** Supported display color themes across all Build-Once-SPA-Platform live demos. */
-export type DemoTheme = 'dark' | 'light';
+export type DemoTheme = SbcThemeMode;
 
 /** Browser localStorage key persisting the user's selected Dark/Light demo theme. */
 export const DEMO_THEME_STORAGE_KEY = 'bos-demo-theme';
@@ -14,50 +19,24 @@ const SUN_ICON =
 const MOON_ICON =
   '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
 
-function readStoredTheme(): DemoTheme | null {
-  try {
-    if (typeof localStorage === 'undefined') return null;
-    const saved = localStorage.getItem(DEMO_THEME_STORAGE_KEY);
-    return saved === 'light' || saved === 'dark' ? saved : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Resolves the initial display theme from `<html data-theme>`, `localStorage`, or system preference. */
+/** Resolves the initial display theme from `<html data-theme>`, `localStorage`, or system preference via `@openwebclient/ui-tokens`. */
 export function resolveInitialDemoTheme(): DemoTheme {
   if (typeof document !== 'undefined') {
     const attr = document.documentElement?.getAttribute('data-theme');
     if (attr === 'light' || attr === 'dark') return attr;
   }
 
-  const stored = readStoredTheme();
-  if (stored) return stored;
-
-  return prefersLightColorScheme() ? 'light' : 'dark';
+  return resolveInitialTheme(DEMO_THEME_STORAGE_KEY);
 }
 
-/** Applies `data-theme` on `document.documentElement` and persists the selection to `localStorage`. */
+/** Applies `data-theme` on `document.documentElement`, `--sbc-*` light tokens, and `localStorage` via `@openwebclient/ui-tokens`. */
 export function applyDemoTheme(theme: DemoTheme): DemoTheme {
-  if (typeof document !== 'undefined' && document.documentElement) {
-    document.documentElement.setAttribute('data-theme', theme);
-  }
-
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(DEMO_THEME_STORAGE_KEY, theme);
-    }
-  } catch {
-    return theme;
-  }
-
-  return theme;
+  return applyDisplayTheme(theme, DEMO_THEME_STORAGE_KEY);
 }
 
-/** Flips the active display theme between `'dark'` and `'light'` and persists the new selection. */
+/** Flips the active display theme between `'dark'` and `'light'` and persists the new selection via `@openwebclient/ui-tokens`. */
 export function toggleDemoTheme(): DemoTheme {
-  const next: DemoTheme = resolveInitialDemoTheme() === 'light' ? 'dark' : 'light';
-  return applyDemoTheme(next);
+  return toggleTheme(DEMO_THEME_STORAGE_KEY);
 }
 
 /** Returns the monochrome 1.75px-stroke SVG icon representing the theme action target (sun in dark, moon in light). */

@@ -1,7 +1,8 @@
+import { sampleContinuousScaleSteps } from '@openwebclient/ui-chrome/layout';
 import { scaleToContainerWidth, type DisplayMatrixController } from '../display-matrix/index.ts';
 import type { ContainmentSweepResult, DogfoodRootLike } from './types.ts';
 
-const SWEEP_SCALES: readonly number[] = [0, 0.25, 0.5, 0.75, 1];
+const SWEEP_SCALES: ReadonlyArray<number> = sampleContinuousScaleSteps(5).map((step) => step.scale);
 
 function countDomBoxViolations(rootEl: Pick<DogfoodRootLike, 'querySelectorAll'>): number {
   let violations = 0;

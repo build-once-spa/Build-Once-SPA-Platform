@@ -1,61 +1,35 @@
+import {
+  DEFAULT_SCALE_RANGE,
+  DISPLAY_LAYOUT_MATRIX as UI_CHROME_DISPLAY_LAYOUT_MATRIX,
+} from '@openwebclient/ui-chrome/layout';
 import type { DisplayLayoutMode, DisplayLayoutSpec } from './types.ts';
 
 /** Minimum container width (px) corresponding to continuous dogfooding scale 0.0. */
-export const DISPLAY_SCALE_MIN_WIDTH = 320;
+export const DISPLAY_SCALE_MIN_WIDTH = DEFAULT_SCALE_RANGE.minWidth;
 
 /** Maximum container width (px) corresponding to continuous dogfooding scale 1.0. */
-export const DISPLAY_SCALE_MAX_WIDTH = 1920;
+export const DISPLAY_SCALE_MAX_WIDTH = DEFAULT_SCALE_RANGE.maxWidth;
+
+function toDemoLayoutSpec(mode: DisplayLayoutMode): DisplayLayoutSpec {
+  const preset = UI_CHROME_DISPLAY_LAYOUT_MATRIX[mode];
+  return Object.freeze({
+    mode,
+    navChrome: preset.navChrome,
+    gridColumns: preset.gridColumns,
+    density: preset.density,
+    heroDensity: preset.heroDensity === 'cinema' ? 'standard' : preset.heroDensity,
+    minHitTargetPx: preset.minHitTargetPx,
+  });
+}
 
 /** Pure deterministic lookup table mapping each DisplayLayoutMode to its structural layout contract. */
 export const DISPLAY_LAYOUT_MATRIX: Readonly<Record<DisplayLayoutMode, DisplayLayoutSpec>> = Object.freeze({
-  'tv-10ft': Object.freeze({
-    mode: 'tv-10ft',
-    navChrome: 'collapsed-rail',
-    gridColumns: 4,
-    density: 'spacious',
-    heroDensity: 'standard',
-    minHitTargetPx: 48,
-  }),
-  'tv-compact': Object.freeze({
-    mode: 'tv-compact',
-    navChrome: 'collapsed-rail',
-    gridColumns: 3,
-    density: 'comfortable',
-    heroDensity: 'standard',
-    minHitTargetPx: 48,
-  }),
-  'mobile-compact': Object.freeze({
-    mode: 'mobile-compact',
-    navChrome: 'bottom-bar',
-    gridColumns: 1,
-    density: 'compact',
-    heroDensity: 'compact',
-    minHitTargetPx: 44,
-  }),
-  'tablet-split': Object.freeze({
-    mode: 'tablet-split',
-    navChrome: 'top-bar-drawer',
-    gridColumns: 2,
-    density: 'comfortable',
-    heroDensity: 'standard',
-    minHitTargetPx: 44,
-  }),
-  'desktop-standard': Object.freeze({
-    mode: 'desktop-standard',
-    navChrome: 'top-bar',
-    gridColumns: 3,
-    density: 'comfortable',
-    heroDensity: 'standard',
-    minHitTargetPx: 40,
-  }),
-  'desktop-wide': Object.freeze({
-    mode: 'desktop-wide',
-    navChrome: 'top-bar',
-    gridColumns: 4,
-    density: 'spacious',
-    heroDensity: 'standard',
-    minHitTargetPx: 40,
-  }),
+  'tv-10ft': toDemoLayoutSpec('tv-10ft'),
+  'tv-compact': toDemoLayoutSpec('tv-compact'),
+  'mobile-compact': toDemoLayoutSpec('mobile-compact'),
+  'tablet-split': toDemoLayoutSpec('tablet-split'),
+  'desktop-standard': toDemoLayoutSpec('desktop-standard'),
+  'desktop-wide': toDemoLayoutSpec('desktop-wide'),
 });
 
 /** Type guard verifying whether an arbitrary string is a valid DisplayLayoutMode. */

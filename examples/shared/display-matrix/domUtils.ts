@@ -1,3 +1,4 @@
+export { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import type { parseLayoutQueryParams } from './displayMatrix.ts';
 import type {
   ContainerDimensions,
@@ -87,14 +88,4 @@ export function resolveInitialStrictFlag(
   if (query.requestedAuto) return true;
   if (query.strictFlag !== null) return query.strictFlag;
   return query.mode === null && query.scale01 === null;
-}
-
-/** Escapes HTML special characters (`&`, `<`, `>`, `"`, `'`) for safe string template rendering across SPAs. */
-export function escapeHtml(raw: string): string {
-  return String(raw)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }
