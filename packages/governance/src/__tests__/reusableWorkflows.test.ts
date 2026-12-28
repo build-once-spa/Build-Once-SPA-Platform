@@ -97,7 +97,8 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.match(dag, /needs: \[shared-build\]/);
     assert.match(dag, /deploy-firebase-preview:/);
     assert.match(dag, /needs: \[shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth\]/);
-    assert.match(dag, /needs: \[typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth, deploy-firebase-preview\]/);
+    assert.match(dag, /pr-quality-and-security-gate:\n\s+name: PR Policy\n\s+if:/);
+    assert.doesNotMatch(dag, /pr-quality-and-security-gate:\n\s+name: PR Policy\n\s+needs:/);
   });
 
   it('reusable-npm-publish parameterizes topological publishing and parallel verification cleanly', () => {
