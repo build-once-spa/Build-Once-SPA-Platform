@@ -19,6 +19,16 @@
       "@openclient/source": "./src/evals/index.ts",
       "types": "./dist/evals/index.d.ts",
       "import": "./dist/evals/index.js"
+    },
+    "./templates": {
+      "@openclient/source": "./src/templates/index.ts",
+      "types": "./dist/templates/index.d.ts",
+      "import": "./dist/templates/index.js"
+    },
+    "./workspace": {
+      "@openclient/source": "./src/workspace/index.ts",
+      "types": "./dist/workspace/index.d.ts",
+      "import": "./dist/workspace/index.js"
     }
   },
   "imports": {

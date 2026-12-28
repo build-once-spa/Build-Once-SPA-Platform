@@ -58,6 +58,10 @@ export { formatSkillMiningMarkdown, mineConversationSkills } from './skills/mine
 export { WORKFLOW_SIGNATURES } from './skills/miner/workflowSignatures.ts';
 export type { MinedLogEntry, RedactionCounts, SessionReadResult, SessionSourceKind, SkillCandidate, SkillMinerOptions, SkillMiningReport, SkillTargetHome, WorkflowSignature } from './skills/miner/types.ts';
 export type { BundledSkillEntry, BundledSkillsManifest, InstallBundledSkillsOptions, InstallBundledSkillsReport } from './skills/types.ts';
+export { DEFAULT_MODEL_COST_RULES, DEFAULT_MODEL_ROLE_TIERS, checkModelGuideDrift, renderModelGuideTemplate } from './templates/modelGuideTemplate.ts';
+export { DEFAULT_TASK_RUNBOOK_ENTRIES, DEFAULT_TASK_RUNBOOK_VARIABLES, checkTaskRunbookDrift, renderTaskRunbookTemplate } from './templates/taskRunbookTemplate.ts';
+export { checkTemplateDrift, sanitizeTemplateText, substituteTemplatePlaceholders, validateRenderedTemplate } from './templates/templateRenderer.ts';
+export type { ModelCostRoutingRule, ModelGuideTemplateConfig, ModelRoleTierOverlay, RenderedTemplateResult, TaskRunbookEntry, TaskRunbookTemplateConfig, TemplateCostTier, TemplateDataClass, TemplateDriftResult, TemplateSectionOverlay, TemplateValidationCode, TemplateValidationFinding } from './templates/types.ts';
 export { renderFocusedTaskAdapter, renderToolFloorAdapterSection, type RenderFocusedTaskAdapterInput, type RenderedFocusedTaskAdapter } from './toolFloor/focusedAdapter.ts';
 export { createFilteredMcpServer, type FilteredMcpServer, type FilteredMcpServerOptions, type McpJsonRpcRequest, type McpJsonRpcResponse } from './toolFloor/mcpToolFloorFilter.ts';
 export { DEFAULT_TOOL_FLOOR_PROFILES, evaluateMcpToolAccess, filterMcpToolsForTaskClass, resolveToolFloorProfile } from './toolFloor/toolFloorPolicy.ts';
@@ -65,3 +69,6 @@ export type { FilteredMcpToolsResult, McpToolDescriptor, ToolAccessDecision, Too
 export { computeAdaptivePollDelayMs, DEFAULT_ADAPTIVE_POLL_CONFIG, isFailedCheckBucket, isPendingCheckBucket, resolveAdaptivePollConfig, type AdaptivePollConfig } from './watch/adaptivePoll.ts';
 export type { GhCommandResult, GhCommandRunner, PrCheckSnapshot, WatchChecksClassification, WatchChecksOptions, WatchChecksResult } from './watch/types.ts';
 export { compactFailedLog, createGhCommandRunner, watchPullRequestChecks } from './watch/watchChecks.ts';
+export type { AiContextWorkspaceConfig, NormalizedWorkspaceConfig, WorkspaceByteMetrics, WorkspaceCommandEntry, WorkspaceFindingSeverity, WorkspaceGateOverlay, WorkspaceGateStage, WorkspaceGenerateOptions, WorkspaceGeneratedFiles, WorkspaceGenerationResult, WorkspaceRelativeLink, WorkspaceRepoEntry, WorkspaceRepoTier, WorkspaceRuleOverlay, WorkspaceToolchainConfig, WorkspaceValidationCode, WorkspaceValidationFinding } from './workspace/types.ts';
+export { checkWorkspaceDeterminism, generateWorkspaceContext } from './workspace/workspaceGenerator.ts';
+export { DEFAULT_WORKSPACE_L0_MAX_BYTES, DEFAULT_WORKSPACE_MODULE_MAX_BYTES, normalizeWorkspaceConfig, validateWorkspaceConfig } from './workspace/workspaceSchema.ts';
