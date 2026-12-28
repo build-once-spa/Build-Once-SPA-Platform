@@ -25,9 +25,25 @@ description: Ticket-first flow, human gates, visible work logs, merge queues, ha
 <!-- rule:RFC-006-HANDOFF-LEDGER -->
 ## Visible progress & handoffs
 
-- Emit 3-line `Running`/`Why`/`Next` summaries before material tool calls and report milestones as `Checkpoint # - title` with separate `Running`, `Why`, `Result/evidence`, and `Next` bold lines separated by `---` delimiters (`MUST`; trivial Q&A exempt); include executed script links and command summaries without fabricating progress.
+- Emit `**Running:**` (exact command or clickable script path), `**Why:**` (brief approach/reasoning before acting), and `**Next:**` summaries before tool calls, and report milestones as `Checkpoint # - title` with `**Result/evidence:**` reporting per-command observed outputs, separated by `---` delimiters (`MUST` for collapsed TUI harness parity); never fabricate progress.
 - Link every concrete reference on first occurrence (issues, PRs, files, RFC sections, commits, URLs) with clickable links; keep URLs/commands flush-left and never embed secrets.
 - Keep session state in an L4 handoff ledger outside the always-loaded core; refresh it at model switch, compaction, handback, session end, and `<= 24h` during active waves, declaring one writer per working tree (`RFC-006-COLLAB-CLAIMS`).
+
+<!-- rule:RFC-004-CHECKPOINT-GATE -->
+## Pre-tool checkpoint gate (`CORE-CHECKPOINT-GATE`)
+
+- **Scope (`MUST`):** Applies to every turn that issues `>= 1` tool call, explicitly including read-only investigation, repository audits, and ticket drafting. **Only zero-tool answers are exempt.**
+- **Parallel batch rule:** Emit **one** `**Running:**` / `**Why:**` / `**Next:**` block before dispatching a parallel batch of tool calls; do not repeat it per call inside the same batch.
+- **Binary pre-send check:** Does this turn invoke any tool?
+  - **YES** → emit `**Running:**` / `**Why:**` / `**Next:**` before calling tools.
+  - **NO** (zero tools called) → exempt.
+- **Example:**
+
+```markdown
+**Running:** Reading router config and hook specs in parallel
+**Why:** Confirm entrypoint contracts before designing edits
+**Next:** Draft the modular implementation plan
+```
 
 <!-- rule:RFC-004-WORKSTATION-TEARDOWN-HYGIENE -->
 ## Workstation hygiene

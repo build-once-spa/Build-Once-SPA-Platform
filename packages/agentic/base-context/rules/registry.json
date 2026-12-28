@@ -135,6 +135,19 @@
       "anchor": "RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY"
     },
     {
+      "id": "CORE-CHECKPOINT-GATE",
+      "scope": "global",
+      "tier": "MUST",
+      "title": "Pre-Tool Running/Why/Next Checkpoint Gate for All Tool-Using Turns",
+      "cues": [
+        "ALWAYS",
+        "PRE-EDIT",
+        "PRE-VERIFY"
+      ],
+      "module": "collaboration-worklog",
+      "anchor": "RFC-004-CHECKPOINT-GATE"
+    },
+    {
       "id": "BASE-PARALLEL-EXECUTION-11",
       "scope": "global",
       "tier": "SHOULD",
