@@ -1,5 +1,6 @@
 import type {
   ResolvedLintEmptyDirsConfig,
+  ResolvedLintFunctionsConfig,
   ResolvedLintSiblingPathsConfig,
   ResolvedLintStrictHygieneConfig,
 } from '../types/lintPolicy.ts';
@@ -86,6 +87,21 @@ export const DEFAULT_STRICT_HYGIENE_CONFIG: ResolvedLintStrictHygieneConfig = {
   allowedFiles: [],
 };
 
+/** Default arrow-first function policy (`mode: 'off'` opt-in, default strictness `0.75` preserving structural cases). */
+export const DEFAULT_FUNCTIONS_CONFIG: ResolvedLintFunctionsConfig = {
+  mode: 'off',
+  strictness: 0.75,
+  allowedCases: {
+    classMethods: true,
+    generators: true,
+    overloads: true,
+    assertsPredicates: true,
+    explicitThisParam: true,
+    legacyCompatGlobs: [],
+  },
+  allowedFiles: [],
+};
+
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */
 export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   skipDirs: ['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage'],
@@ -105,5 +121,6 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   emptyDirs: DEFAULT_EMPTY_DIRS_CONFIG,
   siblingPaths: DEFAULT_SIBLING_PATHS_CONFIG,
   strictHygiene: DEFAULT_STRICT_HYGIENE_CONFIG,
+  functions: DEFAULT_FUNCTIONS_CONFIG,
   structure: DEFAULT_STRUCTURE_CONFIG,
 };

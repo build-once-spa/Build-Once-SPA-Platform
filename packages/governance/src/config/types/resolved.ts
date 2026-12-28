@@ -5,6 +5,7 @@ import type { GovernancePresetName } from './governance.ts';
 import type { PriorityScoreConfig, ProjectBoardSyncConfig } from './ticketSync.ts';
 import type {
   ResolvedLintEmptyDirsConfig,
+  ResolvedLintFunctionsConfig,
   ResolvedLintSiblingPathsConfig,
   ResolvedLintStrictHygieneConfig,
 } from './lintPolicy.ts';
@@ -38,6 +39,7 @@ export interface ResolvedGovernanceConfig {
     readonly emptyDirs: ResolvedLintEmptyDirsConfig;
     readonly siblingPaths: ResolvedLintSiblingPathsConfig;
     readonly strictHygiene: ResolvedLintStrictHygieneConfig;
+    readonly functions: ResolvedLintFunctionsConfig;
     readonly structure: ResolvedLintStructureConfig;
   };
   readonly coverage: {

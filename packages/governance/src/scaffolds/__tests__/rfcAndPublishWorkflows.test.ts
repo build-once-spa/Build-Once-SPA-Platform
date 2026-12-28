@@ -6,6 +6,7 @@ describe('rfcAndPublishWorkflows', () => {
   it('renders RFC compliance workflow and scoped npm publish workflow', () => {
     const rfcYaml = renderRfcComplianceWorkflow({ configPath: 'build-once-spa.config.ts', rfcRef: 'v2.48', allFiles: true });
     assert.match(rfcYaml, /^name: RFC Gate$/m);
+    assert.match(rfcYaml, /types: \[opened, synchronize, reopened, ready_for_review, edited\]/);
     assert.match(rfcYaml, /rfc-ref: v2\.48/);
     assert.match(rfcYaml, /all-files: true/);
     assert.match(rfcYaml, /reusable-rfc-compliance\.yml@main/);

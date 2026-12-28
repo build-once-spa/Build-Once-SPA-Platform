@@ -104,7 +104,7 @@ export function renderBuildOnceDeliveryWorkflow(cfg: RepoBuildOnceDeliveryScaffo
     '    branches: [main]',
     '  pull_request:',
     '    branches: [main]',
-    '    types: [opened, synchronize, reopened, closed]',
+    '    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed]',
     '  workflow_dispatch:',
     '',
     'concurrency:',

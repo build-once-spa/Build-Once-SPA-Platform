@@ -7,6 +7,7 @@ export {
 export {
   DEFAULT_DEPENDENCY_DEPTH_CONFIG,
   DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
+  DEFAULT_FUNCTIONS_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
   DEFAULT_STRICT_HYGIENE_CONFIG,
   DEFAULT_STRUCTURE_CONFIG,
@@ -24,7 +25,15 @@ export type {
   ResolvedLintUnusedSymbolsConfig,
   ResolvedLintUpwardImportDepthConfig,
 } from '../config/types/encapsulationPolicy.ts';
-export type { LintStrictHygieneConfig, ResolvedLintStrictHygieneConfig, StrictHygieneMode } from '../config/types/lintPolicy.ts';
+export type {
+  LintFunctionCasesConfig,
+  LintFunctionsConfig,
+  LintStrictHygieneConfig,
+  ResolvedLintFunctionCasesConfig,
+  ResolvedLintFunctionsConfig,
+  ResolvedLintStrictHygieneConfig,
+  StrictHygieneMode,
+} from '../config/types/lintPolicy.ts';
 export type {
   DirectoryLandingReadmeExemption,
   DirectoryLandingReadmesMode,
@@ -107,3 +116,8 @@ export { collectExportedSymbolsFromEntry } from './granularImports/subpathExport
 export { createSubpathLookupCache, getPackageSubpathIndex, lookupUniqueSubpathForSymbol } from './granularImports/subpathLookup.ts';
 export type { PackageSubpathIndex, SubpathLookupCache } from './granularImports/subpathLookup.ts';
 export { checkWorkflowStageDag } from './workflowDagCheck.ts';
+export {
+  checkPreferArrowFunctions,
+  resolveArrowStrictnessTiers,
+  type ArrowEnforcementTier,
+} from './v254/preferArrowFunctionsCheck.ts';

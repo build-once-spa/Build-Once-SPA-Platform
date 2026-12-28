@@ -1,5 +1,4 @@
 import type { GovernanceConfig } from '../types/governance.ts';
-import type { LintSiblingPathsConfig, LintStrictHygieneConfig } from '../types/lintPolicy.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 import type { LintStructureConfig } from '../types/structurePolicy.ts';
 import { mergeEmptyDirsConfig } from './mergeEmptyDirs.ts';
@@ -9,6 +8,7 @@ import {
   mergeUnusedSymbolsConfig,
   mergeUpwardImportDepthConfig,
 } from './mergeEncapsulationPolicies.ts';
+import { mergeFunctionsConfig, mergeSiblingPaths, mergeStrictHygiene } from './mergeLintPolicies.ts';
 import {
   mergeDependencyDepthConfig,
   mergeDirectoryLandingReadmesConfig,
@@ -18,41 +18,6 @@ import {
 function dedupeStrings(base: readonly string[], override?: readonly string[]): readonly string[] {
   if (!override) return base;
   return [...new Set([...base, ...override])];
-}
-
-function mergeSiblingPaths(
-  base: ResolvedGovernanceConfig['lint']['siblingPaths'],
-  override?: LintSiblingPathsConfig,
-): ResolvedGovernanceConfig['lint']['siblingPaths'] {
-  if (!override) return base;
-
-  return {
-    enabled: override.enabled ?? base.enabled,
-    mode: override.mode ?? base.mode,
-    siblingRepos: dedupeStrings(base.siblingRepos, override.siblingRepos),
-    allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
-    excludeGlobs: override.excludeGlobs ?? base.excludeGlobs,
-  };
-}
-
-function mergeStrictHygiene(
-  base: ResolvedGovernanceConfig['lint']['strictHygiene'],
-  override?: LintStrictHygieneConfig,
-): ResolvedGovernanceConfig['lint']['strictHygiene'] {
-  if (!override) return base;
-
-  return {
-    mode: override.mode ?? base.mode,
-    noNonNullAssertion: override.noNonNullAssertion ?? base.noNonNullAssertion,
-    noUnsafeTypeAssertion: override.noUnsafeTypeAssertion ?? base.noUnsafeTypeAssertion,
-    noCommentOnlyCatch: override.noCommentOnlyCatch ?? base.noCommentOnlyCatch,
-    noPlatformMatchMedia: override.noPlatformMatchMedia ?? base.noPlatformMatchMedia,
-    noInlineStyles: override.noInlineStyles ?? base.noInlineStyles,
-    noRawHexColors: override.noRawHexColors ?? base.noRawHexColors,
-    themeFilePatterns: override.themeFilePatterns ?? base.themeFilePatterns,
-    uiDirs: override.uiDirs ?? base.uiDirs,
-    allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
-  };
 }
 
 function mergeStructureConfig(
@@ -143,6 +108,7 @@ export function mergeLintConfig(
     emptyDirs: mergeEmptyDirsConfig(base.emptyDirs, override.emptyDirs),
     siblingPaths: mergeSiblingPaths(base.siblingPaths, override.siblingPaths),
     strictHygiene: mergeStrictHygiene(base.strictHygiene, override.strictHygiene),
+    functions: mergeFunctionsConfig(base.functions, override.functions),
     structure: mergeStructureConfig(base.structure, override.structure),
   };
 }

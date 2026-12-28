@@ -42,6 +42,7 @@ export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceC
     emptyDirs: cfg.emptyDirs,
     siblingPaths: cfg.siblingPaths,
     strictHygiene: resolveLintModeOverride(cfg.strictHygiene, event.flags['strict-hygiene'], allFlag),
+    functions: resolveLintModeOverride(cfg.functions, event.flags['strict-functions'], allFlag),
     structure: resolveLintModeOverride(cfg.structure, event.flags['strict-structure'], allFlag),
   });
 

@@ -20,6 +20,7 @@ export function renderRfcComplianceWorkflow(cfg: RepoRfcComplianceScaffoldConfig
     'on:',
     '  pull_request:',
     '    branches: [main]',
+    '    types: [opened, synchronize, reopened, ready_for_review, edited]',
     '  workflow_dispatch:',
     '',
     'permissions:',

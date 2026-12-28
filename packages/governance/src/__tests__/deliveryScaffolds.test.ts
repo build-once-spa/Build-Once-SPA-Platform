@@ -86,8 +86,7 @@ describe('delivery, rfc-compliance, and npm-publish repo scaffolds', () => {
       assert.ok(delivery.includes('needs: build-and-verify'));
       assert.ok(delivery.includes('pr-policy-gate:'));
       assert.ok(delivery.includes('sync-root-domain:'));
-      assert.ok(delivery.includes('types: [opened, synchronize, reopened, closed]'));
-      assert.equal(delivery.includes("'edited'"), false);
+      assert.ok(delivery.includes('types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed]'));
       assert.equal(delivery.includes('meta-pr-'), false);
 
       const syncRes = syncRepoScaffolds(dir, cfg);

@@ -85,10 +85,10 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(prCaller.includes('uses: ./.github/workflows/reusable-ticket-sync.yml'));
   });
 
-  it('build-once-delivery consolidates parallel t=0 verification and fail-closed deployment without pull_request edited churn', () => {
+  it('build-once-delivery consolidates parallel t=0 verification, fail-closed deployment, and edited/labeled PR triggers (#459)', () => {
     const dag = readWorkflow('build-once-delivery.yml');
 
-    assert.ok(!dag.includes('edited'));
+    assert.match(dag, /types:\s*\[opened,\s*synchronize,\s*reopened,\s*ready_for_review,\s*edited,\s*labeled,\s*unlabeled,\s*closed\]/);
     assert.match(dag, /^name: CI$/m);
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml'));
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-static-deploy.yml'));
