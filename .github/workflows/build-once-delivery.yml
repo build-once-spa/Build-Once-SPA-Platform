@@ -133,8 +133,8 @@ jobs:
       artifact-name: platform-demos-dist-${{ github.sha }}
       dist-dir: examples/clinical-portal/dist
       channel-id: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
-      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.5.11
-      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
+      gov-cli: npx --yes @build-once-spa/governance@0.24.0
       verify-expect-selector: '[role="tablist"]'
       verify-subpaths: defense,finance,bio
       verify-ignore-url-pattern: /assets/clinical-portal.js,/assets/mission-console.js,/assets/pnl-explorer.js,/assets/bio-imaging.js
@@ -153,8 +153,8 @@ jobs:
       verify-expect-selector: '[role="tablist"]'
       verify-subpaths: defense,finance,bio
       verify-ignore-url-pattern: /assets/clinical-portal.js,/assets/mission-console.js,/assets/pnl-explorer.js,/assets/bio-imaging.js
-      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.5.11
-      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
+      gov-cli: npx --yes @build-once-spa/governance@0.24.0
     secrets: inherit
 
   pr-quality-and-security-gate:
