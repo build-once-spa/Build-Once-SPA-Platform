@@ -116,4 +116,5 @@ export type {
 export { renderVerifyWorkflow } from './scaffolds/verifyWorkflow.ts';
 export { renderMergeGateWorkflow, renderTicketSyncWorkflow } from './scaffolds/workflows.ts';
 export * from './tracker/index.ts';
+export * from './ui-gate/index.ts';
 export * from './validators/index.ts';

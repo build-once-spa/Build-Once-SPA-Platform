@@ -28,7 +28,7 @@ npm install -D @build-once-spa/governance
 npx build-once-gov --help
 ```
 
-Create `build-once-spa.config.ts` at your repository root (or `.mjs`, `.json`, or `"buildOnceSpa"` inside `package.json`), or import lightweight subpaths (`@build-once-spa/governance/config`, `/context`, `/handoff`, `/parallel`, `/tracker`, `/lint`, `/changeset`, `/validators`) without loading the TypeScript AST linter:
+Create `build-once-spa.config.ts` at your repository root (or `.mjs`, `.json`, or `"buildOnceSpa"` inside `package.json`), or import lightweight subpaths (`@build-once-spa/governance/config`, `/context`, `/handoff`, `/parallel`, `/tracker`, `/lint`, `/changeset`, `/validators`, `/ui-gate`) without loading the TypeScript AST linter:
 
 ```ts
 import { defineGovernanceConfig } from '@build-once-spa/governance';
@@ -153,5 +153,6 @@ npx build-once-gov rfc-rules migration-map --rfc-repo bbcawodu/engineering-rfcs 
 - [`docs/reference/agentic-context-contract.md`](../../docs/reference/agentic-context-contract.md) — Portable `aiContext`, `workLog`, and programmatic context engine contracts
 - [`docs/context-rule-registry.md`](./docs/context-rule-registry.md) — Rule-symbol registry schema, L0 digest rendering, resolver protocol, and `#260`/`#261` test pyramid
 - [`docs/reference/governance-polyglot-and-byo-rfcs.md`](../../docs/reference/governance-polyglot-and-byo-rfcs.md) — Polyglot `[0, 1]` typing topology, SARIF 2.1.0 & BYO RFC manifest contract
+- [`@build-once-spa/governance/ui-gate`](./docs/ui-verification-gate.md) — 4-tier CDP UI verification gate (`320px`/a11y boundaries, cross-feature matrix, CDP pointer drags, Light/Dark WCAG contrast)
 - [`@build-once-spa/deploy-cli`](../deploy-cli/README.md) — Immutable `version.json` stamping, static host adapters & live Chromium smoke verification
 - [`bbcawodu/engineering-rfcs`](https://github.com/bbcawodu/engineering-rfcs) — Executable RFC-001 through RFC-006 specifications
