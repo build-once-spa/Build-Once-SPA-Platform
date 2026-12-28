@@ -54,6 +54,11 @@
       "@openclient/source": "./src/validators/index.ts",
       "types": "./dist/validators/index.d.ts",
       "import": "./dist/validators/index.js"
+    },
+    "./ui-gate": {
+      "@openclient/source": "./src/ui-gate/index.ts",
+      "types": "./dist/ui-gate/index.d.ts",
+      "import": "./dist/ui-gate/index.js"
     }
   },
   "imports": {
@@ -136,6 +141,11 @@
       "@openclient/source": "./src/tracker/*.ts",
       "types": "./dist/tracker/*.d.ts",
       "default": "./dist/tracker/*.js"
+    },
+    "#ui-gate/*.ts": {
+      "@openclient/source": "./src/ui-gate/*.ts",
+      "types": "./dist/ui-gate/*.d.ts",
+      "default": "./dist/ui-gate/*.js"
     },
     "#validators/*.ts": {
       "@openclient/source": "./src/validators/*.ts",
