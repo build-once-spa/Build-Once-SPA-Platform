@@ -20,6 +20,7 @@ export interface ResolvedBrowserSmokeInput {
   expectSelector?: string;
   timeoutMs: number;
   settleMs: number;
+  selectorTimeoutMs?: number;
 }
 
 export type BrowserSmokeRunner = (
@@ -42,6 +43,8 @@ export interface BrowserSmokeOptions {
   timeoutMs?: number;
   /** Post-load settle window in ms for async SPA chunks to finish mounting. Defaults to `500`. */
   settleMs?: number;
+  /** Maximum time in ms to poll `document.querySelector(expectSelector)` after `settleMs`. Defaults to `3000` when `expectSelector` is set. */
+  selectorTimeoutMs?: number;
   /** Ignore automatic browser `/favicon.ico` 404 requests. Defaults to `true`. */
   ignoreFavicon404?: boolean;
   /** Optional URL substrings excluded from HTTP >=400 network failure checks (e.g., intentional negative-contrast probes). */

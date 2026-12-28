@@ -3,7 +3,8 @@ import fsp from 'node:fs/promises';
 
 import { resolveChromePathEnv } from '../config/defaults.ts';
 import { launchChromeCdp } from './chromeStartup.ts';
-import { createCdpSession } from './cdpSession.ts';
+import { createCdpSession, type CdpSession } from './cdpSession.ts';
+import { pollForDomSnapshot } from './selectorPoll.ts';
 import type { BrowserSmokeObservation, ResolvedBrowserSmokeInput } from './types.ts';
 
 const SYSTEM_CHROME_CANDIDATES = [
@@ -59,6 +60,58 @@ export function findSystemChromeExecutable(): string | undefined {
   return SYSTEM_CHROME_CANDIDATES.find((candidate) => fs.existsSync(candidate));
 }
 
+/** Navigates, waits for load + settle, and polls `expectSelector` over an active CDP session. */
+export async function collectCdpSmokeObservation(
+  session: CdpSession,
+  input: ResolvedBrowserSmokeInput,
+): Promise<BrowserSmokeObservation> {
+  await session.send('Page.enable');
+  await session.send('Runtime.enable');
+  await session.send('Network.enable');
+  await session.send('Page.navigate', { url: input.targetUrl });
+  await session.waitForLoad(input.timeoutMs);
+
+  if (input.settleMs > 0) {
+    await new Promise((resolve) => setTimeout(resolve, input.settleMs));
+  }
+
+  const selectorExpr = JSON.stringify(input.expectSelector ?? '');
+  const evaluateExpression = `(() => {
+    const sel = ${selectorExpr};
+    return {
+      finalUrl: window.location.href,
+      title: document.title || '',
+      bodyText: document.body ? (document.body.innerText || '') : '',
+      selectorFound: sel ? Boolean(document.querySelector(sel)) : true
+    };
+  })()`;
+
+  const extracted = await pollForDomSnapshot(
+    async () => {
+      const evalRes = await session.send('Runtime.evaluate', {
+        expression: evaluateExpression,
+        returnByValue: true,
+      });
+      return extractSmokeEvalValue(evalRes, input.targetUrl);
+    },
+    {
+      expectSelector: input.expectSelector,
+      selectorTimeoutMs: input.selectorTimeoutMs,
+    },
+  );
+
+  return {
+    engine: 'chrome',
+    finalUrl: extracted.finalUrl,
+    title: extracted.title,
+    bodyText: extracted.bodyText,
+    selectorFound: extracted.selectorFound,
+    consoleErrors: session.consoleErrors,
+    pageErrors: session.pageErrors,
+    failedResponses: session.failedResponses,
+  };
+}
+
 export async function runWithSystemChromeCdp(
   input: ResolvedBrowserSmokeInput,
 ): Promise<BrowserSmokeObservation | undefined> {
@@ -80,42 +133,7 @@ export async function runWithSystemChromeCdp(
 
     const session = await createCdpSession(pageWsUrl, input.timeoutMs);
     try {
-      await session.send('Page.enable');
-      await session.send('Runtime.enable');
-      await session.send('Network.enable');
-      await session.send('Page.navigate', { url: input.targetUrl });
-      await session.waitForLoad(input.timeoutMs);
-
-      if (input.settleMs > 0) {
-        await new Promise((resolve) => setTimeout(resolve, input.settleMs));
-      }
-
-      const selectorExpr = JSON.stringify(input.expectSelector ?? '');
-      const evalRes = await session.send('Runtime.evaluate', {
-        expression: `(() => {
-          const sel = ${selectorExpr};
-          return {
-            finalUrl: window.location.href,
-            title: document.title || '',
-            bodyText: document.body ? (document.body.innerText || '') : '',
-            selectorFound: sel ? Boolean(document.querySelector(sel)) : true
-          };
-        })()`,
-        returnByValue: true,
-      });
-
-      const extracted = extractSmokeEvalValue(evalRes, input.targetUrl);
-
-      return {
-        engine: 'chrome',
-        finalUrl: extracted.finalUrl,
-        title: extracted.title,
-        bodyText: extracted.bodyText,
-        selectorFound: extracted.selectorFound,
-        consoleErrors: session.consoleErrors,
-        pageErrors: session.pageErrors,
-        failedResponses: session.failedResponses,
-      };
+      return await collectCdpSmokeObservation(session, input);
     } finally {
       session.close();
     }
