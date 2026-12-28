@@ -37,6 +37,7 @@ export default defineGovernanceConfig({
       upwardImportDepth: { mode: 'error', maxDepth: 2, scope: 'new-files', baseRef: 'origin/main' },
       moduleExports: { mode: 'error', maxValueExports: 4, scope: 'new-files', baseRef: 'origin/main' },
       unusedSymbols: { mode: 'error', scope: 'new-files', baseRef: 'origin/main', checkUnusedImports: true, checkUnusedExports: true },
+      granularImports: { mode: 'error', scope: 'new-files', baseRef: 'origin/main' },
       coverageIncludes: [
         'packages/*/src/**',
         'examples/*/src/**',

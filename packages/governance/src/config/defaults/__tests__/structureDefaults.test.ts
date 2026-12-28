@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  DEFAULT_GRANULAR_IMPORTS_CONFIG,
   DEFAULT_MODULE_EXPORTS_CONFIG,
   DEFAULT_UNUSED_SYMBOLS_CONFIG,
   DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG,
@@ -33,5 +34,6 @@ describe('structureDefaults', () => {
     assert.equal(DEFAULT_STRUCTURE_CONFIG.upwardImportDepth, DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG);
     assert.equal(DEFAULT_STRUCTURE_CONFIG.moduleExports, DEFAULT_MODULE_EXPORTS_CONFIG);
     assert.equal(DEFAULT_STRUCTURE_CONFIG.unusedSymbols, DEFAULT_UNUSED_SYMBOLS_CONFIG);
+    assert.equal(DEFAULT_STRUCTURE_CONFIG.granularImports, DEFAULT_GRANULAR_IMPORTS_CONFIG);
   });
 });

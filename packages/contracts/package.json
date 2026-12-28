@@ -1,0 +1,86 @@
+{
+  "name": "@build-once-spa/contracts",
+  "version": "0.1.0",
+  "description": "Zero-runtime-dependency pure TypeScript structural contracts for environment tiers, logging, event buses, reactive state, plugins, and telemetry.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./env": {
+      "@openclient/source": "./src/env/index.ts",
+      "types": "./dist/env/index.d.ts",
+      "import": "./dist/env/index.js"
+    },
+    "./logging": {
+      "@openclient/source": "./src/logging/index.ts",
+      "types": "./dist/logging/index.d.ts",
+      "import": "./dist/logging/index.js"
+    },
+    "./events": {
+      "@openclient/source": "./src/events/index.ts",
+      "types": "./dist/events/index.d.ts",
+      "import": "./dist/events/index.js"
+    },
+    "./state": {
+      "@openclient/source": "./src/state/index.ts",
+      "types": "./dist/state/index.d.ts",
+      "import": "./dist/state/index.js"
+    },
+    "./plugins": {
+      "@openclient/source": "./src/plugins/index.ts",
+      "types": "./dist/plugins/index.d.ts",
+      "import": "./dist/plugins/index.js"
+    },
+    "./telemetry": {
+      "@openclient/source": "./src/telemetry/index.ts",
+      "types": "./dist/telemetry/index.d.ts",
+      "import": "./dist/telemetry/index.js"
+    }
+  },
+  "imports": {
+    "#contracts/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "build": "tsc",
+    "test": "node --conditions=@openclient/source --test src/__tests__/*.test.ts src/*/__tests__/*.test.ts"
+  },
+  "keywords": [
+    "contracts",
+    "typescript",
+    "structural-types",
+    "event-bus",
+    "reactive-store",
+    "telemetry",
+    "plugins",
+    "build-once"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform.git",
+    "directory": "packages/contracts"
+  },
+  "homepage": "https://github.com/build-once-spa/Build-Once-SPA-Platform#readme",
+  "bugs": {
+    "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform/issues"
+  },
+  "license": "MIT"
+}

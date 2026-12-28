@@ -7,6 +7,7 @@ import type {
 } from '../types/index.ts';
 import { mergeEmptyDirsConfig } from './mergeEmptyDirs.ts';
 import {
+  mergeGranularImportsConfig,
   mergeModuleExportsConfig,
   mergeUnusedSymbolsConfig,
   mergeUpwardImportDepthConfig,
@@ -89,6 +90,7 @@ function mergeStructureConfig(
     upwardImportDepth: mergeUpwardImportDepthConfig(base.upwardImportDepth, override.upwardImportDepth),
     moduleExports: mergeModuleExportsConfig(base.moduleExports, override.moduleExports),
     unusedSymbols: mergeUnusedSymbolsConfig(base.unusedSymbols, override.unusedSymbols),
+    granularImports: mergeGranularImportsConfig(base.granularImports, override.granularImports),
     requireMirroredUnitTests: override.requireMirroredUnitTests ?? base.requireMirroredUnitTests,
     coverageScopeAudit: override.coverageScopeAudit ?? base.coverageScopeAudit,
     coverageIncludes: override.coverageIncludes ?? base.coverageIncludes,

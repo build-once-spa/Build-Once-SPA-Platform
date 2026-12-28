@@ -1,6 +1,7 @@
 export {
   DEFAULT_DEPENDENCY_DEPTH_CONFIG,
   DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
+  DEFAULT_GRANULAR_IMPORTS_CONFIG,
   DEFAULT_MODULE_EXPORTS_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
   DEFAULT_STRICT_HYGIENE_CONFIG,
@@ -16,6 +17,7 @@ export type {
   EncapsulationCheckScope,
   LintDependencyDepthConfig,
   LintDirectoryLandingReadmesConfig,
+  LintGranularImportsConfig,
   LintModuleExportsConfig,
   LintSpaSrcTopologyConfig,
   LintStrictHygieneConfig,
@@ -24,6 +26,7 @@ export type {
   LintUpwardImportDepthConfig,
   ResolvedLintDependencyDepthConfig,
   ResolvedLintDirectoryLandingReadmesConfig,
+  ResolvedLintGranularImportsConfig,
   ResolvedLintModuleExportsConfig,
   ResolvedLintSpaSrcTopologyConfig,
   ResolvedLintStrictHygieneConfig,
@@ -119,4 +122,21 @@ export type {
   ModuleExportCounts,
   WorkspacePackageEntry,
 } from './encapsulation/index.ts';
+export {
+  checkNamespaceAndReexportInFile,
+  checkPreferSubpathInFile,
+  checkSelfBarrelImportsInFile,
+  checkStrictTypeOnlyImportsInFile,
+  collectExportedSymbolsFromEntry,
+  createSubpathLookupCache,
+  getPackageSubpathIndex,
+  GRANULAR_CHECK_TAGS,
+  GRANULAR_RULE_ID,
+  lookupUniqueSubpathForSymbol,
+  runGranularImportsChecks,
+} from './granularImports/index.ts';
+export type {
+  PackageSubpathIndex,
+  SubpathLookupCache,
+} from './granularImports/index.ts';
 export { checkWorkflowStageDag } from './workflowDagCheck.ts';

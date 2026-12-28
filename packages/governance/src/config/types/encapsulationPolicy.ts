@@ -77,3 +77,33 @@ export interface ResolvedLintUnusedSymbolsConfig {
   readonly excludeEntrypoints: boolean;
   readonly allowlist: readonly string[];
 }
+
+/** Configurable granular subpath imports, namespace/reexport bans, type-only imports, and self-barrel guardrails (`#451`). */
+export interface LintGranularImportsConfig {
+  readonly mode?: EncapsulationCheckMode;
+  readonly scope?: EncapsulationCheckScope;
+  readonly baseRef?: string;
+  readonly newFiles?: readonly string[];
+  readonly allowNamespaceFor?: readonly string[];
+  readonly checkPreferSubpath?: boolean;
+  readonly checkNoNamespaceImport?: boolean;
+  readonly checkNoWildcardReexport?: boolean;
+  readonly checkStrictTypeOnlyImports?: boolean;
+  readonly checkNoSelfBarrelImport?: boolean;
+  readonly allowlist?: readonly string[];
+}
+
+/** Fully resolved granular subpath imports and import-hygiene policy. */
+export interface ResolvedLintGranularImportsConfig {
+  readonly mode: EncapsulationCheckMode;
+  readonly scope: EncapsulationCheckScope;
+  readonly baseRef: string;
+  readonly newFiles?: readonly string[];
+  readonly allowNamespaceFor: readonly string[];
+  readonly checkPreferSubpath: boolean;
+  readonly checkNoNamespaceImport: boolean;
+  readonly checkNoWildcardReexport: boolean;
+  readonly checkStrictTypeOnlyImports: boolean;
+  readonly checkNoSelfBarrelImport: boolean;
+  readonly allowlist: readonly string[];
+}

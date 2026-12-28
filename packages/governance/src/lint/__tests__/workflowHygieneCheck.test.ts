@@ -59,7 +59,7 @@ describe('checkWorkflowHygiene', () => {
       const wfDir = path.join(dir, '.github/workflows');
       fs.mkdirSync(wfDir, { recursive: true });
       fs.writeFileSync(path.join(wfDir, 'ci.yml'), [
-        'name: CI & Deploy',
+        'name: CI',
         'jobs:',
         '  shared-build:',
         '    name: Build',
