@@ -7,14 +7,7 @@ import {
   type ContextInstallRoots,
   type ResolvedAiContextInstallConfig,
 } from '#agentic/context/index';
-
-function isProtectedSettingsPath(targetPath: string): boolean {
-  const normalized = targetPath.replace(/\\/g, '/');
-  return (
-    normalized.endsWith('/.gemini/antigravity-cli/settings.json') ||
-    normalized.endsWith('/.gemini/config/config.json')
-  );
-}
+import { isProtectedHarnessSettingsPath } from '#agentic/harnessConfig/index';
 
 export function expandInstallTargetPath(rawPath: string, roots: ContextInstallRoots, defaultBase: string): string {
   if (rawPath === '~' || rawPath.startsWith('~/')) {
@@ -70,7 +63,7 @@ export function buildContextInstallPlan(
     ...files.map((item) => item.to),
     ...pointers.map((item) => item.path),
     ...installCfg.cleanupPaths.map((item) => expandInstallTargetPath(item, roots, roots.workspaceDir)),
-  ].filter(isProtectedSettingsPath);
+  ].filter((target) => isProtectedHarnessSettingsPath(target));
 
   if (protectedTargets.length > 0) {
     return { error: `Refusing protected CLI settings target: ${protectedTargets[0]}` };

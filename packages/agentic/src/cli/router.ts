@@ -1,8 +1,10 @@
 import { loadGovernanceConfig } from '../context/index.ts';
 import { handleAgenticBudget } from './handlers/budgetController.ts';
+import { handleAgenticConfig } from './handlers/configController.ts';
 import { handleAgenticContext } from './contextController.ts';
 import { handleAgenticHandoff } from './handoffController.ts';
 import { handleAgenticHooks } from './handlers/hooksController.ts';
+import { handleAgenticSkills } from './handlers/skillsController.ts';
 import { handleAgenticObserve } from './observeController.ts';
 import { handleAgenticRoute } from './routeController.ts';
 import { handleAgenticToolFloor } from './toolFloorController.ts';
@@ -15,6 +17,8 @@ export const AGENTIC_CLI_USAGE = [
   '',
   'Commands:',
   '  context <init|sync|check|handoff|render-profile|bundle|check-duplicates|check-coverage|check-hooks|rule resolve <ID>> [--root <dir>] [--config <path>] [--dry-run] [--report] [--profile <cls|all>] [--kind <adapter>] [--out <file>] [--compact] [--verbose] [--json] [--force] [--notes <file>] [--check <file> --require all|merge-queue|provenance] [--template]',
+  '  config <adapters|mine|get|set|ensure-verbosity> [--harness <id|all>] [--key <k>] [--value <v>] [--target <low|medium|high>] [--actor <agent|user>] [--user-interactive] [--home <dir>] [--config-path <file>] [--dry-run] [--compact] [--json]',
+  '  skills <list|install|check> [--harness <id|all>] [--target-dir <dir>] [--skills <a,b>] [--home <dir>] [--dry-run] [--compact] [--json]',
   '  handoff --to <agy|claude-code|codex|gemini-cli|cursor|copilot|freebuff|opencode|aider> [--model <id>] [--task-class <cls>] [--role <tier>] [--data <public-oss|private-repo|restricted-local>] [--out <file>] [--verify-echo <str> --expected-digest <hex>] [--dry-run] [--compact] [--json]',
   '  tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--compact] [--json]',
   '  observe <record|summary|pr-summary> [--repo <slug>] [--task-class <cls>] [--tool <id>] [--model <id>] [--cost-class <C0..C3>] [--agy-remaining-pct <0..100>] [--ledger <path>] [--compact] [--json]',
@@ -86,9 +90,11 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
     body: { code: 200, type: 'OK', message: 'Version', data: { version: AGENTIC_CLI_VERSION } },
   }),
   budget: handleAgenticBudget,
+  config: handleAgenticConfig,
   context: handleAgenticContext,
   handoff: handleAgenticHandoff,
   hooks: handleAgenticHooks,
+  skills: handleAgenticSkills,
   'tool-floor': handleAgenticToolFloor,
   observe: handleAgenticObserve,
   route: handleAgenticRoute,
