@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { pollForDomSnapshot } from '../browser/selectorPoll.ts';
+import { DEFAULT_SELECTOR_TIMEOUT_MS, pollForDomSnapshot } from '../browser/selectorPoll.ts';
 import { verifyBrowserSmoke } from '../browserSmoke.ts';
 
 describe('deploy-cli browserSmoke', () => {
@@ -13,7 +13,7 @@ describe('deploy-cli browserSmoke', () => {
       ignoreUrlPatterns: ['/ignored.js'],
       runner: async (input) => {
         assert.ok(input.targetUrl.includes('preview_token=tok-1'));
-        assert.equal(input.selectorTimeoutMs, 3000);
+        assert.equal(input.selectorTimeoutMs, DEFAULT_SELECTOR_TIMEOUT_MS);
         return {
           engine: 'custom',
           finalUrl: input.targetUrl,

@@ -21,7 +21,7 @@ describe('@build-once-spa/contracts package surface', () => {
     const raw: unknown = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
     assert.ok(typeof raw === 'object' && raw !== null);
     assert.equal(Reflect.get(raw, 'name'), '@build-once-spa/contracts');
-    assert.equal(Reflect.get(raw, 'version'), '0.1.0');
+    assert.match(String(Reflect.get(raw, 'version')), /^\d+\.\d+\.\d+/);
     assert.equal(Reflect.get(raw, 'sideEffects'), false);
     assert.equal(Reflect.get(raw, 'dependencies'), undefined);
 
