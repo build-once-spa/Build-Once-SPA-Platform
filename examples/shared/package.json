@@ -14,6 +14,6 @@
     "#shared/*": "./*.ts"
   },
   "dependencies": {
-    "@build-once-spa/client-router": "0.1.1"
+    "@build-once-spa/client-router": "0.2.0"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/vite",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Vite plugin (experimental.renderBuiltUrl + synchronous head bootstrap) pairing runtime base-path resolution with build-once React and Vue SPAs.",
   "type": "module",
   "main": "./dist/index.js",
@@ -29,7 +29,7 @@
     "test": "node --test src/__tests__/*.test.ts"
   },
   "dependencies": {
-    "@build-once-spa/runtime-base-path": "0.1.2"
+    "@build-once-spa/runtime-base-path": "0.2.0"
   },
   "peerDependencies": {
     "vite": ">=4.0.0"

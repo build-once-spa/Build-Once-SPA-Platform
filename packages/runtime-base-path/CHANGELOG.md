@@ -1,5 +1,16 @@
 # @build-once-spa/runtime-base-path
 
+## 0.2.0
+
+### Minor Changes
+
+- 8207184: **What Changed & Why It Matters:** Added zero-dependency, bundler-agnostic `transformAppShellHtml` (`'prerender'`, `'delayed'`, `'canvas-only'`) to `@build-once-spa/runtime-base-path`, integrated `appShell` + `modulepreload` extraction into `@build-once-spa/vite`, introduced initial `@build-once-spa/webpack@0.1.0` (`BuildOnceSpaWebpackPlugin` on `compilation.hooks.processAssets`), and migrated all four example Vite SPAs (`clinical-portal`, `mission-console`, `pnl-explorer`, `bio-imaging`) off duplicated inline boot-shell HTML/CSS.
+  
+  - Closes `#427`.
+- 963d667: **What Changed & Why It Matters:** Added `DEFAULT_BOOT_SHELL_DELAY_MS` (`180`), `buildBootShellStyleCss`, `renderZeroFlashBootShell`, and shared `fetchVersionManifest` / `formatVersionSummary` utilities to `@build-once-spa/runtime-base-path` and updated all four example SPAs (`pnl-explorer`, `bio-imaging`, `clinical-portal`, `mission-console`) to eliminate the `0ms` boot text flash and deduplicate `version.json` provenance fetching.
+  
+  - Resolves `build-once-spa/Build-Once-SPA-Platform#421`.
+
 ## 0.1.2
 
 ### Patch Changes

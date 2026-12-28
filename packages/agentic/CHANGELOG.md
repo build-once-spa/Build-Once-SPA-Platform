@@ -1,5 +1,16 @@
 # @build-once-spa/agentic
 
+## 0.16.0
+
+### Minor Changes
+
+- 85022e4: Add RFC-006 Phase 1 efficiency circuit-breaker (`budget` CLI + pre-tool hook), `hooks` runner (`pre-commit`/`pre-push`/`pre-tool`/`pr-check`), and harness-agnostic visible work-log/progress contract (`progressContract`, `workLogValidator`).
+
+### Patch Changes
+
+- Updated dependencies [58bcde9]
+  - @build-once-spa/governance@0.23.0
+
 ## 0.15.2
 
 ### Patch Changes

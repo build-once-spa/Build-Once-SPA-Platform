@@ -1,5 +1,21 @@
 # @build-once-spa/deploy-cli
 
+## 0.6.0
+
+### Minor Changes
+
+- 8207184: **What Changed & Why It Matters:** Added schema-versioned (`1.0.0`) environment config validation, allowlist resolution, secret-leak scanning, and HMAC-SHA256 overlay signing/verification (`configSecretsLoader` / `configOverlaySigner` + `build-once-spa config validate|resolve`) to `@build-once-spa/deploy-cli`, paired with pure CDK signed runtime-config overlay artifact emission (`runtimeConfigOverlay`) in `@build-once-spa/cdk-spa-preview`.
+  
+  - Closes `#393`.
+- 58bcde9: **What Changed & Why It Matters:** Added cross-org/repo ProjectV2 board auto-upsert (`board-upsert`), configurable ticket-creation field + ProjectV2 membership floor (`ticket-create-validate`), consolidated deterministic publish-safety audit (`audit-publish-safety`) and validator inventory in `@build-once-spa/governance`, and reusable RFC-005 box-containment DOM probe + live-origin `version.json` SHA/HTML freshness verifier in `@build-once-spa/deploy-cli`.
+  
+  - Resolves `build-once-spa/Build-Once-SPA-Platform#425`, `#249`, `#222`.
+
+### Patch Changes
+
+- Updated dependencies [58bcde9]
+  - @build-once-spa/governance@0.23.0
+
 ## 0.5.15
 
 ### Patch Changes

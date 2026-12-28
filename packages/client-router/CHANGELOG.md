@@ -1,5 +1,17 @@
 # @build-once-spa/client-router
 
+## 0.2.0
+
+### Minor Changes
+
+- 963d667: Add `createLazyLoader` with in-flight deduplication, failure retry clearing, and cache reset for lazy route/component loading across SPAs.
+
+### Patch Changes
+
+- Updated dependencies [8207184]
+- Updated dependencies [963d667]
+  - @build-once-spa/runtime-base-path@0.2.0
+
 ## 0.1.1
 
 ### Patch Changes
