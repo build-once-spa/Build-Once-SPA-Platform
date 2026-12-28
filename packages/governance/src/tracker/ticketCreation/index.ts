@@ -3,9 +3,19 @@ export {
   resolveRequiredProjectMemberships,
   type ResolveProjectMembershipOptions,
 } from './projectMapping.ts';
+export {
+  DEFAULT_TASK_SOFT_CAP_POLICY,
+  evaluateTaskSizingCalibration,
+  evaluateTaskSoftCap,
+} from './taskSoftCap.ts';
 export type {
   RepoProjectRule,
   ResolvedProjectMembership,
+  ResolvedTaskSoftCapPolicy,
+  TaskSizingCalibrationReport,
+  TaskSizingCalibrationSample,
+  TaskSoftCapMode,
+  TaskSoftCapPolicy,
   TicketBoardFieldsInput,
   TicketCreationFinding,
   TicketCreationFloor,

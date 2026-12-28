@@ -53,6 +53,40 @@ describe('cli/tracker/ticketCreationController', () => {
       });
       assert.equal(fail.ok, false);
       assert.equal(fail.statusCode, 422);
+
+      const badSoftCapMode = await handleTicketCreateValidate({
+        command: 'ticket-create-validate',
+        flags: { repo: 'bbcawodu/portfolio', 'soft-cap-mode': 'invalid' },
+        cwd: tmpDir,
+        services: createGovernanceServices(),
+      });
+      assert.equal(badSoftCapMode.statusCode, 400);
+
+      const softCapEnforce = await handleTicketCreateValidate({
+        command: 'ticket-create-validate',
+        flags: {
+          repo: 'bbcawodu/portfolio',
+          title: 'feat(site): oversized task',
+          body: '## Summary\nDetails\n\n## Acceptance Criteria\nDone\n\n## Verification\nTested',
+          labels: 'type:task,priority:p1,effort:m,track:portfolio',
+          'project-ids': 'PVT_kwHOAPuoJM4BwLXn',
+          status: 'Backlog',
+          priority: 'P1',
+          track: 'Portfolio',
+          effort: 'M',
+          roi: '8',
+          'effort-points': '3',
+          'soft-cap-mode': 'enforce',
+          'story-max-points': '2',
+          'story-max-repos': '3',
+          'epic-max-points': '5',
+          'epic-max-repos': '5',
+        },
+        cwd: tmpDir,
+        services: createGovernanceServices(),
+      });
+      assert.equal(softCapEnforce.ok, false);
+      assert.equal(softCapEnforce.statusCode, 422);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
