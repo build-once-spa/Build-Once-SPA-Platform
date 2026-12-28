@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { checkWorkflowStageDag, DEFAULT_STRUCTURE_CONFIG } from '../index.ts';
+import { checkWorkflowHygiene, checkWorkflowStageDag, DEFAULT_STRUCTURE_CONFIG } from '../index.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../../..');
 const WORKFLOWS_DIR = path.join(REPO_ROOT, '.github/workflows');
@@ -84,9 +84,14 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     const dag = readWorkflow('build-once-delivery.yml');
 
     assert.ok(!dag.includes('edited'));
+    assert.match(dag, /^name: CI & Deploy$/m);
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml'));
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-static-deploy.yml'));
     assert.ok(dag.includes('artifact-name: platform-demos-dist-${{ github.sha }}'));
+    assert.match(dag, /needs: \[typecheck-and-lint\]/);
+    assert.match(dag, /needs: \[shared-build\]/);
+    assert.match(dag, /needs: \[shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth\]/);
+    assert.match(dag, /needs: \[typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth, deploy-firebase\]/);
   });
 
   it('reusable-npm-publish parameterizes topological publishing and parallel verification cleanly', () => {
@@ -124,8 +129,11 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(firebase.includes('run_gov_cli "${ARGS[@]}"'));
   });
 
-  it('all repository workflows pass RFC-001-WORKFLOW-STAGE-DAG with zero violations (#292)', () => {
-    const hits = checkWorkflowStageDag(REPO_ROOT, new Set(), DEFAULT_STRUCTURE_CONFIG);
-    assert.deepEqual(hits, []);
+  it('all repository workflows pass RFC-001-WORKFLOW-STAGE-DAG and RFC-001-WORKFLOW-HYGIENE with zero violations (#292, #433)', () => {
+    const dagHits = checkWorkflowStageDag(REPO_ROOT, new Set(), DEFAULT_STRUCTURE_CONFIG);
+    assert.deepEqual(dagHits, []);
+
+    const hygieneHits = checkWorkflowHygiene(REPO_ROOT, new Set(), DEFAULT_STRUCTURE_CONFIG);
+    assert.deepEqual(hygieneHits, []);
   });
 });

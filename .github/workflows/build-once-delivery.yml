@@ -1,4 +1,4 @@
-name: Build-Once SPA Verify & Multi-Target Delivery
+name: CI & Deploy
 
 on:
   push:
@@ -43,9 +43,12 @@ jobs:
         run: npm run quality:check
       - name: Verify portable AI context has zero adapter drift
         run: npm run context:check
+      - name: Verify release readiness
+        run: npm run release:check
 
   shared-build:
-    name: shared-build
+    name: Build
+    needs: [typecheck-and-lint]
     if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
     uses: ./.github/workflows/reusable-shared-build.yml
     with:
@@ -60,6 +63,24 @@ jobs:
 
   coverage-and-integration-gate:
     name: coverage-and-integration-gate
+    needs: [typecheck-and-lint]
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build workspace packages once
+        run: npm run build:packages
+      - name: Run coverage gate (includes unit + Node integration suites)
+        run: npm run test:coverage:gate
+
+  browser-e2e:
+    name: Browser E2E
     needs: [shared-build]
     if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
     runs-on: ubuntu-latest
@@ -71,18 +92,43 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Build workspace packages and demo SPAs for verification
-        run: npm run build
-      - name: Run coverage gate (includes full unit + integration suite)
-        run: npm run test:coverage:gate
+      - name: Download shared demo build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: platform-demos-dist-${{ github.sha }}
+          path: examples/clinical-portal/dist
+      - name: Restore subpath demo dist bundles from shared artifact
+        run: |
+          mkdir -p examples/mission-console/dist examples/pnl-explorer/dist examples/bio-imaging/dist
+          cp -R examples/clinical-portal/dist/defense/. examples/mission-console/dist/
+          cp -R examples/clinical-portal/dist/finance/. examples/pnl-explorer/dist/
+          cp -R examples/clinical-portal/dist/bio/. examples/bio-imaging/dist/
+      - name: Build workspace packages once
+        run: npm run build:packages
+      - name: Run headless browser E2E suite
+        run: npm run test:e2e
+
+  cdk-synth:
+    name: CDK Synth
+    needs: [typecheck-and-lint]
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build workspace packages once
+        run: npm run build:packages
       - name: Run AWS CDK synthesis assertions
         run: npm run test:cdk
-      - name: Verify release readiness
-        run: npm run release:check
 
   deploy-firebase:
-    needs: [shared-build, typecheck-and-lint, coverage-and-integration-gate]
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && always() && ((needs.shared-build.result == 'success' && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success') || (github.event_name == 'pull_request' && github.event.action == 'closed')) }}
+    needs: [shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth]
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && always() && ((needs.shared-build.result == 'success' && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success' && needs.browser-e2e.result == 'success' && needs.cdk-synth.result == 'success') || (github.event_name == 'pull_request' && github.event.action == 'closed')) }}
     uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml
     with:
       gcp-project-id: openweb-static-hosting
@@ -98,8 +144,8 @@ jobs:
     secrets: inherit
 
   deploy-pages:
-    needs: [shared-build, typecheck-and-lint, coverage-and-integration-gate]
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: [shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth]
+    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.shared-build.result == 'success' && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success' && needs.browser-e2e.result == 'success' && needs.cdk-synth.result == 'success' }}
     uses: ./.github/workflows/reusable-static-deploy.yml
     with:
       platform: github-pages
@@ -116,8 +162,8 @@ jobs:
 
   pr-quality-and-security-gate:
     name: pr-quality-and-security-gate
-    needs: [typecheck-and-lint, coverage-and-integration-gate, deploy-firebase]
-    if: ${{ always() && github.event_name == 'pull_request' && github.event.action != 'closed' && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success' && (needs.deploy-firebase.result == 'success' || needs.deploy-firebase.result == 'skipped') }}
+    needs: [typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth, deploy-firebase]
+    if: ${{ always() && github.event_name == 'pull_request' && github.event.action != 'closed' && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success' && needs.browser-e2e.result == 'success' && needs.cdk-synth.result == 'success' && (needs.deploy-firebase.result == 'success' || needs.deploy-firebase.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

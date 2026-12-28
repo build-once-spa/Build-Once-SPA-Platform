@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, it } from 'node:test';
@@ -130,6 +132,12 @@ describe('Global Financial PnL & Forecast Time-Series Explorer', () => {
   });
 
   it('should emit content-hashed pnl-explorer.<hash>.js, runtime bootstrap, and version.json in dist', async () => {
+    if (!fsSync.existsSync(path.join(FINANCE_DIST, 'index.html'))) {
+      execFileSync('npm', ['run', 'build', '-w', '@build-once-spa/example-pnl-explorer'], {
+        cwd: path.resolve(__dirname, '../..'),
+        stdio: 'pipe',
+      });
+    }
     const html = await fs.readFile(path.join(FINANCE_DIST, 'index.html'), 'utf8');
     const hashed = /assets\/pnl-explorer\.([A-Za-z0-9_-]{8})\.js/.exec(html);
     assert.ok(hashed?.[0], 'Expected content-hashed assets/pnl-explorer.<hash>.js');

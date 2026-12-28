@@ -1,4 +1,4 @@
-name: Reusable AWS S3 & CloudFront SPA Preview & Release
+name: AWS Preview & Release
 
 on:
   workflow_call:

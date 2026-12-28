@@ -53,7 +53,7 @@ export function renderMergeGateWorkflow(cfg: RepoMergeGateScaffoldConfig): strin
 
   return [
     HEADER,
-    'name: PR & Main Merge Gate (@build-once-spa/governance)',
+    'name: PR Gate',
     '',
     'on:',
     '  pull_request:',
@@ -119,7 +119,7 @@ export function renderTicketSyncWorkflow(cfg: RepoTicketSyncScaffoldConfig): str
 
   return [
     HEADER,
-    'name: Ticket Sync & Parent Epic Rollup',
+    'name: Tickets',
     '',
     'on:',
     '  issues:',

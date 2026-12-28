@@ -1,4 +1,4 @@
-name: Publish Platform Packages (npmjs.org)
+name: Publish npm
 
 on:
   push:

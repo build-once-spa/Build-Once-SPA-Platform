@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, it } from 'node:test';
@@ -169,6 +171,12 @@ describe('Air-Gapped GovCloud Build-Once & Flight-Test FMV Console POC', () => {
   });
 
   it('should emit content-hashed mission-console.<hash>.js, runtime bootstrap, and version.json', async () => {
+    if (!fsSync.existsSync(path.join(MISSION_DIST, 'index.html'))) {
+      execFileSync('npm', ['run', 'build', '-w', '@build-once-spa/example-mission-console'], {
+        cwd: path.resolve(__dirname, '../..'),
+        stdio: 'pipe',
+      });
+    }
     const html = await fs.readFile(path.join(MISSION_DIST, 'index.html'), 'utf8');
     const hashed = /assets\/mission-console\.([A-Za-z0-9_-]{8})\.js/.exec(html);
     assert.ok(hashed?.[0], 'Expected content-hashed assets/mission-console.<hash>.js');

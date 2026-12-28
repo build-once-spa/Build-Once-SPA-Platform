@@ -1,6 +1,6 @@
 import type * as TsModule from 'typescript';
-import { DEFAULT_LINT_CONFIG } from '../config/defaults/index.ts';
-import type { ReadabilityConfig } from '../config/types/index.ts';
+import { DEFAULT_LINT_CONFIG } from '#config/defaults/index.ts';
+import type { ReadabilityConfig } from '#config/types/index.ts';
 import { hasLeadingJsDoc, isObjectContractStatement } from './readabilityAstHelpers.ts';
 
 function checkBlockDensity(

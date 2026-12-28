@@ -97,7 +97,7 @@ export function renderBuildOnceDeliveryWorkflow(cfg: RepoBuildOnceDeliveryScaffo
 
   return [
     HEADER,
-    `name: ${cfg.name ?? 'Build-Once SPA Verify & Multi-Target Delivery'}`,
+    `name: ${cfg.name ?? 'CI & Deploy'}`,
     '',
     'on:',
     '  push:',

@@ -1,4 +1,4 @@
-name: Reusable Shared Build Job Artifact (@build-once-spa/platform)
+name: Reusable Build
 
 on:
   workflow_call:
@@ -52,7 +52,7 @@ permissions:
 
 jobs:
   build:
-    name: Shared Build (${{ inputs.artifact-name }})
+    name: Build
     runs-on: ubuntu-latest
     outputs:
       artifact-name: ${{ steps.meta.outputs.artifact-name }}
