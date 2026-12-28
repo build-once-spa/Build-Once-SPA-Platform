@@ -95,7 +95,8 @@ Schema-validated, secret-/PII-free prompt provenance contracts (`validateSemanti
 > [!IMPORTANT]
 > **Protected Settings Boundary:** In default `'agent'` actor mode, `harnessConfig` and `context install` **never read or mutate** `~/.gemini/antigravity-cli/settings.json` (`agy`) or `~/.gemini/config/config.json` (`gemini-cli`). `ensureHighVerbosity` returns `'suggest-user'` with `/effort` guidance; explicit `config get|set` fails closed (`403`, exit `3`) unless the user passes `--user-interactive` (`actor: 'user'`).
 
-- **Composition & global install:** `base-context` packs layer in `extends` order beneath `.ai/`; `aiContext.install.directories` syncs `base-context/modules` (`~/.config/ai-context/base-modules`) and `.ai/modules` (`~/.config/ai-context/modules`) alongside adapters, `registry.json`, and skills. Offline clean-room transfer checks run in `cleanRoomTransfer.test.ts` (`RUN_LIVE_OPENCODE_EVAL=1` for live OpenCode eval).
+- **Composition & global install:** `base-context` packs layer in `extends` order beneath `.ai/`; `aiContext.install.directories` syncs `base-context/modules` (`~/.config/ai-context/base-modules`) and `.ai/modules` (`~/.config/ai-context/modules`) alongside adapters, `registry.json`, and skills. Offline clean-room transfer checks run in `cleanRoomTransfer.test.ts` (`RUN_LIVE_OPENCODE_EVAL=1` for live OpenCode eval), and programmatic harness load matrix, nonce smoke probes, and compliance evals are exported via `@build-once-spa/agentic/evals` (`src/evals/index.ts`).
+- **Rule-symbol registry & test pyramid:** See [**Rule-Symbol Registry, L0 Digest & Resolver Architecture →**](../governance/docs/context-rule-registry.md) for registry schema, fail-closed codes, and canonical `#261` probe runbooks.
 - **Exports:** `AGENTIC_BASE_CONTEXT_DIR`, `resolveAgenticBaseContextDir()`, `AGENTIC_SKILLS_DIR`, `resolveHarnessSkillsDir`, `installBundledSkillsForHarnesses`.
 
 ### Hardened Superset & Single-Active-Profile Switching
@@ -234,4 +235,5 @@ Per `RFC-001 §7.4` (Backwards Compatibility & Planned Sunset):
 
 - Topology & sunset ADR: [`../../docs/adr/0001-agentic-package-and-repo-topology.md`](../../docs/adr/0001-agentic-package-and-repo-topology.md)
 - Portable AI context schema & engine contract: [`../../docs/reference/agentic-context-contract.md`](../../docs/reference/agentic-context-contract.md)
+- Rule-symbol registry, L0 digest & `#261` eval runbook: [`../governance/docs/context-rule-registry.md`](../governance/docs/context-rule-registry.md)
 - Governance CLI & `v2.49` merge gates: [`../governance/README.md`](../governance/README.md)

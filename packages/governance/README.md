@@ -98,7 +98,7 @@ Pure validators (`validateHandoffArtifacts`, `HANDOFF_ARTIFACT_TEMPLATE`) live i
 
 - **Artifact & PR-body gates:** `merge-queue` requires contiguous numbered linked targets, rationale, prerequisites, stop conditions, post-step verification, and release/publish PRs when published packages change (`no ordered merge queue required — <concrete rationale>` applies strictly to trivial single-target work). `provenance` requires `Commands/Method` + `Progress/Checkpoints` (`>= 2`). `changesetPolicy.conditionalPrBodySections` triggers those sections dynamically in `render-checklist` and `check-changeset`.
 - **Configurable `workLog` (`false | true | WorkLogConfig`):** Defaults to `{ enabled: true, verbosity: 'detailed', delimiter: '---', requireScriptLinks: true }`; `false` disables verbose template baseline while core provenance/merge-queue gates and the Pre-Execution Plan Step Summary stay active.
-- **Composable `aiContext` & `run-parallel`:** `aiContext.{extends,rules,bundle,duplicates,coverage,hooks,install}` and `context rule resolve <ID>` contracts live in [**Portable AI Context Contract →**](../../docs/reference/agentic-context-contract.md). `run-parallel` executes independent scripts/files with `shell: false`, `--concurrency`, `--settle`/`--fail-fast`, and `--compact`/`--json` (`0` pass, `1` task fail, `2` usage error).
+- **Composable `aiContext` & `run-parallel`:** `aiContext.{extends,rules,bundle,duplicates,coverage,hooks,install}` and `context rule resolve <ID>` contracts live in [**Portable AI Context Contract →**](../../docs/reference/agentic-context-contract.md) and [**Rule-Symbol Registry & Resolver Architecture →**](./docs/context-rule-registry.md). `run-parallel` executes independent scripts/files with `shell: false`, `--concurrency`, `--settle`/`--fail-fast`, and `--compact`/`--json` (`0` pass, `1` task fail, `2` usage error).
 
 ---
 
@@ -151,6 +151,7 @@ npx build-once-gov rfc-rules migration-map --rfc-repo bbcawodu/engineering-rfcs 
 - [← Platform Monorepo Hub](../../README.md)
 - [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) — Full `GovernanceConfig` schema (`v2.49` `lint.structure`), `coverageScopeAudit` & preset expansions
 - [`docs/reference/agentic-context-contract.md`](../../docs/reference/agentic-context-contract.md) — Portable `aiContext`, `workLog`, and programmatic context engine contracts
+- [`docs/context-rule-registry.md`](./docs/context-rule-registry.md) — Rule-symbol registry schema, L0 digest rendering, resolver protocol, and `#260`/`#261` test pyramid
 - [`docs/reference/governance-polyglot-and-byo-rfcs.md`](../../docs/reference/governance-polyglot-and-byo-rfcs.md) — Polyglot `[0, 1]` typing topology, SARIF 2.1.0 & BYO RFC manifest contract
 - [`@build-once-spa/deploy-cli`](../deploy-cli/README.md) — Immutable `version.json` stamping, static host adapters & live Chromium smoke verification
 - [`bbcawodu/engineering-rfcs`](https://github.com/bbcawodu/engineering-rfcs) — Executable RFC-001 through RFC-006 specifications
