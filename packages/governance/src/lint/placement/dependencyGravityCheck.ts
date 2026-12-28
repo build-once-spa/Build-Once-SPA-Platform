@@ -5,7 +5,7 @@ import type { ResolvedLintPlacementConfig } from '#config/types/lintPolicy.ts';
 import { buildWorkspacePackageMap, resolveImportSpecifier } from '#lint/encapsulation/specifierResolver.ts';
 import { isTestFileName } from '#lint/lintPathUtils.ts';
 import { isLineAllowed } from '#rfc/rfcRuleMatcher.ts';
-import { discoverPlacementPackages, findOwningPlacementPackage, isExemptPlacementPath } from './placementRunner.ts';
+import { discoverPlacementPackages, findOwningPlacementPackage, isExemptPlacementPath } from './packageDiscovery.ts';
 import type { PlacementCheckResult, PlacementPackageContext } from './types.ts';
 
 const RULE_ID = 'RFC-001-DETERMINISTIC-MODULE-PLACEMENT';

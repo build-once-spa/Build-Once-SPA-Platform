@@ -135,6 +135,6 @@ export {
   discoverPlacementPackages,
   findOwningPlacementPackage,
   isExemptPlacementPath,
-  runPlacementChecks,
-} from './placement/placementRunner.ts';
+} from './placement/packageDiscovery.ts';
+export { runPlacementChecks } from './placement/placementRunner.ts';
 export type { PlacementCheckResult, PlacementPackageContext } from './placement/types.ts';
