@@ -4,6 +4,7 @@ import {
   topologicalSortPackages,
 } from './packageGraph.ts';
 import { validatePackageForPublish } from './packageValidation.ts';
+import { resolveEntryProvenance } from './provenancePolicy.ts';
 import {
   checkPackageVersionExists,
   createRegistryConfig,
@@ -21,6 +22,7 @@ import type {
 export interface BuildPublishPlanOptions extends CreateRegistryConfigOptions {
   packagesDir: string;
   skipRegistryCheck?: boolean;
+  dryRun?: boolean;
   fetchImpl?: FetchLike;
   authToken?: string | null;
   boundaryLint?: boolean | BoundaryLintOptions;
@@ -129,6 +131,7 @@ export async function buildPublishPlan(
       reason: `Ready to publish to ${registry.registryUrl} (tag: ${registry.tag})`,
       internalDependencies: pkg.internalDependencies,
       validationErrors: [],
+      provenance: resolveEntryProvenance({ registry, manifest: pkg.manifest, ...(options.dryRun ? { dryRun: true } : {}) }),
     });
   }
 

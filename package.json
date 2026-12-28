@@ -2,7 +2,9 @@
   "name": "build-once-spa-platform",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "Build-once, deploy-anywhere runtime base-path SPA architecture (React & Vue) + AWS CDK S3/CloudFront ephemeral PR preview construct.",
+  "packageManager": "npm@11.3.0",
   "workspaces": [
     "packages/*",
     "examples/*"
@@ -12,6 +14,26 @@
   },
   "engines": {
     "node": ">=22.18.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22.18.0",
+      "onFail": "warn"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=10.0.0",
+      "onFail": "warn"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform.git"
+  },
+  "homepage": "https://github.com/build-once-spa/Build-Once-SPA-Platform#readme",
+  "bugs": {
+    "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform/issues"
   },
   "scripts": {
     "dev:edge": "node tools/local-edge-server/server.ts",

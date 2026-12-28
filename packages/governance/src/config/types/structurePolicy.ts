@@ -73,6 +73,7 @@ export interface LintStructureConfig {
   readonly livingVisualDocs?: boolean;
   readonly explicitPackageBoundaries?: boolean;
   readonly cleanNpmTarball?: boolean;
+  readonly packageMetadataHygiene?: boolean;
   readonly noUnnecessaryJsFiles?: boolean;
   readonly jsFileAllowlist?: readonly string[];
   readonly sourceRoots?: readonly string[];
@@ -127,6 +128,7 @@ export interface ResolvedLintStructureConfig {
   readonly livingVisualDocs: boolean;
   readonly explicitPackageBoundaries: boolean;
   readonly cleanNpmTarball: boolean;
+  readonly packageMetadataHygiene: boolean;
   readonly noUnnecessaryJsFiles: boolean;
   readonly jsFileAllowlist: readonly string[];
   readonly sourceRoots: readonly string[];

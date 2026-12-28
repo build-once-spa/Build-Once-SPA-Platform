@@ -24,6 +24,8 @@ export interface RepoNpmPublishScaffoldConfig {
   readonly parallelVerifyScripts?: string;
   readonly verifyCommand?: string;
   readonly publisherCli?: string;
+  readonly provenance?: boolean;
+  readonly provenanceMode?: 'auto' | 'always' | 'never';
   readonly trackDeliveryTickets?: boolean;
   readonly govCli?: string;
 }

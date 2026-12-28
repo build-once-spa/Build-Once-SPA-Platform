@@ -75,6 +75,7 @@ function mergeStructureConfig(
     livingVisualDocs: override.livingVisualDocs ?? base.livingVisualDocs,
     explicitPackageBoundaries: override.explicitPackageBoundaries ?? base.explicitPackageBoundaries,
     cleanNpmTarball: override.cleanNpmTarball ?? base.cleanNpmTarball,
+    packageMetadataHygiene: override.packageMetadataHygiene ?? base.packageMetadataHygiene,
     noUnnecessaryJsFiles: override.noUnnecessaryJsFiles ?? base.noUnnecessaryJsFiles,
     jsFileAllowlist: dedupeStrings(base.jsFileAllowlist, override.jsFileAllowlist),
     sourceRoots: override.sourceRoots ?? base.sourceRoots,

@@ -54,6 +54,19 @@ describe('npm-publisher cli', () => {
       assert.equal(pubRes.ok, true);
       assert.equal(pubRes.body.type, 'PUBLISH_COMPLETED');
       assert.ok(seenArgs[0]?.includes('--dry-run'));
+      assert.ok(!seenArgs[0]?.includes('--provenance'));
+
+      const noProvRes = await dispatchPublishCliCommand(
+        ['publish', '--packages-dir', dir, '--skip-registry-check', '--no-provenance'],
+        {
+          runner: async (_cmd, args) => {
+            seenArgs.push([...args]);
+            return { ok: true, code: 0, stdout: 'ok', stderr: '' };
+          },
+        },
+      );
+      assert.equal(noProvRes.ok, true);
+      assert.ok(!seenArgs[1]?.includes('--provenance'));
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

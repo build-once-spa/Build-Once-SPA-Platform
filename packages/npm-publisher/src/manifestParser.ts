@@ -47,6 +47,7 @@ export function parsePackageManifest(raw: string): PackageManifestLike | null {
             ...(typeof pubRaw['access'] === 'string' ? { access: pubRaw['access'] } : {}),
             ...(typeof pubRaw['registry'] === 'string' ? { registry: pubRaw['registry'] } : {}),
             ...(typeof pubRaw['tag'] === 'string' ? { tag: pubRaw['tag'] } : {}),
+            ...(typeof pubRaw['provenance'] === 'boolean' ? { provenance: pubRaw['provenance'] } : {}),
           },
         }
       : {}),

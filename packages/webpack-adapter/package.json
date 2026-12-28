@@ -11,7 +11,8 @@
       "@openclient/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "imports": {
     "#webpack-adapter/*": {
@@ -44,6 +45,9 @@
     "webpack": {
       "optional": true
     }
+  },
+  "engines": {
+    "node": ">=22.18.0"
   },
   "keywords": [
     "webpack",

@@ -57,7 +57,10 @@ export function renderNpmPublishWorkflow(cfg: RepoNpmPublishScaffoldConfig): str
     withEntries.push(`      parallel-verify-scripts: ${q(cfg.parallelVerifyScripts)}`);
   }
   if (cfg.verifyCommand !== undefined) withEntries.push(`      verify-command: ${q(cfg.verifyCommand)}`);
+
   if (cfg.publisherCli !== undefined) withEntries.push(`      publisher-cli: ${q(cfg.publisherCli)}`);
+  if (cfg.provenance !== undefined) withEntries.push(`      provenance: ${String(cfg.provenance)}`);
+  if (cfg.provenanceMode !== undefined) withEntries.push(`      provenance-mode: ${q(cfg.provenanceMode)}`);
   if (cfg.trackDeliveryTickets !== undefined) {
     withEntries.push(`      track-delivery-tickets: ${String(cfg.trackDeliveryTickets)}`);
   }

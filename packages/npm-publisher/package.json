@@ -3,6 +3,7 @@
   "version": "0.2.0",
   "description": "Registry-agnostic, topological npm package publisher, .npmrc renderer, and consumer dependency integrator for multi-package component libraries and SPA platforms.",
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
@@ -13,7 +14,8 @@
       "@openclient/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "imports": {
     "#npm-publisher/*": {
@@ -37,6 +39,19 @@
     "build": "tsc",
     "test": "node --test src/__tests__/*.test.ts"
   },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "keywords": [
+    "npm",
+    "publish",
+    "monorepo",
+    "topological",
+    "provenance",
+    "oidc",
+    "verdaccio",
+    "codeartifact"
+  ],
   "publishConfig": {
     "access": "public"
   },

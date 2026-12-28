@@ -1,3 +1,6 @@
+/** Provenance resolution strategy: `'auto'` enables for public npmjs OIDC CI, `'always'` forces on, `'never'` forces off. */
+export type ProvenanceMode = 'auto' | 'always' | 'never';
+
 /** Normalized, immutable npm registry endpoint and publish policy settings. */
 export interface NpmRegistryConfig {
   readonly registryUrl: string;
@@ -6,6 +9,7 @@ export interface NpmRegistryConfig {
   readonly access: 'public' | 'restricted';
   readonly tag: string;
   readonly provenance: boolean;
+  readonly provenanceMode?: ProvenanceMode;
 }
 
 /** Caller overrides and optional env map resolved into an `NpmRegistryConfig`. */
@@ -15,7 +19,7 @@ export interface CreateRegistryConfigOptions {
   authTokenEnv?: string;
   access?: 'public' | 'restricted';
   tag?: string;
-  provenance?: boolean;
+  provenance?: boolean | ProvenanceMode;
   env?: Readonly<Record<string, string | undefined>>;
 }
 
@@ -31,7 +35,7 @@ export interface PackageManifestLike {
   license?: string;
   dependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
-  publishConfig?: { access?: string; registry?: string; tag?: string };
+  publishConfig?: { access?: string; registry?: string; tag?: string; provenance?: boolean };
 }
 
 /** Publishable workspace package discovered on disk along with its internal graph dependencies. */
@@ -55,6 +59,7 @@ export interface PublishPlanEntry {
   readonly reason: string;
   readonly internalDependencies: ReadonlyArray<string>;
   readonly validationErrors: ReadonlyArray<string>;
+  readonly provenance?: boolean;
 }
 
 /** Complete validated, topologically ordered publish plan targeting a configured npm registry. */

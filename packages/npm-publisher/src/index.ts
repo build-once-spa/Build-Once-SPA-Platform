@@ -8,6 +8,12 @@ export {
   renderNpmrc,
 } from './registryConfig.ts';
 export {
+  parseProvenanceMode,
+  resolveEntryProvenance,
+  resolveRegistryProvenance,
+  shouldEmitProvenanceForEntry,
+} from './provenancePolicy.ts';
+export {
   discoverPublishablePackages,
   topologicalSortPackages,
 } from './packageGraph.ts';

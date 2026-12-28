@@ -307,10 +307,12 @@ describe('npm-publisher CLI routing and publish executor', () => {
     it('should clean up the temporary .npmrc directory even when the publish runner fails with empty stderr', async () => {
       const dir = await createSampleWorkspace({ valid: true });
       let capturedNpmrcPath: string | null = null;
+      const oidcArgs: string[][] = [];
 
       try {
-        const plan = await buildPublishPlan({ packagesDir: dir, skipRegistryCheck: true });
+        const plan = await buildPublishPlan({ packagesDir: dir, skipRegistryCheck: true, provenance: 'never', env: { NPM_TOKEN: 'tok' } });
         const report = await executePublishPlan(plan, {
+          env: { NPM_TOKEN: 'tok' },
           runner: async (_cmd, args) => {
             const idx = args.indexOf('--userconfig');
             capturedNpmrcPath = idx >= 0 ? (args[idx + 1] ?? null) : null;
@@ -323,6 +325,11 @@ describe('npm-publisher CLI routing and publish executor', () => {
         assert.ok(capturedNpmrcPath);
         const npmrcPath = capturedNpmrcPath;
         await assert.rejects(() => fs.access(npmrcPath));
+
+        const oidcPlan = await buildPublishPlan({ packagesDir: dir, skipRegistryCheck: true, provenance: 'auto', env: { ACTIONS_ID_TOKEN_REQUEST_URL: 'https://oidc.test' } });
+        const oidcReport = await executePublishPlan(oidcPlan, { env: {}, runner: async (_c, args) => (oidcArgs.push([...args]), { ok: true, code: 0, stdout: '', stderr: '' }) });
+        assert.equal(oidcReport.ok, true);
+        assert.ok(oidcArgs[0]?.includes('--provenance') && !oidcArgs[0]?.includes('--userconfig'));
       } finally {
         await fs.rm(dir, { recursive: true, force: true });
       }

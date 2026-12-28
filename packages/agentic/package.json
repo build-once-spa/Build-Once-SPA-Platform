@@ -49,7 +49,8 @@
       "@openclient/source": "./src/guardrails/index.ts",
       "types": "./dist/guardrails/index.d.ts",
       "import": "./dist/guardrails/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "imports": {
     "#agentic/*": {
@@ -87,6 +88,19 @@
       "optional": true
     }
   },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "keywords": [
+    "ai-context",
+    "agents-md",
+    "agentic",
+    "cli",
+    "observability",
+    "routing",
+    "handoff",
+    "build-once"
+  ],
   "publishConfig": {
     "access": "public"
   },

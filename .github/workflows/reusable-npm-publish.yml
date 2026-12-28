@@ -24,9 +24,13 @@ on:
         type: string
         default: public
       provenance:
-        description: Pass --provenance when publishing workspace packages
+        description: Pass --provenance when publishing workspace packages (overridden by provenance-mode)
         type: boolean
         default: true
+      provenance-mode:
+        description: Provenance resolution mode (auto, always, never)
+        type: string
+        default: auto
       dry-run:
         description: Validate and dry-run publish without mutating the registry
         type: boolean
@@ -108,6 +112,7 @@ jobs:
           REGISTRY_URL: ${{ inputs.registry-url }}
           ACCESS_POLICY: ${{ inputs.access }}
           PROVENANCE: ${{ inputs.provenance == true && 'true' || 'false' }}
+          PROVENANCE_MODE: ${{ inputs.provenance-mode }}
           PUBLISHER_CLI: ${{ inputs.publisher-cli }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
@@ -134,6 +139,12 @@ jobs:
               env.NPM_CONFIG_USERCONFIG = userConfig;
             }
 
+            const rawMode = (process.env.PROVENANCE_MODE || 'auto').trim().toLowerCase();
+            const provenanceMode =
+              rawMode === 'always' || rawMode === 'never'
+                ? rawMode
+                : (process.env.PROVENANCE === 'false' ? 'never' : 'auto');
+
             const args = [
               ...process.env.PUBLISHER_CLI.split(/\s+/).filter(Boolean),
               'publish',
@@ -141,8 +152,12 @@ jobs:
               '--scope', process.env.SCOPE,
               '--registry', process.env.REGISTRY_URL,
               '--access', process.env.ACCESS_POLICY,
+              ...(provenanceMode === 'always'
+                ? ['--provenance']
+                : provenanceMode === 'never'
+                  ? ['--no-provenance']
+                  : ['--provenance', 'auto']),
             ];
-            if (process.env.PROVENANCE === 'true') args.push('--provenance');
             if (dryRun) args.push('--dry-run');
 
             const res = spawnSync(args[0], args.slice(1), { env, stdio: 'inherit' });
@@ -157,8 +172,17 @@ jobs:
                   { encoding: 'utf8', env },
                 );
                 if (dryRun || exists.status !== 0 || exists.stdout.trim() !== rootPkg.version) {
+                  const isPublicNpmjs = /^https?:\/\/registry\.npmjs\.(?:org|com)(?:\/|$)/i.test(process.env.REGISTRY_URL || '');
+                  const hasOidc = Boolean((process.env.ACTIONS_ID_TOKEN_REQUEST_URL || '').trim() || (process.env.NPM_ID_TOKEN || '').trim());
+                  const pkgOverride = rootPkg.publishConfig?.provenance;
+                  const useRootProvenance =
+                    provenanceMode === 'never'
+                      ? false
+                      : provenanceMode === 'always'
+                        ? pkgOverride !== false
+                        : (!dryRun && (typeof pkgOverride === 'boolean' ? pkgOverride : (isPublicNpmjs && process.env.ACCESS_POLICY === 'public' && hasOidc)));
                   const rootArgs = ['publish', '--registry', process.env.REGISTRY_URL, '--access', process.env.ACCESS_POLICY];
-                  if (process.env.PROVENANCE === 'true') rootArgs.push('--provenance');
+                  if (useRootProvenance) rootArgs.push('--provenance');
                   if (dryRun) rootArgs.push('--dry-run');
                   const rootRes = spawnSync('npm', rootArgs, { env, stdio: 'inherit' });
                   process.exit(rootRes.status ?? 1);
