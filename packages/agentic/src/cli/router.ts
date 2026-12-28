@@ -1,4 +1,5 @@
 import { loadGovernanceConfig } from '@build-once-spa/governance/config';
+import { handleAgenticAuditTooling } from './handlers/auditAgentToolingController.ts';
 import { handleAgenticBudget } from './handlers/budgetController.ts';
 import { handleAgenticConfig } from './handlers/configController.ts';
 import { handleAgenticContext } from './contextController.ts';
@@ -26,6 +27,7 @@ export const AGENTIC_CLI_USAGE = [
   '  hooks <run|check> [--kind <pre-commit|pre-push|pre-tool|pr-check>] [--tool <name>] [--json]',
   '  route --role <planner|executor|mechanical> --data <public-oss|private-repo|restricted-local> [--min-freedom <0..1|F0..F3>] [--region <code|offline>] [--pools-json <json|file>] [--policy <file>] [--compact] [--json]',
   '  watch-checks --repo <owner/repo> --pr <N> [--fail-fast] [--compact] [--json]',
+  '  audit-agent-tooling [--root <dir>] [--config <path>] [--format json|markdown] [--compact] [--dry-run] [--severity off|warn|enforce]',
   '  version | --version',
   '  help | --help',
 ].join('\n');
@@ -99,6 +101,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   observe: handleAgenticObserve,
   route: handleAgenticRoute,
   'watch-checks': handleAgenticWatchChecks,
+  'audit-agent-tooling': handleAgenticAuditTooling,
 };
 
 /** Dispatches a `build-once-agentic` CLI invocation and returns a structured response. */

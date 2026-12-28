@@ -39,6 +39,16 @@
       "@openclient/source": "./src/hooks/index.ts",
       "types": "./dist/hooks/index.d.ts",
       "import": "./dist/hooks/index.js"
+    },
+    "./inventory": {
+      "@openclient/source": "./src/inventory/index.ts",
+      "types": "./dist/inventory/index.d.ts",
+      "import": "./dist/inventory/index.js"
+    },
+    "./guardrails": {
+      "@openclient/source": "./src/guardrails/index.ts",
+      "types": "./dist/guardrails/index.d.ts",
+      "import": "./dist/guardrails/index.js"
     }
   },
   "imports": {
