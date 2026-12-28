@@ -22,6 +22,7 @@ describe('buildOnceDeliveryTargets', () => {
     assert.match(lines, /base-path: \/app\//);
     assert.match(lines, /verify-expect-selector: '#root'/);
     assert.match(lines, /reusable-firebase-hosting-deploy\.yml@main/);
+    assert.match(lines, /action == 'edited' \|\| github\.event\.action == 'labeled' \|\| github\.event\.action == 'unlabeled'/);
   });
 
   it('renders GitHub Pages deploy job and optional post-deploy sync job', () => {

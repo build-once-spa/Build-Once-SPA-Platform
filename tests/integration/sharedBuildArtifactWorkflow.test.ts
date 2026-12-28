@@ -51,7 +51,7 @@ describe('shared build job artifacts contract & pilot workflow (#219)', () => {
       (yaml.match(/needs:\s*\[shared-build,\s*typecheck-and-lint,\s*coverage-and-integration-gate,\s*browser-e2e,\s*cdk-synth\]/g) ?? []).length,
       2,
     );
-    assert.match(yaml, /needs:\s*\[typecheck-and-lint,\s*coverage-and-integration-gate,\s*browser-e2e,\s*cdk-synth,\s*deploy-firebase-preview\]/);
+    assert.match(yaml, /pr-quality-and-security-gate:\s*\n\s*name:\s*PR Policy\s*\n\s*if:/);
   });
 
   it('documents duplication inventory, guardrails, fork-PR isolation, and rollback in docs/reference/shared-build-artifact-contract.md', () => {

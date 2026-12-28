@@ -16,13 +16,14 @@ describe('renderBuildOnceDeliveryWorkflow', () => {
     assert.match(yaml, /deploy-firebase:/);
     assert.match(yaml, /deploy-pages:/);
     assert.match(yaml, /pr-policy-gate:/);
-    assert.match(yaml, /needs: \[build-and-verify, deploy-firebase\]/);
+    assert.doesNotMatch(yaml, /pr-policy-gate:\n\s+needs:/);
+    assert.match(yaml, /types: \[opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed\]/);
     assert.match(yaml, /pages: write/);
   });
 
   it('renders minimal workflow when firebase and pages are omitted', () => {
     const yaml = renderBuildOnceDeliveryWorkflow({});
     assert.match(yaml, /contents: read/);
-    assert.match(yaml, /needs: \[build-and-verify\]/);
+    assert.doesNotMatch(yaml, /deploy-firebase:/);
   });
 });

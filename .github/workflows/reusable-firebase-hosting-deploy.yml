@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   firebase-deploy:
-    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
+    if: ${{ !(github.event_name == 'pull_request' && (github.event.action == 'closed' || github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -56,6 +56,10 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(content.includes('@build-once-spa/governance@0.18.0'));
     assert.ok(content.includes('GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")'));
     assert.ok(content.includes('SYNC_OK=0'));
+    assert.match(
+      content,
+      /action == 'closed' \|\| github\.event\.action == 'edited' \|\| github\.event\.action == 'labeled' \|\| github\.event\.action == 'unlabeled'/,
+    );
   });
 
   it('reusable-static-deploy supports pre-built artifact download, subpaths, stamp-version, and exposes page-url output', () => {
@@ -97,7 +101,8 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.match(dag, /needs: \[shared-build\]/);
     assert.match(dag, /deploy-firebase-preview:/);
     assert.match(dag, /needs: \[shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth\]/);
-    assert.match(dag, /needs: \[typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth, deploy-firebase-preview\]/);
+    assert.match(dag, /pr-quality-and-security-gate:\n\s+name: PR Policy\n\s+if:/);
+    assert.doesNotMatch(dag, /pr-quality-and-security-gate:\n\s+name: PR Policy\n\s+needs:/);
   });
 
   it('reusable-npm-publish parameterizes topological publishing and parallel verification cleanly', () => {

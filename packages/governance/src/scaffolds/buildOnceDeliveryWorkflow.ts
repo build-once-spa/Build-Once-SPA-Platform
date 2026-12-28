@@ -70,16 +70,10 @@ export function renderBuildOnceDeliveryWorkflow(cfg: RepoBuildOnceDeliveryScaffo
     jobs.push('', ...buildPagesDeployJobsLines(cfg.pages, artifactName, distDir));
   }
 
-  const gateNeeds = cfg.firebase ? '[build-and-verify, deploy-firebase]' : '[build-and-verify]';
-  const gateCondition = cfg.firebase
-    ? `always() && github.event_name == 'pull_request' && github.event.action != 'closed' && needs.build-and-verify.result == 'success' && (needs.deploy-firebase.result == 'success' || needs.deploy-firebase.result == 'skipped')`
-    : `always() && github.event_name == 'pull_request' && github.event.action != 'closed' && needs.build-and-verify.result == 'success'`;
-
   jobs.push(
     '',
     '  pr-policy-gate:',
-    `    needs: ${gateNeeds}`,
-    `    if: \${{ ${gateCondition} }}`,
+    "    if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}",
     `    uses: ${mergeRef}`,
     '    with:',
     ...(cfg.configPath !== undefined ? [`      config-path: ${cfg.configPath}`] : []),
