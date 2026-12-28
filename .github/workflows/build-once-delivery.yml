@@ -37,14 +37,8 @@ jobs:
         run: npm run build:packages
       - name: Strict TypeScript check
         run: npm run typecheck:only
-      - name: Lint
-        run: npm run lint
-      - name: Verify repository quality contract
-        run: npm run quality:check
-      - name: Verify portable AI context has zero adapter drift
-        run: npm run context:check
-      - name: Verify release readiness
-        run: npm run release:check
+      - name: Run static lint, quality, context, and release checks in parallel
+        run: node packages/governance/bin/cli.mjs run-parallel lint quality:check context:check release:check --compact
 
   shared-build:
     name: Build
@@ -123,16 +117,33 @@ jobs:
       - name: Run AWS CDK synthesis assertions
         run: npm run test:cdk
 
-  deploy-firebase:
-    needs: [shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth]
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && always() && ((needs.shared-build.result == 'success' && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success' && needs.browser-e2e.result == 'success' && needs.cdk-synth.result == 'success') || (github.event_name == 'pull_request' && github.event.action == 'closed')) }}
+  deploy-firebase-preview:
+    needs: [shared-build]
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (always() && (needs.shared-build.result == 'success' || github.event.action == 'closed')) }}
     uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml
     with:
       gcp-project-id: openweb-static-hosting
       firebase-site-id: build-once-spa-platform
       artifact-name: platform-demos-dist-${{ github.sha }}
       dist-dir: examples/clinical-portal/dist
-      channel-id: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
+      channel-id: ${{ format('pr-{0}', github.event.pull_request.number) }}
+      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
+      gov-cli: npx --yes @build-once-spa/governance@0.24.0
+      verify-expect-selector: '[role="tablist"]'
+      verify-subpaths: defense,finance,bio
+      verify-ignore-url-pattern: /assets/clinical-portal.js,/assets/mission-console.js,/assets/pnl-explorer.js,/assets/bio-imaging.js
+    secrets: inherit
+
+  deploy-firebase:
+    needs: [shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth]
+    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.shared-build.result == 'success' && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success' && needs.browser-e2e.result == 'success' && needs.cdk-synth.result == 'success' }}
+    uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml
+    with:
+      gcp-project-id: openweb-static-hosting
+      firebase-site-id: build-once-spa-platform
+      artifact-name: platform-demos-dist-${{ github.sha }}
+      dist-dir: examples/clinical-portal/dist
+      channel-id: live
       deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
       gov-cli: npx --yes @build-once-spa/governance@0.24.0
       verify-expect-selector: '[role="tablist"]'
@@ -159,8 +170,8 @@ jobs:
 
   pr-quality-and-security-gate:
     name: PR Policy
-    needs: [typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth, deploy-firebase]
-    if: ${{ always() && github.event_name == 'pull_request' && github.event.action != 'closed' && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success' && needs.browser-e2e.result == 'success' && needs.cdk-synth.result == 'success' && (needs.deploy-firebase.result == 'success' || needs.deploy-firebase.result == 'skipped') }}
+    needs: [typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth, deploy-firebase-preview]
+    if: ${{ always() && github.event_name == 'pull_request' && github.event.action != 'closed' && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success' && needs.browser-e2e.result == 'success' && needs.cdk-synth.result == 'success' && (needs.deploy-firebase-preview.result == 'success' || needs.deploy-firebase-preview.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

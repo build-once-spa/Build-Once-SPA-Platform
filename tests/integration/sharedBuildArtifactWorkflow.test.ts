@@ -33,6 +33,7 @@ describe('shared build job artifacts contract & pilot workflow (#219)', () => {
       'coverage-and-integration-gate:',
       'browser-e2e:',
       'cdk-synth:',
+      'deploy-firebase-preview:',
       'deploy-firebase:',
       'deploy-pages:',
       'pr-quality-and-security-gate:',
@@ -44,12 +45,13 @@ describe('shared build job artifacts contract & pilot workflow (#219)', () => {
     assert.match(yaml, /coverage-and-integration-gate:\s*\n\s*name:\s*Coverage & Integration\s*\n\s*if:/);
     assert.match(yaml, /cdk-synth:\s*\n\s*name:\s*CDK Synth\s*\n\s*if:/);
     assert.match(yaml, /browser-e2e:\s*\n\s*name:\s*Browser E2E\s*\n\s*needs:\s*\[shared-build\]/);
+    assert.match(yaml, /deploy-firebase-preview:\s*\n\s*needs:\s*\[shared-build\]/);
     assert.match(yaml, /github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository/);
     assert.equal(
       (yaml.match(/needs:\s*\[shared-build,\s*typecheck-and-lint,\s*coverage-and-integration-gate,\s*browser-e2e,\s*cdk-synth\]/g) ?? []).length,
       2,
     );
-    assert.match(yaml, /needs:\s*\[typecheck-and-lint,\s*coverage-and-integration-gate,\s*browser-e2e,\s*cdk-synth,\s*deploy-firebase\]/);
+    assert.match(yaml, /needs:\s*\[typecheck-and-lint,\s*coverage-and-integration-gate,\s*browser-e2e,\s*cdk-synth,\s*deploy-firebase-preview\]/);
   });
 
   it('documents duplication inventory, guardrails, fork-PR isolation, and rollback in docs/reference/shared-build-artifact-contract.md', () => {
