@@ -12,3 +12,4 @@ export * from './pr/index.ts';
 export * from './rfc/index.ts';
 export * from './scaffolds/index.ts';
 export * from './tracker/index.ts';
+export * from './validators/index.ts';

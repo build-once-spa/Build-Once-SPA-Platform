@@ -1,3 +1,8 @@
+export { verifyLiveOrigin } from './liveOriginVerifier.ts';
+export type {
+  LiveOriginVerificationReport,
+  LiveOriginVerifyOptions,
+} from './liveOriginVerifier.ts';
 export {
   DEFAULT_VERIFY_RETRY_DELAY_MS,
   MAX_VERIFY_RETRY_ATTEMPTS,

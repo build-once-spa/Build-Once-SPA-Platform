@@ -2,6 +2,7 @@ import type { GovMcpDispatcher } from '#mcp/index.ts';
 import { handleContext } from '../context/index.ts';
 import {
   createMcpCommandHandler,
+  handleAuditPublishSafety,
   handleCheckChangeset,
   handleCheckDocBudget,
   handleCheckQuality,
@@ -17,11 +18,13 @@ import {
 import {
   handleAuditRepoHygiene,
   handleAuditTicketDrift,
+  handleBoardUpsert,
   handleCheckPr,
   handleReconcilePriorityScore,
   handleReconcileTicketStatus,
   handleSetupAppSecrets,
   handleSyncParentIssue,
+  handleTicketCreateValidate,
   handleTicketDelivery,
 } from '../tracker/index.ts';
 import { GOVERNANCE_CLI_USAGE, createGovSuccess } from './responses.ts';
@@ -51,6 +54,9 @@ export function buildGovernanceCommandHandlers(
     'sync-parent-issue': handleSyncParentIssue,
     'reconcile-ticket-status': handleReconcileTicketStatus,
     'reconcile-priority-score': handleReconcilePriorityScore,
+    'board-upsert': handleBoardUpsert,
+    'ticket-create-validate': handleTicketCreateValidate,
+    'audit-publish-safety': handleAuditPublishSafety,
     'audit-ticket-drift': handleAuditTicketDrift,
     'audit-repo-hygiene': handleAuditRepoHygiene,
     'ticket-delivery': handleTicketDelivery,

@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       mode:
-        description: Execution mode (parent-rollup, drift-audit, ticket-delivery, delivery-status-sync, or priority-score-sync)
+        description: Execution mode (parent-rollup, drift-audit, ticket-delivery, delivery-status-sync, priority-score-sync, or board-upsert)
         type: string
         required: true
       repo:
@@ -83,6 +83,30 @@ on:
         description: Optional comma-separated owner logins for per-owner GitHub App board tokens
         type: string
         default: ""
+      board-upsert-owners:
+        description: Optional comma-separated GitHub owner logins to discover repositories for board-upsert mode
+        type: string
+        default: ""
+      board-upsert-exclude-repos:
+        description: Optional comma-separated owner/repo exclusions for board-upsert mode
+        type: string
+        default: ""
+      board-upsert-include-archived:
+        description: Include archived repositories during board-upsert repository discovery
+        type: boolean
+        default: false
+      board-upsert-states:
+        description: Comma-separated GraphQL issue states for board-upsert mode (OPEN or OPEN,CLOSED)
+        type: string
+        default: OPEN
+      board-upsert-since:
+        description: Optional ISO-8601 timestamp filter for board-upsert issue scanning
+        type: string
+        default: ""
+      board-upsert-initial-status:
+        description: Initial ProjectV2 Status column set on newly upserted cards (empty keeps default)
+        type: string
+        default: Backlog
       format:
         description: Optional output format for delivery-status-sync/priority-score-sync modes (json|markdown)
         type: string
@@ -203,6 +227,28 @@ jobs:
           ARGS=(reconcile-priority-score --format "${{ inputs.format }}")
           if [ -n "${{ inputs.project-ids }}" ]; then ARGS+=(--project-ids "${{ inputs.project-ids }}"); fi
           if [ -n "${{ inputs.project-owners }}" ]; then ARGS+=(--owners "${{ inputs.project-owners }}"); fi
+          if [ "${{ inputs.dry-run }}" = "true" ]; then ARGS+=(--dry-run); fi
+          ${{ inputs.gov-cli }} "${ARGS[@]}"
+      - name: Discover cross-org/repo issues and upsert missing ProjectV2 board cards
+        if: inputs.mode == 'board-upsert'
+        working-directory: ${{ inputs.run-install && github.workspace || runner.temp }}
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          GOV_PROJECT_IDS: ${{ inputs.project-ids }}
+          GOV_PROJECT_OWNERS: ${{ inputs.board-upsert-owners || inputs.project-owners }}
+        run: |
+          ARGS=(board-upsert --format "${{ inputs.format }}")
+          if [ -n "${{ inputs.project-ids }}" ]; then ARGS+=(--project-ids "${{ inputs.project-ids }}"); fi
+          OWNERS_ARG="${{ inputs.board-upsert-owners || inputs.project-owners }}"
+          if [ -n "$OWNERS_ARG" ]; then ARGS+=(--owners "$OWNERS_ARG"); fi
+          if [ -n "${{ inputs.repos }}" ]; then ARGS+=(--repos "${{ inputs.repos }}"); fi
+          if [ -n "${{ inputs.board-upsert-exclude-repos }}" ]; then ARGS+=(--exclude-repos "${{ inputs.board-upsert-exclude-repos }}"); fi
+          if [ "${{ inputs.board-upsert-include-archived }}" = "true" ]; then ARGS+=(--include-archived); fi
+          if [ -n "${{ inputs.board-upsert-states }}" ]; then ARGS+=(--states "${{ inputs.board-upsert-states }}"); fi
+          if [ -n "${{ inputs.board-upsert-since }}" ]; then ARGS+=(--since "${{ inputs.board-upsert-since }}"); fi
+          if [ -n "${{ inputs.board-upsert-initial-status }}" ]; then ARGS+=(--initial-status "${{ inputs.board-upsert-initial-status }}"); fi
           if [ "${{ inputs.dry-run }}" = "true" ]; then ARGS+=(--dry-run); fi
           ${{ inputs.gov-cli }} "${ARGS[@]}"
       - name: Transition ticket delivery lifecycle state
