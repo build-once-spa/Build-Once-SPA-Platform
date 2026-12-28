@@ -1,4 +1,4 @@
-import type { ReconcileDeliveryParityReport } from '../types/index.ts';
+import type { ReconcileDeliveryParityReport } from '../types/deliveryParity.ts';
 
 /** Formats a delivery parity report as concise Markdown for CI summaries. */
 export function formatDeliveryParityMarkdown(report: ReconcileDeliveryParityReport): string {

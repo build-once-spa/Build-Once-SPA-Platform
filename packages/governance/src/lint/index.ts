@@ -1,41 +1,41 @@
 export {
-  DEFAULT_DEPENDENCY_DEPTH_CONFIG,
-  DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
   DEFAULT_GRANULAR_IMPORTS_CONFIG,
   DEFAULT_MODULE_EXPORTS_CONFIG,
+  DEFAULT_UNUSED_SYMBOLS_CONFIG,
+  DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG,
+} from '../config/defaults/encapsulationDefaults.ts';
+export {
+  DEFAULT_DEPENDENCY_DEPTH_CONFIG,
+  DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
   DEFAULT_STRICT_HYGIENE_CONFIG,
   DEFAULT_STRUCTURE_CONFIG,
-  DEFAULT_UNUSED_SYMBOLS_CONFIG,
-  DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG,
-} from '../config/defaults/index.ts';
+} from '../config/defaults/lintDefaults.ts';
+export type { DependencyDepthMode, LintDependencyDepthConfig, ResolvedLintDependencyDepthConfig } from '../config/types/dependencyDepthPolicy.ts';
 export type {
-  DependencyDepthMode,
-  DirectoryLandingReadmeExemption,
-  DirectoryLandingReadmesMode,
   EncapsulationCheckMode,
   EncapsulationCheckScope,
-  LintDependencyDepthConfig,
-  LintDirectoryLandingReadmesConfig,
   LintGranularImportsConfig,
   LintModuleExportsConfig,
-  LintSpaSrcTopologyConfig,
-  LintStrictHygieneConfig,
-  LintStructureConfig,
   LintUnusedSymbolsConfig,
   LintUpwardImportDepthConfig,
-  ResolvedLintDependencyDepthConfig,
-  ResolvedLintDirectoryLandingReadmesConfig,
   ResolvedLintGranularImportsConfig,
   ResolvedLintModuleExportsConfig,
-  ResolvedLintSpaSrcTopologyConfig,
-  ResolvedLintStrictHygieneConfig,
-  ResolvedLintStructureConfig,
   ResolvedLintUnusedSymbolsConfig,
   ResolvedLintUpwardImportDepthConfig,
-  StrictHygieneMode,
+} from '../config/types/encapsulationPolicy.ts';
+export type { LintStrictHygieneConfig, ResolvedLintStrictHygieneConfig, StrictHygieneMode } from '../config/types/lintPolicy.ts';
+export type {
+  DirectoryLandingReadmeExemption,
+  DirectoryLandingReadmesMode,
+  LintDirectoryLandingReadmesConfig,
+  LintSpaSrcTopologyConfig,
+  LintStructureConfig,
+  ResolvedLintDirectoryLandingReadmesConfig,
+  ResolvedLintSpaSrcTopologyConfig,
+  ResolvedLintStructureConfig,
   StructureCheckMode,
-} from '../config/types/index.ts';
+} from '../config/types/structurePolicy.ts';
 export {
   analyzeWorkspaceDependencyDepth,
   checkWorkspaceDependencyDepth,
@@ -45,23 +45,17 @@ export type {
   WorkspaceDependencyDepthReport,
   WorkspacePackageDepthMetric,
 } from './dependencyDepthCheck.ts';
-export {
-  formatDependencyDepthMarkdown,
-  formatDependencyDepthTable,
-} from './dependencyDepth/index.ts';
+export { formatDependencyDepthMarkdown, formatDependencyDepthTable } from './dependencyDepth/dependencyDepthFormat.ts';
 export { checkDomainTypeModuleFile, checkTypeBarrelReExports } from './domainTypesCheck.ts';
-export {
-  checkDirectoryLandingReadmes,
-  resolveDirectoryLandingReadmesMode,
-} from './v250/index.ts';
-export type { SpaImportBoundaryOptions } from './v250/index.ts';
+export { checkDirectoryLandingReadmes, resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
+export type { SpaImportBoundaryOptions } from './v250/spaTopologyImports.ts';
 export { checkEmptyDirectories, DEFAULT_EMPTY_DIRS_CONFIG } from './emptyDirCheck.ts';
 export type {
   EmptyDirectoryViolation,
   LintEmptyDirsConfig,
   ResolvedLintEmptyDirsConfig,
 } from './emptyDirCheck.ts';
-export { checkSemanticReadability } from './readability/index.ts';
+export { checkSemanticReadability } from './readability/readabilityChecks.ts';
 export { checkRuntimeVersionFloor, checkWorkflowHygiene } from './repoStaticChecks.ts';
 export { runRfcLint } from './rfcLint.ts';
 export type { RfcLintOptions, RfcLintReport } from './rfcLint.ts';
@@ -78,65 +72,38 @@ export type { FileStructureMetric } from './structureCheck.ts';
 export { checkSpaSrcTopology } from './spaTopologyCheck.ts';
 export type { SpaTopologyCheckOptions } from './spaTopologyCheck.ts';
 export { checkStrictTsConfig } from './tsconfigCheck.ts';
-export {
-  auditUnstartedAutoAssignedIssues,
-  checkAssignAtStartTemplates,
-  checkClickableReferences,
-  checkCompositionRootDefaults,
-  checkExplicitMergeQueueArtifacts,
-  checkLivingPackageDocsSync,
-  checkLivingVisualDocs,
-  checkMirroredUnitTests,
-  checkSubpathAbsoluteImports,
-  runV249StructureChecks,
-} from './v249/index.ts';
-export type {
-  AssignedIssueRecord,
-  AssignmentDriftReport,
-  ClickableReferenceOptions,
-  CompositionRootCheckOptions,
-  ExplicitMergeQueueOptions,
-  LivingDocsSyncOptions,
-  MirroredTestsConfig,
-  SubpathImportsCheckOptions,
-  VisualDocsCheckOptions,
-  VisualManifestEntry,
-} from './v249/index.ts';
-export {
-  buildWorkspacePackageMap,
-  checkModuleExports,
-  checkUnusedExports,
-  checkUnusedImports,
-  checkUnusedImportsInFile,
-  checkUpwardImportDepth,
-  collectDeclaredExports,
-  collectPackageEntrypoints,
-  countModuleExports,
-  resolveImportSpecifier,
-  resolveNewlyAddedTsFiles,
-  resolveTargetTsFiles,
-  runEncapsulationChecks,
-} from './encapsulation/index.ts';
-export type {
-  DeclaredExportSymbol,
-  ModuleExportCounts,
-  WorkspacePackageEntry,
-} from './encapsulation/index.ts';
-export {
-  checkNamespaceAndReexportInFile,
-  checkPreferSubpathInFile,
-  checkSelfBarrelImportsInFile,
-  checkStrictTypeOnlyImportsInFile,
-  collectExportedSymbolsFromEntry,
-  createSubpathLookupCache,
-  getPackageSubpathIndex,
-  GRANULAR_CHECK_TAGS,
-  GRANULAR_RULE_ID,
-  lookupUniqueSubpathForSymbol,
-  runGranularImportsChecks,
-} from './granularImports/index.ts';
-export type {
-  PackageSubpathIndex,
-  SubpathLookupCache,
-} from './granularImports/index.ts';
+export { auditUnstartedAutoAssignedIssues, checkAssignAtStartTemplates } from './v249/assignAtStartCheck.ts';
+export { checkCompositionRootDefaults } from './v249/compositionRootConfigCheck.ts';
+export { checkLivingPackageDocsSync } from './v249/livingDocsSyncCheck.ts';
+export { checkMirroredUnitTests } from './v249/mirroredTestsCheck.ts';
+export { checkClickableReferences, checkExplicitMergeQueueArtifacts } from './v249/referenceAndQueueCheck.ts';
+export { checkSubpathAbsoluteImports } from './v249/subpathImportsCheck.ts';
+export { runV249StructureChecks } from './v249/v249Checks.ts';
+export { checkLivingVisualDocs } from './v249/visualDocsCheck.ts';
+export type { AssignedIssueRecord, AssignmentDriftReport } from './v249/assignAtStartCheck.ts';
+export type { CompositionRootCheckOptions } from './v249/compositionRootConfigCheck.ts';
+export type { LivingDocsSyncOptions } from './v249/livingDocsSyncCheck.ts';
+export type { MirroredTestsConfig } from './v249/mirroredTestsCheck.ts';
+export type { ClickableReferenceOptions, ExplicitMergeQueueOptions } from './v249/referenceAndQueueCheck.ts';
+export type { SubpathImportsCheckOptions } from './v249/subpathImportsCheck.ts';
+export type { VisualDocsCheckOptions, VisualManifestEntry } from './v249/visualDocsCheck.ts';
+export { runEncapsulationChecks } from './encapsulation/encapsulationRunner.ts';
+export { checkModuleExports, countModuleExports } from './encapsulation/moduleExportsCheck.ts';
+export { resolveNewlyAddedTsFiles, resolveTargetTsFiles } from './encapsulation/newFilesResolver.ts';
+export { buildWorkspacePackageMap, collectPackageEntrypoints, resolveImportSpecifier } from './encapsulation/specifierResolver.ts';
+export { checkUnusedExports, collectDeclaredExports } from './encapsulation/unusedExportsCheck.ts';
+export { checkUnusedImports, checkUnusedImportsInFile } from './encapsulation/unusedImportsCheck.ts';
+export { checkUpwardImportDepth } from './encapsulation/upwardImportDepthCheck.ts';
+export type { ModuleExportCounts } from './encapsulation/moduleExportsCheck.ts';
+export type { WorkspacePackageEntry } from './encapsulation/specifierResolver.ts';
+export type { DeclaredExportSymbol } from './encapsulation/unusedExportsCheck.ts';
+export { GRANULAR_CHECK_TAGS, GRANULAR_RULE_ID } from './granularImports/constants.ts';
+export { runGranularImportsChecks } from './granularImports/granularImportsRunner.ts';
+export { checkNamespaceAndReexportInFile } from './granularImports/namespaceAndReexportCheck.ts';
+export { checkPreferSubpathInFile } from './granularImports/preferSubpathCheck.ts';
+export { checkSelfBarrelImportsInFile } from './granularImports/selfBarrelCheck.ts';
+export { checkStrictTypeOnlyImportsInFile } from './granularImports/strictTypeImportCheck.ts';
+export { collectExportedSymbolsFromEntry } from './granularImports/subpathExportCollector.ts';
+export { createSubpathLookupCache, getPackageSubpathIndex, lookupUniqueSubpathForSymbol } from './granularImports/subpathLookup.ts';
+export type { PackageSubpathIndex, SubpathLookupCache } from './granularImports/subpathLookup.ts';
 export { checkWorkflowStageDag } from './workflowDagCheck.ts';

@@ -1,7 +1,7 @@
 import { isSupportedRuntimeForLanguage, resolveTargetSpec } from '#polyglot/targetMatrix.ts';
 import type { TargetLanguage, TargetSpec } from '#polyglot/types.ts';
 import { parseTypingStrictnessFlag } from '#polyglot/typingTopology.ts';
-import { formatRfcScoreMarkdown } from '#rfc/score/index.ts';
+import { formatRfcScoreMarkdown } from '#rfc/score/rfcScoreFormatters.ts';
 import { formatCompactRfcScore } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';

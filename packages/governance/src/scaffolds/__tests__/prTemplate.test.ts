@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_CHANGESET_POLICY } from '#config/defaults/index.ts';
+import { DEFAULT_CHANGESET_POLICY } from '#config/defaults/changesetDefaults.ts';
 import { renderPrTemplate } from '../prTemplate.ts';
 
 describe('renderPrTemplate', () => {

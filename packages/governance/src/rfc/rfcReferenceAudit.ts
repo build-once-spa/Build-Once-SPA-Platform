@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { RfcManifest, RfcRuleReferenceAudit, RfcRuleReferenceFinding } from './types/index.ts';
+import type { RfcRuleReferenceAudit, RfcRuleReferenceFinding } from './types/lifecycle.ts';
+import type { RfcManifest } from './types/score.ts';
 
 const SKIP_DIRS = new Set([
   '.git', 'node_modules', 'dist', 'dist-docs', 'dist-lib', 'dist-packages',

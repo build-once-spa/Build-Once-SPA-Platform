@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { RfcRuleTier, RfcScoreFinding } from '../rfc/types/index.ts';
+import type { RfcRuleTier, RfcScoreFinding } from '../rfc/types/score.ts';
 import { parseSarifRuns, type SarifRuleDescriptor } from './sarifParser.ts';
 import type { SarifIngestOptions } from './types.ts';
 

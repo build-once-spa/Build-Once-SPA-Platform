@@ -1,16 +1,9 @@
 import path from 'node:path';
-import {
-  DEFAULT_HARNESS_CONFIG_REGISTRY,
-  ensureHighVerbosity,
-  isVerbosityLevel,
-  loadHarnessSetting,
-  mineHarnessSettings,
-  setHarnessSetting,
-  type EnsureVerbosityResult,
-  type HarnessConfigActor,
-  type HarnessConfigOptions,
-  type MinedHarnessSetting,
-} from '#agentic/harnessConfig/index';
+import { DEFAULT_HARNESS_CONFIG_REGISTRY } from '#agentic/harnessConfig/adapters';
+import { ensureHighVerbosity } from '#agentic/harnessConfig/ensureVerbosity';
+import { isVerbosityLevel } from '#agentic/harnessConfig/jsonFileIo';
+import { loadHarnessSetting, mineHarnessSettings, setHarnessSetting } from '#agentic/harnessConfig/operations';
+import type { EnsureVerbosityResult, HarnessConfigActor, HarnessConfigOptions, MinedHarnessSetting } from '#agentic/harnessConfig/types';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const SUBCOMMANDS = ['adapters', 'mine', 'get', 'set', 'ensure-verbosity'] as const;

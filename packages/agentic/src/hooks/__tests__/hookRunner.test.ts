@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { saveBudgetState, createEmptyBudgetState } from '#agentic/budget/index';
+import { saveBudgetState, createEmptyBudgetState } from '#agentic/budget/budgetState';
 import { handleAgenticHooks } from '#agentic/cli/handlers/hooksController';
 import { createAgenticServices, parseAgenticFlags } from '#agentic/cli/router';
 import type { AgenticCliEvent } from '#agentic/cli/types';
-import { runAgenticHook } from '../index.ts';
+import { runAgenticHook } from '../hookRunner.ts';
 
 function makeHooksEvent(argv: readonly string[], cwd: string): AgenticCliEvent {
   const args: string[] = [];

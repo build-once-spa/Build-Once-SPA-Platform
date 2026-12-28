@@ -1,4 +1,4 @@
-import type { AgentTargetSpec, CostClass } from '#agentic/router/index';
+import type { AgentTargetSpec, CostClass } from '#agentic/router/types';
 import {
   parseDataClassification,
   parseFreedomTier,

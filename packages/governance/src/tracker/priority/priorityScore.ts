@@ -1,4 +1,5 @@
 import { resolveProjectBoardTokens } from '../board/deliveryParityScan.ts';
+import type { ResolvedPriorityScorePolicy } from '../types/policy.ts';
 import type {
   BoardSnapshot,
   MetricRecord,
@@ -6,9 +7,8 @@ import type {
   PriorityScoreMissingSample,
   ReconcilePriorityScoreOptions,
   ReconcilePriorityScoreReport,
-  ResolvedPriorityScorePolicy,
-  TrackerFetchLike,
-} from '../types/index.ts';
+} from '../types/priorityScore.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import { ensureScoreField, type EnsureFieldState } from './priorityScoreField.ts';
 import { resolveGraphqlUrl, scanBoard } from './priorityScoreGraphql.ts';
 import { reconcileBoardItems, type ItemState } from './priorityScoreItems.ts';

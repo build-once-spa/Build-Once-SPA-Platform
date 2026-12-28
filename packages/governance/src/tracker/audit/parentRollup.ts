@@ -1,5 +1,5 @@
 import { DELIVERY_STATE_TO_PROJECT_STATUS } from '../board/deliveryProjectSync.ts';
-import type { DeliveryEvent, DeliveryState } from '../types/index.ts';
+import type { DeliveryEvent, DeliveryState } from '../types/delivery.ts';
 import {
   applyGitHubParentDeliveryMutation,
   renderParentRollupComment,

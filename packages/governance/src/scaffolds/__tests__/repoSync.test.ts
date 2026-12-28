@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_GOVERNANCE_CONFIG } from '#config/defaults/index.ts';
-import type { ResolvedGovernanceConfig } from '#config/types/index.ts';
+import { DEFAULT_GOVERNANCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
+import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { checkRepoScaffolds, planRepoScaffolds, syncRepoScaffolds } from '../repoSync.ts';
 
 describe('repoSync', () => {

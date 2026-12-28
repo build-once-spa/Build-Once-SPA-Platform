@@ -1,6 +1,6 @@
-import type { ResolvedGovernanceConfig } from '#config/types/index.ts';
+import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { collectExemptionEvidence, extractClosingTicketRefs } from '#pr/ticketPolicy.ts';
-import type { DriftAnomaly, DriftAuditReport, PullRequestRecord } from '../types/index.ts';
+import type { DriftAnomaly, DriftAuditReport, PullRequestRecord } from '../types/tracker.ts';
 
 /** Recorded exemption usage on a merged PR during drift scanning. */
 export interface ExemptionUse {

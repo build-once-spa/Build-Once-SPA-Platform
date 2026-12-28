@@ -1,5 +1,5 @@
-import type { AgenticTaskClass } from '../profiles/index.ts';
-import type { CostClass } from '../router/index.ts';
+import type { AgenticTaskClass } from '../profiles/types.ts';
+import type { CostClass } from '../router/types.ts';
 
 /** Canonical short cost-class identifier stored in RFC-007 §4 session telemetry records. */
 export type TelemetryCostClass = 'C0' | 'C1' | 'C2' | 'C3';

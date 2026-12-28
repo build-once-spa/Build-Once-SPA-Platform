@@ -82,6 +82,11 @@
       "types": "./dist/coverage-gate/*.d.ts",
       "default": "./dist/coverage-gate/*.js"
     },
+    "#gates/*.ts": {
+      "@openclient/source": "./src/gates/*.ts",
+      "types": "./dist/gates/*.d.ts",
+      "default": "./dist/gates/*.js"
+    },
     "#handoff/*.ts": {
       "@openclient/source": "./src/handoff/*.ts",
       "types": "./dist/handoff/*.d.ts",
@@ -96,6 +101,11 @@
       "@openclient/source": "./src/mcp/*.ts",
       "types": "./dist/mcp/*.d.ts",
       "default": "./dist/mcp/*.js"
+    },
+    "#metrics/*.ts": {
+      "@openclient/source": "./src/metrics/*.ts",
+      "types": "./dist/metrics/*.d.ts",
+      "default": "./dist/metrics/*.js"
     },
     "#parallel/*.ts": {
       "@openclient/source": "./src/parallel/*.ts",
@@ -136,8 +146,13 @@
   "files": [
     "bin",
     "dist",
-    "src",
-    "README.md"
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",

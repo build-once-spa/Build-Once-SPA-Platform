@@ -1,4 +1,4 @@
-import type { GitHubTokenProvider, TrackerFetchLike } from '../types/index.ts';
+import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 
 /** Inputs for resolving closing merged PR references for one GitHub issue across repositories. */
 export interface ResolveClosingPullRequestsOptions {

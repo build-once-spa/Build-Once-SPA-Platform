@@ -1,11 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {
-  resolveDeployProcessEnv,
-  resolveEnvConfigFromAllowlist,
-  scanAmbientProcessEnv,
-  validateEnvConfigPayload,
-} from '../config/index.ts';
+import { resolveEnvConfigFromAllowlist, scanAmbientProcessEnv, validateEnvConfigPayload } from '../config/configSecretsLoader.ts';
+import { resolveDeployProcessEnv } from '../config/defaults.ts';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';

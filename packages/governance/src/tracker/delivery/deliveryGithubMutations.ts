@@ -1,10 +1,7 @@
 import { syncIssueProjectV2Status } from '../board/deliveryProjectSync.ts';
-import type {
-  ApplyDeliveryTransitionOptions,
-  DeliveryTransitionPlan,
-  ResolvedBoardSyncPolicy,
-  TrackerFetchLike,
-} from '../types/index.ts';
+import type { ApplyDeliveryTransitionOptions, DeliveryTransitionPlan } from '../types/delivery.ts';
+import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import { ensureDeliveryLabel, githubRequest } from './deliveryGithubClient.ts';
 import type { ResolvedLedgerUpdate } from './ledgerSync.ts';
 import { formatVerificationBoardOption } from './verificationLedger.ts';

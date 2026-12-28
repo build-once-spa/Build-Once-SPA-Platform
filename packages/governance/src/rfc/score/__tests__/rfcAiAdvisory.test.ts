@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import type { RfcRuleSpec } from '#rfc/types/index.ts';
+import type { RfcRuleSpec } from '#rfc/types/score.ts';
 import { runRfcAiAdvisory } from '../rfcAiAdvisory.ts';
 
 describe('runRfcAiAdvisory', () => {

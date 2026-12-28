@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { stageManifestWithoutSourceCondition } from './boundaryLint/sourceConditionStripper.ts';
 import { defaultCommandRunner } from './commandRunner.ts';
 import { resolvePublisherProcessEnv } from './config/defaults.ts';
 import { renderNpmrc } from './registryConfig.ts';
@@ -85,10 +86,18 @@ export async function executePublishPlan(
       if (plan.registry.provenance) args.push('--provenance');
       if (dryRun) args.push('--dry-run');
 
-      const execRes: CommandRunnerResult = await runner('npm', args, {
-        cwd: entry.dir,
-        env: baseEnv,
-      });
+      const staged = await stageManifestWithoutSourceCondition(entry.dir);
+      let execRes: CommandRunnerResult;
+
+      try {
+        execRes = await runner('npm', args, {
+          cwd: entry.dir,
+          env: baseEnv,
+        });
+      } finally {
+        await staged.restore();
+      }
+
       if (!execRes.ok) {
         const combinedOutput = `${execRes.stderr}\n${execRes.stdout}`;
         if (/cannot publish over the previously published versions|EPUBLISHCONFLICT/i.test(combinedOutput)) {

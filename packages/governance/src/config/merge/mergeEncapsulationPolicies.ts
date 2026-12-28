@@ -7,7 +7,7 @@ import type {
   ResolvedLintModuleExportsConfig,
   ResolvedLintUnusedSymbolsConfig,
   ResolvedLintUpwardImportDepthConfig,
-} from '../types/index.ts';
+} from '../types/encapsulationPolicy.ts';
 
 function dedupeList(base: readonly string[], override?: readonly string[]): readonly string[] {
   if (!override || override.length === 0) return base;
@@ -95,6 +95,8 @@ export function mergeGranularImportsConfig(
     checkNoWildcardReexport: override.checkNoWildcardReexport ?? base.checkNoWildcardReexport,
     checkStrictTypeOnlyImports: override.checkStrictTypeOnlyImports ?? base.checkStrictTypeOnlyImports,
     checkNoSelfBarrelImport: override.checkNoSelfBarrelImport ?? base.checkNoSelfBarrelImport,
+    checkNoUndeclaredBarrelFile: override.checkNoUndeclaredBarrelFile ?? base.checkNoUndeclaredBarrelFile,
+    checkNoInternalBarrelImport: override.checkNoInternalBarrelImport ?? base.checkNoInternalBarrelImport,
     allowlist: dedupeList(base.allowlist, override.allowlist),
   };
 }

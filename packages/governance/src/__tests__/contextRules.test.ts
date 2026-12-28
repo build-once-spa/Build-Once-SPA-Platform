@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { DEFAULT_GOVERNANCE_CONFIG, mergeGovernanceConfig } from '../config/index.ts';
 import { checkContext } from '../context/contextCheck.ts';
 import { renderContextBody } from '../context/contextRender.ts';
-import { evaluateRuleRegistry, renderRuleDigest } from '../context/rules/index.ts';
+import { evaluateRuleRegistry, renderRuleDigest } from '../context/rules/contextRules.ts';
 import { syncContext } from '../context/contextSync.ts';
 import { loadContextSources } from '../context/contextSource.ts';
 import type { ContextFindingCode, RfcPin } from '../context/types.ts';

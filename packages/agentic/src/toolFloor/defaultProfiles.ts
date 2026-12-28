@@ -1,4 +1,4 @@
-import type { AgenticTaskClass } from '../profiles/index.ts';
+import type { AgenticTaskClass } from '../profiles/types.ts';
 import type { ToolCapability, ToolFloorProfile } from './types.ts';
 
 const READ_CAPABILITIES: readonly ToolCapability[] = ['file-read', 'code-search', 'git-read'];

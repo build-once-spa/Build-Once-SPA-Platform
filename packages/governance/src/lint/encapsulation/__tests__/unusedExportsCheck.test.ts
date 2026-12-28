@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
-import { DEFAULT_UNUSED_SYMBOLS_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_UNUSED_SYMBOLS_CONFIG } from '#config/defaults/encapsulationDefaults.ts';
 import { checkUnusedExports, collectDeclaredExports } from '../unusedExportsCheck.ts';
 
 function writeTmp(files: Record<string, string>): string {

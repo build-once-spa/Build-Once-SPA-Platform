@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { TrackerFetchLike } from '../types/index.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 
 function toBase64Url(input: Buffer | string): string {
   return Buffer.from(input).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');

@@ -4,11 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
-import {
-  DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
-  DEFAULT_STRUCTURE_CONFIG,
-} from '#config/defaults/index.ts';
-import { dispatchGovernanceCli } from '#cli/index.ts';
+import { DEFAULT_SPA_SRC_TOPOLOGY_CONFIG, DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/lintDefaults.ts';
+import { dispatchGovernanceCli } from '#cli/core/router.ts';
 import { runRfcLint, type RfcLintReport } from '#lint/rfcLint.ts';
 import { checkSpaSrcTopology } from '../spaTopologyCheck.ts';
 

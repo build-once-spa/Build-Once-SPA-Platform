@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { TaskTrackerAdapter } from '#tracker/types/index.ts';
+import type { TaskTrackerAdapter } from '#tracker/types/taskTracker.ts';
 import { applyWorkItemDeliveryTransitions, syncParentWorkItem } from '../workItemRefs.ts';
 
 describe('workItemRefs', () => {

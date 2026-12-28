@@ -3,7 +3,7 @@ import {
   analyzeContextDuplicates,
   formatContextDuplicateReport,
   writeContextBundle,
-} from '#agentic/context/index';
+} from '@build-once-spa/governance/context';
 import { createErr, createOk } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 

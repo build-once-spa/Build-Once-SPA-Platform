@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import type { ResolvedLintGranularImportsConfig } from '#config/types/index.ts';
+import type { ResolvedLintGranularImportsConfig } from '#config/types/encapsulationPolicy.ts';
 import { ENCAPSULATION_MODES } from '#lint/encapsulation/constants.ts';
 import { resolveTargetTsFiles } from '#lint/encapsulation/newFilesResolver.ts';
 import { buildWorkspacePackageMap, type WorkspacePackageEntry } from '#lint/encapsulation/specifierResolver.ts';
@@ -10,12 +10,21 @@ import { checkPreferSubpathInFile } from './preferSubpathCheck.ts';
 import { checkSelfBarrelImportsInFile } from './selfBarrelCheck.ts';
 import { checkStrictTypeOnlyImportsInFile } from './strictTypeImportCheck.ts';
 import { createSubpathLookupCache } from './subpathLookup.ts';
+import {
+  checkInternalBarrelImportsInFile,
+  checkUndeclaredBarrelFile,
+  type OwningPackageExports,
+} from './undeclaredBarrelCheck.ts';
 
 function isAllowlisted(relPath: string, allowlist: readonly string[]): boolean {
-  return allowlist.some((entry) => (entry.endsWith('*') ? relPath.startsWith(entry.slice(0, -1)) : relPath === entry));
+  return allowlist.some((entry) => {
+    if (entry.endsWith('/**')) return relPath.startsWith(entry.slice(0, -2));
+    if (entry.endsWith('*')) return relPath.startsWith(entry.slice(0, -1));
+    return relPath === entry;
+  });
 }
 
-/** Runs all enabled granular subpath import, namespace/re-export, type-only import, and self-barrel AST checks. */
+/** Runs all enabled granular subpath import, namespace/re-export, type-only import, and self/internal-barrel AST checks. */
 export function runGranularImportsChecks(
   ts: typeof TsModule,
   rootDir: string,
@@ -31,11 +40,16 @@ export function runGranularImportsChecks(
 
   const pkgs = workspacePkgs ?? buildWorkspacePackageMap(resolvedRoot);
   const cache = createSubpathLookupCache();
+  const ownerCache = new Map<string, OwningPackageExports | null>();
   const hits: string[] = [];
 
   for (const absPath of targets) {
     const relPath = path.relative(resolvedRoot, absPath).replace(/\\/g, '/');
     if (relPath.endsWith('.d.ts') || isAllowlisted(relPath, policy.allowlist)) continue;
+
+    if (policy.checkNoUndeclaredBarrelFile) {
+      hits.push(...checkUndeclaredBarrelFile(absPath, relPath, resolvedRoot, ownerCache));
+    }
 
     const sf = ts.createSourceFile(absPath, fs.readFileSync(absPath, 'utf8'), ts.ScriptTarget.Latest, true);
 
@@ -51,6 +65,9 @@ export function runGranularImportsChecks(
     }
     if (policy.checkNoSelfBarrelImport) {
       hits.push(...checkSelfBarrelImportsInFile(ts, sf, relPath, absPath));
+    }
+    if (policy.checkNoInternalBarrelImport) {
+      hits.push(...checkInternalBarrelImportsInFile(ts, sf, relPath, absPath, resolvedRoot, ownerCache));
     }
   }
 

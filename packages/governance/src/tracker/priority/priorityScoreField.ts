@@ -1,5 +1,7 @@
 import { CREATE_FIELD_MUTATION, RENAME_FIELD_MUTATION, graphQl, hasErrors } from './priorityScoreGraphql.ts';
-import type { BoardSnapshot, PriorityScoreDrift, ResolvedPriorityScorePolicy, TrackerFetchLike } from '../types/index.ts';
+import type { ResolvedPriorityScorePolicy } from '../types/policy.ts';
+import type { BoardSnapshot, PriorityScoreDrift } from '../types/priorityScore.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 
 /** Mutable counters and drift sink for Priority Score field schema reconciliation. */
 export interface EnsureFieldState {

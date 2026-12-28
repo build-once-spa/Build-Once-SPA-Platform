@@ -1,4 +1,4 @@
-import type { ResolvedGovernanceConfig } from '#config/types/index.ts';
+import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { createGitHubAppTokenProvider, resolveBoardSyncPolicy } from '#tracker/index.ts';
 import { getOptionalFlag } from '../core/flagUtils.ts';
 import type { GovernanceCliEvent } from '../core/types.ts';

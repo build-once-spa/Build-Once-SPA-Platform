@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { resolveRfcPin, type ManifestLoader } from './contextPins.ts';
+import { checkRfcPinConsistency, resolveRfcPin, type ManifestLoader } from './contextPins.ts';
 import {
   scanAbsolutePaths,
   scanHandTypedPins,
@@ -8,7 +8,7 @@ import {
   sourceTexts,
 } from './contextFindings.ts';
 import { PIN_COMMENT, renderContextBody, renderForKind, renderTargets } from './contextRender.ts';
-import { evaluateRuleRegistry } from './rules/index.ts';
+import { evaluateRuleRegistry } from './rules/contextRules.ts';
 import { loadExtendedContextSources } from './contextSource.ts';
 import type {
   AiContextSettings,
@@ -93,6 +93,7 @@ export async function checkContext(input: ContextCheckInput): Promise<ContextChe
   const findings = [
     ...loaded.findings,
     ...targets.flatMap((target) => checkTarget(target, pin, budget)),
+    ...checkRfcPinConsistency({ rootDir, settings, rfcScoreRef: input.rfcScoreRef, expectedPin: pin.manifestVersion }),
     ...checkSources(sources, settings, input.now ?? new Date()),
     ...evaluateRuleRegistry(sources, settings.rules).findings,
   ];

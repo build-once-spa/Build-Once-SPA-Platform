@@ -1,13 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DEFAULT_GOVERNANCE_CONFIG } from './defaults/index.ts';
-import { GOVERNANCE_PRESETS, mergeGovernanceConfig } from './merge/index.ts';
-import type {
-  ConditionalPrBodySectionConfig,
-  GovernanceConfig,
-  ResolvedGovernanceConfig,
-} from './types/index.ts';
+import { DEFAULT_GOVERNANCE_CONFIG } from './defaults/governanceDefaults.ts';
+import { mergeGovernanceConfig } from './merge/mergeConfig.ts';
+import { GOVERNANCE_PRESETS } from './merge/presets.ts';
+import type { ConditionalPrBodySectionConfig } from './types/changesetPolicy.ts';
+import type { GovernanceConfig } from './types/governance.ts';
+import type { ResolvedGovernanceConfig } from './types/resolved.ts';
 
 /** Ordered list of config filenames searched in a repository root before falling back to `package.json`. */
 export const CONFIG_FILE_CANDIDATES: readonly string[] = Object.freeze([

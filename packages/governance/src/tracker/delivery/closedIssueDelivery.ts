@@ -1,9 +1,6 @@
-import type {
-  ApplyDeliveryTransitionReport,
-  GitHubTokenProvider,
-  ResolvedBoardSyncPolicy,
-  TrackerFetchLike,
-} from '../types/index.ts';
+import type { ApplyDeliveryTransitionReport } from '../types/delivery.ts';
+import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
+import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 import {
   resolveClosingPullRequestsForIssue,
   type ClosingPullRequestRef,

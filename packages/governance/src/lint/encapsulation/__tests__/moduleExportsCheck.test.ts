@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
-import { DEFAULT_MODULE_EXPORTS_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_MODULE_EXPORTS_CONFIG } from '#config/defaults/encapsulationDefaults.ts';
 import { checkModuleExports, countModuleExports } from '../moduleExportsCheck.ts';
 
 function writeTmp(files: Record<string, string>): string {

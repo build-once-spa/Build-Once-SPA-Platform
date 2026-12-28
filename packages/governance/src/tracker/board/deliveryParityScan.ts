@@ -1,10 +1,5 @@
-import type {
-  GitHubTokenProvider,
-  IssueRecord,
-  ProjectParityNode,
-  ReconcileDeliveryParityOptions,
-  TrackerFetchLike,
-} from '../types/index.ts';
+import type { IssueRecord, ProjectParityNode, ReconcileDeliveryParityOptions } from '../types/deliveryParity.ts';
+import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 import { graphQl, PARITY_QUERY } from './deliveryParityGraphql.ts';
 
 /** Builds deduplicated token candidates from explicit/fallback tokens and per-owner App installation tokens. */

@@ -5,7 +5,7 @@ import { resolveRfcPin } from '#context/contextPins.ts';
 import { renderContextBody, renderForKind } from '#context/contextRender.ts';
 import { buildContextReport, type ContextReport } from '#context/contextReport.ts';
 import { loadContextSources } from '#context/contextSource.ts';
-import { resolveContextRule } from '#context/rules/index.ts';
+import { resolveContextRule } from '#context/rules/contextRuleResolve.ts';
 import { getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';

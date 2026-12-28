@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { checkWorkflowHygiene } from '../workflowHygieneCheck.ts';
 
 describe('checkWorkflowHygiene', () => {

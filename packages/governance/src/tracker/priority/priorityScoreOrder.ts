@@ -1,11 +1,6 @@
 import { computePriorityScore, orderByPriorityScore } from './priorityScorePolicy.ts';
-import type {
-  BoardSnapshot,
-  MetricRecord,
-  PriorityScoreOrderCandidate,
-  PriorityScoreRankAdvisory,
-  ResolvedPriorityScorePolicy,
-} from '../types/index.ts';
+import type { PriorityScoreOrderCandidate, ResolvedPriorityScorePolicy } from '../types/policy.ts';
+import type { BoardSnapshot, MetricRecord, PriorityScoreRankAdvisory } from '../types/priorityScore.ts';
 
 export function collectRankAdvisories(
   boards: readonly BoardSnapshot[],

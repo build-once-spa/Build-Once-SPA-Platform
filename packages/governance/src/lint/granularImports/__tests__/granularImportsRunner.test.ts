@@ -4,7 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
-import { DEFAULT_GRANULAR_IMPORTS_CONFIG, DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_GRANULAR_IMPORTS_CONFIG } from '#config/defaults/encapsulationDefaults.ts';
+import { DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { runRfcLint } from '#lint/rfcLint.ts';
 import { runGranularImportsChecks } from '../granularImportsRunner.ts';
 

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
-import { DEFAULT_LINT_CONFIG, DEFAULT_STRICT_HYGIENE_CONFIG, DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_LINT_CONFIG, DEFAULT_STRICT_HYGIENE_CONFIG, DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { lintSingleFile } from '../lintFileScanner.ts';
 
 describe('lintSingleFile', () => {

@@ -1,4 +1,4 @@
-import type { TrackerFetchLike } from '../types/index.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import { extractDeliveryIssueNumbers } from './deliveryFsm.ts';
 
 /** Options for discovering GitHub delivery issue numbers from a commit, PRs, or pending-prod queue. */

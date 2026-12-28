@@ -1,4 +1,4 @@
-import type { ResolvedGovernanceConfig } from '../types/index.ts';
+import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
 /** Default client-side path globs triggering deployed sandbox preview testing instructions. */
 export const DEFAULT_PREVIEW_CLIENT_GLOBS: readonly string[] = Object.freeze([

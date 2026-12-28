@@ -1,10 +1,5 @@
-import type {
-  ContextRulePatch,
-  ContextRuleRecord,
-  ContextRuleScope,
-  ContextRuleTier,
-} from '../config/types/index.ts';
-import type { ResolvedGovernanceConfig } from '../config/types/index.ts';
+import type { ContextRulePatch, ContextRuleRecord, ContextRuleScope, ContextRuleTier } from '../config/types/contextRulesAndInstall.ts';
+import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 
 export type { ContextRulePatch, ContextRuleRecord, ContextRuleScope, ContextRuleTier };
 
@@ -49,9 +44,11 @@ export type ContextFindingCode =
   | 'extends-duplicate'
   | 'adapter-missing'
   | 'adapter-drift'
+  | 'manual-adapter-exists'
   | 'budget-exceeded'
   | 'pin-missing'
   | 'pin-stale'
+  | 'pin-source-mismatch'
   | 'hand-typed-pin'
   | 'absolute-path'
   | 'secret-like'

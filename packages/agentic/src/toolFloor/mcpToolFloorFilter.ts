@@ -1,4 +1,4 @@
-import type { AgenticTaskClass } from '../profiles/index.ts';
+import type { AgenticTaskClass } from '../profiles/types.ts';
 import { evaluateMcpToolAccess, filterMcpToolsForTaskClass } from './toolFloorPolicy.ts';
 import type { McpToolDescriptor, ToolFloorOverrides } from './types.ts';
 

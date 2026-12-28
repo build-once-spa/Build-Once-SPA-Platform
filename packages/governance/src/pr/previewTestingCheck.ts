@@ -1,8 +1,5 @@
-import {
-  DEFAULT_PREVIEW_CLIENT_GLOBS,
-  DEFAULT_PREVIEW_EXCLUDE_GLOBS,
-} from '../config/defaults/index.ts';
-import type { ResolvedGovernanceConfig } from '../config/types/index.ts';
+import { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS } from '../config/defaults/changesetDefaults.ts';
+import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import {
   extractTestingSection,

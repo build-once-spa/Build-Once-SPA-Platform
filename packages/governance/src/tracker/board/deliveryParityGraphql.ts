@@ -1,4 +1,5 @@
-import type { ParityGraphQlPayload, ProjectParityNode, ReconcileDeliveryParityOptions, TrackerFetchLike } from '../types/index.ts';
+import type { ParityGraphQlPayload, ProjectParityNode, ReconcileDeliveryParityOptions } from '../types/deliveryParity.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 
 export const PARITY_QUERY =
   'query($projectId:ID!,$cursor:String){node(id:$projectId){... on ProjectV2{id field(name:"Status"){... on ProjectV2SingleSelectField{id options{id name}}} items(first:100,after:$cursor){pageInfo{hasNextPage endCursor} nodes{id statusValue:fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{optionId name}} content{... on Issue{number state title repository{nameWithOwner} labels(first:30){nodes{name}} closedByPullRequestsReferences(first:10){nodes{merged}}}}}}}}}';

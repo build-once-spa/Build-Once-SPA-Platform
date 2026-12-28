@@ -1,7 +1,8 @@
 import { syncIssueProjectV2Status } from '../board/deliveryProjectSync.ts';
 import { DELIVERY_LABEL_SPECS, DELIVERY_STATES } from '../delivery/deliveryConstants.ts';
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
-import type { DeliveryState, GitHubTokenProvider, SubIssueNode, TrackerFetchLike } from '../types/index.ts';
+import type { DeliveryState } from '../types/delivery.ts';
+import type { GitHubTokenProvider, SubIssueNode, TrackerFetchLike } from '../types/tracker.ts';
 
 /** Deterministic parent Epic rollup state computed from its children. */
 export interface ParentRollupDecision {

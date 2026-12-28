@@ -1,4 +1,5 @@
-import type { ResolvedBoardSyncPolicy, TrackerFetchLike } from '../types/index.ts';
+import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import { planDeliveryParity } from './boardSyncPolicy.ts';
 
 /** Optional filter narrowing direct ProjectV2 reconciliation to one `owner/repo#num` card. */

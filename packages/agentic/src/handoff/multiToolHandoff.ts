@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
-import { DEFAULT_AGENT_TARGETS, resolveAgentTarget } from '../router/index.ts';
-import { resolveToolFloorProfile } from '../toolFloor/index.ts';
+import { DEFAULT_AGENT_TARGETS } from '../router/defaultTargets.ts';
+import { resolveAgentTarget } from '../router/resolveAgentTarget.ts';
+import { resolveToolFloorProfile } from '../toolFloor/toolFloorPolicy.ts';
 import {
   HANDOFF_TOOL_ALIASES,
   HANDOFF_TOOL_SPECS,

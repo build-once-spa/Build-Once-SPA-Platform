@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 
 function isPlainRecord(val: unknown): val is Record<string, unknown> {
   return typeof val === 'object' && val !== null && !Array.isArray(val);

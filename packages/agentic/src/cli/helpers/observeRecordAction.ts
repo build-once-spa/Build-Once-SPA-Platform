@@ -1,10 +1,7 @@
-import {
-  appendSessionTelemetry,
-  normalizeTelemetryCostClass,
-  type TelemetryGateStatus,
-  type TelemetryTokenEvidence,
-} from '#agentic/observability/index';
-import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '#agentic/profiles/index';
+import { appendSessionTelemetry } from '#agentic/observability/telemetryLedger';
+import { normalizeTelemetryCostClass } from '#agentic/observability/telemetryValidator';
+import type { TelemetryGateStatus, TelemetryTokenEvidence } from '#agentic/observability/types';
+import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '#agentic/profiles/constants';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 function getFlag(flags: AgenticCliFlags, key: string): string | undefined {

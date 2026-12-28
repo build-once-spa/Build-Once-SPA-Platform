@@ -4,8 +4,8 @@ import type {
   ChangesetInput,
   ChangesetReport,
 } from '../changeset/types.ts';
-import { DEFAULT_PR_POLICY } from '../config/defaults/index.ts';
-import type { ResolvedGovernanceConfig } from '../config/types/index.ts';
+import { DEFAULT_PR_POLICY } from '../config/defaults/changesetDefaults.ts';
+import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { validateOperationalChecklist } from './operationalChecklist.ts';
 import { validatePrTemplateContent } from './prContract.ts';
 import { checkChangedFiles, checkConventionalTitle } from './prDiffChecks.ts';

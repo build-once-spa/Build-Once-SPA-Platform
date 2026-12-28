@@ -5,9 +5,10 @@ import type { runCoverageGate } from '#coverage-gate/coverageGate.ts';
 import type { analyzeWorkspaceDependencyDepth } from '#lint/dependencyDepthCheck.ts';
 import type { runRfcLint } from '#lint/rfcLint.ts';
 import type { runParallelTasks } from '#parallel/parallelRunner.ts';
-import type { checkRepoQualityContract, evaluatePullRequest } from '#pr/index.ts';
+import type { checkRepoQualityContract } from '#pr/prContract.ts';
+import type { evaluatePullRequest } from '#pr/prGate.ts';
 import type { loadRfcManifest } from '#rfc/rfcManifestLoader.ts';
-import type { runRfcScore } from '#rfc/score/index.ts';
+import type { runRfcScore } from '#rfc/score/rfcScoreEngine.ts';
 import type {
   IssueTrackerAdapter,
   applyClosedIssueDeliveryTransition,

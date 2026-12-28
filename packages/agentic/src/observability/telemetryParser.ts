@@ -1,4 +1,4 @@
-import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/index.ts';
+import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/constants.ts';
 import { TelemetryValidationError, normalizeTelemetryCostClass } from './telemetryValidator.ts';
 import type {
   SessionTelemetryInput,

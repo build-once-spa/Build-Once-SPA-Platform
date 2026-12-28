@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_PR_POLICY, DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/index.ts';
+import { DEFAULT_PR_POLICY } from '#config/defaults/changesetDefaults.ts';
+import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
 import {
   auditMergedPrForDrift,
   buildRepeatedExemptionAnomaly,

@@ -1,15 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import type {
-  ReadabilityConfig,
-  ResolvedLintStrictHygieneConfig,
-  ResolvedLintStructureConfig,
-} from '../config/types/index.ts';
+import type { ReadabilityConfig } from '../config/types/governance.ts';
+import type { ResolvedLintStrictHygieneConfig } from '../config/types/lintPolicy.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { collectCoreAstViolations } from './astRuleChecks.ts';
 import { checkDomainTypeModuleFile } from './domainTypesCheck.ts';
 import { isAllowedLintFile, matchesAnyFolder } from './lintPathUtils.ts';
-import { checkSemanticReadability } from './readability/index.ts';
+import { checkSemanticReadability } from './readability/readabilityChecks.ts';
 import { checkStrictHygiene } from './strictHygieneChecks.ts';
 import { countExportedClasses, type FileStructureMetric } from './structureCheck.ts';
 

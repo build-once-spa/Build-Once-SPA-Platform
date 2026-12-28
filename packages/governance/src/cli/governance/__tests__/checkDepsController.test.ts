@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { createGovernanceServices, dispatchGovernanceCli } from '#cli/core/router.ts';
-import { DEFAULT_GOVERNANCE_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_GOVERNANCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import type { LoadedGovernanceConfig } from '#config/loader.ts';
 import { handleCheckDeps } from '../checkDepsController.ts';
 

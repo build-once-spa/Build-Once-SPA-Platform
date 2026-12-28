@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ResolvedGovernanceConfig } from '#config/types/index.ts';
-import type { PrGateInput } from '#pr/index.ts';
+import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
+import type { PrGateInput } from '#pr/prGate.ts';
 import { createGitHubAppTokenProvider, type IssueTrackerAdapter } from '#tracker/index.ts';
 import { formatCompactPr } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
-import { handleCheckChangeset } from '../governance/index.ts';
+import { handleCheckChangeset } from '../governance/changesetController.ts';
 
 /** Builds an `IssueTrackerAdapter` from CLI flags or returns an injected test adapter. */
 export function buildTrackerAdapter(

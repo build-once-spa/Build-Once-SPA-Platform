@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_AI_CONTEXT_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_AI_CONTEXT_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { FALLBACK_RFC_MANIFEST } from '#rfc/rfcFallbackManifest.ts';
 import { syncContext } from '../contextSync.ts';
 
@@ -28,6 +28,15 @@ describe('syncContext', () => {
 
       const unchanged = await syncContext({ rootDir: dir, settings: DEFAULT_AI_CONTEXT_CONFIG, rfcScoreRef: 'v2.48', dryRun: false, loadManifest });
       assert.equal(unchanged.entries[0]?.status, 'unchanged');
+
+      fs.writeFileSync(path.join(dir, 'AGENTS.md'), '# Manual AGENTS.md\n');
+      const refused = await syncContext({ rootDir: dir, settings: DEFAULT_AI_CONTEXT_CONFIG, rfcScoreRef: 'v2.48', dryRun: false, loadManifest });
+      assert.ok(refused.findings.some((f) => f.code === 'manual-adapter-exists'));
+      assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), '# Manual AGENTS.md\n');
+
+      const scaffolded = await syncContext({ rootDir: dir, settings: DEFAULT_AI_CONTEXT_CONFIG, rfcScoreRef: 'v2.48', dryRun: false, scaffold: true, loadManifest });
+      assert.equal(scaffolded.findings.length, 0);
+      assert.equal(scaffolded.entries[0]?.status, 'updated');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

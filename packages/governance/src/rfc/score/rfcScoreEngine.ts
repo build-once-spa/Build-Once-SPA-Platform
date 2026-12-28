@@ -12,13 +12,7 @@ import {
   parseViolationLocation,
 } from '../rfcRuleEvaluator.ts';
 import { validateRfcRuleLifecycle } from '../rfcRuleLifecycle.ts';
-import type {
-  RfcRuleSpec,
-  RfcScoreFinding,
-  RfcScoreOptions,
-  RfcScoreReport,
-  RfcScoreStatus,
-} from '../types/index.ts';
+import type { RfcRuleSpec, RfcScoreFinding, RfcScoreOptions, RfcScoreReport, RfcScoreStatus } from '../types/score.ts';
 import { runRfcAiAdvisory } from './rfcAiAdvisory.ts';
 import {
   buildRfcBreakdown,

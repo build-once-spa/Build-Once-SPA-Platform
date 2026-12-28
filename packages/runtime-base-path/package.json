@@ -26,7 +26,18 @@
   "files": [
     "dist",
     "dist-legacy",
-    "src"
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map",
+    "!dist-legacy/**/__tests__/**",
+    "!dist-legacy/**/__fixtures__/**",
+    "!dist-legacy/**/*.test.*",
+    "!dist-legacy/**/*.spec.*",
+    "!dist-legacy/**/*.tsbuildinfo",
+    "!dist-legacy/**/*.map"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",

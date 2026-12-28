@@ -1,5 +1,5 @@
 import { DEFAULT_DOC_BUDGET_CONFIG } from '#scaffolds/defaults.ts';
-import type { ResolvedGovernanceConfig } from '../types/index.ts';
+import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 import { DEFAULT_CHANGESET_POLICY } from './changesetDefaults.ts';
 import { DEFAULT_LINT_CONFIG } from './lintDefaults.ts';
 

@@ -1,8 +1,5 @@
-import {
-  evaluateContextCoverage,
-  formatContextCoverageReport,
-  type ContextCoverageSettings,
-} from '../context/index.ts';
+import { evaluateContextCoverage, formatContextCoverageReport } from '@build-once-spa/governance/context';
+import type { ContextCoverageSettings } from '../context/types.ts';
 import { createErr, createOk } from './contextControllerHelpers.ts';
 import type { AgenticCliResponse } from './types.ts';
 

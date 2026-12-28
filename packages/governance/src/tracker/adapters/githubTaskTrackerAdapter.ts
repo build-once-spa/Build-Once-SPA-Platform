@@ -1,19 +1,19 @@
-import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/index.ts';
+import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
 import { syncIssueProjectV2Status } from '../board/deliveryProjectSync.ts';
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
 import { applyDeliveryTransitionToGithub } from '../delivery/deliveryGithub.ts';
+import type { DeliveryState } from '../types/delivery.ts';
 import type {
-  DeliveryState,
   DriftCandidateSet,
   RepoScopedWorkItemRef,
-  SubIssueNode,
   TaskTrackerAdapter,
   WorkItemHierarchy,
   WorkItemNode,
   WorkItemRef,
   WorkItemTransitionContext,
   WorkItemTransitionResult,
-} from '../types/index.ts';
+} from '../types/taskTracker.ts';
+import type { SubIssueNode } from '../types/tracker.ts';
 import { createGitHubTrackerAdapter, type GitHubTrackerAdapterOptions } from './githubAdapter.ts';
 
 function assertGitHubRef(ref: WorkItemRef): RepoScopedWorkItemRef {

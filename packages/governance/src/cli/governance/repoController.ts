@@ -1,9 +1,5 @@
-import {
-  checkRepoScaffolds,
-  evaluateDocBudget,
-  planRepoScaffolds,
-  syncRepoScaffolds,
-} from '#scaffolds/index.ts';
+import { evaluateDocBudget } from '#scaffolds/docBudget.ts';
+import { checkRepoScaffolds, planRepoScaffolds, syncRepoScaffolds } from '#scaffolds/repoSync.ts';
 import { getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';

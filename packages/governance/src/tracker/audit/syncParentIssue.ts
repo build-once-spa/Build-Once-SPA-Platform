@@ -1,7 +1,7 @@
-import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/index.ts';
-import type { ResolvedGovernanceConfig } from '#config/types/index.ts';
+import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
+import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
-import type { IssueRef, IssueTrackerAdapter, ParentSyncResult } from '../types/index.ts';
+import type { IssueRef, IssueTrackerAdapter, ParentSyncResult } from '../types/tracker.ts';
 import {
   applyGitHubParentDeliveryMutation,
   computeParentDeliveryRollup,

@@ -1,8 +1,5 @@
-import {
-  createGhCommandRunner,
-  watchPullRequestChecks,
-  type WatchChecksResult,
-} from '../watch/index.ts';
+import type { WatchChecksResult } from '../watch/types.ts';
+import { createGhCommandRunner, watchPullRequestChecks } from '../watch/watchChecks.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 function getStringFlag(flags: AgenticCliFlags, key: string): string | undefined {

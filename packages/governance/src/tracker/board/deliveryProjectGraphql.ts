@@ -1,4 +1,5 @@
-import type { DeliveryState, TrackerFetchLike } from '../types/index.ts';
+import type { DeliveryState } from '../types/delivery.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import {
   PROJECT_ITEMS_QUERY,
   UPDATE_STATUS_MUTATION,

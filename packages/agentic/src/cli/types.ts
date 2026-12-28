@@ -1,6 +1,6 @@
 import type { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import type { HandoffProbe, ManifestLoader } from '@build-once-spa/governance/context';
-import type { GhCommandRunner } from '../watch/index.ts';
+import type { GhCommandRunner } from '../watch/types.ts';
 
 /** Parsed CLI flags map mapping `--flag` names to string values or boolean presence. */
 export type AgenticCliFlags = Record<string, string | boolean>;

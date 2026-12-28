@@ -1,11 +1,7 @@
-import type { ProjectBoardSyncConfig } from '#config/types/index.ts';
+import type { ProjectBoardSyncConfig } from '#config/types/ticketSync.ts';
 import { DELIVERY_STATES } from '../delivery/deliveryConstants.ts';
-import type {
-  BoardParityMode,
-  DeliveryParityPlan,
-  DeliveryState,
-  ResolvedBoardSyncPolicy,
-} from '../types/index.ts';
+import type { DeliveryState } from '../types/delivery.ts';
+import type { BoardParityMode, DeliveryParityPlan, ResolvedBoardSyncPolicy } from '../types/policy.ts';
 
 export type { BoardParityMode, DeliveryParityPlan, ResolvedBoardSyncPolicy };
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_PR_POLICY } from '#config/defaults/index.ts';
+import { DEFAULT_PR_POLICY } from '#config/defaults/changesetDefaults.ts';
 import {
   collectExemptionEvidence,
   extractClosingTicketRefs,

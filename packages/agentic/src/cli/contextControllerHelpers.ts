@@ -4,8 +4,8 @@ import {
   renderContextBody,
   renderForKind,
   resolveRfcPin,
-  type ContextReport,
-} from '../context/index.ts';
+} from '@build-once-spa/governance/context';
+import type { ContextReport } from '../context/types.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 /** Reads an optional non-empty string flag value from parsed CLI flags. */

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_SIBLING_PATHS_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_SIBLING_PATHS_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { checkSiblingRepoPaths } from '../siblingPathCheck.ts';
 
 describe('checkSiblingRepoPaths', () => {

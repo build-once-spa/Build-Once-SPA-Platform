@@ -3,23 +3,19 @@ import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import type * as s3 from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
-import { resolveSpaHostPolicy } from './cloud/index.ts';
-import {
-  attachDomainAliasRecords,
-  createSpaArtifactBucket,
-  createSpaCachePolicies,
-  createSpaCfnOutputs,
-  createSpaDistributionBehaviors,
-  resolveCustomDomain,
-  type CustomDomainConfig,
-} from './construct/index.ts';
+import { resolveSpaHostPolicy } from './cloud/cloudHostContract.ts';
+import { createSpaArtifactBucket } from './construct/createArtifactBucket.ts';
+import { createSpaCachePolicies } from './construct/createCachePolicies.ts';
+import { attachDomainAliasRecords, resolveCustomDomain, type CustomDomainConfig } from './construct/createCustomDomain.ts';
+import { createSpaDistributionBehaviors } from './construct/createDistributionBehaviors.ts';
+import { createSpaCfnOutputs } from './construct/createOutputs.ts';
 import { createViewerRequestFunctionCode } from './viewerRequestSource.ts';
 import type {
   CanaryRoutingConfig,
   PreviewAccessControlConfig,
 } from './viewerRequestSource.ts';
 
-export type { CustomDomainConfig } from './construct/index.ts';
+export type { CustomDomainConfig } from './construct/createCustomDomain.ts';
 
 /** Configuration boundary for provisioning an S3 + CloudFront build-once SPA stack. */
 export interface BuildOnceSpaConstructProps {

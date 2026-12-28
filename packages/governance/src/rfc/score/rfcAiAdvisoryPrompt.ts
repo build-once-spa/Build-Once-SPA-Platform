@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { RfcRuleSpec } from '../types/index.ts';
+import type { RfcRuleSpec } from '../types/score.ts';
 
 /** Normalized advisory item parsed from model output. */
 export interface RawAdvisoryItem {

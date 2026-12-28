@@ -1,10 +1,7 @@
-import { renderContextBody, renderForKind, type ContextSources, type RfcPin } from '../context/index.ts';
-import {
-  evaluateContextProfile,
-  type AgenticTaskClass,
-  type ContextProfileOverrides,
-  type EvaluatedContextProfile,
-} from '../profiles/index.ts';
+import { renderContextBody, renderForKind } from '@build-once-spa/governance/context';
+import type { ContextSources, RfcPin } from '../context/types.ts';
+import { evaluateContextProfile } from '../profiles/contextProfiles.ts';
+import type { AgenticTaskClass, ContextProfileOverrides, EvaluatedContextProfile } from '../profiles/types.ts';
 import { resolveToolFloorProfile } from './toolFloorPolicy.ts';
 import type { ToolFloorOverrides, ToolFloorProfile } from './types.ts';
 

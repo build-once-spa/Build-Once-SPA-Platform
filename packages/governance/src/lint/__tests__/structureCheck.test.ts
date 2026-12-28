@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
-import { DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { checkRepoStructure, countExportedClasses } from '../structureCheck.ts';
 
 describe('structureCheck', () => {

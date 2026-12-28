@@ -1,22 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  DEFAULT_EMPTY_DIRS_CONFIG,
-  DEFAULT_LINT_CONFIG,
-  DEFAULT_SIBLING_PATHS_CONFIG,
-} from '../config/defaults/index.ts';
+import { DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_LINT_CONFIG, DEFAULT_SIBLING_PATHS_CONFIG } from '../config/defaults/lintDefaults.ts';
+import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
 import type {
-  LintBoundaryDirsConfig,
-  ReadabilityConfig,
   ResolvedLintEmptyDirsConfig,
   ResolvedLintSiblingPathsConfig,
   ResolvedLintStrictHygieneConfig,
-  ResolvedLintStructureConfig,
-} from '../config/types/index.ts';
-import { resolveDirectoryLandingReadmesMode } from './v250/index.ts';
+} from '../config/types/lintPolicy.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
+import { resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
 import { checkWorkspaceDependencyDepth } from './dependencyDepthCheck.ts';
-import { runEncapsulationChecks } from './encapsulation/index.ts';
-import { runGranularImportsChecks } from './granularImports/index.ts';
+import { runEncapsulationChecks } from './encapsulation/encapsulationRunner.ts';
+import { runGranularImportsChecks } from './granularImports/granularImportsRunner.ts';
 import { checkEmptyDirectories } from './emptyDirCheck.ts';
 import { lintSingleFile, type ResolvedLintRules } from './lintFileScanner.ts';
 import { collectTsFiles } from './lintPathUtils.ts';

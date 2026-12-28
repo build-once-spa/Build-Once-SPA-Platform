@@ -1,16 +1,16 @@
-import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/index.ts';
-import type { ResolvedGovernanceConfig } from '#config/types/index.ts';
+import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
+import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { computeParentDeliveryRollup, rollupDeliveryStateToEvent } from '../audit/parentRollup.ts';
+import type { DeliveryEvent } from '../types/delivery.ts';
 import type {
-  DeliveryEvent,
-  ParentSyncResult,
   TaskTrackerAdapter,
   WorkItemDeliveryBatchReport,
   WorkItemNode,
   WorkItemRef,
   WorkItemTransitionContext,
   WorkItemTransitionResult,
-} from '../types/index.ts';
+} from '../types/taskTracker.ts';
+import type { ParentSyncResult } from '../types/tracker.ts';
 import { extractDeliveryWorkItemRefs, formatWorkItemRef, parseWorkItemRef } from './workItemRefParser.ts';
 
 export { extractDeliveryWorkItemRefs, formatWorkItemRef, parseWorkItemRef };

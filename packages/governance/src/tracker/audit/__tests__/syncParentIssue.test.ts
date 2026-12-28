@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/index.ts';
-import type { IssueTrackerAdapter } from '#tracker/types/index.ts';
+import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
+import type { IssueTrackerAdapter } from '#tracker/types/tracker.ts';
 import { syncParentIssue } from '../syncParentIssue.ts';
 
 describe('syncParentIssue', () => {

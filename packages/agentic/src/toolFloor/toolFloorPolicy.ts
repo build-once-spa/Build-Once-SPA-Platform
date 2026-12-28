@@ -1,5 +1,5 @@
 import { isAgenticKillSwitchEnvEnabled } from '../config/defaults.ts';
-import type { AgenticTaskClass } from '../profiles/index.ts';
+import type { AgenticTaskClass } from '../profiles/types.ts';
 import { matchesSimpleGlob } from '../router/policyResolver.ts';
 import { DEFAULT_TOOL_FLOOR_PROFILES } from './defaultProfiles.ts';
 import type {

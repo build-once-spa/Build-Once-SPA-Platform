@@ -1,4 +1,4 @@
-import type { LintEmptyDirsConfig, ResolvedLintEmptyDirsConfig } from '../types/index.ts';
+import type { LintEmptyDirsConfig, ResolvedLintEmptyDirsConfig } from '../types/lintPolicy.ts';
 
 function dedupeStrings(base: readonly string[], override?: readonly string[]): readonly string[] {
   if (!override) return base;

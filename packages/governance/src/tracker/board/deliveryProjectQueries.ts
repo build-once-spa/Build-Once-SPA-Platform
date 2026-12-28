@@ -1,4 +1,4 @@
-import type { TrackerFetchLike } from '../types/index.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 
 /** Option entry in a ProjectV2 single-select field. */
 export interface ProjectOption {

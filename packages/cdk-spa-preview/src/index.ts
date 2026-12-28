@@ -10,7 +10,7 @@ export {
   type CloudSpaAdapterSummary,
   type ResolvedSpaHostPolicy,
   type SpaHostingSpec,
-} from './cloud/index.ts';
+} from './cloud/cloudHostContract.ts';
 export { CodeArtifactRegistryConstruct } from './CodeArtifactRegistryConstruct.ts';
 export type { CodeArtifactRegistryConstructProps } from './CodeArtifactRegistryConstruct.ts';
 export {
@@ -22,7 +22,7 @@ export {
   type CreateRuntimeConfigOverlayOptions,
   type EmitRuntimeConfigOverlayResult,
   type RuntimeConfigOverlayArtifact,
-} from './construct/index.ts';
+} from './construct/runtimeConfigOverlay.ts';
 export { createViewerRequestFunctionCode } from './viewerRequestSource.ts';
 export type {
   CanaryRoutingConfig,

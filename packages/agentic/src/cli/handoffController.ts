@@ -1,27 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  buildHandoff,
-  loadContextSources,
-  resolveRfcPin,
-  writeHandoff,
-} from '../context/index.ts';
-import {
-  HANDOFF_TOOL_ALIASES,
-  buildMultiToolHandoff,
-  isHandoffToolAlias,
-} from '../handoff/index.ts';
-import {
-  CANONICAL_TASK_CLASSES,
-  evaluateContextProfile,
-  isAgenticTaskClass,
-} from '../profiles/index.ts';
+import { buildHandoff, loadContextSources, resolveRfcPin, writeHandoff } from '@build-once-spa/governance/context';
+import { buildMultiToolHandoff } from '../handoff/multiToolHandoff.ts';
+import { HANDOFF_TOOL_ALIASES, isHandoffToolAlias } from '../handoff/toolSpecs.ts';
+import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/constants.ts';
+import { evaluateContextProfile } from '../profiles/contextProfiles.ts';
 import { measureL0Bytes } from './contextProfileHelper.ts';
-import {
-  handleHandoffVerifyEcho,
-  parseDataClassification,
-  parseRoleTier,
-} from './helpers/index.ts';
+import { handleHandoffVerifyEcho } from './helpers/handoffEchoAction.ts';
+import { parseDataClassification, parseRoleTier } from './helpers/routeInputParsers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 function getFlag(flags: AgenticCliFlags, key: string): string | undefined {

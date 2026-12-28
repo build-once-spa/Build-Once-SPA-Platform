@@ -1,8 +1,5 @@
 import { DEFAULT_SCAFFOLD_CLI, DEFAULT_SCAFFOLD_REFS } from './defaults.ts';
-import type {
-  RepoBuildOnceFirebaseTarget,
-  RepoBuildOncePagesTarget,
-} from './types/index.ts';
+import type { RepoBuildOnceFirebaseTarget, RepoBuildOncePagesTarget } from './types/delivery.ts';
 
 const q = (value: string): string => `'${value.replace(/'/g, "''")}'`;
 

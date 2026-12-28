@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import type { ResolvedLintUnusedSymbolsConfig } from '#config/types/index.ts';
+import type { ResolvedLintUnusedSymbolsConfig } from '#config/types/encapsulationPolicy.ts';
 import { ENCAPSULATION_MODES, ENCAPSULATION_RULE_IDS } from './constants.ts';
 import { resolveTargetTsFiles } from './newFilesResolver.ts';
 import { buildWorkspacePackageMap, collectPackageEntrypoints, resolveImportSpecifier } from './specifierResolver.ts';

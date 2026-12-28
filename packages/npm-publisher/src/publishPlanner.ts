@@ -1,3 +1,4 @@
+import type { BoundaryLintOptions } from './boundaryLint/types.ts';
 import {
   discoverPublishablePackages,
   topologicalSortPackages,
@@ -8,6 +9,7 @@ import {
   createRegistryConfig,
 } from './registryConfig.ts';
 import type {
+  CommandRunner,
   CreateRegistryConfigOptions,
   FetchLike,
   PackageManifestLike,
@@ -21,6 +23,9 @@ export interface BuildPublishPlanOptions extends CreateRegistryConfigOptions {
   skipRegistryCheck?: boolean;
   fetchImpl?: FetchLike;
   authToken?: string | null;
+  boundaryLint?: boolean | BoundaryLintOptions;
+  runner?: CommandRunner;
+  cacheDir?: string;
 }
 
 /**
@@ -69,8 +74,18 @@ export async function buildPublishPlan(
   const sorted = topologicalSortPackages(discovered);
   const entries: PublishPlanEntry[] = [];
 
+  const boundaryBase = options.boundaryLint === true ? {} : options.boundaryLint || undefined;
+  const boundaryOption = boundaryBase
+    ? {
+        workspacePackages: sorted,
+        ...boundaryBase,
+        ...(options.runner !== undefined && !boundaryBase.runner ? { runner: options.runner } : {}),
+        ...(options.cacheDir !== undefined && !boundaryBase.cacheDir ? { cacheDir: options.cacheDir } : {}),
+      }
+    : undefined;
+
   for (const pkg of sorted) {
-    const validationErrors = await validatePackageForPublish(pkg);
+    const validationErrors = await validatePackageForPublish(pkg, boundaryOption ? { boundaryLint: boundaryOption } : {});
     if (validationErrors.length > 0) {
       entries.push({
         name: pkg.name,
@@ -125,11 +140,6 @@ export async function buildPublishPlan(
     ok: invalidCount === 0,
     registry,
     entries,
-    counts: {
-      total: entries.length,
-      publish: publishCount,
-      skipExisting: skipExistingCount,
-      invalid: invalidCount,
-    },
+    counts: { total: entries.length, publish: publishCount, skipExisting: skipExistingCount, invalid: invalidCount },
   });
 }

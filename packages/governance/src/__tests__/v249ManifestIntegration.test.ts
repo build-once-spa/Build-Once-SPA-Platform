@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
-import { DEFAULT_STRUCTURE_CONFIG } from '../config/defaults/index.ts';
-import { runRfcScore } from '../rfc/score/index.ts';
+import { DEFAULT_STRUCTURE_CONFIG } from '../config/defaults/lintDefaults.ts';
+import { runRfcScore } from '../rfc/score/rfcScoreEngine.ts';
 
 const LOCAL_MANIFEST = path.resolve(import.meta.dirname, '../../../../../engineering-rfcs/rules/rfc-manifest.json');
 const tempDirs: string[] = [];

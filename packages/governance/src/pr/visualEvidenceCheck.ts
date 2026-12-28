@@ -1,5 +1,5 @@
 import type { ChangesetFileDiff } from '../changeset/types.ts';
-import type { ResolvedGovernanceConfig } from '../config/types/index.ts';
+import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import {
   collectUiDependencyBumps,

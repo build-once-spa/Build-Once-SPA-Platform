@@ -1,4 +1,4 @@
-import type { OperationalChecklistDomain } from '../config/types/index.ts';
+import type { OperationalChecklistDomain } from '../config/types/changesetPolicy.ts';
 
 /** Single Universal Floor or Context Domain requirement in the Operational Readiness Checklist. */
 export interface OperationalChecklistItem {

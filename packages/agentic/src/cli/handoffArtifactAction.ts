@@ -1,11 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  renderHandoffArtifactTemplate,
-  validateHandoffArtifacts,
-  type HandoffArtifactRequirement,
-  type ResolvedWorkLogConfig,
-} from '../context/index.ts';
+import { renderHandoffArtifactTemplate, validateHandoffArtifacts } from '@build-once-spa/governance/handoff';
+import type { HandoffArtifactRequirement, ResolvedWorkLogConfig } from '../context/types.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
 function getOptionalFlag(flags: AgenticCliEvent['flags'], key: string): string | undefined {

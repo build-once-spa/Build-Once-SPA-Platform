@@ -1,11 +1,7 @@
-import { DEFAULT_DEPENDENCY_DEPTH_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_DEPENDENCY_DEPTH_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { mergeDependencyDepthConfig } from '#config/merge/mergeStructurePolicies.ts';
-import type { LintDependencyDepthConfig, ResolvedLintDependencyDepthConfig } from '#config/types/index.ts';
-import {
-  computeCriticalPath,
-  findDependencyCycles,
-  readWorkspacePackageNodes,
-} from './dependencyDepth/index.ts';
+import type { LintDependencyDepthConfig, ResolvedLintDependencyDepthConfig } from '#config/types/dependencyDepthPolicy.ts';
+import { computeCriticalPath, findDependencyCycles, readWorkspacePackageNodes } from './dependencyDepth/dependencyDepthGraph.ts';
 
 /** Per-package topological wave depth and coupling metrics inside a workspace. */
 export interface WorkspacePackageDepthMetric {

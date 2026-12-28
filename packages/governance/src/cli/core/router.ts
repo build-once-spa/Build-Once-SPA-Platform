@@ -3,9 +3,10 @@ import { runCoverageGate } from '#coverage-gate/coverageGate.ts';
 import { analyzeWorkspaceDependencyDepth } from '#lint/dependencyDepthCheck.ts';
 import { runRfcLint } from '#lint/rfcLint.ts';
 import { runParallelTasks } from '#parallel/parallelRunner.ts';
-import { checkRepoQualityContract, evaluatePullRequest } from '#pr/index.ts';
+import { checkRepoQualityContract } from '#pr/prContract.ts';
+import { evaluatePullRequest } from '#pr/prGate.ts';
 import { loadRfcManifest } from '#rfc/rfcManifestLoader.ts';
-import { runRfcScore } from '#rfc/score/index.ts';
+import { runRfcScore } from '#rfc/score/rfcScoreEngine.ts';
 import {
   applyClosedIssueDeliveryTransition,
   applyDeliveryTransitionToGithub,

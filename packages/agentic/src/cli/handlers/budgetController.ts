@@ -1,14 +1,6 @@
-import {
-  DEFAULT_EFFICIENCY_BUDGET,
-  evaluateCircuitBreaker,
-  loadBudgetState,
-  raiseBudgetWindow,
-  resetBudgetState,
-  resolveBudgetStatePath,
-  type BudgetState,
-  type CircuitBreakerResult,
-  type EfficiencyCounters,
-} from '#agentic/budget/index';
+import { loadBudgetState, raiseBudgetWindow, resetBudgetState, resolveBudgetStatePath } from '#agentic/budget/budgetState';
+import { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from '#agentic/budget/circuitBreaker';
+import type { BudgetState, CircuitBreakerResult, EfficiencyCounters } from '#agentic/budget/types';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const SUBCOMMANDS = ['status', 'check', 'raise', 'reset', 'hook'] as const;

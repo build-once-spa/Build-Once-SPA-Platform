@@ -4,12 +4,8 @@ import {
   diffRfcManifests,
   isNonEmptyString,
 } from './rfcRuleLifecycleDiff.ts';
-import type {
-  RfcManifest,
-  RfcRuleLifecycleValidation,
-  RfcRuleResolution,
-  RfcRuleSpec,
-} from './types/index.ts';
+import type { RfcRuleLifecycleValidation, RfcRuleResolution } from './types/lifecycle.ts';
+import type { RfcManifest, RfcRuleSpec } from './types/score.ts';
 
 export { buildRfcRuleMigrationMap, diffRfcManifests };
 

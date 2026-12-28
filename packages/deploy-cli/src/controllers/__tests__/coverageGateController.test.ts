@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createServices } from '#deploy-cli/services/index';
+import { createServices } from '#deploy-cli/services/createServices';
 import { coverageGateController } from '../coverageGateController.ts';
 
 describe('deploy-cli controllers coverageGateController', () => {

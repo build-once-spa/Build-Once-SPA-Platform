@@ -1,16 +1,11 @@
-import { createFailedResponse, createSuccessfulResponse } from '../constants/index.ts';
-import {
-  HOSTING_PROVIDERS,
-  createFirebaseHostingRestClient,
-  executeHostingPlan,
-  isAgenticKillSwitchActive,
-  isHostingProviderId,
-  openAutoRevertPullRequest,
-  resolveHostingProviderAdapter,
-  resolveLastLiveVerifiedSha,
-} from '../providers/index.ts';
-import type { AutoRevertPrResult, HostingProviderId } from '../providers/index.ts';
-import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/index.ts';
+import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
+import { HOSTING_PROVIDERS, isHostingProviderId } from '../providers/constants.ts';
+import { createFirebaseHostingRestClient } from '../providers/firebaseRestClient.ts';
+import { executeHostingPlan, resolveHostingProviderAdapter } from '../providers/hostingPlanExecutor.ts';
+import { isAgenticKillSwitchActive, openAutoRevertPullRequest, resolveLastLiveVerifiedSha } from '../providers/rollbackOrchestrator.ts';
+import type { AutoRevertPrResult } from '../providers/rollbackOrchestrator.ts';
+import type { HostingProviderId } from '../providers/types.ts';
+import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
 
 function resolveProviderFromFlags(event: CliCommandEventWithDeps): HostingProviderId | null {

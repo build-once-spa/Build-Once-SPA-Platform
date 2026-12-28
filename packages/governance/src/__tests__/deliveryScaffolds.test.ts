@@ -10,7 +10,7 @@ import {
   syncRepoScaffolds,
   checkRepoScaffolds,
 } from '../index.ts';
-import { renderRfcComplianceWorkflow } from '../scaffolds/index.ts';
+import { renderRfcComplianceWorkflow } from '../scaffolds/rfcAndPublishWorkflows.ts';
 
 describe('delivery, rfc-compliance, and npm-publish repo scaffolds', () => {
   it('plans and syncs buildOnceDelivery DAG, rfcCompliance, npmPublish, and parallel mergeGate cleanly', () => {

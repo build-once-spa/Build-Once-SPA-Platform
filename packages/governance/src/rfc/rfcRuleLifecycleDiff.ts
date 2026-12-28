@@ -1,10 +1,5 @@
-import type {
-  RfcManifest,
-  RfcManifestDiff,
-  RfcRuleFieldChange,
-  RfcRuleMigrationEntry,
-  RfcRuleSpec,
-} from './types/index.ts';
+import type { RfcManifestDiff, RfcRuleFieldChange, RfcRuleMigrationEntry } from './types/lifecycle.ts';
+import type { RfcManifest, RfcRuleSpec } from './types/score.ts';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:T.*)?$/;
 

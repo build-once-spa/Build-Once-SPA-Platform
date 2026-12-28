@@ -1,4 +1,4 @@
-import { resolveContextRule } from '../context/index.ts';
+import { resolveContextRule } from '@build-once-spa/governance/context';
 import {
   createErr,
   createOk,
@@ -8,11 +8,8 @@ import { handleRenderProfile } from './contextProfileHelper.ts';
 import { handleContextCoverageCommand } from './contextCoverageController.ts';
 import { handleContextHooksCommand } from './contextHooksController.ts';
 import { handleContextInstallCommand } from './contextInstallController.ts';
-import {
-  handleBundleSubcommand,
-  handleCheckDuplicatesSubcommand,
-  handleContextLifecycleSubcommand,
-} from './helpers/index.ts';
+import { handleContextLifecycleSubcommand } from './helpers/contextCheckAction.ts';
+import { handleBundleSubcommand, handleCheckDuplicatesSubcommand } from './helpers/contextSubcommands.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
 const SUBCOMMANDS = ['init', 'sync', 'check', 'install', 'handoff', 'render-profile', 'bundle', 'check-duplicates', 'check-coverage', 'check-hooks', 'rule'] as const;

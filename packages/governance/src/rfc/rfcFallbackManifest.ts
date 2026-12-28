@@ -1,5 +1,6 @@
-import { DEFAULT_RFC_DOC_URLS, DEFAULT_RFC_SOURCE_CONFIG } from '#config/defaults/index.ts';
-import type { RfcManifest, RfcRuleAlias, RfcRuleSpec } from './types/index.ts';
+import { DEFAULT_RFC_DOC_URLS, DEFAULT_RFC_SOURCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
+import type { RfcRuleAlias } from './types/lifecycle.ts';
+import type { RfcManifest, RfcRuleSpec } from './types/score.ts';
 
 /** Bundled offline fallback manifest preserving core RFC-001/003 guardrails during remote outages (FM-4). */
 export const FALLBACK_RFC_MANIFEST: RfcManifest = {

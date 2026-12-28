@@ -1,15 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { checkTypeBarrelReExports } from './domainTypesCheck.ts';
 import { findSourceDirectories, isAllowedLintFile, isTestFileName } from './lintPathUtils.ts';
-import { resolveDirectoryLandingReadmesMode } from './v250/index.ts';
+import { resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
 import { checkDirectoryLandingReadmes, runRepoStaticChecks } from './repoStaticChecks.ts';
 import { checkSpaSrcTopology } from './spaTopologyCheck.ts';
 import { checkWorkflowStageDag } from './workflowDagCheck.ts';
 import { checkStrictTsConfig } from './tsconfigCheck.ts';
-import { runV249StructureChecks } from './v249/index.ts';
+import { runV249StructureChecks } from './v249/v249Checks.ts';
+import { runV253StructureChecks } from './v253/v253Checks.ts';
 
 /** Per-file LOC, exported-class, and domain-type module summary collected during lint scanning. */
 export interface FileStructureMetric {
@@ -40,7 +41,8 @@ function checkDirectoryStructure(
       (e) => e.isDirectory() && !skipDirs.has(e.name) && !e.name.startsWith('__'),
     );
 
-    if (!isRoot && policy.requireBarrels && tsFiles.length > 0 && !tsFiles.some((e) => e.name === 'index.ts')) {
+    const banInternalBarrels = policy.granularImports.mode !== 'off' && policy.granularImports.checkNoUndeclaredBarrelFile;
+    if (!isRoot && policy.requireBarrels && !banInternalBarrels && tsFiles.length > 0 && !tsFiles.some((e) => e.name === 'index.ts')) {
       hits.push(`${relDir}: missing barrel index.ts (RFC-001-BARREL-EXPORTS)`);
     }
 
@@ -135,15 +137,11 @@ export function checkRepoStructure(
       ...runRepoStaticChecks(rootDir, allowedFiles, policy),
       ...checkWorkflowStageDag(rootDir, allowedFiles, policy),
       ...runV249StructureChecks(ts, rootDir, skipDirs, allowedFiles, allowedDirs, policy),
+      ...runV253StructureChecks(ts, rootDir, skipDirs, allowedFiles, policy),
     );
   }
 
-  if (spaMode !== 'off') {
-    hits.push(...checkSpaSrcTopology(ts, rootDir, policy.spaSrcTopology, { skipDirs, allowedFiles, allowedDirs }));
-  }
-
-  if (landingMode !== 'off') {
-    hits.push(...checkDirectoryLandingReadmes(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
-  }
+  if (spaMode !== 'off') hits.push(...checkSpaSrcTopology(ts, rootDir, policy.spaSrcTopology, { skipDirs, allowedFiles, allowedDirs }));
+  if (landingMode !== 'off') hits.push(...checkDirectoryLandingReadmes(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
   return hits;
 }

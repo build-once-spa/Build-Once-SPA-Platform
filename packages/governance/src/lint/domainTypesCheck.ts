@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { findSourceDirectories } from './lintPathUtils.ts';
 
 const LEAF_TYPE_FILE_RE = /(?:^|\/)(?:types\.ts|types\/[^/]+\.ts)$/;
@@ -88,7 +88,8 @@ export function checkTypeBarrelReExports(
   allowedFiles: ReadonlySet<string>,
   policy: ResolvedLintStructureConfig,
 ): string[] {
-  if (!policy.requireTypeBarrelReExport) return [];
+  const banInternalBarrels = policy.granularImports.mode !== 'off' && policy.granularImports.checkNoUndeclaredBarrelFile;
+  if (!policy.requireTypeBarrelReExport || banInternalBarrels) return [];
 
   const hits: string[] = [];
   const dirs = findSourceDirectories(rootDir, policy.sourceRoots, skipDirs, allowedDirs);

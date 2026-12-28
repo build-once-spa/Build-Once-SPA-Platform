@@ -1,4 +1,4 @@
-import type { DeliveryState } from '../types/index.ts';
+import type { DeliveryState } from '../types/delivery.ts';
 import { DEFAULT_DELIVERY_STATUS_MAPPING } from './boardSyncPolicy.ts';
 import {
   syncIssueCardsWithToken,

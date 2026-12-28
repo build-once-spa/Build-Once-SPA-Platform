@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPublishPlan } from '../packages/npm-publisher/dist/index.js';
+import { buildPublishPlan } from '@build-once-spa/npm-publisher';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');

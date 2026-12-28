@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { validateProductSpecContract } from '../index.ts';
 import { evaluateNonAstRuleOnFile, isLineAllowed } from '../rfc/rfcRuleEvaluator.ts';
-import type { RfcRuleSpec } from '../rfc/types/index.ts';
+import type { RfcRuleSpec } from '../rfc/types/score.ts';
 
 function repoWithInvariant(id: string, category: string): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spec-prefix-'));

@@ -1,11 +1,7 @@
 import { computeDeliveryTransition, resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
 import { isTieredLedgerActive, resolveVerificationLedgerUpdate } from '../delivery/ledgerSync.ts';
-import type {
-  DeliveryEvent,
-  WorkItemRef,
-  WorkItemTransitionContext,
-  WorkItemTransitionResult,
-} from '../types/index.ts';
+import type { DeliveryEvent } from '../types/delivery.ts';
+import type { WorkItemRef, WorkItemTransitionContext, WorkItemTransitionResult } from '../types/taskTracker.ts';
 import { isJiraClosedStatus, textToAdf } from './jiraAdf.ts';
 import {
   assertJiraRef,

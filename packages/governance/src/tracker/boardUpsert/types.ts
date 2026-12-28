@@ -1,4 +1,4 @@
-import type { GitHubTokenProvider, TrackerFetchLike } from '../types/index.ts';
+import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 
 /** GitHub GraphQL issue state filter accepted by board auto-upsert. */
 export type IssueStateFilter = 'OPEN' | 'CLOSED';

@@ -1,4 +1,4 @@
-import type { AgenticTaskClass } from '../profiles/index.ts';
+import type { AgenticTaskClass } from '../profiles/types.ts';
 
 /** Canonical capability categories enforced by RFC-007 §3 least-privilege tool floors. */
 export type ToolCapability =

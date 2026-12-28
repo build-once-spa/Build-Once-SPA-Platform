@@ -1,4 +1,4 @@
-import type { TrackerFetchLike } from '../tracker/types/index.ts';
+import type { TrackerFetchLike } from '../tracker/types/tracker.ts';
 import { parseGitHubFiles, parseGitHubPr } from './githubChangesetParser.ts';
 import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './types.ts';
 

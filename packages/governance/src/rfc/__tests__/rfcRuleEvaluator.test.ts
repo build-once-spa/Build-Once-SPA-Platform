@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { evaluateNonAstRuleOnFile } from '../rfcRuleEvaluator.ts';
-import type { RfcRuleSpec } from '../types/index.ts';
+import type { RfcRuleSpec } from '../types/score.ts';
 
 describe('evaluateNonAstRuleOnFile', () => {
   const baseRule: Omit<RfcRuleSpec, 'id' | 'engine'> = {

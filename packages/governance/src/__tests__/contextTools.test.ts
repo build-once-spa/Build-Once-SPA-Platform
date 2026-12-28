@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_AI_CONTEXT_CONFIG, DEFAULT_GOVERNANCE_CONFIG } from '../config/defaults/index.ts';
-import { mergeGovernanceConfig } from '../config/merge/index.ts';
-import { ContextBundleError, buildContextBundle, writeContextBundle } from '../context/tools/index.ts';
-import type { ContextBundleSettings } from '../context/tools/index.ts';
-import { analyzeContextDuplicates, formatContextDuplicateReport } from '../context/tools/index.ts';
-import type { ContextDuplicatesSettings } from '../context/tools/index.ts';
+import { DEFAULT_AI_CONTEXT_CONFIG, DEFAULT_GOVERNANCE_CONFIG } from '../config/defaults/governanceDefaults.ts';
+import { mergeGovernanceConfig } from '../config/merge/mergeConfig.ts';
+import { ContextBundleError, buildContextBundle, writeContextBundle } from '../context/tools/contextBundle.ts';
+import type { ContextBundleSettings } from '../context/tools/contextBundle.ts';
+import { analyzeContextDuplicates, formatContextDuplicateReport } from '../context/tools/contextDuplicates.ts';
+import type { ContextDuplicatesSettings } from '../context/tools/contextDuplicates.ts';
 
 const LINE = 'The shared contract requires every exported interface to carry a clear JSDoc description line.';
 const NEAR_A = 'The release checklist requires every published package to carry a verified changelog note for consumers.';

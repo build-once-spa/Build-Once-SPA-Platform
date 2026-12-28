@@ -1,13 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  DEFAULT_EFFICIENCY_BUDGET,
-  evaluateCircuitBreaker,
-  loadBudgetState,
-  resolveBudgetStatePath,
-  type CircuitBreakerResult,
-  type EfficiencyCounters,
-} from '../budget/index.ts';
+import { loadBudgetState, resolveBudgetStatePath } from '../budget/budgetState.ts';
+import { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from '../budget/circuitBreaker.ts';
+import type { CircuitBreakerResult, EfficiencyCounters } from '../budget/types.ts';
 import type {
   AgenticHookKind,
   AgenticHookReport,

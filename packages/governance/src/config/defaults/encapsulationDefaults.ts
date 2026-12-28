@@ -3,7 +3,7 @@ import type {
   ResolvedLintModuleExportsConfig,
   ResolvedLintUnusedSymbolsConfig,
   ResolvedLintUpwardImportDepthConfig,
-} from '../types/index.ts';
+} from '../types/encapsulationPolicy.ts';
 
 /** Default upward relative-import depth policy (`mode: 'off'` for backwards compatibility). */
 export const DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG: ResolvedLintUpwardImportDepthConfig = {
@@ -49,5 +49,7 @@ export const DEFAULT_GRANULAR_IMPORTS_CONFIG: ResolvedLintGranularImportsConfig 
   checkNoWildcardReexport: true,
   checkStrictTypeOnlyImports: true,
   checkNoSelfBarrelImport: true,
+  checkNoUndeclaredBarrelFile: false,
+  checkNoInternalBarrelImport: false,
   allowlist: [],
 };

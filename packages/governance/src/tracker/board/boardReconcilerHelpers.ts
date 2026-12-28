@@ -1,4 +1,4 @@
-import type { TrackerFetchLike } from '../types/index.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 
 /** Normalized repository issue entry returned by `listAllRepoIssues`. */
 export interface RawRepoIssue {

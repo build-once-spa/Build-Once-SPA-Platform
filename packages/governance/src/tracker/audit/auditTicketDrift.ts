@@ -1,7 +1,8 @@
-import { DEFAULT_PR_POLICY, DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/index.ts';
-import type { ResolvedGovernanceConfig } from '#config/types/index.ts';
+import { DEFAULT_PR_POLICY } from '#config/defaults/changesetDefaults.ts';
+import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
+import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
-import type { DriftAnomaly, DriftAuditReport, IssueTrackerAdapter } from '../types/index.ts';
+import type { DriftAnomaly, DriftAuditReport, IssueTrackerAdapter } from '../types/tracker.ts';
 import {
   auditMergedPrForDrift,
   buildRepeatedExemptionAnomaly,

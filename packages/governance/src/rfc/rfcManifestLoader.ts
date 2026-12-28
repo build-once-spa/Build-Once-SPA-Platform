@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_GOVERNANCE_CONFIG, DEFAULT_RFC_SOURCE_CONFIG, readGovernanceEnv } from '#config/defaults/index.ts';
+import { readGovernanceEnv } from '#config/defaults/envDefaults.ts';
+import { DEFAULT_GOVERNANCE_CONFIG, DEFAULT_RFC_SOURCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { FALLBACK_RFC_MANIFEST, parseManifestJson } from './rfcFallbackManifest.ts';
-import type { RfcFetchLike, RfcManifest, RfcScoreOptions } from './types/index.ts';
+import type { RfcFetchLike, RfcManifest, RfcScoreOptions } from './types/score.ts';
 
 export { FALLBACK_RFC_MANIFEST };
 

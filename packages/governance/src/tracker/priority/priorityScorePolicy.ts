@@ -1,10 +1,10 @@
-import type { PriorityScoreConfig } from '#config/types/index.ts';
+import type { PriorityScoreConfig } from '#config/types/ticketSync.ts';
 import type {
   PriorityScoreComputation,
   PriorityScoreMode,
   PriorityScoreOrderCandidate,
   ResolvedPriorityScorePolicy,
-} from '../types/index.ts';
+} from '../types/policy.ts';
 
 export type {
   PriorityScoreComputation,

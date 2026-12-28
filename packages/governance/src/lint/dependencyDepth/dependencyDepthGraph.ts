@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ResolvedLintDependencyDepthConfig } from '#config/types/index.ts';
+import type { ResolvedLintDependencyDepthConfig } from '#config/types/dependencyDepthPolicy.ts';
 
 /** Raw workspace package manifest node discovered under `packagesDir`. */
 export interface RawWorkspacePackageNode {

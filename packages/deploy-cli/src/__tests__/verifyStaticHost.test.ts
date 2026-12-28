@@ -8,10 +8,7 @@ import {
   verifyLiveDeployment,
 } from '../index.ts';
 import type { VerifyDeploymentOptions } from '../index.ts';
-import {
-  checkBareSubpathRedirect,
-  checkDeepLinkHtmlRewrite,
-} from '../verify/index.ts';
+import { checkBareSubpathRedirect, checkDeepLinkHtmlRewrite } from '../verify/probes.ts';
 
 async function withMockServer(
   handler: http.RequestListener,

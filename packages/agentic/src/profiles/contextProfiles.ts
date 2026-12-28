@@ -1,4 +1,4 @@
-import type { ContextModule, ContextSources } from '../context/index.ts';
+import type { ContextModule, ContextSources } from '../context/types.ts';
 import { matchesSimpleGlob } from '../router/policyResolver.ts';
 import { CANONICAL_TASK_CLASSES, DEFAULT_CONTEXT_PROFILES } from './constants.ts';
 import type {

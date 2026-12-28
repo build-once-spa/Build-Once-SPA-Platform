@@ -1,13 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/index.ts';
-import {
-  evaluateMcpToolAccess,
-  filterMcpToolsForTaskClass,
-  renderToolFloorAdapterSection,
-  resolveToolFloorProfile,
-  type McpToolDescriptor,
-} from '../toolFloor/index.ts';
+import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/constants.ts';
+import { renderToolFloorAdapterSection } from '../toolFloor/focusedAdapter.ts';
+import { evaluateMcpToolAccess, filterMcpToolsForTaskClass, resolveToolFloorProfile } from '../toolFloor/toolFloorPolicy.ts';
+import type { McpToolDescriptor } from '../toolFloor/types.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
