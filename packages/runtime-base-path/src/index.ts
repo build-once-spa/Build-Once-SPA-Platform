@@ -26,6 +26,8 @@ export {
   renderZeroFlashBootShell,
 } from './bootShell.ts';
 
+export { createBootShellTimerController } from './bootShellController.ts';
+
 export { APP_SHELL_MODES, transformAppShellHtml } from './appShellTransform.ts';
 
 export {
@@ -42,6 +44,11 @@ export type {
   AppShellMode,
   AppShellTransformOptions,
   BasePathPattern,
+  BootShellPhase,
+  BootShellTimerAdapter,
+  BootShellTimerController,
+  BootShellTimerControllerOptions,
+  BootShellTimerSnapshot,
   DocumentLike,
   GlobalRuntimeLike,
   MetaElementLike,
