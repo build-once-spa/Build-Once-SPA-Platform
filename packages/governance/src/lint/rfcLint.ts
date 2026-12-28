@@ -5,6 +5,7 @@ import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/
 import type {
   ResolvedLintEmptyDirsConfig,
   ResolvedLintFunctionsConfig,
+  ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig,
   ResolvedLintStrictHygieneConfig,
 } from '../config/types/lintPolicy.ts';
@@ -14,6 +15,7 @@ import { checkWorkspaceDependencyDepth } from './dependencyDepthCheck.ts';
 import { runEncapsulationChecks } from './encapsulation/encapsulationRunner.ts';
 import { resolveNewlyAddedTsFiles } from './encapsulation/newFilesResolver.ts';
 import { runGranularImportsChecks } from './granularImports/granularImportsRunner.ts';
+import { runPlacementChecks } from './placement/placementRunner.ts';
 import { checkEmptyDirectories } from './emptyDirCheck.ts';
 import { lintSingleFile, type ResolvedLintRules } from './lintFileScanner.ts';
 import { collectTsFiles } from './lintPathUtils.ts';
@@ -33,6 +35,7 @@ export interface RfcLintOptions {
   readonly siblingPaths?: ResolvedLintSiblingPathsConfig;
   readonly strictHygiene?: ResolvedLintStrictHygieneConfig;
   readonly functions?: ResolvedLintFunctionsConfig;
+  readonly placement?: ResolvedLintPlacementConfig;
   readonly structure?: ResolvedLintStructureConfig;
 }
 
@@ -62,17 +65,15 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
   }
 
   const baseForbidden = options.forbiddenImports ?? DEFAULT_LINT_CONFIG.forbiddenImports;
+  const skipDirs = new Set(options.skipDirs ?? DEFAULT_LINT_CONFIG.skipDirs);
   const rules: ResolvedLintRules = {
-    skipDirs: new Set(options.skipDirs ?? DEFAULT_LINT_CONFIG.skipDirs),
-    allowedCastFiles: new Set(options.allowedCastFiles ?? DEFAULT_LINT_CONFIG.allowedCastFiles),
+    skipDirs, allowedCastFiles: new Set(options.allowedCastFiles ?? DEFAULT_LINT_CONFIG.allowedCastFiles),
     forbiddenImports: options.noFrameworks ? [...new Set([...baseForbidden, 'react', 'vue'])] : [...baseForbidden],
     platformDirs: options.boundaryDirs?.platform ?? DEFAULT_LINT_CONFIG.boundaryDirs.platform,
     selectorDirs: options.boundaryDirs?.selectors ?? DEFAULT_LINT_CONFIG.boundaryDirs.selectors,
     controllerDirs: options.boundaryDirs?.controllers ?? DEFAULT_LINT_CONFIG.boundaryDirs.controllers,
     readability: options.readability ?? DEFAULT_LINT_CONFIG.readability,
-    strictHygiene: options.strictHygiene,
-    functions: options.functions,
-    structure: options.structure,
+    strictHygiene: options.strictHygiene, functions: options.functions, structure: options.structure,
   };
 
   const tsMod = (await import('typescript')).default;
@@ -133,10 +134,14 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
     violations.push(...granularRes.violations);
   }
 
+  if (options.placement && options.placement.mode !== 'off') {
+    const placementRes = runPlacementChecks(tsMod, rootDir, files, options.placement);
+    warnings.push(...placementRes.warnings);
+    violations.push(...placementRes.violations);
+  }
+
   return {
-    ok: violations.length === 0,
-    filesScanned: files.length,
-    violations,
-    ...(warnings.length > 0 ? { warnings } : {}),
+    ok: violations.length === 0, filesScanned: files.length,
+    violations, ...(warnings.length > 0 ? { warnings } : {}),
   };
 }

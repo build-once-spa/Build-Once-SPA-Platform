@@ -8,7 +8,7 @@ import {
   mergeUnusedSymbolsConfig,
   mergeUpwardImportDepthConfig,
 } from './mergeEncapsulationPolicies.ts';
-import { mergeFunctionsConfig, mergeSiblingPaths, mergeStrictHygiene } from './mergeLintPolicies.ts';
+import { mergeFunctionsConfig, mergePlacementConfig, mergeSiblingPaths, mergeStrictHygiene } from './mergeLintPolicies.ts';
 import {
   mergeDependencyDepthConfig,
   mergeDirectoryLandingReadmesConfig,
@@ -109,6 +109,7 @@ export function mergeLintConfig(
     siblingPaths: mergeSiblingPaths(base.siblingPaths, override.siblingPaths),
     strictHygiene: mergeStrictHygiene(base.strictHygiene, override.strictHygiene),
     functions: mergeFunctionsConfig(base.functions, override.functions),
+    placement: mergePlacementConfig(base.placement, override.placement),
     structure: mergeStructureConfig(base.structure, override.structure),
   };
 }

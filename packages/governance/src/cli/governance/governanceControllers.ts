@@ -1,24 +1,22 @@
-import type { StrictHygieneMode } from '#config/types/lintPolicy.ts';
 import { checkRepoScaffolds, planRepoScaffolds } from '#scaffolds/repoSync.ts';
 import { formatCompactCoverage, formatCompactLint, formatCompactQuality } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
-function resolveLintModeOverride<T extends { readonly mode: StrictHygieneMode }>(
-  base: T,
+function resolveLintMode<M extends string>(
+  baseMode: M,
+  offMode: M,
+  warnMode: M,
+  enforceMode: M,
   primaryFlag: string | boolean | undefined,
   allFlag: string | boolean | undefined,
-): T {
+): M {
   const effective = primaryFlag ?? allFlag;
-  if (effective === 'audit' || effective === 'enforce' || effective === 'off') {
-    return { ...base, mode: effective };
-  }
-  if (effective === true && base.mode === 'off') {
-    return { ...base, mode: 'enforce' };
-  }
-
-  return base;
+  if (effective === offMode) return offMode;
+  if (effective === warnMode || effective === 'audit' || effective === 'warn') return warnMode;
+  if (effective === enforceMode || (effective === true && baseMode === offMode)) return enforceMode;
+  return baseMode;
 }
 
 /** Handles `build-once-gov lint` against RFC-001 structural and hygiene rules. */
@@ -41,9 +39,10 @@ export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceC
     readability: cfg.readability,
     emptyDirs: cfg.emptyDirs,
     siblingPaths: cfg.siblingPaths,
-    strictHygiene: resolveLintModeOverride(cfg.strictHygiene, event.flags['strict-hygiene'], allFlag),
-    functions: resolveLintModeOverride(cfg.functions, event.flags['strict-functions'], allFlag),
-    structure: resolveLintModeOverride(cfg.structure, event.flags['strict-structure'], allFlag),
+    strictHygiene: { ...cfg.strictHygiene, mode: resolveLintMode(cfg.strictHygiene.mode, 'off', 'audit', 'enforce', event.flags['strict-hygiene'], allFlag) },
+    functions: { ...cfg.functions, mode: resolveLintMode(cfg.functions.mode, 'off', 'audit', 'enforce', event.flags['strict-functions'], allFlag) },
+    placement: { ...cfg.placement, mode: resolveLintMode(cfg.placement.mode, 'off', 'warn', 'enforce', event.flags['strict-placement'], allFlag) },
+    structure: { ...cfg.structure, mode: resolveLintMode(cfg.structure.mode, 'off', 'audit', 'enforce', event.flags['strict-structure'], allFlag) },
   });
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;

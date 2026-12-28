@@ -68,6 +68,8 @@ const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
   ['RFC-001-CLEAN-NPM-TARBALL', 'clean-npm-tarball'],
   ['RFC-001-NO-UNNECESSARY-JS-FILES', 'no-unnecessary-js-files'],
   ['RFC-001-PREFER-ARROW-FUNCTIONS', 'prefer-arrow-functions'],
+  ['RFC-001-DETERMINISTIC-MODULE-PLACEMENT', 'deterministic-module-placement'],
+  ['RFC-001-PLACEMENT-COHESION', 'placement-cohesion'],
   ['RFC-001-MODULARITY-CEILING', 'max-loc-hard'],
   ['RFC-001-MODULARITY-TARGET', 'max-loc-soft'],
 ];

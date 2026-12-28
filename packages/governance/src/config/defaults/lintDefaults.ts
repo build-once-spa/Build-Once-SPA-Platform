@@ -1,6 +1,7 @@
 import type {
   ResolvedLintEmptyDirsConfig,
   ResolvedLintFunctionsConfig,
+  ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig,
   ResolvedLintStrictHygieneConfig,
 } from '../types/lintPolicy.ts';
@@ -103,6 +104,17 @@ export const DEFAULT_FUNCTIONS_CONFIG: ResolvedLintFunctionsConfig = {
   allowedFiles: [],
 };
 
+/** Default deterministic module placement policy (`mode: 'off'` for backwards compatibility). */
+export const DEFAULT_PLACEMENT_CONFIG: ResolvedLintPlacementConfig = {
+  mode: 'off',
+  packages: {},
+  multiUtilityPackages: [],
+  exemptSubdirs: [],
+  checkDisconnectedIslands: true,
+  checkLifecycleBoundaries: true,
+  checkDependencyGravity: true,
+};
+
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */
 export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   skipDirs: ['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage'],
@@ -123,5 +135,6 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   siblingPaths: DEFAULT_SIBLING_PATHS_CONFIG,
   strictHygiene: DEFAULT_STRICT_HYGIENE_CONFIG,
   functions: DEFAULT_FUNCTIONS_CONFIG,
+  placement: DEFAULT_PLACEMENT_CONFIG,
   structure: DEFAULT_STRUCTURE_CONFIG,
 };

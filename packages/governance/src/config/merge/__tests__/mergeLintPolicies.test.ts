@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   DEFAULT_FUNCTIONS_CONFIG,
+  DEFAULT_PLACEMENT_CONFIG,
   DEFAULT_SIBLING_PATHS_CONFIG,
   DEFAULT_STRICT_HYGIENE_CONFIG,
 } from '#config/defaults/lintDefaults.ts';
-import { mergeFunctionsConfig, mergeSiblingPaths, mergeStrictHygiene } from '../mergeLintPolicies.ts';
+import { mergeFunctionsConfig, mergePlacementConfig, mergeSiblingPaths, mergeStrictHygiene } from '../mergeLintPolicies.ts';
 
 describe('mergeLintPolicies', () => {
   it('merges siblingPaths and deduplicates siblingRepos and allowedFiles', () => {
@@ -67,5 +68,27 @@ describe('mergeLintPolicies', () => {
     assert.equal(merged.allowedCases.classMethods, DEFAULT_FUNCTIONS_CONFIG.allowedCases.classMethods);
     assert.deepEqual(merged.allowedCases.legacyCompatGlobs, ['src/compat/**', 'src/vendor/**']);
     assert.deepEqual(merged.allowedFiles, ['src/existing.ts', 'src/other.ts']);
+  });
+
+  it('merges placement policy mode, per-package metadata, and unioned lists', () => {
+    assert.equal(mergePlacementConfig(DEFAULT_PLACEMENT_CONFIG), DEFAULT_PLACEMENT_CONFIG);
+    const base = mergePlacementConfig(DEFAULT_PLACEMENT_CONFIG, {
+      packages: { '@acme/core': { environment: 'isomorphic-pure' } },
+      multiUtilityPackages: ['@acme/utils'],
+    });
+    const merged = mergePlacementConfig(base, {
+      mode: 'enforce',
+      lifecycle: 'prod-runtime',
+      packages: { '@acme/core': { lifecycle: 'prod-runtime' }, '@acme/ui': { environment: 'browser-dom' } },
+      exemptSubdirs: ['types'],
+      checkDependencyGravity: false,
+    });
+    assert.equal(merged.mode, 'enforce');
+    assert.equal(merged.lifecycle, 'prod-runtime');
+    assert.deepEqual(merged.packages['@acme/core'], { lifecycle: 'prod-runtime', environment: 'isomorphic-pure' });
+    assert.deepEqual(merged.packages['@acme/ui'], { environment: 'browser-dom' });
+    assert.deepEqual(merged.multiUtilityPackages, ['@acme/utils']);
+    assert.deepEqual(merged.exemptSubdirs, ['types']);
+    assert.equal(merged.checkDependencyGravity, false);
   });
 });

@@ -8,6 +8,7 @@ export {
   DEFAULT_DEPENDENCY_DEPTH_CONFIG,
   DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
   DEFAULT_FUNCTIONS_CONFIG,
+  DEFAULT_PLACEMENT_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
   DEFAULT_STRICT_HYGIENE_CONFIG,
   DEFAULT_STRUCTURE_CONFIG,
@@ -28,9 +29,15 @@ export type {
 export type {
   LintFunctionCasesConfig,
   LintFunctionsConfig,
+  LintPlacementConfig,
+  LintPlacementMode,
+  LintPlacementPackageMetadata,
   LintStrictHygieneConfig,
+  PackageEnvironmentKind,
+  PackageLifecycleKind,
   ResolvedLintFunctionCasesConfig,
   ResolvedLintFunctionsConfig,
+  ResolvedLintPlacementConfig,
   ResolvedLintStrictHygieneConfig,
   StrictHygieneMode,
 } from '../config/types/lintPolicy.ts';
@@ -121,3 +128,13 @@ export {
   resolveArrowStrictnessTiers,
   type ArrowEnforcementTier,
 } from './v254/preferArrowFunctionsCheck.ts';
+export { checkDependencyGravity } from './placement/dependencyGravityCheck.ts';
+export { checkDisconnectedIslands } from './placement/disconnectedIslandCheck.ts';
+export { checkLifecycleBoundaries } from './placement/lifecycleEnvCheck.ts';
+export {
+  discoverPlacementPackages,
+  findOwningPlacementPackage,
+  isExemptPlacementPath,
+  runPlacementChecks,
+} from './placement/placementRunner.ts';
+export type { PlacementCheckResult, PlacementPackageContext } from './placement/types.ts';

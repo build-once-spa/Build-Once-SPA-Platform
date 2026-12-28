@@ -6,6 +6,7 @@ import type { PriorityScoreConfig, ProjectBoardSyncConfig } from './ticketSync.t
 import type {
   ResolvedLintEmptyDirsConfig,
   ResolvedLintFunctionsConfig,
+  ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig,
   ResolvedLintStrictHygieneConfig,
 } from './lintPolicy.ts';
@@ -40,6 +41,7 @@ export interface ResolvedGovernanceConfig {
     readonly siblingPaths: ResolvedLintSiblingPathsConfig;
     readonly strictHygiene: ResolvedLintStrictHygieneConfig;
     readonly functions: ResolvedLintFunctionsConfig;
+    readonly placement: ResolvedLintPlacementConfig;
     readonly structure: ResolvedLintStructureConfig;
   };
   readonly coverage: {

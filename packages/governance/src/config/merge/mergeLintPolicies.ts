@@ -1,4 +1,10 @@
-import type { LintFunctionsConfig, LintSiblingPathsConfig, LintStrictHygieneConfig } from '../types/lintPolicy.ts';
+import type {
+  LintFunctionsConfig,
+  LintPlacementConfig,
+  LintPlacementPackageMetadata,
+  LintSiblingPathsConfig,
+  LintStrictHygieneConfig,
+} from '../types/lintPolicy.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
 const dedupeStrings = (base: readonly string[], override?: readonly string[]): readonly string[] =>
@@ -66,5 +72,34 @@ export const mergeFunctionsConfig = (
       legacyCompatGlobs: dedupeStrings(base.allowedCases.legacyCompatGlobs, override.allowedCases?.legacyCompatGlobs),
     },
     allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
+  };
+};
+
+/** Merges deterministic module placement, lifecycle, and cohesion overrides (`#475`). */
+export const mergePlacementConfig = (
+  base: ResolvedGovernanceConfig['lint']['placement'],
+  override?: LintPlacementConfig,
+): ResolvedGovernanceConfig['lint']['placement'] => {
+  if (!override) return base;
+  const lifecycle = override.lifecycle ?? base.lifecycle;
+  const environment = override.environment ?? base.environment;
+  const packages: Record<string, LintPlacementPackageMetadata> = { ...base.packages };
+
+  for (const [key, meta] of Object.entries(override.packages ?? {})) {
+    const lc = meta.lifecycle ?? packages[key]?.lifecycle;
+    const env = meta.environment ?? packages[key]?.environment;
+    packages[key] = { ...(lc !== undefined ? { lifecycle: lc } : {}), ...(env !== undefined ? { environment: env } : {}) };
+  }
+
+  return {
+    mode: override.mode ?? base.mode,
+    ...(lifecycle !== undefined ? { lifecycle } : {}),
+    ...(environment !== undefined ? { environment } : {}),
+    packages,
+    multiUtilityPackages: dedupeStrings(base.multiUtilityPackages, override.multiUtilityPackages),
+    exemptSubdirs: dedupeStrings(base.exemptSubdirs, override.exemptSubdirs),
+    checkDisconnectedIslands: override.checkDisconnectedIslands ?? base.checkDisconnectedIslands,
+    checkLifecycleBoundaries: override.checkLifecycleBoundaries ?? base.checkLifecycleBoundaries,
+    checkDependencyGravity: override.checkDependencyGravity ?? base.checkDependencyGravity,
   };
 };
