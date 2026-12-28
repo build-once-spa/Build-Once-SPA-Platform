@@ -10,9 +10,10 @@ import { handleContextHooksCommand } from './contextHooksController.ts';
 import { handleContextInstallCommand } from './contextInstallController.ts';
 import { handleContextLifecycleSubcommand } from './helpers/contextCheckAction.ts';
 import { handleBundleSubcommand, handleCheckDuplicatesSubcommand } from './helpers/contextSubcommands.ts';
+import { handleContextMineSignals } from './helpers/contextMineSignalsAction.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
-const SUBCOMMANDS = ['init', 'sync', 'check', 'install', 'handoff', 'render-profile', 'bundle', 'check-duplicates', 'check-coverage', 'check-hooks', 'rule'] as const;
+const SUBCOMMANDS = ['init', 'sync', 'check', 'install', 'handoff', 'render-profile', 'bundle', 'check-duplicates', 'check-coverage', 'check-hooks', 'mine-signals', 'rule'] as const;
 
 /** Handles canonical `build-once-agentic context init|sync|check|handoff`. */
 export async function handleAgenticContext(event: AgenticCliEvent): Promise<AgenticCliResponse> {
@@ -28,6 +29,10 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const json = Boolean(event.flags['json']);
   const dryRun = Boolean(event.flags['dry-run']);
+
+  if (sub === 'mine-signals') {
+    return handleContextMineSignals(event);
+  }
 
   try {
     const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));

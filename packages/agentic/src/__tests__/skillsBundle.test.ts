@@ -7,16 +7,27 @@ import { AGENTIC_SKILLS_DIR, listBundledSkills, loadBundledSkillsManifest } from
 import { installBundledSkills } from '../skills/installSkills.ts';
 
 const EXPECTED_SKILLS = [
-  'rfc-001-audit',
-  'strict-ts-migration',
+  'attribution-aware-review',
+  'benchmark-calibration',
+  'collaboration-uplift',
+  'component-library-publishing',
+  'crdt-realtime-collaboration',
+  'device-test-matrix',
+  'framework-fidelity-review',
+  'ingestion-pipeline-ops',
+  'markdown-to-pdf-docs',
   'modular-web-components',
+  'multilang-quality-review',
   'npm-package-publish',
   'oss-docs-and-demos',
-  'markdown-to-pdf-docs',
+  'rfc-001-audit',
+  'serverless-service-hardening',
+  'smart-tv-ux-and-focus',
+  'strict-ts-migration',
   'study-guide-rigor',
 ];
 
-test('bundles all 7 sanitized universal skills cleanly with manifest parity', () => {
+test('bundles all 18 sanitized universal skills cleanly with alphabetical manifest parity', () => {
   const manifest = loadBundledSkillsManifest(AGENTIC_SKILLS_DIR);
   const skills = listBundledSkills(AGENTIC_SKILLS_DIR);
 

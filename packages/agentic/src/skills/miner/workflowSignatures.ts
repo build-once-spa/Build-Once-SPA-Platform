@@ -1,0 +1,55 @@
+import type { WorkflowSignature } from './types.ts';
+
+/** Canonical repeatable workflow clusters evaluated against redacted conversation entries. */
+export const WORKFLOW_SIGNATURES: readonly WorkflowSignature[] = [
+  {
+    id: 'gh-pr-triage',
+    title: 'GitHub PR check triage & stalled-workflow recovery',
+    targetHome: 'agentic',
+    roi: 9,
+    effortDays: 1,
+    rationale: 'Reusable PR check audit, concurrency/trigger diagnosis, and merge-queue triage across repositories.',
+    coveredBySkills: ['github-pr-triage'],
+    keywords: [/\bgh pr\b/i, /\bwaiting for status\b/i, /\bpull_request\b/i, /\bre-?run\b/i],
+  },
+  {
+    id: 'multi-repo-verify',
+    title: 'Topological multi-repo build & gate verification',
+    targetHome: 'overlay',
+    roi: 9,
+    effortDays: 1.5,
+    rationale: 'Workspace-specific dependency-ordered verification across platform, client, and composer packages.',
+    coveredBySkills: ['multi-repo-verify'],
+    keywords: [/\btopo(logical)?\b/i, /\btest:coverage:gate\b/i, /\bbench:tv\b/i],
+  },
+  {
+    id: 'workspace-context-sync',
+    title: 'Workspace context sync, rule resolution & handoff ledger checks',
+    targetHome: 'overlay',
+    roi: 8,
+    effortDays: 1,
+    rationale: 'Workspace-specific L0/module sync, HANDOFF validation, and project board synchronization.',
+    coveredBySkills: ['workspace-context-sync'],
+    keywords: [/\bcontext\s+(?:sync|check|handoff)\b/i, /\bHANDOFF\.md\b/i, /\bProject\s*#?1\b/i],
+  },
+  {
+    id: 'ast-codemod-migration',
+    title: 'AST codemod verification & lint-ratchet migration',
+    targetHome: 'agentic',
+    roi: 8,
+    effortDays: 1.5,
+    rationale: 'Vendor-neutral TypeScript compiler AST scanning, codemod generation, and strict-rule ratcheting.',
+    coveredBySkills: ['ast-codemod-migration', 'rfc-001-audit', 'strict-ts-migration'],
+    keywords: [/\bcodemod\b/i, /\bts\.createSourceFile\b/i, /\bstrictness\b/i, /\bratchet\b/i],
+  },
+  {
+    id: 'live-cdp-visual-qa',
+    title: 'Headless Chrome CDP smoke & visual diff regression QA',
+    targetHome: 'agentic',
+    roi: 8,
+    effortDays: 1.5,
+    rationale: 'Reusable headless Chromium CDP screenshot, resize-matrix, and contrast audit recipe.',
+    coveredBySkills: ['live-cdp-visual-qa', 'oss-docs-and-demos'],
+    keywords: [/\be2eVisual\b/i, /\brunChromeCdpSmoke\b/i, /\bchrome-?cdp\b/i, /\bvisual regression\b/i],
+  },
+];

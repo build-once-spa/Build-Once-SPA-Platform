@@ -42,6 +42,9 @@ export { validateVisibleWorkLog, type WorkLogValidationOptions, type WorkLogVali
 export { CANONICAL_TASK_CLASSES, DEFAULT_CONTEXT_PROFILES, isAgenticTaskClass } from './profiles/constants.ts';
 export { evaluateAllContextProfiles, evaluateContextProfile, formatContextProfilesReport, resolveContextProfileSpec } from './profiles/contextProfiles.ts';
 export type { AgenticTaskClass, ContextProfileOverrides, ContextProfileSpec, EvaluatedContextProfile } from './profiles/types.ts';
+export { renderPromptCorrectionsTemplate, renderSemanticEquivalencesTemplate, validatePromptCorrectionsMarkdown, validateSemanticEquivalences } from './provenance/provenanceLedger.ts';
+export { DEFAULT_RULE_SIGNALS, mineSignalsFromJsonl } from './provenance/signalMiner.ts';
+export type { PromptCorrectionEntry, SemanticEquivalenceEntry, SemanticEquivalencesLedger, SignalCandidate, SignalMiningOptions, SignalMiningReport } from './provenance/types.ts';
 export { COST_CLASS_RANK, DEFAULT_AGENT_TARGETS, DEFAULT_ROUTING_POLICY, FREEDOM_TIER_FLOORS, ROLE_CAPABILITY_FLOORS, normalizeFreedomFloor } from './router/defaultTargets.ts';
 export { matchesSimpleGlob, resolveEffectivePolicy, type EffectiveRoutingPolicy } from './router/policyResolver.ts';
 export { resolveAgentTarget } from './router/resolveAgentTarget.ts';
@@ -49,6 +52,11 @@ export type { AgentRoleTier, AgentTargetSpec, CostClass, DataClassification, Fre
 export { AGENTIC_SKILLS_DIR, listBundledSkills, loadBundledSkillsManifest, resolveBundledSkillsDir } from './skills/bundleSkills.ts';
 export { installBundledSkillsForHarnesses, resolveHarnessSkillsDir, type HarnessSkillsInstallReport, type HarnessSkillsTargetReport, type InstallSkillsForHarnessesOptions } from './skills/harnessSkills.ts';
 export { installBundledSkills } from './skills/installSkills.ts';
+export { isProtectedSettingsPath, mergeRedactionCounts, redactText } from './skills/miner/minerRedactor.ts';
+export { readAgySessionEntries, readOpenCodeSessionEntries } from './skills/miner/sessionLogReader.ts';
+export { formatSkillMiningMarkdown, mineConversationSkills } from './skills/miner/skillMiner.ts';
+export { WORKFLOW_SIGNATURES } from './skills/miner/workflowSignatures.ts';
+export type { MinedLogEntry, RedactionCounts, SessionReadResult, SessionSourceKind, SkillCandidate, SkillMinerOptions, SkillMiningReport, SkillTargetHome, WorkflowSignature } from './skills/miner/types.ts';
 export type { BundledSkillEntry, BundledSkillsManifest, InstallBundledSkillsOptions, InstallBundledSkillsReport } from './skills/types.ts';
 export { renderFocusedTaskAdapter, renderToolFloorAdapterSection, type RenderFocusedTaskAdapterInput, type RenderedFocusedTaskAdapter } from './toolFloor/focusedAdapter.ts';
 export { createFilteredMcpServer, type FilteredMcpServer, type FilteredMcpServerOptions, type McpJsonRpcRequest, type McpJsonRpcResponse } from './toolFloor/mcpToolFloorFilter.ts';

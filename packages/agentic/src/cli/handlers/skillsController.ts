@@ -4,8 +4,9 @@ import { installBundledSkillsForHarnesses, type HarnessSkillsInstallReport } fro
 import { installBundledSkills } from '#agentic/skills/installSkills';
 import type { InstallBundledSkillsReport } from '#agentic/skills/types';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
+import { handleSkillsMineSubcommand } from './skillsMineHelper.ts';
 
-const SUBCOMMANDS = ['list', 'install', 'check'] as const;
+const SUBCOMMANDS = ['list', 'install', 'check', 'mine'] as const;
 
 function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
   const value = flags[key];
@@ -47,6 +48,10 @@ export async function handleAgenticSkills(event: AgenticCliEvent): Promise<Agent
   const skills = parseSkillsCsv(getFlag(event.flags, 'skills'));
 
   try {
+    if (sub === 'mine') {
+      return handleSkillsMineSubcommand(event);
+    }
+
     if (sub === 'list') {
       const catalog = listBundledSkills();
       const filtered = skills ? catalog.filter((s) => skills.includes(s.name)) : catalog;

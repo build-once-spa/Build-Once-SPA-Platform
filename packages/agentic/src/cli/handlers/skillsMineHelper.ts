@@ -1,0 +1,72 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { formatSkillMiningMarkdown, mineConversationSkills } from '#agentic/skills/miner/skillMiner';
+import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
+
+function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+  const value = flags[key];
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+function usageErr(message: string): AgenticCliResponse {
+  return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
+}
+
+function parseMinOccurrences(raw?: string): number | undefined {
+  if (raw === undefined) return undefined;
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    throw new Error(`Invalid --min-occurrences value "${raw}". Expected a positive integer.`);
+  }
+  return parsed;
+}
+
+/** Handles `build-once-agentic skills mine` over local agy and OpenCode session directories. */
+export function handleSkillsMineSubcommand(event: AgenticCliEvent): AgenticCliResponse {
+  const agyDirArg = getFlag(event.flags, 'agy-dir');
+  const openCodeDirArg = getFlag(event.flags, 'opencode-dir');
+  const overlayDirArg = getFlag(event.flags, 'overlay-skills-dir');
+
+  const outArg = getFlag(event.flags, 'out');
+  const formatArg = getFlag(event.flags, 'format');
+  const json = Boolean(event.flags['json']) || formatArg === 'json';
+  const compact = Boolean(event.flags['compact']);
+
+  if (formatArg !== undefined && formatArg !== 'json' && formatArg !== 'markdown') {
+    return usageErr(`Invalid --format "${formatArg}". Expected "json" or "markdown".`);
+  }
+
+  try {
+    const minOccurrences = parseMinOccurrences(getFlag(event.flags, 'min-occurrences'));
+    const report = mineConversationSkills({
+      ...(agyDirArg === undefined ? {} : { agyDir: path.resolve(event.cwd, agyDirArg) }),
+      ...(openCodeDirArg === undefined ? {} : { openCodeDir: path.resolve(event.cwd, openCodeDirArg) }),
+      ...(overlayDirArg === undefined ? {} : { overlaySkillsDir: path.resolve(event.cwd, overlayDirArg) }),
+      ...(minOccurrences === undefined ? {} : { minOccurrences }),
+    });
+
+    const markdown = formatSkillMiningMarkdown(report);
+    const compactText = `skills mine: scanned=${report.scannedEntries} skippedProtected=${report.skippedProtectedFiles} candidates=${report.candidates.length}`;
+    const outputPayload = formatArg === 'json' ? `${JSON.stringify(report, null, 2)}\n` : markdown;
+
+    if (outArg !== undefined) {
+      const resolvedOut = path.resolve(event.cwd, outArg);
+      mkdirSync(path.dirname(resolvedOut), { recursive: true });
+      writeFileSync(resolvedOut, outputPayload, 'utf8');
+    }
+
+    const rawText = json
+      ? (formatArg === 'json' && !Boolean(event.flags['json']) ? outputPayload.trimEnd() : undefined)
+      : (compact ? compactText : markdown.trimEnd());
+
+    return {
+      statusCode: 200,
+      ok: true,
+      exitCode: 0,
+      ...(rawText === undefined ? {} : { rawText }),
+      body: { code: 200, type: 'OK', message: 'Mined conversation skill candidates', data: report },
+    };
+  } catch (err: unknown) {
+    return usageErr(err instanceof Error ? err.message : String(err));
+  }
+}

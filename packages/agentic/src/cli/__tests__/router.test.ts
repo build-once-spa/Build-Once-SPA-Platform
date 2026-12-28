@@ -28,5 +28,8 @@ describe('agentic cli router', () => {
 
     const skills = await dispatchAgenticCli(['skills', 'list', '--json']);
     assert.equal(skills.statusCode, 200);
+
+    const mined = await dispatchAgenticCli(['skills', 'mine', '--json']);
+    assert.equal(mined.statusCode, 200);
   });
 });

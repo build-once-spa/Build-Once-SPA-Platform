@@ -4,19 +4,59 @@
   "name": "@build-once-spa/agentic/skills",
   "skills": [
     {
-      "name": "rfc-001-audit",
-      "description": "Audits and refactors repositories for strict RFC-001 coding style, modularity, abstraction, and TypeScript hygiene compliance. Use when asked to scan, audit, refactor, split oversized modules, enforce barrels, remove sibling shims, or verify code quality against RFC-001.",
-      "entry": "rfc-001-audit/SKILL.md"
+      "name": "attribution-aware-review",
+      "description": "Guides attribution-aware code review, Class A/B/C downstream dependency impact analysis, and evidence-backed root-cause isolation across shared packages and consumers. Use when triaging cross-repo defects, reviewing PRs, or scoping shared dependency rollouts.",
+      "entry": "attribution-aware-review/SKILL.md"
     },
     {
-      "name": "strict-ts-migration",
-      "description": "Guides converting JavaScript projects and monorepos to maximum-strict TypeScript with zero escape hatches while preserving Node native type-stripping, browser ESM output, Web Component SSR safety, and RFC-001 modularity. Use when migrating a repo to TypeScript, hardening tsconfig, or fixing strict typecheck failures.",
-      "entry": "strict-ts-migration/SKILL.md"
+      "name": "benchmark-calibration",
+      "description": "Calibrates performance microbenchmarks, startup timing checks, and E2E latency assertions with warm-up isolation, percentile bounds, and variance guards. Use when authoring or stabilizing performance gates in CI or device labs.",
+      "entry": "benchmark-calibration/SKILL.md"
+    },
+    {
+      "name": "collaboration-uplift",
+      "description": "Standardizes high-signal PR authorship, ticket-first scoping, visible checkpoints, explicit merge queues, and approval-gate discipline for multi-repo engineering workflows. Use when preparing PRs, handoffs, or collaborative review queues.",
+      "entry": "collaboration-uplift/SKILL.md"
+    },
+    {
+      "name": "component-library-publishing",
+      "description": "Guides packaging and releasing granular zero-framework Web Component packages with clean ESM exports, sideEffects flags, CSS/asset bundling, and consumer semver synchronization. Use when splitting, building, or validating reusable UI component packages.",
+      "entry": "component-library-publishing/SKILL.md"
+    },
+    {
+      "name": "crdt-realtime-collaboration",
+      "description": "Guides designing and verifying CRDT and real-time collaborative state engines with deterministic merge laws, causal clocks, reconnect delta replay, and bounded tombstone garbage collection. Use when building SyncPlay, shared annotations, or offline-first state sync.",
+      "entry": "crdt-realtime-collaboration/SKILL.md"
+    },
+    {
+      "name": "device-test-matrix",
+      "description": "Defines a deterministic multi-device and browser compatibility test matrix spanning evergreen desktop, mobile touch, and legacy ES2017/file:// Smart TV WebViews. Use when validating cross-device rendering, input, or bundle targets.",
+      "entry": "device-test-matrix/SKILL.md"
+    },
+    {
+      "name": "framework-fidelity-review",
+      "description": "Audits component fidelity across zero-framework Custom Elements, React/Vue adapters, and SSR shells to guarantee identical props, events, accessibility, and lifecycle teardown. Use when porting UI features or reviewing thin framework wrappers.",
+      "entry": "framework-fidelity-review/SKILL.md"
+    },
+    {
+      "name": "ingestion-pipeline-ops",
+      "description": "Operates and hardens automated data and metadata ingestion pipelines with schema validation, idempotent upserts, dead-letter isolation, backpressure, and replay verification. Use when building or debugging ETL/sync pipelines.",
+      "entry": "ingestion-pipeline-ops/SKILL.md"
+    },
+    {
+      "name": "markdown-to-pdf-docs",
+      "description": "Converts Markdown documents (playbooks, LinkedIn Featured cards, briefs, RFCs) to print-styled PDFs via headless Chrome and enforces safe .docx resume edits and direct-link/audience hygiene. Use when generating PDFs from Markdown or updating resumes and career documents.",
+      "entry": "markdown-to-pdf-docs/SKILL.md"
     },
     {
       "name": "modular-web-components",
-      "description": "Guides decomposing and authoring zero-framework, strict-TypeScript Custom Elements (sbc-*) in shared-browser-client-components, wiring them into granular @openclient/* packages, workbench bundling, composer views, and jellyfin-web-parity OSS docs. Use when adding or refactoring UI components.",
+      "description": "Guides decomposing and authoring zero-framework, strict-TypeScript Custom Elements (sbc-*) in openwebclient, wiring them into granular @openclient/* packages, workbench bundling, composer views, and jellyfin-web-parity OSS docs. Use when adding or refactoring UI components.",
       "entry": "modular-web-components/SKILL.md"
+    },
+    {
+      "name": "multilang-quality-review",
+      "description": "Enforces consistent strictness, modularity, error handling, and clean-room test hygiene across polyglot TypeScript, Python, Shell, and IaC repositories. Use when reviewing multi-language PRs or aligning cross-stack quality gates.",
+      "entry": "multilang-quality-review/SKILL.md"
     },
     {
       "name": "npm-package-publish",
@@ -29,9 +69,24 @@
       "entry": "oss-docs-and-demos/SKILL.md"
     },
     {
-      "name": "markdown-to-pdf-docs",
-      "description": "Converts Markdown documents (playbooks, LinkedIn Featured cards, briefs, RFCs) to print-styled PDFs via headless Chrome and enforces safe .docx resume edits and direct-link/audience hygiene. Use when generating PDFs from Markdown or updating resumes and career documents.",
-      "entry": "markdown-to-pdf-docs/SKILL.md"
+      "name": "rfc-001-audit",
+      "description": "Audits and refactors repositories for strict RFC-001 coding style, modularity, abstraction, and TypeScript hygiene compliance. Use when asked to scan, audit, refactor, split oversized modules, enforce barrels, remove sibling shims, or verify code quality against RFC-001.",
+      "entry": "rfc-001-audit/SKILL.md"
+    },
+    {
+      "name": "serverless-service-hardening",
+      "description": "Hardens serverless APIs, edge workers, and IaC stacks with least-privilege IAM, KMS/OIDC auth, fail-closed input validation, bounded timeouts, and CDK synthesis assertions. Use when designing or auditing cloud backend services.",
+      "entry": "serverless-service-hardening/SKILL.md"
+    },
+    {
+      "name": "smart-tv-ux-and-focus",
+      "description": "Guides 10-foot Smart TV UI ergonomics, deterministic D-pad/gamepad spatial focus management, overscan safe-zones, and constrained-device memory reclamation. Use when building or auditing TV/console navigation and media shells.",
+      "entry": "smart-tv-ux-and-focus/SKILL.md"
+    },
+    {
+      "name": "strict-ts-migration",
+      "description": "Guides converting JavaScript projects and monorepos to maximum-strict TypeScript with zero escape hatches while preserving Node native type-stripping, browser ESM output, Web Component SSR safety, and RFC-001 modularity. Use when migrating a repo to TypeScript, hardening tsconfig, or fixing strict typecheck failures.",
+      "entry": "strict-ts-migration/SKILL.md"
     },
     {
       "name": "study-guide-rigor",
