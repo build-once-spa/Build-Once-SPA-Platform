@@ -1,6 +1,8 @@
+import { pollForDomSnapshot } from './selectorPoll.ts';
 import type { BrowserSmokeObservation, ResolvedBrowserSmokeInput } from './types.ts';
 
-interface PlaywrightPageLike {
+/** Minimal Playwright page surface required for headless smoke checks. */
+export interface PlaywrightPageLike {
   on: (event: string, listener: (...args: unknown[]) => void) => void;
   goto: (url: string, opts: { waitUntil: string; timeout: number }) => Promise<unknown>;
   waitForTimeout: (ms: number) => Promise<void>;
@@ -8,13 +10,19 @@ interface PlaywrightPageLike {
   url: () => string;
 }
 
-interface PlaywrightModuleLike {
+/** Minimal Playwright module surface required by `runWithPlaywright`. */
+export interface PlaywrightModuleLike {
   chromium: {
     launch: (opts: { headless: boolean }) => Promise<{
       newPage: () => Promise<PlaywrightPageLike>;
       close: () => Promise<void>;
     }>;
   };
+}
+
+/** Optional dependency overrides for unit testing `runWithPlaywright`. */
+export interface PlaywrightRunnerDeps {
+  readonly loadPlaywright?: () => Promise<PlaywrightModuleLike | undefined>;
 }
 
 async function tryLoadPlaywright(): Promise<PlaywrightModuleLike | undefined> {
@@ -36,10 +44,12 @@ async function tryLoadPlaywright(): Promise<PlaywrightModuleLike | undefined> {
   return undefined;
 }
 
+/** Runs headless smoke verification using Playwright when installed (or injected deps). */
 export async function runWithPlaywright(
   input: ResolvedBrowserSmokeInput,
+  deps?: PlaywrightRunnerDeps,
 ): Promise<BrowserSmokeObservation | undefined> {
-  const pw = await tryLoadPlaywright();
+  const pw = await (deps?.loadPlaywright ? deps.loadPlaywright() : tryLoadPlaywright());
   if (!pw) return undefined;
 
   const browser = await pw.chromium.launch({ headless: true });
@@ -65,27 +75,34 @@ export async function runWithPlaywright(
     await page.goto(input.targetUrl, { waitUntil: 'networkidle', timeout: input.timeoutMs });
     if (input.settleMs > 0) await page.waitForTimeout(input.settleMs);
 
-    const dom = await page.evaluate(
-      (selector: unknown) => {
-        const doc = (
-          globalThis as {
-            document?: {
-              title?: string;
-              body?: { innerText?: string };
-              querySelector?: (s: string) => unknown;
+    const dom = await pollForDomSnapshot(
+      () =>
+        page.evaluate(
+          (selector: unknown) => {
+            const doc = (
+              globalThis as {
+                document?: {
+                  title?: string;
+                  body?: { innerText?: string };
+                  querySelector?: (s: string) => unknown;
+                };
+              }
+            ).document;
+            return {
+              title: doc?.title ?? '',
+              bodyText: doc?.body?.innerText ?? '',
+              selectorFound:
+                typeof selector === 'string' && selector.length > 0
+                  ? Boolean(doc?.querySelector?.(selector))
+                  : true,
             };
-          }
-        ).document;
-        return {
-          title: doc?.title ?? '',
-          bodyText: doc?.body?.innerText ?? '',
-          selectorFound:
-            typeof selector === 'string' && selector.length > 0
-              ? Boolean(doc?.querySelector?.(selector))
-              : true,
-        };
+          },
+          input.expectSelector ?? '',
+        ),
+      {
+        expectSelector: input.expectSelector,
+        selectorTimeoutMs: input.selectorTimeoutMs,
       },
-      input.expectSelector ?? '',
     );
 
     return {

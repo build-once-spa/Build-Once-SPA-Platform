@@ -1,26 +1,16 @@
-import {
-  findSystemChromeExecutable,
-  runWithSystemChromeCdp,
-} from './browser/chromeCdpRunner.ts';
+import { findSystemChromeExecutable, runWithSystemChromeCdp } from './browser/chromeCdpRunner.ts';
 import { runWithPlaywright } from './browser/playwrightRunner.ts';
+import { DEFAULT_SELECTOR_TIMEOUT_MS } from './browser/selectorPoll.ts';
 import type {
-  BrowserSmokeEngine,
-  BrowserSmokeObservation,
-  BrowserSmokeOptions,
-  BrowserSmokeReport,
-  BrowserSmokeRunner,
-  ResolvedBrowserSmokeInput,
+  BrowserSmokeEngine, BrowserSmokeObservation, BrowserSmokeOptions,
+  BrowserSmokeReport, BrowserSmokeRunner, ResolvedBrowserSmokeInput,
 } from './browser/types.ts';
 import type { VerificationCheckResult } from './verifyDeployment.ts';
 
 export { findSystemChromeExecutable };
 export type {
-  BrowserSmokeEngine,
-  BrowserSmokeObservation,
-  BrowserSmokeOptions,
-  BrowserSmokeReport,
-  BrowserSmokeRunner,
-  ResolvedBrowserSmokeInput,
+  BrowserSmokeEngine, BrowserSmokeObservation, BrowserSmokeOptions,
+  BrowserSmokeReport, BrowserSmokeRunner, ResolvedBrowserSmokeInput,
 };
 
 function evaluateBrowserChecks(
@@ -104,11 +94,17 @@ export async function verifyBrowserSmoke(
     parsed.searchParams.set('preview_token', options.previewToken);
   }
 
+  const selectorTimeoutMs =
+    options.expectSelector !== undefined
+      ? (options.selectorTimeoutMs ?? DEFAULT_SELECTOR_TIMEOUT_MS)
+      : options.selectorTimeoutMs;
+
   const input: ResolvedBrowserSmokeInput = {
     targetUrl: parsed.toString(),
     ...(options.expectSelector !== undefined ? { expectSelector: options.expectSelector } : {}),
     timeoutMs: options.timeoutMs ?? 15000,
     settleMs: options.settleMs ?? 500,
+    ...(selectorTimeoutMs !== undefined ? { selectorTimeoutMs } : {}),
   };
 
   const engineChoice = options.engine ?? 'auto';
