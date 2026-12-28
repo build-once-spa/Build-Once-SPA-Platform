@@ -64,9 +64,9 @@ export function applyCliMiddleware(
   middleware: readonly CliMiddleware[],
   controller: CliController,
 ): (event: CliCommandEvent) => Promise<CliResponseEnvelope> {
-  return async function _executePipeline(initialEvent: CliCommandEvent): Promise<CliResponseEnvelope> {
+  return async (initialEvent: CliCommandEvent): Promise<CliResponseEnvelope> => {
     let index = -1;
-    async function dispatch(i: number, currentEvent: CliCommandEvent): Promise<CliResponseEnvelope> {
+    const dispatch = async (i: number, currentEvent: CliCommandEvent): Promise<CliResponseEnvelope> => {
       if (i <= index) throw new Error('applyCliMiddleware: next() called multiple times');
       index = i;
       const fn = middleware[i];
@@ -75,7 +75,7 @@ export function applyCliMiddleware(
         return controller({ ...currentEvent, dependencies });
       }
       return fn(currentEvent, (nextEvent) => dispatch(i + 1, nextEvent));
-    }
+    };
     return dispatch(0, initialEvent);
   };
 }

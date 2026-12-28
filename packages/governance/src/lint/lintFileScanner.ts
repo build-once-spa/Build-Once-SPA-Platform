@@ -23,6 +23,7 @@ export interface ResolvedLintRules {
   readonly readability: ReadabilityConfig;
   readonly strictHygiene: ResolvedLintStrictHygieneConfig | undefined;
   readonly functions?: ResolvedLintFunctionsConfig | undefined;
+  readonly newFunctionFiles?: ReadonlySet<string> | undefined;
   readonly structure: ResolvedLintStructureConfig | undefined;
 }
 
@@ -59,7 +60,8 @@ export function lintSingleFile(
       else violations.push(...strictHits);
     }
     if (rules.functions && rules.functions.mode !== 'off') {
-      const fnHits = checkPreferArrowFunctions(ts, sf, text, rel, rules.functions);
+      const isNewFile = rules.newFunctionFiles?.has(path.resolve(rootDir, filePath));
+      const fnHits = checkPreferArrowFunctions(ts, sf, text, rel, rules.functions, isNewFile);
       if (rules.functions.mode === 'audit') warnings.push(...fnHits);
       else violations.push(...fnHits);
     }

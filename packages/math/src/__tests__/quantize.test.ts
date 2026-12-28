@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createContinuousQuantizer, createUniformQuantizer } from '../continuousQuantizer.ts';
+import { createContinuousQuantizer, createUniformQuantizer } from '@build-once-spa/math/quantize';
 
-describe('metrics/continuousQuantizer', () => {
+describe('@build-once-spa/math/quantize', () => {
   it('resolves ordered discrete bands, clamps domain bounds, and returns cumulative slices', () => {
     const q = createContinuousQuantizer({
       domain: [0, 1],

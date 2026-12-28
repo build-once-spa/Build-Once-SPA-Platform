@@ -1,0 +1,30 @@
+{
+  "name": "@build-once-spa/math",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Zero-dependency Wave-0 math primitives for scalar, geometry, scroll, stats, and quantization.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "@openclient/source": "./src/index.ts", "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./scalar": { "@openclient/source": "./src/scalar.ts", "types": "./dist/scalar.d.ts", "import": "./dist/scalar.js" },
+    "./geometry": { "@openclient/source": "./src/geometry.ts", "types": "./dist/geometry.d.ts", "import": "./dist/geometry.js" },
+    "./scroll": { "@openclient/source": "./src/scroll.ts", "types": "./dist/scroll.d.ts", "import": "./dist/scroll.js" },
+    "./stats": { "@openclient/source": "./src/stats.ts", "types": "./dist/stats.d.ts", "import": "./dist/stats.js" },
+    "./quantize": { "@openclient/source": "./src/quantize.ts", "types": "./dist/quantize.d.ts", "import": "./dist/quantize.js" }
+  },
+  "files": ["dist", "README.md", "!dist/**/__tests__/**", "!dist/**/__fixtures__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "!dist/**/*.tsbuildinfo", "!dist/**/*.map"],
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "build": "tsc",
+    "test": "node --conditions=@openclient/source --test src/__tests__/*.test.ts"
+  },
+  "keywords": ["math", "geometry", "scroll", "stats", "quantizer", "build-once"],
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform.git", "directory": "packages/math" },
+  "homepage": "https://github.com/build-once-spa/Build-Once-SPA-Platform#readme",
+  "bugs": { "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform/issues" },
+  "license": "MIT"
+}

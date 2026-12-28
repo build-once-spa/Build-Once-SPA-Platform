@@ -167,6 +167,9 @@
       "optional": true
     }
   },
+  "dependencies": {
+    "@build-once-spa/math": "^0.1.0"
+  },
   "publishConfig": {
     "access": "public"
   },

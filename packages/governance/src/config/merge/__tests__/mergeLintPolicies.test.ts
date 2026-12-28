@@ -40,12 +40,17 @@ describe('mergeLintPolicies', () => {
     assert.equal(mergeFunctionsConfig(DEFAULT_FUNCTIONS_CONFIG), DEFAULT_FUNCTIONS_CONFIG);
 
     const baseWithGlobs = mergeFunctionsConfig(DEFAULT_FUNCTIONS_CONFIG, {
+      newFilesStrictness: 0.75,
+      baseRef: 'origin/release',
+      newFiles: ['src/newA.ts'],
       allowedCases: { legacyCompatGlobs: ['src/compat/**'] },
       allowedFiles: ['src/existing.ts'],
     });
     const merged = mergeFunctionsConfig(baseWithGlobs, {
       mode: 'enforce',
-      strictness: 0.75,
+      strictness: 0.25,
+      newFilesStrictness: 1.0,
+      newFiles: ['src/newB.ts'],
       allowedCases: {
         generators: false,
         legacyCompatGlobs: ['src/vendor/**', 'src/compat/**'],
@@ -54,7 +59,10 @@ describe('mergeLintPolicies', () => {
     });
 
     assert.equal(merged.mode, 'enforce');
-    assert.equal(merged.strictness, 0.75);
+    assert.equal(merged.strictness, 0.25);
+    assert.equal(merged.newFilesStrictness, 1.0);
+    assert.equal(merged.baseRef, 'origin/release');
+    assert.deepEqual(merged.newFiles, ['src/newB.ts']);
     assert.equal(merged.allowedCases.generators, false);
     assert.equal(merged.allowedCases.classMethods, DEFAULT_FUNCTIONS_CONFIG.allowedCases.classMethods);
     assert.deepEqual(merged.allowedCases.legacyCompatGlobs, ['src/compat/**', 'src/vendor/**']);
