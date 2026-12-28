@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.24.0
+
+### Minor Changes
+
+- 3ab90e2: Deduplicate CI DAG builds and Node-only coverage vs headless browser E2E suites, standardize concise workflow names, and enforce automated workflow hygiene checks via `checkWorkflowHygiene`.
+
 ## 0.23.0
 
 ### Minor Changes
