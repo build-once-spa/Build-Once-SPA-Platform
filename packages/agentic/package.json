@@ -29,6 +29,16 @@
       "@openclient/source": "./src/workspace/index.ts",
       "types": "./dist/workspace/index.d.ts",
       "import": "./dist/workspace/index.js"
+    },
+    "./compose": {
+      "@openclient/source": "./src/compose/index.ts",
+      "types": "./dist/compose/index.d.ts",
+      "import": "./dist/compose/index.js"
+    },
+    "./hooks": {
+      "@openclient/source": "./src/hooks/index.ts",
+      "types": "./dist/hooks/index.d.ts",
+      "import": "./dist/hooks/index.js"
     }
   },
   "imports": {

@@ -91,10 +91,16 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
       'non-repo/desktop',
       'END TURN',
       'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY',
+      'RFC-004-CHECKPOINT-GATE',
       'RFC-006-PARALLEL-INDEPENDENT-EXECUTION',
+      'CORE-CHECKPOINT-GATE',
       '**Running:**',
       '**Result/evidence:**',
       'Checkpoint #',
+      'exact command/script path',
+      'approach/reasoning',
+      'per-command outputs',
+      '`---`-delimited',
     ]) {
       assert.equal(l0.includes(marker), true, `Installed clean-room L0 missing required marker: ${marker}`);
     }

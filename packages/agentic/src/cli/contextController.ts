@@ -5,6 +5,7 @@ import {
   getOptionalFlag,
 } from './contextControllerHelpers.ts';
 import { handleRenderProfile } from './contextProfileHelper.ts';
+import { handleContextComposeCommand } from './handlers/contextComposeController.ts';
 import { handleContextCoverageCommand } from './contextCoverageController.ts';
 import { handleContextHooksCommand } from './contextHooksController.ts';
 import { handleContextInstallCommand } from './contextInstallController.ts';
@@ -13,7 +14,7 @@ import { handleBundleSubcommand, handleCheckDuplicatesSubcommand } from './helpe
 import { handleContextMineSignals } from './helpers/contextMineSignalsAction.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
-const SUBCOMMANDS = ['init', 'sync', 'check', 'install', 'handoff', 'render-profile', 'bundle', 'check-duplicates', 'check-coverage', 'check-hooks', 'mine-signals', 'rule'] as const;
+const SUBCOMMANDS = ['init', 'sync', 'check', 'install', 'handoff', 'render-profile', 'bundle', 'compose', 'check-duplicates', 'check-coverage', 'check-hooks', 'mine-signals', 'rule'] as const;
 
 /** Handles canonical `build-once-agentic context init|sync|check|handoff`. */
 export async function handleAgenticContext(event: AgenticCliEvent): Promise<AgenticCliResponse> {
@@ -78,6 +79,10 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
 
     if (sub === 'bundle') {
       return handleBundleSubcommand(rootDir, settings, dryRun, text);
+    }
+
+    if (sub === 'compose') {
+      return await handleContextComposeCommand(event, rootDir);
     }
 
     if (sub === 'check-duplicates') {

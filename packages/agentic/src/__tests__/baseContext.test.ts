@@ -119,10 +119,18 @@ describe('bundled base context pack', () => {
     for (const ruleId of [
       'RFC-004-PLAN-TICKET-GATE',
       'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY',
+      'RFC-004-CHECKPOINT-GATE',
       'RFC-006-PARALLEL-INDEPENDENT-EXECUTION',
+      'CORE-CHECKPOINT-GATE',
     ]) {
       assert.equal(core.includes(ruleId), true, `base core.md must surface ${ruleId}`);
     }
+    assert.equal(core.includes('read-only investigation'), true);
+    assert.equal(core.includes('zero-tool'), true);
+    assert.equal(core.includes('exact command/script path'), true);
+    assert.equal(core.includes('approach/reasoning'), true);
+    assert.equal(core.includes('per-command outputs'), true);
+    assert.equal(core.includes('`---`-delimited'), true);
   });
 
   it('should expose the bundled base rule registry with valid module anchors and zero private paths', async () => {
@@ -144,6 +152,7 @@ describe('bundled base context pack', () => {
     assert.ok(sources);
     const evaluation = evaluateRuleRegistry(sources, rules);
     assert.equal(evaluation.findings.length, 0);
-    assert.equal(evaluation.registry?.rules.length, 11);
+    assert.equal(evaluation.registry?.rules.length, 12);
+    assert.equal(evaluation.registry?.rules.some((r) => r.id === 'CORE-CHECKPOINT-GATE' && r.tier === 'MUST'), true);
   });
 });
