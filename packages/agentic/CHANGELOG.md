@@ -1,5 +1,18 @@
 # @build-once-spa/agentic
 
+## 0.20.0
+
+### Minor Changes
+
+- c4be2d3: Add repo-agnostic `metrics capture` and `metrics diff` engine (`@build-once-spa/governance/metrics`, `@build-once-spa/agentic/metrics`) covering workspace/module graph topology, `lint.placement` hits, encapsulation and arrow-first purity, dist raw/gzip and `npm pack` tarball bytes, `package.json` completeness, and timed command runs.
+
+### Patch Changes
+
+- 482d723: Standardize root and workspace `package.json` contracts (`type: module`, `packageManager`, `devEngines`, `./package.json` exports, explicit `sideEffects`, scoped `engines`, and package metadata hygiene lint), add configurable workflow/CLI npm provenance (`--provenance` / `--no-provenance` / `auto` with per-package `publishConfig.provenance`), and align `@build-once-spa/agentic` observability and `aiContext` documentation (`#480`, `#177`, `#230`).
+- Updated dependencies [c4be2d3]
+- Updated dependencies [482d723]
+  - @build-once-spa/governance@0.30.0
+
 ## 0.19.0
 
 ### Minor Changes
