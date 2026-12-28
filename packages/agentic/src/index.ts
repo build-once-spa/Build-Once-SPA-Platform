@@ -7,6 +7,7 @@ export { handleAgenticContext } from './cli/contextController.ts';
 export { handleAgenticBudget } from './cli/handlers/budgetController.ts';
 export { handleAgenticConfig } from './cli/handlers/configController.ts';
 export { handleAgenticHooks } from './cli/handlers/hooksController.ts';
+export { handleAgenticMetrics } from './cli/handlers/metricsController.ts';
 export { handleAgenticSkills } from './cli/handlers/skillsController.ts';
 export { handleAgenticHandoff } from './cli/handoffController.ts';
 export { runAgenticCli } from './cli/main.ts';

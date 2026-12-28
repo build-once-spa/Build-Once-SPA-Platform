@@ -60,6 +60,11 @@
       "types": "./dist/ui-gate/index.d.ts",
       "import": "./dist/ui-gate/index.js"
     },
+    "./metrics": {
+      "@openclient/source": "./src/metrics/index.ts",
+      "types": "./dist/metrics/index.d.ts",
+      "import": "./dist/metrics/index.js"
+    },
     "./package.json": "./package.json"
   },
   "imports": {

@@ -20,7 +20,7 @@ function isUnderAllowedDir(relPath: string, allowedDirs: ReadonlySet<string>): b
   return allowedDirs.has(path.posix.dirname(relPath)) || allowedDirs.has(relPath) || [...allowedDirs].some((a) => relPath.startsWith(`${a}/`));
 }
 
-function countParentDepth(specifier: string): number {
+export function countParentDepth(specifier: string): number {
   const segs = specifier.split('/');
   const firstNonParent = segs.findIndex((s) => s !== '..');
   return firstNonParent === -1 ? segs.length : firstNonParent;
@@ -61,7 +61,7 @@ function matchesPackageImports(specifier: string, importsMap: Record<string, unk
   return false;
 }
 
-function collectSpecifiers(ts: typeof TsModule, sf: TsModule.SourceFile): Array<{ specifier: string; line: number }> {
+export function collectSpecifiers(ts: typeof TsModule, sf: TsModule.SourceFile): Array<{ specifier: string; line: number }> {
   const specs: Array<{ specifier: string; line: number }> = [];
   const visit = (node: TsModule.Node): void => {
     let lit: TsModule.StringLiteralLike | undefined;
