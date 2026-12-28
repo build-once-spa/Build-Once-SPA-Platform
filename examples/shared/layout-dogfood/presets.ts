@@ -1,47 +1,34 @@
+import { findLayoutInspectorPreset } from '@openwebclient/ui-chrome/inspector';
+import type { DisplayDeviceContext, DisplayLayoutMode } from '../display-matrix/index.ts';
 import type { DevicePresetSpec, DogfoodDrawerState, RolePerspectiveId } from './types.ts';
 
-/** Canonical DeviceContext presets spanning mobile, tablet, desktop, wide, and 10-foot Smart TV. */
+function buildDogfoodPreset(
+  id: string,
+  inspectorId: string,
+  label: string,
+  fallbackWidth: number,
+  fallbackHeight: number,
+  deviceContext: DisplayDeviceContext,
+  expectedMode: DisplayLayoutMode,
+): DevicePresetSpec {
+  const inspector = findLayoutInspectorPreset(inspectorId);
+  return Object.freeze({
+    id,
+    label,
+    width: inspector?.width ?? fallbackWidth,
+    height: inspector?.height ?? fallbackHeight,
+    deviceContext: Object.freeze(deviceContext),
+    expectedMode,
+  });
+}
+
+/** Canonical DeviceContext presets backed by `@openwebclient/ui-chrome` inspector dimensions across mobile, tablet, desktop, wide, and Smart TV. */
 export const DOGFOOD_DEVICE_PRESETS: ReadonlyArray<DevicePresetSpec> = Object.freeze([
-  Object.freeze({
-    id: 'mobile-390',
-    label: 'Mobile 390×844',
-    width: 390,
-    height: 844,
-    deviceContext: Object.freeze({ clientClass: 'mobile', inputMode: 'touch' }),
-    expectedMode: 'mobile-compact',
-  }),
-  Object.freeze({
-    id: 'tablet-768',
-    label: 'Tablet 768×1024',
-    width: 768,
-    height: 1024,
-    deviceContext: Object.freeze({ clientClass: 'tablet', inputMode: 'touch' }),
-    expectedMode: 'tablet-split',
-  }),
-  Object.freeze({
-    id: 'desktop-1280',
-    label: 'Desktop 1280×720',
-    width: 1280,
-    height: 720,
-    deviceContext: Object.freeze({ clientClass: 'desktop', inputMode: 'pointer' }),
-    expectedMode: 'desktop-standard',
-  }),
-  Object.freeze({
-    id: 'desktop-wide',
-    label: 'Wide 1600×900',
-    width: 1600,
-    height: 900,
-    deviceContext: Object.freeze({ clientClass: 'desktop', inputMode: 'pointer' }),
-    expectedMode: 'desktop-wide',
-  }),
-  Object.freeze({
-    id: 'tv-1080p',
-    label: 'TV 1080p',
-    width: 1920,
-    height: 1080,
-    deviceContext: Object.freeze({ clientClass: 'tv', inputMode: 'dpad' }),
-    expectedMode: 'tv-10ft',
-  }),
+  buildDogfoodPreset('mobile-390', 'mobile-portrait', 'Mobile 390×844', 390, 844, { clientClass: 'mobile', inputMode: 'touch' }, 'mobile-compact'),
+  buildDogfoodPreset('tablet-768', 'tablet-split', 'Tablet 768×1024', 768, 1024, { clientClass: 'tablet', inputMode: 'touch' }, 'tablet-split'),
+  buildDogfoodPreset('desktop-1280', 'desktop-standard', 'Desktop 1280×720', 1280, 720, { clientClass: 'desktop', inputMode: 'pointer' }, 'desktop-standard'),
+  buildDogfoodPreset('desktop-wide', 'desktop-wide', 'Wide 1600×900', 1600, 900, { clientClass: 'desktop', inputMode: 'pointer' }, 'desktop-wide'),
+  buildDogfoodPreset('tv-1080p', 'tv-1080p', 'TV 1080p', 1920, 1080, { clientClass: 'tv', inputMode: 'dpad' }, 'tv-10ft'),
 ]);
 
 /** Creates a calm closed-by-default initial state for the 4-Control Layout Dogfooding Drawer. */

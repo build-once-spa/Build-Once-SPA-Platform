@@ -2,6 +2,7 @@ import {
   DISPLAY_SCALE_MAX_WIDTH,
   DISPLAY_SCALE_MIN_WIDTH,
   containerWidthToScale,
+  escapeHtml,
   type ResolvedDisplayLayout,
 } from '../display-matrix/index.ts';
 import { DOGFOOD_DEVICE_PRESETS } from './presets.ts';
@@ -30,10 +31,6 @@ function renderDogfoodScaleNotches(): string {
   }).join('');
 }
 
-function escapeText(raw: string): string {
-  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
 /** Renders the subtle monochrome topbar button that toggles the progressively disclosed Layout Dogfooding Drawer (`Shift+D`). */
 export function renderDogfoodTriggerButton(isOpen: boolean): string {
   return `<button type="button" class="dogfood-trigger" id="btn-layout-dogfood" aria-expanded="${isOpen}" aria-controls="layout-dogfood-drawer" title="Inspect Display Matrix & Layout Containment (Shift+D)">${SLIDERS_ICON}<span>Inspect Layout</span></button>`;
@@ -55,7 +52,7 @@ export function renderLayoutDogfoodDrawer(layout: ResolvedDisplayLayout, state: 
       <div class="dogfood-head">
         <div class="dogfood-title">${SLIDERS_ICON}<span>4-Control Layout &amp; Device Dogfooding Inspector (Shift+D)</span></div>
         <div class="dogfood-meta">
-          <span class="http-pill" data-dogfood-readout="mode">mode=${escapeText(layout.mode)}</span>
+          <span class="http-pill" data-dogfood-readout="mode">mode=${escapeHtml(layout.mode)}</span>
           <span class="http-pill" data-dogfood-readout="strict">strict=${String(layout.strictBinding)}</span>
           <span class="http-pill" data-dogfood-readout="width">width=${layout.effectiveWidthPx}px</span>
           <span class="http-pill" data-dogfood-readout="scale">scale=${layout.scale01.toFixed(2)}</span>
@@ -75,7 +72,7 @@ export function renderLayoutDogfoodDrawer(layout: ResolvedDisplayLayout, state: 
           <div class="btn-row">
             ${DOGFOOD_DEVICE_PRESETS.map((p) => {
               const on = !locked && state.activePresetId === p.id;
-              return `<button type="button" class="${on ? 'active' : ''}" data-dogfood-preset="${escapeText(p.id)}"${disabledAttrs}>${escapeText(p.label)}</button>`;
+              return `<button type="button" class="${on ? 'active' : ''}" data-dogfood-preset="${escapeHtml(p.id)}"${disabledAttrs}>${escapeHtml(p.label)}</button>`;
             }).join('')}
           </div>
         </div>
@@ -95,7 +92,7 @@ export function renderLayoutDogfoodDrawer(layout: ResolvedDisplayLayout, state: 
         <div class="dogfood-card">
           <span class="dogfood-label">4. Automated 0→1 Containment Sweep</span>
           <button type="button" class="primary" id="btn-dogfood-sweep">Run 0→1 Sweep (5 Breakpoints)</button>
-          <div id="dogfood-sweep-output" class="${sweepClass}" role="status" aria-live="polite">${escapeText(sweepText)}</div>
+          <div id="dogfood-sweep-output" class="${sweepClass}" role="status" aria-live="polite">${escapeHtml(sweepText)}</div>
         </div>
       </div>
     </aside>`;

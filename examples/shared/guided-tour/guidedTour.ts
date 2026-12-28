@@ -1,3 +1,5 @@
+import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+
 /** Single interactive quest step inside a dismissible RFC-005 §2.5 Guided Walkthrough bar. */
 export interface GuidedTourStep {
   readonly id: string;
@@ -17,10 +19,6 @@ const CHECK_ICON =
 
 const COMPASS_ICON =
   '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>';
-
-function escapeTourHtml(raw: string): string {
-  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 /** Creates an expanded-by-default guided tour state with zero steps completed. */
 export function createGuidedTourState(): GuidedTourState {
@@ -59,10 +57,10 @@ export function renderGuidedTourBar(
       <div class="tour-head">
         <div class="tour-title-wrap">
           <span class="tour-kicker">${COMPASS_ICON}<span>Interactive Guided Tour · ${doneCount}/${steps.length} Complete</span></span>
-          <strong class="tour-title">${escapeTourHtml(title)}</strong>
+          <strong class="tour-title">${escapeHtml(title)}</strong>
         </div>
         <div class="tour-actions">
-          <span class="http-pill" id="tour-progress-pill" role="status" aria-live="polite">${allDone ? 'All Steps Verified' : `Next: ${escapeTourHtml(nextStep?.prompt ?? '')}`}</span>
+          <span class="http-pill" id="tour-progress-pill" role="status" aria-live="polite">${allDone ? 'All Steps Verified' : `Next: ${escapeHtml(nextStep?.prompt ?? '')}`}</span>
           <button type="button" id="btn-hide-tour" class="tour-hide-btn">Hide Tour</button>
         </div>
       </div>
@@ -71,13 +69,13 @@ export function renderGuidedTourBar(
           const done = state.completedIds.has(step.id);
           const isNext = !done && nextStep?.id === step.id;
           return `
-            <li class="tour-step ${done ? 'done' : ''} ${isNext ? 'current' : ''}" data-tour-step="${escapeTourHtml(step.id)}">
+            <li class="tour-step ${done ? 'done' : ''} ${isNext ? 'current' : ''}" data-tour-step="${escapeHtml(step.id)}">
               <div class="tour-step-head">
                 <span class="tour-badge" aria-hidden="true">${done ? CHECK_ICON : String(index + 1)}</span>
-                <span class="tour-step-prompt">Step ${index + 1}: ${escapeTourHtml(step.prompt)}</span>
+                <span class="tour-step-prompt">Step ${index + 1}: ${escapeHtml(step.prompt)}</span>
               </div>
-              <p class="tour-step-why">${escapeTourHtml(step.why)}</p>
-              ${step.targetSelector && !done ? `<button type="button" class="tour-jump-btn" data-tour-jump="${escapeTourHtml(step.targetSelector)}">Take me there →</button>` : ''}
+              <p class="tour-step-why">${escapeHtml(step.why)}</p>
+              ${step.targetSelector && !done ? `<button type="button" class="tour-jump-btn" data-tour-jump="${escapeHtml(step.targetSelector)}">Take me there →</button>` : ''}
             </li>`;
         }).join('')}
       </ol>

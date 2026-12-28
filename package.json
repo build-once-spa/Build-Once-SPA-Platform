@@ -65,5 +65,9 @@
     "build:packages": "node tools/run-workspace-waves.ts build:packages",
     "build": "node tools/run-workspace-waves.ts build"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@openwebclient/ui-chrome": "^0.1.1",
+    "@openwebclient/ui-tokens": "^0.1.2"
+  }
 }

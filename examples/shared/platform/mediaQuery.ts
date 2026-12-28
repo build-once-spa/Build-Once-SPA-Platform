@@ -1,14 +1,10 @@
-/** Evaluates a CSS media query safely in browser and SSR/Node environments. */
-export function matchesMediaQuery(query: string): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia(query).matches;
-}
+import { detectReducedMotion, matchesMediaQuery } from '@openwebclient/ui-kit/platform';
+
+export { matchesMediaQuery };
 
 /** Returns true when the user or OS has enabled reduced-motion preferences. */
 export function prefersReducedMotion(): boolean {
-  return matchesMediaQuery('(prefers-reduced-motion: reduce)');
+  return detectReducedMotion();
 }
 
 /** Returns true when the user or OS prefers a light color scheme. */
