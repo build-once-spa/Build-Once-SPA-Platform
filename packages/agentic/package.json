@@ -14,6 +14,11 @@
       "@openclient/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./evals": {
+      "@openclient/source": "./src/evals/index.ts",
+      "types": "./dist/evals/index.d.ts",
+      "import": "./dist/evals/index.js"
     }
   },
   "imports": {
