@@ -2,6 +2,7 @@ export { DEFAULT_BUDGET_STATE_REL_PATH, createEmptyBudgetState, loadBudgetState,
 export { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from './budget/circuitBreaker.ts';
 export { DEFAULT_MODEL_TIER, MODEL_TIER_USD_PER_MILLION_TOKENS, estimateTranscriptUsage, resolveModelTierRate } from './budget/estimator.ts';
 export type { BudgetState, BudgetWindowExtension, BudgetWindowGrant, CircuitBreakerCode, CircuitBreakerDecision, CircuitBreakerOptions, CircuitBreakerResult, EfficiencyBreach, EfficiencyBudget, EfficiencyCounters, EfficiencyDimension, EfficiencyThresholdPair, TranscriptUsageEstimate, TranscriptUsageInput } from './budget/types.ts';
+export { handleAgenticAuditTooling } from './cli/handlers/auditAgentToolingController.ts';
 export { handleAgenticContext } from './cli/contextController.ts';
 export { handleAgenticBudget } from './cli/handlers/budgetController.ts';
 export { handleAgenticConfig } from './cli/handlers/configController.ts';
