@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.25.0
+
+### Minor Changes
+
+- e938b49: Add configurable task-size soft-cap policy (`evaluateTaskSoftCap`, `DEFAULT_TASK_SOFT_CAP_POLICY`), 30-day PR sizing calibration audit (`evaluateTaskSizingCalibration`), CLI flags on `ticket-create-validate`, and parallel `t = 0` CI verification triggers (#435).
+
 ## 0.24.0
 
 ### Minor Changes
