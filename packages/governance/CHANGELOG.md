@@ -1,5 +1,19 @@
 # @build-once-spa/governance
 
+## 0.29.0
+
+### Minor Changes
+
+- 88fcfeb: Create canonical Wave-0 `@build-once-spa/math` package (`./scalar`, `./geometry`, `./scroll`, `./stats`, `./quantize`, `.`), migrate `@build-once-spa/governance` off its local continuous quantizer copy, add `newFilesStrictness` / `baseRef` / `newFiles` ratcheting to `lint.functions`, and enable `0.25` / new-file `1.0` enforcement across Platform.
+- bc482a0: Add opt-in `lint.placement` deterministic module placement checks (`lifecycleEnvCheck`, `disconnectedIslandCheck`, `dependencyGravityCheck`) under `RFC-001-DETERMINISTIC-MODULE-PLACEMENT` and `RFC-001-PLACEMENT-COHESION`.
+- 2d063e5: Add 4-tier CDP UI verification gate (`@build-once-spa/governance/ui-gate`) with deterministic CDP mouse drag builders, media emulation helpers, and Light/Dark Shadow DOM WCAG contrast assertions.
+
+### Patch Changes
+
+- 713d112: Run `pr-policy-gate` at Wave 0 without blocking on build/deploy jobs and include `ready_for_review`, `edited`, `labeled`, and `unlabeled` PR triggers in generated `CI` workflows.
+- Updated dependencies [88fcfeb]
+  - @build-once-spa/math@0.2.0
+
 ## 0.28.0
 
 ### Minor Changes

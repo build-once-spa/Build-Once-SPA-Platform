@@ -1,5 +1,21 @@
 # @build-once-spa/agentic
 
+## 0.19.0
+
+### Minor Changes
+
+- 2de9f89: Add agent tooling inventory/drift scanner (`./inventory`, `audit-agent-tooling` CLI) and pre-edit approval guardrails (`./guardrails`).
+- fa3b4fc: **What Changed & Why:** Reconciled the 7 drifted generic skills with `v2.50`/`openwebclient` updates, authored and registered all 11 `#414` corpus skill packs (18 bundled skills total in alphabetical order), added schema-validated secret-/PII-free prompt provenance contracts plus `context mine-signals` (`#302`), and upstreamed the read-only, redacted `skills mine` CLI and library (`Refs bbcawodu/ai-context#70, bbcawodu/ai-context#69`).
+- c139c3a: Add vendor-neutral model-guide and recurring-task runbook templates (`@build-once-spa/agentic/templates`) plus declarative `aiContext.workspace` schema and deterministic generator (`@build-once-spa/agentic/workspace`).
+
+### Patch Changes
+
+- Updated dependencies [88fcfeb]
+- Updated dependencies [713d112]
+- Updated dependencies [bc482a0]
+- Updated dependencies [2d063e5]
+  - @build-once-spa/governance@0.29.0
+
 ## 0.18.1
 
 ### Patch Changes
