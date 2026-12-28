@@ -95,8 +95,9 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(dag.includes('artifact-name: platform-demos-dist-${{ github.sha }}'));
     assert.doesNotMatch(dag, /needs: \[typecheck-and-lint\]/);
     assert.match(dag, /needs: \[shared-build\]/);
+    assert.match(dag, /deploy-firebase-preview:/);
     assert.match(dag, /needs: \[shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth\]/);
-    assert.match(dag, /needs: \[typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth, deploy-firebase\]/);
+    assert.match(dag, /needs: \[typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth, deploy-firebase-preview\]/);
   });
 
   it('reusable-npm-publish parameterizes topological publishing and parallel verification cleanly', () => {
