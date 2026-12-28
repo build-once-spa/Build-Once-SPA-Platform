@@ -14,6 +14,8 @@ import type {
   ResolvedLintStructureConfig,
 } from '../config/types/index.ts';
 import { resolveDirectoryLandingReadmesMode } from './v250/index.ts';
+import { checkWorkspaceDependencyDepth } from './dependencyDepthCheck.ts';
+import { runEncapsulationChecks } from './encapsulation/index.ts';
 import { checkEmptyDirectories } from './emptyDirCheck.ts';
 import { lintSingleFile, type ResolvedLintRules } from './lintFileScanner.ts';
 import { collectTsFiles } from './lintPathUtils.ts';
@@ -97,6 +99,7 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
   if (options.structure) {
     const structure = options.structure;
     const landingMode = resolveDirectoryLandingReadmesMode(structure);
+
     if (structure.mode !== 'off' || structure.spaSrcTopology.mode !== 'off' || landingMode !== 'off') {
       const structHits = checkRepoStructure(tsMod, rootDir, perFile.map((r) => r.metric), rules.skipDirs, structure);
       for (const hit of structHits) {
@@ -109,6 +112,20 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
         }
       }
     }
+
+    if (structure.dependencyDepth && structure.dependencyDepth.mode !== 'off') {
+      const depthRes = checkWorkspaceDependencyDepth(rootDir, structure.dependencyDepth);
+      warnings.push(...depthRes.warnings);
+      violations.push(...depthRes.violations);
+    }
+
+    const encapRes = runEncapsulationChecks(tsMod, rootDir, files, structure, {
+      allowedFiles: new Set(structure.allowedFiles),
+      allowedDirs: new Set(structure.allowedDirs),
+      skipDirs: rules.skipDirs,
+    });
+    warnings.push(...encapRes.warnings);
+    violations.push(...encapRes.violations);
   }
 
   return {

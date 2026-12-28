@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { loadGovernanceConfig } from '@build-once-spa/governance';
+import { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import { handleAgenticWatchChecks } from '../watchChecksController.ts';
 
 describe('agentic cli watchChecksController', () => {

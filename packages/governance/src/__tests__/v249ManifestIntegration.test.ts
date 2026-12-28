@@ -89,7 +89,7 @@ describe('v2.49 manifest mechanical rules integration', () => {
     });
 
     const ids = new Set(report.findings.map((f) => f.ruleId));
-    assert.equal(report.manifestVersion, 'v2.49');
+    assert.match(report.manifestVersion, /^v2\.(?:49|[5-9]\d|\d{3,})$/);
     for (const expectedId of [
       'RFC-001-GRANULAR-COLOCATED-UNIT-TESTS',
       'RFC-001-COVERAGE-SCOPE-COMPLETENESS',

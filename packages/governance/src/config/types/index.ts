@@ -89,6 +89,21 @@ export type {
   ResolvedWorkLogConfig,
 } from './resolvedPolicies.ts';
 export type {
+  DependencyDepthMode,
+  LintDependencyDepthConfig,
+  ResolvedLintDependencyDepthConfig,
+} from './dependencyDepthPolicy.ts';
+export type {
+  EncapsulationCheckMode,
+  EncapsulationCheckScope,
+  LintModuleExportsConfig,
+  LintUnusedSymbolsConfig,
+  LintUpwardImportDepthConfig,
+  ResolvedLintModuleExportsConfig,
+  ResolvedLintUnusedSymbolsConfig,
+  ResolvedLintUpwardImportDepthConfig,
+} from './encapsulationPolicy.ts';
+export type {
   DirectoryLandingReadmeExemption,
   DirectoryLandingReadmesMode,
   LintDirectoryLandingReadmesConfig,

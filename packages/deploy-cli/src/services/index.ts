@@ -2,9 +2,9 @@ import {
   checkRepoQualityContract,
   renderPrPreviewComment,
   runCoverageGate,
-  runRfcLint,
   runRfcScore,
 } from '@build-once-spa/governance';
+import { runRfcLint } from '@build-once-spa/governance/lint';
 import { buildDeployPlan, executeDeployPlan } from '../deployPlan.ts';
 import { stampVersionManifest } from '../manifest.ts';
 import { stampStaticHost } from '../staticHostStamp.ts';

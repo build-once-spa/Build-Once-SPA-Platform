@@ -28,7 +28,7 @@ npm install -D @build-once-spa/governance
 npx build-once-gov --help
 ```
 
-Create `build-once-spa.config.ts` at your repository root (or `.mjs`, `.json`, or `"buildOnceSpa"` inside `package.json`):
+Create `build-once-spa.config.ts` at your repository root (or `.mjs`, `.json`, or `"buildOnceSpa"` inside `package.json`), or import lightweight subpaths (`@build-once-spa/governance/config`, `/context`, `/handoff`, `/parallel`, `/tracker`, `/lint`, `/changeset`, `/validators`) without loading the TypeScript AST linter:
 
 ```ts
 import { defineGovernanceConfig } from '@build-once-spa/governance';
@@ -65,7 +65,8 @@ Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, r
 
 | Command | Key Flags | Defaults & Env Fallbacks |
 | :--- | :--- | :--- |
-| `lint` | `--root`, `--config`, `--no-frameworks` | Merges `config.lint` (`siblingPaths`, `emptyDirs`, `strictHygiene`, `structure` — incl. `v2.49` mirrored unit tests, `coverageScopeAudit`, `#` subpath imports, composition-root defaults, living docs/visuals sync, `HANDOFF.md` freshness, assign-at-start, clickable links & merge queues, opt-in `spaSrcTopology` SPA src layout/import enforcement, and curated landing-README policy with exclusions/reasoned exemptions/audit mode); see [Mechanical vs. Non-Mechanical Boundary](../../docs/reference/governance-mechanical-checks.md). |
+| `lint` | `--root`, `--config`, `--no-frameworks` | Merges `config.lint` (`siblingPaths`, `emptyDirs`, `strictHygiene`, `structure` — incl. `v2.49` mirrored unit tests, `coverageScopeAudit`, `#` subpath imports, composition-root defaults, living docs/visuals sync, `HANDOFF.md` freshness, assign-at-start, clickable links & merge queues, opt-in `spaSrcTopology` SPA src layout/import enforcement, curated landing-README policy, and `dependencyDepth` workspace wave-depth/cycle checks); see [Mechanical vs. Non-Mechanical Boundary](../../docs/reference/governance-mechanical-checks.md). |
+| `check-deps` | `--root`, `--config`, `--packages-dir`, `--scope`, `--warn-depth`, `--max-depth`, `--mode`, `--exclude`, `--json`, `--markdown` | Analyzes workspace package topological wave depth, fan-in/fan-out, critical path, and dependency cycles (`422` / exit `1` on violations). |
 | `coverage-gate` | `--tests <csv>`, `--min-lines`, `--min-branches`, `--min-funcs`, `--include`, `--exclude` | Defaults to `config.coverage` (`80`/`75`/`80`); pairs with `lint.structure.coverageScopeAudit` (`coverageIncludes`, `coverageExcludes`, `coverageDocumentedExclusions`). |
 | `rfc-score` | `--rfc-source`, `--rfc-repo`, `--ref`, `--base`, `--all`, `--language`, `--runtime`, `--typing-strictness`, `--sarif-in`, `--fail-under`, `--warn-under`, `--warn-only`, `--ai-advisory`, `--format`, `--markdown-out`, `--sarif-out` | Defaults to `config.rfcScore`, `config.target`, and `config.typingStrictness`. |
 | `rfc-rules` | `<list\|resolve\|diff\|validate\|migration-map>`, `--rfc-source`, `--rfc-repo`, `--ref`, `--id`, `--from`, `--to`, `--check-references`, `--fail-on-references`, `--format json\|markdown` | Lists active/deprecated/aliased rule IDs, resolves legacy IDs, diffs manifest revisions, validates lifecycle/alias graphs and active references, and emits a deterministic migration map. |

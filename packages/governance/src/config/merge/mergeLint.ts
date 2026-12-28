@@ -6,7 +6,16 @@ import type {
   ResolvedGovernanceConfig,
 } from '../types/index.ts';
 import { mergeEmptyDirsConfig } from './mergeEmptyDirs.ts';
-import { mergeDirectoryLandingReadmesConfig, mergeSpaSrcTopologyConfig } from './mergeStructurePolicies.ts';
+import {
+  mergeModuleExportsConfig,
+  mergeUnusedSymbolsConfig,
+  mergeUpwardImportDepthConfig,
+} from './mergeEncapsulationPolicies.ts';
+import {
+  mergeDependencyDepthConfig,
+  mergeDirectoryLandingReadmesConfig,
+  mergeSpaSrcTopologyConfig,
+} from './mergeStructurePolicies.ts';
 
 function dedupeStrings(base: readonly string[], override?: readonly string[]): readonly string[] {
   if (!override) return base;
@@ -76,6 +85,10 @@ function mergeStructureConfig(
       override.directoryLandingReadmes,
     ),
     spaSrcTopology: mergeSpaSrcTopologyConfig(base.spaSrcTopology, override.spaSrcTopology),
+    dependencyDepth: mergeDependencyDepthConfig(base.dependencyDepth, override.dependencyDepth),
+    upwardImportDepth: mergeUpwardImportDepthConfig(base.upwardImportDepth, override.upwardImportDepth),
+    moduleExports: mergeModuleExportsConfig(base.moduleExports, override.moduleExports),
+    unusedSymbols: mergeUnusedSymbolsConfig(base.unusedSymbols, override.unusedSymbols),
     requireMirroredUnitTests: override.requireMirroredUnitTests ?? base.requireMirroredUnitTests,
     coverageScopeAudit: override.coverageScopeAudit ?? base.coverageScopeAudit,
     coverageIncludes: override.coverageIncludes ?? base.coverageIncludes,

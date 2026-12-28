@@ -1,0 +1,81 @@
+import type { DependencyDepthMode, LintDependencyDepthConfig } from '#config/types/index.ts';
+import { analyzeWorkspaceDependencyDepth } from '#lint/dependencyDepthCheck.ts';
+import { formatDependencyDepthMarkdown, formatDependencyDepthTable } from '#lint/dependencyDepth/index.ts';
+import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
+import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
+
+function parseNonNegativeInt(raw: string | undefined, flagName: string): number | string | undefined {
+  if (raw === undefined) return undefined;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0) return `--${flagName} must be a non-negative integer.`;
+  return n;
+}
+
+function parseMode(raw: string | undefined): { readonly mode?: DependencyDepthMode; readonly error?: string } {
+  if (raw === undefined) return {};
+  if (raw === 'off' || raw === 'warn' || raw === 'error') return { mode: raw };
+  return { error: '--mode must be one of: off, warn, error.' };
+}
+
+/** Handles `build-once-gov check-deps` workspace dependency-depth analysis and gate checks (`#447`). */
+export async function handleCheckDeps(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const loaded = await event.services.loadGovernanceConfig(
+    rootDir,
+    getOptionalFlag(event.flags, 'config'),
+  );
+  const base = loaded.config.lint.structure.dependencyDepth;
+
+  const parsedMode = parseMode(getOptionalFlag(event.flags, 'mode'));
+  if (parsedMode.error) {
+    return { ...createGovFailure('Usage Error', parsedMode.error, 400), exitCode: 2 };
+  }
+
+  const warnOrErr = parseNonNegativeInt(getOptionalFlag(event.flags, 'warn-depth'), 'warn-depth');
+  if (typeof warnOrErr === 'string') {
+    return { ...createGovFailure('Usage Error', warnOrErr, 400), exitCode: 2 };
+  }
+
+  const maxOrErr = parseNonNegativeInt(getOptionalFlag(event.flags, 'max-depth'), 'max-depth');
+  if (typeof maxOrErr === 'string') {
+    return { ...createGovFailure('Usage Error', maxOrErr, 400), exitCode: 2 };
+  }
+
+  const packagesDir = getOptionalFlag(event.flags, 'packages-dir') ?? base.packagesDir;
+  const scope = getOptionalFlag(event.flags, 'scope') ?? base.scope;
+  const excludePackages = getCsvFlag(event.flags, 'exclude') ?? base.excludePackages;
+  const policy: LintDependencyDepthConfig = {
+    mode: parsedMode.mode ?? base.mode,
+    packagesDir,
+    ...(scope !== undefined ? { scope } : {}),
+    warnDepth: warnOrErr ?? base.warnDepth,
+    maxDepth: maxOrErr ?? base.maxDepth,
+    excludePackages,
+  };
+
+  const analyzer = event.services.analyzeWorkspaceDependencyDepth ?? analyzeWorkspaceDependencyDepth;
+  const report = analyzer(rootDir, policy);
+  const useJson = Boolean(event.flags['json']);
+  const useMarkdown = Boolean(event.flags['markdown']);
+  const rawText = useJson
+    ? undefined
+    : useMarkdown
+      ? formatDependencyDepthMarkdown(report)
+      : formatDependencyDepthTable(report);
+
+  if (report.violations.length > 0) {
+    return {
+      ...createGovFailure(
+        'Dependency Depth Gate Failed',
+        `Dependency-depth check found ${report.violations.length} violation(s).`,
+        422,
+        report,
+        rawText,
+      ),
+      exitCode: 1,
+    };
+  }
+
+  return createGovSuccess('Workspace dependency-depth check passed', report, 200, rawText);
+}

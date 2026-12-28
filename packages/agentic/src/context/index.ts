@@ -1,15 +1,27 @@
 import {
   defineGovernanceConfig,
+  loadGovernanceConfig,
   type GovernanceConfig,
-} from '@build-once-spa/governance';
+} from '@build-once-spa/governance/config';
+import {
+  HANDOFF_ARTIFACT_TEMPLATE,
+  renderHandoffArtifactTemplate,
+  validateHandoffArtifacts,
+} from '@build-once-spa/governance/handoff';
 
 /** Identity helper providing type-safe autocomplete for `build-once-spa.config.ts` agentic sections. */
 export function defineAgenticConfig(config: GovernanceConfig): GovernanceConfig {
   return defineGovernanceConfig(config);
 }
 
+export { loadGovernanceConfig };
 export {
   HANDOFF_ARTIFACT_TEMPLATE,
+  renderHandoffArtifactTemplate,
+  validateHandoffArtifacts,
+};
+
+export {
   ContextBundleError,
   analyzeContextDuplicates,
   buildContextBundle,
@@ -26,8 +38,6 @@ export {
   initContext,
   loadContextSources,
   loadExtendedContextSources,
-  loadGovernanceConfig,
-  renderHandoffArtifactTemplate,
   pinFromManifest,
   renderContextBody,
   renderForKind,
@@ -36,7 +46,6 @@ export {
   resolveRfcPin,
   syncContext,
   validateContextHooks,
-  validateHandoffArtifacts,
   writeContextBundle,
   writeHandoff,
   CONTEXT_HARNESS_INSTALL_TARGETS,
@@ -45,7 +54,7 @@ export {
   computeContextInstallDrift,
   resolveHarnessInstallTarget,
   resolveRegistryInstallPath,
-} from '@build-once-spa/governance';
+} from '@build-once-spa/governance/context';
 
 export {
   AGENTIC_BASE_CONTEXT_DIR,

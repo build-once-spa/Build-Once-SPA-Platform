@@ -1,8 +1,14 @@
 import type {
+  ResolvedLintDependencyDepthConfig,
   ResolvedLintDirectoryLandingReadmesConfig,
   ResolvedLintSpaSrcTopologyConfig,
   ResolvedLintStructureConfig,
 } from '../types/index.ts';
+import {
+  DEFAULT_MODULE_EXPORTS_CONFIG,
+  DEFAULT_UNUSED_SYMBOLS_CONFIG,
+  DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG,
+} from './encapsulationDefaults.ts';
 
 /** Default curated docs/hub directories checked for landing READMEs. */
 export const DEFAULT_DIRECTORY_LANDING_README_INCLUDE_DIRS: readonly string[] = Object.freeze([
@@ -49,6 +55,15 @@ export const DEFAULT_SPA_SRC_TOPOLOGY_CONFIG: ResolvedLintSpaSrcTopologyConfig =
   allowedRootFiles: ['index.ts', 'main.ts'],
 };
 
+/** Default workspace package dependency-depth policy (`mode: 'off'` for backwards compatibility). */
+export const DEFAULT_DEPENDENCY_DEPTH_CONFIG: ResolvedLintDependencyDepthConfig = {
+  mode: 'off',
+  packagesDir: 'packages',
+  warnDepth: 3,
+  maxDepth: 4,
+  excludePackages: [],
+};
+
 /** Default structural lint policy (`mode: 'off'` for backwards compatibility; enable via `'audit'` or `'enforce'`). */
 export const DEFAULT_STRUCTURE_CONFIG: ResolvedLintStructureConfig = {
   mode: 'off',
@@ -76,6 +91,10 @@ export const DEFAULT_STRUCTURE_CONFIG: ResolvedLintStructureConfig = {
   workflowStageDag: true,
   directoryLandingReadmes: DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
   spaSrcTopology: DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
+  dependencyDepth: DEFAULT_DEPENDENCY_DEPTH_CONFIG,
+  upwardImportDepth: DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG,
+  moduleExports: DEFAULT_MODULE_EXPORTS_CONFIG,
+  unusedSymbols: DEFAULT_UNUSED_SYMBOLS_CONFIG,
   requireMirroredUnitTests: false,
   coverageScopeAudit: false,
   coverageIncludes: [],

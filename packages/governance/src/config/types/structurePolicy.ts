@@ -1,35 +1,28 @@
-import type { StrictHygieneMode } from './lintPolicy.ts';
+import type {
+  LintDependencyDepthConfig,
+  ResolvedLintDependencyDepthConfig,
+} from './dependencyDepthPolicy.ts';
+import type {
+  LintDirectoryLandingReadmesConfig,
+  ResolvedLintDirectoryLandingReadmesConfig,
+} from './directoryLandingPolicy.ts';
+import type {
+  LintModuleExportsConfig,
+  LintUnusedSymbolsConfig,
+  LintUpwardImportDepthConfig,
+  ResolvedLintModuleExportsConfig,
+  ResolvedLintUnusedSymbolsConfig,
+  ResolvedLintUpwardImportDepthConfig,
+} from './encapsulationPolicy.ts';
+import type { StructureCheckMode } from './directoryLandingPolicy.ts';
 
-/** Enforcement mode for structural modularity, strict tsconfig, and test-layout lint checks. */
-export type StructureCheckMode = StrictHygieneMode;
-
-/** Enforcement mode for curated directory landing README checks (`inherit` follows `lint.structure.mode`). */
-export type DirectoryLandingReadmesMode = 'inherit' | StructureCheckMode;
-
-/** Reason-bearing exemption for a curated directory landing README finding. */
-export interface DirectoryLandingReadmeExemption {
-  readonly path: string;
-  readonly reason: string;
-  readonly sunsetIssue?: string;
-}
-
-/** Configuration for curated documentation-directory landing README auditing (`RFC-001-DIRECTORY-LANDING-README`). */
-export interface LintDirectoryLandingReadmesConfig {
-  readonly enabled?: boolean;
-  readonly mode?: DirectoryLandingReadmesMode;
-  readonly includeDirs?: readonly string[];
-  readonly excludeDirs?: readonly string[];
-  readonly exemptions?: readonly DirectoryLandingReadmeExemption[];
-}
-
-/** Fully resolved curated directory landing README policy. */
-export interface ResolvedLintDirectoryLandingReadmesConfig {
-  readonly enabled: boolean;
-  readonly mode: DirectoryLandingReadmesMode;
-  readonly includeDirs: readonly string[];
-  readonly excludeDirs: readonly string[];
-  readonly exemptions: readonly DirectoryLandingReadmeExemption[];
-}
+export type {
+  DirectoryLandingReadmeExemption,
+  DirectoryLandingReadmesMode,
+  LintDirectoryLandingReadmesConfig,
+  ResolvedLintDirectoryLandingReadmesConfig,
+  StructureCheckMode,
+} from './directoryLandingPolicy.ts';
 
 /** Configuration for feature-first browser SPA `src/` topology enforcement (`#367`). */
 export interface LintSpaSrcTopologyConfig {
@@ -67,6 +60,10 @@ export interface LintStructureConfig {
   readonly workflowStageDag?: boolean;
   readonly directoryLandingReadmes?: boolean | LintDirectoryLandingReadmesConfig;
   readonly spaSrcTopology?: LintSpaSrcTopologyConfig;
+  readonly dependencyDepth?: LintDependencyDepthConfig;
+  readonly upwardImportDepth?: LintUpwardImportDepthConfig;
+  readonly moduleExports?: LintModuleExportsConfig;
+  readonly unusedSymbols?: LintUnusedSymbolsConfig;
   readonly requireMirroredUnitTests?: boolean;
   readonly coverageScopeAudit?: boolean;
   readonly coverageIncludes?: readonly string[];
@@ -112,6 +109,10 @@ export interface ResolvedLintStructureConfig {
   readonly workflowStageDag: boolean;
   readonly directoryLandingReadmes: ResolvedLintDirectoryLandingReadmesConfig;
   readonly spaSrcTopology: ResolvedLintSpaSrcTopologyConfig;
+  readonly dependencyDepth: ResolvedLintDependencyDepthConfig;
+  readonly upwardImportDepth: ResolvedLintUpwardImportDepthConfig;
+  readonly moduleExports: ResolvedLintModuleExportsConfig;
+  readonly unusedSymbols: ResolvedLintUnusedSymbolsConfig;
   readonly requireMirroredUnitTests: boolean;
   readonly coverageScopeAudit: boolean;
   readonly coverageIncludes: readonly string[];
