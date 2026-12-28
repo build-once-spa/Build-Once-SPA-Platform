@@ -1,4 +1,4 @@
-export const DEFAULT_SELECTOR_TIMEOUT_MS = 3000;
+export const DEFAULT_SELECTOR_TIMEOUT_MS = 10000;
 export const DEFAULT_SELECTOR_POLL_INTERVAL_MS = 100;
 
 /** Configuration options controlling post-settle selector polling. */
@@ -13,7 +13,7 @@ export interface SelectorPollOptions {
 /**
  * Evaluates a DOM snapshot callback and, when `expectSelector` is provided and not yet
  * present, polls at `pollIntervalMs` (default 100ms) until found or `selectorTimeoutMs`
- * (default 3000ms) elapses. Always evaluates at least once even when timeout is 0.
+ * (default 10000ms) elapses. Always evaluates at least once even when timeout is 0.
  */
 export async function pollForDomSnapshot<T extends { readonly selectorFound: boolean }>(
   evaluateOnce: () => Promise<T>,
