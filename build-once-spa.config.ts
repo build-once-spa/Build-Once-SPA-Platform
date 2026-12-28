@@ -29,6 +29,14 @@ export default defineGovernanceConfig({
         roots: ['examples/clinical-portal/src', 'examples/bio-imaging/src', 'examples/mission-console/src', 'examples/pnl-explorer/src', 'examples/shared'],
         allowedRootDirs: ['action-feedback', 'config', 'display-matrix', 'glossary', 'guided-tour', 'in-page-nav', 'layout-dogfood', 'persona-lens', 'platform', 'presets', 'theme'],
       },
+      dependencyDepth: {
+        mode: 'error',
+        warnDepth: 1,
+        maxDepth: 2,
+      },
+      upwardImportDepth: { mode: 'error', maxDepth: 2, scope: 'new-files', baseRef: 'origin/main' },
+      moduleExports: { mode: 'error', maxValueExports: 4, scope: 'new-files', baseRef: 'origin/main' },
+      unusedSymbols: { mode: 'error', scope: 'new-files', baseRef: 'origin/main', checkUnusedImports: true, checkUnusedExports: true },
       coverageIncludes: [
         'packages/*/src/**',
         'examples/*/src/**',

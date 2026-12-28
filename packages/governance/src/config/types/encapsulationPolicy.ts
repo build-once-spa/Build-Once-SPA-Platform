@@ -1,0 +1,79 @@
+/** Enforcement mode for module encapsulation, upward-import depth, and unused-symbol guardrails. */
+export type EncapsulationCheckMode = 'off' | 'warn' | 'error';
+
+/** File scope targeted by encapsulation guardrails (`new-files` checks branch additions; `all` scans the repo). */
+export type EncapsulationCheckScope = 'new-files' | 'all';
+
+/** Configurable upward relative-import depth guardrail (`#447`). */
+export interface LintUpwardImportDepthConfig {
+  readonly mode?: EncapsulationCheckMode;
+  readonly maxDepth?: number;
+  readonly scope?: EncapsulationCheckScope;
+  readonly baseRef?: string;
+  readonly newFiles?: readonly string[];
+}
+
+/** Fully resolved upward relative-import depth policy. */
+export interface ResolvedLintUpwardImportDepthConfig {
+  readonly mode: EncapsulationCheckMode;
+  readonly maxDepth: number;
+  readonly scope: EncapsulationCheckScope;
+  readonly baseRef: string;
+  readonly newFiles?: readonly string[];
+}
+
+/** Configurable per-module export ceiling guardrail (`#447`). */
+export interface LintModuleExportsConfig {
+  readonly mode?: EncapsulationCheckMode;
+  readonly maxValueExports?: number;
+  readonly maxTotalExports?: number;
+  readonly scope?: EncapsulationCheckScope;
+  readonly baseRef?: string;
+  readonly newFiles?: readonly string[];
+  readonly excludeBarrels?: boolean;
+  readonly excludeTypeModules?: boolean;
+  readonly excludeTests?: boolean;
+  readonly allowlist?: readonly string[];
+}
+
+/** Fully resolved per-module export ceiling policy. */
+export interface ResolvedLintModuleExportsConfig {
+  readonly mode: EncapsulationCheckMode;
+  readonly maxValueExports: number;
+  readonly maxTotalExports?: number;
+  readonly scope: EncapsulationCheckScope;
+  readonly baseRef: string;
+  readonly newFiles?: readonly string[];
+  readonly excludeBarrels: boolean;
+  readonly excludeTypeModules: boolean;
+  readonly excludeTests: boolean;
+  readonly allowlist: readonly string[];
+}
+
+/** Configurable unused-imports and unused/test-only-exports guardrail (`#447`). */
+export interface LintUnusedSymbolsConfig {
+  readonly mode?: EncapsulationCheckMode;
+  readonly scope?: EncapsulationCheckScope;
+  readonly baseRef?: string;
+  readonly newFiles?: readonly string[];
+  readonly checkUnusedImports?: boolean;
+  readonly checkUnusedExports?: boolean;
+  readonly includeTestsAsConsumers?: boolean;
+  readonly excludeBarrels?: boolean;
+  readonly excludeEntrypoints?: boolean;
+  readonly allowlist?: readonly string[];
+}
+
+/** Fully resolved unused-imports and unused/test-only-exports policy. */
+export interface ResolvedLintUnusedSymbolsConfig {
+  readonly mode: EncapsulationCheckMode;
+  readonly scope: EncapsulationCheckScope;
+  readonly baseRef: string;
+  readonly newFiles?: readonly string[];
+  readonly checkUnusedImports: boolean;
+  readonly checkUnusedExports: boolean;
+  readonly includeTestsAsConsumers: boolean;
+  readonly excludeBarrels: boolean;
+  readonly excludeEntrypoints: boolean;
+  readonly allowlist: readonly string[];
+}

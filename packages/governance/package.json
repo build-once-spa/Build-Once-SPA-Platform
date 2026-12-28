@@ -14,6 +14,46 @@
       "@openclient/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./config": {
+      "@openclient/source": "./src/config/index.ts",
+      "types": "./dist/config/index.d.ts",
+      "import": "./dist/config/index.js"
+    },
+    "./context": {
+      "@openclient/source": "./src/context/index.ts",
+      "types": "./dist/context/index.d.ts",
+      "import": "./dist/context/index.js"
+    },
+    "./handoff": {
+      "@openclient/source": "./src/handoff/index.ts",
+      "types": "./dist/handoff/index.d.ts",
+      "import": "./dist/handoff/index.js"
+    },
+    "./parallel": {
+      "@openclient/source": "./src/parallel/index.ts",
+      "types": "./dist/parallel/index.d.ts",
+      "import": "./dist/parallel/index.js"
+    },
+    "./tracker": {
+      "@openclient/source": "./src/tracker/index.ts",
+      "types": "./dist/tracker/index.d.ts",
+      "import": "./dist/tracker/index.js"
+    },
+    "./lint": {
+      "@openclient/source": "./src/lint/index.ts",
+      "types": "./dist/lint/index.d.ts",
+      "import": "./dist/lint/index.js"
+    },
+    "./changeset": {
+      "@openclient/source": "./src/changeset/index.ts",
+      "types": "./dist/changeset/index.d.ts",
+      "import": "./dist/changeset/index.js"
+    },
+    "./validators": {
+      "@openclient/source": "./src/validators/index.ts",
+      "types": "./dist/validators/index.d.ts",
+      "import": "./dist/validators/index.js"
     }
   },
   "imports": {

@@ -1,7 +1,9 @@
 import type {
   DirectoryLandingReadmeExemption,
+  LintDependencyDepthConfig,
   LintDirectoryLandingReadmesConfig,
   LintSpaSrcTopologyConfig,
+  ResolvedLintDependencyDepthConfig,
   ResolvedLintDirectoryLandingReadmesConfig,
   ResolvedLintSpaSrcTopologyConfig,
 } from '../types/index.ts';
@@ -50,5 +52,23 @@ export function mergeDirectoryLandingReadmesConfig(
     includeDirs: dedupeStrings(base.includeDirs, override.includeDirs),
     excludeDirs: dedupeStrings(base.excludeDirs, override.excludeDirs),
     exemptions: mergeExemptions(base.exemptions, override.exemptions),
+  };
+}
+
+/** Merges workspace dependency-depth overrides (scalars replace; excludePackages unions). */
+export function mergeDependencyDepthConfig(
+  base: ResolvedLintDependencyDepthConfig,
+  override?: LintDependencyDepthConfig,
+): ResolvedLintDependencyDepthConfig {
+  if (!override) return base;
+  const scope = override.scope ?? base.scope;
+
+  return {
+    mode: override.mode ?? base.mode,
+    packagesDir: override.packagesDir ?? base.packagesDir,
+    ...(scope !== undefined ? { scope } : {}),
+    warnDepth: override.warnDepth ?? base.warnDepth,
+    maxDepth: override.maxDepth ?? base.maxDepth,
+    excludePackages: dedupeStrings(base.excludePackages, override.excludePackages),
   };
 }

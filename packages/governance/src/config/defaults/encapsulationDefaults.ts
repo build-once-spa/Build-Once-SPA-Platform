@@ -1,0 +1,38 @@
+import type {
+  ResolvedLintModuleExportsConfig,
+  ResolvedLintUnusedSymbolsConfig,
+  ResolvedLintUpwardImportDepthConfig,
+} from '../types/index.ts';
+
+/** Default upward relative-import depth policy (`mode: 'off'` for backwards compatibility). */
+export const DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG: ResolvedLintUpwardImportDepthConfig = {
+  mode: 'off',
+  maxDepth: 2,
+  scope: 'new-files',
+  baseRef: 'origin/main',
+};
+
+/** Default per-module export ceiling policy (`mode: 'off'` for backwards compatibility). */
+export const DEFAULT_MODULE_EXPORTS_CONFIG: ResolvedLintModuleExportsConfig = {
+  mode: 'off',
+  maxValueExports: 4,
+  scope: 'new-files',
+  baseRef: 'origin/main',
+  excludeBarrels: true,
+  excludeTypeModules: true,
+  excludeTests: true,
+  allowlist: [],
+};
+
+/** Default strict unused-imports and unused/test-only-exports policy (`mode: 'off'` for backwards compatibility). */
+export const DEFAULT_UNUSED_SYMBOLS_CONFIG: ResolvedLintUnusedSymbolsConfig = {
+  mode: 'off',
+  scope: 'new-files',
+  baseRef: 'origin/main',
+  checkUnusedImports: true,
+  checkUnusedExports: true,
+  includeTestsAsConsumers: false,
+  excludeBarrels: true,
+  excludeEntrypoints: true,
+  allowlist: [],
+};

@@ -1,5 +1,6 @@
 import { loadGovernanceConfig } from '#config/loader.ts';
 import { runCoverageGate } from '#coverage-gate/coverageGate.ts';
+import { analyzeWorkspaceDependencyDepth } from '#lint/dependencyDepthCheck.ts';
 import { runRfcLint } from '#lint/rfcLint.ts';
 import { runParallelTasks } from '#parallel/parallelRunner.ts';
 import { checkRepoQualityContract, evaluatePullRequest } from '#pr/index.ts';
@@ -51,6 +52,7 @@ export function createGovernanceServices(
   return {
     loadGovernanceConfig,
     runRfcLint,
+    analyzeWorkspaceDependencyDepth,
     runCoverageGate,
     runRfcScore,
     loadRfcManifest,

@@ -1,23 +1,51 @@
 export {
+  DEFAULT_DEPENDENCY_DEPTH_CONFIG,
   DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
+  DEFAULT_MODULE_EXPORTS_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
   DEFAULT_STRICT_HYGIENE_CONFIG,
   DEFAULT_STRUCTURE_CONFIG,
+  DEFAULT_UNUSED_SYMBOLS_CONFIG,
+  DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG,
 } from '../config/defaults/index.ts';
 export type {
+  DependencyDepthMode,
   DirectoryLandingReadmeExemption,
   DirectoryLandingReadmesMode,
+  EncapsulationCheckMode,
+  EncapsulationCheckScope,
+  LintDependencyDepthConfig,
   LintDirectoryLandingReadmesConfig,
+  LintModuleExportsConfig,
   LintSpaSrcTopologyConfig,
   LintStrictHygieneConfig,
   LintStructureConfig,
+  LintUnusedSymbolsConfig,
+  LintUpwardImportDepthConfig,
+  ResolvedLintDependencyDepthConfig,
   ResolvedLintDirectoryLandingReadmesConfig,
+  ResolvedLintModuleExportsConfig,
   ResolvedLintSpaSrcTopologyConfig,
   ResolvedLintStrictHygieneConfig,
   ResolvedLintStructureConfig,
+  ResolvedLintUnusedSymbolsConfig,
+  ResolvedLintUpwardImportDepthConfig,
   StrictHygieneMode,
   StructureCheckMode,
 } from '../config/types/index.ts';
+export {
+  analyzeWorkspaceDependencyDepth,
+  checkWorkspaceDependencyDepth,
+} from './dependencyDepthCheck.ts';
+export type {
+  WorkspaceDependencyDepthCheckResult,
+  WorkspaceDependencyDepthReport,
+  WorkspacePackageDepthMetric,
+} from './dependencyDepthCheck.ts';
+export {
+  formatDependencyDepthMarkdown,
+  formatDependencyDepthTable,
+} from './dependencyDepth/index.ts';
 export { checkDomainTypeModuleFile, checkTypeBarrelReExports } from './domainTypesCheck.ts';
 export {
   checkDirectoryLandingReadmes,
@@ -71,4 +99,24 @@ export type {
   VisualDocsCheckOptions,
   VisualManifestEntry,
 } from './v249/index.ts';
+export {
+  buildWorkspacePackageMap,
+  checkModuleExports,
+  checkUnusedExports,
+  checkUnusedImports,
+  checkUnusedImportsInFile,
+  checkUpwardImportDepth,
+  collectDeclaredExports,
+  collectPackageEntrypoints,
+  countModuleExports,
+  resolveImportSpecifier,
+  resolveNewlyAddedTsFiles,
+  resolveTargetTsFiles,
+  runEncapsulationChecks,
+} from './encapsulation/index.ts';
+export type {
+  DeclaredExportSymbol,
+  ModuleExportCounts,
+  WorkspacePackageEntry,
+} from './encapsulation/index.ts';
 export { checkWorkflowStageDag } from './workflowDagCheck.ts';

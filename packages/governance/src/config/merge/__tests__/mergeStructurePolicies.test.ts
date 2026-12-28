@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  DEFAULT_DEPENDENCY_DEPTH_CONFIG,
   DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
 } from '#config/defaults/index.ts';
-import { mergeDirectoryLandingReadmesConfig, mergeSpaSrcTopologyConfig } from '../mergeStructurePolicies.ts';
+import {
+  mergeDependencyDepthConfig,
+  mergeDirectoryLandingReadmesConfig,
+  mergeSpaSrcTopologyConfig,
+} from '../mergeStructurePolicies.ts';
 
 describe('mergeStructurePolicies', () => {
   it('merges SPA topology mode, replaces roots, and unions allowlists', () => {
@@ -45,5 +50,33 @@ describe('mergeStructurePolicies', () => {
     assert.ok(merged.excludeDirs.includes('assets'));
     assert.ok(merged.excludeDirs.includes('legacy'));
     assert.deepEqual(merged.exemptions, [{ path: 'docs/generated', reason: 'updated reason' }]);
+  });
+
+  it('merges dependencyDepth overrides with deduped excludePackages and optional scope', () => {
+    const base = mergeDependencyDepthConfig(DEFAULT_DEPENDENCY_DEPTH_CONFIG);
+    assert.equal(base, DEFAULT_DEPENDENCY_DEPTH_CONFIG);
+
+    const first = mergeDependencyDepthConfig(DEFAULT_DEPENDENCY_DEPTH_CONFIG, {
+      mode: 'warn',
+      packagesDir: 'libs',
+      scope: '@acme/',
+      warnDepth: 2,
+      maxDepth: 3,
+      excludePackages: ['@acme/all'],
+    });
+    assert.equal(first.mode, 'warn');
+    assert.equal(first.packagesDir, 'libs');
+    assert.equal(first.scope, '@acme/');
+    assert.equal(first.warnDepth, 2);
+    assert.equal(first.maxDepth, 3);
+    assert.deepEqual(first.excludePackages, ['@acme/all']);
+
+    const second = mergeDependencyDepthConfig(first, {
+      mode: 'error',
+      excludePackages: ['@acme/umbrella'],
+    });
+    assert.equal(second.mode, 'error');
+    assert.equal(second.scope, '@acme/');
+    assert.deepEqual(second.excludePackages, ['@acme/all', '@acme/umbrella']);
   });
 });

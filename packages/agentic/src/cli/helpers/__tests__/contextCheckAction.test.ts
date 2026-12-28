@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { loadGovernanceConfig } from '@build-once-spa/governance';
+import { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import { handleContextLifecycleSubcommand } from '../contextCheckAction.ts';
 
 describe('agentic cli helpers contextCheckAction', () => {

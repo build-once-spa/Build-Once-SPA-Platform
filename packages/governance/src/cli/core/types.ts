@@ -2,6 +2,7 @@ import type { loadGovernanceConfig } from '#config/loader.ts';
 import type { HandoffProbe } from '#context/contextHandoffProbe.ts';
 import type { ManifestLoader } from '#context/contextPins.ts';
 import type { runCoverageGate } from '#coverage-gate/coverageGate.ts';
+import type { analyzeWorkspaceDependencyDepth } from '#lint/dependencyDepthCheck.ts';
 import type { runRfcLint } from '#lint/rfcLint.ts';
 import type { runParallelTasks } from '#parallel/parallelRunner.ts';
 import type { checkRepoQualityContract, evaluatePullRequest } from '#pr/index.ts';
@@ -27,6 +28,7 @@ export type GovernanceCliFlags = Record<string, string | boolean>;
 export interface GovernanceCliServices {
   readonly loadGovernanceConfig: typeof loadGovernanceConfig;
   readonly runRfcLint: typeof runRfcLint;
+  readonly analyzeWorkspaceDependencyDepth?: typeof analyzeWorkspaceDependencyDepth;
   readonly runCoverageGate: typeof runCoverageGate;
   readonly runRfcScore: typeof runRfcScore;
   readonly loadRfcManifest: typeof loadRfcManifest;

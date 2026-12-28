@@ -1,0 +1,75 @@
+import type {
+  LintModuleExportsConfig,
+  LintUnusedSymbolsConfig,
+  LintUpwardImportDepthConfig,
+  ResolvedLintModuleExportsConfig,
+  ResolvedLintUnusedSymbolsConfig,
+  ResolvedLintUpwardImportDepthConfig,
+} from '../types/index.ts';
+
+function dedupeList(base: readonly string[], override?: readonly string[]): readonly string[] {
+  if (!override || override.length === 0) return base;
+  return [...new Set([...base, ...override])];
+}
+
+/** Merges upward relative-import depth overrides while preserving `exactOptionalPropertyTypes`. */
+export function mergeUpwardImportDepthConfig(
+  base: ResolvedLintUpwardImportDepthConfig,
+  override?: LintUpwardImportDepthConfig,
+): ResolvedLintUpwardImportDepthConfig {
+  if (!override) return base;
+  const newFiles = override.newFiles ?? base.newFiles;
+
+  return {
+    mode: override.mode ?? base.mode,
+    maxDepth: override.maxDepth ?? base.maxDepth,
+    scope: override.scope ?? base.scope,
+    baseRef: override.baseRef ?? base.baseRef,
+    ...(newFiles !== undefined ? { newFiles } : {}),
+  };
+}
+
+/** Merges per-module export ceiling overrides (scalars replace; allowlist unions). */
+export function mergeModuleExportsConfig(
+  base: ResolvedLintModuleExportsConfig,
+  override?: LintModuleExportsConfig,
+): ResolvedLintModuleExportsConfig {
+  if (!override) return base;
+  const maxTotalExports = override.maxTotalExports ?? base.maxTotalExports;
+  const newFiles = override.newFiles ?? base.newFiles;
+
+  return {
+    mode: override.mode ?? base.mode,
+    maxValueExports: override.maxValueExports ?? base.maxValueExports,
+    ...(maxTotalExports !== undefined ? { maxTotalExports } : {}),
+    scope: override.scope ?? base.scope,
+    baseRef: override.baseRef ?? base.baseRef,
+    ...(newFiles !== undefined ? { newFiles } : {}),
+    excludeBarrels: override.excludeBarrels ?? base.excludeBarrels,
+    excludeTypeModules: override.excludeTypeModules ?? base.excludeTypeModules,
+    excludeTests: override.excludeTests ?? base.excludeTests,
+    allowlist: dedupeList(base.allowlist, override.allowlist),
+  };
+}
+
+/** Merges unused-imports and unused/test-only-exports overrides (scalars replace; allowlist unions). */
+export function mergeUnusedSymbolsConfig(
+  base: ResolvedLintUnusedSymbolsConfig,
+  override?: LintUnusedSymbolsConfig,
+): ResolvedLintUnusedSymbolsConfig {
+  if (!override) return base;
+  const newFiles = override.newFiles ?? base.newFiles;
+
+  return {
+    mode: override.mode ?? base.mode,
+    scope: override.scope ?? base.scope,
+    baseRef: override.baseRef ?? base.baseRef,
+    ...(newFiles !== undefined ? { newFiles } : {}),
+    checkUnusedImports: override.checkUnusedImports ?? base.checkUnusedImports,
+    checkUnusedExports: override.checkUnusedExports ?? base.checkUnusedExports,
+    includeTestsAsConsumers: override.includeTestsAsConsumers ?? base.includeTestsAsConsumers,
+    excludeBarrels: override.excludeBarrels ?? base.excludeBarrels,
+    excludeEntrypoints: override.excludeEntrypoints ?? base.excludeEntrypoints,
+    allowlist: dedupeList(base.allowlist, override.allowlist),
+  };
+}

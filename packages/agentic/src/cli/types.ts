@@ -1,8 +1,5 @@
-import type {
-  HandoffProbe,
-  ManifestLoader,
-  loadGovernanceConfig,
-} from '@build-once-spa/governance';
+import type { loadGovernanceConfig } from '@build-once-spa/governance/config';
+import type { HandoffProbe, ManifestLoader } from '@build-once-spa/governance/context';
 import type { GhCommandRunner } from '../watch/index.ts';
 
 /** Parsed CLI flags map mapping `--flag` names to string values or boolean presence. */

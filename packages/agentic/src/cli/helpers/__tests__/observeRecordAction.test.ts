@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { loadGovernanceConfig } from '@build-once-spa/governance';
+import { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import { handleObserveRecordSubcommand, parseOptionalNonNegNumber } from '../observeRecordAction.ts';
 
 describe('agentic cli helpers observeRecordAction', () => {
