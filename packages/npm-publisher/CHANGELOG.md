@@ -1,5 +1,11 @@
 # @build-once-spa/npm-publisher
 
+## 0.2.0
+
+### Minor Changes
+
+- 479b1e2: Enforce `no-undeclared-barrel-file` + internal barrel cleanup (`#453`), `topoAnalyzer` + `layerClassifier` + `architectureGate` + `ratchet` + `changedLinesTypeGate` (`#401`, `#404`, `#386`, `#387`), explicit package boundaries + `npm pack --dry-run` tarball hygiene + `@openclient/source` publish stripping (`#455`, `#419`, `#157`), and `context init`/`sync` `--scaffold` guard + single-source RFC pin consistency (`#61`, `#142`).
+
 ## 0.1.5
 
 ### Patch Changes
