@@ -1,4 +1,4 @@
-import type { TrackerFetchLike } from '../tracker/types/index.ts';
+import type { TrackerFetchLike } from '../tracker/types/tracker.ts';
 
 /** Provider-agnostic target identifying a GitHub PR or GitLab MR to sync preview metadata onto. */
 export type SyncPreviewTarget =

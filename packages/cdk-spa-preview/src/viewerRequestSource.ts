@@ -1,16 +1,10 @@
-import {
-  VIEWER_REQUEST_HANDLER_TEMPLATE,
-  VIEWER_REQUEST_HELPERS_TEMPLATE,
-  VIEWER_REQUEST_POLICIES_TEMPLATE,
-  normalizeViewerRequestConfig,
-} from './viewerRequest/index.ts';
-import type { ViewerRequestFunctionOptions } from './viewerRequest/index.ts';
+import { VIEWER_REQUEST_POLICIES_TEMPLATE } from './viewerRequest/accessAndCanaryTemplate.ts';
+import { normalizeViewerRequestConfig } from './viewerRequest/config.ts';
+import { VIEWER_REQUEST_HANDLER_TEMPLATE } from './viewerRequest/handlerTemplate.ts';
+import { VIEWER_REQUEST_HELPERS_TEMPLATE } from './viewerRequest/helpersTemplate.ts';
+import type { ViewerRequestFunctionOptions } from './viewerRequest/types.ts';
 
-export type {
-  CanaryRoutingConfig,
-  PreviewAccessControlConfig,
-  ViewerRequestFunctionOptions,
-} from './viewerRequest/index.ts';
+export type { CanaryRoutingConfig, PreviewAccessControlConfig, ViewerRequestFunctionOptions } from './viewerRequest/types.ts';
 
 export function createViewerRequestFunctionCode(
   input: readonly string[] | ViewerRequestFunctionOptions = [

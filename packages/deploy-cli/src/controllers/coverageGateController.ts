@@ -1,11 +1,5 @@
-import {
-  createFailedResponse,
-  createSuccessfulResponse,
-} from '../constants/index.ts';
-import type {
-  CliCommandEventWithDeps,
-  CliResponseEnvelope,
-} from '../types/index.ts';
+import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
+import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
 
 function splitCsvFlag(value: string | undefined): string[] {

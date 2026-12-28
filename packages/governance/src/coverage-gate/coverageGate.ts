@@ -1,4 +1,4 @@
-import { DEFAULT_COVERAGE_THRESHOLDS } from '../config/defaults/index.ts';
+import { DEFAULT_COVERAGE_THRESHOLDS } from '../config/defaults/governanceDefaults.ts';
 import {
   defaultCoverageRunner,
   expandSimpleGlob,

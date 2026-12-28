@@ -1,4 +1,4 @@
-import type { RfcScoreFinding } from '../rfc/types/index.ts';
+import type { RfcScoreFinding } from '../rfc/types/score.ts';
 
 /** Supported governance target language families. */
 export type TargetLanguage = 'typescript' | 'javascript' | 'python' | 'csharp-aspnet' | 'cpp';

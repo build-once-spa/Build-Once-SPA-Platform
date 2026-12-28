@@ -3,12 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import {
-  AGENTIC_SKILLS_DIR,
-  installBundledSkills,
-  listBundledSkills,
-  loadBundledSkillsManifest,
-} from '../skills/index.ts';
+import { AGENTIC_SKILLS_DIR, listBundledSkills, loadBundledSkillsManifest } from '../skills/bundleSkills.ts';
+import { installBundledSkills } from '../skills/installSkills.ts';
 
 const EXPECTED_SKILLS = [
   'rfc-001-audit',

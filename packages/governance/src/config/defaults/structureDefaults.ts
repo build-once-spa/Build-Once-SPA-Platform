@@ -1,9 +1,9 @@
+import type { ResolvedLintDependencyDepthConfig } from '../types/dependencyDepthPolicy.ts';
 import type {
-  ResolvedLintDependencyDepthConfig,
   ResolvedLintDirectoryLandingReadmesConfig,
   ResolvedLintSpaSrcTopologyConfig,
   ResolvedLintStructureConfig,
-} from '../types/index.ts';
+} from '../types/structurePolicy.ts';
 import {
   DEFAULT_GRANULAR_IMPORTS_CONFIG,
   DEFAULT_MODULE_EXPORTS_CONFIG,
@@ -117,6 +117,10 @@ export const DEFAULT_STRUCTURE_CONFIG: ResolvedLintStructureConfig = {
   clickableReferences: false,
   explicitMergeQueues: false,
   livingVisualDocs: false,
+  explicitPackageBoundaries: false,
+  cleanNpmTarball: false,
+  noUnnecessaryJsFiles: false,
+  jsFileAllowlist: [],
   sourceRoots: ['src', 'packages'],
   allowedFiles: [],
   allowedDirs: [],

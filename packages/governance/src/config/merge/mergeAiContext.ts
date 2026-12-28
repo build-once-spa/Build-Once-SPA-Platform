@@ -1,4 +1,6 @@
-import type { AiContextRulesConfig, GovernanceConfig, ResolvedGovernanceConfig } from '../types/index.ts';
+import type { AiContextRulesConfig } from '../types/contextRulesAndInstall.ts';
+import type { GovernanceConfig } from '../types/governance.ts';
+import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 import {
   mergeBundle,
   mergeContextInstallConfig,

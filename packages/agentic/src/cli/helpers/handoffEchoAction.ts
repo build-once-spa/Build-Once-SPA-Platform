@@ -1,4 +1,4 @@
-import { verifyContextEcho } from '#agentic/handoff/index';
+import { verifyContextEcho } from '#agentic/handoff/multiToolHandoff';
 import type { AgenticCliResponse } from '../types.ts';
 
 export function handleHandoffVerifyEcho(

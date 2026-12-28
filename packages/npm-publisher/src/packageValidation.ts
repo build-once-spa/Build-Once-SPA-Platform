@@ -1,6 +1,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { lintPackageExportMap } from './boundaryLint/exportMapLint.ts';
+import { auditPackageTarball } from './boundaryLint/tarballAudit.ts';
+import type { BoundaryLintOptions } from './boundaryLint/types.ts';
 import type { DiscoveredPackage } from './types.ts';
+
+/** Options controlling manifest, export-map, deep-import, and tarball hygiene checks. */
+export interface ValidatePackageOptions {
+  readonly boundaryLint?: boolean | BoundaryLintOptions;
+}
 
 async function checkEntryExists(
   dir: string,
@@ -17,11 +25,12 @@ async function checkEntryExists(
 }
 
 /**
- * Validates required manifest metadata (name, semver, license, entrypoints)
- * and verifies that declared `main` and `types` build outputs exist on disk.
+ * Validates required manifest metadata (name, semver, license, entrypoints),
+ * verifies build outputs exist on disk, and enforces boundary/tarball hygiene when enabled.
  */
 export async function validatePackageForPublish(
   pkg: DiscoveredPackage,
+  options: ValidatePackageOptions = {},
 ): Promise<string[]> {
   const errors: string[] = [];
 
@@ -41,6 +50,27 @@ export async function validatePackageForPublish(
   if (pkg.manifest.types) {
     const err = await checkEntryExists(pkg.dir, pkg.manifest.types, 'types');
     if (err) errors.push(err);
+  }
+
+  const boundaryCfg = typeof options.boundaryLint === 'object' ? options.boundaryLint : undefined;
+  const strictBoundaries = Boolean(options.boundaryLint);
+
+  if (strictBoundaries || pkg.manifest.exports) {
+    const expRes = await lintPackageExportMap(pkg, {
+      requireExplicitExports: boundaryCfg?.requireExplicitExports ?? strictBoundaries,
+      checkDeepImports: boundaryCfg?.checkDeepImports ?? strictBoundaries,
+      ...(boundaryCfg?.workspacePackages !== undefined ? { workspacePackages: boundaryCfg.workspacePackages } : {}),
+    });
+    errors.push(...expRes.errors);
+  }
+
+  if (strictBoundaries && (boundaryCfg?.auditTarball ?? true)) {
+    const tarballRes = await auditPackageTarball(pkg, {
+      ...(boundaryCfg?.runner !== undefined ? { runner: boundaryCfg.runner } : {}),
+      ...(boundaryCfg?.cacheDir !== undefined ? { cacheDir: boundaryCfg.cacheDir } : {}),
+      ...(boundaryCfg?.allowSourceMaps !== undefined ? { allowSourceMaps: boundaryCfg.allowSourceMaps } : {}),
+    });
+    errors.push(...tarballRes.errors);
   }
 
   return errors;

@@ -1,17 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_RFC_DOC_URLS } from '#config/defaults/index.ts';
+import { DEFAULT_RFC_DOC_URLS } from '#config/defaults/governanceDefaults.ts';
 import { detectDependencyCycles } from '../rfcCycleCheck.ts';
 import { validateProductSpecContract } from '../rfcProductSpecCheck.ts';
 import { matchesGlobPatterns } from '../rfcRuleEvaluator.ts';
 import { formatRfcScoreMarkdown, formatRfcScoreSarif } from './rfcScoreFormatters.ts';
-import type {
-  RfcBreakdownEntry,
-  RfcRuleSpec,
-  RfcScoreFinding,
-  RfcScoreOptions,
-  RfcScoreReport,
-} from '../types/index.ts';
+import type { RfcBreakdownEntry, RfcRuleSpec, RfcScoreFinding, RfcScoreOptions, RfcScoreReport } from '../types/score.ts';
 
 const RFC005_DOC_URL = DEFAULT_RFC_DOC_URLS.rfc005ProductSpec;
 

@@ -11,7 +11,34 @@ export {
   discoverPublishablePackages,
   topologicalSortPackages,
 } from './packageGraph.ts';
-export { validatePackageForPublish } from './packageValidation.ts';
+export { validatePackageForPublish, type ValidatePackageOptions } from './packageValidation.ts';
+export {
+  lintPackageExportMap,
+} from './boundaryLint/exportMapLint.ts';
+export {
+  DEFAULT_NPM_PACK_CACHE_DIR,
+  auditPackageTarball,
+} from './boundaryLint/tarballAudit.ts';
+export {
+  SOURCE_CONDITION_KEY,
+  stageManifestWithoutSourceCondition,
+  stripSourceConditionFromManifest,
+} from './boundaryLint/sourceConditionStripper.ts';
+export {
+  BOUNDARY_LINT_SCHEMA_VERSION,
+  runWorkspaceBoundaryLint,
+} from './boundaryLint/runBoundaryLint.ts';
+export type {
+  BoundaryLintOptions,
+  BoundaryLintSchemaVersion,
+  ExportMapLintOptions,
+  ExportMapLintResult,
+  StagedManifestHandle,
+  TarballAuditOptions,
+  TarballAuditResult,
+  TarballLeak,
+  WorkspaceBoundaryLintReport,
+} from './boundaryLint/types.ts';
 export {
   buildPublishPlan,
   rewriteFileDepsForPublish,

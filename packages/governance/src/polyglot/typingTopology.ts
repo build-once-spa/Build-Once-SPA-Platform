@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
-import type { RfcScoreFinding } from '../rfc/types/index.ts';
+import type { RfcScoreFinding } from '../rfc/types/score.ts';
 import { POLYGLOT_TYPING_RULES, resolveTargetSpec } from './typingRules.ts';
 import type {
   PolyglotEvaluationResult,

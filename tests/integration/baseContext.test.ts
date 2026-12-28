@@ -4,13 +4,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import {
   evaluateRuleRegistry,
   loadExtendedContextSources,
-  loadGovernanceConfig,
   renderContextBody,
   renderForKind,
-} from '@build-once-spa/governance';
+} from '@build-once-spa/governance/context';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const BASE_PACK = path.join(ROOT, 'packages', 'agentic', 'base-context');

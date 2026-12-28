@@ -1,4 +1,4 @@
-import { DEFAULT_RFC_DOC_URLS } from '#config/defaults/index.ts';
+import { DEFAULT_RFC_DOC_URLS } from '#config/defaults/governanceDefaults.ts';
 import type {
   PolyglotTypingRule,
   ResolvedTargetSpec,

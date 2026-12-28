@@ -5,8 +5,8 @@ import type {
   ProjectBoardNode,
   ProjectItemNode,
   ReconcilePriorityScoreOptions,
-  TrackerFetchLike,
-} from '../types/index.ts';
+} from '../types/priorityScore.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 
 export const BOARD_QUERY =
   'query($projectId:ID!,$cursor:String){node(id:$projectId){... on ProjectV2{id fields(first:100){nodes{... on ProjectV2FieldCommon{id name dataType}}} items(first:100,after:$cursor){pageInfo{hasNextPage endCursor} nodes{id content{... on Issue{number state title repository{nameWithOwner}}} fieldValues(first:60){nodes{... on ProjectV2ItemFieldNumberValue{number field{... on ProjectV2FieldCommon{name}}}}}}}}}}';

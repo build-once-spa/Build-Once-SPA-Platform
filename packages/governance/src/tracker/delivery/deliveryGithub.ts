@@ -5,8 +5,8 @@ import type {
   ApplyDeliveryTransitionOptions,
   ApplyDeliveryTransitionReport,
   DeliveryIssueActionResult,
-  TrackerFetchLike,
-} from '../types/index.ts';
+} from '../types/delivery.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import { discoverDeliveryIssuesForGithub } from './commitIssueDiscovery.ts';
 import { computeDeliveryTransition, extractDeliveryIssueNumbers, resolveCurrentDeliveryState } from './deliveryFsm.ts';
 import {

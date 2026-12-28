@@ -1,11 +1,5 @@
-import {
-  createFailedResponse,
-  createSuccessfulResponse,
-} from '../constants/index.ts';
-import type {
-  CliCommandEventWithDeps,
-  CliResponseEnvelope,
-} from '../types/index.ts';
+import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
+import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag, getRequiredFlag } from './flagUtils.ts';
 
 export async function stampController(

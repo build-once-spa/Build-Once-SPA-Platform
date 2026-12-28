@@ -1,9 +1,6 @@
 import os from 'node:os';
-import {
-  DEFAULT_HARNESS_CONFIG_REGISTRY,
-  type HarnessConfigAdapter,
-  type HarnessConfigRegistry,
-} from '#agentic/harnessConfig/index';
+import { DEFAULT_HARNESS_CONFIG_REGISTRY } from '#agentic/harnessConfig/adapters';
+import type { HarnessConfigAdapter, HarnessConfigRegistry } from '#agentic/harnessConfig/types';
 import { resolveBundledSkillsDir } from './bundleSkills.ts';
 import { installBundledSkills } from './installSkills.ts';
 import type { InstallBundledSkillsReport } from './types.ts';

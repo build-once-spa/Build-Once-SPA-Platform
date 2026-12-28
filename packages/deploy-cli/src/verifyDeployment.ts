@@ -1,14 +1,10 @@
 import { verifyBrowserSmoke } from './browserSmoke.ts';
 import type { BrowserSmokeOptions } from './browserSmoke.ts';
 import type { VersionManifest } from './manifest.ts';
-import {
-  VERIFY_PLATFORMS,
-  checkBareSubpathRedirect,
-  checkDeepLinkHtmlRewrite,
-  checkPreviewTokenBootstrap,
-  checkVersionManifestWithRetry,
-} from './verify/index.ts';
-import type { VerifyPlatform } from './verify/index.ts';
+import { checkVersionManifestWithRetry } from './verify/manifestRetry.ts';
+import { VERIFY_PLATFORMS } from './verify/platforms.ts';
+import { checkBareSubpathRedirect, checkDeepLinkHtmlRewrite, checkPreviewTokenBootstrap } from './verify/probes.ts';
+import type { VerifyPlatform } from './verify/types.ts';
 
 export { VERIFY_PLATFORMS };
 export type { VerifyPlatform };

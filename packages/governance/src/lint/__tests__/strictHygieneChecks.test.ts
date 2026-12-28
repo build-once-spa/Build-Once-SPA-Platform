@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
-import { DEFAULT_STRICT_HYGIENE_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_STRICT_HYGIENE_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { checkStrictHygiene } from '../strictHygieneChecks.ts';
 
 function runStrict(code: string, relPath = 'src/views/card.ts', mode: 'off' | 'enforce' = 'enforce'): string[] {

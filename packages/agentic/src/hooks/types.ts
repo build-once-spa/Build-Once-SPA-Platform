@@ -1,9 +1,4 @@
-import type {
-  BudgetWindowExtension,
-  CircuitBreakerResult,
-  EfficiencyBudget,
-  EfficiencyCounters,
-} from '../budget/index.ts';
+import type { BudgetWindowExtension, CircuitBreakerResult, EfficiencyBudget, EfficiencyCounters } from '../budget/types.ts';
 
 /** Supported hook lifecycle stages for `runAgenticHook` (`#394`). */
 export type AgenticHookKind = 'pre-commit' | 'pre-push' | 'pre-tool' | 'pr-check';

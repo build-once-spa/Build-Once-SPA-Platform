@@ -1,17 +1,7 @@
-import {
-  createFailedResponse,
-  createSuccessfulResponse,
-} from '../constants/index.ts';
-import {
-  HOSTING_PROVIDERS,
-  executeHostingPlan,
-  isHostingProviderId,
-  resolveHostingProviderAdapter,
-} from '../providers/index.ts';
-import type {
-  CliCommandEventWithDeps,
-  CliResponseEnvelope,
-} from '../types/index.ts';
+import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
+import { HOSTING_PROVIDERS, isHostingProviderId } from '../providers/constants.ts';
+import { executeHostingPlan, resolveHostingProviderAdapter } from '../providers/hostingPlanExecutor.ts';
+import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag, getRequiredFlag } from './flagUtils.ts';
 
 export async function planOrDeployController(

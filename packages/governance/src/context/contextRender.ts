@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { renderRuleDigest } from './rules/index.ts';
+import { renderRuleDigest } from './rules/contextRules.ts';
 import type { AiContextSettings, ContextSources, RenderedTarget, RfcPin } from './types.ts';
 
 /** Header stamped on every generated adapter so humans edit `.ai/` sources instead. */

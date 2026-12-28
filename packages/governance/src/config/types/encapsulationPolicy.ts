@@ -90,6 +90,8 @@ export interface LintGranularImportsConfig {
   readonly checkNoWildcardReexport?: boolean;
   readonly checkStrictTypeOnlyImports?: boolean;
   readonly checkNoSelfBarrelImport?: boolean;
+  readonly checkNoUndeclaredBarrelFile?: boolean;
+  readonly checkNoInternalBarrelImport?: boolean;
   readonly allowlist?: readonly string[];
 }
 
@@ -105,5 +107,7 @@ export interface ResolvedLintGranularImportsConfig {
   readonly checkNoWildcardReexport: boolean;
   readonly checkStrictTypeOnlyImports: boolean;
   readonly checkNoSelfBarrelImport: boolean;
+  readonly checkNoUndeclaredBarrelFile: boolean;
+  readonly checkNoInternalBarrelImport: boolean;
   readonly allowlist: readonly string[];
 }

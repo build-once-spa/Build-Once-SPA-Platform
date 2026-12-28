@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/index.ts';
+import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/constants.ts';
 import type {
   SessionTelemetryInput,
   SessionTelemetryRecord,

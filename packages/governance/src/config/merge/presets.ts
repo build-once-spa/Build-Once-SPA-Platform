@@ -1,4 +1,4 @@
-import type { GovernanceConfig, GovernancePresetName } from '../types/index.ts';
+import type { GovernanceConfig, GovernancePresetName } from '../types/governance.ts';
 import { mergeGovernanceConfig } from './mergeConfig.ts';
 
 export { mergeGovernanceConfig };

@@ -1,13 +1,12 @@
 import { DEFAULT_CONTEXT_BUNDLE_CONFIG, DEFAULT_CONTEXT_DUPLICATES_CONFIG } from '../defaults/governanceDefaults.ts';
+import type { AiContextInstallConfig, ResolvedAiContextInstallConfig } from '../types/contextRulesAndInstall.ts';
 import type {
   AiContextBundleConfig,
   AiContextCoverageConfig,
   AiContextDuplicatesConfig,
   AiContextHooksConfig,
-  AiContextInstallConfig,
-  ResolvedAiContextInstallConfig,
-  ResolvedGovernanceConfig,
-} from '../types/index.ts';
+} from '../types/contextToolsAndVerify.ts';
+import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
 /** Merges optional `aiContext.install` configuration overrides onto resolved defaults. */
 export function mergeContextInstallConfig(

@@ -1,4 +1,4 @@
-import type { ReconcilePriorityScoreReport } from '../types/index.ts';
+import type { ReconcilePriorityScoreReport } from '../types/priorityScore.ts';
 
 /** Formats a Priority Score reconciliation report as concise Markdown for CI summaries. */
 export function formatPriorityScoreMarkdown(report: ReconcilePriorityScoreReport): string {

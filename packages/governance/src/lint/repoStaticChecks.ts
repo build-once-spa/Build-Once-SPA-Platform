@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { isAllowedLintFile } from './lintPathUtils.ts';
 
 function readPackageNodeEngine(pkgPath: string): string | null {
@@ -64,5 +64,5 @@ export function runRepoStaticChecks(
   ];
 }
 
-export { checkDirectoryLandingReadmes, resolveDirectoryLandingReadmesMode } from './v250/index.ts';
+export { checkDirectoryLandingReadmes, resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
 export { checkWorkflowHygiene };

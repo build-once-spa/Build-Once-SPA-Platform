@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import type { ResolvedLintStructureConfig } from '#config/types/index.ts';
+import type { ResolvedLintStructureConfig } from '#config/types/structurePolicy.ts';
 import { auditCoverageScope } from '#coverage-gate/coverageScopeAudit.ts';
 import { checkHandoffFreshness } from '#handoff/handoffFreshness.ts';
 import { collectTsFiles } from '../lintPathUtils.ts';

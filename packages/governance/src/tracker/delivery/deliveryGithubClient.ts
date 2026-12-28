@@ -1,11 +1,7 @@
 import { createGitHubTrackerAdapter } from '../adapters/githubAdapter.ts';
 import { syncParentIssue } from '../audit/syncParentIssue.ts';
-import type {
-  ApplyDeliveryTransitionOptions,
-  DeliveryTransitionPlan,
-  ParentSyncResult,
-  TrackerFetchLike,
-} from '../types/index.ts';
+import type { ApplyDeliveryTransitionOptions, DeliveryTransitionPlan } from '../types/delivery.ts';
+import type { ParentSyncResult, TrackerFetchLike } from '../types/tracker.ts';
 import { DELIVERY_LABEL_SPECS } from './deliveryConstants.ts';
 import type { LedgerCommentEntry } from './ledgerSync.ts';
 

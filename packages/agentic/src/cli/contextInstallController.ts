@@ -1,14 +1,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {
-  applyContextInstallPlan,
-  computeContextInstallDrift,
-  type ContextInstallRoots,
-  type ResolvedAiContextInstallConfig,
-} from '../context/index.ts';
+import { applyContextInstallPlan, computeContextInstallDrift } from '@build-once-spa/governance/context';
+import type { ContextInstallRoots, ResolvedAiContextInstallConfig } from '../context/types.ts';
 import { createErr, createOk } from './contextControllerHelpers.ts';
-import { buildContextInstallPlan, expandInstallTargetPath } from './helpers/index.ts';
+import { buildContextInstallPlan, expandInstallTargetPath } from './helpers/contextInstallPlan.ts';
 import type { AgenticCliResponse } from './types.ts';
 
 function formatCheckText(missingSources: readonly string[], drift: readonly { kind: string; path: string }[]): string {

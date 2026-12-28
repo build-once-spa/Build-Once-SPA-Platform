@@ -6,7 +6,7 @@ import {
   resolveRfcRuleId,
   validateRfcRuleLifecycle,
 } from '#rfc/rfcRuleLifecycle.ts';
-import type { RfcManifest, RfcScoreOptions } from '#rfc/types/index.ts';
+import type { RfcManifest, RfcScoreOptions } from '#rfc/types/score.ts';
 import { getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';

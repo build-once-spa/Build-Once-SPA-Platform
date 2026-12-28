@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
+import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { isAllowedLintFile } from './lintPathUtils.ts';
 
 const MAX_WORKFLOW_NAME_CHARS = 36;

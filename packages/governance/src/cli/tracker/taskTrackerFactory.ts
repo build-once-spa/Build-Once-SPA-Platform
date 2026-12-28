@@ -1,4 +1,4 @@
-import type { ResolvedGovernanceConfig } from '#config/types/index.ts';
+import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import {
   createGitHubAppTokenProvider,
   createGitHubTaskTrackerAdapter,

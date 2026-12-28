@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_AI_CONTEXT_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_AI_CONTEXT_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { FALLBACK_RFC_MANIFEST } from '#rfc/rfcFallbackManifest.ts';
 import { checkContext } from '../contextCheck.ts';
 import { syncContext } from '../contextSync.ts';

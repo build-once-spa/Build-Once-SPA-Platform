@@ -3,10 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import {
-  DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
-  DEFAULT_STRUCTURE_CONFIG,
-} from '#config/defaults/index.ts';
+import { DEFAULT_DIRECTORY_LANDING_READMES_CONFIG, DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { runRfcLint } from '#lint/rfcLint.ts';
 import { checkDirectoryLandingReadmes } from '../directoryLandingReadmeCheck.ts';
 

@@ -24,6 +24,16 @@ describe('agentic cli helpers contextCheckAction', () => {
 
       const handoffRes = await handleContextLifecycleSubcommand({ sub: 'handoff', event, rootDir: dir, loaded, dryRun: true, text });
       assert.equal(handoffRes.statusCode, 200);
+
+      fs.writeFileSync(path.join(dir, 'AGENTS.md'), '# Hand-authored AGENTS.md\n');
+      const refusedInit = await handleContextLifecycleSubcommand({ sub: 'init', event, rootDir: dir, loaded, dryRun: false, text });
+      assert.equal(refusedInit.ok, false);
+      assert.equal(refusedInit.statusCode, 422);
+
+      const refusedSync = await handleContextLifecycleSubcommand({ sub: 'sync', event, rootDir: dir, loaded, dryRun: false, text });
+      assert.equal(refusedSync.ok, false);
+      assert.equal(refusedSync.statusCode, 422);
+      assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), '# Hand-authored AGENTS.md\n');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

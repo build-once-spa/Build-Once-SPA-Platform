@@ -203,7 +203,7 @@ describe('build-once-agentic watch-checks', () => {
     assert.equal(res.exitCode, 0);
     assert.equal((res.body.data as { pollCount?: number }).pollCount, 1);
 
-    const { watchPullRequestChecks } = await import('../watch/index.ts');
+    const { watchPullRequestChecks } = await import('../watch/watchChecks.ts');
     tick = 0;
     let fakeTime = 0;
     const direct = await watchPullRequestChecks({

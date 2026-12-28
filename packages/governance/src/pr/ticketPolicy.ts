@@ -1,6 +1,6 @@
 import type { ChangesetInput } from '../changeset/types.ts';
-import { DEFAULT_PR_POLICY } from '../config/defaults/index.ts';
-import type { ResolvedGovernanceConfig } from '../config/types/index.ts';
+import { DEFAULT_PR_POLICY } from '../config/defaults/changesetDefaults.ts';
+import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 
 const CROSS_REPO_REF_PATTERN = /^[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)+[#!]\d+$/;

@@ -1,4 +1,4 @@
-import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/index.ts';
+import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
 import type {
   GitHubTokenProvider,
   IssueHierarchyRecord,
@@ -7,7 +7,7 @@ import type {
   OpenIssueRecord,
   PullRequestRecord,
   TrackerFetchLike,
-} from '../types/index.ts';
+} from '../types/tracker.ts';
 import {
   createGitHubJsonRequester,
   isRecord,

@@ -1,4 +1,6 @@
-import type { ConventionalTitleConfig, GovernanceConfig, ResolvedGovernanceConfig } from '../types/index.ts';
+import type { ConventionalTitleConfig } from '../types/changesetPolicy.ts';
+import type { GovernanceConfig } from '../types/governance.ts';
+import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
 /** Deduplicates string arrays when an override array is provided. */
 export function dedupeStrings(base: readonly string[], extra?: readonly string[]): readonly string[] {

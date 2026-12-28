@@ -1,4 +1,4 @@
-import type { DocBudgetConfig } from './types/index.ts';
+import type { DocBudgetConfig } from './types/scaffold.ts';
 
 const PLATFORM_WORKFLOWS_BASE = 'build-once-spa/Build-Once-SPA-Platform/.github/workflows';
 

@@ -1,5 +1,5 @@
-import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/index.ts';
-import type { TrackerFetchLike } from '../types/index.ts';
+import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import {
   auditSingleRepoHygiene,
   type AuditRepoHygieneOptions,

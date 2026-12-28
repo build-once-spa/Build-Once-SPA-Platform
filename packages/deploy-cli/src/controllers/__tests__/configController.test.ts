@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { dispatchCliCommand } from '#deploy-cli/router/index';
+import { dispatchCliCommand } from '#deploy-cli/router/cliRouter';
 
 describe('deploy-cli controllers configController', () => {
   it('routes build-once-spa config validate for valid and invalid payloads', async () => {

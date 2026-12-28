@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { DEFAULT_PR_POLICY } from '../config/defaults/index.ts';
+import { DEFAULT_PR_POLICY } from '../config/defaults/changesetDefaults.ts';
 
 /** Default HTML comment marker used for idempotent live changeset preview comments. */
 export const CHANGESET_COMMENT_MARKER = DEFAULT_PR_POLICY.previewCommentMarker;

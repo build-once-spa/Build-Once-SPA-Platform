@@ -68,7 +68,7 @@ export function getPackageSubpathIndex(
 
   const subpathsBySymbol = new Map<string, Set<string>>();
   for (const [subKey, targetVal] of expMap.entries()) {
-    if (subKey === '.' || subKey === './package.json' || !subKey.startsWith('./') || subKey.includes('*')) continue;
+    if (subKey === '.' || subKey === './package.json' || subKey === './legacy' || !subKey.startsWith('./') || subKey.includes('*')) continue;
 
     const rawTarget = pickTargetString(targetVal);
     if (!rawTarget) continue;

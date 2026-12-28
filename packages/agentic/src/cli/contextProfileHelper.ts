@@ -1,23 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  loadContextSources,
-  renderContextBody,
-  renderForKind,
-  resolveRfcPin,
-  type ContextSources,
-  type RfcPin,
-} from '../context/index.ts';
-import {
-  CANONICAL_TASK_CLASSES,
-  evaluateAllContextProfiles,
-  evaluateContextProfile,
-  formatContextProfilesReport,
-  isAgenticTaskClass,
-  type AgenticTaskClass,
-  type EvaluatedContextProfile,
-} from '../profiles/index.ts';
-import { renderFocusedTaskAdapter } from '../toolFloor/index.ts';
+import { loadContextSources, renderContextBody, renderForKind, resolveRfcPin } from '@build-once-spa/governance/context';
+import type { ContextSources, RfcPin } from '../context/types.ts';
+import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/constants.ts';
+import { evaluateAllContextProfiles, evaluateContextProfile, formatContextProfilesReport } from '../profiles/contextProfiles.ts';
+import type { AgenticTaskClass, EvaluatedContextProfile } from '../profiles/types.ts';
+import { renderFocusedTaskAdapter } from '../toolFloor/focusedAdapter.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 function getFlag(flags: AgenticCliFlags, key: string): string | undefined {

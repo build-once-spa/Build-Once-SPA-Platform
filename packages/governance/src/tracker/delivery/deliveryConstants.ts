@@ -1,11 +1,5 @@
-import type {
-  DeliveryEvent,
-  DeliveryLabelSpec,
-  DeliveryState,
-  VerificationFloor,
-  VerificationStage,
-  VerificationTier,
-} from '../types/index.ts';
+import type { DeliveryEvent, DeliveryLabelSpec, DeliveryState } from '../types/delivery.ts';
+import type { VerificationFloor, VerificationStage, VerificationTier } from '../types/verification.ts';
 
 /** Canonical ordered list of the 5 mutually exclusive ticket delivery lifecycle states. */
 export const DELIVERY_STATES: readonly DeliveryState[] = [

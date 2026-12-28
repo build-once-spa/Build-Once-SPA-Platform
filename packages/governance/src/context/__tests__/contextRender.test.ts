@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_AI_CONTEXT_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_AI_CONTEXT_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import {
   GENERATED_HEADER,
   PIN_COMMENT,

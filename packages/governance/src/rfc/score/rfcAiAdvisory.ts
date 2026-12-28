@@ -1,11 +1,7 @@
-import { DEFAULT_RFC_SOURCE_CONFIG, readGovernanceEnv } from '#config/defaults/index.ts';
+import { readGovernanceEnv } from '#config/defaults/envDefaults.ts';
+import { DEFAULT_RFC_SOURCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { matchesGlobPatterns } from '../rfcRuleEvaluator.ts';
-import type {
-  RfcFetchLike,
-  RfcRuleSpec,
-  RfcScoreFinding,
-  RfcScoreOptions,
-} from '../types/index.ts';
+import type { RfcFetchLike, RfcRuleSpec, RfcScoreFinding, RfcScoreOptions } from '../types/score.ts';
 import { buildCompactAdvisoryPrompt, extractAdvisoryItems } from './rfcAiAdvisoryPrompt.ts';
 
 /** Result of the strictly advisory, non-blocking semantic RFC review pass (RFC-001 §10.5 FM-2). */

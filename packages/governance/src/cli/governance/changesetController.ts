@@ -7,7 +7,7 @@ import {
   evaluateChangeset,
   type ChangesetInput,
 } from '#changeset/index.ts';
-import { validateConditionalBodySections } from '#pr/index.ts';
+import { validateConditionalBodySections } from '#pr/conditionalBodySections.ts';
 import { createGitHubAppTokenProvider } from '#tracker/index.ts';
 import { formatCompactChangeset } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '../core/flagUtils.ts';

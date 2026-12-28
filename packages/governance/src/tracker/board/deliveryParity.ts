@@ -3,8 +3,8 @@ import type {
   DeliveryParityDriftKind,
   ReconcileDeliveryParityOptions,
   ReconcileDeliveryParityReport,
-  TrackerFetchLike,
-} from '../types/index.ts';
+} from '../types/deliveryParity.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import { resolveBoardSyncPolicy } from './boardSyncPolicy.ts';
 import { reconcileSingleIssueParity, type ParityCounters } from './deliveryParityApply.ts';
 import { formatDeliveryParityMarkdown } from './deliveryParityFormat.ts';

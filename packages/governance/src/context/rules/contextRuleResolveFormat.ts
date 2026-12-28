@@ -1,4 +1,4 @@
-import type { RfcRuleSpec } from '#rfc/types/index.ts';
+import type { RfcRuleSpec } from '#rfc/types/score.ts';
 import type { ContextRuleRecord } from '../types.ts';
 
 /** Deterministic resolver outcome consumed by governance/agentic CLI controllers. */

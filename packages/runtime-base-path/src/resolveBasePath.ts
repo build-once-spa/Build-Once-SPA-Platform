@@ -1,23 +1,12 @@
-import {
-  DEFAULT_META_TAG_NAME,
-  DEFAULT_MOUNT_PATTERNS,
-  PACKAGED_APP_PROTOCOLS,
-} from './constants/index.ts';
+import { DEFAULT_META_TAG_NAME, DEFAULT_MOUNT_PATTERNS, PACKAGED_APP_PROTOCOLS } from './constants/basePathConstants.ts';
 import type {
   ResolveBasePathOptions,
   RuntimeBasePathSnapshot,
 } from './types.ts';
-import {
-  getSafeRuntimeGlobal,
-  isPackagedAppProtocol,
-  isPackagedAppRuntime,
-  matchBasePathPattern,
-  normalizeBasePath,
-  readMetaBasePath,
-  stripBasePath,
-  toPublicPath,
-  toRouterBasename,
-} from './utils/index.ts';
+import { getSafeRuntimeGlobal } from './utils/getSafeRuntimeGlobal.ts';
+import { isPackagedAppProtocol, isPackagedAppRuntime } from './utils/isPackagedAppProtocol.ts';
+import { matchBasePathPattern, readMetaBasePath } from './utils/matchBasePathPattern.ts';
+import { normalizeBasePath, stripBasePath, toPublicPath, toRouterBasename } from './utils/normalizeBasePath.ts';
 
 export {
   DEFAULT_MOUNT_PATTERNS,

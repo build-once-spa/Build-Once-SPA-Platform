@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import type { EncapsulationCheckScope } from '#config/types/index.ts';
+import type { EncapsulationCheckScope } from '#config/types/encapsulationPolicy.ts';
 import { ENCAPSULATION_SCOPES } from './constants.ts';
 
 function runGitLines(rootDir: string, args: readonly string[]): readonly string[] {

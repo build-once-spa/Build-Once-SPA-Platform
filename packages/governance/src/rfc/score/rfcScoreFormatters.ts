@@ -1,4 +1,4 @@
-import type { RfcScoreReport } from '../types/index.ts';
+import type { RfcScoreReport } from '../types/score.ts';
 
 /** Stable HTML marker used to update an existing PR compliance comment in place. */
 export const RFC_SCORE_COMMENT_MARKER = '<!-- rfc-compliance-scorecard -->';

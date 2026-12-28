@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { RfcScoreReport } from '@build-once-spa/governance';
-import { createServices } from '#deploy-cli/services/index';
+import { createServices } from '#deploy-cli/services/createServices';
 import { rfcScoreController } from '../rfcScoreController.ts';
 
 function makeReport(overrides: Partial<RfcScoreReport> = {}): RfcScoreReport {

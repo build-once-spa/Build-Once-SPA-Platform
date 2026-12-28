@@ -1,5 +1,5 @@
-import type { StrictHygieneMode } from '#config/types/index.ts';
-import { checkRepoScaffolds, planRepoScaffolds } from '#scaffolds/index.ts';
+import type { StrictHygieneMode } from '#config/types/lintPolicy.ts';
+import { checkRepoScaffolds, planRepoScaffolds } from '#scaffolds/repoSync.ts';
 import { formatCompactCoverage, formatCompactLint, formatCompactQuality } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';

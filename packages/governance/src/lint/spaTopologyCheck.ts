@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import type { ResolvedLintSpaSrcTopologyConfig } from '#config/types/index.ts';
+import type { ResolvedLintSpaSrcTopologyConfig } from '#config/types/structurePolicy.ts';
 import { isAllowedLintFile } from './lintPathUtils.ts';
-import { checkSpaImportBoundaries } from './v250/index.ts';
+import { checkSpaImportBoundaries } from './v250/spaTopologyImports.ts';
 
 /** Options controlling global repo paths exempted from SPA topology checks. */
 export interface SpaTopologyCheckOptions {

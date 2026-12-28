@@ -1,29 +1,13 @@
+import type { LintDependencyDepthConfig, ResolvedLintDependencyDepthConfig } from './dependencyDepthPolicy.ts';
+import type { LintDirectoryLandingReadmesConfig, ResolvedLintDirectoryLandingReadmesConfig, StructureCheckMode } from './directoryLandingPolicy.ts';
 import type {
-  LintDependencyDepthConfig,
-  ResolvedLintDependencyDepthConfig,
-} from './dependencyDepthPolicy.ts';
-import type {
-  LintDirectoryLandingReadmesConfig,
-  ResolvedLintDirectoryLandingReadmesConfig,
-} from './directoryLandingPolicy.ts';
-import type {
-  LintGranularImportsConfig,
-  LintModuleExportsConfig,
-  LintUnusedSymbolsConfig,
-  LintUpwardImportDepthConfig,
-  ResolvedLintGranularImportsConfig,
-  ResolvedLintModuleExportsConfig,
-  ResolvedLintUnusedSymbolsConfig,
-  ResolvedLintUpwardImportDepthConfig,
+  LintGranularImportsConfig, LintModuleExportsConfig, LintUnusedSymbolsConfig, LintUpwardImportDepthConfig,
+  ResolvedLintGranularImportsConfig, ResolvedLintModuleExportsConfig, ResolvedLintUnusedSymbolsConfig, ResolvedLintUpwardImportDepthConfig,
 } from './encapsulationPolicy.ts';
-import type { StructureCheckMode } from './directoryLandingPolicy.ts';
 
 export type {
-  DirectoryLandingReadmeExemption,
-  DirectoryLandingReadmesMode,
-  LintDirectoryLandingReadmesConfig,
-  ResolvedLintDirectoryLandingReadmesConfig,
-  StructureCheckMode,
+  DirectoryLandingReadmeExemption, DirectoryLandingReadmesMode, LintDirectoryLandingReadmesConfig,
+  ResolvedLintDirectoryLandingReadmesConfig, StructureCheckMode,
 } from './directoryLandingPolicy.ts';
 
 /** Configuration for feature-first browser SPA `src/` topology enforcement (`#367`). */
@@ -87,6 +71,10 @@ export interface LintStructureConfig {
   readonly clickableReferences?: boolean;
   readonly explicitMergeQueues?: boolean;
   readonly livingVisualDocs?: boolean;
+  readonly explicitPackageBoundaries?: boolean;
+  readonly cleanNpmTarball?: boolean;
+  readonly noUnnecessaryJsFiles?: boolean;
+  readonly jsFileAllowlist?: readonly string[];
   readonly sourceRoots?: readonly string[];
   readonly allowedFiles?: readonly string[];
   readonly allowedDirs?: readonly string[];
@@ -137,6 +125,10 @@ export interface ResolvedLintStructureConfig {
   readonly clickableReferences: boolean;
   readonly explicitMergeQueues: boolean;
   readonly livingVisualDocs: boolean;
+  readonly explicitPackageBoundaries: boolean;
+  readonly cleanNpmTarball: boolean;
+  readonly noUnnecessaryJsFiles: boolean;
+  readonly jsFileAllowlist: readonly string[];
   readonly sourceRoots: readonly string[];
   readonly allowedFiles: readonly string[];
   readonly allowedDirs: readonly string[];

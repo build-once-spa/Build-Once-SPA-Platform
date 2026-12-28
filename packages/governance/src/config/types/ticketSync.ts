@@ -1,8 +1,5 @@
-import type {
-  BoardParityMode,
-  DeliveryState,
-  PriorityScoreMode,
-} from '#tracker/types/index.ts';
+import type { DeliveryState } from '#tracker/types/delivery.ts';
+import type { BoardParityMode, PriorityScoreMode } from '#tracker/types/policy.ts';
 
 /** Optional GitHub Projects v2 field coordinates and parity policy for automated status projection. */
 export interface ProjectBoardSyncConfig {

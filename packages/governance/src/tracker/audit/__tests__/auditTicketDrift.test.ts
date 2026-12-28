@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { IssueTrackerAdapter } from '#tracker/types/index.ts';
+import type { IssueTrackerAdapter } from '#tracker/types/tracker.ts';
 import { auditTicketDrift } from '../auditTicketDrift.ts';
 
 describe('auditTicketDrift', () => {

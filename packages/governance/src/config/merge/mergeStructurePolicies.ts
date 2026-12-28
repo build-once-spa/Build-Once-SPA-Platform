@@ -1,12 +1,11 @@
+import type { LintDependencyDepthConfig, ResolvedLintDependencyDepthConfig } from '../types/dependencyDepthPolicy.ts';
 import type {
   DirectoryLandingReadmeExemption,
-  LintDependencyDepthConfig,
   LintDirectoryLandingReadmesConfig,
   LintSpaSrcTopologyConfig,
-  ResolvedLintDependencyDepthConfig,
   ResolvedLintDirectoryLandingReadmesConfig,
   ResolvedLintSpaSrcTopologyConfig,
-} from '../types/index.ts';
+} from '../types/structurePolicy.ts';
 
 function dedupeStrings(base: readonly string[], override?: readonly string[]): readonly string[] {
   if (!override || override.length === 0) return base;

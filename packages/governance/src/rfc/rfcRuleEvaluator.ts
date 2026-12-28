@@ -5,7 +5,7 @@ import {
   matchesGlobPatterns,
   parseViolationLocation,
 } from './rfcRuleMatcher.ts';
-import type { RfcRuleSpec, RfcScoreFinding } from './types/index.ts';
+import type { RfcRuleSpec, RfcScoreFinding } from './types/score.ts';
 
 export {
   classifyAstViolation,

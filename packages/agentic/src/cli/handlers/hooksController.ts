@@ -1,11 +1,7 @@
 import path from 'node:path';
-import type { EfficiencyCounters } from '#agentic/budget/index';
-import {
-  AGENTIC_HOOK_KINDS,
-  isAgenticHookKind,
-  runAgenticHook,
-  type AgenticHookReport,
-} from '#agentic/hooks/index';
+import type { EfficiencyCounters } from '#agentic/budget/types';
+import { AGENTIC_HOOK_KINDS, isAgenticHookKind, runAgenticHook } from '#agentic/hooks/hookRunner';
+import type { AgenticHookReport } from '#agentic/hooks/types';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const SUBCOMMANDS = ['run', 'check'] as const;

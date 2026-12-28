@@ -1,11 +1,8 @@
 import path from 'node:path';
-import {
-  installBundledSkills,
-  installBundledSkillsForHarnesses,
-  listBundledSkills,
-  type HarnessSkillsInstallReport,
-  type InstallBundledSkillsReport,
-} from '#agentic/skills/index';
+import { listBundledSkills } from '#agentic/skills/bundleSkills';
+import { installBundledSkillsForHarnesses, type HarnessSkillsInstallReport } from '#agentic/skills/harnessSkills';
+import { installBundledSkills } from '#agentic/skills/installSkills';
+import type { InstallBundledSkillsReport } from '#agentic/skills/types';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const SUBCOMMANDS = ['list', 'install', 'check'] as const;

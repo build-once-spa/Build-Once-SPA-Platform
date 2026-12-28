@@ -1,4 +1,4 @@
-import { PACKAGED_APP_PROTOCOLS } from '../constants/index.ts';
+import { PACKAGED_APP_PROTOCOLS } from '../constants/basePathConstants.ts';
 import type { ResolveBasePathOptions } from '../types.ts';
 import { getSafeRuntimeGlobal } from './getSafeRuntimeGlobal.ts';
 

@@ -6,16 +6,10 @@ import { describe, it } from 'node:test';
 import { handleAgenticBudget } from '#agentic/cli/handlers/budgetController';
 import { createAgenticServices, parseAgenticFlags } from '#agentic/cli/router';
 import type { AgenticCliEvent } from '#agentic/cli/types';
-import {
-  DEFAULT_EFFICIENCY_BUDGET,
-  estimateTranscriptUsage,
-  evaluateCircuitBreaker,
-  loadBudgetState,
-  raiseBudgetWindow,
-  resetBudgetState,
-  saveBudgetState,
-  type BudgetState,
-} from '../index.ts';
+import { loadBudgetState, raiseBudgetWindow, resetBudgetState, saveBudgetState } from '../budgetState.ts';
+import { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from '../circuitBreaker.ts';
+import { estimateTranscriptUsage } from '../estimator.ts';
+import type { BudgetState } from '../types.ts';
 
 function makeBudgetEvent(argv: readonly string[], cwd: string): AgenticCliEvent {
   const args: string[] = [];

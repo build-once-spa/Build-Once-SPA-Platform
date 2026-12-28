@@ -1,4 +1,5 @@
-import type { ResolvedBoardSyncPolicy, TrackerFetchLike } from '../types/index.ts';
+import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import { resolveBoardSyncPolicy } from './boardSyncPolicy.ts';
 import {
   buildProjectOptionMap,

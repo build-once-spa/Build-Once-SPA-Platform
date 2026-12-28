@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_GOVERNANCE_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_GOVERNANCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { createGovernanceServices } from '#cli/core/router.ts';
 import { handleCheckQuality, handleCoverageGate, handleLint } from '../governanceControllers.ts';
 

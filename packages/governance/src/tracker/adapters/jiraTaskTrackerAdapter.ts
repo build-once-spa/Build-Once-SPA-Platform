@@ -1,12 +1,12 @@
 import type {
   DriftCandidateSet,
   TaskTrackerAdapter,
-  TrackerFetchLike,
   WorkItemHierarchy,
   WorkItemRef,
   WorkItemTransitionContext,
   WorkItemTransitionResult,
-} from '../types/index.ts';
+} from '../types/taskTracker.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import { isJiraClosedStatus, textToAdf } from './jiraAdf.ts';
 import {
   assertJiraRef,

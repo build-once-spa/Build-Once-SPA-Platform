@@ -1,8 +1,5 @@
-import {
-  CLI_USAGE_TEXT,
-  createSuccessfulResponse,
-} from '../constants/index.ts';
-import type { CliResponseEnvelope } from '../types/index.ts';
+import { CLI_USAGE_TEXT, createSuccessfulResponse } from '../constants/responses.ts';
+import type { CliResponseEnvelope } from '../types/dependencies.ts';
 
 export async function helpController(): Promise<CliResponseEnvelope<string>> {
   return {

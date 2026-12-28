@@ -1,33 +1,26 @@
-import type { GovMcpDispatcher } from '#mcp/index.ts';
-import { handleContext } from '../context/index.ts';
-import {
-  createMcpCommandHandler,
-  handleAuditPublishSafety,
-  handleCheckChangeset,
-  handleCheckDeps,
-  handleCheckDocBudget,
-  handleCheckQuality,
-  handleCoverageGate,
-  handleLint,
-  handleRenderChecklist,
-  handleRepoCommand,
-  handleRfcRules,
-  handleRfcScore,
-  handleRunParallel,
-  handleSyncPreview,
-} from '../governance/index.ts';
-import {
-  handleAuditRepoHygiene,
-  handleAuditTicketDrift,
-  handleBoardUpsert,
-  handleCheckPr,
-  handleReconcilePriorityScore,
-  handleReconcileTicketStatus,
-  handleSetupAppSecrets,
-  handleSyncParentIssue,
-  handleTicketCreateValidate,
-  handleTicketDelivery,
-} from '../tracker/index.ts';
+import type { GovMcpDispatcher } from '#mcp/govMcpServer.ts';
+import { handleContext } from '../context/contextController.ts';
+import { handleCheckChangeset } from '../governance/changesetController.ts';
+import { handleCheckDeps } from '../governance/checkDepsController.ts';
+import { handleRenderChecklist } from '../governance/checklistController.ts';
+import { handleCheckQuality, handleCoverageGate, handleLint } from '../governance/governanceControllers.ts';
+import { createMcpCommandHandler } from '../governance/mcpController.ts';
+import { buildMetricsAndGatesHandlers } from '../governance/metricsAndGatesController.ts';
+import { handleSyncPreview } from '../governance/previewSyncController.ts';
+import { handleAuditPublishSafety } from '../governance/publishSafetyController.ts';
+import { handleCheckDocBudget, handleRepoCommand } from '../governance/repoController.ts';
+import { handleRfcRules } from '../governance/rfcRulesController.ts';
+import { handleRfcScore } from '../governance/rfcScoreController.ts';
+import { handleRunParallel } from '../governance/runParallelController.ts';
+import { handleSetupAppSecrets } from '../tracker/appSecretsController.ts';
+import { handleBoardUpsert } from '../tracker/boardUpsertController.ts';
+import { handleTicketDelivery } from '../tracker/deliveryController.ts';
+import { handleReconcileTicketStatus } from '../tracker/deliveryParityController.ts';
+import { handleSyncParentIssue } from '../tracker/parentSyncController.ts';
+import { handleCheckPr } from '../tracker/prCheckController.ts';
+import { handleReconcilePriorityScore } from '../tracker/priorityScoreController.ts';
+import { handleTicketCreateValidate } from '../tracker/ticketCreationController.ts';
+import { handleAuditRepoHygiene, handleAuditTicketDrift } from '../tracker/trackerControllers.ts';
 import { GOVERNANCE_CLI_USAGE, createGovSuccess } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
 
@@ -65,5 +58,6 @@ export function buildGovernanceCommandHandlers(
     'setup-app-secrets': handleSetupAppSecrets,
     context: handleContext,
     mcp: createMcpCommandHandler(dispatch),
+    ...buildMetricsAndGatesHandlers(),
   };
 }

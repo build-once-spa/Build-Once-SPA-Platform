@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type {
-  DirectoryLandingReadmeExemption, ResolvedLintDirectoryLandingReadmesConfig,
-  ResolvedLintStructureConfig, StructureCheckMode,
-} from '#config/types/index.ts';
+  DirectoryLandingReadmeExemption,
+  ResolvedLintDirectoryLandingReadmesConfig,
+  ResolvedLintStructureConfig,
+  StructureCheckMode,
+} from '#config/types/structurePolicy.ts';
 import { matchesGlobPatterns } from '#rfc/rfcRuleMatcher.ts';
 import { isAllowedLintFile } from '../lintPathUtils.ts';
 
@@ -20,14 +22,7 @@ function isUnderAllowedDir(rel: string, allowedDirs: ReadonlySet<string>): boole
 function matchesExcludedDir(rel: string, name: string, patterns: readonly string[]): boolean {
   return patterns.some((rawPattern) => {
     const pattern = normalizeRel(rawPattern);
-    if (pattern.length === 0) return false;
-    return (
-      rel === pattern ||
-      rel.startsWith(`${pattern}/`) ||
-      name === pattern ||
-      matchesGlobPatterns(rel, [pattern]) ||
-      matchesGlobPatterns(name, [pattern])
-    );
+    return pattern.length > 0 && (rel === pattern || rel.startsWith(`${pattern}/`) || name === pattern || matchesGlobPatterns(rel, [pattern]) || matchesGlobPatterns(name, [pattern]));
   });
 }
 

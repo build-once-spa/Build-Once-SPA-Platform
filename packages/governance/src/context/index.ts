@@ -20,7 +20,7 @@ export { defaultHandoffProbe } from './contextHandoffProbe.ts';
 export type { HandoffPr, HandoffProbe } from './contextHandoffProbe.ts';
 export { initContext } from './contextInit.ts';
 export type { ContextInitAction } from './contextInit.ts';
-export { pinFromManifest, resolveRfcPin } from './contextPins.ts';
+export { checkRfcPinConsistency, pinFromManifest, resolveRfcPin } from './contextPins.ts';
 export type { ManifestLoader } from './contextPins.ts';
 export {
   GENERATED_HEADER,
@@ -40,14 +40,13 @@ export {
 export type { LoadedContextSources } from './contextSource.ts';
 export { syncContext } from './contextSync.ts';
 export type { ContextSyncEntry, ContextSyncResult } from './contextSync.ts';
+export { applyContextInstallPlan, computeContextInstallDrift } from './install/contextInstall.ts';
 export {
   CONTEXT_HARNESS_INSTALL_TARGETS,
   CONTEXT_REGISTRY_INSTALL_TARGET,
-  applyContextInstallPlan,
-  computeContextInstallDrift,
   resolveHarnessInstallTarget,
   resolveRegistryInstallPath,
-} from './install/index.ts';
+} from './install/installTargets.ts';
 export type {
   ContextHarnessInstallTarget,
   ContextInstallApplyResult,
@@ -59,36 +58,29 @@ export type {
   ContextInstallPointerSpec,
   ContextInstallReport,
   ContextInstallRoots,
-} from './install/index.ts';
-export { evaluateRuleRegistry, renderRuleDigest, resolveContextRule } from './rules/index.ts';
-export type { ContextRuleResolveOutcome, ContextRuleResolveRequest } from './rules/index.ts';
-export {
-  ContextBundleError,
-  analyzeContextDuplicates,
-  buildContextBundle,
-  evaluateContextCoverage,
-  formatContextCoverageReport,
-  formatContextDuplicateReport,
-  formatContextHooksReport,
-  validateContextHooks,
-  writeContextBundle,
-} from './tools/index.ts';
+} from './install/types.ts';
+export { resolveContextRule } from './rules/contextRuleResolve.ts';
+export { evaluateRuleRegistry, renderRuleDigest } from './rules/contextRules.ts';
+export type { ContextRuleResolveOutcome, ContextRuleResolveRequest } from './rules/contextRuleResolve.ts';
+export { ContextBundleError, buildContextBundle, writeContextBundle } from './tools/contextBundle.ts';
+export { evaluateContextCoverage, formatContextCoverageReport } from './tools/contextCoverage.ts';
+export { analyzeContextDuplicates, formatContextDuplicateReport } from './tools/contextDuplicates.ts';
+export { formatContextHooksReport, validateContextHooks } from './tools/contextHooks.ts';
 export type {
   ContextBundleEntry,
   ContextBundleErrorCode,
   ContextBundleResult,
   ContextBundleSettings,
   ContextBundleWriteResult,
-  ContextCoverageReport,
-  ContextCoverageSettings,
+} from './tools/contextBundle.ts';
+export type { ContextCoverageReport, ContextCoverageSettings } from './tools/contextCoverage.ts';
+export type {
   ContextDuplicateItem,
   ContextDuplicatePair,
   ContextDuplicateReport,
   ContextDuplicatesSettings,
-  ContextHooksOptions,
-  ContextHooksReport,
-  ContextHooksSettings,
-} from './tools/index.ts';
+} from './tools/contextDuplicates.ts';
+export type { ContextHooksOptions, ContextHooksReport, ContextHooksSettings } from './tools/contextHooks.ts';
 export type {
   AiContextSettings,
   ContextFinding,

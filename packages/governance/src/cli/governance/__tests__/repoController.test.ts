@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_GOVERNANCE_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_GOVERNANCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { createGovernanceServices } from '#cli/core/router.ts';
 import { handleCheckDocBudget, handleRepoCommand } from '../repoController.ts';
 

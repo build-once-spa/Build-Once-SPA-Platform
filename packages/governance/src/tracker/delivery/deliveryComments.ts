@@ -1,4 +1,5 @@
-import type { DeliveryTransitionInput, VerificationFloorEvaluation } from '../types/index.ts';
+import type { DeliveryTransitionInput } from '../types/delivery.ts';
+import type { VerificationFloorEvaluation } from '../types/verification.ts';
 
 /** Renders the alert comment posted when post-deploy verification fails. */
 export function formatVerificationFailedComment(input: DeliveryTransitionInput): string {

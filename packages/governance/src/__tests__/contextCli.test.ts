@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_AI_CONTEXT_CONFIG, DEFAULT_GOVERNANCE_CONFIG } from '../config/defaults/index.ts';
-import { mergeGovernanceConfig } from '../config/merge/index.ts';
+import { DEFAULT_AI_CONTEXT_CONFIG, DEFAULT_GOVERNANCE_CONFIG } from '../config/defaults/governanceDefaults.ts';
+import { mergeGovernanceConfig } from '../config/merge/mergeConfig.ts';
 import { dispatchGovernanceCli } from '../index.ts';
 import { cleanup, makeContextRepo } from './contextFixtures.ts';
 

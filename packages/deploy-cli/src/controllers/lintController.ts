@@ -1,8 +1,5 @@
-import { createSuccessfulResponse } from '../constants/index.ts';
-import type {
-  CliCommandEventWithDeps,
-  CliResponseEnvelope,
-} from '../types/index.ts';
+import { createSuccessfulResponse } from '../constants/responses.ts';
+import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
 
 export async function lintController(

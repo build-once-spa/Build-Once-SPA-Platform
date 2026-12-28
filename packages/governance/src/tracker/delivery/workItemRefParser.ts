@@ -1,5 +1,5 @@
 import { extractClosingTicketRefs } from '#pr/prGate.ts';
-import type { WorkItemRef } from '../types/index.ts';
+import type { WorkItemRef } from '../types/taskTracker.ts';
 
 const JIRA_KEY_PATTERN = /^([A-Z][A-Z0-9_]{1,15})-(\d+)$/;
 const GITHUB_FULL_PATTERN = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)#(\d+)$/;

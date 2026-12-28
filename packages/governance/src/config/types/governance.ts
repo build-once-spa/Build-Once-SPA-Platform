@@ -1,6 +1,6 @@
 import type { TargetSpec, TypingStrictnessInput } from '#polyglot/types.ts';
-import type { DocBudgetConfig, RepoScaffoldsConfig } from '#scaffolds/types/index.ts';
-import type { DeliveryConfig } from '#tracker/types/index.ts';
+import type { DocBudgetConfig, RepoScaffoldsConfig } from '#scaffolds/types/scaffold.ts';
+import type { DeliveryConfig } from '#tracker/types/verification.ts';
 import type { ChangesetPolicyConfig, PrPolicyConfig } from './changesetPolicy.ts';
 import type { AiContextInstallConfig, AiContextRulesConfig } from './contextRulesAndInstall.ts';
 import type { AiContextBundleConfig, AiContextCoverageConfig, AiContextDuplicatesConfig, AiContextHooksConfig } from './contextToolsAndVerify.ts';

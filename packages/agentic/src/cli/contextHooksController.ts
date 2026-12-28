@@ -1,8 +1,5 @@
-import {
-  formatContextHooksReport,
-  validateContextHooks,
-  type ContextHooksSettings,
-} from '../context/index.ts';
+import { formatContextHooksReport, validateContextHooks } from '@build-once-spa/governance/context';
+import type { ContextHooksSettings } from '../context/types.ts';
 import { createErr, createOk } from './contextControllerHelpers.ts';
 import type { AgenticCliResponse } from './types.ts';
 

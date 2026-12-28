@@ -5,15 +5,15 @@ import {
   graphQl,
   hasErrors,
 } from './priorityScoreGraphql.ts';
+import type { ResolvedPriorityScorePolicy } from '../types/policy.ts';
 import type {
   BoardItem,
   BoardSnapshot,
   MetricRecord,
   PriorityScoreDrift,
   PriorityScoreMissingSample,
-  ResolvedPriorityScorePolicy,
-  TrackerFetchLike,
-} from '../types/index.ts';
+} from '../types/priorityScore.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 
 /** Mutable counters and drift sink for Priority Score item reconciliation. */
 export interface ItemState {

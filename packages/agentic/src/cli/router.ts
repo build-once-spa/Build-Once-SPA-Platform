@@ -1,4 +1,4 @@
-import { loadGovernanceConfig } from '../context/index.ts';
+import { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import { handleAgenticBudget } from './handlers/budgetController.ts';
 import { handleAgenticConfig } from './handlers/configController.ts';
 import { handleAgenticContext } from './contextController.ts';

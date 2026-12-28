@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_LINT_CONFIG } from '../config/defaults/index.ts';
+import { DEFAULT_LINT_CONFIG } from '../config/defaults/lintDefaults.ts';
 
 function walkRepoFiles(
   rootDir: string,

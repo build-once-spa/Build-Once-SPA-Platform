@@ -1,8 +1,5 @@
-import { DEFAULT_PR_POLICY } from '../config/defaults/index.ts';
-import type {
-  OperationalChecklistDomain,
-  OperationalChecklistPolicyConfig,
-} from '../config/types/index.ts';
+import { DEFAULT_PR_POLICY } from '../config/defaults/changesetDefaults.ts';
+import type { OperationalChecklistDomain, OperationalChecklistPolicyConfig } from '../config/types/changesetPolicy.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import {
   DOMAIN_CHECKLIST_RULES,

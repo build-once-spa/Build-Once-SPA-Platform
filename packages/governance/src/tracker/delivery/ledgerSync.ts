@@ -1,10 +1,5 @@
-import type {
-  DeliveryEvent,
-  VerificationFloor,
-  VerificationFloorEvaluation,
-  VerificationStage,
-  VerificationTier,
-} from '../types/index.ts';
+import type { DeliveryEvent } from '../types/delivery.ts';
+import type { VerificationFloor, VerificationFloorEvaluation, VerificationStage, VerificationTier } from '../types/verification.ts';
 import {
   DEFAULT_VERIFICATION_LEDGER_MARKER,
   evaluateVerificationFloor,

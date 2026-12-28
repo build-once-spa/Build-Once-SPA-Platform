@@ -8,7 +8,7 @@ import type {
   VerificationStage,
   VerificationStatus,
   VerificationTier,
-} from '../types/index.ts';
+} from '../types/verification.ts';
 import {
   DEFAULT_VERIFICATION_LEDGER_MARKER,
   VERIFICATION_FLOORS,

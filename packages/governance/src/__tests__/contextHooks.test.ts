@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_AI_CONTEXT_CONFIG, DEFAULT_GOVERNANCE_CONFIG } from '../config/defaults/index.ts';
-import { mergeGovernanceConfig } from '../config/merge/index.ts';
-import { formatContextHooksReport, validateContextHooks } from '../context/tools/index.ts';
-import type { ContextHooksSettings } from '../context/tools/index.ts';
+import { DEFAULT_AI_CONTEXT_CONFIG, DEFAULT_GOVERNANCE_CONFIG } from '../config/defaults/governanceDefaults.ts';
+import { mergeGovernanceConfig } from '../config/merge/mergeConfig.ts';
+import { formatContextHooksReport, validateContextHooks } from '../context/tools/contextHooks.ts';
+import type { ContextHooksSettings } from '../context/tools/contextHooks.ts';
 
 function tempDir(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'ctx-hooks-'));

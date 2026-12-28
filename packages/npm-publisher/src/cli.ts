@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { runWorkspaceBoundaryLint } from './boundaryLint/runBoundaryLint.ts';
 import { executePublishPlan } from './publishExecutor.ts';
 import { buildPublishPlan } from './publishPlanner.ts';
 import { createRegistryConfig, renderNpmrc } from './registryConfig.ts';
@@ -75,70 +76,64 @@ export async function dispatchPublishCliCommand(
     };
   }
 
+  if (command === 'boundary-lint') {
+    const packagesDir = path.resolve(cwd, getStringFlag(flags, 'packages-dir') || '.');
+    const cacheDir = getStringFlag(flags, 'cache');
+    const report = await runWorkspaceBoundaryLint(packagesDir, {
+      auditTarball: !Boolean(flags['no-tarball']),
+      allowSourceMaps: Boolean(flags['allow-source-maps']),
+      ...(cacheDir !== undefined ? { cacheDir } : {}),
+      ...(context.runner !== undefined ? { runner: context.runner } : {}),
+    });
+
+    return {
+      ok: report.ok,
+      body: {
+        code: report.ok ? 200 : 422,
+        type: report.ok ? 'BOUNDARY_LINT_PASSED' : 'BOUNDARY_LINT_FAILED',
+        message: report.ok ? 'Package boundary & tarball audit passed' : 'One or more packages failed boundary/tarball lint',
+        data: report,
+      },
+    };
+  }
+
   if (command === 'plan' || command === 'publish') {
     const packagesDir = path.resolve(cwd, getStringFlag(flags, 'packages-dir') || '.');
-    const skipRegistryCheck = Boolean(flags['skip-registry-check']);
+    const cacheDir = getStringFlag(flags, 'cache');
+
     const plan = await buildPublishPlan({
       ...registryOpts,
       packagesDir,
-      skipRegistryCheck,
+      skipRegistryCheck: Boolean(flags['skip-registry-check']),
+      ...(Boolean(flags['boundary-lint']) ? { boundaryLint: true } : {}),
+      ...(cacheDir !== undefined ? { cacheDir } : {}),
+      ...(context.runner !== undefined ? { runner: context.runner } : {}),
       ...(context.fetchImpl !== undefined ? { fetchImpl: context.fetchImpl } : {}),
     });
 
     if (command === 'plan') {
       return {
         ok: plan.ok,
-        body: {
-          code: plan.ok ? 200 : 422,
-          type: plan.ok ? 'PUBLISH_PLAN_READY' : 'PUBLISH_PLAN_INVALID',
-          message: plan.ok ? 'Publish plan validated' : 'One or more packages failed validation',
-          data: plan,
-        },
+        body: { code: plan.ok ? 200 : 422, type: plan.ok ? 'PUBLISH_PLAN_READY' : 'PUBLISH_PLAN_INVALID', message: plan.ok ? 'Publish plan validated' : 'One or more packages failed validation', data: plan },
       };
     }
 
-    const report = await executePublishPlan(plan, {
-      dryRun: Boolean(flags['dry-run']),
-      ...(context.runner !== undefined ? { runner: context.runner } : {}),
-    });
+    const report = await executePublishPlan(plan, { dryRun: Boolean(flags['dry-run']), ...(context.runner !== undefined ? { runner: context.runner } : {}) });
     return {
       ok: report.ok,
-      body: {
-        code: report.ok ? 200 : 500,
-        type: report.ok ? 'PUBLISH_COMPLETED' : 'PUBLISH_FAILED',
-        message: report.ok ? 'Publish completed' : 'Publish execution failed',
-        data: report,
-      },
+      body: { code: report.ok ? 200 : 500, type: report.ok ? 'PUBLISH_COMPLETED' : 'PUBLISH_FAILED', message: report.ok ? 'Publish completed' : 'Publish execution failed', data: report },
     };
   }
 
   const isHelp = command === 'help' || command === '--help';
   const helpText = [
-    'Usage: build-once-spa-publish <command> [options]',
-    '',
-    'Commands:',
-    '  plan          Discover, topologically sort, validate, and diff packages against an injected npm registry',
-    '  publish       Execute an idempotent topological npm publish against an injected npm registry',
-    '  render-npmrc  Emit a scoped .npmrc referencing an injectable registry URL & token env variable',
-    '',
-    'Options:',
-    '  --packages-dir <dir>     Package root or multi-package directory (default: .)',
-    '  --registry <url>         Injectable npm registry URL (or NPM_REGISTRY_URL)',
-    '  --scope <@scope>         Optional npm scope routing (e.g. @openclient)',
-    '  --tag <dist-tag>         npm dist-tag (default: latest)',
-    '  --access <mode>          public | restricted (default: public)',
-    '  --auth-token-env <NAME>  Env var holding registry token (default: NPM_TOKEN)',
-    '  --dry-run                Run npm publish --dry-run',
-    '  --skip-registry-check    Plan without querying remote registry metadata',
+    'Usage: build-once-spa-publish <plan|publish|boundary-lint|render-npmrc> [options]',
+    'Options: --packages-dir <dir> --registry <url> --scope <@scope> --tag <tag> --access <public|restricted> --auth-token-env <ENV> --dry-run --skip-registry-check --boundary-lint --cache <dir>',
   ].join('\n');
 
   return {
     ok: isHelp,
     rawText: helpText,
-    body: {
-      code: isHelp ? 200 : 400,
-      type: isHelp ? 'CLI_HELP' : 'UNKNOWN_COMMAND',
-      message: isHelp ? 'CLI usage' : `Unknown command: ${command}`,
-    },
+    body: { code: isHelp ? 200 : 400, type: isHelp ? 'CLI_HELP' : 'UNKNOWN_COMMAND', message: isHelp ? 'CLI usage' : `Unknown command: ${command}` },
   };
 }

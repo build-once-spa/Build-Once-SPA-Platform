@@ -1,14 +1,9 @@
 import type { BrowserSmokeEngine } from '../browserSmoke.ts';
-import {
-  createFailedResponse,
-  createSuccessfulResponse,
-} from '../constants/index.ts';
-import type {
-  CliCommandEventWithDeps,
-  CliResponseEnvelope,
-} from '../types/index.ts';
-import { MAX_VERIFY_RETRY_ATTEMPTS, VERIFY_PLATFORMS } from '../verify/index.ts';
-import type { VerifyPlatform } from '../verify/index.ts';
+import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
+import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
+import { MAX_VERIFY_RETRY_ATTEMPTS } from '../verify/manifestRetry.ts';
+import { VERIFY_PLATFORMS } from '../verify/platforms.ts';
+import type { VerifyPlatform } from '../verify/types.ts';
 import { getOptionalFlag, getRequiredFlag } from './flagUtils.ts';
 
 function isVerifyPlatform(value: string): value is VerifyPlatform {

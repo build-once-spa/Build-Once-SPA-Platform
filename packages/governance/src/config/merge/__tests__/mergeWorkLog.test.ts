@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_WORK_LOG_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_WORK_LOG_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { mergeWorkLogPolicy } from '../mergeWorkLog.ts';
 
 describe('mergeWorkLogPolicy', () => {

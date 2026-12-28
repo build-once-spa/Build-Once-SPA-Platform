@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 import ts from 'typescript';
-import { DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { runV249StructureChecks } from '../v249Checks.ts';
 
 const tempDirs: string[] = [];

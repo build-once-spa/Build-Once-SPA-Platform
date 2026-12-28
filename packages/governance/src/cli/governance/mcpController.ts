@@ -1,14 +1,12 @@
 import readline from 'node:readline';
+import { handleGovMcpMessage, type GovMcpDispatcher, type JsonRpcRequest } from '#mcp/govMcpServer.ts';
 import {
   GOV_MCP_TASK_CLASSES,
-  handleGovMcpMessage,
   isGovMcpTaskClass,
   listGovMcpToolsForTaskClass,
   measureGovMcpSchemaBudget,
-  type GovMcpDispatcher,
   type GovMcpTaskClass,
-  type JsonRpcRequest,
-} from '#mcp/index.ts';
+} from '#mcp/govMcpTools.ts';
 import { getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';

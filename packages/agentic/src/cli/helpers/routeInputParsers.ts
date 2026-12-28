@@ -8,7 +8,7 @@ import type {
   PoolQuotaStatus,
   QuotaPoolSnapshot,
   ResolvedAgentRoute,
-} from '#agentic/router/index';
+} from '#agentic/router/types';
 
 export function parseRoleTier(raw: string | undefined): AgentRoleTier | null {
   if (raw === 'planner' || raw === 'executor' || raw === 'mechanical') return raw;

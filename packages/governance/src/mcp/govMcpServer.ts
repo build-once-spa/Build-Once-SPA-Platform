@@ -1,5 +1,5 @@
-import { readGovernanceEnv } from '#config/defaults/index.ts';
-import type { GovernanceCliResponse } from '../cli/index.ts';
+import { readGovernanceEnv } from '#config/defaults/envDefaults.ts';
+import type { GovernanceCliResponse } from '../cli/core/types.ts';
 import {
   buildToolArgv,
   listGovMcpToolsForTaskClass,

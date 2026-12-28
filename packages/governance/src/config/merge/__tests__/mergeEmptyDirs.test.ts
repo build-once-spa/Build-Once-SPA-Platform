@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_EMPTY_DIRS_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_EMPTY_DIRS_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { mergeEmptyDirsConfig } from '../mergeEmptyDirs.ts';
 
 describe('mergeEmptyDirsConfig', () => {

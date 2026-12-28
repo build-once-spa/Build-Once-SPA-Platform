@@ -4,7 +4,7 @@ import {
   DEFAULT_DEPENDENCY_DEPTH_CONFIG,
   DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
-} from '#config/defaults/index.ts';
+} from '#config/defaults/lintDefaults.ts';
 import {
   mergeDependencyDepthConfig,
   mergeDirectoryLandingReadmesConfig,

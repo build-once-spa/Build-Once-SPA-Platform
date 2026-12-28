@@ -1,8 +1,4 @@
-import type {
-  FreedomInput,
-  RoutingPolicy,
-  RoutingPolicyOverride,
-} from '#agentic/router/index';
+import type { FreedomInput, RoutingPolicy, RoutingPolicyOverride } from '#agentic/router/types';
 import {
   parseFreedomTier,
   parseRoleTier,

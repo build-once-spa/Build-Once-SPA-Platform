@@ -1,10 +1,11 @@
-import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/index.ts';
-import type { ResolvedGovernanceConfig } from '#config/types/index.ts';
+import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
+import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { createGitHubTrackerAdapter } from '../adapters/githubAdapter.ts';
 import type { ParentRollupMutationAuth } from '../audit/parentRollup.ts';
 import { syncParentIssue } from '../audit/syncParentIssue.ts';
 import { DELIVERY_LABEL_SPECS } from '../delivery/deliveryConstants.ts';
-import type { ParentSyncResult, ResolvedBoardSyncPolicy, TrackerFetchLike } from '../types/index.ts';
+import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
+import type { ParentSyncResult, TrackerFetchLike } from '../types/tracker.ts';
 import { boardRestCall, listAllRepoIssues } from './boardReconcilerHelpers.ts';
 import { planDeliveryParity, resolveBoardSyncPolicy } from './boardSyncPolicy.ts';
 import { resolveProjectBoardTokens } from './deliveryParityScan.ts';

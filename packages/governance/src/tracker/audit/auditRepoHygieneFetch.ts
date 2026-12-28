@@ -1,4 +1,4 @@
-import type { GitHubTokenProvider, TrackerFetchLike } from '../types/index.ts';
+import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 
 /** Per-repository hygiene compliance record returned by `auditRepoHygiene` (`PM-004`, `RFC-001 §10.4`). */
 export interface RepoHygieneRecord {

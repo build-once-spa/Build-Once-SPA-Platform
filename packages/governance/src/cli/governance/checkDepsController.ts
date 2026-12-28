@@ -1,6 +1,6 @@
-import type { DependencyDepthMode, LintDependencyDepthConfig } from '#config/types/index.ts';
+import type { DependencyDepthMode, LintDependencyDepthConfig } from '#config/types/dependencyDepthPolicy.ts';
 import { analyzeWorkspaceDependencyDepth } from '#lint/dependencyDepthCheck.ts';
-import { formatDependencyDepthMarkdown, formatDependencyDepthTable } from '#lint/dependencyDepth/index.ts';
+import { formatDependencyDepthMarkdown, formatDependencyDepthTable } from '#lint/dependencyDepth/dependencyDepthFormat.ts';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';

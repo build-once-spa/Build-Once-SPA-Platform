@@ -2,8 +2,8 @@ import type {
   ResolvedLintEmptyDirsConfig,
   ResolvedLintSiblingPathsConfig,
   ResolvedLintStrictHygieneConfig,
-} from '../types/index.ts';
-import type { ResolvedGovernanceConfig } from '../types/index.ts';
+} from '../types/lintPolicy.ts';
+import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 import { DEFAULT_STRUCTURE_CONFIG } from './structureDefaults.ts';
 
 export {

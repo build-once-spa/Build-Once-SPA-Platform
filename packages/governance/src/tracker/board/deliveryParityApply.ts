@@ -1,10 +1,7 @@
 import { DELIVERY_LABEL_SPECS } from '../delivery/deliveryConstants.ts';
-import type {
-  DeliveryParityDrift,
-  IssueRecord,
-  ResolvedBoardSyncPolicy,
-  TrackerFetchLike,
-} from '../types/index.ts';
+import type { DeliveryParityDrift, IssueRecord } from '../types/deliveryParity.ts';
+import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import { planDeliveryParity } from './boardSyncPolicy.ts';
 import { graphQl, rest, STATUS_MUTATION } from './deliveryParityGraphql.ts';
 

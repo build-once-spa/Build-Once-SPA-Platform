@@ -1,5 +1,6 @@
 import type { ChangesetFileDiff } from '../changeset/types.ts';
-import type { ResolvedGovernanceConfig, VisualEvidenceSurfaceConfig } from '../config/types/index.ts';
+import type { VisualEvidenceSurfaceConfig } from '../config/types/changesetPolicy.ts';
+import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 
 const AUTO_SURFACE_RE = /^(?:examples|apps)\/([^/]+)\//i;

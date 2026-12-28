@@ -1,5 +1,5 @@
 import type * as TsModule from 'typescript';
-import type { ResolvedLintUpwardImportDepthConfig } from '#config/types/index.ts';
+import type { ResolvedLintUpwardImportDepthConfig } from '#config/types/encapsulationPolicy.ts';
 import { checkSubpathAbsoluteImports, type SubpathImportsCheckOptions } from '#lint/v249/subpathImportsCheck.ts';
 import { ENCAPSULATION_MODES, ENCAPSULATION_RULE_IDS } from './constants.ts';
 import { resolveTargetTsFiles } from './newFilesResolver.ts';

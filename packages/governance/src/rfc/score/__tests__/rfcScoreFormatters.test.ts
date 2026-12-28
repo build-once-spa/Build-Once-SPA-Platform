@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { RfcScoreReport } from '#rfc/types/index.ts';
+import type { RfcScoreReport } from '#rfc/types/score.ts';
 import { formatRfcScoreMarkdown, formatRfcScoreSarif, RFC_SCORE_COMMENT_MARKER } from '../rfcScoreFormatters.ts';
 
 describe('rfcScoreFormatters', () => {

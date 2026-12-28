@@ -1,8 +1,9 @@
 import type { ChangesetReport } from '#changeset/index.ts';
 import type { CoverageGateReport } from '#coverage-gate/coverageGate.ts';
 import type { RfcLintReport } from '#lint/rfcLint.ts';
-import type { PrGateReport, RepoQualityContractResult } from '#pr/index.ts';
-import type { RfcScoreReport } from '#rfc/types/index.ts';
+import type { RepoQualityContractResult } from '#pr/prContract.ts';
+import type { PrGateReport } from '#pr/prGate.ts';
+import type { RfcScoreReport } from '#rfc/types/score.ts';
 
 /** Formats `build-once-gov lint --compact` as 1 line on pass or delta-only violations on failure. */
 export function formatCompactLint(report: RfcLintReport): string {

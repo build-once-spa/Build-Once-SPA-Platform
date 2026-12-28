@@ -1,15 +1,12 @@
+import { evaluateTelemetryAdvisories } from '#agentic/observability/telemetryAdvisories';
 import {
-  TelemetryValidationError,
-  evaluateTelemetryAdvisories,
   readSessionTelemetryLedger,
   renderSessionPrSummary,
   resolveTelemetryLedgerPath,
   summarizeSessionTelemetry,
-} from '#agentic/observability/index';
-import {
-  handleObserveRecordSubcommand,
-  parseOptionalNonNegNumber,
-} from './helpers/index.ts';
+} from '#agentic/observability/telemetryLedger';
+import { TelemetryValidationError } from '#agentic/observability/telemetryValidator';
+import { handleObserveRecordSubcommand, parseOptionalNonNegNumber } from './helpers/observeRecordAction.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const SUBCOMMANDS = ['record', 'summary', 'pr-summary'] as const;

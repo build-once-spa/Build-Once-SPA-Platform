@@ -1,5 +1,5 @@
 import type * as TsModule from 'typescript';
-import type { ResolvedLintStructureConfig } from '#config/types/index.ts';
+import type { ResolvedLintStructureConfig } from '#config/types/structurePolicy.ts';
 import { checkModuleExports } from './moduleExportsCheck.ts';
 import { checkUnusedExports } from './unusedExportsCheck.ts';
 import { checkUnusedImports } from './unusedImportsCheck.ts';

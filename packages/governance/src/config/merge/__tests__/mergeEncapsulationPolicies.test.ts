@@ -5,7 +5,7 @@ import {
   DEFAULT_MODULE_EXPORTS_CONFIG,
   DEFAULT_UNUSED_SYMBOLS_CONFIG,
   DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG,
-} from '#config/defaults/index.ts';
+} from '#config/defaults/encapsulationDefaults.ts';
 import {
   mergeGranularImportsConfig,
   mergeModuleExportsConfig,

@@ -1,5 +1,6 @@
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
-import type { KeyedWorkItemRef, TrackerFetchLike, WorkItemNode, WorkItemRef } from '../types/index.ts';
+import type { KeyedWorkItemRef, WorkItemNode, WorkItemRef } from '../types/taskTracker.ts';
+import type { TrackerFetchLike } from '../types/tracker.ts';
 import { adfToText, isJiraClosedStatus, type JiraStatusShape } from './jiraAdf.ts';
 
 /** Normalized Jira Cloud REST v3 issue payload. */

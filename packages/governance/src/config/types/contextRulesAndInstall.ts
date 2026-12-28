@@ -1,4 +1,4 @@
-import type { ContextHarnessInstallTarget } from '#context/install/index.ts';
+import type { ContextHarnessInstallTarget } from '#context/install/types.ts';
 
 /** Scope of a rule-symbol registry record (`global`, repo-workspace, or pinned org manifest). */
 export type ContextRuleScope = 'global' | 'workspace' | 'org';

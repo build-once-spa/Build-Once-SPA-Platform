@@ -1,6 +1,6 @@
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '#polyglot/types.ts';
-import type { RepoScaffoldsConfig } from '#scaffolds/types/index.ts';
-import type { VerificationFloor } from '#tracker/types/index.ts';
+import type { RepoScaffoldsConfig } from '#scaffolds/types/scaffold.ts';
+import type { VerificationFloor } from '#tracker/types/verification.ts';
 import type { GovernancePresetName } from './governance.ts';
 import type { PriorityScoreConfig, ProjectBoardSyncConfig } from './ticketSync.ts';
 import type {

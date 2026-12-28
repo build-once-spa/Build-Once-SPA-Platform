@@ -1,11 +1,8 @@
 import { resolveTargetSpec } from '#polyglot/targetMatrix.ts';
-import { DEFAULT_DELIVERY_STATUS_MAPPING } from '#tracker/board/index.ts';
-import type {
-  GovernanceConfig,
-  PriorityScoreConfig,
-  ProjectBoardSyncConfig,
-  ResolvedGovernanceConfig,
-} from '../types/index.ts';
+import { DEFAULT_DELIVERY_STATUS_MAPPING } from '#tracker/board/boardSyncPolicy.ts';
+import type { GovernanceConfig } from '../types/governance.ts';
+import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
+import type { PriorityScoreConfig, ProjectBoardSyncConfig } from '../types/ticketSync.ts';
 import { mergeAiContext } from './mergeAiContext.ts';
 import { mergeLintConfig } from './mergeLint.ts';
 import { dedupeStrings, mergePrPolicy } from './mergePrPolicy.ts';

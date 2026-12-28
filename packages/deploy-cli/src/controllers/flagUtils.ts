@@ -1,4 +1,4 @@
-import type { CliFlags } from '../types/index.ts';
+import type { CliFlags } from '../types/dependencies.ts';
 
 export function getRequiredFlag(flags: CliFlags, key: string): string | null {
   const value = flags[key];

@@ -1,10 +1,7 @@
-import type {
-  GovernanceConfig,
-  LintSiblingPathsConfig,
-  LintStrictHygieneConfig,
-  LintStructureConfig,
-  ResolvedGovernanceConfig,
-} from '../types/index.ts';
+import type { GovernanceConfig } from '../types/governance.ts';
+import type { LintSiblingPathsConfig, LintStrictHygieneConfig } from '../types/lintPolicy.ts';
+import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
+import type { LintStructureConfig } from '../types/structurePolicy.ts';
 import { mergeEmptyDirsConfig } from './mergeEmptyDirs.ts';
 import {
   mergeGranularImportsConfig,
@@ -111,6 +108,10 @@ function mergeStructureConfig(
     clickableReferences: override.clickableReferences ?? base.clickableReferences,
     explicitMergeQueues: override.explicitMergeQueues ?? base.explicitMergeQueues,
     livingVisualDocs: override.livingVisualDocs ?? base.livingVisualDocs,
+    explicitPackageBoundaries: override.explicitPackageBoundaries ?? base.explicitPackageBoundaries,
+    cleanNpmTarball: override.cleanNpmTarball ?? base.cleanNpmTarball,
+    noUnnecessaryJsFiles: override.noUnnecessaryJsFiles ?? base.noUnnecessaryJsFiles,
+    jsFileAllowlist: dedupeStrings(base.jsFileAllowlist, override.jsFileAllowlist),
     sourceRoots: override.sourceRoots ?? base.sourceRoots,
     allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
     allowedDirs: dedupeStrings(base.allowedDirs, override.allowedDirs),

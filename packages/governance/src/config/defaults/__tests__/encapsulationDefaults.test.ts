@@ -46,6 +46,8 @@ describe('encapsulationDefaults', () => {
       checkNoWildcardReexport: true,
       checkStrictTypeOnlyImports: true,
       checkNoSelfBarrelImport: true,
+      checkNoUndeclaredBarrelFile: false,
+      checkNoInternalBarrelImport: false,
       allowlist: [],
     });
   });

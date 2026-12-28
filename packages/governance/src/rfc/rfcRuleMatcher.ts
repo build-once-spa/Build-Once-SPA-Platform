@@ -63,6 +63,10 @@ const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
   ['RFC-004-EXPLICIT-INSTRUCTIONS-AND-MERGE-QUEUES', 'explicit-merge-queue'],
   ['RFC-004-CLICKABLE-REFERENCE-HYGIENE', 'clickable-reference-hygiene'],
   ['RFC-005-LIVING-VISUAL-DOCS', 'living-visual-docs'],
+  ['RFC-001-NO-INTERNAL-BARRELS', 'no-internal-barrels'],
+  ['RFC-001-EXPLICIT-PACKAGE-BOUNDARIES', 'explicit-package-boundaries'],
+  ['RFC-001-CLEAN-NPM-TARBALL', 'clean-npm-tarball'],
+  ['RFC-001-NO-UNNECESSARY-JS-FILES', 'no-unnecessary-js-files'],
   ['RFC-001-MODULARITY-CEILING', 'max-loc-hard'],
   ['RFC-001-MODULARITY-TARGET', 'max-loc-soft'],
 ];

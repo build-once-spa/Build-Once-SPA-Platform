@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_RFC_SOURCE_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_RFC_SOURCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { FALLBACK_RFC_MANIFEST, parseManifestJson } from '../rfcFallbackManifest.ts';
 
 describe('rfcFallbackManifest', () => {

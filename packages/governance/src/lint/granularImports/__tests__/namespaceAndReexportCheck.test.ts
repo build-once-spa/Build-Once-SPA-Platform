@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
-import { DEFAULT_GRANULAR_IMPORTS_CONFIG } from '#config/defaults/index.ts';
+import { DEFAULT_GRANULAR_IMPORTS_CONFIG } from '#config/defaults/encapsulationDefaults.ts';
 import { checkNamespaceAndReexportInFile } from '../namespaceAndReexportCheck.ts';
 
 describe('checkNamespaceAndReexportInFile', () => {

@@ -1,4 +1,5 @@
-import type { GovernanceConfig, ResolvedGovernanceConfig } from '../types/index.ts';
+import type { GovernanceConfig } from '../types/governance.ts';
+import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
 const ALLOWED_KEYS = new Set(['verbosity', 'delimiter', 'requireScriptLinks']);
 

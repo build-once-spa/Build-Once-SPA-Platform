@@ -4,7 +4,7 @@ import type {
   DeliveryState,
   DeliveryTransitionInput,
   DeliveryTransitionPlan,
-} from '../types/index.ts';
+} from '../types/delivery.ts';
 import {
   formatLiveVerifiedComment,
   formatPendingTierComment,

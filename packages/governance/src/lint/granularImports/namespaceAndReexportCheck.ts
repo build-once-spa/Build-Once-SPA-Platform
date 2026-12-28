@@ -1,5 +1,5 @@
 import type * as TsModule from 'typescript';
-import type { ResolvedLintGranularImportsConfig } from '#config/types/index.ts';
+import type { ResolvedLintGranularImportsConfig } from '#config/types/encapsulationPolicy.ts';
 import { GRANULAR_CHECK_TAGS, GRANULAR_RULE_ID } from './constants.ts';
 
 function matchesAllowPattern(specifier: string, allowlist: readonly string[]): boolean {

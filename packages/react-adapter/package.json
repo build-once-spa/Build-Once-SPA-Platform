@@ -14,7 +14,12 @@
   },
   "files": [
     "dist",
-    "src"
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { buildPreviewSteps, buildReleaseSteps } from './deploy/index.ts';
+import { buildPreviewSteps } from './deploy/previewPlan.ts';
+import { buildReleaseSteps } from './deploy/releasePlan.ts';
 
 export type DeployMode = 'preview' | 'release';
 

@@ -1,13 +1,12 @@
 import path from 'node:path';
-import {
-  resolveHarnessInstallTarget,
-  resolveRegistryInstallPath,
-  type ContextInstallFileSpec,
-  type ContextInstallPlan,
-  type ContextInstallRoots,
-  type ResolvedAiContextInstallConfig,
-} from '#agentic/context/index';
-import { isProtectedHarnessSettingsPath } from '#agentic/harnessConfig/index';
+import { resolveHarnessInstallTarget, resolveRegistryInstallPath } from '@build-once-spa/governance/context';
+import type {
+  ContextInstallFileSpec,
+  ContextInstallPlan,
+  ContextInstallRoots,
+  ResolvedAiContextInstallConfig,
+} from '#agentic/context/types';
+import { isProtectedHarnessSettingsPath } from '#agentic/harnessConfig/protectedBoundary';
 
 export function expandInstallTargetPath(rawPath: string, roots: ContextInstallRoots, defaultBase: string): string {
   if (rawPath === '~' || rawPath.startsWith('~/')) {

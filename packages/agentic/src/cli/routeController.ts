@@ -1,7 +1,5 @@
-import {
-  resolveAgentTarget,
-  type TaskProfile,
-} from '../router/index.ts';
+import { resolveAgentTarget } from '../router/resolveAgentTarget.ts';
+import type { TaskProfile } from '../router/types.ts';
 import {
   formatCompactRouteText,
   formatRouteText,
@@ -9,9 +7,9 @@ import {
   parseFreedomFlag,
   parseQuotaPoolSnapshot,
   parseRoleTier,
-  parseRoutingPolicy,
   readJsonArgUnknown,
-} from './helpers/index.ts';
+} from './helpers/routeInputParsers.ts';
+import { parseRoutingPolicy } from './helpers/routePolicyParser.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 function getStringFlag(flags: AgenticCliFlags, key: string): string | undefined {

@@ -1,10 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_SIBLING_PATHS_CONFIG } from '../config/defaults/index.ts';
-import type {
-  LintSiblingPathsConfig,
-  ResolvedLintSiblingPathsConfig,
-} from '../config/types/index.ts';
+import { DEFAULT_SIBLING_PATHS_CONFIG } from '../config/defaults/lintDefaults.ts';
+import type { LintSiblingPathsConfig, ResolvedLintSiblingPathsConfig } from '../config/types/lintPolicy.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 
 export { DEFAULT_SIBLING_PATHS_CONFIG };

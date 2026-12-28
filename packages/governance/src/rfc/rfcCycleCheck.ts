@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_LINT_CONFIG } from '../config/defaults/index.ts';
+import { DEFAULT_LINT_CONFIG } from '../config/defaults/lintDefaults.ts';
 import {
   detectWorkspacePackageCycles,
   findCyclesInGraph,
