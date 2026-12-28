@@ -14,10 +14,10 @@ export function injectDependencies(
     );
   }
 
-  return async function _injectDependencies(
+  return async (
     event: CliCommandEvent,
     next: CliMiddlewareNext,
-  ) {
+  ) => {
     const dependencies = await getDependencies(event);
 
     return next({

@@ -12,6 +12,7 @@ import type { ResolvedLintStructureConfig } from '../config/types/structurePolic
 import { resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
 import { checkWorkspaceDependencyDepth } from './dependencyDepthCheck.ts';
 import { runEncapsulationChecks } from './encapsulation/encapsulationRunner.ts';
+import { resolveNewlyAddedTsFiles } from './encapsulation/newFilesResolver.ts';
 import { runGranularImportsChecks } from './granularImports/granularImportsRunner.ts';
 import { checkEmptyDirectories } from './emptyDirCheck.ts';
 import { lintSingleFile, type ResolvedLintRules } from './lintFileScanner.ts';
@@ -61,14 +62,10 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
   }
 
   const baseForbidden = options.forbiddenImports ?? DEFAULT_LINT_CONFIG.forbiddenImports;
-  const forbiddenImports = options.noFrameworks
-    ? [...new Set([...baseForbidden, 'react', 'vue'])]
-    : [...baseForbidden];
-
   const rules: ResolvedLintRules = {
     skipDirs: new Set(options.skipDirs ?? DEFAULT_LINT_CONFIG.skipDirs),
     allowedCastFiles: new Set(options.allowedCastFiles ?? DEFAULT_LINT_CONFIG.allowedCastFiles),
-    forbiddenImports,
+    forbiddenImports: options.noFrameworks ? [...new Set([...baseForbidden, 'react', 'vue'])] : [...baseForbidden],
     platformDirs: options.boundaryDirs?.platform ?? DEFAULT_LINT_CONFIG.boundaryDirs.platform,
     selectorDirs: options.boundaryDirs?.selectors ?? DEFAULT_LINT_CONFIG.boundaryDirs.selectors,
     controllerDirs: options.boundaryDirs?.controllers ?? DEFAULT_LINT_CONFIG.boundaryDirs.controllers,
@@ -80,7 +77,12 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
 
   const tsMod = (await import('typescript')).default;
   const files = collectTsFiles(rootDir, rules.skipDirs);
-  const perFile = files.map((file) => lintSingleFile(tsMod, file, rootDir, rules));
+  const fnCfg = options.functions;
+  const newFunctionFiles = fnCfg && fnCfg.mode !== 'off' && fnCfg.newFilesStrictness !== undefined
+    ? new Set(fnCfg.newFiles !== undefined ? fnCfg.newFiles.map((f) => path.resolve(rootDir, f)) : resolveNewlyAddedTsFiles(rootDir, fnCfg.baseRef ?? 'origin/main', files))
+    : undefined;
+
+  const perFile = files.map((file) => lintSingleFile(tsMod, file, rootDir, newFunctionFiles ? { ...rules, newFunctionFiles } : rules));
   const violations = perFile.flatMap((r) => r.violations);
   const warnings: string[] = perFile.flatMap((r) => r.warnings);
 

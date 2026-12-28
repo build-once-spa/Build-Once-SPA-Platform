@@ -91,6 +91,7 @@ export const DEFAULT_STRICT_HYGIENE_CONFIG: ResolvedLintStrictHygieneConfig = {
 export const DEFAULT_FUNCTIONS_CONFIG: ResolvedLintFunctionsConfig = {
   mode: 'off',
   strictness: 0.75,
+  baseRef: 'origin/main',
   allowedCases: {
     classMethods: true,
     generators: true,

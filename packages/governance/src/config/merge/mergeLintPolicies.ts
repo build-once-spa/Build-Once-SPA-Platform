@@ -47,10 +47,16 @@ export const mergeFunctionsConfig = (
   override?: LintFunctionsConfig,
 ): ResolvedGovernanceConfig['lint']['functions'] => {
   if (!override) return base;
+  const newFilesStrictness = override.newFilesStrictness ?? base.newFilesStrictness;
+  const baseRef = override.baseRef ?? base.baseRef;
+  const newFiles = override.newFiles ?? base.newFiles;
 
   return {
     mode: override.mode ?? base.mode,
     strictness: override.strictness ?? base.strictness,
+    ...(newFilesStrictness !== undefined ? { newFilesStrictness } : {}),
+    ...(baseRef !== undefined ? { baseRef } : {}),
+    ...(newFiles !== undefined ? { newFiles } : {}),
     allowedCases: {
       classMethods: override.allowedCases?.classMethods ?? base.allowedCases.classMethods,
       generators: override.allowedCases?.generators ?? base.allowedCases.generators,

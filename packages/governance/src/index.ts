@@ -16,7 +16,7 @@ export { handleGovMcpMessage, type GovMcpDispatcher, type JsonRpcRequest, type J
 export {
   createContinuousQuantizer, createUniformQuantizer,
   type ContinuousBand, type ContinuousQuantizer, type ContinuousQuantizerSpec,
-} from './metrics/continuousQuantizer.ts';
+} from '@build-once-spa/math/quantize';
 export {
   GOV_MCP_TASK_CLASSES, GOV_MCP_TOOLS, isGovMcpTaskClass, listGovMcpToolsForTaskClass,
   measureGovMcpSchemaBudget, type GovMcpTaskClass, type GovMcpToolSchema,

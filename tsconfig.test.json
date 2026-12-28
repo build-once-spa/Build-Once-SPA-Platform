@@ -21,6 +21,7 @@
     "packages/contracts/**",
     "packages/deploy-cli/**",
     "packages/governance/**",
+    "packages/math/**",
     "packages/npm-publisher/**",
     "packages/runtime-base-path/**",
     "packages/client-router/**",

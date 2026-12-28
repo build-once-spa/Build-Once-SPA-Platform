@@ -1,7 +1,7 @@
 import type * as TsModule from 'typescript';
 import type { ResolvedLintFunctionsConfig } from '#config/types/lintPolicy.ts';
 import { isAllowedLintFile } from '#lint/lintPathUtils.ts';
-import { createContinuousQuantizer } from '#metrics/continuousQuantizer.ts';
+import { createContinuousQuantizer } from '@build-once-spa/math/quantize';
 import { isLineAllowed, matchesGlobPatterns } from '#rfc/rfcRuleMatcher.ts';
 
 const RULE_ID = 'RFC-001-PREFER-ARROW-FUNCTIONS';
@@ -64,6 +64,7 @@ export const checkPreferArrowFunctions = (
   text: string,
   relPath: string,
   policy: ResolvedLintFunctionsConfig,
+  isNewFile?: boolean,
 ): string[] => {
   if (policy.mode === 'off') return [];
   const allowedFiles = new Set(policy.allowedFiles);
@@ -75,7 +76,17 @@ export const checkPreferArrowFunctions = (
     return [];
   }
 
-  const tiers = resolveArrowStrictnessTiers(policy.strictness);
+  const normRel = relPath.replace(/\\/g, '/');
+  const isTargetNewFile =
+    isNewFile ??
+    (policy.newFiles !== undefined &&
+      policy.newFiles.some((entry) => entry.replace(/\\/g, '/').replace(/^\.\//, '') === normRel));
+  const effectiveStrictness =
+    isTargetNewFile && policy.newFilesStrictness !== undefined
+      ? Math.max(policy.strictness, policy.newFilesStrictness)
+      : policy.strictness;
+
+  const tiers = resolveArrowStrictnessTiers(effectiveStrictness);
   if (tiers.size === 1 && tiers.has('advisory')) return [];
 
   const lines = text.split('\n');
@@ -109,14 +120,14 @@ export const checkPreferArrowFunctions = (
       if (!exemptByCase) {
         if (ts.isFunctionExpression(node) && tiers.has('expressions')) {
           hits.push(
-            `${relPath}:${lineNum}: prefer lexical arrow function over function expression (strictness=${policy.strictness}; ${RULE_ID})`,
+            `${relPath}:${lineNum}: prefer lexical arrow function over function expression (strictness=${effectiveStrictness}; ${RULE_ID})`,
           );
         } else if (ts.isFunctionDeclaration(node)) {
           const exported = isExportedDeclaration(ts, node);
           const trigger = exported ? tiers.has('exported-declarations') : tiers.has('internal-declarations');
           if (trigger) {
             hits.push(
-              `${relPath}:${lineNum}: prefer \`const fn = (...) => ...\` over function declaration (strictness=${policy.strictness}; ${RULE_ID})`,
+              `${relPath}:${lineNum}: prefer \`const fn = (...) => ...\` over function declaration (strictness=${effectiveStrictness}; ${RULE_ID})`,
             );
           }
         }

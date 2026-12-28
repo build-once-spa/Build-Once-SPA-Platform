@@ -61,4 +61,21 @@ describe('lint/v254 preferArrowFunctionsCheck', () => {
     assert.equal(runOnCode(suppressed, { strictness: 0.75 }).length, 0);
     assert.equal(runOnCode('export function a(): number { return 1; }', { mode: 'off', strictness: 1.0 }).length, 0);
   });
+
+  it('applies Math.max(strictness, newFilesStrictness) on new files while preserving existing strictness and allowedCases', () => {
+    const sample = [
+      'export class CardElement { connectedCallback(): void {} }',
+      'export function* streamIds(): Iterable<number> { yield 1; }',
+      'export function publicHelper(x: number): number { return x + 1; }',
+      'export function handleClick(this: { id: string }): string { return this.id; }',
+    ].join('\n');
+
+    assert.equal(runOnCode(sample, { strictness: 0.25, newFilesStrictness: 1.0, newFiles: ['src/new.ts'] }, 'src/old.ts').length, 0);
+    const newHits = runOnCode(sample, { strictness: 0.25, newFilesStrictness: 1.0, newFiles: ['src/new.ts'] }, 'src/new.ts');
+    assert.equal(newHits.length, 2);
+    assert.ok(newHits.every((hit) => hit.includes('strictness=1')));
+    const capped = runOnCode(sample, { strictness: 0.75, newFilesStrictness: 0.25, newFiles: ['src/new.ts'] }, 'src/new.ts');
+    assert.equal(capped.length, 1);
+    assert.ok(capped[0]?.includes('strictness=0.75'));
+  });
 });

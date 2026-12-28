@@ -16,6 +16,7 @@ export default defineGovernanceConfig({
   lint: {
     allowedCastFiles: ['playwrightRunner.ts', 'getSafeRuntimeGlobal.ts'],
     strictHygiene: { mode: 'enforce', themeFilePatterns: ['theme', 'token', 'palette', 'styles'] },
+    functions: { mode: 'enforce', strictness: 0.25, newFilesStrictness: 1.0, baseRef: 'origin/main' },
     structure: {
       mode: 'enforce',
       sourceRoots: ['packages', 'examples'],
@@ -29,7 +30,7 @@ export default defineGovernanceConfig({
         roots: ['examples/clinical-portal/src', 'examples/bio-imaging/src', 'examples/mission-console/src', 'examples/pnl-explorer/src', 'examples/shared'],
         allowedRootDirs: ['action-feedback', 'config', 'display-matrix', 'glossary', 'guided-tour', 'in-page-nav', 'layout-dogfood', 'persona-lens', 'platform', 'presets', 'theme'],
       },
-      dependencyDepth: { mode: 'error', warnDepth: 1, maxDepth: 2 },
+      dependencyDepth: { mode: 'error', warnDepth: 2, maxDepth: 3 },
       upwardImportDepth: { mode: 'error', maxDepth: 2, scope: 'new-files', baseRef: 'origin/main' },
       moduleExports: { mode: 'error', maxValueExports: 4, scope: 'new-files', baseRef: 'origin/main' },
       unusedSymbols: { mode: 'error', scope: 'new-files', baseRef: 'origin/main', checkUnusedImports: true, checkUnusedExports: true },

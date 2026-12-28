@@ -37,7 +37,7 @@ function parseJsonRpcRequest(line: string): JsonRpcRequest | null {
 
 /** Creates the `build-once-gov mcp [--task-class <cls>] [--describe]` CLI handler. */
 export function createMcpCommandHandler(dispatch: GovMcpDispatcher) {
-  return async function handleMcp(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+  return async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
     const rawClass = getOptionalFlag(event.flags, 'task-class') ?? 'code-and-unit-test';
     if (!isGovMcpTaskClass(rawClass)) {
       return createGovFailure(

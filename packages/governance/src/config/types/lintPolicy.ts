@@ -87,6 +87,9 @@ export interface ResolvedLintFunctionCasesConfig {
 export interface LintFunctionsConfig {
   readonly mode?: StrictHygieneMode;
   readonly strictness?: number;
+  readonly newFilesStrictness?: number;
+  readonly baseRef?: string;
+  readonly newFiles?: readonly string[];
   readonly allowedCases?: LintFunctionCasesConfig;
   readonly allowedFiles?: readonly string[];
 }
@@ -95,6 +98,9 @@ export interface LintFunctionsConfig {
 export interface ResolvedLintFunctionsConfig {
   readonly mode: StrictHygieneMode;
   readonly strictness: number;
+  readonly newFilesStrictness?: number;
+  readonly baseRef?: string;
+  readonly newFiles?: readonly string[];
   readonly allowedCases: ResolvedLintFunctionCasesConfig;
   readonly allowedFiles: readonly string[];
 }

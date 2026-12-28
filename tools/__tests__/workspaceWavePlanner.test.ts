@@ -22,26 +22,30 @@ describe('tools/workspace-wave-planner', () => {
   it('groups repository packages and examples into valid topological waves', () => {
     const rootDir = path.resolve(import.meta.dirname, '../..');
     const pkgWaves = planWorkspaceWaves(rootDir, 'build:packages');
-    assert.equal(pkgWaves.length, 2);
+    assert.equal(pkgWaves.length, 3);
     assert.deepEqual(
       pkgWaves[0]?.map((t) => t.label).sort(),
       [
         '@build-once-spa/cdk-spa-preview',
         '@build-once-spa/contracts',
-        '@build-once-spa/governance',
+        '@build-once-spa/math',
         '@build-once-spa/npm-publisher',
         '@build-once-spa/runtime-base-path',
       ],
     );
-    assert.equal(pkgWaves[1]?.length, 7);
+    assert.equal(pkgWaves[1]?.length, 6);
+    assert.deepEqual(
+      pkgWaves[2]?.map((t) => t.label).sort(),
+      ['@build-once-spa/agentic', '@build-once-spa/deploy-cli'],
+    );
 
     const fullWaves = planWorkspaceWaves(rootDir, 'build');
-    assert.equal(fullWaves.length, 3);
-    assert.equal(fullWaves[2]?.length, 6);
+    assert.equal(fullWaves.length, 4);
+    assert.equal(fullWaves[3]?.length, 4);
 
     const typecheckWaves = planWorkspaceWaves(rootDir, 'typecheck:only');
     assert.equal(typecheckWaves.length, 1);
-    assert.equal(typecheckWaves[0]?.length, 21);
+    assert.equal(typecheckWaves[0]?.length, 22);
   });
 
   it('throws on circular workspace dependencies', () => {
