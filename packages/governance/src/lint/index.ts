@@ -30,8 +30,8 @@ export type {
   LintEmptyDirsConfig,
   ResolvedLintEmptyDirsConfig,
 } from './emptyDirCheck.ts';
-export { checkSemanticReadability } from './readabilityChecks.ts';
-export { checkRuntimeVersionFloor } from './repoStaticChecks.ts';
+export { checkSemanticReadability } from './readability/index.ts';
+export { checkRuntimeVersionFloor, checkWorkflowHygiene } from './repoStaticChecks.ts';
 export { runRfcLint } from './rfcLint.ts';
 export type { RfcLintOptions, RfcLintReport } from './rfcLint.ts';
 export { checkSiblingRepoPaths, DEFAULT_SIBLING_PATHS_CONFIG } from './siblingPathCheck.ts';

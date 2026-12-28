@@ -1,4 +1,4 @@
-name: Reusable Ticket Sync & Drift Audit (@build-once-spa/governance)
+name: Tickets
 
 on:
   workflow_call:

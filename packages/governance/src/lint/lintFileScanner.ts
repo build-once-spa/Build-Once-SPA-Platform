@@ -9,7 +9,7 @@ import type {
 import { collectCoreAstViolations } from './astRuleChecks.ts';
 import { checkDomainTypeModuleFile } from './domainTypesCheck.ts';
 import { isAllowedLintFile, matchesAnyFolder } from './lintPathUtils.ts';
-import { checkSemanticReadability } from './readabilityChecks.ts';
+import { checkSemanticReadability } from './readability/index.ts';
 import { checkStrictHygiene } from './strictHygieneChecks.ts';
 import { countExportedClasses, type FileStructureMetric } from './structureCheck.ts';
 

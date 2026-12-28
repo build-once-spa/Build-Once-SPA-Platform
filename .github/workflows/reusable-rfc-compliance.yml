@@ -1,4 +1,4 @@
-name: Reusable Executable RFC Compliance Gate (@build-once-spa/governance)
+name: RFC Gate
 
 on:
   workflow_call:

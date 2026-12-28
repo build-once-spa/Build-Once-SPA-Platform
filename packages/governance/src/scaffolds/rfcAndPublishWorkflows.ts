@@ -18,7 +18,7 @@ export function renderRfcComplianceWorkflow(cfg: RepoRfcComplianceScaffoldConfig
 
   return [
     HEADER,
-    'name: Executable RFC Compliance Gate',
+    'name: RFC Gate',
     '',
     'on:',
     '  pull_request:',
@@ -67,7 +67,7 @@ export function renderNpmPublishWorkflow(cfg: RepoNpmPublishScaffoldConfig): str
 
   return [
     HEADER,
-    `name: ${cfg.name ?? `Publish ${cfg.scope} Packages (npmjs.org)`}`,
+    `name: ${cfg.name ?? 'Publish npm'}`,
     '',
     'on:',
     '  push:',

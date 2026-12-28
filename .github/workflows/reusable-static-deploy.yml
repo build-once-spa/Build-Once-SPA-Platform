@@ -1,4 +1,4 @@
-name: Reusable Static SPA Build & Deploy (@build-once-spa/deploy-cli)
+name: Static Deploy
 
 on:
   workflow_call:

@@ -4,7 +4,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/index.ts';
-import { checkDirectoryLandingReadmes, checkRuntimeVersionFloor } from '../repoStaticChecks.ts';
+import {
+  checkDirectoryLandingReadmes,
+  checkRuntimeVersionFloor,
+  runRepoStaticChecks,
+} from '../repoStaticChecks.ts';
 
 describe('repoStaticChecks', () => {
   it('verifies .nvmrc alignment with package.json engines.node', () => {
@@ -20,6 +24,7 @@ describe('repoStaticChecks', () => {
 
       fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ engines: { node: '>=22.18.0' } }));
       assert.deepEqual(checkRuntimeVersionFloor(dir, new Set(), DEFAULT_STRUCTURE_CONFIG), []);
+      assert.deepEqual(runRepoStaticChecks(dir, new Set(), DEFAULT_STRUCTURE_CONFIG), []);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

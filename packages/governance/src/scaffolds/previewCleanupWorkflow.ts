@@ -27,7 +27,7 @@ export function renderPreviewCleanupWorkflow(cfg: RepoPreviewCleanupScaffoldConf
 
   return [
     HEADER,
-    isFirebase ? 'name: Deploy & Preview Cleanup (Firebase Hosting)' : 'name: Deploy & Preview Cleanup (AWS S3/CloudFront)',
+    'name: Preview Cleanup',
     '',
     'on:',
     '  push:',

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, it } from 'node:test';
@@ -184,6 +186,12 @@ describe('Regulated Clinical & GovCloud Enclave Build-Once Portal', () => {
   });
 
   it('should emit content-hashed clinical-portal.<hash>.js, runtime bootstrap, and version.json', async () => {
+    if (!fsSync.existsSync(path.join(PORTAL_DIST, 'index.html'))) {
+      execFileSync('npm', ['run', 'build', '-w', '@build-once-spa/example-clinical-portal'], {
+        cwd: path.resolve(__dirname, '../..'),
+        stdio: 'pipe',
+      });
+    }
     const html = await fs.readFile(path.join(PORTAL_DIST, 'index.html'), 'utf8');
     const hashed = /assets\/clinical-portal\.([A-Za-z0-9_-]{8})\.js/.exec(html);
     assert.ok(hashed?.[0], 'Expected content-hashed assets/clinical-portal.<hash>.js');

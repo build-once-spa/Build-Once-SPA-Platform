@@ -3,6 +3,13 @@ import { defineGovernanceConfig } from './packages/governance/src/index.ts';
 const FANOUT_GLOBS = ['.github/workflows/**', 'packages/governance/src/config/**', 'packages/governance/src/handoff/**', 'packages/agentic/src/**'];
 const PROVENANCE_GLOBS = ['.github/workflows/**', 'packages/governance/src/handoff/**', 'packages/governance/src/tracker/**', 'packages/agentic/src/**', 'scripts/**'];
 
+const NODE_INTEGRATION_TESTS = [
+  'baseContext', 'bioImaging', 'clinicalPortal', 'cloudflareEdgeParity',
+  'consumerTypesBoundary', 'demoTintTokens', 'displayMatrix', 'localEdgeInstance',
+  'missionConsole', 'pnlExplorer', 'sharedBuildArtifactWorkflow',
+  'wave3DemoInvariants', 'zeroFlashBootShell',
+].map((name) => `tests/integration/${name}.test.ts`);
+
 export default defineGovernanceConfig({
   presets: ['rfc-001', 'spa-app'],
   lint: {
@@ -39,6 +46,7 @@ export default defineGovernanceConfig({
       subpathAbsoluteImports: true,
       compositionRootDefaults: true,
       livingDocsSync: true,
+      workflowStageDag: true,
       handoffFreshness: false,
       assignAtStart: true,
       clickableReferences: true,
@@ -65,7 +73,7 @@ export default defineGovernanceConfig({
       'examples/cdk-app/lib/__tests__/*.test.ts',
       'examples/cdk-app/test/*.test.ts',
       'tools/**/__tests__/*.test.ts',
-      'tests/integration/*.test.ts',
+      ...NODE_INTEGRATION_TESTS,
     ],
   },
   rfcScore: {
@@ -90,40 +98,16 @@ export default defineGovernanceConfig({
     visualEvidence: {
       sharedUiGlobs: ['examples/shared/**'],
       surfaces: [
-        {
-          id: 'clinical-portal',
-          label: 'Clinical Portal',
-          endpoint: '/',
-          globs: ['examples/clinical-portal/src/**', 'examples/clinical-portal/index.html'],
-        },
-        {
-          id: 'mission-console',
-          label: 'Defense FMV',
-          endpoint: '/defense/',
-          globs: ['examples/mission-console/src/**', 'examples/mission-console/index.html'],
-        },
-        {
-          id: 'pnl-explorer',
-          label: 'Finance PnL',
-          endpoint: '/finance/',
-          globs: ['examples/pnl-explorer/src/**', 'examples/pnl-explorer/index.html'],
-        },
-        {
-          id: 'bio-imaging',
-          label: 'Bio-Imaging',
-          endpoint: '/bio/',
-          globs: ['examples/bio-imaging/src/**', 'examples/bio-imaging/index.html'],
-        },
+        { id: 'clinical-portal', label: 'Clinical Portal', endpoint: '/', globs: ['examples/clinical-portal/src/**', 'examples/clinical-portal/index.html'] },
+        { id: 'mission-console', label: 'Defense FMV', endpoint: '/defense/', globs: ['examples/mission-console/src/**', 'examples/mission-console/index.html'] },
+        { id: 'pnl-explorer', label: 'Finance PnL', endpoint: '/finance/', globs: ['examples/pnl-explorer/src/**', 'examples/pnl-explorer/index.html'] },
+        { id: 'bio-imaging', label: 'Bio-Imaging', endpoint: '/bio/', globs: ['examples/bio-imaging/src/**', 'examples/bio-imaging/index.html'] },
       ],
     },
   },
   ticketSync: {
     projectBoard: {
-      projectIds: [
-        'PVT_kwHOAPuoJM4BwLXn',
-        'PVT_kwDOFg34Xs4BwLwu',
-        'PVT_kwDOFg35Hc4BwLwt',
-      ],
+      projectIds: ['PVT_kwHOAPuoJM4BwLXn', 'PVT_kwDOFg34Xs4BwLwu', 'PVT_kwDOFg35Hc4BwLwt'],
       ownerLogins: ['bbcawodu', 'build-once-spa', 'openwebclient'],
       parityMode: 'enforce',
     },

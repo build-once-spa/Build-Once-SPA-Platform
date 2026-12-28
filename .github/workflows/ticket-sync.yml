@@ -1,4 +1,4 @@
-name: Ticket Parent Rollup & Weekly Drift Audit
+name: Tickets
 
 on:
   issues:
@@ -51,6 +51,7 @@ concurrency:
 
 jobs:
   parent-rollup:
+    name: Epic Rollup
     if: github.event_name == 'issues' || (github.event_name == 'workflow_dispatch' && inputs.issue_number != '')
     uses: ./.github/workflows/reusable-ticket-sync.yml
     with:
@@ -60,6 +61,7 @@ jobs:
     secrets: inherit
 
   issue-closed-delivery-fsm:
+    name: Issue Delivery
     if: github.event_name == 'issues' && github.event.action == 'closed' && github.event.issue.state_reason != 'not_planned'
     uses: ./.github/workflows/reusable-ticket-sync.yml
     with:
@@ -71,6 +73,7 @@ jobs:
     secrets: inherit
 
   pr-delivery-fsm:
+    name: PR Delivery
     if: github.event_name == 'pull_request' && (github.event.action != 'closed' || github.event.pull_request.merged == true)
     uses: ./.github/workflows/reusable-ticket-sync.yml
     with:
@@ -82,6 +85,7 @@ jobs:
     secrets: inherit
 
   board-upsert:
+    name: Board Sync
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/reusable-ticket-sync.yml
     with:
@@ -95,6 +99,7 @@ jobs:
     secrets: inherit
 
   delivery-parity:
+    name: Delivery Parity
     if: (github.event_name == 'schedule' && github.event.schedule != '*/30 * * * *') || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/reusable-ticket-sync.yml
     with:
@@ -106,6 +111,7 @@ jobs:
     secrets: inherit
 
   priority-score:
+    name: Priority Score
     if: (github.event_name == 'schedule' && github.event.schedule != '*/30 * * * *') || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/reusable-ticket-sync.yml
     with:
@@ -117,6 +123,7 @@ jobs:
     secrets: inherit
 
   weekly-drift-audit:
+    name: Drift Audit
     if: (github.event_name == 'schedule' && github.event.schedule != '*/30 * * * *') || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/reusable-ticket-sync.yml
     with:

@@ -1,4 +1,4 @@
-name: Reusable GCP Firebase Hosting Deploy & Preview Channel (Keyless WIF)
+name: Firebase Deploy
 
 on:
   workflow_call:
@@ -509,7 +509,7 @@ jobs:
         run: exit 1
 
   cleanup-preview:
-    name: Clean up merged PR Firebase preview channel (warning-only)
+    name: Preview Cleanup
     if: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && inputs.channel-id != 'live' }}
     runs-on: ubuntu-latest
     steps:

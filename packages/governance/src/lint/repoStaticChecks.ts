@@ -50,4 +50,19 @@ export function checkRuntimeVersionFloor(
   return [];
 }
 
+import { checkWorkflowHygiene } from './workflowHygieneCheck.ts';
+
+/** Runs static repository-level checks (Node runtime floor + workflow hygiene). */
+export function runRepoStaticChecks(
+  rootDir: string,
+  allowedFiles: ReadonlySet<string>,
+  policy: ResolvedLintStructureConfig,
+): string[] {
+  return [
+    ...checkRuntimeVersionFloor(rootDir, allowedFiles, policy),
+    ...checkWorkflowHygiene(rootDir, allowedFiles, policy),
+  ];
+}
+
 export { checkDirectoryLandingReadmes, resolveDirectoryLandingReadmesMode } from './v250/index.ts';
+export { checkWorkflowHygiene };

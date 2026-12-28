@@ -5,7 +5,7 @@ import type { ResolvedLintStructureConfig } from '../config/types/index.ts';
 import { checkTypeBarrelReExports } from './domainTypesCheck.ts';
 import { findSourceDirectories, isAllowedLintFile, isTestFileName } from './lintPathUtils.ts';
 import { resolveDirectoryLandingReadmesMode } from './v250/index.ts';
-import { checkDirectoryLandingReadmes, checkRuntimeVersionFloor } from './repoStaticChecks.ts';
+import { checkDirectoryLandingReadmes, runRepoStaticChecks } from './repoStaticChecks.ts';
 import { checkSpaSrcTopology } from './spaTopologyCheck.ts';
 import { checkWorkflowStageDag } from './workflowDagCheck.ts';
 import { checkStrictTsConfig } from './tsconfigCheck.ts';
@@ -132,7 +132,7 @@ export function checkRepoStructure(
     if (policy.requireColocatedUnitTests) checkTopLevelTests(path.join(rootDir, 'tests'), rootDir, skipDirs, allowedFiles, hits);
     hits.push(
       ...checkStrictTsConfig(ts, rootDir, policy),
-      ...checkRuntimeVersionFloor(rootDir, allowedFiles, policy),
+      ...runRepoStaticChecks(rootDir, allowedFiles, policy),
       ...checkWorkflowStageDag(rootDir, allowedFiles, policy),
       ...runV249StructureChecks(ts, rootDir, skipDirs, allowedFiles, allowedDirs, policy),
     );
