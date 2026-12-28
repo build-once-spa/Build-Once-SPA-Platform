@@ -21,6 +21,8 @@ describe('rfcRuleMatcher', () => {
     assert.equal(classifyAstViolation('src/a.ts:1: missing mirrored unit test (RFC-001-GRANULAR-COLOCATED-UNIT-TESTS)'), 'granular-colocated-unit-tests');
     assert.equal(classifyAstViolation('src/a.ts:1: missing required SPA entry file main.ts (RFC-001-SPA-SRC-TOPOLOGY)'), 'spa-src-topology');
     assert.equal(classifyAstViolation('src/a.ts:2: upward layer import (RFC-001-SPA-LAYER-BOUNDARIES)'), 'spa-layer-boundaries');
+    assert.equal(classifyAstViolation('src/a.ts:1: DOM global (RFC-001-DETERMINISTIC-MODULE-PLACEMENT)'), 'deterministic-module-placement');
+    assert.equal(classifyAstViolation('src/a:1: island (RFC-001-PLACEMENT-COHESION)'), 'placement-cohesion');
     assert.equal(classifyAstViolation('unrelated message'), null);
 
     assert.equal(isLineAllowed('RFC-001-NO-ANY', '// rfc-allow RFC-001-NO-ANY: justified reason'), true);

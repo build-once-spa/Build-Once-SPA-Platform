@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_FUNCTIONS_CONFIG } from '#config/defaults/lintDefaults.ts';
+import { DEFAULT_FUNCTIONS_CONFIG, DEFAULT_PLACEMENT_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { runRfcLint } from '../rfcLint.ts';
 
 describe('runRfcLint', () => {
@@ -27,6 +27,20 @@ describe('runRfcLint', () => {
       assert.ok(report.violations.some((v) => v.includes('forbidden framework import "react"')));
       assert.ok(report.violations.some((v) => v.includes('explicit any')));
       assert.ok(report.warnings?.some((w) => w.includes('src/empty: empty directory')));
+
+      fs.writeFileSync(path.join(dir, 'src/dom.ts'), 'export const href = (): string => window.location.href;\n');
+      const warnPlacement = await runRfcLint({
+        rootDir: dir,
+        placement: { ...DEFAULT_PLACEMENT_CONFIG, mode: 'warn', environment: 'isomorphic-pure' },
+      });
+      assert.ok(warnPlacement.warnings?.some((w) => w.includes('RFC-001-DETERMINISTIC-MODULE-PLACEMENT')));
+
+      const enforcePlacement = await runRfcLint({
+        rootDir: dir,
+        placement: { ...DEFAULT_PLACEMENT_CONFIG, mode: 'enforce', environment: 'isomorphic-pure' },
+      });
+      assert.equal(enforcePlacement.ok, false);
+      assert.ok(enforcePlacement.violations.some((v) => v.includes('RFC-001-DETERMINISTIC-MODULE-PLACEMENT')));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

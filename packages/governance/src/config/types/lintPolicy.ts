@@ -104,3 +104,37 @@ export interface ResolvedLintFunctionsConfig {
   readonly allowedCases: ResolvedLintFunctionCasesConfig;
   readonly allowedFiles: readonly string[];
 }
+
+/** Enforcement mode, lifecycle tier, and runtime environment for module placement checks. */
+export type LintPlacementMode = 'off' | 'warn' | 'enforce';
+export type PackageLifecycleKind = 'prod-runtime' | 'build-time' | 'dev-test-ci';
+export type PackageEnvironmentKind = 'isomorphic-pure' | 'browser-dom' | 'node-cli' | 'cloud-iac';
+
+/** Per-package lifecycle and environment metadata override for placement checks. */
+export interface LintPlacementPackageMetadata { readonly lifecycle?: PackageLifecycleKind; readonly environment?: PackageEnvironmentKind; }
+
+/** Configuration for deterministic module placement, lifecycle boundary, and cohesion checks. */
+export interface LintPlacementConfig {
+  readonly mode?: LintPlacementMode;
+  readonly lifecycle?: PackageLifecycleKind;
+  readonly environment?: PackageEnvironmentKind;
+  readonly packages?: Readonly<Record<string, LintPlacementPackageMetadata>>;
+  readonly multiUtilityPackages?: readonly string[];
+  readonly exemptSubdirs?: readonly string[];
+  readonly checkDisconnectedIslands?: boolean;
+  readonly checkLifecycleBoundaries?: boolean;
+  readonly checkDependencyGravity?: boolean;
+}
+
+/** Fully resolved deterministic module placement policy consumed by `runRfcLint`. */
+export interface ResolvedLintPlacementConfig {
+  readonly mode: LintPlacementMode;
+  readonly lifecycle?: PackageLifecycleKind;
+  readonly environment?: PackageEnvironmentKind;
+  readonly packages: Readonly<Record<string, LintPlacementPackageMetadata>>;
+  readonly multiUtilityPackages: readonly string[];
+  readonly exemptSubdirs: readonly string[];
+  readonly checkDisconnectedIslands: boolean;
+  readonly checkLifecycleBoundaries: boolean;
+  readonly checkDependencyGravity: boolean;
+}
