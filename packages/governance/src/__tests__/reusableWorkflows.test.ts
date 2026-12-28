@@ -71,16 +71,21 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(content.includes('GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")'));
   });
 
-  it('reusable-ticket-sync exposes resolve-closing-prs and delegates safely from ticket-sync.yml', () => {
+  it('reusable-ticket-sync exposes resolve-closing-prs and delegates safely from ticket-sync.yml and pr-ticket-delivery.yml', () => {
     const reusable = readWorkflow('reusable-ticket-sync.yml');
     const caller = readWorkflow('ticket-sync.yml');
+    const prCaller = readWorkflow('pr-ticket-delivery.yml');
 
     assert.match(reusable, /^\s+resolve-closing-prs:/m);
     assert.ok(reusable.includes('--resolve-closing-prs'));
     assert.ok(caller.includes('uses: ./.github/workflows/reusable-ticket-sync.yml'));
+    assert.doesNotMatch(caller, /^\s*pull_request:/m);
+    assert.match(prCaller, /^\s*pull_request:/m);
+    assert.ok(prCaller.includes('pr-delivery-fsm:'));
+    assert.ok(prCaller.includes('uses: ./.github/workflows/reusable-ticket-sync.yml'));
   });
 
-  it('build-once-delivery consolidates verification and multi-target deployment without pull_request edited churn', () => {
+  it('build-once-delivery consolidates parallel t=0 verification and fail-closed deployment without pull_request edited churn', () => {
     const dag = readWorkflow('build-once-delivery.yml');
 
     assert.ok(!dag.includes('edited'));
@@ -88,7 +93,7 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml'));
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-static-deploy.yml'));
     assert.ok(dag.includes('artifact-name: platform-demos-dist-${{ github.sha }}'));
-    assert.match(dag, /needs: \[typecheck-and-lint\]/);
+    assert.doesNotMatch(dag, /needs: \[typecheck-and-lint\]/);
     assert.match(dag, /needs: \[shared-build\]/);
     assert.match(dag, /needs: \[shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth\]/);
     assert.match(dag, /needs: \[typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth, deploy-firebase\]/);

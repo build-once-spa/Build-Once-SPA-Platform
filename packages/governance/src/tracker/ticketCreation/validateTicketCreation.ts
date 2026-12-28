@@ -1,5 +1,6 @@
 import { computePriorityScore } from '../priority/priorityScorePolicy.ts';
 import { resolveRequiredProjectMemberships } from './projectMapping.ts';
+import { evaluateTaskSoftCap } from './taskSoftCap.ts';
 import type {
   TicketBoardFieldsInput,
   TicketCreationFinding,
@@ -109,7 +110,8 @@ export function validateTicketCreation(
 
   if (floor === 'minimal') {
     if (!input.body.trim()) findings.push({ code: 'EMPTY_TICKET_BODY', severity: 'error', message: 'Ticket body must not be empty.' });
-    return { ok: findings.length === 0, floor, repo: input.repo, requiredProjectIds: [], missingProjectIds: [], findings };
+    findings.push(...evaluateTaskSoftCap(input, policy.softCap));
+    return { ok: !findings.some((f) => f.severity === 'error'), floor, repo: input.repo, requiredProjectIds: [], missingProjectIds: [], findings };
   }
 
   checkBodySections(input.body, policy.requiredBodySections ?? DEFAULT_TICKET_BODY_SECTIONS, findings);
@@ -133,6 +135,7 @@ export function validateTicketCreation(
   const computedPriorityScore = floor === 'all'
     ? checkBoardFields(input.boardFields, policy.expectedStatus ?? 'Backlog', policy.decimals ?? 2, findings)
     : undefined;
+  findings.push(...evaluateTaskSoftCap(input, policy.softCap));
 
   return {
     ok: !findings.some((f) => f.severity === 'error'),

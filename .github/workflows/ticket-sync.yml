@@ -3,8 +3,6 @@ name: Tickets
 on:
   issues:
     types: [closed, reopened]
-  pull_request:
-    types: [opened, reopened, closed]
   schedule:
     - cron: "*/30 * * * *"
     - cron: "0 14 * * *"
@@ -46,8 +44,8 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: ticket-sync-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ticket-sync-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   parent-rollup:
@@ -69,18 +67,6 @@ jobs:
       delivery-event: pr-merged
       delivery-issues: ${{ github.event.issue.number }}
       resolve-closing-prs: true
-      gov-cli: npx --yes @build-once-spa/governance@0.20.0
-    secrets: inherit
-
-  pr-delivery-fsm:
-    name: PR Delivery
-    if: github.event_name == 'pull_request' && (github.event.action != 'closed' || github.event.pull_request.merged == true)
-    uses: ./.github/workflows/reusable-ticket-sync.yml
-    with:
-      mode: ticket-delivery
-      delivery-event: ${{ github.event.action == 'closed' && 'pr-merged' || 'pr-opened' }}
-      source-text: ${{ format('{0}\n{1}', github.event.pull_request.title, github.event.pull_request.body) }}
-      commit-sha: ${{ github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha }}
       gov-cli: npx --yes @build-once-spa/governance@0.20.0
     secrets: inherit
 

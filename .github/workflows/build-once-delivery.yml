@@ -48,7 +48,6 @@ jobs:
 
   shared-build:
     name: Build
-    needs: [typecheck-and-lint]
     if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
     uses: ./.github/workflows/reusable-shared-build.yml
     with:
@@ -63,7 +62,6 @@ jobs:
 
   coverage-and-integration-gate:
     name: coverage-and-integration-gate
-    needs: [typecheck-and-lint]
     if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
     runs-on: ubuntu-latest
     steps:
@@ -110,7 +108,6 @@ jobs:
 
   cdk-synth:
     name: CDK Synth
-    needs: [typecheck-and-lint]
     if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
     runs-on: ubuntu-latest
     steps:

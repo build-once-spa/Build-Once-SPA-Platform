@@ -94,4 +94,23 @@ describe('ticketCreation/validateTicketCreation', () => {
     );
     assert.equal(standardReport.ok, true);
   });
+
+  it('wires task soft-cap warn vs enforce policy into validateTicketCreation (#435)', () => {
+    const baseInput = {
+      repo: 'build-once-spa/Build-Once-SPA-Platform',
+      title: 'feat(gov): oversized task',
+      body: VALID_BODY,
+      labels: ['type:task', 'priority:p1', 'effort:l', 'track:governance'],
+      projectIds: ['PVT_kwHOAPuoJM4BwLXn', 'PVT_kwDOFg34Xs4BwLwu'],
+      boardFields: { status: 'Backlog', priority: 'P1', roadmapTrack: 'Governance', effort: 'L', roi: 10, effortPoints: 5 },
+    };
+
+    const warnReport = validateTicketCreation(baseInput);
+    assert.equal(warnReport.ok, true);
+    assert.ok(warnReport.findings.some((f) => f.code === 'TASK_EXCEEDS_SOFT_CAP' && f.severity === 'warn'));
+
+    const enforceReport = validateTicketCreation(baseInput, { softCap: { mode: 'enforce' } });
+    assert.equal(enforceReport.ok, false);
+    assert.ok(enforceReport.findings.some((f) => f.code === 'TASK_EXCEEDS_SOFT_CAP' && f.severity === 'error'));
+  });
 });
