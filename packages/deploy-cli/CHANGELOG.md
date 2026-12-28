@@ -1,5 +1,13 @@
 # @build-once-spa/deploy-cli
 
+## 0.6.4
+
+### Patch Changes
+
+- 479b1e2: Raise `DEFAULT_SELECTOR_TIMEOUT_MS` in `deploy-cli` browser smoke polling from `3000` ms to `10000` ms so cold-CDN multi-script SPA boots (e.g., `best-media`) finish hydrating before `browser-dom-render` fails. Also assert semver matching in `@build-once-spa/contracts` surface tests so automated Changeset version bumps pass cleanly.
+- Updated dependencies [479b1e2]
+  - @build-once-spa/governance@0.27.0
+
 ## 0.6.3
 
 ### Patch Changes
