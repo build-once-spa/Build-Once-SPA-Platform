@@ -1,5 +1,18 @@
 # @build-once-spa/agentic
 
+## 0.17.0
+
+### Minor Changes
+
+- c45ce99: Add polymorphic harness config management (`harnessConfig`), unified bundled skills installation (`skills/harnessSkills`), and `build-once-agentic config|skills` CLI subcommands (#442).
+
+### Patch Changes
+
+- 116a771: Add configurable workspace dependency-depth guardrail (`lint.structure.dependencyDepth`, `analyzeWorkspaceDependencyDepth`, `checkWorkspaceDependencyDepth`, and `build-once-gov check-deps`), configurable encapsulation guardrails (`lint.structure.upwardImportDepth`, `lint.structure.moduleExports`, `lint.structure.unusedSymbols` flagging unused imports and test-only/unused exports) (`#447`), and expose decoupled lightweight subpath exports (`./config`, `./context`, `./handoff`, `./parallel`, `./tracker`, `./lint`, `./changeset`, `./validators`) without transitive TypeScript AST linter loading (`#445`).
+- Updated dependencies [116a771]
+- Updated dependencies [bff88cb]
+  - @build-once-spa/governance@0.26.0
+
 ## 0.16.2
 
 ### Patch Changes
