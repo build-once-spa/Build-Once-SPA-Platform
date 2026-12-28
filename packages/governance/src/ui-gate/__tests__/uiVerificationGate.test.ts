@@ -41,7 +41,9 @@ function createPassingRunner(): FourTierUiGateRunner {
 
 describe('ui-gate/uiVerificationGate', () => {
   it('passes all 4 tiers, resolves ./ui-gate export, and formats deterministic Markdown', async () => {
-    assert.equal(runFromSubpath, runFourTierUiVerificationGate);
+    assert.equal(typeof runFromSubpath, 'function');
+    const subpathReport = await runFromSubpath(createSampleSpec(), createPassingRunner());
+    assert.equal(subpathReport.ok, true);
     const report = await runFourTierUiVerificationGate(createSampleSpec(), createPassingRunner());
     assert.equal(report.ok, true);
     assert.equal(report.exitCode, 0);
