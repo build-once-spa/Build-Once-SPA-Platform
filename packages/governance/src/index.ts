@@ -14,6 +14,10 @@ export * from './handoff/index.ts';
 export * from './lint/index.ts';
 export { handleGovMcpMessage, type GovMcpDispatcher, type JsonRpcRequest, type JsonRpcResponse } from './mcp/govMcpServer.ts';
 export {
+  createContinuousQuantizer, createUniformQuantizer,
+  type ContinuousBand, type ContinuousQuantizer, type ContinuousQuantizerSpec,
+} from './metrics/continuousQuantizer.ts';
+export {
   GOV_MCP_TASK_CLASSES, GOV_MCP_TOOLS, isGovMcpTaskClass, listGovMcpToolsForTaskClass,
   measureGovMcpSchemaBudget, type GovMcpTaskClass, type GovMcpToolSchema,
 } from './mcp/govMcpTools.ts';

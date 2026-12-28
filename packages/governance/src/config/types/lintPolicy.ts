@@ -62,3 +62,39 @@ export interface ResolvedLintStrictHygieneConfig {
   readonly uiDirs: readonly string[];
   readonly allowedFiles: readonly string[];
 }
+
+/** Explicit structural cases exempted from arrow-first function enforcement (`RFC-001 §5.4`). */
+export interface LintFunctionCasesConfig {
+  readonly classMethods?: boolean;
+  readonly generators?: boolean;
+  readonly overloads?: boolean;
+  readonly assertsPredicates?: boolean;
+  readonly explicitThisParam?: boolean;
+  readonly legacyCompatGlobs?: readonly string[];
+}
+
+/** Resolved exception flags controlling which standard function forms remain permitted. */
+export interface ResolvedLintFunctionCasesConfig {
+  readonly classMethods: boolean;
+  readonly generators: boolean;
+  readonly overloads: boolean;
+  readonly assertsPredicates: boolean;
+  readonly explicitThisParam: boolean;
+  readonly legacyCompatGlobs: readonly string[];
+}
+
+/** Continuous-strictness configuration for `RFC-001-PREFER-ARROW-FUNCTIONS`. */
+export interface LintFunctionsConfig {
+  readonly mode?: StrictHygieneMode;
+  readonly strictness?: number;
+  readonly allowedCases?: LintFunctionCasesConfig;
+  readonly allowedFiles?: readonly string[];
+}
+
+/** Resolved continuous-strictness arrow-first function lint configuration. */
+export interface ResolvedLintFunctionsConfig {
+  readonly mode: StrictHygieneMode;
+  readonly strictness: number;
+  readonly allowedCases: ResolvedLintFunctionCasesConfig;
+  readonly allowedFiles: readonly string[];
+}

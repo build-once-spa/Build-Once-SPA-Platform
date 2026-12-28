@@ -34,7 +34,7 @@ export function renderPreviewCleanupWorkflow(cfg: RepoPreviewCleanupScaffoldConf
     '    branches: [main]',
     '  pull_request:',
     '    branches: [main]',
-    '    types: [opened, synchronize, reopened, closed]',
+    '    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed]',
     '',
     'concurrency:',
     `  group: ${groupPrefix}-\${{ github.event_name == 'pull_request' && github.event.action == 'closed' && format('cleanup-pr-{0}', github.event.pull_request.number) || github.ref }}`,

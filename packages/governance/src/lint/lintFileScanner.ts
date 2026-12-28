@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 import type { ReadabilityConfig } from '../config/types/governance.ts';
-import type { ResolvedLintStrictHygieneConfig } from '../config/types/lintPolicy.ts';
+import type { ResolvedLintFunctionsConfig, ResolvedLintStrictHygieneConfig } from '../config/types/lintPolicy.ts';
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { collectCoreAstViolations } from './astRuleChecks.ts';
 import { checkDomainTypeModuleFile } from './domainTypesCheck.ts';
@@ -10,6 +10,7 @@ import { isAllowedLintFile, matchesAnyFolder } from './lintPathUtils.ts';
 import { checkSemanticReadability } from './readability/readabilityChecks.ts';
 import { checkStrictHygiene } from './strictHygieneChecks.ts';
 import { countExportedClasses, type FileStructureMetric } from './structureCheck.ts';
+import { checkPreferArrowFunctions } from './v254/preferArrowFunctionsCheck.ts';
 
 /** Normalized rule set passed into `lintSingleFile`. */
 export interface ResolvedLintRules {
@@ -21,6 +22,7 @@ export interface ResolvedLintRules {
   readonly controllerDirs: readonly string[];
   readonly readability: ReadabilityConfig;
   readonly strictHygiene: ResolvedLintStrictHygieneConfig | undefined;
+  readonly functions?: ResolvedLintFunctionsConfig | undefined;
   readonly structure: ResolvedLintStructureConfig | undefined;
 }
 
@@ -55,6 +57,11 @@ export function lintSingleFile(
       });
       if (rules.strictHygiene.mode === 'audit') warnings.push(...strictHits);
       else violations.push(...strictHits);
+    }
+    if (rules.functions && rules.functions.mode !== 'off') {
+      const fnHits = checkPreferArrowFunctions(ts, sf, text, rel, rules.functions);
+      if (rules.functions.mode === 'audit') warnings.push(...fnHits);
+      else violations.push(...fnHits);
     }
   }
 

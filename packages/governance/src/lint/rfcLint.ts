@@ -4,6 +4,7 @@ import { DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_LINT_CONFIG, DEFAULT_SIBLING_PATHS_C
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
 import type {
   ResolvedLintEmptyDirsConfig,
+  ResolvedLintFunctionsConfig,
   ResolvedLintSiblingPathsConfig,
   ResolvedLintStrictHygieneConfig,
 } from '../config/types/lintPolicy.ts';
@@ -30,6 +31,7 @@ export interface RfcLintOptions {
   readonly emptyDirs?: ResolvedLintEmptyDirsConfig;
   readonly siblingPaths?: ResolvedLintSiblingPathsConfig;
   readonly strictHygiene?: ResolvedLintStrictHygieneConfig;
+  readonly functions?: ResolvedLintFunctionsConfig;
   readonly structure?: ResolvedLintStructureConfig;
 }
 
@@ -72,6 +74,7 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
     controllerDirs: options.boundaryDirs?.controllers ?? DEFAULT_LINT_CONFIG.boundaryDirs.controllers,
     readability: options.readability ?? DEFAULT_LINT_CONFIG.readability,
     strictHygiene: options.strictHygiene,
+    functions: options.functions,
     structure: options.structure,
   };
 

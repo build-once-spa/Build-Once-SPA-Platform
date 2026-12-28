@@ -173,7 +173,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed]
 
 jobs:
   spa:
