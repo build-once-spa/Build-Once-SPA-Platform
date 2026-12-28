@@ -1,5 +1,13 @@
 # @build-once-spa/deploy-cli
 
+## 0.6.5
+
+### Patch Changes
+
+- 93e2774: Add reusable continuous-to-discrete quantizer (`createContinuousQuantizer`, `createUniformQuantizer`), configurable continuous arrow-first function lint (`lint.functions` / `RFC-001-PREFER-ARROW-FUNCTIONS`), and `pull_request.types` (`ready_for_review`, `edited`, `labeled`, `unlabeled`) across Platform workflows and governance scaffolds.
+- Updated dependencies [93e2774]
+  - @build-once-spa/governance@0.28.0
+
 ## 0.6.4
 
 ### Patch Changes
