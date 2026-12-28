@@ -56,6 +56,10 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(content.includes('@build-once-spa/governance@0.18.0'));
     assert.ok(content.includes('GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")'));
     assert.ok(content.includes('SYNC_OK=0'));
+    assert.match(
+      content,
+      /action == 'closed' \|\| github\.event\.action == 'edited' \|\| github\.event\.action == 'labeled' \|\| github\.event\.action == 'unlabeled'/,
+    );
   });
 
   it('reusable-static-deploy supports pre-built artifact download, subpaths, stamp-version, and exposes page-url output', () => {

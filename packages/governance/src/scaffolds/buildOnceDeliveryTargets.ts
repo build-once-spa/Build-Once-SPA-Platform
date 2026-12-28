@@ -31,7 +31,7 @@ export function buildFirebaseDeployJobLines(
   return [
     '  deploy-firebase:',
     '    needs: build-and-verify',
-    "    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (always() && (needs.build-and-verify.result == 'success' || (github.event_name == 'pull_request' && github.event.action == 'closed'))) }}",
+    "    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !(github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) && (always() && (needs.build-and-verify.result == 'success' || (github.event_name == 'pull_request' && github.event.action == 'closed'))) }}",
     `    uses: ${fb.reusableRef ?? DEFAULT_SCAFFOLD_REFS.firebaseDeploy}`,
     '    with:',
     ...withEntries,
