@@ -1,5 +1,14 @@
 # @build-once-spa/governance
 
+## 0.26.0
+
+### Minor Changes
+
+- 116a771: Add configurable workspace dependency-depth guardrail (`lint.structure.dependencyDepth`, `analyzeWorkspaceDependencyDepth`, `checkWorkspaceDependencyDepth`, and `build-once-gov check-deps`), configurable encapsulation guardrails (`lint.structure.upwardImportDepth`, `lint.structure.moduleExports`, `lint.structure.unusedSymbols` flagging unused imports and test-only/unused exports) (`#447`), and expose decoupled lightweight subpath exports (`./config`, `./context`, `./handoff`, `./parallel`, `./tracker`, `./lint`, `./changeset`, `./validators`) without transitive TypeScript AST linter loading (`#445`).
+- bff88cb: - Add `lint.structure.granularImports` AST enforcement (`prefer-subpath-import`, `no-namespace-import`, `no-wildcard-reexport`, `strict-type-only-imports`, and `no-self-barrel-import`) with lightweight config isolation and `package.json#exports` caching (#451).
+  - Introduce Tier-1 zero-dependency `@build-once-spa/contracts` (`EnvTier`, `LoggerLike`, `EventBus`, `ReactiveStore`, `Signal`, `PluginRegistry`, `TelemetryEnvelope`) across `.` and `./env`, `./logging`, `./events`, `./state`, `./plugins`, `./telemetry` subpaths.
+  - Standardize default `build-once-delivery` workflow name to `CI` across platform CI and `repo sync` future-repo templates (#452).
+
 ## 0.25.0
 
 ### Minor Changes

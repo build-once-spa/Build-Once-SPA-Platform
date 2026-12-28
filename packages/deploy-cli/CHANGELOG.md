@@ -1,5 +1,16 @@
 # @build-once-spa/deploy-cli
 
+## 0.6.3
+
+### Patch Changes
+
+- 2218423: Poll `document.querySelector(expectSelector)` every 100ms up to `selectorTimeoutMs` (default 3000ms) after `settleMs` in browser smoke runners so async SPA hydration finishes reliably before asserting DOM readiness.
+- ea45b1d: Raise `DEFAULT_SELECTOR_TIMEOUT_MS` in `deploy-cli` browser smoke polling from `3000` ms to `10000` ms so cold-CDN multi-script SPA boots (e.g., `best-media`) finish hydrating before `browser-dom-render` fails. Also assert semver matching in `@build-once-spa/contracts` surface tests so automated Changeset version bumps pass cleanly.
+- 116a771: Add configurable workspace dependency-depth guardrail (`lint.structure.dependencyDepth`, `analyzeWorkspaceDependencyDepth`, `checkWorkspaceDependencyDepth`, and `build-once-gov check-deps`), configurable encapsulation guardrails (`lint.structure.upwardImportDepth`, `lint.structure.moduleExports`, `lint.structure.unusedSymbols` flagging unused imports and test-only/unused exports) (`#447`), and expose decoupled lightweight subpath exports (`./config`, `./context`, `./handoff`, `./parallel`, `./tracker`, `./lint`, `./changeset`, `./validators`) without transitive TypeScript AST linter loading (`#445`).
+- Updated dependencies [116a771]
+- Updated dependencies [bff88cb]
+  - @build-once-spa/governance@0.26.0
+
 ## 0.6.2
 
 ### Patch Changes
