@@ -14,7 +14,7 @@ import { runAdaptivePollLoop, runBlockingWatch } from './watchPollRunner.ts';
 
 export { compactFailedLog };
 
-const METADATA_CHECK_PATTERN = /(?:check-changeset|check-pr|pr-quality-and-security-gate|ticket-sync)/i;
+const METADATA_CHECK_PATTERN = /(?:check-changeset|check-pr|pr-quality-and-security-gate|pr policy|ticket-sync)/i;
 
 /** Default `gh` runner using the authenticated local CLI. */
 export const createGhCommandRunner = (): GhCommandRunner => (args) => {

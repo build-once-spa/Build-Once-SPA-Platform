@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   typecheck-and-lint:
-    name: typecheck-and-lint
+    name: Typecheck & Lint
     if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
     runs-on: ubuntu-latest
     steps:
@@ -61,7 +61,7 @@ jobs:
       retention-days: 1
 
   coverage-and-integration-gate:
-    name: coverage-and-integration-gate
+    name: Coverage & Integration
     if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
     runs-on: ubuntu-latest
     steps:
@@ -158,7 +158,7 @@ jobs:
     secrets: inherit
 
   pr-quality-and-security-gate:
-    name: pr-quality-and-security-gate
+    name: PR Policy
     needs: [typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth, deploy-firebase]
     if: ${{ always() && github.event_name == 'pull_request' && github.event.action != 'closed' && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success' && needs.browser-e2e.result == 'success' && needs.cdk-synth.result == 'success' && (needs.deploy-firebase.result == 'success' || needs.deploy-firebase.result == 'skipped') }}
     runs-on: ubuntu-latest
