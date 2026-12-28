@@ -97,7 +97,7 @@ export function renderBuildOnceDeliveryWorkflow(cfg: RepoBuildOnceDeliveryScaffo
 
   return [
     HEADER,
-    `name: ${cfg.name ?? 'CI & Deploy'}`,
+    `name: ${cfg.name ?? 'CI'}`,
     '',
     'on:',
     '  push:',

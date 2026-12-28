@@ -89,7 +89,7 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     const dag = readWorkflow('build-once-delivery.yml');
 
     assert.ok(!dag.includes('edited'));
-    assert.match(dag, /^name: CI & Deploy$/m);
+    assert.match(dag, /^name: CI$/m);
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml'));
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-static-deploy.yml'));
     assert.ok(dag.includes('artifact-name: platform-demos-dist-${{ github.sha }}'));

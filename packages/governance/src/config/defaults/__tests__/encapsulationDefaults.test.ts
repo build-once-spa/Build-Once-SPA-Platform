@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  DEFAULT_GRANULAR_IMPORTS_CONFIG,
   DEFAULT_MODULE_EXPORTS_CONFIG,
   DEFAULT_UNUSED_SYMBOLS_CONFIG,
   DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG,
@@ -33,6 +34,18 @@ describe('encapsulationDefaults', () => {
       includeTestsAsConsumers: false,
       excludeBarrels: true,
       excludeEntrypoints: true,
+      allowlist: [],
+    });
+    assert.deepEqual(DEFAULT_GRANULAR_IMPORTS_CONFIG, {
+      mode: 'off',
+      scope: 'new-files',
+      baseRef: 'origin/main',
+      allowNamespaceFor: ['node:*', 'typescript'],
+      checkPreferSubpath: true,
+      checkNoNamespaceImport: true,
+      checkNoWildcardReexport: true,
+      checkStrictTypeOnlyImports: true,
+      checkNoSelfBarrelImport: true,
       allowlist: [],
     });
   });

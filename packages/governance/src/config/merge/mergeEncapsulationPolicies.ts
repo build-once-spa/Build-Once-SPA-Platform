@@ -1,7 +1,9 @@
 import type {
+  LintGranularImportsConfig,
   LintModuleExportsConfig,
   LintUnusedSymbolsConfig,
   LintUpwardImportDepthConfig,
+  ResolvedLintGranularImportsConfig,
   ResolvedLintModuleExportsConfig,
   ResolvedLintUnusedSymbolsConfig,
   ResolvedLintUpwardImportDepthConfig,
@@ -70,6 +72,29 @@ export function mergeUnusedSymbolsConfig(
     includeTestsAsConsumers: override.includeTestsAsConsumers ?? base.includeTestsAsConsumers,
     excludeBarrels: override.excludeBarrels ?? base.excludeBarrels,
     excludeEntrypoints: override.excludeEntrypoints ?? base.excludeEntrypoints,
+    allowlist: dedupeList(base.allowlist, override.allowlist),
+  };
+}
+
+/** Merges granular subpath-import overrides (scalars replace; `allowNamespaceFor` and `allowlist` union). */
+export function mergeGranularImportsConfig(
+  base: ResolvedLintGranularImportsConfig,
+  override?: LintGranularImportsConfig,
+): ResolvedLintGranularImportsConfig {
+  if (!override) return base;
+  const newFiles = override.newFiles ?? base.newFiles;
+
+  return {
+    mode: override.mode ?? base.mode,
+    scope: override.scope ?? base.scope,
+    baseRef: override.baseRef ?? base.baseRef,
+    ...(newFiles !== undefined ? { newFiles } : {}),
+    allowNamespaceFor: dedupeList(base.allowNamespaceFor, override.allowNamespaceFor),
+    checkPreferSubpath: override.checkPreferSubpath ?? base.checkPreferSubpath,
+    checkNoNamespaceImport: override.checkNoNamespaceImport ?? base.checkNoNamespaceImport,
+    checkNoWildcardReexport: override.checkNoWildcardReexport ?? base.checkNoWildcardReexport,
+    checkStrictTypeOnlyImports: override.checkStrictTypeOnlyImports ?? base.checkStrictTypeOnlyImports,
+    checkNoSelfBarrelImport: override.checkNoSelfBarrelImport ?? base.checkNoSelfBarrelImport,
     allowlist: dedupeList(base.allowlist, override.allowlist),
   };
 }

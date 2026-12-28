@@ -16,6 +16,7 @@ import type {
 import { resolveDirectoryLandingReadmesMode } from './v250/index.ts';
 import { checkWorkspaceDependencyDepth } from './dependencyDepthCheck.ts';
 import { runEncapsulationChecks } from './encapsulation/index.ts';
+import { runGranularImportsChecks } from './granularImports/index.ts';
 import { checkEmptyDirectories } from './emptyDirCheck.ts';
 import { lintSingleFile, type ResolvedLintRules } from './lintFileScanner.ts';
 import { collectTsFiles } from './lintPathUtils.ts';
@@ -126,6 +127,10 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
     });
     warnings.push(...encapRes.warnings);
     violations.push(...encapRes.violations);
+
+    const granularRes = runGranularImportsChecks(tsMod, rootDir, files, structure.granularImports);
+    warnings.push(...granularRes.warnings);
+    violations.push(...granularRes.violations);
   }
 
   return {

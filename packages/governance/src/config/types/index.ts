@@ -96,9 +96,11 @@ export type {
 export type {
   EncapsulationCheckMode,
   EncapsulationCheckScope,
+  LintGranularImportsConfig,
   LintModuleExportsConfig,
   LintUnusedSymbolsConfig,
   LintUpwardImportDepthConfig,
+  ResolvedLintGranularImportsConfig,
   ResolvedLintModuleExportsConfig,
   ResolvedLintUnusedSymbolsConfig,
   ResolvedLintUpwardImportDepthConfig,

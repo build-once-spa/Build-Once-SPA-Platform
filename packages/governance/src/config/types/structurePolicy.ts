@@ -7,9 +7,11 @@ import type {
   ResolvedLintDirectoryLandingReadmesConfig,
 } from './directoryLandingPolicy.ts';
 import type {
+  LintGranularImportsConfig,
   LintModuleExportsConfig,
   LintUnusedSymbolsConfig,
   LintUpwardImportDepthConfig,
+  ResolvedLintGranularImportsConfig,
   ResolvedLintModuleExportsConfig,
   ResolvedLintUnusedSymbolsConfig,
   ResolvedLintUpwardImportDepthConfig,
@@ -64,6 +66,7 @@ export interface LintStructureConfig {
   readonly upwardImportDepth?: LintUpwardImportDepthConfig;
   readonly moduleExports?: LintModuleExportsConfig;
   readonly unusedSymbols?: LintUnusedSymbolsConfig;
+  readonly granularImports?: LintGranularImportsConfig;
   readonly requireMirroredUnitTests?: boolean;
   readonly coverageScopeAudit?: boolean;
   readonly coverageIncludes?: readonly string[];
@@ -113,6 +116,7 @@ export interface ResolvedLintStructureConfig {
   readonly upwardImportDepth: ResolvedLintUpwardImportDepthConfig;
   readonly moduleExports: ResolvedLintModuleExportsConfig;
   readonly unusedSymbols: ResolvedLintUnusedSymbolsConfig;
+  readonly granularImports: ResolvedLintGranularImportsConfig;
   readonly requireMirroredUnitTests: boolean;
   readonly coverageScopeAudit: boolean;
   readonly coverageIncludes: readonly string[];

@@ -80,6 +80,7 @@ describe('delivery, rfc-compliance, and npm-publish repo scaffolds', () => {
       assert.ok(npmPub.includes('include-root: true'));
 
       const delivery = planned.find((p) => p.kind === 'build-once-delivery')?.content ?? '';
+      assert.match(delivery, /^name: CI$/m);
       assert.ok(delivery.includes("upload-artifact-name: spa-dist-${{ github.sha }}"));
       assert.ok(delivery.includes('artifact-name: spa-dist-${{ github.sha }}'));
       assert.ok(delivery.includes('needs: build-and-verify'));

@@ -1,4 +1,5 @@
 import type {
+  ResolvedLintGranularImportsConfig,
   ResolvedLintModuleExportsConfig,
   ResolvedLintUnusedSymbolsConfig,
   ResolvedLintUpwardImportDepthConfig,
@@ -34,5 +35,19 @@ export const DEFAULT_UNUSED_SYMBOLS_CONFIG: ResolvedLintUnusedSymbolsConfig = {
   includeTestsAsConsumers: false,
   excludeBarrels: true,
   excludeEntrypoints: true,
+  allowlist: [],
+};
+
+/** Default granular subpath import and import-hygiene policy (`mode: 'off'` for backwards compatibility). */
+export const DEFAULT_GRANULAR_IMPORTS_CONFIG: ResolvedLintGranularImportsConfig = {
+  mode: 'off',
+  scope: 'new-files',
+  baseRef: 'origin/main',
+  allowNamespaceFor: ['node:*', 'typescript'],
+  checkPreferSubpath: true,
+  checkNoNamespaceImport: true,
+  checkNoWildcardReexport: true,
+  checkStrictTypeOnlyImports: true,
+  checkNoSelfBarrelImport: true,
   allowlist: [],
 };

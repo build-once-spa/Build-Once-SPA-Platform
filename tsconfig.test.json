@@ -18,6 +18,7 @@
   "exclude": [
     "packages/agentic/**",
     "packages/cdk-spa-preview/**",
+    "packages/contracts/**",
     "packages/deploy-cli/**",
     "packages/governance/**",
     "packages/npm-publisher/**",

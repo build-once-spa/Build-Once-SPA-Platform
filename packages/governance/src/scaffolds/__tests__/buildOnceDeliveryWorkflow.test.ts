@@ -11,7 +11,7 @@ describe('renderBuildOnceDeliveryWorkflow', () => {
       requireTicket: true,
     });
 
-    assert.match(yaml, /^name: CI & Deploy$/m);
+    assert.match(yaml, /^name: CI$/m);
     assert.match(yaml, /build-and-verify:/);
     assert.match(yaml, /deploy-firebase:/);
     assert.match(yaml, /deploy-pages:/);

@@ -5,6 +5,7 @@ import type {
   ResolvedLintStructureConfig,
 } from '../types/index.ts';
 import {
+  DEFAULT_GRANULAR_IMPORTS_CONFIG,
   DEFAULT_MODULE_EXPORTS_CONFIG,
   DEFAULT_UNUSED_SYMBOLS_CONFIG,
   DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG,
@@ -95,6 +96,7 @@ export const DEFAULT_STRUCTURE_CONFIG: ResolvedLintStructureConfig = {
   upwardImportDepth: DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG,
   moduleExports: DEFAULT_MODULE_EXPORTS_CONFIG,
   unusedSymbols: DEFAULT_UNUSED_SYMBOLS_CONFIG,
+  granularImports: DEFAULT_GRANULAR_IMPORTS_CONFIG,
   requireMirroredUnitTests: false,
   coverageScopeAudit: false,
   coverageIncludes: [],
