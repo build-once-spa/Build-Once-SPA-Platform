@@ -41,7 +41,8 @@
       "@openclient/source": "./src/telemetry/index.ts",
       "types": "./dist/telemetry/index.d.ts",
       "import": "./dist/telemetry/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "imports": {
     "#contracts/*": {

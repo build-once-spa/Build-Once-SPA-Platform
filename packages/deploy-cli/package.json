@@ -14,7 +14,8 @@
       "@openclient/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "imports": {
     "#deploy-cli/dist": {
@@ -53,6 +54,19 @@
       "optional": true
     }
   },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "keywords": [
+    "cli",
+    "spa",
+    "deploy",
+    "s3",
+    "cloudfront",
+    "build-once",
+    "manifest",
+    "verification"
+  ],
   "publishConfig": {
     "access": "public"
   },

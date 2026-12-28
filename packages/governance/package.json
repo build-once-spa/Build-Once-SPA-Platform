@@ -59,7 +59,8 @@
       "@openclient/source": "./src/ui-gate/index.ts",
       "types": "./dist/ui-gate/index.d.ts",
       "import": "./dist/ui-gate/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "imports": {
     "#changeset/*.ts": {
@@ -180,6 +181,19 @@
   "dependencies": {
     "@build-once-spa/math": "^0.2.0"
   },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "keywords": [
+    "governance",
+    "lint",
+    "rfc",
+    "ast",
+    "coverage",
+    "changeset",
+    "cli",
+    "build-once"
+  ],
   "publishConfig": {
     "access": "public"
   },

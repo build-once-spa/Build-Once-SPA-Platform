@@ -5,6 +5,7 @@ import { collectTsFiles } from '#lint/lintPathUtils.ts';
 import { checkCleanNpmTarballConfig } from './cleanTarballCheck.ts';
 import { checkNoUnnecessaryJsFiles } from './noUnnecessaryJsCheck.ts';
 import { checkExplicitPackageBoundaries } from './packageBoundariesCheck.ts';
+import { checkPackageMetadataHygiene } from './packageMetadataCheck.ts';
 
 /** Runs v2.53 package boundary, clean npm tarball, and unnecessary JS-family file checks. */
 export function runV253StructureChecks(
@@ -23,6 +24,10 @@ export function runV253StructureChecks(
 
   if (policy.cleanNpmTarball) {
     hits.push(...checkCleanNpmTarballConfig(rootDir, allowedFiles));
+  }
+
+  if (policy.packageMetadataHygiene) {
+    hits.push(...checkPackageMetadataHygiene(rootDir, allowedFiles));
   }
 
   if (policy.noUnnecessaryJsFiles) {

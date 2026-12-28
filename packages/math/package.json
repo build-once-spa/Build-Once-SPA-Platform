@@ -13,7 +13,8 @@
     "./geometry": { "@openclient/source": "./src/geometry.ts", "types": "./dist/geometry.d.ts", "import": "./dist/geometry.js" },
     "./scroll": { "@openclient/source": "./src/scroll.ts", "types": "./dist/scroll.d.ts", "import": "./dist/scroll.js" },
     "./stats": { "@openclient/source": "./src/stats.ts", "types": "./dist/stats.d.ts", "import": "./dist/stats.js" },
-    "./quantize": { "@openclient/source": "./src/quantize.ts", "types": "./dist/quantize.d.ts", "import": "./dist/quantize.js" }
+    "./quantize": { "@openclient/source": "./src/quantize.ts", "types": "./dist/quantize.d.ts", "import": "./dist/quantize.js" },
+    "./package.json": "./package.json"
   },
   "files": ["dist", "README.md", "!dist/**/__tests__/**", "!dist/**/__fixtures__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "!dist/**/*.tsbuildinfo", "!dist/**/*.map"],
   "scripts": {

@@ -51,7 +51,9 @@ async function main(): Promise<void> {
     const publishAccess = getStringField(getField(pkg, 'publishConfig'), 'access');
     const repoDirectory = getStringField(getField(pkg, 'repository'), 'directory');
     const filesField = getField(pkg, 'files');
-    const rootExport = getField(getField(pkg, 'exports'), '.');
+    const exportsField = getField(pkg, 'exports');
+    const rootExport = getField(exportsField, '.');
+    const keywordsField = getField(pkg, 'keywords');
 
     if (!pkgName?.startsWith('@build-once-spa/')) {
       errors.push(`${dir}: package name must be scoped under @build-once-spa/`);
@@ -59,18 +61,32 @@ async function main(): Promise<void> {
     if (getStringField(pkg, 'license') !== 'MIT') {
       errors.push(`${dir}: license must be MIT`);
     }
+
     if (publishAccess !== 'public') {
       errors.push(`${dir}: publishConfig.access must be "public"`);
+    }
+    if (typeof getField(pkg, 'sideEffects') !== 'boolean' && !Array.isArray(getField(pkg, 'sideEffects'))) {
+      errors.push(`${dir}: sideEffects must be explicitly declared`);
     }
 
     if (repoDirectory !== `packages/${dir}`) {
       errors.push(`${dir}: repository.directory must be "packages/${dir}"`);
     }
+    if (!getStringField(pkg, 'homepage') || !getStringField(getField(pkg, 'bugs'), 'url')) {
+      errors.push(`${dir}: homepage and bugs.url must be declared`);
+    }
+    if (!Array.isArray(keywordsField) || keywordsField.length === 0) {
+      errors.push(`${dir}: keywords must be a non-empty array`);
+    }
+
     if (!Array.isArray(filesField) || !filesField.includes('dist')) {
       errors.push(`${dir}: files whitelist must include "dist"`);
     }
     if (!getStringField(rootExport, 'import') || !getStringField(rootExport, 'types')) {
       errors.push(`${dir}: exports["."] must declare both "import" and "types"`);
+    }
+    if (getStringField(exportsField, './package.json') !== './package.json') {
+      errors.push(`${dir}: exports["./package.json"] must be "./package.json"`);
     }
 
     checked.push(`${pkgName ?? dir}@${pkgVersion ?? '0.0.0'}`);

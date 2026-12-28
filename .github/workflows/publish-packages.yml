@@ -12,6 +12,15 @@ on:
         required: false
         type: boolean
         default: false
+      provenance_mode:
+        description: 'Provenance resolution mode (auto, always, never)'
+        required: false
+        type: choice
+        options:
+          - auto
+          - always
+          - never
+        default: auto
 
 concurrency:
   group: publish-platform-packages
@@ -30,6 +39,7 @@ jobs:
       packages-dir: packages
       include-root: false
       dry-run: ${{ inputs.dry_run == true }}
+      provenance-mode: ${{ inputs.provenance_mode || 'auto' }}
       build-command: 'npm run build'
       parallel-verify-scripts: 'typecheck:only lint quality:check test:unit'
       verify-command: 'npm run test:integration'

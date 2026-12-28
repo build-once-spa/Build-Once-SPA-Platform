@@ -117,6 +117,8 @@ describe('reusable build-once artifact and npm publish workflows', () => {
       'build-command:',
       'parallel-verify-scripts:',
       'publisher-cli:',
+      'provenance:',
+      'provenance-mode:',
       'track-delivery-tickets:',
     ]) {
       assert.ok(reusable.includes(inputKey), `Expected ${inputKey} in reusable-npm-publish.yml`);
@@ -125,6 +127,7 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(reusable.includes('run-parallel ${{ inputs.parallel-verify-scripts }} --compact'));
     assert.ok(caller.includes('uses: ./.github/workflows/reusable-npm-publish.yml'));
     assert.ok(caller.includes("scope: '@build-once-spa'"));
+    assert.ok(caller.includes("provenance-mode: ${{ inputs.provenance_mode || 'auto' }}"));
     assert.ok(caller.includes("parallel-verify-scripts: 'typecheck:only lint quality:check test:unit'"));
   });
 

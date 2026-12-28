@@ -15,10 +15,12 @@ describe('rfcAndPublishWorkflows', () => {
       scope: '@openclient',
       buildCommand: 'npm run build',
       verifyCommand: 'npm test',
+      provenanceMode: 'auto',
       trackDeliveryTickets: true,
     });
     assert.match(pubYaml, /^name: Publish npm$/m);
     assert.match(pubYaml, /scope: '@openclient'/);
+    assert.match(pubYaml, /provenance-mode: 'auto'/);
     assert.match(pubYaml, /track-delivery-tickets: true/);
     assert.match(pubYaml, /reusable-npm-publish\.yml@main/);
   });

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { stageManifestWithoutSourceCondition } from './boundaryLint/sourceConditionStripper.ts';
 import { defaultCommandRunner } from './commandRunner.ts';
 import { resolvePublisherProcessEnv } from './config/defaults.ts';
+import { shouldEmitProvenanceForEntry } from './provenancePolicy.ts';
 import { renderNpmrc } from './registryConfig.ts';
 import type {
   CommandRunner,
@@ -49,14 +50,10 @@ export async function executePublishPlan(
   }
 
   const hasAuthToken = Boolean(baseEnv[plan.registry.authTokenEnv]?.trim());
-  const useOidcWithoutToken = plan.registry.provenance && !hasAuthToken;
-  const tmpDir = useOidcWithoutToken
-    ? null
-    : await fs.mkdtemp(path.join(os.tmpdir(), 'bosp-npm-publish-'));
+  const needsNpmrc = hasAuthToken || plan.entries.some((e) => e.action === 'publish' && !shouldEmitProvenanceForEntry(plan.registry, e.provenance, dryRun));
+  const tmpDir = needsNpmrc ? await fs.mkdtemp(path.join(os.tmpdir(), 'bosp-npm-publish-')) : null;
   const npmrcPath = tmpDir ? path.join(tmpDir, '.npmrc') : null;
-  if (npmrcPath) {
-    await fs.writeFile(npmrcPath, renderNpmrc(plan.registry), 'utf8');
-  }
+  if (npmrcPath) await fs.writeFile(npmrcPath, renderNpmrc(plan.registry), 'utf8');
 
   let allOk = true;
   try {
@@ -82,8 +79,9 @@ export async function executePublishPlan(
         plan.registry.access,
       ];
 
-      if (npmrcPath) args.push('--userconfig', npmrcPath);
-      if (plan.registry.provenance) args.push('--provenance');
+      const emitProvenance = shouldEmitProvenanceForEntry(plan.registry, entry.provenance, dryRun);
+      if (npmrcPath && (hasAuthToken || !emitProvenance)) args.push('--userconfig', npmrcPath);
+      if (emitProvenance) args.push('--provenance');
       if (dryRun) args.push('--dry-run');
 
       const staged = await stageManifestWithoutSourceCondition(entry.dir);

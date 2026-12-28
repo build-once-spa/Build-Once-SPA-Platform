@@ -123,6 +123,7 @@ export { collectExportedSymbolsFromEntry } from './granularImports/subpathExport
 export { createSubpathLookupCache, getPackageSubpathIndex, lookupUniqueSubpathForSymbol } from './granularImports/subpathLookup.ts';
 export type { PackageSubpathIndex, SubpathLookupCache } from './granularImports/subpathLookup.ts';
 export { checkWorkflowStageDag } from './workflowDagCheck.ts';
+export { checkPackageMetadataHygiene } from './v253/packageMetadataCheck.ts';
 export {
   checkPreferArrowFunctions,
   resolveArrowStrictnessTiers,

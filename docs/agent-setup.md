@@ -61,7 +61,19 @@ npx --yes @build-once-spa/agentic observe summary --agy-remaining-pct 35 --compa
 npm run typecheck && npx --yes @build-once-spa/governance lint --compact && npx --yes @build-once-spa/governance rfc-score --compact
 ```
 
-## 5. Safety Boundaries (Always Active)
+## 5. Progress Observability & Checkpoint Checklist (`RFC-004` / `#177`)
+
+- **Pre-tool markers:** Emit ordered `**Running:**`, `**Why:**`, and `**Next:**` lines before dispatching tool batches (`evaluateCheckpointGate`).
+- **Milestone checkpoints:** Separate completed `### Checkpoint #N` blocks (`**Running:**`, `**Why:**`, `**Result/evidence:**`, `**Next:**`) with `---` delimiters and place links flush-left outside tables/quotes/code fences (`validateVisibleWorkLog`).
+- **Session & hook checks:** Inspect efficiency budgets, pre-tool hooks, and handoff artifacts before opening a PR:
+
+```bash
+npx --yes @build-once-spa/agentic hooks check --kind pre-tool --compact
+npx --yes @build-once-spa/agentic budget status --compact
+npx --yes @build-once-spa/agentic observe summary --compact
+```
+
+## 6. Safety Boundaries (Always Active)
 - **Zone 1 Human Gate:** Never push directly to `main`/`master`/`release/*`, never merge PRs, never publish npm packages, and never tag `v*` without explicit human approval.
 - **Privacy Egress Guard:** Never route `private-repo` or `restricted-local` code to `public-oss`-only free tiers (`build-once-agentic handoff` fails closed with `403 PRIVACY_EGRESS_BLOCKED`).
 - **Emergency Brake:** Export `AGENTIC_KILL_SWITCH=1` to halt all non-`--dry-run` Zone 2 remote writes (`409 Kill Switch Active`) across `deploy-cli`, `governance`, and MCP.

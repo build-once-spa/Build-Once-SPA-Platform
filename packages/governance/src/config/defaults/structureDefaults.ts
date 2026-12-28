@@ -119,6 +119,7 @@ export const DEFAULT_STRUCTURE_CONFIG: ResolvedLintStructureConfig = {
   livingVisualDocs: false,
   explicitPackageBoundaries: false,
   cleanNpmTarball: false,
+  packageMetadataHygiene: false,
   noUnnecessaryJsFiles: false,
   jsFileAllowlist: [],
   sourceRoots: ['src', 'packages'],

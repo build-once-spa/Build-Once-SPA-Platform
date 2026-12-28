@@ -2,6 +2,7 @@ import path from 'node:path';
 import { runWorkspaceBoundaryLint } from './boundaryLint/runBoundaryLint.ts';
 import { executePublishPlan } from './publishExecutor.ts';
 import { buildPublishPlan } from './publishPlanner.ts';
+import { parseProvenanceMode } from './provenancePolicy.ts';
 import { createRegistryConfig, renderNpmrc } from './registryConfig.ts';
 import type { CommandRunner, FetchLike } from './types.ts';
 
@@ -57,13 +58,17 @@ export async function dispatchPublishCliCommand(
   const tag = getStringFlag(flags, 'tag');
   const authTokenEnv = getStringFlag(flags, 'auth-token-env');
 
+  const provenanceRaw = flags['no-provenance'] ? false : flags['provenance'];
+  const provenance = provenanceRaw !== undefined ? parseProvenanceMode(provenanceRaw) : undefined;
+  const dryRun = Boolean(flags['dry-run']);
+
   const registryOpts = {
     ...(registryUrl !== undefined ? { registryUrl } : {}),
     ...(scope !== undefined ? { scope } : {}),
     ...(tag !== undefined ? { tag } : {}),
     ...(authTokenEnv !== undefined ? { authTokenEnv } : {}),
+    ...(provenance !== undefined ? { provenance } : {}),
     access,
-    provenance: Boolean(flags['provenance']),
   };
 
   if (command === 'render-npmrc') {
@@ -104,6 +109,7 @@ export async function dispatchPublishCliCommand(
     const plan = await buildPublishPlan({
       ...registryOpts,
       packagesDir,
+      dryRun,
       skipRegistryCheck: Boolean(flags['skip-registry-check']),
       ...(Boolean(flags['boundary-lint']) ? { boundaryLint: true } : {}),
       ...(cacheDir !== undefined ? { cacheDir } : {}),
@@ -118,7 +124,7 @@ export async function dispatchPublishCliCommand(
       };
     }
 
-    const report = await executePublishPlan(plan, { dryRun: Boolean(flags['dry-run']), ...(context.runner !== undefined ? { runner: context.runner } : {}) });
+    const report = await executePublishPlan(plan, { dryRun, ...(context.runner !== undefined ? { runner: context.runner } : {}) });
     return {
       ok: report.ok,
       body: { code: report.ok ? 200 : 500, type: report.ok ? 'PUBLISH_COMPLETED' : 'PUBLISH_FAILED', message: report.ok ? 'Publish completed' : 'Publish execution failed', data: report },
@@ -128,7 +134,7 @@ export async function dispatchPublishCliCommand(
   const isHelp = command === 'help' || command === '--help';
   const helpText = [
     'Usage: build-once-spa-publish <plan|publish|boundary-lint|render-npmrc> [options]',
-    'Options: --packages-dir <dir> --registry <url> --scope <@scope> --tag <tag> --access <public|restricted> --auth-token-env <ENV> --dry-run --skip-registry-check --boundary-lint --cache <dir>',
+    'Options: --packages-dir <dir> --registry <url> --scope <@scope> --tag <tag> --access <public|restricted> --auth-token-env <ENV> --provenance [auto|true|false] --no-provenance --dry-run --skip-registry-check --boundary-lint --cache <dir>',
   ].join('\n');
 
   return {

@@ -18,7 +18,7 @@ describe('npm-publisher manifestParser', () => {
       license: 'MIT',
       dependencies: { a: '^1.0.0', bad: 123 },
       peerDependencies: { b: '^2.0.0' },
-      publishConfig: { access: 'public', registry: 'https://registry.npmjs.org/', tag: 'next' },
+      publishConfig: { access: 'public', registry: 'https://registry.npmjs.org/', tag: 'next', provenance: false },
     }));
 
     assert.ok(parsed);
@@ -26,5 +26,6 @@ describe('npm-publisher manifestParser', () => {
     assert.deepEqual(parsed.files, ['dist']);
     assert.deepEqual(parsed.dependencies, { a: '^1.0.0' });
     assert.equal(parsed.publishConfig?.tag, 'next');
+    assert.equal(parsed.publishConfig?.provenance, false);
   });
 });
