@@ -23,6 +23,7 @@
     "packages/npm-publisher/**",
     "packages/runtime-base-path/**",
     "packages/client-router/**",
-    "packages/vite-adapter/**"
+    "packages/vite-adapter/**",
+    "packages/webpack-adapter/**"
   ]
 }

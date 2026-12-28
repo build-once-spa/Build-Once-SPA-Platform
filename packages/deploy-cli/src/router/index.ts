@@ -2,6 +2,7 @@ import { dispatchGovernanceCli } from '@build-once-spa/governance';
 import { createFailedResponse } from '../constants/responses.ts';
 import {
   checkQualityController,
+  configController,
   coverageGateController,
   helpController,
   lintController,
@@ -61,6 +62,7 @@ const COMMAND_CONTROLLERS: Record<string, CliController> = {
   lint: lintController,
   'coverage-gate': coverageGateController,
   'rfc-score': rfcScoreController,
+  config: configController,
 };
 
 export function applyCliMiddleware(
@@ -124,9 +126,14 @@ export async function dispatchCliCommand(
     controller,
   );
 
+  const flags =
+    command === 'config' && rest[0] && !rest[0].startsWith('--')
+      ? { action: rest[0], ...parseCliFlags(rest.slice(1)) }
+      : parseCliFlags(rest);
+
   return handler({
     command,
-    flags: parseCliFlags(rest),
+    flags,
     cwd: options.cwd ?? process.cwd(),
   });
 }

@@ -15,7 +15,8 @@ const SAFE_NAMED_COLOR = /^[a-zA-Z]{1,32}$/;
 const SAFE_VAR_COLOR = /^var\(--[a-zA-Z0-9_-]{1,64}\)$/;
 const SAFE_FN_COLOR = /^(?:rgba?|hsla?)\([0-9.,%\s/+-]{1,64}\)$/;
 
-function clampBootDelayMs(delayMs?: number): number {
+/** Clamps a boot shell delay in milliseconds to `[0, 10000]`, falling back to `180ms` for non-finite inputs. */
+export function clampBootDelayMs(delayMs?: number): number {
   if (delayMs === undefined || !Number.isFinite(delayMs)) {
     return DEFAULT_BOOT_SHELL_DELAY_MS;
   }

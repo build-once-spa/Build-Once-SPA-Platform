@@ -82,3 +82,66 @@ export interface ZeroFlashBootShellOptions {
   /** Optional CSS accent color (`#hex`, `rgb(...)`, `hsl(...)`, or `var(--...)`) for the boot indicator. */
   accentColor?: string;
 }
+
+/** Supported build-time HTML app-shell injection strategies. */
+export type AppShellMode = 'prerender' | 'delayed' | 'canvas-only';
+
+/** Configuration for bundler-agnostic build-time app-shell and pre-paint HTML transformation. */
+export interface AppShellTransformOptions {
+  /** Shell strategy: `'prerender'` (0ms FCP HTML), `'delayed'` (180ms zero-flash shell), or `'canvas-only'` (theme pre-paint only). */
+  mode: AppShellMode;
+  /** CSS id selector for the mount root element (defaults to `'#app'`). */
+  rootSelector?: string;
+  /** Application label rendered inside the delayed boot shell (defaults to `'Application'`). */
+  label?: string;
+  /** Delay in milliseconds before revealing `[data-boot-shell]` in `'delayed'` mode (defaults to `180`). */
+  delayMs?: number;
+  /** Optional accent color for the delayed boot indicator dot. */
+  accentColor?: string;
+  /** Pre-rendered HTML fragment injected into the mount root when `mode === 'prerender'`. */
+  prerenderHtml?: string;
+  /** Optional critical CSS rules appended to the injected `<style>` tag. */
+  criticalCss?: string;
+  /** ID attribute assigned to the injected `<style>` tag (defaults to `'build-once-app-shell-css'`). */
+  styleId?: string;
+  /** Module script hrefs emitted as `<link rel="modulepreload">` tags inside `<head>`. */
+  modulePreloads?: readonly string[];
+  /** Optional `localStorage` key for synchronous pre-paint `data-theme` hydration. */
+  themeStorageKey?: string;
+}
+
+/** Lifecycle phases for `createBootShellTimerController`. */
+export type BootShellPhase = 'idle' | 'pending' | 'visible' | 'dismissed';
+
+/** Injectable timer functions compatible with native `setTimeout`/`clearTimeout` and `node:test` mock timers. */
+export interface BootShellTimerAdapter {
+  setTimeout(callback: () => void, ms: number): unknown;
+  clearTimeout(handle: unknown): void;
+}
+
+/** Configuration for `createBootShellTimerController`. */
+export interface BootShellTimerControllerOptions {
+  /** Milliseconds to wait before revealing the boot indicator (clamped to `[0, 10000]`, defaults to `180`). */
+  delayMs?: number;
+  /** Invoked exactly once when `delayMs` elapses without prior dismissal. */
+  onReveal?: () => void;
+  /** Invoked once when `dismiss()` transitions the controller out of `'idle' | 'pending' | 'visible'`. */
+  onDismiss?: (info: { readonly wasRevealed: boolean }) => void;
+  /** Optional custom timer adapter; defaults to `globalThis.setTimeout`/`clearTimeout`. */
+  timers?: BootShellTimerAdapter;
+}
+
+/** Immutable snapshot of the boot shell timer state. */
+export interface BootShellTimerSnapshot {
+  readonly phase: BootShellPhase;
+  readonly delayMs: number;
+  readonly revealed: boolean;
+  readonly dismissed: boolean;
+}
+
+/** Deterministic timer controller governing delayed boot-shell reveal and early hydration dismissal. */
+export interface BootShellTimerController {
+  start(): BootShellTimerSnapshot;
+  dismiss(): BootShellTimerSnapshot;
+  getSnapshot(): BootShellTimerSnapshot;
+}

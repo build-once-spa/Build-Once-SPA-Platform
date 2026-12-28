@@ -10,7 +10,17 @@ const DIST_DIR = path.join(__dirname, 'dist');
 
 export default defineConfig({
   plugins: [
-    buildOnceSpaVitePlugin(),
+    buildOnceSpaVitePlugin({
+      appShell: {
+        mode: 'delayed',
+        rootSelector: '#mission-root',
+        label: 'Air-Gapped Mission & FMV Telemetry Console',
+        delayMs: 180,
+        accentColor: '#38d9f5',
+        styleId: 'demo-critical-css',
+        themeStorageKey: 'bos-demo-theme',
+      },
+    }),
     {
       name: 'stamp-mission-version-manifest',
       async closeBundle() {

@@ -11,7 +11,17 @@ const DIST_DIR = path.join(__dirname, 'dist');
 
 export default defineConfig({
   plugins: [
-    buildOnceSpaVitePlugin(),
+    buildOnceSpaVitePlugin({
+      appShell: {
+        mode: 'delayed',
+        rootSelector: '#bio-root',
+        label: 'WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench',
+        delayMs: 180,
+        accentColor: '#38bdf8',
+        styleId: 'demo-critical-css',
+        themeStorageKey: 'bos-demo-theme',
+      },
+    }),
     {
       name: 'stamp-bio-imaging-version-manifest',
       async closeBundle() {

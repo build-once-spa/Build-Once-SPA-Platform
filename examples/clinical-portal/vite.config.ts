@@ -11,7 +11,17 @@ const DIST_DIR = path.join(__dirname, 'dist');
 
 export default defineConfig({
   plugins: [
-    buildOnceSpaVitePlugin(),
+    buildOnceSpaVitePlugin({
+      appShell: {
+        mode: 'delayed',
+        rootSelector: '#portal-root',
+        label: 'Regulated Clinical & GovCloud Enclave Portal',
+        delayMs: 180,
+        accentColor: '#38d9f5',
+        styleId: 'demo-critical-css',
+        themeStorageKey: 'bos-demo-theme',
+      },
+    }),
     {
       name: 'stamp-clinical-version-manifest',
       async closeBundle() {

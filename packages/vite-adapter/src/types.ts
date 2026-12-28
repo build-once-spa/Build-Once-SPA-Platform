@@ -1,4 +1,5 @@
 import type {
+  AppShellTransformOptions,
   BasePathPattern,
   ResolveBasePathOptions,
 } from '@build-once-spa/runtime-base-path';
@@ -57,7 +58,12 @@ export interface BuildOnceVitePluginOptions {
   injectBaseTag?: boolean;
   /** Protocols treated as packaged Smart TV / mobile containers. */
   packagedProtocols?: readonly string[];
+  /** Optional build-time app-shell HTML transform (`'prerender'`, `'delayed'`, or `'canvas-only'`). */
+  appShell?: AppShellTransformOptions;
 }
+
+/** Alias for `BuildOnceVitePluginOptions`. */
+export type BuildOnceSpaViteOptions = BuildOnceVitePluginOptions;
 
 /** Options for registering the global runtime asset resolver function expected by Vite chunks. */
 export interface InstallViteAssetResolverOptions extends ResolveBasePathOptions {

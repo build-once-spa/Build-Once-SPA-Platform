@@ -214,3 +214,54 @@ test('installViteAssetResolver wires runtime resolver onto custom global for hos
   const resolveTv = installViteAssetResolver({ runtimeGlobal: tvGlobal });
   assert.equal(resolveTv('assets/chunk.js'), './assets/chunk.js');
 });
+
+test('buildOnceSpaVitePlugin applies appShell prerender, delayed, and canvas-only modes with modulepreload extraction', () => {
+  const prodHtml =
+    '<!doctype html><html><head><title>App</title><link rel="modulepreload" crossorigin href="./assets/vendor.11223344.js" /><script type="module" crossorigin src="./assets/app.Ab12Cd34.js"></script></head><body><div id="app"></div></body></html>';
+
+  const prerenderPlugin = buildOnceSpaVitePlugin({
+    appShell: {
+      mode: 'prerender',
+      prerenderHtml: '<section>Instant 0ms FCP</section>',
+      criticalCss: 'body { margin: 0; }',
+      modulePreloads: ['/assets/extra.js'],
+    },
+  });
+  const prerenderRes = prerenderPlugin.transformIndexHtml(prodHtml);
+  assert.ok(prerenderRes.html.includes('<div id="app"><section>Instant 0ms FCP</section></div>'));
+  assert.ok(prerenderRes.html.includes('body { margin: 0; }'));
+  assert.ok(prerenderRes.html.includes('<link rel="modulepreload" href="/assets/extra.js" />'));
+  assert.match(prerenderRes.html, /l\.rel='modulepreload';l\.href=window\.__BUILD_ONCE_RESOLVE_ASSET__\("assets\/vendor\.11223344\.js"\)/);
+  assert.match(prerenderRes.html, /l\.rel='modulepreload';l\.href=window\.__BUILD_ONCE_RESOLVE_ASSET__\("assets\/app\.Ab12Cd34\.js"\)/);
+  assert.equal(prerenderRes.html.includes('data-boot-shell'), false);
+
+  const delayedPlugin = buildOnceSpaVitePlugin({
+    appShell: {
+      mode: 'delayed',
+      rootSelector: '#app',
+      label: 'Vite Delayed Demo',
+      delayMs: 180,
+      accentColor: '#38d9f5',
+      styleId: 'demo-critical-css',
+      themeStorageKey: 'bos-demo-theme',
+    },
+  });
+  const delayedRes = delayedPlugin.transformIndexHtml(prodHtml);
+  assert.ok(delayedRes.html.includes('<style id="demo-critical-css">'));
+  assert.ok(delayedRes.html.includes(':not(:defined)'));
+  assert.ok(delayedRes.html.includes('data-boot-shell'));
+  assert.ok(delayedRes.html.includes('Vite Delayed Demo'));
+  assert.ok(delayedRes.html.includes('bos-demo-theme'));
+
+  const canvasPlugin = buildOnceSpaVitePlugin({
+    appShell: {
+      mode: 'canvas-only',
+      themeStorageKey: 'canvas-theme',
+    },
+  });
+  const canvasRes = canvasPlugin.transformIndexHtml(prodHtml);
+  assert.ok(canvasRes.html.includes('html[data-theme="light"]'));
+  assert.ok(canvasRes.html.includes('canvas-theme'));
+  assert.ok(canvasRes.html.includes('<div id="app"></div>'));
+  assert.equal(canvasRes.html.includes('data-boot-shell'), false);
+});
