@@ -1,0 +1,89 @@
+import type {
+  MetricNumericDelta,
+  RepoMetricsCaptureReport,
+  RepoMetricsDiffReport,
+  RepoMetricsSnapshot,
+} from './repoMetricsModel.ts';
+
+const formatBytes = (bytes: number): string => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
+
+const formatDeltaCell = (d: MetricNumericDelta): string => {
+  const sign = d.delta > 0 ? '+' : '';
+  const pct = d.deltaPct === null ? 'n/a' : `${d.deltaPct > 0 ? '+' : ''}${d.deltaPct}%`;
+  return `${sign}${d.delta} (${pct})`;
+};
+
+const renderSnapshotSection = (snap: RepoMetricsSnapshot): string[] => {
+  const t = snap.topology;
+  const e = snap.encapsulation;
+  const b = snap.bundleSpace;
+  const m = snap.packageMetadata;
+
+  const lines = [
+    `### \`${snap.repoName}\``,
+    '',
+    '| Category | Metric | Value |',
+    '| :--- | :--- | ---: |',
+    `| Topology | Workspace Packages | ${t.workspacePackageCount} |`,
+    `| Topology | Wave Depth (max / avg) | ${t.maxWaveDepth} / ${t.avgWaveDepth} |`,
+    `| Topology | Edges / Cycles / Undeclared Barrels | ${t.dependencyEdges} / ${t.cycleCount} / ${t.internalBarrelCount} |`,
+    `| Placement | Hits (lifecycle / islands / gravity) | ${t.placement.total} (${t.placement.lifecycle} / ${t.placement.islands} / ${t.placement.gravity}) |`,
+    `| Encapsulation | Files Scanned | ${e.filesScanned} |`,
+    `| Encapsulation | Exports per File (max / mean) | ${e.maxExportsPerFile} / ${e.meanExportsPerFile} |`,
+    `| Encapsulation | Max Upward Relative Import Depth | ${e.maxUpwardRelativeImportDepth} |`,
+    `| Purity | Non-Arrow Functions / Arrow-First % | ${e.nonArrowFunctionCount} / ${e.arrowFirstPct}% |`,
+    `| Bundle Space | Dist Raw / Gzip (${b.totalDistFiles} files) | ${formatBytes(b.totalRawBytes)} / ${formatBytes(b.totalGzipBytes)} |`,
+    `| Bundle Space | Tarball Bytes / Entries | ${formatBytes(b.totalTarballBytes)} / ${b.totalTarballEntries} |`,
+    `| Metadata | \`package.json\` Completeness | ${m.passedChecks}/${m.totalChecks} (${(m.completenessRatio * 100).toFixed(1)}%) |`,
+  ];
+
+  if (snap.commands.length > 0) {
+    lines.push('', '| Command | Status | Duration |', '| :--- | :---: | ---: |');
+    for (const cmd of snap.commands) {
+      lines.push(`| \`${cmd.command}\` | ${cmd.ok ? 'PASS' : 'FAIL'} | ${cmd.durationMs} ms |`);
+    }
+  }
+  return lines;
+};
+
+/** Formats a captured multi-repo metrics snapshot report as GitHub-Flavored Markdown. */
+export const formatCaptureReportMarkdown = (report: RepoMetricsCaptureReport): string => {
+  const lines = [
+    '# Repository Metrics Capture Report',
+    '',
+    `- **Schema:** \`${report.schemaVersion}\` · **Captured:** \`${report.capturedAt}\` · **Repos:** ${report.repos.length}`,
+  ];
+
+  for (const repo of report.repos) {
+    lines.push('', ...renderSnapshotSection(repo));
+  }
+  return lines.join('\n');
+};
+
+/** Formats a Before vs. After repository metrics diff report as GitHub-Flavored Markdown. */
+export const formatDiffReportMarkdown = (report: RepoMetricsDiffReport): string => {
+  const lines = [
+    '# Repository Metrics Before vs. After Diff',
+    '',
+    `- **Schema:** \`${report.schemaVersion}\` · **Compared:** \`${report.comparedAt}\` · **Repos:** ${report.entries.length}`,
+  ];
+
+  for (const entry of report.entries) {
+    lines.push(
+      '',
+      `### \`${entry.repoKey}\` (${entry.status})`,
+      '',
+      '| Metric | Before | After | Delta |',
+      '| :--- | ---: | ---: | ---: |',
+    );
+    for (const [key, delta] of Object.entries(entry.metrics)) {
+      lines.push(`| \`${key}\` | ${delta.before} | ${delta.after} | ${formatDeltaCell(delta)} |`);
+    }
+  }
+
+  return lines.join('\n');
+};

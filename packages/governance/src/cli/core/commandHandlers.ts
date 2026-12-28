@@ -6,6 +6,7 @@ import { handleRenderChecklist } from '../governance/checklistController.ts';
 import { handleCheckQuality, handleCoverageGate, handleLint } from '../governance/governanceControllers.ts';
 import { createMcpCommandHandler } from '../governance/mcpController.ts';
 import { buildMetricsAndGatesHandlers } from '../governance/metricsAndGatesController.ts';
+import { handleMetricsCommand } from '../governance/metricsController.ts';
 import { handleSyncPreview } from '../governance/previewSyncController.ts';
 import { handleAuditPublishSafety } from '../governance/publishSafetyController.ts';
 import { handleCheckDocBudget, handleRepoCommand } from '../governance/repoController.ts';
@@ -57,6 +58,7 @@ export function buildGovernanceCommandHandlers(
     'ticket-delivery': handleTicketDelivery,
     'setup-app-secrets': handleSetupAppSecrets,
     context: handleContext,
+    metrics: handleMetricsCommand,
     mcp: createMcpCommandHandler(dispatch),
     ...buildMetricsAndGatesHandlers(),
   };

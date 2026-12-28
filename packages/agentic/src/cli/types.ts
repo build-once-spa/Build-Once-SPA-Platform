@@ -36,6 +36,7 @@ export interface AgenticCliEvent {
   readonly command: string;
   readonly flags: AgenticCliFlags;
   readonly args?: readonly string[];
+  readonly rawArgs?: readonly string[];
   readonly cwd: string;
   readonly services: AgenticCliServices;
 }

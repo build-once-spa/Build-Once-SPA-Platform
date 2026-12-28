@@ -5,6 +5,7 @@ import { handleAgenticConfig } from './handlers/configController.ts';
 import { handleAgenticContext } from './contextController.ts';
 import { handleAgenticHandoff } from './handoffController.ts';
 import { handleAgenticHooks } from './handlers/hooksController.ts';
+import { handleAgenticMetrics } from './handlers/metricsController.ts';
 import { handleAgenticSkills } from './handlers/skillsController.ts';
 import { handleAgenticObserve } from './observeController.ts';
 import { handleAgenticRoute } from './routeController.ts';
@@ -28,6 +29,7 @@ export const AGENTIC_CLI_USAGE = [
   '  route --role <planner|executor|mechanical> --data <public-oss|private-repo|restricted-local> [--min-freedom <0..1|F0..F3>] [--region <code|offline>] [--pools-json <json|file>] [--policy <file>] [--compact] [--json]',
   '  watch-checks --repo <owner/repo> --pr <N> [--fail-fast] [--compact] [--json]',
   '  audit-agent-tooling [--root <dir>] [--config <path>] [--format json|markdown] [--compact] [--dry-run] [--severity off|warn|enforce]',
+  '  metrics <capture [--root <path>] [--repo <path> ...] [--cmd "<script>"] [--dist-dir <path>] [--pack] [--json [<out.json>]] [--md [<out.md>]] | diff --before <before.json> --after <after.json> [--json [<out.json>]] [--md [<out.md>]]>',
   '  version | --version',
   '  help | --help',
 ].join('\n');
@@ -102,6 +104,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   route: handleAgenticRoute,
   'watch-checks': handleAgenticWatchChecks,
   'audit-agent-tooling': handleAgenticAuditTooling,
+  metrics: handleAgenticMetrics,
 };
 
 /** Dispatches a `build-once-agentic` CLI invocation and returns a structured response. */
@@ -135,6 +138,7 @@ export async function dispatchAgenticCli(
   return handler({
     command,
     args,
+    rawArgs: rest,
     flags: parseAgenticFlags(rest.slice(args.length)),
     cwd: options.cwd ?? process.cwd(),
     services: createAgenticServices(options.serviceOverrides),
