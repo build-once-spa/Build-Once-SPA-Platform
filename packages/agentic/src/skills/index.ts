@@ -4,6 +4,13 @@ export {
   loadBundledSkillsManifest,
   resolveBundledSkillsDir,
 } from './bundleSkills.ts';
+export {
+  installBundledSkillsForHarnesses,
+  resolveHarnessSkillsDir,
+  type HarnessSkillsInstallReport,
+  type HarnessSkillsTargetReport,
+  type InstallSkillsForHarnessesOptions,
+} from './harnessSkills.ts';
 export { installBundledSkills } from './installSkills.ts';
 export type {
   BundledSkillEntry,

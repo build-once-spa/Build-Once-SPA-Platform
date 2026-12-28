@@ -22,5 +22,11 @@ describe('agentic cli router', () => {
 
     const unknown = await dispatchAgenticCli(['nope']);
     assert.equal(unknown.statusCode, 404);
+
+    const adapters = await dispatchAgenticCli(['config', 'adapters', '--json']);
+    assert.equal(adapters.statusCode, 200);
+
+    const skills = await dispatchAgenticCli(['skills', 'list', '--json']);
+    assert.equal(skills.statusCode, 200);
   });
 });
