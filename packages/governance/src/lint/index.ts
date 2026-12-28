@@ -9,6 +9,7 @@ export {
   DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
   DEFAULT_FUNCTIONS_CONFIG,
   DEFAULT_PLACEMENT_CONFIG,
+  DEFAULT_RUNTIME_ENGINES_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
   DEFAULT_STRICT_HYGIENE_CONFIG,
   DEFAULT_STRUCTURE_CONFIG,
@@ -50,6 +51,8 @@ export type {
   ResolvedLintDirectoryLandingReadmesConfig,
   ResolvedLintSpaSrcTopologyConfig,
   ResolvedLintStructureConfig,
+  ResolvedRuntimeEnginesPolicyConfig,
+  RuntimeEnginesPolicyConfig,
   StructureCheckMode,
 } from '../config/types/structurePolicy.ts';
 export {
@@ -124,6 +127,8 @@ export { createSubpathLookupCache, getPackageSubpathIndex, lookupUniqueSubpathFo
 export type { PackageSubpathIndex, SubpathLookupCache } from './granularImports/subpathLookup.ts';
 export { checkWorkflowStageDag } from './workflowDagCheck.ts';
 export { checkPackageMetadataHygiene } from './v253/packageMetadataCheck.ts';
+export { checkRuntimeEngines } from './v257/runtimeEngineCheck.ts';
+export { classifyPackageRuntime, type PackageRuntimeClass, type PackageRuntimeClassification } from './v257/runtimeEngineClassifier.ts';
 export {
   checkPreferArrowFunctions,
   resolveArrowStrictnessTiers,

@@ -24,6 +24,7 @@ export {
   DEFAULT_EMPTY_DIRS_CONFIG,
   DEFAULT_LINT_CONFIG,
   DEFAULT_PLACEMENT_CONFIG,
+  DEFAULT_RUNTIME_ENGINES_CONFIG,
   DEFAULT_SIBLING_PATHS_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
   DEFAULT_STRICT_HYGIENE_CONFIG,
@@ -132,6 +133,8 @@ export type {
   ResolvedLintDirectoryLandingReadmesConfig,
   ResolvedLintSpaSrcTopologyConfig,
   ResolvedLintStructureConfig,
+  ResolvedRuntimeEnginesPolicyConfig,
+  RuntimeEnginesPolicyConfig,
   StructureCheckMode,
 } from './types/structurePolicy.ts';
 export type {

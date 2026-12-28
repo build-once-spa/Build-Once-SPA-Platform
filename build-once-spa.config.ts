@@ -44,7 +44,7 @@ export default defineGovernanceConfig({
       coverageDocumentedExclusions: ['examples/*', 'examples/cdk-app/bin', 'examples/cdk-app/test', 'examples/cloudflare-terraform/worker', 'examples/vue-webpack'],
       subpathAbsoluteImports: true, compositionRootDefaults: true, livingDocsSync: true, workflowStageDag: true,
       handoffFreshness: false, assignAtStart: true, clickableReferences: true, explicitMergeQueues: true, livingVisualDocs: true,
-      explicitPackageBoundaries: true, cleanNpmTarball: true, packageMetadataHygiene: true, noUnnecessaryJsFiles: true,
+      explicitPackageBoundaries: true, cleanNpmTarball: true, packageMetadataHygiene: true, runtimeEngines: true, noUnnecessaryJsFiles: true,
       jsFileAllowlist: ['eslint.config.mjs', 'examples/*/webpack.config.js', 'packages/*/bin/cli.mjs', 'tools/local-edge-server/server.mjs', 'tools/local-edge-server/fixture/**'],
     },
   },

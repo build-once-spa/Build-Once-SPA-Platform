@@ -1,4 +1,5 @@
 import type { LintDependencyDepthConfig, ResolvedLintDependencyDepthConfig } from '../types/dependencyDepthPolicy.ts';
+import type { ResolvedRuntimeEnginesPolicyConfig, RuntimeEnginesPolicyConfig } from '../types/runtimeEnginesPolicy.ts';
 import type {
   DirectoryLandingReadmeExemption,
   LintDirectoryLandingReadmesConfig,
@@ -69,5 +70,22 @@ export function mergeDependencyDepthConfig(
     warnDepth: override.warnDepth ?? base.warnDepth,
     maxDepth: override.maxDepth ?? base.maxDepth,
     excludePackages: dedupeStrings(base.excludePackages, override.excludePackages),
+  };
+}
+
+/** Merges 3-class `runtimeEngines` overrides (booleans toggle enabled; allowlists union). */
+export function mergeRuntimeEnginesConfig(
+  base: ResolvedRuntimeEnginesPolicyConfig,
+  override?: boolean | RuntimeEnginesPolicyConfig,
+): ResolvedRuntimeEnginesPolicyConfig {
+  if (override === undefined) return base;
+  if (typeof override === 'boolean') return { ...base, enabled: override };
+
+  return {
+    enabled: override.enabled ?? true,
+    nativeAddonAllowlist: dedupeStrings(base.nativeAddonAllowlist, override.nativeAddonAllowlist),
+    minNodeLtsMajor: override.minNodeLtsMajor ?? base.minNodeLtsMajor,
+    minCliNodeRange: override.minCliNodeRange ?? base.minCliNodeRange,
+    classAAllowEnginesPackages: dedupeStrings(base.classAAllowEnginesPackages, override.classAAllowEnginesPackages),
   };
 }

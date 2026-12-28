@@ -12,6 +12,7 @@ import { mergeFunctionsConfig, mergePlacementConfig, mergeSiblingPaths, mergeStr
 import {
   mergeDependencyDepthConfig,
   mergeDirectoryLandingReadmesConfig,
+  mergeRuntimeEnginesConfig,
   mergeSpaSrcTopologyConfig,
 } from './mergeStructurePolicies.ts';
 
@@ -76,6 +77,7 @@ function mergeStructureConfig(
     explicitPackageBoundaries: override.explicitPackageBoundaries ?? base.explicitPackageBoundaries,
     cleanNpmTarball: override.cleanNpmTarball ?? base.cleanNpmTarball,
     packageMetadataHygiene: override.packageMetadataHygiene ?? base.packageMetadataHygiene,
+    runtimeEngines: mergeRuntimeEnginesConfig(base.runtimeEngines, override.runtimeEngines),
     noUnnecessaryJsFiles: override.noUnnecessaryJsFiles ?? base.noUnnecessaryJsFiles,
     jsFileAllowlist: dedupeStrings(base.jsFileAllowlist, override.jsFileAllowlist),
     sourceRoots: override.sourceRoots ?? base.sourceRoots,
