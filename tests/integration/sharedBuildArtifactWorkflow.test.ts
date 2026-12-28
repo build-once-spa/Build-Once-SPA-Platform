@@ -41,7 +41,7 @@ describe('shared build job artifacts contract & pilot workflow (#219)', () => {
     }
     assert.doesNotMatch(yaml, /needs:\s*\[typecheck-and-lint\]/);
     assert.match(yaml, /shared-build:\s*\n\s*name:\s*Build\s*\n\s*if:/);
-    assert.match(yaml, /coverage-and-integration-gate:\s*\n\s*name:\s*coverage-and-integration-gate\s*\n\s*if:/);
+    assert.match(yaml, /coverage-and-integration-gate:\s*\n\s*name:\s*Coverage & Integration\s*\n\s*if:/);
     assert.match(yaml, /cdk-synth:\s*\n\s*name:\s*CDK Synth\s*\n\s*if:/);
     assert.match(yaml, /browser-e2e:\s*\n\s*name:\s*Browser E2E\s*\n\s*needs:\s*\[shared-build\]/);
     assert.match(yaml, /github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository/);

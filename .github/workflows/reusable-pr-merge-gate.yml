@@ -82,7 +82,7 @@ permissions:
 
 jobs:
   verify:
-    name: typecheck-lint-test-and-pr-gate
+    name: Verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

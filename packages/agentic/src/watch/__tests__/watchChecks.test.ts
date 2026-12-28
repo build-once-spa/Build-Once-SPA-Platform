@@ -35,5 +35,19 @@ describe('agentic watch watchChecks', () => {
     });
     assert.equal(metaFail.ok, false);
     assert.equal(metaFail.classification, 'metadata-only');
+
+    const policyFail = await watchPullRequestChecks({
+      repo: 'org/repo',
+      pr: 12,
+      failFast: true,
+      adaptive: true,
+      runner: async () => ({
+        exitCode: 0,
+        stdout: JSON.stringify([{ name: 'PR Policy', bucket: 'fail', link: 'https://github.com/org/repo/actions/runs/100' }]),
+        stderr: '',
+      }),
+    });
+    assert.equal(policyFail.ok, false);
+    assert.equal(policyFail.classification, 'metadata-only');
   });
 });

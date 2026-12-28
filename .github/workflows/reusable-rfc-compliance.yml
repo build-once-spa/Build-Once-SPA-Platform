@@ -56,7 +56,7 @@ permissions:
 
 jobs:
   rfc-compliance:
-    name: Score PR Diff Against Pinned RFC Manifest
+    name: RFC Score
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
