@@ -26,6 +26,7 @@ describe('tools/workspace-wave-planner', () => {
     assert.deepEqual(
       pkgWaves[0]?.map((t) => t.label).sort(),
       [
+        '@build-once-spa/app-boot',
         '@build-once-spa/cdk-spa-preview',
         '@build-once-spa/contracts',
         '@build-once-spa/create-app',
@@ -47,7 +48,7 @@ describe('tools/workspace-wave-planner', () => {
 
     const typecheckWaves = planWorkspaceWaves(rootDir, 'typecheck:only');
     assert.equal(typecheckWaves.length, 1);
-    assert.equal(typecheckWaves[0]?.length, 24);
+    assert.equal(typecheckWaves[0]?.length, 25);
   });
 
   it('throws on circular workspace dependencies', () => {
