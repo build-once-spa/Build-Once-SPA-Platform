@@ -75,6 +75,28 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(content.includes('GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")'));
   });
 
+  it('reusable-static-deploy splits non-environment verify-live job so commit checks remain visible (#518)', () => {
+    const content = readWorkflow('reusable-static-deploy.yml');
+    const [buildAndDeployBlock, verifyLiveBlock] = content.split(/\n  verify-live:\n/);
+
+    assert.ok(buildAndDeployBlock, 'Expected build-and-deploy job in reusable-static-deploy.yml');
+    assert.ok(verifyLiveBlock, 'Expected verify-live job in reusable-static-deploy.yml');
+
+    assert.match(buildAndDeployBlock, /environment:\n\s+name:\s*github-pages/);
+    assert.match(buildAndDeployBlock, /outputs:\n\s+page-url:\s*\$\{\{\s*steps\.deployment\.outputs\.page_url\s*\}\}/);
+
+    assert.match(verifyLiveBlock, /^\s+name:\s*Verify Live Deployment/m);
+    assert.match(verifyLiveBlock, /^\s+needs:\s*build-and-deploy/m);
+    assert.match(
+      verifyLiveBlock,
+      /^\s+if:\s*always\(\)\s*&&\s*needs\.build-and-deploy\.result\s*!=\s*'skipped'/m,
+    );
+    assert.doesNotMatch(verifyLiveBlock, /^\s+environment:/m);
+    assert.ok(verifyLiveBlock.includes("needs.build-and-deploy.result != 'success'"));
+    assert.ok(verifyLiveBlock.includes('needs.build-and-deploy.outputs.page-url'));
+    assert.ok(verifyLiveBlock.includes('GITHUB_STEP_SUMMARY'));
+  });
+
   it('reusable-ticket-sync exposes resolve-closing-prs and delegates safely from ticket-sync.yml and pr-ticket-delivery.yml', () => {
     const reusable = readWorkflow('reusable-ticket-sync.yml');
     const caller = readWorkflow('ticket-sync.yml');

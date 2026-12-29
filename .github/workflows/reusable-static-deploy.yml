@@ -180,12 +180,36 @@ jobs:
       - if: inputs.platform == 'github-pages'
         id: deployment
         uses: actions/deploy-pages@v4
+
+  verify-live:
+    name: Verify Live Deployment
+    needs: build-and-deploy
+    if: always() && needs.build-and-deploy.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if build-and-deploy did not succeed
+        if: needs.build-and-deploy.result != 'success'
+        run: |
+          echo "build-and-deploy finished with result: ${{ needs.build-and-deploy.result }}"
+          exit 1
+      - uses: actions/checkout@v4
+      - if: inputs.artifact-name == ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+          cache: npm
+      - if: inputs.artifact-name != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+      - if: inputs.artifact-name == ''
+        run: npm ci
       - name: Post-deploy live HTTP + headless Chromium regression
         id: live-verify
         continue-on-error: true
-        if: inputs.verify-live-url != '' || (inputs.platform == 'github-pages' && steps.deployment.outputs.page_url != '')
+        if: inputs.verify-live-url != '' || (inputs.platform == 'github-pages' && needs.build-and-deploy.outputs.page-url != '')
         env:
-          LIVE_URL: ${{ inputs.verify-live-url || steps.deployment.outputs.page_url }}
+          LIVE_URL: ${{ inputs.verify-live-url || needs.build-and-deploy.outputs.page-url }}
           EXPECTED_SHA: ${{ inputs.commit-sha || github.sha }}
           VERIFY_PLATFORM: ${{ inputs.platform == 's3-cloudfront' && 'cloudfront' || inputs.platform }}
           EXPECT_SELECTOR: ${{ inputs.verify-expect-selector }}
@@ -224,7 +248,7 @@ jobs:
           GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
           SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
           GITHUB_TOKEN: ${{ github.token }}
-          LIVE_URL: ${{ inputs.verify-live-url || steps.deployment.outputs.page_url }}
+          LIVE_URL: ${{ inputs.verify-live-url || needs.build-and-deploy.outputs.page-url }}
           EXPECTED_SHA: ${{ inputs.commit-sha || github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           DELIVERY_EVENT: ${{ steps.live-verify.outcome == 'success' && 'live-verified' || 'verification-failed' }}
@@ -249,6 +273,22 @@ jobs:
           else
             ${{ inputs.gov-cli }} "${ARGS[@]}"
           fi
+      - name: Write deployment verification summary
+        if: always()
+        env:
+          BUILD_RESULT: ${{ needs.build-and-deploy.result }}
+          DEPLOYED_URL: ${{ inputs.verify-live-url || needs.build-and-deploy.outputs.page-url }}
+          COMMIT_SHA: ${{ inputs.commit-sha || github.sha }}
+          LIVE_VERIFY_OUTCOME: ${{ steps.live-verify.outcome }}
+        run: |
+          {
+            echo "### Static Deployment Verification"
+            echo ""
+            echo "- **build-and-deploy:** \`${BUILD_RESULT}\`"
+            echo "- **Deployed URL:** ${DEPLOYED_URL:-_none_}"
+            echo "- **Commit SHA:** \`${COMMIT_SHA}\`"
+            echo "- **Live verification:** \`${LIVE_VERIFY_OUTCOME:-skipped}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Enforce post-deploy live regression outcome
         if: steps.live-verify.outcome == 'failure'
         run: exit 1
