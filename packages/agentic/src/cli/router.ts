@@ -7,6 +7,7 @@ import { handleAgenticHandoff } from './handoffController.ts';
 import { handleAgenticHooks } from './handlers/hooksController.ts';
 import { handleAgenticMetrics } from './handlers/metricsController.ts';
 import { handleAgenticSkills } from './handlers/skillsController.ts';
+import { handleAgenticSubagents } from './handlers/subagentsController.ts';
 import { handleAgenticObserve } from './observeController.ts';
 import { handleAgenticRoute } from './routeController.ts';
 import { handleAgenticToolFloor } from './toolFloorController.ts';
@@ -21,6 +22,7 @@ export const AGENTIC_CLI_USAGE = [
   '  context <init|sync|check|install|handoff|render-profile|bundle|compose|check-duplicates|check-coverage|check-hooks|mine-signals|rule resolve <ID>> [--root <dir>] [--config <path>] [--dry-run] [--report] [--skills] [--profile <cls|all>] [--kind <adapter>] [--out <file>] [--manifest <file>] [--compact] [--verbose] [--json] [--force] [--notes <file>] [--check <file> --require all|merge-queue|provenance] [--template] [--input <file>] [--signals <a,b>]',
   '  config <adapters|mine|get|set|ensure-verbosity> [--harness <id|all>] [--key <k>] [--value <v>] [--target <low|medium|high>] [--actor <agent|user>] [--user-interactive] [--home <dir>] [--config-path <file>] [--dry-run] [--compact] [--json]',
   '  skills <list|doctor|sync|bootstrap|expose|mine> [--from <dirs>] [--store-dir <dir>] [--registry <url>] [--harnesses <id|all>] [--target-dir <dir>] [--scope <user|project>] [--mode <copy|symlink>] [--skills <a,b>] [--install-defaults] [--prune] [--strict] [--home <dir>] [--agy-dir <dir>] [--opencode-dir <dir>] [--overlay-skills-dir <dir>] [--min-occurrences <n>] [--format json|markdown] [--out <file>] [--dry-run] [--check] [--compact] [--json]',
+  '  subagents <sync|check> [--root <dir>] [--config <path>] [--dry-run] [--strict-skills] [--compact] [--json]',
   '  handoff --to <agy|claude-code|codex|gemini-cli|cursor|copilot|freebuff|opencode|aider> [--model <id>] [--task-class <cls>] [--role <tier>] [--data <public-oss|private-repo|restricted-local>] [--out <file>] [--verify-echo <str> --expected-digest <hex>] [--dry-run] [--compact] [--json]',
   '  tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--compact] [--json]',
   '  observe <record|summary|pr-summary> [--repo <slug>] [--task-class <cls>] [--tool <id>] [--model <id>] [--cost-class <C0..C3>] [--agy-remaining-pct <0..100>] [--ledger <path>] [--compact] [--json]',
@@ -99,6 +101,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   handoff: handleAgenticHandoff,
   hooks: handleAgenticHooks,
   skills: handleAgenticSkills,
+  subagents: handleAgenticSubagents,
   'tool-floor': handleAgenticToolFloor,
   observe: handleAgenticObserve,
   route: handleAgenticRoute,

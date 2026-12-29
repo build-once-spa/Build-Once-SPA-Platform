@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildHandoff, checkContext, formatContextReport, initContext, loadContextSources, resolveRfcPin, syncContext, writeHandoff } from '@build-once-spa/governance/context';
 import type { EvaluatedContextProfile } from '#agentic/profiles/types';
+import { checkContextSubagents } from './contextCheckSubagents.ts';
 import {
   buildContextReportForCli,
   createErr,
@@ -106,22 +107,16 @@ export const handleContextLifecycleSubcommand = async (options: {
     const overBudgetList = profileList.filter((p) => !p.withinBudget);
     const overBudget = Boolean(profileFlag && profileFlag !== 'all' && overBudgetList.length > 0);
 
+    const { report: subagentsReport, errors: subagentErrors } = await checkContextSubagents(rootDir, loaded.sourcePath);
+
     const compactPass = `PASS context check: 0 findings${profileList.length > 0 ? `, profiles=${profileList.length - overBudgetList.length}/${profileList.length} OK` : ''}`;
-    const compactFail = [
-      ...result.findings.map((f) => `${f.severity.toUpperCase()} ${f.code} ${f.path}: ${f.message}`),
-      ...overBudgetList.map((p) => `OVER_BUDGET profile=${p.taskClass} (~${p.estActiveTokens} tok)`),
-    ].join('\n');
+    const compactFail = [...result.findings.map((f) => `${f.severity.toUpperCase()} ${f.code} ${f.path}: ${f.message}`), ...overBudgetList.map((p) => `OVER_BUDGET profile=${p.taskClass} (~${p.estActiveTokens} tok)`), ...subagentErrors].join('\n');
+    const raw = text(compact ? (result.ok && !overBudget && subagentErrors.length === 0 ? compactPass : compactFail) : `${formatContextFindings(result.findings)}${subagentErrors.length > 0 ? `\n${subagentErrors.join('\n')}` : ''}${reportText}`);
+    const payload = { ...result, report, profileReports, ...(subagentsReport ? { subagents: subagentsReport } : {}) };
 
-    const raw = text(compact ? (result.ok && !overBudget ? compactPass : compactFail) : `${formatContextFindings(result.findings)}${reportText}`);
-
-    if (result.findings.some((f) => f.code === 'source-missing')) {
-      return { ...createErr('No .ai/core.md found; run `build-once-agentic context init`.', 400, 2, { ...result, report, profileReports }), ...(raw === undefined ? {} : { rawText: raw }) };
-    }
-    if (!result.ok || overBudget) {
-      return { ...createErr('Context check failed', 422, 1, { ...result, report, profileReports }), ...(raw === undefined ? {} : { rawText: raw }) };
-    }
-
-    return createOk('Context check passed', { ...result, report, profileReports }, raw);
+    if (result.findings.some((f) => f.code === 'source-missing')) return { ...createErr('No .ai/core.md found; run `build-once-agentic context init`.', 400, 2, payload), ...(raw === undefined ? {} : { rawText: raw }) };
+    if (!result.ok || overBudget || subagentErrors.length > 0) return { ...createErr('Context check failed', 422, 1, payload), ...(raw === undefined ? {} : { rawText: raw }) };
+    return createOk('Context check passed', payload, raw);
   }
 
   const artifactAction = handleHandoffArtifactAction(event, rootDir, text, loaded.config.workLog);

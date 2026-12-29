@@ -54,6 +54,16 @@ describe('skills/harnessSkills (#442)', () => {
       });
       assert.equal(checkAfter.ok, true);
       assert.deepEqual(checkAfter.targets[0]?.report.upToDate, [firstSkill]);
+      assert.equal(fs.existsSync(path.join(home, '.agents', 'skills', firstSkill, 'SKILL.md')), true);
+
+      const fiveHarnesses = installBundledSkillsForHarnesses({
+        harnesses: ['agy', 'opencode', 'claude', 'codex', 'copilot'],
+        homeDir: home,
+        skills: [firstSkill],
+      });
+      assert.equal(fiveHarnesses.ok, true);
+      assert.equal(fiveHarnesses.targets.some((t) => t.harness === 'agents'), true);
+      assert.equal(fiveHarnesses.targets.some((t) => t.harness === 'claude-code'), true);
     } finally {
       fs.rmSync(home, { recursive: true, force: true });
     }
