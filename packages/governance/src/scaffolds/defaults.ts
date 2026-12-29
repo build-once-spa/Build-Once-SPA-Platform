@@ -17,7 +17,7 @@ export const DEFAULT_SCAFFOLD_REFS = {
 export const DEFAULT_SCAFFOLD_CLI = {
   deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.10',
   deployCliLegacy: 'npx --yes @build-once-spa/deploy-cli@0.4.2',
-  govCli: 'npx --yes @build-once-spa/governance@0.18.0',
+  govCli: 'npx --yes @build-once-spa/governance@0.34.0',
   govCliLegacy: 'npx --yes @build-once-spa/governance@0.15.0',
   localGovCli: 'npm exec --no -- build-once-gov',
 } as const;

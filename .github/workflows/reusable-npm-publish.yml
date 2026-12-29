@@ -62,7 +62,7 @@ on:
       gov-cli:
         description: Command prefix invoking @build-once-spa/governance for ticket-delivery
         type: string
-        default: npx --yes @build-once-spa/governance@0.18.0
+        default: npx --yes @build-once-spa/governance@0.34.0
     secrets:
       NPM_TOKEN:
         description: Optional npm automation token when OIDC trusted publishing is not configured

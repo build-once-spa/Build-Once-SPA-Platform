@@ -53,7 +53,7 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(content.includes("inputs.artifact-name == ''"));
     assert.ok(content.includes("inputs.artifact-name != ''"));
     assert.ok(content.includes('@build-once-spa/deploy-cli@0.5.10'));
-    assert.ok(content.includes('@build-once-spa/governance@0.18.0'));
+    assert.ok(content.includes('@build-once-spa/governance@0.34.0'));
     assert.ok(content.includes('GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")'));
     assert.ok(content.includes('SYNC_OK=0'));
     assert.match(

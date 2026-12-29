@@ -55,7 +55,7 @@ jobs:
     with:
       mode: parent-rollup
       issue-number: ${{ inputs.issue_number || github.event.issue.number }}
-      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+      gov-cli: npx --yes @build-once-spa/governance@0.34.0
     secrets: inherit
 
   issue-closed-delivery-fsm:
@@ -67,7 +67,7 @@ jobs:
       delivery-event: pr-merged
       delivery-issues: ${{ github.event.issue.number }}
       resolve-closing-prs: true
-      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+      gov-cli: npx --yes @build-once-spa/governance@0.34.0
     secrets: inherit
 
   board-upsert:
@@ -93,7 +93,7 @@ jobs:
       project-ids: 'PVT_kwHOAPuoJM4BwLXn,PVT_kwDOFg34Xs4BwLwu,PVT_kwDOFg35Hc4BwLwt'
       project-owners: 'bbcawodu,build-once-spa,openwebclient'
       dry-run: ${{ inputs.parity_dry_run == true }}
-      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+      gov-cli: npx --yes @build-once-spa/governance@0.34.0
     secrets: inherit
 
   priority-score:
@@ -105,7 +105,7 @@ jobs:
       project-ids: 'PVT_kwHOAPuoJM4BwLXn,PVT_kwDOFg34Xs4BwLwu,PVT_kwDOFg35Hc4BwLwt'
       project-owners: 'bbcawodu,build-once-spa,openwebclient'
       dry-run: ${{ inputs.priority_score_dry_run == true }}
-      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+      gov-cli: npx --yes @build-once-spa/governance@0.34.0
     secrets: inherit
 
   weekly-drift-audit:
@@ -116,5 +116,5 @@ jobs:
       mode: drift-audit
       repos: 'build-once-spa/Build-Once-SPA-Platform,bbcawodu/portfolio,bbcawodu/engineering-rfcs,openwebclient/openwebclient,openwebclient/best-media-software-system-ever,openwebclient/openclient-security-plane'
       lookback-days: 7
-      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+      gov-cli: npx --yes @build-once-spa/governance@0.34.0
     secrets: inherit
