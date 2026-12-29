@@ -76,5 +76,6 @@ console.log(formatDiffReportMarkdown(diff));
 ## Where to Go Next
 
 - [**← Back to Reference Index**](./README.md)
+- [**Topology, Wave-Depth & Placement Contracts →**](./topology-and-placement-contracts.md)
 - [**`@build-once-spa/governance` README →**](../../packages/governance/README.md)
 - [**`@build-once-spa/agentic` README →**](../../packages/agentic/README.md)
