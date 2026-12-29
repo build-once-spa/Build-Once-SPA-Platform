@@ -1,0 +1,20 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 2rem;
+}
+
+.spa-shell {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.spa-nav {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}

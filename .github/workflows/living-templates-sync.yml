@@ -1,0 +1,35 @@
+name: Living Templates Sync & Drift Gate
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/create-app/**'
+      - 'templates/**'
+      - '.github/workflows/living-templates-sync.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'packages/create-app/**'
+      - 'templates/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-living-templates-sync:
+    name: Living Templates Drift Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build create-app package
+        run: npm run build --workspace=@build-once-spa/create-app
+      - name: Verify living templates match @build-once-spa/create-app output (--check-sync)
+        run: node packages/create-app/bin/cli.mjs --sync-templates --check-sync templates

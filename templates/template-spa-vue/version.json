@@ -1,0 +1,6 @@
+{
+  "app": "template-spa-vue",
+  "framework": "vue",
+  "bundler": "vite",
+  "version": "0.1.0"
+}

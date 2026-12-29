@@ -1,0 +1,6 @@
+{
+  "app": "template-spa-zero-dep",
+  "framework": "zero-dep",
+  "bundler": "tsc-esm",
+  "version": "0.1.0"
+}

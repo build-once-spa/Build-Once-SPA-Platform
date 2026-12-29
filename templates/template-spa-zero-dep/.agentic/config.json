@@ -1,0 +1,6 @@
+{
+  "extends": [
+    "@build-once-spa/agentic/base-context"
+  ],
+  "app": "template-spa-zero-dep"
+}
