@@ -1,58 +1,40 @@
 ---
 description: Evidence-first verification, behavioral tests, fail-closed workflow DAGs, and live delivery checks
 ---
-# Verification & Delivery
 
-<!-- rule:RFC-004-AI-ACCOUNTABILITY-AND-VERIFICATION -->
-## Evidence-first completion
+# verification-delivery
 
-- Run the repository's required checks/tests/builds after the final edit before claiming they pass.
-- Write behavioral tests structured `describe -> it('should <outcome> when <condition>')`; assert real behavior instead of snapshot or coverage theater.
-- Never ship or claim placeholder implementations; surface missing verification as a gap instead of fabricating passing evidence.
+<!-- rule:RFC-002-CLOUD-AGNOSTIC-BOUNDARY -->
+## RFC-002-CLOUD-AGNOSTIC-BOUNDARY (SHOULD) — Target provider-agnostic delivery & CI capability ports with thin AWS/GCP/Azure/Cloudflare adapters (Advisory)
+- **Why:** Coupling application and CLI contracts directly to one cloud vendor turns account restrictions or quota blocks into hard delivery outages.
+- **Fix:** Route static hosting, preview channels, object storage, DNS/TLS, and keyless OIDC identity through portable capability interfaces backed by thin native provider adapters.
 
-<!-- rule:RFC-001-WORKFLOW-STAGE-DAG -->
-<!-- rule:RFC-001-POST-DEPLOY-REGRESSION -->
-<!-- rule:RFC-001-DELIVERY-LIFECYCLE-FSM -->
-## Fail-closed delivery gates
+<!-- rule:RFC-002-NO-FILE-LINK-DEPS -->
+## RFC-002-NO-FILE-LINK-DEPS (SHOULD) — Avoid cross-repo `file:../` dependency links in package.json
+- **Why:** Relative `file:../` links break standalone clean-checkout CI builds and mask tarball packaging bugs.
+- **Fix:** Depend on a semver range (`^0.1.x`) published to `npmjs.org` or test locally via `NPM_REGISTRY_URL=http://127.0.0.1:4873` (Verdaccio).
 
-- Express explicit stage dependencies in CI/deploy/automation workflows: typecheck/lint → build → test → deploy → verify → downstream side effects.
-- Fail closed on failure, cancellation, timeout, or unexpected skip; keep only labeled cleanup/rollback/report branches off the correctness path while preserving independent parallelism.
-- After merge or deploy, inspect every workflow run for the exact merged SHA (required and non-required) and verify the live origin, version SHA parity, deep links, and runtime regressions before reporting verified.
-- Track delivery status from CI-driven evidence, not from "PR merged"; apply human-approved skip exceptions only.
+<!-- rule:RFC-007-AUTOMATED-ROLLBACK-AND-REVERT -->
+## RFC-007-AUTOMATED-ROLLBACK-AND-REVERT (SHOULD) — Support automated origin rollback with SHA verification, unmerged auto-revert PRs, and uniform AGENTIC_KILL_SWITCH
+- **Why:** Reopening failed tickets without verifying the restored live origin leaves production broken, while inconsistent kill-switch checks leave gaps during incident containment.
+- **Fix:** Wire StaticHostingAndCdnPort.rollbackToRelease(lastLiveVerifiedSha) with --verify-url provenance probing, unmerged auto-revert PRs, and uniform AGENTIC_KILL_SWITCH=1 guards.
 
-<!-- rule:RFC-001-SHARED-CORE-HARNESS-FIRST -->
-<!-- rule:RFC-004-SHARED-DEPENDENCY-FANOUT -->
-<!-- rule:RFC-001-ATOMIC-TASK-EFFORT-CAP -->
-## Sequencing, shared-core harness & fan-out
+<!-- rule:RFC-007-COMPACT-MCP-TOOL-FLOOR -->
+## RFC-007-COMPACT-MCP-TOOL-FLOOR (SHOULD) — Expose delta-first --compact CLI output, <= 600-token stdio MCP floor, and agent-native llms.txt discovery
+- **Why:** Verbose passing logs and 15,000-token MCP tool catalogs waste subscription quota on every agent turn and slow adoption of alternative CLI harnesses.
+- **Fix:** Add --compact output to governance/agentic CLIs, expose build-once-gov mcp <= 600 schema tokens, and publish llms.txt + docs/agent-setup.md.
 
-- Keep atomic tasks within the `<= 1` engineering-day soft cap; split or justify oversized work before implementation.
-- Trace shared root causes upstream; classify downstream consumers and roll out fixes topologically (publish shared contracts before consuming them).
-- Follow the 3-layer **Shared-Core + Isolated Harness First -> Consumer Fan-Out** progression for reusable capabilities:
-  1. **Shared Core:** Author consumer-agnostic contracts/DI with zero concrete consumer imports.
-  2. **Isolated Reference Harness:** Prove the core in a self-contained harness (decoupling litmus test + fast, flake-free verification layer) before touching downstream apps.
-  3. **Versioned Consumer Fan-Out:** Release/tag topologically and wire thin consumer adapters.
+<!-- rule:RFC-007-FOCUSED-CONTEXT-PROFILES -->
+## RFC-007-FOCUSED-CONTEXT-PROFILES (SHOULD) — Scope agentic context loading to minimal per-task-class module profiles
+- **Why:** Loading irrelevant domain modules dilutes Principal-level reasoning and wastes prompt tokens.
+- **Fix:** Declare focused per-task-class context profiles and verify byte/token budgets via context check --report.
 
-| Domain | Shared Core | Isolated Reference Harness | Consumer Fan-Out |
-| :--- | :--- | :--- | :--- |
-| **UI & Design Systems** | Framework-agnostic primitives, Web Components, tokens | Component workbench / headless DOM harness | Product web & TV apps via thin adapters |
-| **SDKs & Client Libs** | Protocol client, typed models, transport interfaces | In-memory conformance / wire-mock suite | CLI, web, and backend consumers |
-| **Backend & APIs** | Domain services, middleware, storage ports | Local API emulator / contract test server | Production services & edge workers |
-| **Cloud & IaC** | Composable constructs & capability contracts | Ephemeral sandbox / `synth` + policy checks | Staging & production stacks |
-| **CLIs & Tooling** | Pure command/AST core & schema validators | Fixture repos / clean-room temp dirs | CI workflows & local developer CLIs |
+<!-- rule:RFC-007-LEAST-PRIVILEGE-TOOL-FLOOR -->
+## RFC-007-LEAST-PRIVILEGE-TOOL-FLOOR (MUST) — Enforce minimum floor-level tool and MCP access per agent task class
+- **Why:** Over-privileged default tool access increases mutation blast radius and injects thousands of unused tool-schema tokens per turn.
+- **Fix:** Bind each agent task class to its minimum tool floor, park inactive skill packs, and keep Zone 1 public mutations human-gated.
 
-- **Rule-of-Two Carve-Out:** Do not extract a shared package for a single consumer with no planned second consumer; extract once a second consumer or independent release boundary emerges.
-- **Anti-Harness-Leakage:** Production bundles and published packages **MUST NOT** import harness mocks, fixture servers, or dev workbenches.
-- **Exploration Escape Hatch:** Time-boxed (`< 2 week`) spikes **MAY** explore in a single sandbox before refactoring into the 3-layer model prior to multi-consumer adoption.
-
-## Rollback & compatibility evidence
-
-- Keep changes revertible with deterministic gates; verify compatibility and publish-safety checks before release (`RFC-007-AUTOMATED-ROLLBACK-AND-REVERT`, `RFC-004-CONSUMER-REFERENCE-HYGIENE`).
-- Prefer durable consumer references (released semver, immutable SHA/tag) over mutable feature-branch wiring; document any temporary exception (`RFC-004-CONSUMER-REFERENCE-HYGIENE`).
-
-<!-- rule:RFC-006-PARALLEL-INDEPENDENT-EXECUTION -->
-## Parallel independent execution
-
-- Batch independent read, search, disjoint-edit, and read-only command tool calls in parallel within one turn to avoid redundant full-context replays.
-- Run independent local and CI verification checks concurrently (for example, `build-once-gov run-parallel` or parallel DAG jobs) when they share no write targets or stage ordering dependency.
-- Fan out parallel subagents only when slices are write-isolated (disjoint files or `share`/`branch` worktrees) and net-positive on token/quota cost.
-- Never parallelize across shared mutable state (same file, lockfiles, `.git/index.lock`, `dist/`), overlapping PR/CI concurrency triggers, strict DAG stage dependencies, trivial quota-amplifying subagents, or Zone 1 human-consent actions.
+<!-- rule:RFC-007-SESSION-OBSERVABILITY-LEDGER -->
+## RFC-007-SESSION-OBSERVABILITY-LEDGER (SHOULD) — Record secret-free structured JSONL session telemetry and empirical quota/cost advisories for agent runs
+- **Why:** Without measured session telemetry and empirical advisories, cost-routing and Goodhart optimization claims remain unverified estimates.
+- **Fix:** Emit append-only secret-free JSONL session records, empirical advisories via observe summary, and optional PR summaries via @build-once-spa/agentic.

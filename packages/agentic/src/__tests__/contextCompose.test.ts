@@ -76,10 +76,10 @@ describe('build-once-agentic context compose CLI & lossless contract', () => {
       assert.equal(data.outputPath.startsWith(outDir), true);
       assert.equal(fs.existsSync(data.outputPath), true);
       assert.equal(fs.existsSync(data.manifestPath), true);
-      assert.equal(data.manifest.counts.registryRules, 14); // 13 global base rules + 1 workspace rule
+      assert.equal(data.manifest.counts.registryRules, 116); // 115 global base rules + 1 workspace rule
       assert.equal(data.manifest.counts.rfcActiveRules, 1);
       assert.equal(data.manifest.counts.rfcAliases, 1);
-      assert.equal(data.manifest.counts.resolvedTotal, 16);
+      assert.equal(data.manifest.counts.resolvedTotal, 118);
       assert.equal(data.manifest.gateEvidence.selfCheckPassed, true);
       assert.equal(data.manifest.gateEvidence.privacyScanPassed, true);
 
@@ -87,7 +87,7 @@ describe('build-once-agentic context compose CLI & lossless contract', () => {
       const blocks = parseVerbatimBlocks(md);
       assert.equal(blocks.has('.ai/core.md'), true);
       assert.equal(blocks.has('docs/extra.md'), true);
-      assert.equal(md.includes('CORE-CHECKPOINT-GATE'), true);
+      assert.equal(md.includes('RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY'), true);
       assert.equal(md.includes('WS-RULE-01'), true);
       assert.equal(md.includes('RFC-001-NO-ANY-ALIAS -> RFC-001-TS-NO-ANY'), true);
     } finally {

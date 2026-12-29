@@ -48,7 +48,7 @@ export const collectComplianceFiles = (options: {
     const changed = raw
       .split('\n')
       .map((line) => line.trim().replace(/\\/g, '/'))
-      .filter((f) => f.length > 0 && fs.existsSync(path.join(options.rootDir, f)));
+      .filter((f) => f.length > 0 && !f.split('/').some((seg) => skipDirs.has(seg)) && fs.existsSync(path.join(options.rootDir, f)));
     return [...new Set(changed)];
   } catch (err) {
     void err;

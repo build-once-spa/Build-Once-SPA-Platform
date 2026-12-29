@@ -76,7 +76,7 @@ Full field-by-field defaults, merge rules, and validation codes live in [**Porta
 
 ### Bundled Base Context Pack (`base-context/`)
 
-`@build-once-spa/agentic` ships a repo-agnostic base context pack at `base-context/` (`core.md`, anchored `modules/*.md`, `manifest.json` with schema `1.0`, file list, and golden SHA-256). Consumers layer it beneath local sources with `aiContext.extends` (for example `extends: ['node_modules/@build-once-spa/agentic/base-context']` or `[resolveAgenticBaseContextDir()]`).
+`@build-once-spa/agentic` ships the `engineering-rfcs` **`v2.61`** pack (**115 rules** across 5 anchored `modules/*.md`, `core.md`, `rules/registry.json`, and `manifest.json` with SHA-256). Consumers upsert all 115 rules into any adapter (`agents-md`, `claude-md`, `gemini-md`, `cursor-rules`, `copilot-instructions`, `portable-profile`) and install across harnesses (`opencode`, `codex`, `gemini`, `claude`, `cursor`, `copilot`) using `aiContext.extends` (`['node_modules/@build-once-spa/agentic/base-context']`), `dedupeInheritedCore: true`, and Strategy A `rules.digest.format: 'cue-index'` (`<= 16,384` B L0). Compile custom manifests with `context compile-base --manifest <path|url> --out <dir>`, then run `context sync`, `context install`, `context rule list --cue <CUE>`, and `context rule resolve <ID>`.
 
 ### Zero-Side-Effect `SkillRegistry`, 3-Layer Skills CLI (`./skills`) & Conversation Miner (`skills mine`)
 

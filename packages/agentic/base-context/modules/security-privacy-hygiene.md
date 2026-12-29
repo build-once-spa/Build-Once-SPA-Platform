@@ -1,32 +1,40 @@
 ---
 description: Privacy boundary, secrets hygiene, verified walkthroughs, and safety terminology baseline
 ---
-# Security, Privacy & Hygiene
 
-<!-- rule:RFC-004-PRIVACY-AND-NO-FABRICATION -->
-## Privacy & secret boundary
+# security-privacy-hygiene
 
-- Never request, store, or commit raw API tokens, passwords, private legal/medical records, or proprietary former-employer code.
-- Keep zero tracked secrets, `.env` files, `.DS_Store`, or local workstation paths in repositories; run publish-safety checks before release.
-- Never fabricate URLs, benchmarks, contacts, console UI steps, or test evidence; mark unverified claims as gaps.
-- Ground clean-room implementations in public specs and open-source references only.
+<!-- rule:RFC-003-DEVICE-LAB-MEDIA-AND-INPUT -->
+## RFC-003-DEVICE-LAB-MEDIA-AND-INPUT (SHOULD) — Device-Lab Autoplay, MSE Gap/Quota/Clock-Skew Recovery, Legacy-Safe Scroll/Focus, One-Shot Auto-Skip & Wake Lock (Advisory)
+- **Why:** Swallowed autoplay rejections, unbounded MSE seek-thrash or SourceBuffer QuotaExceededError stalls, undetected cold-boot NTP clock skew, mid-animation smooth-scroll focus drift, re-triggering intro auto-skips, and mid-movie screensaver interruptions degrade 10-foot playback reliability and trigger OEM QA failures.
+- **Fix:** Handle NotAllowedError explicitly, cap MSE gap jumps with a stall watchdog, guard scrollIntoView with recoverFocus(), track skipped MediaSegment IDs per session, emit drm:clock-skew-detected when HTTP Date skew exceeds 60s, configure low-memory safeSeekOffset/manifest.retryParameters with structured quota/decode signals, and manage W3C/Tizen Screen Wake Lock across visibility transitions.
 
-<!-- rule:RFC-004-API-FIRST-AND-OUTCOME-ONLY-WEB-GATES -->
-<!-- rule:RFC-004-EXTERNAL-CLAIM-VALIDATION -->
-## Verified external operations
+<!-- rule:RFC-003-DEVICE-LAB-MEMORY-AND-DRM -->
+## RFC-003-DEVICE-LAB-MEMORY-AND-DRM (MUST) — Device-Lab FairPlay Cert TTL/Auto-Rotation, TextTrack Cue Cleanup & Bounded QoE Ring-Buffer Cap (Advisory)
+- **Why:** Immortal FairPlay certificate caches brick playback across server rotations, uncleaned HTML5 TextTrack cues leak native memory in Chromium 53-68 and WebKit WebViews over long sessions, and unbounded offline QoE queues trigger OOM crashes on low-RAM Smart TVs.
+- **Fix:** Bound FairPlay cert caching to a 6h TTL with explicit invalidation and single 401/403/412 retry, disable media.textTracks and remove cues during teardown before clearing src, and enforce a maxQueueSize (default 500) ring buffer with droppedCount accounting in createQoeBeaconTransport.
 
-- Prefer API/CLI/declarative interfaces over manual web consoles for programmable work.
-- When a manual human step is unavoidable, verify current official docs first and list exact screens/fields, required pauses (email/MFA), and success cues; never guess button labels or dialog options.
-- Validate identity, trust-principal, registry, and protocol claims against provider config or live metadata instead of assuming legacy formats.
-- Never bypass access controls, CAPTCHAs, or sandbox restrictions; respect protected settings files and tool boundaries.
+<!-- rule:RFC-003-DEVICE-LAB-STORAGE-AND-LIFECYCLE -->
+## RFC-003-DEVICE-LAB-STORAGE-AND-LIFECYCLE (MUST) — Device-Lab Storage Boot Guard, Visibility Suspend/Resume, Bounded EME Teardown & Native Player Fault Isolation (Advisory)
+- **Why:** Unguarded Web Storage, unregistered TV remote media keys, silent root-Back exits, unpaused background decoders, hung EME/CDM teardown promises, and unhandled native AVPlay INVALID_STATE transitions cause white-screen crashes, hardware DRM QuotaExceededError lockouts, and 1-2 week Samsung Seller Office / LG Seller Lounge certification rejections.
+- **Fix:** Wrap Web Storage with a try/catch write/delete canary and in-memory fallback, register Tizen playback keys with IME/input guards, wire a focus-trapped root-Back Exit Confirmation modal, bind visibilitychange/pagehide decoder suspend + beacon flush + focus recovery, bound EME teardown with <= 1500ms Promise.allSettled timeouts, and guard native avplay state transitions.
 
-## Safety terminology
+<!-- rule:RFC-003-ES2017-ERROR-CAUSE -->
+## RFC-003-ES2017-ERROR-CAUSE (SHOULD) — Assign `this.cause` explicitly instead of ES2022 `super(msg, { cause })`
+- **Why:** Legacy Smart TV engines (ES2017/ES2019) ignore the second `{ cause }` argument to `Error()`, silently dropping root-cause diagnostics.
+- **Fix:** Call `super(message)` and explicitly assign `this.cause = options?.cause;`.
 
-- Safety and crisis safeguards always govern first-person, distress, or ambiguous mentions and are never bypassed.
-- In impersonal third-person clinical, epidemiological, or healthcare-software work, engage objectively without assuming personal suicidal intent or attributing it to the author.
+<!-- rule:RFC-003-NO-RAW-FETCH-UI -->
+## RFC-003-NO-RAW-FETCH-UI (MUST) — Forbid raw `fetch()` calls inside UI components and views
+- **Why:** Raw `fetch()` calls in UI components bypass centralized auth headers, `AbortSignal` timeouts, `HttpApiError` normalization, and single-flight 401 refresh.
+- **Fix:** Route network calls through an injected backend adapter or `createJsonHttpClient`.
 
-<!-- rule:RFC-004-GOODHART-INVARIANT-AUDIT -->
-## Goodhart & invariant audits
+<!-- rule:RFC-003-NO-WILDCARD-IAM -->
+## RFC-003-NO-WILDCARD-IAM (MUST) — Forbid wildcard IAM actions or resources in AWS CDK stacks
+- **Why:** Wildcard IAM actions or resources violate least privilege and expand blast radius if a single Lambda or role is compromised.
+- **Fix:** Enumerate exact IAM actions (e.g., `dynamodb:GetItem`, `kms:Sign`) and exact resource ARNs with `dynamodb:LeadingKeys` conditions.
 
-- Audit green proxies for false negatives and zero-catch rules for dead weight; escalate repeated defects (2-3 strikes) into single-source invariants or automated gates with bidirectional pruning.
-- Pair new invariants with deterministic validation (test, lint, or schema check) so prose-only rules cannot silently drift.
+<!-- rule:RFC-003-PROVIDER-AGNOSTIC-SECURITY-PORTS -->
+## RFC-003-PROVIDER-AGNOSTIC-SECURITY-PORTS (SHOULD) — Isolate security-plane persistence, KMS, secrets, HTTPS compute, and WSS behind portable ports with thin native IaC (Advisory)
+- **Why:** Hardcoding cloud SDK calls inside security domain logic blocks cloud portability and makes deterministic offline wire testing impossible.
+- **Fix:** Inject DocumentAndTtlKvStorePort, CryptographicKmsPort, SecretAndConfigVaultPort, and RealtimeWssPort into domain services and isolate cloud SDKs in thin native adapters.

@@ -181,4 +181,21 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     const hygieneHits = checkWorkflowHygiene(REPO_ROOT, new Set(), DEFAULT_STRUCTURE_CONFIG);
     assert.deepEqual(hygieneHits, []);
   });
+
+  it('no repository workflow uses secrets.* directly inside an if: expression (#537)', () => {
+    const files = fs.readdirSync(WORKFLOWS_DIR).filter((f) => f.endsWith('.yml') || f.endsWith('.yaml'));
+    assert.ok(files.length > 0, 'expected workflow YAML files');
+    for (const file of files) {
+      const lines = readWorkflow(file).split('\n');
+      for (const [idx, line] of lines.entries()) {
+        if (/^\s*(?:-\s+)?if:\s/.test(line)) {
+          assert.equal(
+            /\bsecrets\./.test(line),
+            false,
+            `${file}:${idx + 1} must not reference secrets.* in an if: expression (pass via env: step output instead)`,
+          );
+        }
+      }
+    }
+  });
 });

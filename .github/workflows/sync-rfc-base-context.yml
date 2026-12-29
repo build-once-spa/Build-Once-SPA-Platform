@@ -29,9 +29,21 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
+      - name: Check GitHub App credentials
+        id: app-creds
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+        run: |
+          if [ -n "$GOV_APP_ID" ] && [ -n "$GOV_APP_PRIVATE_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Mint GitHub App token
         id: app-token
-        if: ${{ secrets.GOV_APP_ID != '' && secrets.GOV_APP_PRIVATE_KEY != '' }}
+        if: steps.app-creds.outputs.configured == 'true'
         uses: actions/create-github-app-token@v1
         with:
           app-id: ${{ secrets.GOV_APP_ID }}
@@ -63,7 +75,7 @@ jobs:
               exit 1
             fi
           fi
-          node packages/agentic/dist/cli/main.js context compile-base \
+          node packages/agentic/bin/cli.mjs context compile-base \
             --manifest /tmp/rfc-manifest.json \
             --out packages/agentic/base-context
           echo "RFC_TAG=$TAG" >> "$GITHUB_ENV"

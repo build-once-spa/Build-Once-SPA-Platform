@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "version": "2",
+  "version": "v2.61",
   "name": "@build-once-spa/agentic/base-context",
   "coreFile": "core.md",
   "modulesDir": "modules",
@@ -14,5 +14,5 @@
     "modules/verification-delivery.md",
     "rules/registry.json"
   ],
-  "sha256": "0fe1db4f293e723e1705f8717be51ed554b9e3f1e5531894dbf88a8d4b02ccbf"
+  "sha256": "897e87ab14d0814cd724dbd28bd3c101b1c542ca11ec9d6eed19a7c00fd53b48"
 }
