@@ -1,5 +1,11 @@
 # @build-once-spa/agentic
 
+## 0.20.5
+
+### Patch Changes
+
+- e60ba7b: Prune duplicate docs-tooling skills (`markdown-to-pdf-docs`, `oss-docs-and-demos`) from `@build-once-spa/agentic/skills`; canonical source is `@build-once-spa/docs-tooling/skills`.
+
 ## 0.20.4
 
 ### Patch Changes
