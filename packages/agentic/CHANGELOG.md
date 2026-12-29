@@ -1,5 +1,16 @@
 # @build-once-spa/agentic
 
+## 0.26.0
+
+### Minor Changes
+
+- 09fa580: feat(agentic): add 5-harness subagent adapters (`subagents sync|check`), shared `.agents/skills` parity, and hardened superset profile docs (`#138`, `#312`).
+
+### Patch Changes
+
+- Updated dependencies [3abe8f2]
+  - @build-once-spa/governance@0.38.0
+
 ## 0.25.0
 
 ### Minor Changes
