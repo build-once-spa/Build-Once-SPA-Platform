@@ -2,6 +2,7 @@ import {
   DEFENSE_PERSPECTIVES,
   createGuidedTourState,
   createInitialDogfoodState,
+  renderDemoDevToolsDock,
   renderGuidedTourBar,
   renderLayoutDogfoodDrawer,
   renderRolePerspectiveSection,
@@ -69,5 +70,6 @@ export const renderMissionConsoleHtml = (vm: MissionConsoleModel): string => {
       ${renderMissionGlossaryHtml()}
     </main>
     ${renderLayoutDogfoodDrawer(layout, dogfood)}
+    ${renderDemoDevToolsDock()}
   `;
 };

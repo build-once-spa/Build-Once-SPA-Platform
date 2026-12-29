@@ -2,6 +2,7 @@ import {
   BIO_GLOSSARY,
   BIO_PERSPECTIVES,
   createGuidedTourState,
+  renderDemoDevToolsDock,
   renderDemoGlossaryPanel,
   renderDemoThemeToggleButton,
   renderDogfoodTriggerButton,
@@ -132,5 +133,6 @@ export const renderBioWorkbenchHtml = (vm: BioWorkbenchViewModel): string => {
       )}
     </main>
     ${renderLayoutDogfoodDrawer(vm.layout, vm.dogfood)}
+    ${renderDemoDevToolsDock()}
   `;
 };
