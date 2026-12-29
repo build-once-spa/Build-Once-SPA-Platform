@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.33.0
+
+### Minor Changes
+
+- 3a62ae4: Extend `granularImports` `no-wildcard-reexport` to ban all wildcard `export *` and `export type *` re-exports (both external and local `./`, `../`, `#` specifiers via `checkNoLocalWildcardReexport`, default `true`).
+
 ## 0.32.0
 
 ### Minor Changes
