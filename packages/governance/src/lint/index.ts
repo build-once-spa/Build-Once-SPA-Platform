@@ -136,6 +136,7 @@ export {
 } from './v254/preferArrowFunctionsCheck.ts';
 export { checkDependencyGravity } from './placement/dependencyGravityCheck.ts';
 export { checkDisconnectedIslands } from './placement/disconnectedIslandCheck.ts';
+export { checkGenericBuckets } from './placement/genericBucketCheck.ts';
 export { checkLifecycleBoundaries } from './placement/lifecycleEnvCheck.ts';
 export {
   discoverPlacementPackages,
@@ -143,4 +144,5 @@ export {
   isExemptPlacementPath,
 } from './placement/packageDiscovery.ts';
 export { runPlacementChecks } from './placement/placementRunner.ts';
+export { checkSkillDomainAffinity } from './placement/skillDomainAffinityCheck.ts';
 export type { PlacementCheckResult, PlacementPackageContext } from './placement/types.ts';

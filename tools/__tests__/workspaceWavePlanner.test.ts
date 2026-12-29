@@ -28,6 +28,7 @@ describe('tools/workspace-wave-planner', () => {
       [
         '@build-once-spa/cdk-spa-preview',
         '@build-once-spa/contracts',
+        '@build-once-spa/docs-tooling',
         '@build-once-spa/math',
         '@build-once-spa/npm-publisher',
         '@build-once-spa/runtime-base-path',
@@ -45,7 +46,7 @@ describe('tools/workspace-wave-planner', () => {
 
     const typecheckWaves = planWorkspaceWaves(rootDir, 'typecheck:only');
     assert.equal(typecheckWaves.length, 1);
-    assert.equal(typecheckWaves[0]?.length, 22);
+    assert.equal(typecheckWaves[0]?.length, 23);
   });
 
   it('throws on circular workspace dependencies', () => {

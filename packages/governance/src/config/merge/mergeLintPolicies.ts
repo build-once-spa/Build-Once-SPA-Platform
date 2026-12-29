@@ -91,6 +91,15 @@ export const mergePlacementConfig = (
     packages[key] = { ...(lc !== undefined ? { lifecycle: lc } : {}), ...(env !== undefined ? { environment: env } : {}) };
   }
 
+  const genericBuckets = typeof override.genericBuckets === 'boolean'
+    ? override.genericBuckets
+    : Array.isArray(override.genericBuckets)
+      ? override.genericBuckets.length > 0
+      : base.genericBuckets;
+  const genericBucketNames = Array.isArray(override.genericBuckets)
+    ? [...new Set(override.genericBuckets.map((name) => name.trim().toLowerCase()).filter(Boolean))]
+    : base.genericBucketNames;
+
   return {
     mode: override.mode ?? base.mode,
     ...(lifecycle !== undefined ? { lifecycle } : {}),
@@ -101,5 +110,8 @@ export const mergePlacementConfig = (
     checkDisconnectedIslands: override.checkDisconnectedIslands ?? base.checkDisconnectedIslands,
     checkLifecycleBoundaries: override.checkLifecycleBoundaries ?? base.checkLifecycleBoundaries,
     checkDependencyGravity: override.checkDependencyGravity ?? base.checkDependencyGravity,
+    genericBuckets,
+    genericBucketNames,
+    skillDomainAffinity: override.skillDomainAffinity ?? base.skillDomainAffinity,
   };
 };

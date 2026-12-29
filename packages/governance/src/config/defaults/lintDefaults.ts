@@ -105,6 +105,9 @@ export const DEFAULT_FUNCTIONS_CONFIG: ResolvedLintFunctionsConfig = {
   allowedFiles: [],
 };
 
+/** Default generic bucket directory names flagged when `lint.placement.genericBuckets` is enabled. */
+export const DEFAULT_GENERIC_BUCKET_NAMES: readonly string[] = Object.freeze(['utils', 'helpers', 'common', 'misc', 'shared', 'skills']);
+
 /** Default deterministic module placement policy (`mode: 'off'` for backwards compatibility). */
 export const DEFAULT_PLACEMENT_CONFIG: ResolvedLintPlacementConfig = {
   mode: 'off',
@@ -114,6 +117,9 @@ export const DEFAULT_PLACEMENT_CONFIG: ResolvedLintPlacementConfig = {
   checkDisconnectedIslands: true,
   checkLifecycleBoundaries: true,
   checkDependencyGravity: true,
+  genericBuckets: false,
+  genericBucketNames: DEFAULT_GENERIC_BUCKET_NAMES,
+  skillDomainAffinity: false,
 };
 
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */

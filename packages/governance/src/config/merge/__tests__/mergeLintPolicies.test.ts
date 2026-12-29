@@ -82,6 +82,8 @@ describe('mergeLintPolicies', () => {
       packages: { '@acme/core': { lifecycle: 'prod-runtime' }, '@acme/ui': { environment: 'browser-dom' } },
       exemptSubdirs: ['types'],
       checkDependencyGravity: false,
+      genericBuckets: ['utils', 'common'],
+      skillDomainAffinity: true,
     });
     assert.equal(merged.mode, 'enforce');
     assert.equal(merged.lifecycle, 'prod-runtime');
@@ -90,5 +92,8 @@ describe('mergeLintPolicies', () => {
     assert.deepEqual(merged.multiUtilityPackages, ['@acme/utils']);
     assert.deepEqual(merged.exemptSubdirs, ['types']);
     assert.equal(merged.checkDependencyGravity, false);
+    assert.equal(merged.genericBuckets, true);
+    assert.deepEqual(merged.genericBucketNames, ['utils', 'common']);
+    assert.equal(merged.skillDomainAffinity, true);
   });
 });
