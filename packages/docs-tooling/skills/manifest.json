@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0",
+  "version": "1",
+  "name": "@build-once-spa/docs-tooling/skills",
+  "skills": [
+    { "name": "markdown-to-pdf-docs", "description": "Converts Markdown and HTML documents to print-styled PDFs via headless Chrome with size/timeout guards and sibling-PDF freshness hygiene.", "entry": "markdown-to-pdf-docs/SKILL.md" },
+    { "name": "oss-docs-and-demos", "description": "Authors and audits OSS Markdown documentation and screenshot-backed DEMO.md walkthroughs using problem-first framing, per-package separation, and headless Chromium verification.", "entry": "oss-docs-and-demos/SKILL.md" }
+  ]
+}

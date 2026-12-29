@@ -1,0 +1,30 @@
+{
+  "name": "@build-once-spa/docs-tooling",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Wave-0 documentation tooling for Chrome HTML/Markdown-to-PDF rendering, Markdown tables, and docs/PDF Agent Skills.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "@openclient/source": "./src/index.ts", "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./pdf": { "@openclient/source": "./src/pdf/index.ts", "types": "./dist/pdf/index.d.ts", "import": "./dist/pdf/index.js" },
+    "./tables": { "@openclient/source": "./src/tables/index.ts", "types": "./dist/tables/index.d.ts", "import": "./dist/tables/index.js" },
+    "./skills": { "@openclient/source": "./src/skills/index.ts", "types": "./dist/skills/index.d.ts", "import": "./dist/skills/index.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "skills", "README.md", "!dist/**/__tests__/**", "!dist/**/__fixtures__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "!dist/**/*.tsbuildinfo", "!dist/**/*.map"],
+  "scripts": { "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit", "build": "tsc", "test": "node --conditions=@openclient/source --test src/__tests__/*.test.ts src/*/__tests__/*.test.ts" },
+  "dependencies": {},
+  "peerDependencies": { "typescript": ">=5.0.0" },
+  "peerDependenciesMeta": { "typescript": { "optional": true } },
+  "engines": { "node": ">=22.18.0" },
+  "agentskills": { "skills": [{ "name": "markdown-to-pdf-docs", "path": "./skills/markdown-to-pdf-docs" }, { "name": "oss-docs-and-demos", "path": "./skills/oss-docs-and-demos" }] },
+  "keywords": ["docs", "markdown", "pdf", "tables", "agentskills", "build-once"],
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform.git", "directory": "packages/docs-tooling" },
+  "homepage": "https://github.com/build-once-spa/Build-Once-SPA-Platform#readme",
+  "bugs": { "url": "https://github.com/build-once-spa/Build-Once-SPA-Platform/issues" },
+  "license": "MIT"
+}

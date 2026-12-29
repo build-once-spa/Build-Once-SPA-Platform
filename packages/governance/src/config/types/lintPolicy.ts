@@ -124,6 +124,8 @@ export interface LintPlacementConfig {
   readonly checkDisconnectedIslands?: boolean;
   readonly checkLifecycleBoundaries?: boolean;
   readonly checkDependencyGravity?: boolean;
+  readonly genericBuckets?: boolean | readonly string[];
+  readonly skillDomainAffinity?: boolean;
 }
 
 /** Fully resolved deterministic module placement policy consumed by `runRfcLint`. */
@@ -137,4 +139,7 @@ export interface ResolvedLintPlacementConfig {
   readonly checkDisconnectedIslands: boolean;
   readonly checkLifecycleBoundaries: boolean;
   readonly checkDependencyGravity: boolean;
+  readonly genericBuckets: boolean;
+  readonly genericBucketNames: readonly string[];
+  readonly skillDomainAffinity: boolean;
 }
