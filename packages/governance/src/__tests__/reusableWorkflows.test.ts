@@ -89,10 +89,11 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(prCaller.includes('uses: ./.github/workflows/reusable-ticket-sync.yml'));
   });
 
-  it('build-once-delivery consolidates parallel t=0 verification, fail-closed deployment, and edited/labeled PR triggers (#459)', () => {
+  it('build-once-delivery consolidates parallel t=0 verification and fail-closed deployment while pr-policy handles PR metadata (#459, #497)', () => {
     const dag = readWorkflow('build-once-delivery.yml');
+    const prPolicy = readWorkflow('pr-policy.yml');
 
-    assert.match(dag, /types:\s*\[opened,\s*synchronize,\s*reopened,\s*ready_for_review,\s*edited,\s*labeled,\s*unlabeled,\s*closed\]/);
+    assert.match(dag, /types:\s*\[opened,\s*synchronize,\s*reopened,\s*ready_for_review,\s*closed\]/);
     assert.match(dag, /^name: CI$/m);
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml'));
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-static-deploy.yml'));
@@ -101,8 +102,10 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.match(dag, /needs: \[shared-build\]/);
     assert.match(dag, /deploy-firebase-preview:/);
     assert.match(dag, /needs: \[shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth\]/);
-    assert.match(dag, /pr-quality-and-security-gate:\n\s+name: PR Policy\n\s+if:/);
-    assert.doesNotMatch(dag, /pr-quality-and-security-gate:\n\s+name: PR Policy\n\s+needs:/);
+    assert.equal(dag.includes('pr-quality-and-security-gate:'), false);
+    assert.match(prPolicy, /^name: PR Policy$/m);
+    assert.match(prPolicy, /types:\s*\[opened,\s*synchronize,\s*reopened,\s*ready_for_review,\s*edited,\s*labeled,\s*unlabeled\]/);
+    assert.match(prPolicy, /pr-quality-and-security-gate:\n\s+name: PR Policy/);
   });
 
   it('reusable-npm-publish parameterizes topological publishing and parallel verification cleanly', () => {

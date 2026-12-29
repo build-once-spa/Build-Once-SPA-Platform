@@ -70,25 +70,6 @@ export function renderBuildOnceDeliveryWorkflow(cfg: RepoBuildOnceDeliveryScaffo
     jobs.push('', ...buildPagesDeployJobsLines(cfg.pages, artifactName, distDir));
   }
 
-  jobs.push(
-    '',
-    '  pr-policy-gate:',
-    "    if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}",
-    `    uses: ${mergeRef}`,
-    '    with:',
-    ...(cfg.configPath !== undefined ? [`      config-path: ${cfg.configPath}`] : []),
-    `      node-version-file: ${cfg.nodeVersionFile ?? '.nvmrc'}`,
-    `      run-install: ${String(cfg.runInstall ?? true)}`,
-    "      typecheck-command: ''",
-    "      lint-command: ''",
-    "      build-command: ''",
-    "      test-command: ''",
-    '      run-quality-check: false',
-    '      run-pr-gate: true',
-    `      require-ticket: ${String(cfg.requireTicket ?? true)}`,
-    `      gov-cli: ${govCli}`,
-  );
-
   return [
     HEADER,
     `name: ${cfg.name ?? 'CI'}`,
@@ -98,7 +79,7 @@ export function renderBuildOnceDeliveryWorkflow(cfg: RepoBuildOnceDeliveryScaffo
     '    branches: [main]',
     '  pull_request:',
     '    branches: [main]',
-    '    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed]',
+    '    types: [opened, synchronize, reopened, ready_for_review, closed]',
     '  workflow_dispatch:',
     '',
     'concurrency:',

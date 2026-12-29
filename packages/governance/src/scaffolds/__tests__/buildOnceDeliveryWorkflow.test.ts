@@ -15,9 +15,8 @@ describe('renderBuildOnceDeliveryWorkflow', () => {
     assert.match(yaml, /build-and-verify:/);
     assert.match(yaml, /deploy-firebase:/);
     assert.match(yaml, /deploy-pages:/);
-    assert.match(yaml, /pr-policy-gate:/);
-    assert.doesNotMatch(yaml, /pr-policy-gate:\n\s+needs:/);
-    assert.match(yaml, /types: \[opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed\]/);
+    assert.equal(yaml.includes('pr-policy-gate:'), false);
+    assert.match(yaml, /types: \[opened, synchronize, reopened, ready_for_review, closed\]/);
     assert.match(yaml, /pages: write/);
   });
 

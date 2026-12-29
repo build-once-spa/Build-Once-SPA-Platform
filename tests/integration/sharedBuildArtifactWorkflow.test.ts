@@ -36,10 +36,10 @@ describe('shared build job artifacts contract & pilot workflow (#219)', () => {
       'deploy-firebase-preview:',
       'deploy-firebase:',
       'deploy-pages:',
-      'pr-quality-and-security-gate:',
     ]) {
       assert.ok(yaml.includes(requiredJob), `Missing required job "${requiredJob}"`);
     }
+    assert.equal(yaml.includes('pr-quality-and-security-gate:'), false);
     assert.doesNotMatch(yaml, /needs:\s*\[typecheck-and-lint\]/);
     assert.match(yaml, /shared-build:\s*\n\s*name:\s*Build\s*\n\s*if:/);
     assert.match(yaml, /coverage-and-integration-gate:\s*\n\s*name:\s*Coverage & Integration\s*\n\s*if:/);
@@ -51,7 +51,9 @@ describe('shared build job artifacts contract & pilot workflow (#219)', () => {
       (yaml.match(/needs:\s*\[shared-build,\s*typecheck-and-lint,\s*coverage-and-integration-gate,\s*browser-e2e,\s*cdk-synth\]/g) ?? []).length,
       2,
     );
-    assert.match(yaml, /pr-quality-and-security-gate:\s*\n\s*name:\s*PR Policy\s*\n\s*if:/);
+    const prPolicyYaml = fs.readFileSync(path.join(ROOT_DIR, '.github/workflows/pr-policy.yml'), 'utf8');
+    assert.match(prPolicyYaml, /^name:\s*PR Policy$/m);
+    assert.match(prPolicyYaml, /pr-quality-and-security-gate:\s*\n\s*name:\s*PR Policy/);
   });
 
   it('documents duplication inventory, guardrails, fork-PR isolation, and rollback in docs/reference/shared-build-artifact-contract.md', () => {
