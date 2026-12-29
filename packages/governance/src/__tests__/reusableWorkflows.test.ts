@@ -31,7 +31,7 @@ function assertAllCliInvocationsGuarded(content: string, workflowName: string): 
 }
 
 describe('reusable build-once artifact and npm publish workflows', () => {
-  it('reusable-pr-merge-gate exposes opt-in build-once artifact upload and run-parallel inputs', () => {
+  it('reusable-pr-merge-gate decouples parallel static-checks and unit-tests gating build, and exposes artifact upload and run-parallel inputs', () => {
     const content = readWorkflow('reusable-pr-merge-gate.yml');
 
     assert.match(content, /^\s+upload-artifact-name:/m);
@@ -39,6 +39,11 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.match(content, /^\s+upload-artifact-retention-days:/m);
     assert.match(content, /^\s+parallel-check-scripts:/m);
     assert.match(content, /^\s+parallel-test-scripts:/m);
+    assert.match(content, /^\s+post-build-command:/m);
+    assert.match(content, /^  static-checks:/m);
+    assert.match(content, /^  unit-tests:/m);
+    assert.match(content, /^  build:\n    name: Build & Verify\n    needs: \[static-checks, unit-tests\]/m);
+    assert.match(content, /^  pr-policy:/m);
     assert.ok(content.includes('uses: actions/upload-artifact@v4'));
     assert.ok(content.includes("inputs.upload-artifact-name != ''"));
     assert.ok(content.includes('run-parallel ${{ inputs.parallel-check-scripts }} --compact'));
@@ -121,6 +126,7 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-static-deploy.yml'));
     assert.ok(dag.includes('artifact-name: platform-demos-dist-${{ github.sha }}'));
     assert.doesNotMatch(dag, /needs: \[typecheck-and-lint\]/);
+    assert.match(dag, /needs: \[typecheck-and-lint, coverage-and-integration-gate\]/);
     assert.match(dag, /needs: \[shared-build\]/);
     assert.match(dag, /deploy-firebase-preview:/);
     assert.match(dag, /needs: \[shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth\]/);

@@ -17,6 +17,7 @@ export interface RepoMergeGateScaffoldConfig {
   readonly typecheckCommand?: string;
   readonly lintCommand?: string;
   readonly buildCommand?: string;
+  readonly postBuildCommand?: string;
   readonly testCommand?: string;
   readonly extraCommand?: string;
   readonly parallelCheckScripts?: string;

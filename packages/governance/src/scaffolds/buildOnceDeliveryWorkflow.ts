@@ -19,6 +19,7 @@ const buildOptionalGateWithLines = (cfg: RepoBuildOnceDeliveryScaffoldConfig): s
     ['lint-command', cfg.lintCommand, true],
     ['parallel-check-scripts', cfg.parallelCheckScripts, true],
     ['build-command', cfg.buildCommand ?? 'npm run build:ci', true],
+    ['post-build-command', cfg.postBuildCommand, true],
     ['parallel-test-scripts', cfg.parallelTestScripts, true],
     ['test-command', cfg.testCommand ?? 'npm run test:ci', true],
     ['extra-command', cfg.extraCommand, true],
