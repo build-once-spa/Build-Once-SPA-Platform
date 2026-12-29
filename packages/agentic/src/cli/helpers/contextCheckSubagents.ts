@@ -1,6 +1,6 @@
 import { readRawSubagentsConfig } from '#agentic/subagents/readSubagentConfig';
 import { checkSubagents } from '#agentic/subagents/syncEngine';
-import type { SubagentSyncReport } from '#agentic/subagents/types';
+import type { SubagentSyncReport } from '#agentic/subagents/types/config';
 
 /** Runs subagent adapter drift and validation checks for `context check` when configured. */
 export const checkContextSubagents = async (

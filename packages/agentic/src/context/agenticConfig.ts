@@ -6,7 +6,7 @@ import {
 import type { AiContextComposeConfig } from '../compose/types.ts';
 import { SubagentConfigError } from '../subagents/readSubagentConfig.ts';
 import { validateSubagentsConfig } from '../subagents/subagentConfig.ts';
-import type { DelegationPolicyConfig, SubagentConfigEntry } from '../subagents/types.ts';
+import type { DelegationPolicyConfig, SubagentConfigEntry } from '../subagents/types/config.ts';
 
 /** Extended `aiContext` configuration adding `@build-once-spa/agentic` compose settings. */
 export interface AgenticAiContextConfig extends AiContextConfig {

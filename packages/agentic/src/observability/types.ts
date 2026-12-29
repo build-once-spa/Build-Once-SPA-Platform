@@ -16,6 +16,7 @@ export type TelemetryTokenEvidence = 'measured' | 'estimated';
 /** Structured input accepted by `buildSessionTelemetryRecord` and `appendSessionTelemetry`. */
 export interface SessionTelemetryInput {
   readonly sessionId?: string;
+  readonly parentSessionId?: string;
   readonly timestamp?: string;
   readonly repo: string;
   readonly taskClass: AgenticTaskClass;
@@ -37,6 +38,7 @@ export interface SessionTelemetryInput {
 /** Validated, secret-free JSONL session telemetry record conforming to `RFC-007 Chapter 02 §4`. */
 export interface SessionTelemetryRecord {
   readonly sessionId: string;
+  readonly parentSessionId?: string;
   readonly timestamp: string;
   readonly repo: string;
   readonly taskClass: AgenticTaskClass;

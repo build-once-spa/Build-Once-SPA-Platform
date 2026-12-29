@@ -5,7 +5,7 @@ import type {
   ResolvedSubagentSpec,
   SubagentAdapterArtifact,
   SubagentHarnessId,
-} from './types.ts';
+} from './types/config.ts';
 
 const renderBodySection = (spec: ResolvedSubagentSpec): string => {
   const lines: string[] = [

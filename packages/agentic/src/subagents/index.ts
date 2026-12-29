@@ -1,4 +1,10 @@
+export { delegateTask } from './delegationEngine.ts';
+export { buildDelegationEnvelope, mapHarnessToHandoffAlias } from './delegationEnvelope.ts';
+export { buildDelegationDenyResult, evaluateDelegationGuards, recordDelegationTelemetry, type DelegationTelemetryContext } from './delegationGuards.ts';
+export { parseChildReportJson, validateDelegationChildReport } from './delegationReport.ts';
 export { generateAllSubagentAdapters, generateSubagentAdapter } from './generators.ts';
+export { buildDelegationPrompt, buildHeadlessLaunchCommand, createDefaultHeadlessExecutor, runHeadlessDelegation } from './headlessLauncher.ts';
+export { DELEGATE_TASK_MCP_INPUT_SCHEMA, DELEGATE_TASK_MCP_TOOL, createDelegateMcpServer, createDelegateTaskMcpHandler } from './mcpDelegateTool.ts';
 export { SubagentConfigError, readRawSubagentsConfig } from './readSubagentConfig.ts';
 export { SUBAGENT_HARNESS_IDS, normalizeSubagentHarnessId, validateSubagentsConfig } from './subagentConfig.ts';
 export { checkSubagents, syncSubagents, type SubagentSyncOptions } from './syncEngine.ts';
@@ -19,4 +25,17 @@ export type {
   SubagentValidationCode,
   SubagentValidationIssue,
   SubagentValidationResult,
-} from './types.ts';
+} from './types/config.ts';
+export type {
+  DelegateTaskInput,
+  DelegateTaskOptions,
+  DelegateTaskResult,
+  DelegationChildReport,
+  DelegationChildReportProvenance,
+  DelegationDenyCode,
+  DelegationEnvelope,
+  DelegationReportValidationResult,
+  HeadlessExecutionResult,
+  HeadlessLaunchCommand,
+  HeadlessLauncherExecutor,
+} from './types/delegation.ts';

@@ -101,9 +101,13 @@ Schema-validated, secret-/PII-free prompt provenance contracts (`validateSemanti
 
 Consumer repositories can extend this package into a private, stricter superset using build-time composition (`aiContext.extends`, `aiContext.rules.extends + patches`, `aiContext.install`) while keeping `DataClassification` privacy boundaries (`RFC-004 §3.2`) intact. Run **one active profile at a time** for shared workstation paths and verify with `build-once-agentic context install --check`. See [**Hardened Superset & Single-Active-Profile Switching →**](./docs/hardened-superset-profiles.md) for the complete sanitized `my-private-ai-context` config and switching runbook.
 
-### 5-Harness Subagent Adapters (`subagents sync|check`)
+### 5-Harness Subagent Adapters (`subagents sync|check`) & Fail-Closed Delegation (`delegate`, `delegate_task`)
 
 Configure least-privilege `subagents` and `delegation` (`maxDepth: 1`, `canDelegate: false`, RFC-007 `resolveToolFloorProfile`, cycle detection, Zone 1 rejection) in `defineAgenticConfig`, then run `build-once-agentic subagents sync|check` to generate and drift-check `.agents/agents/<id>.md` (`agy`), `.opencode/agents/<id>.md` (V2 frontmatter), `.claude/agents/<id>.md`, `.codex/agents/<id>.toml`, and `.github/agents/<id>.agent.md` (`copilot`).
+
+- **Headless CLI Delegation (`delegate`):** Run `build-once-agentic delegate --subagent <id> --objective <text> [--harness <agy|opencode|claude|codex|copilot>] [--dry-run] [--compact] [--json]` to construct a compact, secret-redacted `DelegationEnvelope` (`CONTEXT_ECHO` digest, `allowedCapabilities`, `reportSchema`), build the deterministic headless command (`opencode run`, `claude -p`, `codex exec`, `copilot -p`, `agy --headless`), and record sanitized telemetry (`parentSessionId`, `taskClass`, `toolId`, `modelId`, `gateOutcomes`) into `.ai/telemetry/sessions.jsonl`.
+- **MCP Bridge (`delegate_task`):** `createDelegateMcpServer` and `createDelegateTaskMcpHandler` (`@build-once-spa/agentic/subagents`) expose `delegate_task` behind RFC-007 `evaluateMcpToolAccess`, enforcing `maxDepth: 1`, `canDelegate: false`, `AGENTIC_KILL_SWITCH=1`, Zone 1 rejection, and structured `DelegationChildReport` validation.
+- **Future Remote-Worker Extension (A2A 1.0):** The `DelegationEnvelope` and `DelegationChildReport` contracts are transport-neutral; future remote-worker delegation will map `DelegationEnvelope` payloads onto [Agent2Agent (A2A 1.0)](https://a2a-protocol.org/latest/specification/) tasks while preserving the same local fail-closed guards and telemetry ledger.
 
 ### Runbook Templates (`./templates`) & Workspace Schema (`./workspace`)
 

@@ -2,7 +2,7 @@ import path from 'node:path';
 import { createSkillRegistry } from '#agentic/skills/skillRegistry';
 import { readRawSubagentsConfig } from '#agentic/subagents/readSubagentConfig';
 import { checkSubagents, syncSubagents } from '#agentic/subagents/syncEngine';
-import type { SubagentSyncReport } from '#agentic/subagents/types';
+import type { SubagentSyncReport } from '#agentic/subagents/types/config';
 import { createErr, createOk, getOptionalFlag } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 
