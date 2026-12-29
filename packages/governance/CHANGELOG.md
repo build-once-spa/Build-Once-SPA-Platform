@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.32.0
+
+### Minor Changes
+
+- 215075e: Split `pr-policy.yml` (`PR Policy`) out of `build-once-delivery.yml` and `pr-merge-gate.yml` scaffolds so PR metadata edits (`edited`, `labeled`, `unlabeled`) no longer trigger or cancel full CI/build/deploy workflows.
+
 ## 0.31.1
 
 ### Patch Changes
