@@ -1,0 +1,6 @@
+{
+  "app": "template-spa-react",
+  "framework": "react",
+  "bundler": "vite",
+  "version": "0.1.0"
+}

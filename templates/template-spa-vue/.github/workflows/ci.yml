@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-gate:
+    uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-pr-merge-gate.yml@main
+    with:
+      typecheck-command: npm run typecheck
+      lint-command: npm run lint
+      build-command: npm run build
+      test-command: npm test
+      run-quality-check: true
+      upload-artifact-name: template-spa-vue-dist
+      upload-artifact-path: dist

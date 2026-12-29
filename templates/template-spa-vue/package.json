@@ -1,0 +1,33 @@
+{
+  "name": "template-spa-vue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "test": "node --test src/__tests__/*.test.ts",
+    "lint": "build-once-gov lint --root .",
+    "quality:check": "build-once-gov check-quality --root .",
+    "deploy:plan": "build-once-spa plan --dist dist --target github-pages"
+  },
+  "dependencies": {
+    "@build-once-spa/client-router": "^0.2.1",
+    "@build-once-spa/runtime-base-path": "^0.2.1",
+    "@build-once-spa/vue": "^0.1.4",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@build-once-spa/governance": "^0.36.1",
+    "typescript": "^5.7.2",
+    "@build-once-spa/vite": "^0.2.2",
+    "vite": "^6.2.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@build-once-spa/deploy-cli": "^0.6.13",
+    "@build-once-spa/agentic": "^0.24.0"
+  }
+}
