@@ -44,6 +44,7 @@ describe('encapsulationDefaults', () => {
       checkPreferSubpath: true,
       checkNoNamespaceImport: true,
       checkNoWildcardReexport: true,
+      checkNoLocalWildcardReexport: true,
       checkStrictTypeOnlyImports: true,
       checkNoSelfBarrelImport: true,
       checkNoUndeclaredBarrelFile: false,

@@ -47,6 +47,7 @@ export const DEFAULT_GRANULAR_IMPORTS_CONFIG: ResolvedLintGranularImportsConfig 
   checkPreferSubpath: true,
   checkNoNamespaceImport: true,
   checkNoWildcardReexport: true,
+  checkNoLocalWildcardReexport: true,
   checkStrictTypeOnlyImports: true,
   checkNoSelfBarrelImport: true,
   checkNoUndeclaredBarrelFile: false,

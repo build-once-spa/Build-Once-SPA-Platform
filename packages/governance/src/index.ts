@@ -1,121 +1,135 @@
-export * from './changeset/index.ts';
+export { CHANGESET_COMMENT_MARKER, renderChangesetPreviewComment, evaluateChangeset, createGitHubChangesetAdapter, createGitLabChangesetAdapter, createLocalGitChangesetAdapter } from './changeset/index.ts';
+export type { RenderChangesetCommentInput, ChangesetFileDiff, ChangesetFinding, ChangesetFindingCode, ChangesetInput, ChangesetProviderAdapter, ChangesetProviderKind, ChangesetRef, ChangesetReport, GitHubChangesetAdapterOptions, GitLabChangesetAdapterOptions, GitRunner, LocalGitChangesetAdapterOptions } from './changeset/index.ts';
 export { GOVERNANCE_CLI_USAGE, createGovFailure, createGovSuccess } from './cli/core/responses.ts';
 export { createGovernanceServices, dispatchGovernanceCli, parseGovernanceFlags } from './cli/core/router.ts';
+export type { GovernanceCliEvent, GovernanceCliFlags, GovernanceCliResponse, GovernanceCliResponseBody, GovernanceCliServices } from './cli/core/types.ts';
+export {
+  DEFAULT_CHANGESET_POLICY, DEFAULT_PR_POLICY, DEFAULT_GRANULAR_IMPORTS_CONFIG, DEFAULT_MODULE_EXPORTS_CONFIG, DEFAULT_UNUSED_SYMBOLS_CONFIG, DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG, DEFAULT_AI_CONTEXT_CONFIG, DEFAULT_COVERAGE_THRESHOLDS, DEFAULT_DELIVERY_CONFIG, DEFAULT_DOC_BUDGET_CONFIG, DEFAULT_GOVERNANCE_CONFIG, DEFAULT_REPO_HYGIENE_CONFIG,
+  DEFAULT_RFC_SOURCE_CONFIG, DEFAULT_TICKET_SYNC_POLICY, DEFAULT_WORK_LOG_CONFIG, DEFAULT_DEPENDENCY_DEPTH_CONFIG, DEFAULT_DIRECTORY_LANDING_README_EXCLUDE_DIRS, DEFAULT_DIRECTORY_LANDING_README_INCLUDE_DIRS, DEFAULT_DIRECTORY_LANDING_READMES_CONFIG, DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_LINT_CONFIG, DEFAULT_PLACEMENT_CONFIG, DEFAULT_RUNTIME_ENGINES_CONFIG,
+  DEFAULT_SIBLING_PATHS_CONFIG, DEFAULT_SPA_SRC_TOPOLOGY_CONFIG, DEFAULT_STRICT_HYGIENE_CONFIG, DEFAULT_STRUCTURE_CONFIG, CONFIG_FILE_CANDIDATES, defineGovernanceConfig, loadGovernanceConfig, mergeGovernanceConfig, GOVERNANCE_PRESETS,
+} from './config/index.ts';
 export type {
-  GovernanceCliEvent, GovernanceCliFlags, GovernanceCliResponse, GovernanceCliResponseBody,
-  GovernanceCliServices,
-} from './cli/core/types.ts';
-export * from './config/index.ts';
-export * from './context/index.ts';
-export { runCoverageGate, type CoverageGateOptions, type CoverageGateReport } from './coverage-gate/coverageGate.ts';
-export { expandSimpleGlob, parseCoverageTotals, type ParsedCoverageTotals } from './coverage-gate/coverageHelpers.ts';
-export { auditCoverageScope, type CoverageScopeAuditOptions, type CoverageScopeAuditResult } from './coverage-gate/coverageScopeAudit.ts';
-export * from './handoff/index.ts';
-export * from './lint/index.ts';
-export { handleGovMcpMessage, type GovMcpDispatcher, type JsonRpcRequest, type JsonRpcResponse } from './mcp/govMcpServer.ts';
+  LoadedGovernanceConfig, ChangesetPolicyConfig, ConditionalPrBodySectionConfig, ConventionalTitleConfig, DiffSizeBudgetConfig, OperationalChecklistDomain, OperationalChecklistPolicyConfig, PreviewTestingPolicyConfig, PrPolicyConfig, PublishSafetyConfig, TicketLinkPolicyConfig, VisualEvidencePolicyConfig, VisualEvidenceSurfaceConfig,
+  AiContextInstallConfig, AiContextInstallDirectoryInput, AiContextInstallFileInput, AiContextInstallPointerInput, AiContextRuleDigestConfig, AiContextRulesConfig, ContextRulePatch, ContextRuleRecord, ContextRuleScope, ContextRuleTier, ResolvedAiContextInstallConfig, ResolvedAiContextRulesConfig, AiContextBundleConfig, AiContextCoverageConfig,
+  AiContextDuplicatesConfig, AiContextHooksConfig, ContextAgentHookTargetConfig, ContextBundleSectionConfig, ContextCoverageArchiveConfig, ContextCoverageProvenanceConfig, ContextCoverageTasksConfig, ContextDuplicateIgnorePair, ContextGitHooksConfig, DependencyDepthMode, LintDependencyDepthConfig, ResolvedLintDependencyDepthConfig,
+  LintGranularImportsConfig, LintModuleExportsConfig, LintUnusedSymbolsConfig, LintUpwardImportDepthConfig, ResolvedLintGranularImportsConfig, ResolvedLintModuleExportsConfig, ResolvedLintUnusedSymbolsConfig, ResolvedLintUpwardImportDepthConfig, AiContextConfig, AiContextHandoffConfig, AiContextRfcConfig, AiContextTarget, AiContextTargetKind,
+  CoverageConfig, GovernanceConfig, GovernancePresetName, LintBoundaryDirsConfig, LintConfig, ReadabilityConfig, RfcScoreConfig, WorkLogConfig, WorkLogSetting, WorkLogVerbosity, LintEmptyDirsConfig, LintPlacementConfig, LintPlacementMode, LintPlacementPackageMetadata, LintSiblingPathsConfig, LintStrictHygieneConfig, PackageEnvironmentKind,
+  PackageLifecycleKind, ResolvedLintEmptyDirsConfig, ResolvedLintPlacementConfig, ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig, StrictHygieneMode, ResolvedGovernanceConfig, ResolvedWorkLogConfig, DirectoryLandingReadmeExemption, DirectoryLandingReadmesMode, LintDirectoryLandingReadmesConfig, LintSpaSrcTopologyConfig, LintStructureConfig,
+  ResolvedLintDirectoryLandingReadmesConfig, ResolvedLintSpaSrcTopologyConfig, ResolvedLintStructureConfig, ResolvedRuntimeEnginesPolicyConfig, RuntimeEnginesPolicyConfig, StructureCheckMode, DriftAuditPolicyConfig, PriorityScoreConfig, ProjectBoardSyncConfig, RepoHygieneConfig, TicketSyncConfig, DocBudgetConfig, RepoScaffoldsConfig, DeliveryConfig,
+  DeliveryVerificationConfig, VerificationFloor, VerificationTier,
+} from './config/index.ts';
 export {
-  createContinuousQuantizer, createUniformQuantizer,
-  type ContinuousBand, type ContinuousQuantizer, type ContinuousQuantizerSpec,
-} from '@build-once-spa/math/quantize';
+  checkContext, scanAbsolutePaths, scanHandTypedPins, scanSecrets, scanStaleEnvFacts, HANDOFF_SECTIONS, buildHandoff, parseHandoffNotes, writeHandoff, defaultHandoffProbe, initContext, checkRfcPinConsistency, pinFromManifest, resolveRfcPin, GENERATED_HEADER, PIN_COMMENT, renderContextBody, renderForKind, renderTargets, buildContextReport,
+  formatContextReport, loadContextSources, loadExtendedContextSources, parseEnvironmentFacts, parseModuleDescription, syncContext, applyContextInstallPlan, computeContextInstallDrift, CONTEXT_HARNESS_INSTALL_TARGETS, CONTEXT_REGISTRY_INSTALL_TARGET, resolveHarnessInstallTarget, resolveRegistryInstallPath, resolveContextRule, evaluateRuleRegistry,
+  renderRuleDigest, ContextBundleError, buildContextBundle, writeContextBundle, evaluateContextCoverage, formatContextCoverageReport, analyzeContextDuplicates, formatContextDuplicateReport, formatContextHooksReport, validateContextHooks,
+} from './context/index.ts';
+export type {
+  ContextCheckInput, ContextCheckResult, HandoffPr, HandoffProbe, ContextInitAction, ManifestLoader, ContextLayerRow, ContextReport, LoadedContextSources, ContextSyncEntry, ContextSyncResult, ContextHarnessInstallTarget, ContextInstallApplyResult, ContextInstallDirectorySpec, ContextInstallDrift, ContextInstallDriftKind, ContextInstallFileSpec,
+  ContextInstallPlan, ContextInstallPointerSpec, ContextInstallReport, ContextInstallRoots, ContextRuleResolveOutcome, ContextRuleResolveRequest, ContextBundleEntry, ContextBundleErrorCode, ContextBundleResult, ContextBundleSettings, ContextBundleWriteResult, ContextCoverageReport, ContextCoverageSettings, ContextDuplicateItem, ContextDuplicatePair,
+  ContextDuplicateReport, ContextDuplicatesSettings, ContextHooksOptions, ContextHooksReport, ContextHooksSettings, AiContextSettings, ContextFinding, ContextFindingCode, ContextFindingSeverity, ContextModule, ContextRuleRegistry, ContextRuleRegistryEvaluation, ContextRuleRegistrySource, ContextSources, EnvironmentFact, RenderedTarget, RfcPin,
+} from './context/index.ts';
+export { runCoverageGate } from './coverage-gate/coverageGate.ts';
+export type { CoverageGateOptions, CoverageGateReport } from './coverage-gate/coverageGate.ts';
+export { expandSimpleGlob, parseCoverageTotals } from './coverage-gate/coverageHelpers.ts';
+export type { ParsedCoverageTotals } from './coverage-gate/coverageHelpers.ts';
+export { auditCoverageScope } from './coverage-gate/coverageScopeAudit.ts';
+export type { CoverageScopeAuditOptions, CoverageScopeAuditResult } from './coverage-gate/coverageScopeAudit.ts';
+export { HANDOFF_ARTIFACT_TEMPLATE, validateHandoffArtifacts, checkHandoffFreshness, renderHandoffArtifactTemplate } from './handoff/index.ts';
+export type { HandoffFreshnessOptions, HandoffFreshnessReport, HandoffFreshnessStatus, HandoffArtifactCheckSummary, HandoffArtifactGateOptions, HandoffArtifactGateResult, HandoffArtifactRequirement, GateSeverity, HandoffGateFinding } from './handoff/index.ts';
 export {
-  GOV_MCP_TASK_CLASSES, GOV_MCP_TOOLS, isGovMcpTaskClass, listGovMcpToolsForTaskClass,
-  measureGovMcpSchemaBudget, type GovMcpTaskClass, type GovMcpToolSchema,
-} from './mcp/govMcpTools.ts';
-export * from './parallel/index.ts';
+  DEFAULT_FUNCTIONS_CONFIG, analyzeWorkspaceDependencyDepth, checkWorkspaceDependencyDepth, formatDependencyDepthMarkdown, formatDependencyDepthTable, checkDomainTypeModuleFile, checkTypeBarrelReExports, checkDirectoryLandingReadmes, resolveDirectoryLandingReadmesMode, checkEmptyDirectories, checkSemanticReadability, checkRuntimeVersionFloor,
+  checkWorkflowHygiene, runRfcLint, checkSiblingRepoPaths, checkStrictHygiene, checkRepoStructure, countExportedClasses, checkSpaSrcTopology, checkStrictTsConfig, auditUnstartedAutoAssignedIssues, checkAssignAtStartTemplates, checkCompositionRootDefaults, checkLivingPackageDocsSync, checkMirroredUnitTests, checkClickableReferences,
+  checkExplicitMergeQueueArtifacts, checkSubpathAbsoluteImports, runV249StructureChecks, checkLivingVisualDocs, runEncapsulationChecks, checkModuleExports, countModuleExports, resolveNewlyAddedTsFiles, resolveTargetTsFiles, buildWorkspacePackageMap, collectPackageEntrypoints, resolveImportSpecifier, checkUnusedExports, collectDeclaredExports,
+  checkUnusedImports, checkUnusedImportsInFile, checkUpwardImportDepth, GRANULAR_CHECK_TAGS, GRANULAR_RULE_ID, runGranularImportsChecks, checkNamespaceAndReexportInFile, checkPreferSubpathInFile, checkSelfBarrelImportsInFile, checkStrictTypeOnlyImportsInFile, collectExportedSymbolsFromEntry, createSubpathLookupCache, getPackageSubpathIndex,
+  lookupUniqueSubpathForSymbol, checkWorkflowStageDag, checkPackageMetadataHygiene, checkRuntimeEngines, classifyPackageRuntime, checkPreferArrowFunctions, resolveArrowStrictnessTiers, checkDependencyGravity, checkDisconnectedIslands, checkGenericBuckets, checkLifecycleBoundaries, discoverPlacementPackages, findOwningPlacementPackage,
+  isExemptPlacementPath, runPlacementChecks, checkSkillDomainAffinity,
+} from './lint/index.ts';
+export type {
+  EncapsulationCheckMode, EncapsulationCheckScope, LintFunctionCasesConfig, LintFunctionsConfig, ResolvedLintFunctionCasesConfig, ResolvedLintFunctionsConfig, WorkspaceDependencyDepthCheckResult, WorkspaceDependencyDepthReport, WorkspacePackageDepthMetric, SpaImportBoundaryOptions, EmptyDirectoryViolation, RfcLintOptions, RfcLintReport,
+  SiblingPathViolation, StrictHygieneFileInput, FileStructureMetric, SpaTopologyCheckOptions, AssignedIssueRecord, AssignmentDriftReport, CompositionRootCheckOptions, LivingDocsSyncOptions, MirroredTestsConfig, ClickableReferenceOptions, ExplicitMergeQueueOptions, SubpathImportsCheckOptions, VisualDocsCheckOptions, VisualManifestEntry, ModuleExportCounts,
+  WorkspacePackageEntry, DeclaredExportSymbol, PackageSubpathIndex, SubpathLookupCache, PackageRuntimeClass, PackageRuntimeClassification, ArrowEnforcementTier, PlacementCheckResult, PlacementPackageContext,
+} from './lint/index.ts';
+export { handleGovMcpMessage } from './mcp/govMcpServer.ts';
+export type { GovMcpDispatcher, JsonRpcRequest, JsonRpcResponse } from './mcp/govMcpServer.ts';
+export { createContinuousQuantizer, createUniformQuantizer } from '@build-once-spa/math/quantize';
+export type { ContinuousBand, ContinuousQuantizer, ContinuousQuantizerSpec } from '@build-once-spa/math/quantize';
+export { GOV_MCP_TASK_CLASSES, GOV_MCP_TOOLS, isGovMcpTaskClass, listGovMcpToolsForTaskClass, measureGovMcpSchemaBudget } from './mcp/govMcpTools.ts';
+export type { GovMcpTaskClass, GovMcpToolSchema } from './mcp/govMcpTools.ts';
+export { formatParallelReport, runParallelTasks, resolveParallelTasks } from './parallel/index.ts';
+export type { ParallelRunReport, ParallelRunnerOptions, ParallelTaskKind, ParallelTaskResult, ResolvedParallelTask } from './parallel/index.ts';
 export { loadExternalSarifFiles, parseExternalSarif } from './polyglot/sarifIngest.ts';
 export type {
-  CppRuntime, CSharpAspNetRuntime, JavaScriptRuntime, PolyglotEvaluationResult, PolyglotFileInput,
-  PolyglotTypingRule, PythonRuntime, ResolvedFileTypingStrictness, ResolvedTargetSpec, SarifIngestOptions,
-  TargetLanguage, TargetRuntime, TargetSpec, TypeScriptRuntime, TypingStrictnessAlias, TypingStrictnessInput,
-  TypingTopologySpec, TypingZoneRule,
+  CppRuntime, CSharpAspNetRuntime, JavaScriptRuntime, PolyglotEvaluationResult, PolyglotFileInput, PolyglotTypingRule, PythonRuntime, ResolvedFileTypingStrictness, ResolvedTargetSpec, SarifIngestOptions, TargetLanguage, TargetRuntime, TargetSpec, TypeScriptRuntime, TypingStrictnessAlias, TypingStrictnessInput, TypingTopologySpec, TypingZoneRule,
 } from './polyglot/types.ts';
-export {
-  DEFAULT_TARGET_RUNTIME_BY_LANGUAGE, POLYGLOT_TYPING_RULES, SUPPORTED_RUNTIMES_BY_LANGUAGE,
-  isSupportedRuntimeForLanguage, resolveTargetSpec,
-} from './polyglot/typingRules.ts';
-export {
-  evaluatePolyglotTyping, normalizeTypingLevel, parseTypingStrictnessFlag, resolveFileTypingStrictness,
-} from './polyglot/typingTopology.ts';
-export {
-  resolveConditionalBodySections, renderConditionalBodySectionsMarkdown, validateConditionalBodySections,
-  type ConditionalBodySectionInput,
-} from './pr/conditionalBodySections.ts';
-export {
-  buildDiffSizeRemediation, formatDiffSizeGuidance, type DiffRemediationOption, type DiffSizeRemediation,
-  type DiffSplitPlanHint,
-} from './pr/diffRemediation.ts';
-export {
-  UNIVERSAL_FLOOR_ITEMS, renderOperationalChecklistMarkdown, resolveOperationalChecklist,
-  validateOperationalChecklist, type OperationalChecklistFinding, type OperationalChecklistItem,
-  type OperationalChecklistValidationResult, type ResolvedOperationalChecklist,
-} from './pr/operationalChecklist.ts';
-export {
-  PR_COMMENT_MARKER, REQUIRED_PR_TEMPLATE_SECTIONS, checkRepoQualityContract, renderPrPreviewComment,
-  validatePrTemplateContent, type PrTemplateValidationResult, type RenderPrCommentInput,
-  type RepoQualityContractOptions, type RepoQualityContractResult,
-} from './pr/prContract.ts';
-export {
-  syncChangesetPreview, type SyncChangesetPreviewOptions, type SyncChangesetPreviewResult,
-  type SyncPreviewTarget,
-} from './pr/previewSync.ts';
-export {
-  DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS, evaluatePreviewTesting,
-  injectPreviewUrlIntoBody, type InjectPreviewUrlResult, type PreviewTestingFinding,
-  type PreviewTestingInput,
-} from './pr/previewTestingCheck.ts';
-export {
-  evaluatePullRequest, extractClosingTicketRefs, type PrChangedFileInput, type PrGateFinding,
-  type PrGateInput, type PrGateReport,
-} from './pr/prGate.ts';
-export { evaluateVisualEvidence, type VisualEvidenceFinding, type VisualEvidenceInput } from './pr/visualEvidenceCheck.ts';
-export { DEFAULT_RFC_SOURCE_CONFIG } from './config/defaults/governanceDefaults.ts';
-export { detectDependencyCycles, type DependencyCycleFinding } from './rfc/rfcCycleCheck.ts';
-export { FALLBACK_RFC_MANIFEST, isFloatingGitRef, loadRfcManifest, type LoadedRfcManifest } from './rfc/rfcManifestLoader.ts';
-export {
-  validateProductSpecContract, type ProductSpecCheckOptions, type ProductSpecCheckResult,
-  type ProductSpecViolation,
-} from './rfc/rfcProductSpecCheck.ts';
+export { DEFAULT_TARGET_RUNTIME_BY_LANGUAGE, POLYGLOT_TYPING_RULES, SUPPORTED_RUNTIMES_BY_LANGUAGE, isSupportedRuntimeForLanguage, resolveTargetSpec } from './polyglot/typingRules.ts';
+export { evaluatePolyglotTyping, normalizeTypingLevel, parseTypingStrictnessFlag, resolveFileTypingStrictness } from './polyglot/typingTopology.ts';
+export { resolveConditionalBodySections, renderConditionalBodySectionsMarkdown, validateConditionalBodySections } from './pr/conditionalBodySections.ts';
+export type { ConditionalBodySectionInput } from './pr/conditionalBodySections.ts';
+export { buildDiffSizeRemediation, formatDiffSizeGuidance } from './pr/diffRemediation.ts';
+export type { DiffRemediationOption, DiffSizeRemediation, DiffSplitPlanHint } from './pr/diffRemediation.ts';
+export { UNIVERSAL_FLOOR_ITEMS, renderOperationalChecklistMarkdown, resolveOperationalChecklist, validateOperationalChecklist } from './pr/operationalChecklist.ts';
+export type { OperationalChecklistFinding, OperationalChecklistItem, OperationalChecklistValidationResult, ResolvedOperationalChecklist } from './pr/operationalChecklist.ts';
+export { PR_COMMENT_MARKER, REQUIRED_PR_TEMPLATE_SECTIONS, checkRepoQualityContract, renderPrPreviewComment, validatePrTemplateContent } from './pr/prContract.ts';
+export type { PrTemplateValidationResult, RenderPrCommentInput, RepoQualityContractOptions, RepoQualityContractResult } from './pr/prContract.ts';
+export { syncChangesetPreview } from './pr/previewSync.ts';
+export type { SyncChangesetPreviewOptions, SyncChangesetPreviewResult, SyncPreviewTarget } from './pr/previewSync.ts';
+export { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS, evaluatePreviewTesting, injectPreviewUrlIntoBody } from './pr/previewTestingCheck.ts';
+export type { InjectPreviewUrlResult, PreviewTestingFinding, PreviewTestingInput } from './pr/previewTestingCheck.ts';
+export { evaluatePullRequest, extractClosingTicketRefs } from './pr/prGate.ts';
+export type { PrChangedFileInput, PrGateFinding, PrGateInput, PrGateReport } from './pr/prGate.ts';
+export { evaluateVisualEvidence } from './pr/visualEvidenceCheck.ts';
+export type { VisualEvidenceFinding, VisualEvidenceInput } from './pr/visualEvidenceCheck.ts';
+export { detectDependencyCycles } from './rfc/rfcCycleCheck.ts';
+export type { DependencyCycleFinding } from './rfc/rfcCycleCheck.ts';
+export { FALLBACK_RFC_MANIFEST, isFloatingGitRef, loadRfcManifest } from './rfc/rfcManifestLoader.ts';
+export type { LoadedRfcManifest } from './rfc/rfcManifestLoader.ts';
+export { validateProductSpecContract } from './rfc/rfcProductSpecCheck.ts';
+export type { ProductSpecCheckOptions, ProductSpecCheckResult, ProductSpecViolation } from './rfc/rfcProductSpecCheck.ts';
 export { auditRfcRuleReferences, formatRfcRuleMigrationMarkdown } from './rfc/rfcReferenceAudit.ts';
-export {
-  classifyAstViolation, collectComplianceFiles, evaluateNonAstRuleOnFile, matchesGlobPatterns,
-  parseViolationLocation,
-} from './rfc/rfcRuleEvaluator.ts';
-export {
-  buildRfcRuleMigrationMap, diffRfcManifests, resolveRfcRuleId, validateRfcRuleLifecycle,
-} from './rfc/rfcRuleLifecycle.ts';
-export { runRfcAiAdvisory, type RfcAiAdvisoryResult } from './rfc/score/rfcAiAdvisory.ts';
+export { classifyAstViolation, collectComplianceFiles, evaluateNonAstRuleOnFile, matchesGlobPatterns, parseViolationLocation } from './rfc/rfcRuleEvaluator.ts';
+export { buildRfcRuleMigrationMap, diffRfcManifests, resolveRfcRuleId, validateRfcRuleLifecycle } from './rfc/rfcRuleLifecycle.ts';
+export { runRfcAiAdvisory } from './rfc/score/rfcAiAdvisory.ts';
+export type { RfcAiAdvisoryResult } from './rfc/score/rfcAiAdvisory.ts';
 export { runRfcScore } from './rfc/score/rfcScoreEngine.ts';
 export { RFC_SCORE_COMMENT_MARKER, formatRfcScoreMarkdown, formatRfcScoreSarif } from './rfc/score/rfcScoreFormatters.ts';
 export { evaluateProductSpecFindings } from './rfc/score/rfcScoreMetrics.ts';
-export type {
-  RfcManifestDiff, RfcRuleAlias, RfcRuleDeprecation, RfcRuleFieldChange, RfcRuleLifecycle,
-  RfcRuleLifecycleValidation, RfcRuleMigrationEntry, RfcRuleReferenceAudit, RfcRuleReferenceFinding,
-  RfcRuleResolution,
-} from './rfc/types/lifecycle.ts';
-export type {
-  RfcBreakdownEntry, RfcFetchLike, RfcManifest, RfcManifestThresholds, RfcRuleEngine, RfcRuleSpec,
-  RfcRuleTier, RfcScoreFinding, RfcScoreOptions, RfcScoreReport, RfcScoreStatus,
-} from './rfc/types/score.ts';
+export type { RfcManifestDiff, RfcRuleAlias, RfcRuleDeprecation, RfcRuleFieldChange, RfcRuleLifecycle, RfcRuleLifecycleValidation, RfcRuleMigrationEntry, RfcRuleReferenceAudit, RfcRuleReferenceFinding, RfcRuleResolution } from './rfc/types/lifecycle.ts';
+export type { RfcBreakdownEntry, RfcFetchLike, RfcManifest, RfcManifestThresholds, RfcRuleEngine, RfcRuleSpec, RfcRuleTier, RfcScoreFinding, RfcScoreOptions, RfcScoreReport, RfcScoreStatus } from './rfc/types/score.ts';
 export { renderBuildOnceDeliveryWorkflow } from './scaffolds/buildOnceDeliveryWorkflow.ts';
-export { DEFAULT_DOC_BUDGET_CONFIG } from './scaffolds/defaults.ts';
 export { countMarkdownWords, evaluateDocBudget } from './scaffolds/docBudget.ts';
 export { renderPreviewCleanupWorkflow, validatePreviewCleanupConcurrency } from './scaffolds/previewCleanupWorkflow.ts';
 export { renderPrPolicyWorkflow } from './scaffolds/prPolicyWorkflow.ts';
 export { renderPrTemplate } from './scaffolds/prTemplate.ts';
 export { checkRepoScaffolds, planRepoScaffolds, syncRepoScaffolds } from './scaffolds/repoSync.ts';
 export { renderNpmPublishWorkflow, renderRfcComplianceWorkflow } from './scaffolds/rfcAndPublishWorkflows.ts';
+export type { RepoBuildOnceDeliveryScaffoldConfig, RepoBuildOnceFirebaseTarget, RepoBuildOncePagesTarget, RepoNpmPublishScaffoldConfig, RepoPrPolicyScaffoldConfig, RepoRfcComplianceScaffoldConfig } from './scaffolds/types/delivery.ts';
 export type {
-  RepoBuildOnceDeliveryScaffoldConfig, RepoBuildOnceFirebaseTarget, RepoBuildOncePagesTarget,
-  RepoNpmPublishScaffoldConfig, RepoPrPolicyScaffoldConfig, RepoRfcComplianceScaffoldConfig,
-} from './scaffolds/types/delivery.ts';
-export type {
-  DocBudgetConfig, DocBudgetReport, DocBudgetViolation, PlannedScaffoldFile, RepoMergeGateScaffoldConfig,
-  RepoPreviewCleanupScaffoldConfig, RepoPrTemplateScaffoldConfig, RepoScaffoldCheckReport,
-  RepoScaffoldSyncReport, RepoScaffoldsConfig, RepoTicketSyncScaffoldConfig,
-  RepoVerifyWorkflowScaffoldConfig, RepoWorkflowsScaffoldConfig, ScaffoldDriftItem,
+  DocBudgetReport, DocBudgetViolation, PlannedScaffoldFile, RepoMergeGateScaffoldConfig, RepoPreviewCleanupScaffoldConfig, RepoPrTemplateScaffoldConfig, RepoScaffoldCheckReport, RepoScaffoldSyncReport, RepoTicketSyncScaffoldConfig, RepoVerifyWorkflowScaffoldConfig, RepoWorkflowsScaffoldConfig, ScaffoldDriftItem,
 } from './scaffolds/types/scaffold.ts';
 export { renderVerifyWorkflow } from './scaffolds/verifyWorkflow.ts';
 export { renderMergeGateWorkflow, renderTicketSyncWorkflow } from './scaffolds/workflows.ts';
-export * from './tracker/index.ts';
-export * from './ui-gate/index.ts';
-export * from './validators/index.ts';
+export {
+  createGitHubTrackerAdapter, createGitHubAppJwt, createGitHubAppTokenProvider, normalizePrivateKeyPem, createGitHubTaskTrackerAdapter, adfToText, isJiraClosedStatus, textToAdf, createJiraTaskTrackerAdapter, defaultGhSecretSetter, findLatestPemFile, getDefaultKeyVaultDir, setupGitHubAppSecrets, auditRepoHygiene, formatRepoHygieneMarkdown, auditTicketDrift,
+  formatDriftAuditMarkdown, applyGitHubParentDeliveryMutation, computeParentDeliveryRollup, renderParentRollupComment, rollupDeliveryStateToEvent, syncParentIssue, reconcileRepositoryTicketsAndBoards, DEFAULT_DELIVERY_STATUS_MAPPING, planDeliveryParity, resolveBoardSyncPolicy, formatDeliveryParityMarkdown, reconcileDeliveryParity,
+  resolveProjectBoardTokens, DELIVERY_STATE_TO_PROJECT_STATUS, syncIssueProjectV2Status, reconcileProjectV2BoardsById, upsertIssuesToProjectBoards, createBoardGraphQlContext, DEFAULT_BOARD_UPSERT_OWNERS, discoverRepositories, formatScopeDiagnostic, runBoardGraphQl, applyClosedIssueDeliveryTransition, resolveClosingPullRequestsForIssue,
+  discoverDeliveryIssuesForGithub, DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_STATES, computeDeliveryTransition, extractDeliveryIssueNumbers, resolveCurrentDeliveryState, applyDeliveryTransitionToGithub, isTieredLedgerActive, resolveVerificationLedgerUpdate, DEFAULT_VERIFICATION_LEDGER_MARKER, VERIFICATION_FLOORS, VERIFICATION_STAGES,
+  VERIFICATION_TIERS, VERIFICATION_TIER_RANK, evaluateVerificationFloor, formatVerificationBoardOption, isVerificationFloor, isVerificationStage, isVerificationTier, parseVerificationLedgerComment, requiredTiersForFloor, serializeVerificationLedgerComment, upsertVerificationRecord, applyWorkItemDeliveryTransitions, extractDeliveryWorkItemRefs,
+  formatWorkItemRef, parseWorkItemRef, syncParentWorkItem, reconcilePriorityScore, formatPriorityScoreMarkdown, DEFAULT_PRIORITY_SCORE_POLICY, computePriorityScore, orderByPriorityScore, resolvePriorityScorePolicy, DEFAULT_REPO_PROJECT_RULES, resolveRequiredProjectMemberships, DEFAULT_TASK_SOFT_CAP_POLICY, evaluateTaskSizingCalibration,
+  evaluateTaskSoftCap, DEFAULT_TICKET_BODY_SECTIONS, DEFAULT_TICKET_LABEL_PREFIXES, validateTicketCreation,
+} from './tracker/index.ts';
+export type {
+  GitHubTrackerAdapterOptions, GitHubAppAuthOptions, GitHubTokenProvider, JiraStatusShape, JiraTaskTrackerAdapterOptions, GitHubSecretSetter, SecretTarget, SetupGitHubAppSecretsOptions, SetupGitHubAppSecretsResult, AuditRepoHygieneOptions, RepoHygieneAuditReport, RepoHygieneRecord, ChildDeliverySummary, ParentRollupDecision, ParentRollupMutationAuth,
+  ReconcileBoardsOptions, ReconcileBoardsReport, BoardParityMode, DeliveryParityPlan, ResolvedBoardSyncPolicy, DeliveryParityDrift, DeliveryParityDriftKind, ReconcileDeliveryParityOptions, ReconcileDeliveryParityReport, SyncIssueProjectV2StatusOptions, SyncIssueProjectV2StatusResult, ReconcileProjectV2BoardsOptions, ReconcileProjectV2BoardsResult,
+  SingleIssueBoardFilter, BoardGraphQlContext, BoardUpsertItemRecord, BoardUpsertOptions, BoardUpsertReport, DiscoverRepositoriesOptions, IssueStateFilter, RepoDiscoveryReport, ApplyClosedIssueDeliveryOptions, ApplyClosedIssueDeliveryResult, ClosingPullRequestRef, ResolveClosingPullRequestsOptions, ResolveClosingPullRequestsResult,
+  DiscoverDeliveryIssuesOptions, LedgerCommentEntry, ResolvedLedgerUpdate, TieredVerificationContext, PriorityScoreComputation, PriorityScoreMode, PriorityScoreOrderCandidate, ResolvedPriorityScorePolicy, ResolveProjectMembershipOptions, RepoProjectRule, ResolvedProjectMembership, ResolvedTaskSoftCapPolicy, TaskSizingCalibrationReport,
+  TaskSizingCalibrationSample, TaskSoftCapMode, TaskSoftCapPolicy, TicketBoardFieldsInput, TicketCreationFinding, TicketCreationFloor, TicketCreationInput, TicketCreationPolicy, TicketCreationValidationReport, ApplyDeliveryTransitionOptions, ApplyDeliveryTransitionReport, DeliveryEvent, DeliveryIssueActionResult, DeliveryLabelSpec, DeliveryState,
+  DeliveryTransitionInput, DeliveryTransitionPlan, BoardItemRef, IssueRecord, ParityGraphQlPayload, ProjectParityNode, BoardItem, BoardSnapshot, MetricRecord, PriorityGraphQlPayload, PriorityScoreDrift, PriorityScoreDriftKind, PriorityScoreMissingSample, PriorityScoreRankAdvisory, ProjectBoardNode, ProjectFieldNode, ProjectItemNode,
+  ReconcilePriorityScoreOptions, ReconcilePriorityScoreReport, DriftCandidateItem, DriftCandidateSet, KeyedWorkItemRef, RepoScopedWorkItemRef, TaskTrackerAdapter, TaskTrackerCapabilities, TaskTrackerProvider, WorkItemDeliveryBatchReport, WorkItemHierarchy, WorkItemNode, WorkItemRef, WorkItemTransitionContext, WorkItemTransitionResult, DriftAnomaly,
+  DriftAuditReport, IssueHierarchyRecord, IssueRef, IssueTrackerAdapter, OpenIssueRecord, ParentSyncResult, PullRequestRecord, SubIssueNode, TrackerFetchLike, VerificationFloorEvaluation, VerificationLedger, VerificationRecord, VerificationStage, VerificationStatus,
+} from './tracker/index.ts';
+export { assertLightDarkShadowContrast, buildCdpPointerDragSequence, buildMediaEmulationParams, computeWcagContrastRatio, formatFourTierUiGateMarkdown, runFourTierUiVerificationGate } from './ui-gate/index.ts';
+export type {
+  UiVerificationSchemaVersion, UiVerificationTier, UiGateErrorCode, CdpMouseEventStep, CdpEmulatedMediaParams, Tier1HappyPathCheck, Tier2BoundarySpec, Tier3TransitionStep, Tier4PointerDragCheck, Tier4ContrastSample, FourTierUiGateSpec, TierExecutionOutcome, FourTierUiGateRunner, ContrastCheckResult, UiGateFinding, FourTierUiGateReport,
+} from './ui-gate/index.ts';
+export { runPublishSafetyAudit, DETERMINISTIC_VALIDATORS_INVENTORY, listDeterministicValidators } from './validators/index.ts';
+export type { DeterministicValidatorCategory, DeterministicValidatorEntry, PublishSafetyAuditOptions, PublishSafetyAuditReport, PublishSafetyFinding } from './validators/index.ts';
