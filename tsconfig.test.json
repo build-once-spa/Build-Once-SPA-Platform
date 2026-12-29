@@ -17,6 +17,7 @@
   ],
   "exclude": [
     "packages/agentic/**",
+    "packages/app-boot/**",
     "packages/cdk-spa-preview/**",
     "packages/contracts/**",
     "packages/create-app/**",
