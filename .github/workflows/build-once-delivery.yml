@@ -95,8 +95,10 @@ jobs:
           cp -R examples/clinical-portal/dist/defense/. examples/mission-console/dist/
           cp -R examples/clinical-portal/dist/finance/. examples/pnl-explorer/dist/
           cp -R examples/clinical-portal/dist/bio/. examples/bio-imaging/dist/
+      - name: Build E2E runtime workspace packages
+        run: npm --workspace=@build-once-spa/runtime-base-path run build && npm --workspace=@build-once-spa/client-router run build
       - name: Run headless browser E2E suite
-        run: NODE_OPTIONS=--conditions=@openclient/source npm run test:e2e
+        run: npm run test:e2e
 
   cdk-synth:
     name: CDK Synth
