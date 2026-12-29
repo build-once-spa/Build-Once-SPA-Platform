@@ -14,6 +14,7 @@ const NODE_INTEGRATION_TESTS = [
 export default defineGovernanceConfig({
   presets: ['rfc-001', 'spa-app'],
   lint: {
+    skipDirs: ['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage', 'base-context'],
     allowedCastFiles: ['playwrightRunner.ts', 'getSafeRuntimeGlobal.ts'],
     strictHygiene: { mode: 'enforce', themeFilePatterns: ['theme', 'token', 'palette', 'styles'] },
     functions: { mode: 'enforce', strictness: 1.0, newFilesStrictness: 1.0, baseRef: 'origin/main' },
