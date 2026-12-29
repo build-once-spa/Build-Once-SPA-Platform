@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -112,22 +114,39 @@ describe('@build-once-spa/governance — --compact mode, stdio MCP server & unif
     assert.equal(lintRes.ok, true);
     assert.equal(lintRes.rawText, 'PASS lint: 0 violations (42 files)');
 
-    const csFail = await dispatchGovernanceCli(['check-changeset', '--title', 'bad title', '--body', '', '--compact']);
-    assert.equal(csFail.ok, false);
-    assert.ok(csFail.rawText?.startsWith('FAIL check-changeset:'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gov-compact-fail-'));
+    try {
+      fs.writeFileSync(
+        path.join(dir, 'build-once-spa.config.json'),
+        JSON.stringify({ changesetPolicy: { conventionalTitle: { mode: 'error' } } }),
+      );
+      const csFail = await dispatchGovernanceCli(['check-changeset', '--root', dir, '--title', 'bad title', '--body', '', '--compact']);
+      assert.equal(csFail.ok, false);
+      assert.ok(csFail.rawText?.startsWith('FAIL check-changeset:'));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('returns non-zero process exit status 1 from bin/cli.mjs when a --compact or rawText command fails', () => {
     const cliPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../bin/cli.mjs');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gov-compact-exit-'));
+    try {
+      fs.writeFileSync(
+        path.join(dir, 'build-once-spa.config.json'),
+        JSON.stringify({ changesetPolicy: { conventionalTitle: { mode: 'error' } } }),
+      );
+      const failRun = spawnSync(
+        process.execPath,
+        [cliPath, 'check-changeset', '--root', dir, '--title', 'bad title', '--body', '', '--compact'],
+        { encoding: 'utf8' },
+      );
 
-    const failRun = spawnSync(
-      process.execPath,
-      [cliPath, 'check-changeset', '--title', 'bad title', '--body', '', '--compact'],
-      { encoding: 'utf8' },
-    );
-
-    assert.equal(failRun.status, 1, `Expected exit 1 on failing --compact command, got ${failRun.status}`);
-    assert.ok(failRun.stdout.trim().startsWith('FAIL check-changeset:'), `Unexpected stdout: ${failRun.stdout}`);
+      assert.equal(failRun.status, 1, `Expected exit 1 on failing --compact command, got ${failRun.status}`);
+      assert.ok(failRun.stdout.trim().startsWith('FAIL check-changeset:'), `Unexpected stdout: ${failRun.stdout}`);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
 
     const passRun = spawnSync(
       process.execPath,

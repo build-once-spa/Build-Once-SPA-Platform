@@ -17,7 +17,7 @@ export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, Governanc
     prPolicy: {
       // Rounded ~25% reduction from 750 (750 * 0.75 = 562.5 -> 560).
       diffSizeBudget: { warnLines: 560 },
-      previewTesting: { enabled: true, mode: 'error' },
+      previewTesting: { enabled: true, mode: 'warn' },
     },
   },
   'backend-service': {

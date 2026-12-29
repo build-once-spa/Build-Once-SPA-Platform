@@ -62,14 +62,17 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
     'Testing Instructions',
     'Operational Readiness Checklist',
   ],
+  requiredBodySectionsMode: 'warn',
   previewCommentMarker: '<!-- build-once-spa-preview-comment -->',
   previewRetentionDays: 14,
   conventionalTitle: {
     enabled: true,
+    mode: 'warn',
     types: ['feat', 'fix', 'refactor', 'docs', 'chore', 'ci', 'test', 'perf', 'build', 'revert'],
     requireScope: false,
   },
   diffSizeBudget: {
+    mode: 'warn',
     warnLines: 300,
     maxLines: 750,
     exemptLabels: ['chore:large-diff-approved'],
@@ -86,6 +89,7 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
   },
   visualEvidence: {
     enabled: true,
+    mode: 'warn',
     uiGlobs: [
       '**/*.css',
       '**/index.html',
@@ -126,6 +130,7 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
   },
   ticketPolicy: {
     required: true,
+    mode: 'warn',
     closingKeywords: ['close', 'closes', 'closed', 'fix', 'fixes', 'fixed', 'resolve', 'resolves', 'resolved'],
     exemptLabels: ['chore:no-ticket', 'hotfix'],
     exemptActors: ['dependabot[bot]', 'renovate[bot]', 'github-actions[bot]'],

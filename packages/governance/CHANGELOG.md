@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.34.0
+
+### Minor Changes
+
+- Downgrade PR-metadata lint rules (`requiredBodySectionsMode`, `conventionalTitle.mode`, `ticketPolicy.mode`, `diffSizeBudget.mode`, `visualEvidence.mode`, `conditionalPrBodySections[].mode`, `operationalChecklist.mode`, `previewTesting.mode`) to default to `'warn'` while keeping `publishSafety` (`FORBIDDEN_FILE`, `FORBIDDEN_CONTENT`) strictly `'error'`.
+
 ## 0.33.0
 
 ### Minor Changes

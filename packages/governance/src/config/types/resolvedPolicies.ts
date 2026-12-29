@@ -21,14 +21,17 @@ export interface ResolvedChangesetPolicyConfig {
   readonly templatePaths: readonly string[];
   readonly requiredTemplateSections: readonly string[];
   readonly requiredPrBodySections: readonly string[];
+  readonly requiredBodySectionsMode: 'warn' | 'error';
   readonly previewCommentMarker: string;
   readonly previewRetentionDays: number;
   readonly conventionalTitle: {
     readonly enabled: boolean;
+    readonly mode: 'warn' | 'error';
     readonly types: readonly string[];
     readonly requireScope: boolean;
   };
   readonly diffSizeBudget: {
+    readonly mode: 'warn' | 'error';
     readonly warnLines: number;
     readonly maxLines?: number;
     readonly exemptLabels: readonly string[];
@@ -36,6 +39,7 @@ export interface ResolvedChangesetPolicyConfig {
   };
   readonly visualEvidence: {
     readonly enabled: boolean;
+    readonly mode: 'warn' | 'error';
     readonly uiGlobs: readonly string[];
     readonly excludeGlobs: readonly string[];
     readonly exemptLabels: readonly string[];
@@ -66,6 +70,7 @@ export interface ResolvedChangesetPolicyConfig {
   };
   readonly ticketPolicy: {
     readonly required: boolean;
+    readonly mode: 'warn' | 'error';
     readonly closingKeywords: readonly string[];
     readonly exemptLabels: readonly string[];
     readonly exemptActors: readonly string[];

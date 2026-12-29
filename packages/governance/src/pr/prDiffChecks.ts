@@ -18,7 +18,7 @@ export const checkConventionalTitle = (
 
   return {
     code: 'INVALID_CONVENTIONAL_TITLE',
-    severity: 'error',
+    severity: cfg.mode ?? 'warn',
     message: `PR title "${title}" must follow Conventional Commits (${cfg.types.slice(0, 6).join('|')}${cfg.requireScope ? '(scope)' : '(scope?)'}: summary).`,
   };
 };
@@ -72,7 +72,8 @@ export const checkChangedFiles = (
     const exemptLabel = policy.diffSizeBudget.exemptLabels.find((ex) =>
       lowerLabels.includes(ex.toLowerCase()),
     );
-    const triggerCode = exemptLabel ? 'DIFF_SIZE_WARN' : 'DIFF_SIZE_MAX';
+    const diffMode = policy.diffSizeBudget.mode ?? 'warn';
+    const triggerCode = exemptLabel || diffMode === 'warn' ? 'DIFF_SIZE_WARN' : 'DIFF_SIZE_MAX';
     remediation = buildDiffSizeRemediation(triggerCode, countedLines, policy.diffSizeBudget.maxLines);
 
     findings.push(
@@ -82,11 +83,17 @@ export const checkChangedFiles = (
             severity: 'warn',
             message: `PR diff size (${countedLines} lines) exceeds ceiling (${policy.diffSizeBudget.maxLines}), downgraded to warning via exempt label "${exemptLabel}". ${formatDiffSizeGuidance(remediation)}`,
           }
-        : {
-            code: 'DIFF_SIZE_MAX',
-            severity: 'error',
-            message: `PR diff size (${countedLines} lines) exceeds hard ceiling (${policy.diffSizeBudget.maxLines}). ${formatDiffSizeGuidance(remediation)}`,
-          },
+        : diffMode === 'warn'
+          ? {
+              code: 'DIFF_SIZE_WARN',
+              severity: 'warn',
+              message: `PR diff size (${countedLines} lines) exceeds ceiling (${policy.diffSizeBudget.maxLines}). ${formatDiffSizeGuidance(remediation)}`,
+            }
+          : {
+              code: 'DIFF_SIZE_MAX',
+              severity: 'error',
+              message: `PR diff size (${countedLines} lines) exceeds hard ceiling (${policy.diffSizeBudget.maxLines}). ${formatDiffSizeGuidance(remediation)}`,
+            },
     );
   } else if (countedLines > policy.diffSizeBudget.warnLines) {
     remediation = buildDiffSizeRemediation('DIFF_SIZE_WARN', countedLines, policy.diffSizeBudget.warnLines);

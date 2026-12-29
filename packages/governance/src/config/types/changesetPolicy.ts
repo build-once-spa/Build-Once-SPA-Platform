@@ -1,12 +1,14 @@
 /** Conventional PR title validation parameters for squash-and-merge repositories. */
 export interface ConventionalTitleConfig {
   readonly enabled?: boolean;
+  readonly mode?: 'warn' | 'error';
   readonly types?: readonly string[];
   readonly requireScope?: boolean;
 }
 
 /** Non-blocking or hard-ceiling PR diff size budget settings. */
 export interface DiffSizeBudgetConfig {
+  readonly mode?: 'warn' | 'error';
   readonly warnLines?: number;
   readonly maxLines?: number;
   readonly exemptLabels?: readonly string[];
@@ -24,6 +26,7 @@ export interface VisualEvidenceSurfaceConfig {
 /** Diff-scoped RFC-005 §2.6 Before & After Visual Evidence policy for effectively-UI-changing pull requests. */
 export interface VisualEvidencePolicyConfig {
   readonly enabled?: boolean;
+  readonly mode?: 'warn' | 'error';
   readonly uiGlobs?: readonly string[];
   readonly excludeGlobs?: readonly string[];
   readonly exemptLabels?: readonly string[];
@@ -73,6 +76,7 @@ export interface PublishSafetyConfig {
 /** Ticket linkage and zero-friction escape-hatch policy enforced on PRs. */
 export interface TicketLinkPolicyConfig {
   readonly required?: boolean;
+  readonly mode?: 'warn' | 'error';
   readonly closingKeywords?: readonly string[];
   readonly exemptLabels?: readonly string[];
   readonly exemptActors?: readonly string[];
@@ -94,6 +98,8 @@ export interface ChangesetPolicyConfig {
   readonly templatePaths?: readonly string[];
   readonly requiredTemplateSections?: readonly string[];
   readonly requiredPrBodySections?: readonly string[];
+  readonly requiredBodySectionsMode?: 'warn' | 'error';
+  readonly bodySectionsMode?: 'warn' | 'error';
   readonly conditionalPrBodySections?: readonly ConditionalPrBodySectionConfig[];
   readonly previewCommentMarker?: string;
   readonly previewRetentionDays?: number;

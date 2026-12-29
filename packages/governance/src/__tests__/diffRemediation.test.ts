@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { evaluateChangeset } from '../index.ts';
+import { DEFAULT_PR_POLICY, evaluateChangeset } from '../index.ts';
 
 const VALID_BODY = `## Overview
 Adds split-PR diff remediation test fixture.
@@ -33,11 +33,14 @@ describe('diff-ceiling split-PR remediation (#279)', () => {
   });
 
   it('should emit ordered split-PR options, anti-compaction warning, and splitPlan on DIFF_SIZE_MAX and DIFF_SIZE_WARN', () => {
-    const maxReport = evaluateChangeset({
-      title: 'feat(governance): oversized change',
-      body: VALID_BODY,
-      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 1050, deletions: 0 }],
-    });
+    const maxReport = evaluateChangeset(
+      {
+        title: 'feat(governance): oversized change',
+        body: VALID_BODY,
+        changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 1050, deletions: 0 }],
+      },
+      { ...DEFAULT_PR_POLICY, diffSizeBudget: { ...DEFAULT_PR_POLICY.diffSizeBudget, mode: 'error' } },
+    );
 
     assert.equal(maxReport.ok, false);
     assert.equal(maxReport.remediation?.triggerCode, 'DIFF_SIZE_MAX');

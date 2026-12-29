@@ -12,7 +12,7 @@ import {
 /** Finding emitted by the diff-scoped RFC-005 §2.6 visual evidence check. */
 export interface VisualEvidenceFinding {
   readonly code: 'MISSING_VISUAL_EVIDENCE' | 'RELATIVE_VISUAL_EVIDENCE_PATH';
-  readonly severity: 'error';
+  readonly severity: 'warn' | 'error';
   readonly message: string;
 }
 
@@ -61,13 +61,14 @@ export const evaluateVisualEvidence = (
   const isExemptLabel = policy.exemptLabels.some((ex) => labels.includes(ex.toLowerCase()));
   if (isExemptLabel || NO_VISUAL_CHANGE_RE.test(input.body)) return [];
 
+  const severity = policy.mode ?? 'warn';
   const findings: VisualEvidenceFinding[] = [];
   const relativeMatches = input.body.match(RELATIVE_IMAGE_RE);
 
   if (relativeMatches && relativeMatches.length > 0) {
     findings.push({
       code: 'RELATIVE_VISUAL_EVIDENCE_PATH',
-      severity: 'error',
+      severity,
       message:
         'Visual evidence must use hosted https:// image URLs; relative repository .png/.jpg/.webp paths are forbidden in PR bodies (RFC-005 §2.6).',
     });
@@ -96,7 +97,7 @@ export const evaluateVisualEvidence = (
 
     findings.push({
       code: 'MISSING_VISUAL_EVIDENCE',
-      severity: 'error',
+      severity,
       message: `${dependencyDetail}add "## Before & After Visual Evidence" with >= ${requiredImages} hosted https:// images (found ${hostedCount}), a "No visual change: <reason>" line (verified pixel-neutral only), or label "${policy.exemptLabels[0] ?? 'chore:no-ui-visual-change'}".${surfaceDetail}`,
     });
   }

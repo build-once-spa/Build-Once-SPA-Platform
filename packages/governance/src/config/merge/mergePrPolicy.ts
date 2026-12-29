@@ -17,6 +17,7 @@ const mergeConventionalTitle = (
 
   return {
     enabled: override.enabled ?? base.enabled,
+    mode: override.mode ?? base.mode,
     types: override.types ? [...override.types] : base.types,
     requireScope: override.requireScope ?? base.requireScope,
   };
@@ -34,10 +35,12 @@ export const mergePrPolicy = (
     templatePaths: override.templatePaths ?? base.templatePaths,
     requiredTemplateSections: override.requiredTemplateSections ?? base.requiredTemplateSections,
     requiredPrBodySections: override.requiredPrBodySections ?? base.requiredPrBodySections,
+    requiredBodySectionsMode: override.requiredBodySectionsMode ?? override.bodySectionsMode ?? base.requiredBodySectionsMode,
     previewCommentMarker: override.previewCommentMarker ?? base.previewCommentMarker,
     previewRetentionDays: override.previewRetentionDays ?? base.previewRetentionDays,
     conventionalTitle: mergeConventionalTitle(base.conventionalTitle, override.conventionalTitle),
     diffSizeBudget: {
+      mode: override.diffSizeBudget?.mode ?? base.diffSizeBudget.mode,
       warnLines: override.diffSizeBudget?.warnLines ?? base.diffSizeBudget.warnLines,
       ...(maxLines === undefined ? {} : { maxLines }),
       exemptLabels: dedupeStrings(base.diffSizeBudget.exemptLabels, override.diffSizeBudget?.exemptLabels),
@@ -45,6 +48,7 @@ export const mergePrPolicy = (
     },
     visualEvidence: {
       enabled: override.visualEvidence?.enabled ?? base.visualEvidence.enabled,
+      mode: override.visualEvidence?.mode ?? base.visualEvidence.mode,
       uiGlobs: override.visualEvidence?.uiGlobs ?? base.visualEvidence.uiGlobs,
       excludeGlobs: dedupeStrings(base.visualEvidence.excludeGlobs, override.visualEvidence?.excludeGlobs),
       exemptLabels: dedupeStrings(base.visualEvidence.exemptLabels, override.visualEvidence?.exemptLabels),
@@ -75,6 +79,7 @@ export const mergePrPolicy = (
     },
     ticketPolicy: {
       required: override.ticketPolicy?.required ?? base.ticketPolicy.required,
+      mode: override.ticketPolicy?.mode ?? base.ticketPolicy.mode,
       closingKeywords: override.ticketPolicy?.closingKeywords ?? base.ticketPolicy.closingKeywords,
       exemptLabels: dedupeStrings(base.ticketPolicy.exemptLabels, override.ticketPolicy?.exemptLabels),
       exemptActors: dedupeStrings(base.ticketPolicy.exemptActors, override.ticketPolicy?.exemptActors),
