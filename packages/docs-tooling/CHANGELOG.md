@@ -1,5 +1,11 @@
 # @build-once-spa/docs-tooling
 
+## 0.2.1
+
+### Patch Changes
+
+- 0216d21: Co-locate PDF and hero-audit Python skill scripts under `packages/docs-tooling/skills/` (`Refs #481`).
+
 ## 0.2.0
 
 ### Minor Changes
