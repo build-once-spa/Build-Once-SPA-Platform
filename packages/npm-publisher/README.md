@@ -78,7 +78,7 @@ npx build-once-spa-publish render-npmrc \
 
 ## Configuration & Data Contract
 
-All TypeScript interfaces are exported from `@build-once-spa/npm-publisher` (`src/types.ts`, `src/publishPlanner.ts`, `src/publishExecutor.ts`, `src/consumerIntegration.ts`).
+All TypeScript interfaces (including `DiscoveredPackage` and `topologicalSortPackages`; see [Topology & Publish-Graph Contracts](../../docs/reference/topology-and-placement-contracts.md)) are exported from `@build-once-spa/npm-publisher` (`src/types.ts`, `src/publishPlanner.ts`, `src/publishExecutor.ts`, `src/consumerIntegration.ts`).
 
 ### `CreateRegistryConfigOptions` → `NpmRegistryConfig`
 
