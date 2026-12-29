@@ -33,6 +33,7 @@ export const renderMergeGateWorkflow = (cfg: RepoMergeGateScaffoldConfig): strin
     ['typecheck-command', cfg.typecheckCommand, true],
     ['lint-command', cfg.lintCommand, true],
     ['build-command', cfg.buildCommand, true],
+    ['post-build-command', cfg.postBuildCommand, true],
     ['test-command', cfg.testCommand, true],
     ['extra-command', cfg.extraCommand, true],
     ['parallel-check-scripts', cfg.parallelCheckScripts, true],

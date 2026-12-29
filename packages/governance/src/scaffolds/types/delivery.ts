@@ -89,6 +89,7 @@ export interface RepoBuildOnceDeliveryScaffoldConfig {
   readonly lintCommand?: string;
   readonly parallelCheckScripts?: string;
   readonly buildCommand?: string;
+  readonly postBuildCommand?: string;
   readonly parallelTestScripts?: string;
   readonly testCommand?: string;
   readonly extraCommand?: string;
