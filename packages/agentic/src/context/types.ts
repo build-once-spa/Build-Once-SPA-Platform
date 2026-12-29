@@ -20,6 +20,10 @@ export type {
   ResolvedWorkLogConfig,
 } from '@build-once-spa/governance/config';
 export type {
+  AiContextSettings,
+  CompactHandoffResult,
+  CompileBaseContextOptions,
+  CompileBaseContextResult,
   ContextBundleEntry,
   ContextBundleErrorCode,
   ContextBundleResult,
@@ -60,6 +64,8 @@ export type {
   LoadedContextSources,
   ManifestLoader,
   RenderedTarget,
+  RfcManifestInput,
+  RfcManifestRuleInput,
   RfcPin,
 } from '@build-once-spa/governance/context';
 export type {

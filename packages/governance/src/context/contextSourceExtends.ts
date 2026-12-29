@@ -51,15 +51,35 @@ export const readExtendedPacks = (
   return { packs, findings };
 };
 
+const dedupeLocalCore = (packs: readonly ContextPack[], localCore: string): string => {
+  const parentBlocks = new Set(
+    packs
+      .flatMap((pack) => pack.core.split(/\n{2,}/))
+      .map((block) => block.trim())
+      .filter((block) => block.length > 0),
+  );
+  const localBlocks = localCore
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter((block) => block.length > 0 && !parentBlocks.has(block));
+
+  const pinLine = `<!-- extends: ${packs.map((pack) => path.basename(pack.dir)).join(', ')} (core deduped) -->`;
+  return localBlocks.length > 0 ? `${pinLine}\n\n${localBlocks.join('\n\n')}\n` : `${pinLine}\n`;
+};
+
 /** Composes base packs beneath the local pack with deterministic sorting and deduplication. */
 export const composeContextSources = (
   packs: readonly ContextPack[],
   local: ContextPack,
   ruleRegistry: ContextRuleRegistrySource | undefined,
   extendedRuleRegistries: readonly ContextRuleRegistrySource[],
+  options?: { readonly dedupeInheritedCore?: boolean },
 ): ContextSources => {
   const ordered = [...packs, local];
-  const core = `${ordered.map((pack) => pack.core.replace(/\s+$/, '')).filter((text) => text.length > 0).join('\n\n')}\n`;
+  const core =
+    options?.dedupeInheritedCore && packs.length > 0
+      ? dedupeLocalCore(packs, local.core)
+      : `${ordered.map((pack) => pack.core.replace(/\s+$/, '')).filter((text) => text.length > 0).join('\n\n')}\n`;
 
   const moduleMap = new Map<string, ContextModule>();
   for (const pack of ordered) for (const module of pack.modules) moduleMap.set(module.name, module);
