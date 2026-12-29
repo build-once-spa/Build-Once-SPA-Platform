@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/docs-tooling",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "description": "Wave-0 documentation tooling for Chrome HTML/Markdown-to-PDF rendering, Markdown tables, and docs/PDF Agent Skills.",
   "type": "module",

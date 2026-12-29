@@ -1,5 +1,12 @@
 # @build-once-spa/governance
 
+## 0.31.0
+
+### Minor Changes
+
+- 74ede13: Create Wave-0 `@build-once-spa/docs-tooling` (`./pdf`, `./tables`, `./skills`) with Chrome HTML/Markdown-to-PDF rendering, Markdown table helpers, and co-located `markdown-to-pdf-docs` + `oss-docs-and-demos` Agent Skills (`tools/render-docs-pdf.ts` delegates to it), and add opt-in `lint.placement.genericBuckets` and `lint.placement.skillDomainAffinity` checks to `@build-once-spa/governance`.
+- f910f30: Add configurable 3-class `runtimeEngines` structural lint (`class-a-browser`, `class-b-node`, `class-c-private`) enforcing `engines.node` lower-bound LTS hygiene (`RFC-001-RUNTIME-ENGINE-HYGIENE`), banning pure-JS upper bounds (`RFC-001-NO-PURE-JS-ENGINE-UPPER-BOUND`), validating root `devEngines.runtime` against `.nvmrc`, and removing Node `engines` constraints from pure Class A browser/isomorphic packages (`@build-once-spa/vite`, `@build-once-spa/webpack`) (`#487`).
+
 ## 0.30.0
 
 ### Minor Changes
