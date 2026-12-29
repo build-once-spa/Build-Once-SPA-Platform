@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/runtime-base-path",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-dependency runtime base-path resolver, Webpack publicPath initializer, and static asset/redirect URL normalizer for build-once SPAs.",
   "type": "module",
   "sideEffects": false,

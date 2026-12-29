@@ -1,5 +1,14 @@
 # @build-once-spa/deploy-cli
 
+## 0.6.7
+
+### Patch Changes
+
+- 482d723: Standardize root and workspace `package.json` contracts (`type: module`, `packageManager`, `devEngines`, `./package.json` exports, explicit `sideEffects`, scoped `engines`, and package metadata hygiene lint), add configurable workflow/CLI npm provenance (`--provenance` / `--no-provenance` / `auto` with per-package `publishConfig.provenance`), and align `@build-once-spa/agentic` observability and `aiContext` documentation (`#480`, `#177`, `#230`).
+- Updated dependencies [c4be2d3]
+- Updated dependencies [482d723]
+  - @build-once-spa/governance@0.30.0
+
 ## 0.6.6
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @build-once-spa/react
 
+## 0.1.4
+
+### Patch Changes
+
+- 482d723: Standardize root and workspace `package.json` contracts (`type: module`, `packageManager`, `devEngines`, `./package.json` exports, explicit `sideEffects`, scoped `engines`, and package metadata hygiene lint), add configurable workflow/CLI npm provenance (`--provenance` / `--no-provenance` / `auto` with per-package `publishConfig.provenance`), and align `@build-once-spa/agentic` observability and `aiContext` documentation (`#480`, `#177`, `#230`).
+- Updated dependencies [482d723]
+  - @build-once-spa/runtime-base-path@0.2.1
+
 ## 0.1.3
 
 ### Patch Changes
