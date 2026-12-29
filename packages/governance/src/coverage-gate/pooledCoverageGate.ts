@@ -13,8 +13,21 @@ import {
 import { defaultAsyncCoverageRunner, partitionTestFiles, type CoverageCommandResult } from './coverageHelpers.ts';
 import { aggregateV8Coverage } from './v8CoverageAggregator.ts';
 
+const POOLED_WORKER_SCRIPT = [
+  "const { run } = require('node:test');",
+  "const s = run({ files: process.argv.slice(1), isolation: 'none' });",
+  "s.on('test:fail', (d) => { console.error('✖', d.name, d.details?.error?.message ?? ''); process.exitCode = 1; });",
+  's.resume();',
+].join(' ');
+
+const resolveIsolationFlag = (mode: 'none' | 'process'): string | null => {
+  if (process.allowedNodeEnvironmentFlags.has('--test-isolation')) return `--test-isolation=${mode}`;
+  if (process.allowedNodeEnvironmentFlags.has('--experimental-test-isolation')) return `--experimental-test-isolation=${mode}`;
+  return null;
+};
+
 /**
- * Runs worker-pooled `--test-isolation=none --test-shard=i/N` for stateless tests
+ * Runs worker-pooled `--test-isolation=none` for stateless tests
  * plus `--test-isolation=process` for `isolatedTests`, aggregating V8 coverage via `NODE_V8_COVERAGE`.
  */
 export const runCoverageGateAsync = async (options: CoverageGateOptions): Promise<CoverageGateReport> => {
@@ -35,18 +48,28 @@ export const runCoverageGateAsync = async (options: CoverageGateOptions): Promis
 
     if (stateless.length > 0) {
       const workerCount = Math.max(1, Math.min(stateless.length, options.workers ?? os.availableParallelism()));
+      const isolationNone = resolveIsolationFlag('none');
       const buckets: string[][] = Array.from({ length: workerCount }, () => []);
+
       for (let i = 0; i < stateless.length; i += 1) {
         const file = stateless[i];
         if (file) buckets[i % workerCount]?.push(file);
       }
+
       for (const bucket of buckets) {
-        if (bucket.length > 0) tasks.push(asyncRunner(['--test', '--test-isolation=none', ...bucket], options.cwd, workerEnv));
+        if (bucket.length > 0) {
+          const args = isolationNone
+            ? ['--test', isolationNone, ...bucket]
+            : ['-e', POOLED_WORKER_SCRIPT, ...bucket];
+          tasks.push(asyncRunner(args, options.cwd, workerEnv));
+        }
       }
     }
 
     if (isolated.length > 0) {
-      tasks.push(asyncRunner(['--test', '--test-isolation=process', ...isolated], options.cwd, workerEnv));
+      const isolationProcess = resolveIsolationFlag('process');
+      const args = ['--test', ...(isolationProcess ? [isolationProcess] : []), ...isolated];
+      tasks.push(asyncRunner(args, options.cwd, workerEnv));
     }
 
     const results = await Promise.all(tasks);

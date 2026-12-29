@@ -53,8 +53,8 @@ describe('runCoverageGateAsync', () => {
       assert.equal(report.ok, true);
       assert.equal(report.testFiles, 3);
       assert.equal(calls.length, 3);
-      const shardCalls = calls.filter((c) => c.args.includes('--test-isolation=none'));
-      const isoCalls = calls.filter((c) => c.args.includes('--test-isolation=process'));
+      const shardCalls = calls.filter((c) => c.args.some((a) => a.endsWith('test-isolation=none')));
+      const isoCalls = calls.filter((c) => c.args.some((a) => a.endsWith('test-isolation=process')));
       assert.equal(shardCalls.length, 2);
       assert.equal(isoCalls.length, 1);
       assert.ok(shardCalls.every((c) => !c.args.includes('src/__tests__/iso.test.ts')));
