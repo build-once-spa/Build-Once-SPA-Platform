@@ -1,5 +1,17 @@
 # @build-once-spa/agentic
 
+## 0.23.0
+
+### Minor Changes
+
+- 48f336c: Implement Epic #525 tickets #527, #528, and #529: add cross-org RFC base-context sync workflow, zero-lag pinned-manifest sync with task-profile/MCP toolFloor L0 scoping, and mechanical rule coverage + SKILL.md/modules spec-budget audits.
+
+### Patch Changes
+
+- Updated dependencies [d502352]
+- Updated dependencies [48f336c]
+  - @build-once-spa/governance@0.36.0
+
 ## 0.22.0
 
 ### Minor Changes
