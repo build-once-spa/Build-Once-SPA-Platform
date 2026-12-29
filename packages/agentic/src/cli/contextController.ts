@@ -74,7 +74,14 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
     }
 
     if (sub === 'install') {
-      return handleContextInstallCommand(rootDir, settings.install, { check: Boolean(event.flags['check']), dryRun, text });
+      return handleContextInstallCommand(rootDir, settings.install, {
+        check: Boolean(event.flags['check']),
+        dryRun,
+        text,
+        ...(event.flags['skills'] ? { skills: event.flags['skills'] } : {}),
+        ...(typeof event.flags['harnesses'] === 'string' ? { harnesses: event.flags['harnesses'] } : {}),
+        ...(typeof event.flags['scope'] === 'string' ? { scope: event.flags['scope'] } : {}),
+      });
     }
 
     if (sub === 'bundle') {

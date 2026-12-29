@@ -54,6 +54,11 @@ npx --yes @build-once-spa/agentic handoff --to freebuff --task-class code-and-un
 ```bash
 npx --yes @build-once-spa/agentic observe summary --agy-remaining-pct 35 --compact
 ```
+4. Discover and sync `agentskills.io` skill packs across workspace, `node_modules`, and `~/.cache/build-once-agentic/skill-store` into `opencode` and universal `.agents/skills` (see [**Skills & Command Side-Effects Matrix →**](./reference/agentic-skills-contract.md)):
+```bash
+npx --yes @build-once-spa/agentic skills doctor --strict
+npx --yes @build-once-spa/agentic skills sync --harnesses opencode,agents --scope user
+```
 
 ## 4. Token-Lean Verification Loop (`--compact`)
 

@@ -55,6 +55,11 @@
       "types": "./dist/metrics/index.d.ts",
       "import": "./dist/metrics/index.js"
     },
+    "./skills": {
+      "@openclient/source": "./src/skills/index.ts",
+      "types": "./dist/skills/index.d.ts",
+      "import": "./dist/skills/index.js"
+    },
     "./package.json": "./package.json"
   },
   "imports": {
