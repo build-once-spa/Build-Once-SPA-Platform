@@ -1,5 +1,16 @@
 # @build-once-spa/agentic
 
+## 0.27.0
+
+### Minor Changes
+
+- 86610d7: Add fail-closed subagent delegation engine, compact handoff envelope, structured child report validation, 5-harness headless launcher map, `build-once-agentic delegate` CLI command, and `delegate_task` MCP bridge (#138).
+
+### Patch Changes
+
+- Updated dependencies [aab4439]
+  - @build-once-spa/governance@0.39.0
+
 ## 0.26.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.39.0
+
+### Minor Changes
+
+- aab4439: Standardize CI check & workflow job naming in governance scaffolds, add a `SHOULD` warning in `workflowHygieneCheck` for caller==callee `<X> / <X>` job-name stutters, and align platform reusable workflows (`Refs #553`).
+
 ## 0.38.0
 
 ### Minor Changes
