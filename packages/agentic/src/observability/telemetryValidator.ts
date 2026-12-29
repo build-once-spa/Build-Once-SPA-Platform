@@ -104,9 +104,14 @@ export const buildSessionTelemetryRecord = (
   }
 
   const sessionId = assertSafeTelemetryString('sessionId', input.sessionId ?? (options.idFactory?.() ?? crypto.randomUUID()));
+  const parentSessionId = input.parentSessionId !== undefined
+    ? assertSafeTelemetryString('parentSessionId', input.parentSessionId)
+    : undefined;
+
   const timestamp = assertSafeTelemetryString('timestamp', input.timestamp ?? (options.now?.() ?? new Date()).toISOString());
   const repo = assertSafeTelemetryString('repo', input.repo);
   const toolId = assertSafeTelemetryString('toolId', input.toolId);
+
   const modelId = assertSafeTelemetryString('modelId', input.modelId);
   const toolsUsed = Array.from(new Set((input.toolsUsed ?? []).map((t, idx) => assertSafeTelemetryString(`toolsUsed[${idx}]`, t))));
 
@@ -122,6 +127,7 @@ export const buildSessionTelemetryRecord = (
 
   return {
     sessionId,
+    ...(parentSessionId === undefined ? {} : { parentSessionId }),
     timestamp,
     repo,
     taskClass: input.taskClass,

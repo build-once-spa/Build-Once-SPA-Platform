@@ -3,7 +3,7 @@ import path from 'node:path';
 import { isAgenticTaskClass } from '../profiles/constants.ts';
 import { resolveToolFloorProfile } from '../toolFloor/toolFloorPolicy.ts';
 import { resolveHarnessToolsForTaskClass, validateExplicitSubagentTools } from './toolMapping.ts';
-import type { DelegationPolicyConfig, ResolvedDelegationPolicy, ResolvedSubagentSpec, SubagentConfigEntry, SubagentHarnessId, SubagentValidationIssue, SubagentValidationResult } from './types.ts';
+import type { DelegationPolicyConfig, ResolvedDelegationPolicy, ResolvedSubagentSpec, SubagentConfigEntry, SubagentHarnessId, SubagentValidationIssue, SubagentValidationResult } from './types/config.ts';
 
 /** Canonical 5-harness adapter identifiers for subagent generation. */
 export const SUBAGENT_HARNESS_IDS: readonly SubagentHarnessId[] = ['agy', 'opencode', 'claude', 'codex', 'copilot'];

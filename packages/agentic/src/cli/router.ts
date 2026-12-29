@@ -2,6 +2,7 @@ import { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import { handleAgenticAuditTooling } from './handlers/auditAgentToolingController.ts';
 import { handleAgenticBudget } from './handlers/budgetController.ts';
 import { handleAgenticConfig } from './handlers/configController.ts';
+import { handleAgenticDelegate } from './handlers/delegateController.ts';
 import { handleAgenticEval } from './handlers/evalController.ts';
 import { handleAgenticContext } from './contextController.ts';
 import { handleAgenticHandoff } from './handoffController.ts';
@@ -25,6 +26,7 @@ export const AGENTIC_CLI_USAGE = [
   '  config <adapters|mine|get|set|ensure-verbosity> [--harness <id|all>] [--key <k>] [--value <v>] [--target <low|medium|high>] [--actor <agent|user>] [--user-interactive] [--home <dir>] [--config-path <file>] [--dry-run] [--compact] [--json]',
   '  skills <list|doctor|sync|bootstrap|expose|mine> [--from <dirs>] [--store-dir <dir>] [--registry <url>] [--harnesses <id|all>] [--target-dir <dir>] [--scope <user|project>] [--mode <copy|symlink>] [--skills <a,b>] [--install-defaults] [--prune] [--strict] [--home <dir>] [--agy-dir <dir>] [--opencode-dir <dir>] [--overlay-skills-dir <dir>] [--min-occurrences <n>] [--format json|markdown] [--out <file>] [--dry-run] [--check] [--compact] [--json]',
   '  subagents <sync|check> [--root <dir>] [--config <path>] [--dry-run] [--strict-skills] [--compact] [--json]',
+  '  delegate --subagent <id> --objective <text> [--harness <agy|opencode|claude|codex|copilot>] [--root <dir>] [--config <path>] [--depth <n>] [--parent-session <id>] [--changed-paths <a,b>] [--checks <a,b>] [--constraints <a,b>] [--tools <a,b>] [--zone1-requested] [--model <id>] [--ledger <path>] [--dry-run] [--compact] [--json]',
   '  handoff --to <agy|claude-code|codex|gemini-cli|cursor|copilot|freebuff|opencode|aider> [--model <id>] [--task-class <cls>] [--role <tier>] [--data <public-oss|private-repo|restricted-local>] [--out <file>] [--verify-echo <str> --expected-digest <hex>] [--dry-run] [--compact] [--json]',
   '  tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--compact] [--json]',
   '  observe <record|summary|pr-summary> [--repo <slug>] [--task-class <cls>] [--tool <id>] [--model <id>] [--cost-class <C0..C3>] [--agy-remaining-pct <0..100>] [--ledger <path>] [--compact] [--json]',
@@ -89,6 +91,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   hooks: handleAgenticHooks,
   skills: handleAgenticSkills,
   subagents: handleAgenticSubagents,
+  delegate: handleAgenticDelegate,
   'tool-floor': handleAgenticToolFloor,
   observe: handleAgenticObserve,
   route: handleAgenticRoute,

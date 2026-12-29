@@ -7,7 +7,7 @@ import type {
   SubagentConfigEntry,
   SubagentSyncReport,
   SubagentSyncTargetResult,
-} from './types.ts';
+} from './types/config.ts';
 
 /** Options controlling `syncSubagents` and `checkSubagents` execution. */
 export interface SubagentSyncOptions {

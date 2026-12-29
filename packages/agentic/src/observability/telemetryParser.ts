@@ -68,7 +68,9 @@ export const parseSessionTelemetryInput = (rawJsonLine: string): SessionTelemetr
   const tokenEvidence = parseTokenEvidence(getField(map, 'tokenEvidence'));
 
   const sessionId = getStr(map, 'sessionId');
+  const parentSessionId = getStr(map, 'parentSessionId');
   const timestamp = getStr(map, 'timestamp');
+
   const estimatedInputTokens = getNum(map, 'estimatedInputTokens');
   const estimatedOutputTokens = getNum(map, 'estimatedOutputTokens');
   const estimatedUsd = getNum(map, 'estimatedUsd');
@@ -76,6 +78,7 @@ export const parseSessionTelemetryInput = (rawJsonLine: string): SessionTelemetr
 
   return {
     ...(sessionId === undefined ? {} : { sessionId }),
+    ...(parentSessionId === undefined ? {} : { parentSessionId }),
     ...(timestamp === undefined ? {} : { timestamp }),
     repo: getStr(map, 'repo') ?? '',
     taskClass: rawTaskClass,

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { DelegationPolicyConfig, SubagentConfigEntry } from './types.ts';
+import type { DelegationPolicyConfig, SubagentConfigEntry } from './types/config.ts';
 
 /** Configuration error thrown when subagents or delegation policy validation fails. */
 export class SubagentConfigError extends Error {

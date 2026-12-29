@@ -1,7 +1,7 @@
 import type { AgenticTaskClass } from '../profiles/types.ts';
 import { evaluateMcpToolAccess, resolveToolFloorProfile } from '../toolFloor/toolFloorPolicy.ts';
 import type { ToolCapability } from '../toolFloor/types.ts';
-import type { SubagentHarnessId } from './types.ts';
+import type { SubagentHarnessId } from './types/config.ts';
 
 const ZONE_1_TOOL_PATTERN = /(merge_pr|publish_package|push_main|force_push|delete_repo|delete_ruleset|zone[-_]?1)/i;
 

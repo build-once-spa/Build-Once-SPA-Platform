@@ -1,6 +1,6 @@
-import type { AgenticTaskClass } from '../profiles/types.ts';
-import type { AgentRoleTier } from '../router/types.ts';
-import type { ToolFloorProfile } from '../toolFloor/types.ts';
+import type { AgenticTaskClass } from '#agentic/profiles/types';
+import type { AgentRoleTier } from '#agentic/router/types';
+import type { ToolFloorProfile } from '#agentic/toolFloor/types';
 
 /** Canonical 5-harness identifiers supported for subagent adapter generation. */
 export type SubagentHarnessId = 'agy' | 'opencode' | 'claude' | 'codex' | 'copilot';
