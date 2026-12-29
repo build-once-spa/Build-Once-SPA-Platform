@@ -4,11 +4,19 @@ import type {
   LintGranularImportsConfig, LintModuleExportsConfig, LintUnusedSymbolsConfig, LintUpwardImportDepthConfig,
   ResolvedLintGranularImportsConfig, ResolvedLintModuleExportsConfig, ResolvedLintUnusedSymbolsConfig, ResolvedLintUpwardImportDepthConfig,
 } from './encapsulationPolicy.ts';
+import type {
+  ResolvedRuntimeEnginesPolicyConfig,
+  RuntimeEnginesPolicyConfig,
+} from './runtimeEnginesPolicy.ts';
 
 export type {
   DirectoryLandingReadmeExemption, DirectoryLandingReadmesMode, LintDirectoryLandingReadmesConfig,
   ResolvedLintDirectoryLandingReadmesConfig, StructureCheckMode,
 } from './directoryLandingPolicy.ts';
+export type {
+  ResolvedRuntimeEnginesPolicyConfig,
+  RuntimeEnginesPolicyConfig,
+} from './runtimeEnginesPolicy.ts';
 
 /** Configuration for feature-first browser SPA `src/` topology enforcement (`#367`). */
 export interface LintSpaSrcTopologyConfig {
@@ -74,6 +82,7 @@ export interface LintStructureConfig {
   readonly explicitPackageBoundaries?: boolean;
   readonly cleanNpmTarball?: boolean;
   readonly packageMetadataHygiene?: boolean;
+  readonly runtimeEngines?: boolean | RuntimeEnginesPolicyConfig;
   readonly noUnnecessaryJsFiles?: boolean;
   readonly jsFileAllowlist?: readonly string[];
   readonly sourceRoots?: readonly string[];
@@ -129,6 +138,7 @@ export interface ResolvedLintStructureConfig {
   readonly explicitPackageBoundaries: boolean;
   readonly cleanNpmTarball: boolean;
   readonly packageMetadataHygiene: boolean;
+  readonly runtimeEngines: ResolvedRuntimeEnginesPolicyConfig;
   readonly noUnnecessaryJsFiles: boolean;
   readonly jsFileAllowlist: readonly string[];
   readonly sourceRoots: readonly string[];

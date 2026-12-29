@@ -3,11 +3,13 @@ import { describe, it } from 'node:test';
 import {
   DEFAULT_DEPENDENCY_DEPTH_CONFIG,
   DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
+  DEFAULT_RUNTIME_ENGINES_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
 } from '#config/defaults/lintDefaults.ts';
 import {
   mergeDependencyDepthConfig,
   mergeDirectoryLandingReadmesConfig,
+  mergeRuntimeEnginesConfig,
   mergeSpaSrcTopologyConfig,
 } from '../mergeStructurePolicies.ts';
 
@@ -78,5 +80,23 @@ describe('mergeStructurePolicies', () => {
     assert.equal(second.mode, 'error');
     assert.equal(second.scope, '@acme/');
     assert.deepEqual(second.excludePackages, ['@acme/all', '@acme/umbrella']);
+  });
+
+  it('merges runtimeEngines boolean and object overrides with deduped allowlists', () => {
+    const base = mergeRuntimeEnginesConfig(DEFAULT_RUNTIME_ENGINES_CONFIG);
+    assert.equal(base.enabled, false);
+    assert.equal(mergeRuntimeEnginesConfig(DEFAULT_RUNTIME_ENGINES_CONFIG, true).enabled, true);
+
+    const custom = mergeRuntimeEnginesConfig(DEFAULT_RUNTIME_ENGINES_CONFIG, {
+      minNodeLtsMajor: 24,
+      minCliNodeRange: '>=24.0.0',
+      nativeAddonAllowlist: ['@o/native'],
+      classAAllowEnginesPackages: ['@o/vite'],
+    });
+    assert.equal(custom.enabled, true);
+    assert.equal(custom.minNodeLtsMajor, 24);
+    assert.equal(custom.minCliNodeRange, '>=24.0.0');
+    assert.deepEqual(custom.nativeAddonAllowlist, ['@o/native']);
+    assert.deepEqual(custom.classAAllowEnginesPackages, ['@o/vite']);
   });
 });

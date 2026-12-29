@@ -1,4 +1,5 @@
 import type { ResolvedLintDependencyDepthConfig } from '../types/dependencyDepthPolicy.ts';
+import type { ResolvedRuntimeEnginesPolicyConfig } from '../types/runtimeEnginesPolicy.ts';
 import type {
   ResolvedLintDirectoryLandingReadmesConfig,
   ResolvedLintSpaSrcTopologyConfig,
@@ -65,6 +66,15 @@ export const DEFAULT_DEPENDENCY_DEPTH_CONFIG: ResolvedLintDependencyDepthConfig 
   excludePackages: [],
 };
 
+/** Default 3-class `engines` / `devEngines` runtime policy (`enabled: false` for opt-in adoption). */
+export const DEFAULT_RUNTIME_ENGINES_CONFIG: ResolvedRuntimeEnginesPolicyConfig = {
+  enabled: false,
+  nativeAddonAllowlist: [],
+  minNodeLtsMajor: 22,
+  minCliNodeRange: '>=22.18.0',
+  classAAllowEnginesPackages: [],
+};
+
 /** Default structural lint policy (`mode: 'off'` for backwards compatibility; enable via `'audit'` or `'enforce'`). */
 export const DEFAULT_STRUCTURE_CONFIG: ResolvedLintStructureConfig = {
   mode: 'off',
@@ -120,6 +130,7 @@ export const DEFAULT_STRUCTURE_CONFIG: ResolvedLintStructureConfig = {
   explicitPackageBoundaries: false,
   cleanNpmTarball: false,
   packageMetadataHygiene: false,
+  runtimeEngines: DEFAULT_RUNTIME_ENGINES_CONFIG,
   noUnnecessaryJsFiles: false,
   jsFileAllowlist: [],
   sourceRoots: ['src', 'packages'],

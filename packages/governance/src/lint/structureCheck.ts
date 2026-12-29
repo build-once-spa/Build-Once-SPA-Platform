@@ -11,6 +11,7 @@ import { checkWorkflowStageDag } from './workflowDagCheck.ts';
 import { checkStrictTsConfig } from './tsconfigCheck.ts';
 import { runV249StructureChecks } from './v249/v249Checks.ts';
 import { runV253StructureChecks } from './v253/v253Checks.ts';
+import { checkRuntimeEngines } from './v257/runtimeEngineCheck.ts';
 
 /** Per-file LOC, exported-class, and domain-type module summary collected during lint scanning. */
 export interface FileStructureMetric {
@@ -138,6 +139,7 @@ export function checkRepoStructure(
       ...checkWorkflowStageDag(rootDir, allowedFiles, policy),
       ...runV249StructureChecks(ts, rootDir, skipDirs, allowedFiles, allowedDirs, policy),
       ...runV253StructureChecks(ts, rootDir, skipDirs, allowedFiles, policy),
+      ...checkRuntimeEngines(rootDir, allowedFiles, policy),
     );
   }
 
