@@ -9,13 +9,13 @@ export const DEFAULT_VERIFY_RETRY_DELAY_MS = 5000;
 /** Hard upper bound on manifest polling attempts to keep CI verification bounded. */
 export const MAX_VERIFY_RETRY_ATTEMPTS = 20;
 
-function delayMs(ms: number): Promise<void> {
+const delayMs = (ms: number): Promise<void> => {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
-}
+};
 
-export async function checkVersionManifestWithRetry({
+export const checkVersionManifestWithRetry = async ({
   targetUrl,
   expectedSha,
   requestHeaders,
@@ -24,7 +24,7 @@ export async function checkVersionManifestWithRetry({
 }: VersionManifestRetryInput): Promise<{
   check: VerificationCheckResult;
   manifest?: VersionManifest;
-}> {
+}> => {
   const maxAttempts = Math.min(
     MAX_VERIFY_RETRY_ATTEMPTS,
     Math.max(1, Math.trunc(retryAttempts)),
@@ -73,4 +73,4 @@ export async function checkVersionManifestWithRetry({
       detail: `${finalOutcome.check.detail} (after ${maxAttempts} attempts)`,
     },
   };
-}
+};

@@ -51,10 +51,10 @@ export interface ProbeBoxContainmentRunnerOptions extends BoxContainmentProbeOpt
 const DEFAULT_SELECTORS: readonly string[] = ['button', 'a[href]', 'input', 'select', '[role="tab"]', '[role="button"]'];
 
 /** Evaluates element geometry snapshots against RFC-005 horizontal overflow and container containment rules. */
-export function evaluateBoxContainment(
+export const evaluateBoxContainment = (
   input: BoxContainmentProbeInput,
   options: BoxContainmentProbeOptions = {},
-): BoxContainmentReport {
+): BoxContainmentReport => {
   const tolerance = options.tolerancePx ?? 1;
   const checkContainer = options.checkContainerBounds !== false;
   const checkElemScroll = options.checkElementScrollOverflow !== false;
@@ -84,10 +84,10 @@ export function evaluateBoxContainment(
   }
 
   return { ok: violations.length === 0, checkedCount, viewport: input.viewport, violations };
-}
+};
 
 /** Builds a zero-dependency browser JS evaluation expression collecting `BoxContainmentProbeInput`. */
-export function buildBoxContainmentEvalExpression(selectors: readonly string[] = DEFAULT_SELECTORS): string {
+export const buildBoxContainmentEvalExpression = (selectors: readonly string[] = DEFAULT_SELECTORS): string => {
   const joined = JSON.stringify(selectors.join(','));
   return `(() => {
     const nodes = Array.from(document.querySelectorAll(${joined}));
@@ -106,11 +106,11 @@ export function buildBoxContainmentEvalExpression(selectors: readonly string[] =
       })
     };
   })()`;
-}
+};
 
 /** Runs the RFC-005 box-containment DOM probe using an injected browser `evaluate` callback or geometry `snapshot`. */
-export async function probeBoxContainment(options: ProbeBoxContainmentRunnerOptions): Promise<BoxContainmentReport> {
+export const probeBoxContainment = async (options: ProbeBoxContainmentRunnerOptions): Promise<BoxContainmentReport> => {
   const input = options.snapshot ?? (options.evaluate ? await options.evaluate() : undefined);
   if (!input) throw new Error('probeBoxContainment requires either a geometry snapshot or an evaluate() callback.');
   return evaluateBoxContainment(input, options);
-}
+};

@@ -6,7 +6,7 @@
  * - Removes trailing slash except for root `'/'`
  * - Rejects full URLs and protocol-relative prefixes (`//...`) by falling back to `'/'`
  */
-export function normalizeBasePath(rawPath: string | null | undefined): string {
+export const normalizeBasePath = (rawPath: string | null | undefined): string => {
   if (!rawPath) {
     return '/';
   }
@@ -52,38 +52,38 @@ export function normalizeBasePath(rawPath: string | null | undefined): string {
   }
 
   return `/${safeSegments.join('/')}`;
-}
+};
 
 /**
  * Converts a normalized base path into the trailing-slash string required by
  * Webpack's `__webpack_public_path__` (`'/'`, `'/previews/pr-142/'`, or `'./'`
  * when running inside a packaged Smart TV app container).
  */
-export function toPublicPath(
+export const toPublicPath = (
   basePath: string,
   options: { packagedApp?: boolean } = {},
-): string {
+): string => {
   if (options.packagedApp) {
     return './';
   }
   const normalized = normalizeBasePath(basePath);
   return normalized === '/' ? '/' : `${normalized}/`;
-}
+};
 
 /**
  * Converts a normalized base path into a router basename (`''` for root mount
  * or packaged app, `'/previews/pr-142'` for HTTP subpath mounts).
  */
-export function toRouterBasename(basePath: string): string {
+export const toRouterBasename = (basePath: string): string => {
   const normalized = normalizeBasePath(basePath);
   return normalized === '/' ? '' : normalized;
-}
+};
 
 /**
  * Strips the active base path prefix from a browser pathname to yield an
  * application-internal route path (always starting with `'/'`).
  */
-export function stripBasePath(pathname: string, basePath: string): string {
+export const stripBasePath = (pathname: string, basePath: string): string => {
   const normalizedPath = normalizeBasePath(pathname);
   const normalizedBase = normalizeBasePath(basePath);
 
@@ -100,4 +100,4 @@ export function stripBasePath(pathname: string, basePath: string): string {
   }
 
   return normalizedPath;
-}
+};

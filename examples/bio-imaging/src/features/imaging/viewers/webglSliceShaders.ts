@@ -66,15 +66,15 @@ void main() {
 `;
 
 /** Maps a named colormap LUT to its GLSL uniform integer ID. */
-export function lutToInt(lut: ColormapLut): number {
+export const lutToInt = (lut: ColormapLut): number => {
   if (lut === 'grayscale') return 0;
   if (lut === 'viridis') return 1;
   if (lut === 'thermal') return 2;
   return 3;
-}
+};
 
 /** Packs a 16-bit Uint16Array slice into high/low RG channels inside an RGBA byte buffer. */
-export function packUint16ToRgba(phantom: Uint16Array): Uint8Array {
+export const packUint16ToRgba = (phantom: Uint16Array): Uint8Array => {
   const rgba = new Uint8Array(phantom.length * 4);
   for (let i = 0; i < phantom.length; i += 1) {
     const v = phantom[i] ?? 0;
@@ -85,10 +85,10 @@ export function packUint16ToRgba(phantom: Uint16Array): Uint8Array {
     rgba[off + 3] = 255;
   }
   return rgba;
-}
+};
 
 /** Compiles a WebGL vertex or fragment shader, returning null on compile error. */
-export function compileSliceShader(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
+export const compileSliceShader = (gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null => {
   const shader = gl.createShader(type);
   if (!shader) return null;
   gl.shaderSource(shader, source);
@@ -98,4 +98,4 @@ export function compileSliceShader(gl: WebGLRenderingContext, type: number, sour
     return null;
   }
   return shader;
-}
+};

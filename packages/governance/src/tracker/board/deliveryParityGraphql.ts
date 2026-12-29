@@ -6,17 +6,17 @@ export const PARITY_QUERY =
 export const STATUS_MUTATION =
   'mutation($projectId:ID!,$itemId:ID!,$fieldId:ID!,$optionId:String!){updateProjectV2ItemFieldValue(input:{projectId:$projectId,itemId:$itemId,fieldId:$fieldId,value:{singleSelectOptionId:$optionId}}){projectV2Item{id}}}';
 
-export function resolveGraphqlUrl(options: ReconcileDeliveryParityOptions): string {
+export const resolveGraphqlUrl = (options: ReconcileDeliveryParityOptions): string => {
   if (options.graphqlUrl) return options.graphqlUrl;
   const base = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
   return base.endsWith('/api/v3') ? `${base.slice(0, -3)}/graphql` : `${base}/graphql`;
-}
+};
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function parseParityPayload(raw: unknown): ParityGraphQlPayload {
+const parseParityPayload = (raw: unknown): ParityGraphQlPayload => {
   if (!isRecord(raw)) return {};
 
   const dataObj = isRecord(raw['data']) ? raw['data'] : undefined;
@@ -34,16 +34,16 @@ function parseParityPayload(raw: unknown): ParityGraphQlPayload {
     ...(nodeVal !== undefined ? { data: { node: nodeVal } } : {}),
     ...(errors !== undefined ? { errors } : {}),
   };
-}
+};
 
-export async function graphQl(
+export const graphQl = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   token: string | undefined,
   timeoutMs: number,
   query: string,
   variables: Record<string, unknown>,
-): Promise<{ readonly status: number; readonly payload: ParityGraphQlPayload }> {
+): Promise<{ readonly status: number; readonly payload: ParityGraphQlPayload }> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'Content-Type': 'application/json',
@@ -58,16 +58,16 @@ export async function graphQl(
   const text = await res.text();
   const parsed: unknown = text ? JSON.parse(text) : {};
   return { status: res.status, payload: parseParityPayload(parsed) };
-}
+};
 
-export async function rest(
+export const rest = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   method: string,
   token: string | undefined,
   timeoutMs: number,
   body?: unknown,
-): Promise<number> {
+): Promise<number> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'build-once-spa-governance',
@@ -81,4 +81,4 @@ export async function rest(
     signal: AbortSignal.timeout(timeoutMs),
   });
   return res.status;
-}
+};

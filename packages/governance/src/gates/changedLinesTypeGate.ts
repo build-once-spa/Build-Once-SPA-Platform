@@ -14,7 +14,7 @@ const TICKET_REF_RE = /#\d+/;
 const HANDLER_FILE_RE = /(?:^|\/)(?:controllers|handlers)\/[^/]+\.ts$|(?:Controller|Handler)\.ts$/;
 const SCHEMA_GUARD_RE = /\b(?:validate|parse|assert|isRecord|zod|schema)\w*\b/i;
 
-function parseUnifiedDiffAdditions(diffText: string): ChangedLineAddition[] {
+const parseUnifiedDiffAdditions = (diffText: string): ChangedLineAddition[] => {
   const additions: ChangedLineAddition[] = [];
   let currentFile = '';
   let newLine = 0;
@@ -47,16 +47,16 @@ function parseUnifiedDiffAdditions(diffText: string): ChangedLineAddition[] {
     }
   }
   return additions;
-}
+};
 
-function isTestPath(relPath: string): boolean {
+const isTestPath = (relPath: string): boolean => {
   return relPath.includes('__tests__/') || /\.(?:test|spec)\.[^/]+$/.test(relPath);
-}
+};
 
 /** Evaluates changed-line type safety, handler schema validation, and >=60% test-coupled ratio. */
-export function evaluateChangedLinesTypeGate(
+export const evaluateChangedLinesTypeGate = (
   options: ChangedLinesTypeGateOptions,
-): ChangedLinesTypeGateReport {
+): ChangedLinesTypeGateReport => {
   const additions = options.additions ?? (options.diffText ? parseUnifiedDiffAdditions(options.diffText) : []);
   const changedSet = new Set<string>(options.changedFiles ?? additions.map((a) => a.file));
   const violations: string[] = [];
@@ -110,4 +110,4 @@ export function evaluateChangedLinesTypeGate(
     testCoupledRatio,
     violations,
   };
-}
+};

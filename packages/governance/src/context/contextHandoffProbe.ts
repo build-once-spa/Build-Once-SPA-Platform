@@ -18,20 +18,20 @@ export interface HandoffProbe {
   listOpenPrs(repo: string): readonly HandoffPr[] | undefined;
 }
 
-function run(file: string, args: readonly string[], cwd: string): string | undefined {
+const run = (file: string, args: readonly string[], cwd: string): string | undefined => {
   try {
     return execFileSync(file, [...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     // Probe failures degrade to "unknown" rather than failing the ledger.
     return undefined;
   }
-}
+};
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function parsePrs(repo: string, json: string): HandoffPr[] {
+const parsePrs = (repo: string, json: string): HandoffPr[] => {
   const parsed: unknown = JSON.parse(json);
   if (!Array.isArray(parsed)) return [];
 
@@ -50,7 +50,7 @@ function parsePrs(repo: string, json: string): HandoffPr[] {
       deliveryState: labelNames.find((n) => n.startsWith('delivery:')) ?? 'unlabeled',
     };
   });
-}
+};
 
 /** Default probe backed by the local `git` and `gh` binaries. */
 export const defaultHandoffProbe: HandoffProbe = {

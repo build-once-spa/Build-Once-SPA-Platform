@@ -9,12 +9,12 @@ import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 
 type LoadedAiContext = Awaited<ReturnType<AgenticCliEvent['services']['loadGovernanceConfig']>>['config']['aiContext'];
 
-export function handleBundleSubcommand(
+export const handleBundleSubcommand = (
   rootDir: string,
   settings: LoadedAiContext,
   dryRun: boolean,
   text: (v: string) => string | undefined,
-): AgenticCliResponse {
+): AgenticCliResponse => {
   if (settings.bundle === null) {
     return createErr('aiContext.bundle not configured; add { sections: [...] } to build a portable bundle.', 400, 2);
   }
@@ -44,14 +44,14 @@ export function handleBundleSubcommand(
     }
     throw err;
   }
-}
+};
 
-export function handleCheckDuplicatesSubcommand(
+export const handleCheckDuplicatesSubcommand = (
   event: AgenticCliEvent,
   rootDir: string,
   settings: LoadedAiContext,
   text: (v: string) => string | undefined,
-): AgenticCliResponse {
+): AgenticCliResponse => {
   if (settings.duplicates === null) {
     return createErr('aiContext.duplicates not configured; add { roots: [...] } to run the duplicate gate.', 400, 2);
   }
@@ -71,4 +71,4 @@ export function handleCheckDuplicatesSubcommand(
     if (err instanceof RangeError) return createErr(err.message, 400, 2);
     throw err;
   }
-}
+};

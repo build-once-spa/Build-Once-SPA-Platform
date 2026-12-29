@@ -3,7 +3,7 @@ import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import type { Construct } from 'constructs';
 import type { CanaryRoutingConfig } from '../viewerRequestSource.ts';
 
-export function createSpaCachePolicies(
+export const createSpaCachePolicies = (
   scope: Construct,
   {
     appName,
@@ -18,7 +18,7 @@ export function createSpaCachePolicies(
   assetCachePolicy: cloudfront.CachePolicy;
   htmlEntryCachePolicy: cloudfront.CachePolicy;
   previewNoIndexHeadersPolicy: cloudfront.ResponseHeadersPolicy;
-} {
+} => {
   const assetCachePolicy = new cloudfront.CachePolicy(
     scope,
     'ImmutableAssetCachePolicy',
@@ -76,4 +76,4 @@ export function createSpaCachePolicies(
   );
 
   return { assetCachePolicy, htmlEntryCachePolicy, previewNoIndexHeadersPolicy };
-}
+};

@@ -15,11 +15,11 @@ const TARGET_LANGUAGES: readonly TargetLanguage[] = [
   'cpp',
 ];
 
-function isTargetLanguage(value: string): value is TargetLanguage {
+const isTargetLanguage = (value: string): value is TargetLanguage => {
   return TARGET_LANGUAGES.some((lang) => lang === value);
-}
+};
 
-function resolveCliRuntimeTarget(event: GovernanceCliEvent, fallback?: TargetSpec): TargetSpec | undefined {
+const resolveCliRuntimeTarget = (event: GovernanceCliEvent, fallback?: TargetSpec): TargetSpec | undefined => {
   const rawLang = getOptionalFlag(event.flags, 'language');
   const rawRuntime = getOptionalFlag(event.flags, 'runtime');
   if (!rawLang && !rawRuntime) return fallback;
@@ -46,10 +46,10 @@ function resolveCliRuntimeTarget(event: GovernanceCliEvent, fallback?: TargetSpe
     ...(language === undefined ? {} : { language }),
     runtime: rawRuntime,
   });
-}
+};
 
 /** Handles `build-once-gov rfc-score`, including polyglot targeting, `[0, 1]` typing topology, and `--sarif-in`. */
-export async function handleRfcScore(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleRfcScore = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const format = getOptionalFlag(event.flags, 'format') ?? 'json';
   const loaded = await event.services.loadGovernanceConfig(
@@ -130,4 +130,4 @@ export async function handleRfcScore(event: GovernanceCliEvent): Promise<Governa
     const msg = err instanceof Error ? err.message : String(err);
     return createGovFailure('RFC Score Configuration Error', msg, 400);
   }
-}
+};

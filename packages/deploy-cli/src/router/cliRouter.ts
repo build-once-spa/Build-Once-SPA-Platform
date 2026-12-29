@@ -22,7 +22,7 @@ import type {
   CliServices,
 } from '../types/dependencies.ts';
 
-export function parseCliFlags(argv: readonly string[]): Record<string, string | boolean> {
+export const parseCliFlags = (argv: readonly string[]): Record<string, string | boolean> => {
   const flags: Record<string, string | boolean> = {};
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
@@ -37,7 +37,7 @@ export function parseCliFlags(argv: readonly string[]): Record<string, string | 
     }
   }
   return flags;
-}
+};
 
 type CliController = (event: CliCommandEventWithDeps) => Promise<CliResponseEnvelope>;
 
@@ -60,10 +60,10 @@ const COMMAND_CONTROLLERS: Record<string, CliController> = {
 };
 
 /** Executes a middleware pipeline before invoking the target CLI controller. */
-export function applyCliMiddleware(
+export const applyCliMiddleware = (
   middleware: readonly CliMiddleware[],
   controller: CliController,
-): (event: CliCommandEvent) => Promise<CliResponseEnvelope> {
+): (event: CliCommandEvent) => Promise<CliResponseEnvelope> => {
   return async (initialEvent: CliCommandEvent): Promise<CliResponseEnvelope> => {
     let index = -1;
     const dispatch = async (i: number, currentEvent: CliCommandEvent): Promise<CliResponseEnvelope> => {
@@ -78,7 +78,7 @@ export function applyCliMiddleware(
     };
     return dispatch(0, initialEvent);
   };
-}
+};
 
 const DELEGATED_GOVERNANCE_COMMANDS = new Set([
   'check-pr',
@@ -88,10 +88,10 @@ const DELEGATED_GOVERNANCE_COMMANDS = new Set([
 ]);
 
 /** Dispatches a `build-once-spa` deploy CLI command with middleware and injected services. */
-export async function dispatchCliCommand(
+export const dispatchCliCommand = async (
   argv: readonly string[],
   options: { cwd?: string; serviceOverrides?: Partial<CliServices> } = {},
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   const [rawCommand, ...rest] = argv;
   const command = rawCommand ?? 'help';
   if (DELEGATED_GOVERNANCE_COMMANDS.has(command)) {
@@ -110,4 +110,4 @@ export async function dispatchCliCommand(
       : parseCliFlags(rest);
 
   return handler({ command, flags, cwd: options.cwd ?? process.cwd() });
-}
+};

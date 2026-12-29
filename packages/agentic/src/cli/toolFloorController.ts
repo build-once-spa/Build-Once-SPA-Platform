@@ -6,12 +6,12 @@ import { evaluateMcpToolAccess, filterMcpToolsForTaskClass, resolveToolFloorProf
 import type { McpToolDescriptor } from '../toolFloor/types.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
-function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
-function loadToolsJson(raw: string, cwd: string): readonly McpToolDescriptor[] {
+const loadToolsJson = (raw: string, cwd: string): readonly McpToolDescriptor[] => {
   const trimmed = raw.trim();
   const parsed: unknown = trimmed.startsWith('[')
     ? JSON.parse(trimmed)
@@ -25,14 +25,14 @@ function loadToolsJson(raw: string, cwd: string): readonly McpToolDescriptor[] {
     (item): item is McpToolDescriptor =>
       Boolean(item && typeof item === 'object' && 'name' in item && typeof item.name === 'string'),
   );
-}
+};
 
-function usageError(message: string): AgenticCliResponse {
+const usageError = (message: string): AgenticCliResponse => {
   return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
-}
+};
 
 /** Handles `build-once-agentic tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--json]`. */
-export async function handleAgenticToolFloor(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+export const handleAgenticToolFloor = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const taskClass = getFlag(event.flags, 'task-class');
   if (!taskClass || !isAgenticTaskClass(taskClass)) {
     return usageError(`Missing or invalid --task-class. Expected one of: ${CANONICAL_TASK_CLASSES.join(', ')}.`);
@@ -96,4 +96,4 @@ export async function handleAgenticToolFloor(event: AgenticCliEvent): Promise<Ag
   } catch (err: unknown) {
     return usageError(err instanceof Error ? err.message : String(err));
   }
-}
+};

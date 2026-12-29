@@ -11,31 +11,31 @@ interface DeployOpsDeps {
   readonly fetchImpl: HostingFetchLike;
 }
 
-function getField(obj: unknown, key: string): unknown {
+const getField = (obj: unknown, key: string): unknown => {
   if (typeof obj !== 'object' || obj === null) return undefined;
   const hit = Object.entries(obj).find(([k]) => k === key);
   return hit ? hit[1] : undefined;
-}
+};
 
-function getStr(obj: unknown, key: string): string | undefined {
+const getStr = (obj: unknown, key: string): string | undefined => {
   const val = getField(obj, key);
   return typeof val === 'string' ? val : undefined;
-}
+};
 
-function getStringArray(obj: unknown, key: string): string[] {
+const getStringArray = (obj: unknown, key: string): string[] => {
   const val = getField(obj, key);
   return Array.isArray(val) ? val.filter((item): item is string => typeof item === 'string') : [];
-}
+};
 
 /** Creates version/release and rollback operations bound to Firebase REST helpers. */
-export function createFirebaseDeployOps(deps: DeployOpsDeps) {
+export const createFirebaseDeployOps = (deps: DeployOpsDeps) => {
   const { apiJson, token, timeoutMs, fetchImpl } = deps;
 
-  async function deployStaticFiles(
+  const deployStaticFiles = async (
     siteId: string,
     files: readonly StaticUploadFile[],
     opts: { readonly channelId?: string; readonly message?: string } = {},
-  ): Promise<{ readonly versionName: string; readonly releaseName: string; readonly uploadedCount: number }> {
+  ): Promise<{ readonly versionName: string; readonly releaseName: string; readonly uploadedCount: number }> => {
     const prepared = files.map((file) => {
       const raw = typeof file.content === 'string' ? Buffer.from(file.content, 'utf8') : Buffer.from(file.content);
       const gz = gzipSync(raw);
@@ -84,13 +84,13 @@ export function createFirebaseDeployOps(deps: DeployOpsDeps) {
     );
 
     return { versionName, releaseName: getStr(rel, 'name') ?? '', uploadedCount };
-  }
+  };
 
-  async function rollbackToCommitSha(
+  const rollbackToCommitSha = async (
     siteId: string,
     targetShaOrVersion: string,
     channelId = 'live',
-  ): Promise<{ readonly versionName: string; readonly releaseName: string }> {
+  ): Promise<{ readonly versionName: string; readonly releaseName: string }> => {
     const site = encodeURIComponent(siteId);
     const base = channelId === 'live'
       ? `/v1beta1/sites/${site}/releases`
@@ -114,7 +114,7 @@ export function createFirebaseDeployOps(deps: DeployOpsDeps) {
       'POST', `${base}?versionName=${encodeURIComponent(matchedVersionName)}`, { message: `rollback:${targetShaOrVersion}` },
     );
     return { versionName: matchedVersionName, releaseName: getStr(rel, 'name') ?? '' };
-  }
+  };
 
   return { deployStaticFiles, rollbackToCommitSha };
-}
+};

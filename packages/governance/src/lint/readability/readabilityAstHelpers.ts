@@ -1,32 +1,32 @@
 import type * as TsModule from 'typescript';
 
 /** Returns true when a TypeScript statement carries an `export` modifier. */
-export function hasExportModifier(ts: typeof TsModule, node: TsModule.Node): boolean {
+export const hasExportModifier = (ts: typeof TsModule, node: TsModule.Node): boolean => {
   if (!ts.canHaveModifiers(node)) return false;
 
   return Boolean(
     ts.getModifiers(node)?.some((mod) => mod.kind === ts.SyntaxKind.ExportKeyword),
   );
-}
+};
 
 /** Returns true when a TypeScript node is immediately preceded by a JSDoc `/**` comment. */
-export function hasLeadingJsDoc(
+export const hasLeadingJsDoc = (
   ts: typeof TsModule,
   text: string,
   node: TsModule.Node,
-): boolean {
+): boolean => {
   const ranges = ts.getLeadingCommentRanges(text, node.getFullStart());
   const last = ranges?.[ranges.length - 1];
 
   if (!last || last.kind !== ts.SyntaxKind.MultiLineCommentTrivia) return false;
 
   return text.slice(last.pos, last.end).startsWith('/**');
-}
+};
 
-function isObjectLiteralConstInit(
+const isObjectLiteralConstInit = (
   ts: typeof TsModule,
   expr: TsModule.Expression | undefined,
-): boolean {
+): boolean => {
   if (!expr) return false;
 
   let current: TsModule.Expression = expr;
@@ -52,13 +52,13 @@ function isObjectLiteralConstInit(
   }
 
   return false;
-}
+};
 
 /** Identifies exported interfaces, object-type aliases, and object-literal constants requiring JSDoc. */
-export function isObjectContractStatement(
+export const isObjectContractStatement = (
   ts: typeof TsModule,
   stmt: TsModule.Statement,
-): string | null {
+): string | null => {
   if (!hasExportModifier(ts, stmt)) return null;
   if (ts.isInterfaceDeclaration(stmt)) return `interface ${stmt.name.text}`;
   if (ts.isTypeAliasDeclaration(stmt) && ts.isTypeLiteralNode(stmt.type)) {
@@ -74,4 +74,4 @@ export function isObjectContractStatement(
   }
 
   return null;
-}
+};

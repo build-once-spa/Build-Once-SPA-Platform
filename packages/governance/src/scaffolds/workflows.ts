@@ -11,20 +11,20 @@ const TICKET_SYNC_SECRETS = [
 
 const q = (value: string): string => `'${value.replace(/'/g, "''")}'`;
 
-function resolveGovCli(govCli: string | undefined, runInstall: boolean | undefined): string {
+const resolveGovCli = (govCli: string | undefined, runInstall: boolean | undefined): string => {
   return govCli ?? (runInstall === true ? DEFAULT_SCAFFOLD_CLI.localGovCli : DEFAULT_SCAFFOLD_CLI.govCliLegacy);
-}
+};
 
-function buildTicketSyncInstallEntries(cfg: RepoTicketSyncScaffoldConfig): string[] {
+const buildTicketSyncInstallEntries = (cfg: RepoTicketSyncScaffoldConfig): string[] => {
   const entries: string[] = [];
   if (cfg.nodeVersionFile !== undefined) entries.push(`      node-version-file: ${cfg.nodeVersionFile}`);
   if (cfg.nodeVersion !== undefined) entries.push(`      node-version: ${q(cfg.nodeVersion)}`);
   if (cfg.runInstall !== undefined) entries.push(`      run-install: ${String(cfg.runInstall)}`);
   return entries;
-}
+};
 
 /** Renders `.github/workflows/pr-merge-gate.yml` calling the shared reusable merge gate. */
-export function renderMergeGateWorkflow(cfg: RepoMergeGateScaffoldConfig): string {
+export const renderMergeGateWorkflow = (cfg: RepoMergeGateScaffoldConfig): string => {
   const fields: readonly [string, string | boolean | number | undefined, boolean][] = [
     ['config-path', cfg.configPath, false],
     ['node-version-file', cfg.nodeVersionFile, false],
@@ -77,10 +77,10 @@ export function renderMergeGateWorkflow(cfg: RepoMergeGateScaffoldConfig): strin
     ...withEntries,
     '',
   ].join('\n');
-}
+};
 
 /** Renders `.github/workflows/ticket-sync.yml` calling the shared reusable ticket-sync workflow. */
-export function renderTicketSyncWorkflow(cfg: RepoTicketSyncScaffoldConfig): string {
+export const renderTicketSyncWorkflow = (cfg: RepoTicketSyncScaffoldConfig): string => {
   const ref = cfg.reusableRef ?? DEFAULT_SCAFFOLD_REFS.ticketSync;
   const govCli = resolveGovCli(cfg.govCli, cfg.runInstall);
   const installEntries = buildTicketSyncInstallEntries(cfg);
@@ -142,4 +142,4 @@ export function renderTicketSyncWorkflow(cfg: RepoTicketSyncScaffoldConfig): str
     ...jobs,
     '',
   ].join('\n');
-}
+};

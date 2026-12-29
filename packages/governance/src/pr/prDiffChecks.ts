@@ -4,10 +4,10 @@ import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import { buildDiffSizeRemediation, formatDiffSizeGuidance } from './diffRemediation.ts';
 
 /** Validates a changeset title against the configured Conventional Commits policy. */
-export function checkConventionalTitle(
+export const checkConventionalTitle = (
   title: string,
   cfg: ResolvedGovernanceConfig['prPolicy']['conventionalTitle'],
-): ChangesetFinding | null {
+): ChangesetFinding | null => {
   if (!cfg.enabled) return null;
 
   const typesGroup = cfg.types.join('|');
@@ -21,15 +21,15 @@ export function checkConventionalTitle(
     severity: 'error',
     message: `PR title "${title}" must follow Conventional Commits (${cfg.types.slice(0, 6).join('|')}${cfg.requireScope ? '(scope)' : '(scope?)'}: summary).`,
   };
-}
+};
 
 /** Evaluates publish safety rules and diff-size budgets across changed files. */
-export function checkChangedFiles(
+export const checkChangedFiles = (
   changedFiles: readonly ChangesetFileDiff[],
   labels: readonly string[],
   policy: ResolvedGovernanceConfig['prPolicy'],
   findings: ChangesetFinding[],
-): { readonly countedLines: number; readonly remediation?: ReturnType<typeof buildDiffSizeRemediation> } {
+): { readonly countedLines: number; readonly remediation?: ReturnType<typeof buildDiffSizeRemediation> } => {
   let countedLines = 0;
   let remediation: ReturnType<typeof buildDiffSizeRemediation> | undefined;
 
@@ -98,4 +98,4 @@ export function checkChangedFiles(
   }
 
   return { countedLines, ...(remediation === undefined ? {} : { remediation }) };
-}
+};

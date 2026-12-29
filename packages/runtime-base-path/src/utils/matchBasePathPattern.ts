@@ -1,10 +1,10 @@
 import type { BasePathPattern, GlobalRuntimeLike } from '../types.ts';
 import { normalizeBasePath } from './normalizeBasePath.ts';
 
-export function matchBasePathPattern(
+export const matchBasePathPattern = (
   pathname: string,
   pattern: BasePathPattern,
-): string | null {
+): string | null => {
   if (typeof pattern === 'string') {
     const normalizedPrefix = normalizeBasePath(pattern);
     if (normalizedPrefix === '/') {
@@ -42,12 +42,12 @@ export function matchBasePathPattern(
   }
 
   return matched;
-}
+};
 
-export function readMetaBasePath(
+export const readMetaBasePath = (
   runtimeGlobal: GlobalRuntimeLike,
   metaTagName: string,
-): string | null {
+): string | null => {
   const doc = runtimeGlobal.document;
   if (!doc || typeof doc.querySelector !== 'function') {
     return null;
@@ -57,4 +57,4 @@ export function readMetaBasePath(
   const content = meta ? meta.getAttribute('content') : null;
   const trimmed = content ? content.trim() : '';
   return trimmed ? trimmed : null;
-}
+};

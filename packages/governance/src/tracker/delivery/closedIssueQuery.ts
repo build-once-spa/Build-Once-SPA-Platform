@@ -35,17 +35,17 @@ export interface ResolveClosingPullRequestsResult {
 const CLOSED_ISSUE_QUERY =
   'query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){issue(number:$number){state stateReason labels(first:30){nodes{name}} closedByPullRequestsReferences(first:10){nodes{number url merged mergeCommit{oid} title repository{nameWithOwner}}}}}}';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function resolveGraphqlUrl(options: { readonly graphqlUrl?: string; readonly apiBaseUrl?: string }): string {
+const resolveGraphqlUrl = (options: { readonly graphqlUrl?: string; readonly apiBaseUrl?: string }): string => {
   if (options.graphqlUrl) return options.graphqlUrl;
   const base = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
   return base.endsWith('/api/v3') ? `${base.slice(0, -3)}/graphql` : `${base}/graphql`;
-}
+};
 
-async function resolveToken(options: ResolveClosingPullRequestsOptions): Promise<string | undefined> {
+const resolveToken = async (options: ResolveClosingPullRequestsOptions): Promise<string | undefined> => {
   if (options.token) return options.token;
   if (options.fallbackToken) return options.fallbackToken;
   if (!options.getToken) return undefined;
@@ -55,12 +55,12 @@ async function resolveToken(options: ResolveClosingPullRequestsOptions): Promise
     void err;
     return undefined;
   }
-}
+};
 
 /** Resolves `closedByPullRequestsReferences` for one issue, returning only merged closing PRs. */
-export async function resolveClosingPullRequestsForIssue(
+export const resolveClosingPullRequestsForIssue = async (
   options: ResolveClosingPullRequestsOptions,
-): Promise<ResolveClosingPullRequestsResult> {
+): Promise<ResolveClosingPullRequestsResult> => {
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const timeoutMs = options.timeoutMs ?? 10_000;
   const token = await resolveToken(options);
@@ -143,4 +143,4 @@ export async function resolveClosingPullRequestsForIssue(
     labels,
     mergedPullRequests,
   };
-}
+};

@@ -12,25 +12,25 @@ export interface SubpathImportsCheckOptions {
   readonly skipDirs?: ReadonlySet<string>;
 }
 
-function isPlainRecord(val: unknown): val is Record<string, unknown> {
+const isPlainRecord = (val: unknown): val is Record<string, unknown> => {
   return typeof val === 'object' && val !== null && !Array.isArray(val);
-}
+};
 
-function isUnderAllowedDir(relPath: string, allowedDirs: ReadonlySet<string>): boolean {
+const isUnderAllowedDir = (relPath: string, allowedDirs: ReadonlySet<string>): boolean => {
   return allowedDirs.has(path.posix.dirname(relPath)) || allowedDirs.has(relPath) || [...allowedDirs].some((a) => relPath.startsWith(`${a}/`));
-}
+};
 
-export function countParentDepth(specifier: string): number {
+export const countParentDepth = (specifier: string): number => {
   const segs = specifier.split('/');
   const firstNonParent = segs.findIndex((s) => s !== '..');
   return firstNonParent === -1 ? segs.length : firstNonParent;
-}
+};
 
-function findNearestPackageImports(
+const findNearestPackageImports = (
   fileDir: string,
   resolvedRoot: string,
   cache: Map<string, Record<string, unknown> | null>,
-): Record<string, unknown> | null {
+): Record<string, unknown> | null => {
   for (let cur = fileDir; ; cur = path.dirname(cur)) {
     const pkgPath = path.join(cur, 'package.json');
     if (fs.existsSync(pkgPath)) {
@@ -49,9 +49,9 @@ function findNearestPackageImports(
     const parent = path.dirname(cur);
     if (cur === resolvedRoot || parent === cur || path.relative(resolvedRoot, parent).startsWith('..')) return null;
   }
-}
+};
 
-function matchesPackageImports(specifier: string, importsMap: Record<string, unknown> | null): boolean {
+const matchesPackageImports = (specifier: string, importsMap: Record<string, unknown> | null): boolean => {
   if (!importsMap) return false;
   if (Object.prototype.hasOwnProperty.call(importsMap, specifier)) return importsMap[specifier] !== null;
   for (const [key, target] of Object.entries(importsMap)) {
@@ -59,9 +59,9 @@ function matchesPackageImports(specifier: string, importsMap: Record<string, unk
     if (target !== null && starIdx !== -1 && specifier.startsWith(key.slice(0, starIdx)) && specifier.endsWith(key.slice(starIdx + 1)) && specifier.length > key.length - 1) return true;
   }
   return false;
-}
+};
 
-export function collectSpecifiers(ts: typeof TsModule, sf: TsModule.SourceFile): Array<{ specifier: string; line: number }> {
+export const collectSpecifiers = (ts: typeof TsModule, sf: TsModule.SourceFile): Array<{ specifier: string; line: number }> => {
   const specs: Array<{ specifier: string; line: number }> = [];
   const visit = (node: TsModule.Node): void => {
     let lit: TsModule.StringLiteralLike | undefined;
@@ -73,15 +73,15 @@ export function collectSpecifiers(ts: typeof TsModule, sf: TsModule.SourceFile):
 
   visit(sf);
   return specs;
-}
+};
 
-function checkTsConfigFiles(
+const checkTsConfigFiles = (
   ts: typeof TsModule,
   resolvedRoot: string,
   skipDirs: ReadonlySet<string>,
   allowedFiles: ReadonlySet<string>,
   allowedDirs: ReadonlySet<string>,
-): string[] {
+): string[] => {
   const pkgsDir = path.join(resolvedRoot, 'packages');
   const pkgTsconfigs =
     fs.existsSync(pkgsDir) && fs.statSync(pkgsDir).isDirectory()
@@ -106,15 +106,15 @@ function checkTsConfigFiles(
     }
   }
   return hits;
-}
+};
 
 /** Checks parent-relative traversal depth, `#` package.json imports mappings, and tsconfig path aliases. */
-export function checkSubpathAbsoluteImports(
+export const checkSubpathAbsoluteImports = (
   ts: typeof TsModule,
   rootDir: string,
   tsFiles: readonly string[],
   options?: SubpathImportsCheckOptions,
-): string[] {
+): string[] => {
   const resolvedRoot = path.resolve(rootDir);
   const maxDepth = options?.maxRelativeDepth ?? 1;
   const allowedFiles = options?.allowedFiles ?? new Set<string>();
@@ -144,4 +144,4 @@ export function checkSubpathAbsoluteImports(
   return (options?.forbidTsConfigPaths ?? true)
     ? [...hits, ...checkTsConfigFiles(ts, resolvedRoot, skipDirs, allowedFiles, allowedDirs)]
     : hits;
-}
+};

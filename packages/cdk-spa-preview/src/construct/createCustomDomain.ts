@@ -12,13 +12,13 @@ export interface CustomDomainConfig {
   readonly certificateArn?: string;
 }
 
-export function resolveCustomDomain(
+export const resolveCustomDomain = (
   scope: Construct,
   domain?: CustomDomainConfig,
 ): {
   hostedZone?: route53.IHostedZone;
   certificate?: acm.ICertificate;
-} {
+} => {
   if (!domain) {
     return {};
   }
@@ -44,9 +44,9 @@ export function resolveCustomDomain(
       });
 
   return { hostedZone, certificate };
-}
+};
 
-export function attachDomainAliasRecords(
+export const attachDomainAliasRecords = (
   scope: Construct,
   {
     domain,
@@ -57,7 +57,7 @@ export function attachDomainAliasRecords(
     hostedZone?: route53.IHostedZone;
     distribution: cloudfront.Distribution;
   },
-): void {
+): void => {
   if (!domain || !hostedZone) {
     return;
   }
@@ -77,4 +77,4 @@ export function attachDomainAliasRecords(
     recordName: domain.domainName,
     target: aliasTarget,
   });
-}
+};

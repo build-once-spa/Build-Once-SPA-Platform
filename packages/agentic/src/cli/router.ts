@@ -38,7 +38,7 @@ export const AGENTIC_CLI_USAGE = [
 export const AGENTIC_CLI_VERSION = '0.3.0';
 
 /** Parses `--key value` and boolean `--flag` CLI arguments into a flat dictionary. */
-export function parseAgenticFlags(argv: readonly string[]): AgenticCliFlags {
+export const parseAgenticFlags = (argv: readonly string[]): AgenticCliFlags => {
   const flags: AgenticCliFlags = {};
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -56,15 +56,15 @@ export function parseAgenticFlags(argv: readonly string[]): AgenticCliFlags {
   }
 
   return flags;
-}
+};
 
 /** Builds default injectable service implementations for the agentic CLI. */
-export function createAgenticServices(overrides: Partial<AgenticCliServices> = {}): AgenticCliServices {
+export const createAgenticServices = (overrides: Partial<AgenticCliServices> = {}): AgenticCliServices => {
   return {
     loadGovernanceConfig,
     ...overrides,
   };
-}
+};
 
 type CommandHandler = (event: AgenticCliEvent) => Promise<AgenticCliResponse>;
 
@@ -108,10 +108,10 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
 };
 
 /** Dispatches a `build-once-agentic` CLI invocation and returns a structured response. */
-export async function dispatchAgenticCli(
+export const dispatchAgenticCli = async (
   argv: readonly string[],
   options: { cwd?: string; serviceOverrides?: Partial<AgenticCliServices> } = {},
-): Promise<AgenticCliResponse> {
+): Promise<AgenticCliResponse> => {
   const command = argv[0] ?? 'help';
   const handler = COMMAND_HANDLERS[command];
 
@@ -143,4 +143,4 @@ export async function dispatchAgenticCli(
     cwd: options.cwd ?? process.cwd(),
     services: createAgenticServices(options.serviceOverrides),
   });
-}
+};

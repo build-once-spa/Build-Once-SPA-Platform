@@ -12,19 +12,19 @@ export interface EmptyDirectoryViolation {
   readonly dir: string;
 }
 
-function isAllowlisted(relDir: string, allowlist: readonly string[]): boolean {
+const isAllowlisted = (relDir: string, allowlist: readonly string[]): boolean => {
   if (allowlist.length === 0) return false;
   if (allowlist.includes(relDir)) return true;
   return matchesGlobPatterns(relDir, allowlist);
-}
+};
 
-function scanSubtree(
+const scanSubtree = (
   fullDir: string,
   relDir: string,
   excluded: ReadonlySet<string>,
   allowlist: readonly string[],
   violations: EmptyDirectoryViolation[],
-): boolean {
+): boolean => {
   const entries = fs.readdirSync(fullDir, { withFileTypes: true });
   let hasContent = false;
 
@@ -52,14 +52,14 @@ function scanSubtree(
   }
 
   return hasContent;
-}
+};
 
 /** Scans authored directories for empty folders that carry no files or non-empty children. */
-export function checkEmptyDirectories(
+export const checkEmptyDirectories = (
   rootDir: string,
   config: ResolvedLintEmptyDirsConfig = DEFAULT_EMPTY_DIRS_CONFIG,
   skipDirs: ReadonlySet<string> = new Set(),
-): EmptyDirectoryViolation[] {
+): EmptyDirectoryViolation[] => {
   if (!config.enabled) return [];
 
   const excluded = new Set([...skipDirs, ...config.excludeDirs]);
@@ -68,4 +68,4 @@ export function checkEmptyDirectories(
   scanSubtree(rootDir, '', excluded, config.allowlist, violations);
 
   return violations.sort((a, b) => a.dir.localeCompare(b.dir));
-}
+};

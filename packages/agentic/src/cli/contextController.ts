@@ -17,7 +17,7 @@ import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 const SUBCOMMANDS = ['init', 'sync', 'check', 'install', 'handoff', 'render-profile', 'bundle', 'compose', 'check-duplicates', 'check-coverage', 'check-hooks', 'mine-signals', 'rule'] as const;
 
 /** Handles canonical `build-once-agentic context init|sync|check|handoff`. */
-export async function handleAgenticContext(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+export const handleAgenticContext = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const sub = event.args?.[0];
   if (!sub || !SUBCOMMANDS.some((item) => item === sub)) {
     return createErr(
@@ -104,4 +104,4 @@ export async function handleAgenticContext(event: AgenticCliEvent): Promise<Agen
   } catch (err: unknown) {
     return createErr(err instanceof Error ? err.message : String(err), 400, 2);
   }
-}
+};

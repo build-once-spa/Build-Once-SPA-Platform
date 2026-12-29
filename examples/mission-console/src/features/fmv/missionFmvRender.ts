@@ -8,10 +8,10 @@ import {
 } from '#mission/shared/data/missionData';
 import { MISSION_ICONS } from '#mission/components/missionInteractions';
 
-function formatDurationClock(totalSec: number): string {
+const formatDurationClock = (totalSec: number): string => {
   const safe = Math.max(0, Math.round(totalSec));
   return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
-}
+};
 
 /** Narrow view-model contract required by the FMV console renderer. */
 export interface FmvConsoleViewModel {
@@ -24,7 +24,7 @@ export interface FmvConsoleViewModel {
 }
 
 /** Renders the Cinema-parity zero-iframe Flight-Test FMV player with integrated floating overlay HUD & fullscreen. */
-export function renderFmvConsoleSection(vm: FmvConsoleViewModel): string {
+export const renderFmvConsoleSection = (vm: FmvConsoleViewModel): string => {
   const isLocal = vm.activeSourceId === 'local-file';
   const isLocalEmpty = isLocal && !vm.hasLoadedLocalFile;
   const isMuted = Boolean(vm.isMuted);
@@ -107,4 +107,4 @@ export function renderFmvConsoleSection(vm: FmvConsoleViewModel): string {
       </div>
     </section>
   `;
-}
+};

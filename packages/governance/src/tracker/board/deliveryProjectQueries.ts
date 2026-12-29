@@ -24,17 +24,17 @@ export const PROJECT_ITEMS_QUERY =
 export const UPDATE_STATUS_MUTATION =
   'mutation($projectId:ID!,$itemId:ID!,$fieldId:ID!,$optionId:String!){updateProjectV2ItemFieldValue(input:{projectId:$projectId,itemId:$itemId,fieldId:$fieldId,value:{singleSelectOptionId:$optionId}}){projectV2Item{id}}}';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
 /** Resolves the GitHub GraphQL endpoint URL from an API base URL. */
-export function deriveProjectGraphqlUrl(apiBaseUrl?: string): string {
+export const deriveProjectGraphqlUrl = (apiBaseUrl?: string): string => {
   const base = (apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
   return base.endsWith('/api/v3') ? `${base.slice(0, -3)}/graphql` : `${base}/graphql`;
-}
+};
 
-function parseFieldOptions(rawField: unknown): { readonly id?: string; readonly options: readonly ProjectOption[] } {
+const parseFieldOptions = (rawField: unknown): { readonly id?: string; readonly options: readonly ProjectOption[] } => {
   if (!isRecord(rawField)) return { options: [] };
   const id = typeof rawField['id'] === 'string' ? rawField['id'] : undefined;
   const options = Array.isArray(rawField['options'])
@@ -44,13 +44,13 @@ function parseFieldOptions(rawField: unknown): { readonly id?: string; readonly 
       }))
     : [];
   return { ...(id === undefined ? {} : { id }), options };
-}
+};
 
 /** Extracts scope errors and normalized `ProjectV2ItemNode` items from a GraphQL payload. */
-export function extractProjectErrorsAndNodes(raw: unknown): {
+export const extractProjectErrorsAndNodes = (raw: unknown): {
   readonly scopeError?: string;
   readonly nodes: readonly ProjectV2ItemNode[];
-} {
+} => {
   if (!isRecord(raw)) return { nodes: [] };
 
   const errors = Array.isArray(raw['errors']) ? raw['errors'].filter(isRecord) : [];
@@ -92,17 +92,17 @@ export function extractProjectErrorsAndNodes(raw: unknown): {
   });
 
   return { ...(scopeError === undefined ? {} : { scopeError }), nodes };
-}
+};
 
 /** Sends a GitHub GraphQL request and returns parsed JSON response alongside HTTP status. */
-export async function postProjectGraphQl(
+export const postProjectGraphQl = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   token: string | undefined,
   timeoutMs: number,
   query: string,
   variables: Record<string, unknown>,
-): Promise<{ readonly status: number; readonly parsed: unknown }> {
+): Promise<{ readonly status: number; readonly parsed: unknown }> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'Content-Type': 'application/json',
@@ -116,4 +116,4 @@ export async function postProjectGraphQl(
   const text = await res.text();
   const parsed: unknown = text ? JSON.parse(text) : {};
   return { status: res.status, parsed };
-}
+};

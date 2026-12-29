@@ -4,7 +4,7 @@ import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import type { DocBudgetReport, DocBudgetViolation } from './types/scaffold.ts';
 
-function walkMarkdownFiles(dir: string, rootDir: string, out: string[] = []): string[] {
+const walkMarkdownFiles = (dir: string, rootDir: string, out: string[] = []): string[] => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === '.git' || entry.name === 'node_modules') continue;
 
@@ -14,20 +14,20 @@ function walkMarkdownFiles(dir: string, rootDir: string, out: string[] = []): st
   }
 
   return out;
-}
+};
 
 /** Counts words deterministically (whitespace-delimited tokens, matching `wc -w`). */
-export function countMarkdownWords(markdown: string): number {
+export const countMarkdownWords = (markdown: string): number => {
   const trimmed = markdown.trim();
   return trimmed.length === 0 ? 0 : trimmed.split(/\s+/).length;
-}
+};
 
 /** Evaluates repository Markdown files against the configured word budget (`check-doc-budget`). */
-export function evaluateDocBudget(
+export const evaluateDocBudget = (
   rootDir: string,
   config: ResolvedGovernanceConfig['docBudget'],
   maxWordsOverride?: number,
-): DocBudgetReport {
+): DocBudgetReport => {
   const resolvedRoot = path.resolve(rootDir);
   const maxWords = maxWordsOverride ?? config.maxWords;
   const candidates = walkMarkdownFiles(resolvedRoot, resolvedRoot)
@@ -46,4 +46,4 @@ export function evaluateDocBudget(
     filesChecked: candidates.length,
     violations,
   };
-}
+};

@@ -18,11 +18,11 @@ export interface ContextPack {
 }
 
 /** Loads ordered `aiContext.extends` base packs and collects missing/duplicate pack findings. */
-export function readExtendedPacks(
+export const readExtendedPacks = (
   rootDir: string,
   settings: AiContextSettings,
   readPack: (dir: string, settings: AiContextSettings) => ContextPack | null,
-): { readonly packs: readonly ContextPack[]; readonly findings: readonly ContextFinding[] } {
+): { readonly packs: readonly ContextPack[]; readonly findings: readonly ContextFinding[] } => {
   const packs: ContextPack[] = [];
   const findings: ContextFinding[] = [];
   const seen = new Set<string>();
@@ -49,15 +49,15 @@ export function readExtendedPacks(
   }
 
   return { packs, findings };
-}
+};
 
 /** Composes base packs beneath the local pack with deterministic sorting and deduplication. */
-export function composeContextSources(
+export const composeContextSources = (
   packs: readonly ContextPack[],
   local: ContextPack,
   ruleRegistry: ContextRuleRegistrySource | undefined,
   extendedRuleRegistries: readonly ContextRuleRegistrySource[],
-): ContextSources {
+): ContextSources => {
   const ordered = [...packs, local];
   const core = `${ordered.map((pack) => pack.core.replace(/\s+$/, '')).filter((text) => text.length > 0).join('\n\n')}\n`;
 
@@ -75,4 +75,4 @@ export function composeContextSources(
     ...(ruleRegistry === undefined ? {} : { ruleRegistry }),
     ...(extendedRuleRegistries.length === 0 ? {} : { extendedRuleRegistries }),
   };
-}
+};

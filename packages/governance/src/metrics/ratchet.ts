@@ -32,10 +32,10 @@ interface RatchetReport {
   readonly regressions: readonly RatchetRegression[];
 }
 
-function findNewEntries(
+const findNewEntries = (
   baselineList: readonly string[],
   currentList: readonly string[],
-): { added: string[]; legacyCount: number } {
+): { added: string[]; legacyCount: number } => {
   const baseSet = new Set(baselineList);
   const added: string[] = [];
   let legacyCount = 0;
@@ -45,10 +45,10 @@ function findNewEntries(
     else added.push(item);
   }
   return { added, legacyCount };
-}
+};
 
 /** Evaluates invariant ratchets: legacy issues pass untouched; only net-new regressions fail. */
-export function evaluateInvariantRatchet(input: RatchetEvaluationInput): RatchetReport {
+export const evaluateInvariantRatchet = (input: RatchetEvaluationInput): RatchetReport => {
   const regressions: RatchetRegression[] = [];
   let legacyUntouched = 0;
 
@@ -97,4 +97,4 @@ export function evaluateInvariantRatchet(input: RatchetEvaluationInput): Ratchet
     legacyUntouched,
     regressions,
   };
-}
+};

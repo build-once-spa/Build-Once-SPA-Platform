@@ -14,7 +14,7 @@ import type {
 } from './types.ts';
 
 /** Ensures target verbosity (default `'high'`) across one or all harnesses, advising user action on protected paths in agent mode. */
-export function ensureHighVerbosity(options: HarnessConfigOptions = {}): readonly EnsureVerbosityResult[] {
+export const ensureHighVerbosity = (options: HarnessConfigOptions = {}): readonly EnsureVerbosityResult[] => {
   const actor = options.actor ?? 'agent';
   const homeDir = options.homeDir ?? os.homedir();
   const dryRun = Boolean(options.dryRun);
@@ -88,4 +88,4 @@ export function ensureHighVerbosity(options: HarnessConfigOptions = {}): readonl
       dryRun,
     };
   });
-}
+};

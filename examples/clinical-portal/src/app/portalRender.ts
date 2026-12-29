@@ -62,7 +62,7 @@ const CLINICAL_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
 ]);
 
 /** Pure HTML renderer proving live URL subpath routing, browser SHA-256 verification, and 4-stage ABAC isolation. */
-export function renderClinicalPortalHtml(vm: PortalViewModel): string {
+export const renderClinicalPortalHtml = (vm: PortalViewModel): string => {
   const dogfood = vm.dogfood ?? createInitialDogfoodState();
   const tour = vm.tour ?? createGuidedTourState();
   const layout = vm.layout ?? resolveDisplayLayout({ clientClass: 'desktop', inputMode: 'pointer' }, { width: 1280, height: 800 });
@@ -109,4 +109,4 @@ export function renderClinicalPortalHtml(vm: PortalViewModel): string {
     </main>
     ${renderLayoutDogfoodDrawer(layout, dogfood)}
   `;
-}
+};

@@ -19,36 +19,36 @@ const RAW_HEX_COLOR_RE =
   /(?:^|[:\s"'=,()])#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![0-9a-fA-F-])/;
 const INLINE_STYLE_RE = /\bstyle\s*=\s*["']/;
 
-function isConstOrWideningOrDoubleCast(
+const isConstOrWideningOrDoubleCast = (
   ts: typeof TsModule,
   node: TsModule.AsExpression,
-): boolean {
+): boolean => {
   if (ts.isTypeReferenceNode(node.type) && ts.isIdentifier(node.type.typeName) && node.type.typeName.text === 'const') {
     return true;
   }
   if (node.type.kind === ts.SyntaxKind.UnknownKeyword) return true;
 
   return ts.isAsExpression(node.expression) && node.expression.type.kind === ts.SyntaxKind.UnknownKeyword;
-}
+};
 
-function isCommentOnlyCatchAllowed(
+const isCommentOnlyCatchAllowed = (
   text: string,
   sf: TsModule.SourceFile,
   node: TsModule.CatchClause,
   prevLine: string | undefined,
-): boolean {
+): boolean => {
   if (isLineAllowed('RFC-001-NO-EMPTY-CATCH', prevLine)) return true;
 
   const blockLines = text.slice(node.block.getStart(sf), node.block.getEnd()).split('\n');
   return blockLines.some((blockLine) => isLineAllowed('RFC-001-NO-EMPTY-CATCH', blockLine));
-}
+};
 
-function checkUiTemplateLiteral(
+const checkUiTemplateLiteral = (
   node: TsModule.Node,
   input: StrictHygieneFileInput,
   isThemeFile: boolean,
   hits: string[],
-): void {
+): void => {
   const { ts, sf, relPath, lines, policy } = input;
   const isTextLiteral =
     ts.isStringLiteral(node) ||
@@ -73,10 +73,10 @@ function checkUiTemplateLiteral(
       hits.push(`${relPath}:${exactLine}: raw #hex color literal outside theme/token file (RFC-005-THEME-TOKENS)`);
     }
   }
-}
+};
 
 /** Runs configurable strict TypeScript, catch-block, platform-isolation, and UI-token AST checks. */
-export function checkStrictHygiene(input: StrictHygieneFileInput): string[] {
+export const checkStrictHygiene = (input: StrictHygieneFileInput): string[] => {
   const { ts, sf, text, lines, relPath, inPlatform, allowCast, policy } = input;
   if (policy.mode === 'off') return [];
   if (isAllowedLintFile(relPath, new Set(policy.allowedFiles))) return [];
@@ -86,7 +86,7 @@ export function checkStrictHygiene(input: StrictHygieneFileInput): string[] {
   const isThemeFile = policy.themeFilePatterns.some((pat) => lowerRel.includes(pat.toLowerCase()));
   const hits: string[] = [];
 
-  function visit(node: TsModule.Node): void {
+  const visit = (node: TsModule.Node): void => {
     const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
     const prevLine = line > 1 ? lines[line - 2] : undefined;
 
@@ -127,8 +127,8 @@ export function checkStrictHygiene(input: StrictHygieneFileInput): string[] {
     if (inUiDir) checkUiTemplateLiteral(node, input, isThemeFile, hits);
 
     ts.forEachChild(node, visit);
-  }
+  };
 
   visit(sf);
   return hits;
-}
+};

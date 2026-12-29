@@ -3,23 +3,23 @@ import type { AutoRevertPrResult } from './rollbackOrchestrator.ts';
 
 const SHA_PATTERN = /\b(?:sha|commit)[^0-9a-f]{1,8}([0-9a-f]{7,40})\b|`([0-9a-f]{7,40})`/gi;
 
-export function getObjField(obj: unknown, key: string): unknown {
+export const getObjField = (obj: unknown, key: string): unknown => {
   if (typeof obj !== 'object' || obj === null) return undefined;
   const hit = Object.entries(obj).find(([k]) => k === key);
   return hit ? hit[1] : undefined;
-}
+};
 
-export function getStrField(obj: unknown, key: string): string | undefined {
+export const getStrField = (obj: unknown, key: string): string | undefined => {
   const val = getObjField(obj, key);
   return typeof val === 'string' ? val : undefined;
-}
+};
 
-export function getNumField(obj: unknown, key: string): number | undefined {
+export const getNumField = (obj: unknown, key: string): number | undefined => {
   const val = getObjField(obj, key);
   return typeof val === 'number' ? val : undefined;
-}
+};
 
-export function extractVerifiedSha(text: string, failedSha?: string): string | null {
+export const extractVerifiedSha = (text: string, failedSha?: string): string | null => {
   const failedLower = failedSha?.trim().toLowerCase();
   for (const match of text.matchAll(SHA_PATTERN)) {
     const candidate = (match[1] ?? match[2] ?? '').toLowerCase();
@@ -28,15 +28,15 @@ export function extractVerifiedSha(text: string, failedSha?: string): string | n
     return candidate;
   }
   return null;
-}
+};
 
-export async function ghRequest(
+export const ghRequest = async (
   fetchImpl: HostingFetchLike,
   url: string,
   method: string,
   token?: string,
   body?: Record<string, unknown>,
-): Promise<{ readonly ok: boolean; readonly status: number; readonly data?: unknown }> {
+): Promise<{ readonly ok: boolean; readonly status: number; readonly data?: unknown }> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
@@ -50,9 +50,9 @@ export async function ghRequest(
 
   const data: unknown = text ? JSON.parse(text) : {};
   return { ok: true, status: res.status, data };
-}
+};
 
-export function failOrPermission(status: number, action: string): AutoRevertPrResult {
+export const failOrPermission = (status: number, action: string): AutoRevertPrResult => {
   if (status === 401 || status === 403) {
     return { ok: false, skippedPermission: true, status, reason: `Insufficient token scope to ${action}.` };
   }
@@ -64,9 +64,9 @@ export function failOrPermission(status: number, action: string): AutoRevertPrRe
     };
   }
   return { ok: false, status, reason: `Failed to ${action} (${status}).` };
-}
+};
 
-export function buildRevertPrBody(failedSha: string, reason: string, issues: readonly string[]): string {
+export const buildRevertPrBody = (failedSha: string, reason: string, issues: readonly string[]): string => {
   const refs = issues.length > 0 ? `\n\nRelated issues: ${issues.map((id) => `#${id.replace(/^#/, '')}`).join(', ')}` : '';
   return [
     '## What Changed & Why It Matters',
@@ -77,4 +77,4 @@ export function buildRevertPrBody(failedSha: string, reason: string, issues: rea
     '- [ ] Post-revert CI and live-origin regression verified after merge',
     '- [ ] Root cause documented before re-shipping the reverted change',
   ].join('\n');
-}
+};

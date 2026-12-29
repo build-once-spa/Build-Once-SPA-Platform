@@ -5,21 +5,21 @@ import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
-function parseNonNegativeInt(raw: string | undefined, flagName: string): number | string | undefined {
+const parseNonNegativeInt = (raw: string | undefined, flagName: string): number | string | undefined => {
   if (raw === undefined) return undefined;
   const n = Number(raw);
   if (!Number.isInteger(n) || n < 0) return `--${flagName} must be a non-negative integer.`;
   return n;
-}
+};
 
-function parseMode(raw: string | undefined): { readonly mode?: DependencyDepthMode; readonly error?: string } {
+const parseMode = (raw: string | undefined): { readonly mode?: DependencyDepthMode; readonly error?: string } => {
   if (raw === undefined) return {};
   if (raw === 'off' || raw === 'warn' || raw === 'error') return { mode: raw };
   return { error: '--mode must be one of: off, warn, error.' };
-}
+};
 
 /** Handles `build-once-gov check-deps` workspace dependency-depth analysis and gate checks (`#447`). */
-export async function handleCheckDeps(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleCheckDeps = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(
     rootDir,
@@ -78,4 +78,4 @@ export async function handleCheckDeps(event: GovernanceCliEvent): Promise<Govern
   }
 
   return createGovSuccess('Workspace dependency-depth check passed', report, 200, rawText);
-}
+};

@@ -9,7 +9,7 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TABLE_HEADER_RE = /^\|\s*date\s*\|/i;
 const TABLE_SEP_RE = /^\|\s*:?-{3,}/;
 
-function assertSafeLedgerText(label: string, value: string): string {
+const assertSafeLedgerText = (label: string, value: string): string => {
   const trimmed = value.trim();
   if (trimmed.length === 0) {
     throw new Error(`Invalid provenance ${label}: value must be non-empty.`);
@@ -21,10 +21,10 @@ function assertSafeLedgerText(label: string, value: string): string {
   }
 
   return trimmed;
-}
+};
 
 /** Validates a parsed or JSON-serialized `SemanticEquivalencesLedger` (`schemaVersion: '1.0'`). */
-export function validateSemanticEquivalences(raw: unknown): SemanticEquivalencesLedger {
+export const validateSemanticEquivalences = (raw: unknown): SemanticEquivalencesLedger => {
   const data: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
   if (typeof data !== 'object' || data === null || Array.isArray(data)) {
     throw new Error('Semantic equivalences ledger must be a JSON object.');
@@ -58,10 +58,10 @@ export function validateSemanticEquivalences(raw: unknown): SemanticEquivalences
   });
 
   return { schemaVersion: '1.0', entries };
-}
+};
 
 /** Validates a secret-/PII-free Prompt Corrections Markdown ledger and returns parsed entries. */
-export function validatePromptCorrectionsMarkdown(markdown: string): readonly PromptCorrectionEntry[] {
+export const validatePromptCorrectionsMarkdown = (markdown: string): readonly PromptCorrectionEntry[] => {
   if (typeof markdown !== 'string' || markdown.trim().length === 0) {
     throw new Error('Prompt corrections Markdown must be non-empty.');
   }
@@ -98,10 +98,10 @@ export function validatePromptCorrectionsMarkdown(markdown: string): readonly Pr
   }
 
   return entries;
-}
+};
 
 /** Renders a clean, vendor-neutral Prompt Corrections Markdown ledger template. */
-export function renderPromptCorrectionsTemplate(entries: readonly PromptCorrectionEntry[] = []): string {
+export const renderPromptCorrectionsTemplate = (entries: readonly PromptCorrectionEntry[] = []): string => {
   const rows = entries.map((e) => `| ${assertSafeLedgerText('date', e.date)} | ${assertSafeLedgerText('paraphrase', e.paraphrase)} | ${assertSafeLedgerText('status', e.status)} |`);
 
   return [
@@ -114,10 +114,10 @@ export function renderPromptCorrectionsTemplate(entries: readonly PromptCorrecti
     ...rows,
     '',
   ].join('\n');
-}
+};
 
 /** Renders a schema-versioned (`1.0`) semantic equivalences JSON template. */
-export function renderSemanticEquivalencesTemplate(entries: readonly SemanticEquivalenceEntry[] = []): string {
+export const renderSemanticEquivalencesTemplate = (entries: readonly SemanticEquivalenceEntry[] = []): string => {
   const validated = validateSemanticEquivalences({ schemaVersion: '1.0', entries });
   return `${JSON.stringify(validated, null, 2)}\n`;
-}
+};

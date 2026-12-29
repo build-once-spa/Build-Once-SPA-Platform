@@ -65,10 +65,10 @@ export const MISSION_GLOSSARY_TERMS: ReadonlyArray<MissionGlossaryTerm> = Object
 export const MISSION_GLOSSARY_DICT = buildGlossaryDictionary(MISSION_GLOSSARY_TERMS);
 
 /** Renders a compact collapsible bottom formal + plain-English glossary panel for cold readers. */
-export function renderMissionGlossaryHtml(): string {
+export const renderMissionGlossaryHtml = (): string => {
   return renderDemoGlossaryPanel(
     MISSION_GLOSSARY_DICT,
     'Terminology & Plain-English Reference',
     'Formal expansions & clear meanings for defense, sovereign cloud & flight-test terms',
   );
-}
+};

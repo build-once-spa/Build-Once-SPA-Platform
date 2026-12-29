@@ -13,24 +13,24 @@ import type {
 /** JSON request helper bound to the configured Firebase Hosting REST base URL/token. */
 export type FirebaseApiJson = (method: string, endpoint: string, body?: Record<string, unknown>) => Promise<unknown>;
 
-function getField(obj: unknown, key: string): unknown {
+const getField = (obj: unknown, key: string): unknown => {
   if (typeof obj !== 'object' || obj === null) return undefined;
   const hit = Object.entries(obj).find(([k]) => k === key);
   return hit ? hit[1] : undefined;
-}
+};
 
-function getStr(obj: unknown, key: string): string | undefined {
+const getStr = (obj: unknown, key: string): string | undefined => {
   const val = getField(obj, key);
   return typeof val === 'string' ? val : undefined;
-}
+};
 
-function parseChannelRef(raw: unknown): { readonly name: string; readonly url: string } {
+const parseChannelRef = (raw: unknown): { readonly name: string; readonly url: string } => {
   return { name: getStr(raw, 'name') ?? '', url: getStr(raw, 'url') ?? '' };
-}
+};
 
 /** Creates preview-channel operations bound to a REST JSON helper. */
-export function createPreviewChannelOps(apiJson: FirebaseApiJson) {
-  async function listPreviewChannels(siteId: string): Promise<readonly FirebasePreviewChannelInfo[]> {
+export const createPreviewChannelOps = (apiJson: FirebaseApiJson) => {
+  const listPreviewChannels = async (siteId: string): Promise<readonly FirebasePreviewChannelInfo[]> => {
     const site = encodeURIComponent(siteId);
     const channels: FirebasePreviewChannelInfo[] = [];
     let pageToken: string | undefined;
@@ -63,14 +63,14 @@ export function createPreviewChannelOps(apiJson: FirebaseApiJson) {
     } while (pageToken);
 
     return channels;
-  }
+  };
 
-  async function ensurePreviewChannel(
+  const ensurePreviewChannel = async (
     siteId: string,
     channelId: string,
     ttlSeconds = FIREBASE_SPARK_QUOTAS.defaultPreviewTtlSeconds,
     options: EnsurePreviewChannelOptions = {},
-  ): Promise<EnsurePreviewChannelResult> {
+  ): Promise<EnsurePreviewChannelResult> => {
     const site = encodeURIComponent(siteId);
     const chan = encodeURIComponent(channelId);
     const body = { ttl: `${ttlSeconds}s` };
@@ -113,20 +113,20 @@ export function createPreviewChannelOps(apiJson: FirebaseApiJson) {
       `evicted ${evictedChannelIds.length} stale preview channel(s)${evictedSummary}. ` +
       'Run preview-cleanup on merged PRs or wait for preview TTL expiry.',
     );
-  }
+  };
 
-  async function upsertPreviewChannel(
+  const upsertPreviewChannel = async (
     siteId: string,
     channelId: string,
     ttlSeconds = FIREBASE_SPARK_QUOTAS.defaultPreviewTtlSeconds,
-  ): Promise<{ readonly name: string; readonly url: string }> {
+  ): Promise<{ readonly name: string; readonly url: string }> => {
     const ensured = await ensurePreviewChannel(siteId, channelId, ttlSeconds);
     return { name: ensured.name, url: ensured.url };
-  }
+  };
 
-  async function deletePreviewChannel(siteId: string, channelId: string): Promise<void> {
+  const deletePreviewChannel = async (siteId: string, channelId: string): Promise<void> => {
     await apiJson('DELETE', `/v1beta1/sites/${encodeURIComponent(siteId)}/channels/${encodeURIComponent(channelId)}`);
-  }
+  };
 
   return { listPreviewChannels, ensurePreviewChannel, upsertPreviewChannel, deletePreviewChannel };
-}
+};

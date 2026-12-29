@@ -16,12 +16,12 @@ import type {
 import type { SubIssueNode } from '../types/tracker.ts';
 import { createGitHubTrackerAdapter, type GitHubTrackerAdapterOptions } from './githubAdapter.ts';
 
-function assertGitHubRef(ref: WorkItemRef): RepoScopedWorkItemRef {
+const assertGitHubRef = (ref: WorkItemRef): RepoScopedWorkItemRef => {
   if (ref.provider !== 'github') throw new Error(`GitHub adapter expects provider "github", received "${ref.provider}".`);
   return ref;
-}
+};
 
-function toGitHubNode(node: SubIssueNode, labels: readonly string[] = []): WorkItemNode {
+const toGitHubNode = (node: SubIssueNode, labels: readonly string[] = []): WorkItemNode => {
   const deliveryState = resolveCurrentDeliveryState(labels);
   return {
     ref: { provider: 'github', owner: node.ref.owner, repo: node.ref.repo, number: node.ref.number },
@@ -31,10 +31,10 @@ function toGitHubNode(node: SubIssueNode, labels: readonly string[] = []): WorkI
     ...(deliveryState === undefined ? {} : { deliveryState }),
     url: node.url,
   };
-}
+};
 
 /** Creates a GitHub Issues + Projects v2 implementation of the 5-operation `TaskTrackerAdapter`. */
-export function createGitHubTaskTrackerAdapter(options: GitHubTrackerAdapterOptions = {}): TaskTrackerAdapter {
+export const createGitHubTaskTrackerAdapter = (options: GitHubTrackerAdapterOptions = {}): TaskTrackerAdapter => {
   const legacy = createGitHubTrackerAdapter(options);
   const apiBaseUrl = (options.apiBaseUrl ?? DEFAULT_TICKET_SYNC_POLICY.apiBaseUrl).replace(/\/+$/, '');
   const graphqlUrl = options.graphqlUrl ?? DEFAULT_TICKET_SYNC_POLICY.graphqlUrl;
@@ -116,4 +116,4 @@ export function createGitHubTaskTrackerAdapter(options: GitHubTrackerAdapterOpti
       return { scope, sinceIso, openItems };
     },
   };
-}
+};

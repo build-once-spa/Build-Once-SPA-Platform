@@ -37,19 +37,19 @@ export interface FilteredMcpServer {
   handleRequest(req: McpJsonRpcRequest): Promise<McpJsonRpcResponse>;
 }
 
-function makeError(id: string | number | null, code: number, message: string, data?: unknown): McpJsonRpcResponse {
+const makeError = (id: string | number | null, code: number, message: string, data?: unknown): McpJsonRpcResponse => {
   return { jsonrpc: '2.0', id, error: { code, message, ...(data === undefined ? {} : { data }) } };
-}
+};
 
-function asRecord(value: unknown): Readonly<Record<string, unknown>> {
+const asRecord = (value: unknown): Readonly<Record<string, unknown>> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value)) out[k] = v;
   return out;
-}
+};
 
 /** Creates a fail-closed MCP JSON-RPC 2.0 server that filters `tools/list` and guards `tools/call`. */
-export function createFilteredMcpServer(options: FilteredMcpServerOptions): FilteredMcpServer {
+export const createFilteredMcpServer = (options: FilteredMcpServerOptions): FilteredMcpServer => {
   const toolByName = new Map(options.tools.map((tool) => [tool.name, tool]));
   const evalOpts = {
     ...(options.overrides === undefined ? {} : { overrides: options.overrides }),
@@ -103,4 +103,4 @@ export function createFilteredMcpServer(options: FilteredMcpServerOptions): Filt
       return makeError(id, -32601, `Unsupported MCP method "${req.method}".`);
     },
   };
-}
+};

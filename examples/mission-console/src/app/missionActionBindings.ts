@@ -7,17 +7,17 @@ import { runMissionEnclaveAudit } from './missionAuditAction.ts';
 import { buildMissionEnclaveHref, type MissionRouteView } from './missionRouter.ts';
 
 /** Builds a hash-prefixed enclave route anchored to the active host base path. */
-export function buildEnclaveBrowserPath(realBasePath: string, enclaveId: string): string {
+export const buildEnclaveBrowserPath = (realBasePath: string, enclaveId: string): string => {
   return buildMissionEnclaveHref(enclaveId, { override: realBasePath });
-}
+};
 
 /** Wires enclave view toggles, promotion stages, security boundary probes, and FMV source tabs. */
-export function bindMissionEnclaveActions(
+export const bindMissionEnclaveActions = (
   rootEl: HTMLElement,
   state: MissionConsoleState,
   router: Pick<ClientRouter<MissionRouteView>, 'navigate'>,
   render: () => void,
-): void {
+): void => {
   const pushEnclaveUrl = (enclaveId: string): void => {
     router.navigate(`/enclave/${encodeURIComponent(enclaveId)}`);
   };
@@ -87,10 +87,10 @@ export function bindMissionEnclaveActions(
       render();
     });
   });
-}
+};
 
 /** Wires the interactive enclave ROI sliders to recompute avoided rebuilds and engineering savings. */
-export function bindRoiCalculator(rootEl: HTMLElement, state: MissionConsoleState): void {
+export const bindRoiCalculator = (rootEl: HTMLElement, state: MissionConsoleState): void => {
   const recalc = (): void => {
     const roi = computeDefenseRoi(state.calcEnclaves, state.calcReleasesPerMonth);
     const set = (id: string, val: string): void => {
@@ -119,4 +119,4 @@ export function bindRoiCalculator(rootEl: HTMLElement, state: MissionConsoleStat
     state.calcReleasesPerMonth = Number(e.target.value) || 8;
     recalc();
   });
-}
+};

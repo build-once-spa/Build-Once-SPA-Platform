@@ -5,22 +5,22 @@ import path from 'node:path';
 export type JsonMap = ReadonlyMap<string, unknown>;
 
 /** Converts an unknown value to a read-only `Map` when it is a plain JSON object. */
-export function toObjectMap(value: unknown): JsonMap | null {
+export const toObjectMap = (value: unknown): JsonMap | null => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
   return new Map(Object.entries(value));
-}
+};
 
 /** Reads and parses a JSON file into a read-only `Map`, returning `null` if unreadable or invalid. */
-export function readJsonMap(filePath: string): JsonMap | null {
+export const readJsonMap = (filePath: string): JsonMap | null => {
   try {
     return toObjectMap(JSON.parse(fs.readFileSync(filePath, 'utf8')));
   } catch {
     return null;
   }
-}
+};
 
 /** Resolves the first matching string path from an exports/imports condition map or literal string. */
-export function pickTargetString(entry: unknown): string | null {
+export const pickTargetString = (entry: unknown): string | null => {
   if (typeof entry === 'string') return entry;
   const map = toObjectMap(entry);
   if (!map) return null;
@@ -31,10 +31,10 @@ export function pickTargetString(entry: unknown): string | null {
   }
 
   return null;
-}
+};
 
 /** Probes TypeScript source candidates for a resolved relative or compiled `dist/*.js` target path. */
-export function resolveFileCandidate(baseDir: string, relOrAbs: string): string | null {
+export const resolveFileCandidate = (baseDir: string, relOrAbs: string): string | null => {
   const normalized = path.isAbsolute(relOrAbs) ? relOrAbs : path.resolve(baseDir, relOrAbs);
   const probes = [normalized, `${normalized}.ts`, path.join(normalized, 'index.ts')];
 
@@ -48,4 +48,4 @@ export function resolveFileCandidate(baseDir: string, relOrAbs: string): string 
   }
 
   return null;
-}
+};

@@ -9,18 +9,18 @@ import {
   type ParentRollupMutationAuth,
 } from './parentRollup.ts';
 
-function formatRef(ref: IssueRef): string {
+const formatRef = (ref: IssueRef): string => {
   return `${ref.owner}/${ref.repo}#${ref.number}`;
-}
+};
 
 /** Evaluates a sub-issue's parent Epic, updates its progress comment, delivery label, open/closed state, and ProjectV2 board. */
-export async function syncParentIssue(
+export const syncParentIssue = async (
   adapter: IssueTrackerAdapter,
   target: IssueRef,
   policy: ResolvedGovernanceConfig['ticketSync'] = DEFAULT_TICKET_SYNC_POLICY,
   dryRun = false,
   mutationAuth?: ParentRollupMutationAuth,
-): Promise<ParentSyncResult> {
+): Promise<ParentSyncResult> => {
   const hierarchy = await adapter.getIssueHierarchy(target);
   if (!hierarchy.parent) {
     return {
@@ -89,4 +89,4 @@ export async function syncParentIssue(
     ...(syncedProjects !== undefined ? { syncedProjects } : {}),
     summary,
   };
-}
+};

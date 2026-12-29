@@ -27,15 +27,15 @@ interface RawGitLabMrChanges {
   readonly changes?: readonly RawGitLabChange[];
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function strOrUndef(value: unknown): string | undefined {
+const strOrUndef = (value: unknown): string | undefined => {
   return typeof value === 'string' ? value : undefined;
-}
+};
 
-function parseGitLabMrChanges(raw: unknown): RawGitLabMrChanges {
+const parseGitLabMrChanges = (raw: unknown): RawGitLabMrChanges => {
   if (!isRecord(raw)) return {};
 
   const title = strOrUndef(raw['title']);
@@ -72,9 +72,9 @@ function parseGitLabMrChanges(raw: unknown): RawGitLabMrChanges {
     ...(author === undefined ? {} : { author }),
     ...(changes === undefined ? {} : { changes }),
   };
-}
+};
 
-function countUnifiedDiffLines(patch: string): { additions: number; deletions: number } {
+const countUnifiedDiffLines = (patch: string): { additions: number; deletions: number } => {
   let additions = 0;
   let deletions = 0;
 
@@ -85,12 +85,12 @@ function countUnifiedDiffLines(patch: string): { additions: number; deletions: n
   }
 
   return { additions, deletions };
-}
+};
 
 /** Creates a `ChangesetProviderAdapter` backed by GitLab Merge Requests REST v4 API. */
-export function createGitLabChangesetAdapter(
+export const createGitLabChangesetAdapter = (
   options: GitLabChangesetAdapterOptions = {},
-): ChangesetProviderAdapter {
+): ChangesetProviderAdapter => {
   const baseUrl = (options.apiBaseUrl ?? 'https://gitlab.com/api/v4').replace(/\/+$/, '');
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((url, init) => fetch(url, init));
   const timeoutMs = options.timeoutMs ?? 10_000;
@@ -146,4 +146,4 @@ export function createGitLabChangesetAdapter(
       }
     },
   };
-}
+};

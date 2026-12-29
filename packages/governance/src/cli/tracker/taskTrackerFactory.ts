@@ -16,11 +16,11 @@ export interface BuiltTaskTracker {
 }
 
 /** Resolves a GitHub or Jira `TaskTrackerAdapter` from CLI flags and environment variables. */
-export function createTaskTrackerFromCli(
+export const createTaskTrackerFromCli = (
   event: GovernanceCliEvent,
   cfg: ResolvedGovernanceConfig['ticketSync'],
   provider: TaskTrackerProvider,
-): BuiltTaskTracker {
+): BuiltTaskTracker => {
   if (provider === 'jira') {
     const baseUrl =
       getOptionalFlag(event.flags, 'jira-url') ??
@@ -70,4 +70,4 @@ export function createTaskTrackerFromCli(
       timeoutMs: cfg.timeoutMs,
     }),
   };
-}
+};

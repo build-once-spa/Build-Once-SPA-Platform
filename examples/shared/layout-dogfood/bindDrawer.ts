@@ -9,12 +9,12 @@ import { DOGFOOD_DEVICE_PRESETS } from './presets.ts';
 import type { DogfoodDrawerState, DogfoodRootLike } from './types.ts';
 
 /** Binds Shift+D, Escape, Strict Binding toggle, DeviceContext presets, W×H/Rotate, 0→1 scrub, and 0→1 Sweep. */
-export function bindLayoutDogfoodDrawer(
+export const bindLayoutDogfoodDrawer = (
   rootEl: DogfoodRootLike,
   controller: DisplayMatrixController,
   state: DogfoodDrawerState,
   onRerender: () => void,
-): () => void {
+): () => void => {
   const toggleOpen = (open: boolean, restoreFocus: boolean): void => {
     state.isOpen = open;
     onRerender();
@@ -112,4 +112,4 @@ export function bindLayoutDogfoodDrawer(
   return () => {
     window.removeEventListener('keydown', onKeyDown);
   };
-}
+};

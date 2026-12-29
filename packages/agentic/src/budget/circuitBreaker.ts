@@ -27,30 +27,30 @@ export const DEFAULT_EFFICIENCY_BUDGET: EfficiencyBudget = {
   ],
 };
 
-function nonNeg(label: string, value: number | undefined): number {
+const nonNeg = (label: string, value: number | undefined): number => {
   const resolved = value ?? 0;
   if (!Number.isFinite(resolved) || resolved < 0) {
     throw new Error(`Invalid ${label}: expected a non-negative finite number, received ${String(value)}.`);
   }
 
   return resolved;
-}
+};
 
-function normalizeExtension(ext?: Partial<BudgetWindowExtension>): BudgetWindowExtension {
+const normalizeExtension = (ext?: Partial<BudgetWindowExtension>): BudgetWindowExtension => {
   return {
     extraTokens: nonNeg('windowExtension.extraTokens', ext?.extraTokens),
     extraUsd: nonNeg('windowExtension.extraUsd', ext?.extraUsd),
     extraCalls: nonNeg('windowExtension.extraCalls', ext?.extraCalls),
   };
-}
+};
 
-function checkDimension(
+const checkDimension = (
   dimension: EfficiencyDimension,
   actual: number,
   pair: EfficiencyThresholdPair,
   extension: number,
   breached: EfficiencyBreach[],
-): void {
+): void => {
   const effectiveHard = pair.hardStop + extension;
   const effectiveSoft = pair.softWarn + extension;
 
@@ -62,13 +62,13 @@ function checkDimension(
   if (actual >= effectiveSoft) {
     breached.push({ dimension, level: 'warn', actual, limit: effectiveSoft, baseLimit: pair.softWarn });
   }
-}
+};
 
-function buildStopAndAskPrompt(
+const buildStopAndAskPrompt = (
   level: 'warn' | 'block',
   breached: readonly EfficiencyBreach[],
   toolName: string | undefined,
-): string {
+): string => {
   const summary = breached
     .map((b) => `${b.dimension}=${b.actual} (limit=${b.limit})`)
     .join(', ');
@@ -79,17 +79,17 @@ function buildStopAndAskPrompt(
 
   const target = toolName ? ` for tool "${toolName}"` : '';
   return `Efficiency circuit breaker tripped${target} (${summary}). Stop mutating/looping, summarize findings via enter_plan_mode or ask_question, and request a bounded raise with "build-once-agentic budget raise".`;
-}
+};
 
 /**
  * Evaluates session counters against `budget` (plus any granted `windowExtension`),
  * allowing allowlisted read-only/handoff tools so agents can stop and ask cleanly.
  */
-export function evaluateCircuitBreaker(
+export const evaluateCircuitBreaker = (
   counters: EfficiencyCounters,
   budget: EfficiencyBudget = DEFAULT_EFFICIENCY_BUDGET,
   options: CircuitBreakerOptions = {},
-): CircuitBreakerResult {
+): CircuitBreakerResult => {
   const usage = estimateTranscriptUsage(counters);
   const ext = normalizeExtension(options.windowExtension);
   const breached: EfficiencyBreach[] = [];
@@ -121,4 +121,4 @@ export function evaluateCircuitBreaker(
     return { ...base, decision: 'warn', code: 'EFFICIENCY_SOFT_WARN', exitCode: 0, stopAndAskPrompt: buildStopAndAskPrompt('warn', breached, toolName), allowlistedToolBypassed: false };
   }
   return { ...base, decision: 'allow', code: 'OK', exitCode: 0, stopAndAskPrompt: null, allowlistedToolBypassed: false };
-}
+};

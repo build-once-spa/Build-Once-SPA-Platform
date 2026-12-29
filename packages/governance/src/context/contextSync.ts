@@ -22,14 +22,14 @@ export interface ContextSyncResult {
 }
 
 /** Regenerates every adapter from `.ai/` sources; with `dryRun` it only reports what would change. */
-export async function syncContext(input: {
+export const syncContext = async (input: {
   readonly rootDir: string;
   readonly settings: AiContextSettings;
   readonly rfcScoreRef: string;
   readonly dryRun: boolean;
   readonly scaffold?: boolean;
   readonly loadManifest?: ManifestLoader;
-}): Promise<ContextSyncResult> {
+}): Promise<ContextSyncResult> => {
   const { rootDir, settings, dryRun } = input;
   const loaded = loadExtendedContextSources(rootDir, settings);
   const sources = loaded.sources;
@@ -77,4 +77,4 @@ export async function syncContext(input: {
   });
 
   return { sourceMissing: false, dryRun, entries, findings };
-}
+};

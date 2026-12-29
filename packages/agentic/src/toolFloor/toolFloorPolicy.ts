@@ -17,16 +17,16 @@ const ZONE_1_GLOBS: readonly string[] = ['*merge_pr*', '*publish_package*', '*pu
 const KILL_SWITCH_CAPABILITIES: readonly ToolCapability[] = ['zone-2-pr-and-ticket', 'origin-rollback', 'cloud-prod-deploy'];
 const KILL_SWITCH_GLOBS: readonly string[] = ['*push*', '*pr_create*', '*rollback*', '*ticket_write*', '*gist*'];
 
-function matchesAnyGlob(name: string, globs: readonly string[]): boolean {
+const matchesAnyGlob = (name: string, globs: readonly string[]): boolean => {
   const lower = name.toLowerCase();
   return globs.some((pattern) => matchesSimpleGlob(lower, pattern.toLowerCase()));
-}
+};
 
 /** Resolves the effective least-privilege tool floor profile for a task class. */
-export function resolveToolFloorProfile(
+export const resolveToolFloorProfile = (
   taskClass: AgenticTaskClass,
   overrides?: ToolFloorOverrides,
-): ToolFloorProfile {
+): ToolFloorProfile => {
   const base = DEFAULT_TOOL_FLOOR_PROFILES[taskClass];
   const overlay = overrides?.[taskClass];
   if (!overlay) return base;
@@ -40,14 +40,14 @@ export function resolveToolFloorProfile(
     parkedSkillPacks: overlay.parkedSkillPacks ?? base.parkedSkillPacks,
     zone1HumanApprovalRequired: true,
   };
-}
+};
 
 /** Evaluates whether a single MCP or harness tool is permitted under the active floor and kill switch. */
-export function evaluateMcpToolAccess(
+export const evaluateMcpToolAccess = (
   tool: McpToolDescriptor,
   taskClass: AgenticTaskClass,
   options: { readonly overrides?: ToolFloorOverrides; readonly killSwitchActive?: boolean } = {},
-): ToolAccessDecision {
+): ToolAccessDecision => {
   const profile = resolveToolFloorProfile(taskClass, options.overrides);
   const killSwitch = options.killSwitchActive ?? isAgenticKillSwitchEnvEnabled();
 
@@ -80,14 +80,14 @@ export function evaluateMcpToolAccess(
   return matchesAnyGlob(tool.name, profile.allowedToolGlobs)
     ? { allowed: true, reason: 'TOOL_GLOB_ALLOWED' }
     : { allowed: false, reason: 'TOOL_NOT_IN_FLOOR_ALLOWLIST' };
-}
+};
 
 /** Filters an MCP tool catalog down to only tools allowed by the active RFC-007 §3 task-class floor. */
-export function filterMcpToolsForTaskClass(
+export const filterMcpToolsForTaskClass = (
   tools: readonly McpToolDescriptor[],
   taskClass: AgenticTaskClass,
   options: { readonly overrides?: ToolFloorOverrides; readonly killSwitchActive?: boolean } = {},
-): FilteredMcpToolsResult {
+): FilteredMcpToolsResult => {
   const profile = resolveToolFloorProfile(taskClass, options.overrides);
   const killSwitchActive = options.killSwitchActive ?? isAgenticKillSwitchEnvEnabled();
   const exposedTools: McpToolDescriptor[] = [];
@@ -103,4 +103,4 @@ export function filterMcpToolsForTaskClass(
   }
 
   return { taskClass, killSwitchActive, exposedTools, blockedTools, parkedSkillPacks: profile.parkedSkillPacks };
-}
+};

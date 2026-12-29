@@ -6,12 +6,12 @@ import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../ty
 
 const SUBCOMMANDS = ['run', 'check'] as const;
 
-function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
-function parseNonNegFlag(flags: AgenticCliFlags, ...keys: string[]): number | undefined {
+const parseNonNegFlag = (flags: AgenticCliFlags, ...keys: string[]): number | undefined => {
   for (const key of keys) {
     const raw = getFlag(flags, key);
     if (raw === undefined) continue;
@@ -22,9 +22,9 @@ function parseNonNegFlag(flags: AgenticCliFlags, ...keys: string[]): number | un
     return num;
   }
   return undefined;
-}
+};
 
-function parseCountersOverride(flags: AgenticCliFlags): EfficiencyCounters | undefined {
+const parseCountersOverride = (flags: AgenticCliFlags): EfficiencyCounters | undefined => {
   const tokens = parseNonNegFlag(flags, 'tokens');
   const usd = parseNonNegFlag(flags, 'usd');
   const transcriptBytes = parseNonNegFlag(flags, 'transcript-bytes');
@@ -51,22 +51,22 @@ function parseCountersOverride(flags: AgenticCliFlags): EfficiencyCounters | und
     ...(consecutiveRetries === undefined ? {} : { consecutiveRetries }),
     ...(subagentSpawns === undefined ? {} : { subagentSpawns }),
   };
-}
+};
 
-function formatHookReport(report: AgenticHookReport, compact: boolean): string {
+const formatHookReport = (report: AgenticHookReport, compact: boolean): string => {
   const header = `HOOKS ${report.kind} ${report.ok ? 'PASS' : 'FAIL'} exit=${report.exitCode} dimensions=${report.dimensions.length} findings=${report.findings.length}`;
   if (compact || report.findings.length === 0) return header;
 
   const lines = report.findings.map((f) => `- [${f.dimension}] ${f.severity.toUpperCase()} ${f.code}: ${f.message}`);
   return [header, ...lines].join('\n');
-}
+};
 
-function usageErr(message: string): AgenticCliResponse {
+const usageErr = (message: string): AgenticCliResponse => {
   return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
-}
+};
 
 /** Handles `build-once-agentic hooks <run|check> [--kind <pre-commit|pre-push|pre-tool|pr-check>] [flags]`. */
-export async function handleAgenticHooks(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+export const handleAgenticHooks = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const sub = event.args?.[0];
   if (!sub || !SUBCOMMANDS.some((item) => item === sub)) {
     return usageErr(`Usage: build-once-agentic hooks <${SUBCOMMANDS.join('|')}> --kind <${AGENTIC_HOOK_KINDS.join('|')}> [flags]`);
@@ -127,4 +127,4 @@ export async function handleAgenticHooks(event: AgenticCliEvent): Promise<Agenti
   } catch (err: unknown) {
     return usageErr(err instanceof Error ? err.message : String(err));
   }
-}
+};

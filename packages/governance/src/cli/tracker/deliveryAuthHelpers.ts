@@ -4,7 +4,7 @@ import { getOptionalFlag } from '../core/flagUtils.ts';
 import type { GovernanceCliEvent } from '../core/types.ts';
 
 /** Parses and validates a comma-separated list of positive issue numbers. */
-export function parseIssueNumbers(rawList: readonly string[] | undefined): number[] | null {
+export const parseIssueNumbers = (rawList: readonly string[] | undefined): number[] | null => {
   if (!rawList || rawList.length === 0) return [];
 
   const parsed: number[] = [];
@@ -16,13 +16,13 @@ export function parseIssueNumbers(rawList: readonly string[] | undefined): numbe
   }
 
   return parsed;
-}
+};
 
 /** Resolves GitHub API tokens, board IDs, and board policy for issue-based `ticket-delivery`. */
-export function resolveDeliveryGithubContext(
+export const resolveDeliveryGithubContext = (
   event: GovernanceCliEvent,
   loadedConfig: ResolvedGovernanceConfig,
-) {
+) => {
   const cfg = loadedConfig.ticketSync;
   const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? cfg.apiBaseUrl;
   const explicitToken = getOptionalFlag(event.flags, 'token');
@@ -55,4 +55,4 @@ export function resolveDeliveryGithubContext(
     extraProjectIds,
     boardPolicy: resolveBoardSyncPolicy(cfg.projectBoard),
   };
-}
+};

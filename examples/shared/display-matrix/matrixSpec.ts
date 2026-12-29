@@ -10,7 +10,7 @@ export const DISPLAY_SCALE_MIN_WIDTH = DEFAULT_SCALE_RANGE.minWidth;
 /** Maximum container width (px) corresponding to continuous dogfooding scale 1.0. */
 export const DISPLAY_SCALE_MAX_WIDTH = DEFAULT_SCALE_RANGE.maxWidth;
 
-function toDemoLayoutSpec(mode: DisplayLayoutMode): DisplayLayoutSpec {
+const toDemoLayoutSpec = (mode: DisplayLayoutMode): DisplayLayoutSpec => {
   const preset = UI_CHROME_DISPLAY_LAYOUT_MATRIX[mode];
   return Object.freeze({
     mode,
@@ -20,7 +20,7 @@ function toDemoLayoutSpec(mode: DisplayLayoutMode): DisplayLayoutSpec {
     heroDensity: preset.heroDensity === 'cinema' ? 'standard' : preset.heroDensity,
     minHitTargetPx: preset.minHitTargetPx,
   });
-}
+};
 
 /** Pure deterministic lookup table mapping each DisplayLayoutMode to its structural layout contract. */
 export const DISPLAY_LAYOUT_MATRIX: Readonly<Record<DisplayLayoutMode, DisplayLayoutSpec>> = Object.freeze({
@@ -33,6 +33,6 @@ export const DISPLAY_LAYOUT_MATRIX: Readonly<Record<DisplayLayoutMode, DisplayLa
 });
 
 /** Type guard verifying whether an arbitrary string is a valid DisplayLayoutMode. */
-export function isDisplayLayoutMode(value: string): value is DisplayLayoutMode {
+export const isDisplayLayoutMode = (value: string): value is DisplayLayoutMode => {
   return Object.prototype.hasOwnProperty.call(DISPLAY_LAYOUT_MATRIX, value);
-}
+};

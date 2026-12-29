@@ -12,26 +12,26 @@ const THEME_PREPAINT_CSS = [
   'html[data-theme="light"], html[data-theme="light"] body { background: #f8fafc; color: #0f172a; }',
 ].join('\n');
 
-function escapeAttr(raw: string): string {
+const escapeAttr = (raw: string): string => {
   return raw.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
+};
 
-function resolveSafeId(raw: string | undefined, fallback: string, label: string): string {
+const resolveSafeId = (raw: string | undefined, fallback: string, label: string): string => {
   if (!raw) return fallback;
   const cleaned = raw.trim().replace(/^#/, '');
   if (!SAFE_ID_RE.test(cleaned)) {
     throw new Error(`Invalid ${label} "${raw}": expected a safe DOM id.`);
   }
   return cleaned;
-}
+};
 
-function buildThemePrepaintScript(storageKey?: string): string {
+const buildThemePrepaintScript = (storageKey?: string): string => {
   if (!storageKey || !storageKey.trim()) return '';
   const keyJson = JSON.stringify(storageKey.trim());
   return `<script>(function(){try{var s=localStorage.getItem(${keyJson});var t=s==='light'||s==='dark'?s:window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(_e){document.documentElement.setAttribute('data-theme','dark');}})();</script>`;
-}
+};
 
-function buildStyleBlock(options: AppShellTransformOptions, rootId: string, styleId: string): string {
+const buildStyleBlock = (options: AppShellTransformOptions, rootId: string, styleId: string): string => {
   const chunks: string[] = [];
 
   if (options.mode === 'delayed' || options.mode === 'canvas-only') {
@@ -50,9 +50,9 @@ function buildStyleBlock(options: AppShellTransformOptions, rootId: string, styl
   }
 
   return chunks.length > 0 ? `<style id="${escapeAttr(styleId)}">\n${chunks.join('\n')}\n</style>` : '';
-}
+};
 
-function buildPreloadTags(html: string, hrefs?: readonly string[]): string {
+const buildPreloadTags = (html: string, hrefs?: readonly string[]): string => {
   if (!hrefs || hrefs.length === 0) return '';
 
   const seen = new Set<string>();
@@ -69,9 +69,9 @@ function buildPreloadTags(html: string, hrefs?: readonly string[]): string {
   }
 
   return tags.join('\n');
-}
+};
 
-function injectIntoHead(html: string, headStart: string, headEnd: string): string {
+const injectIntoHead = (html: string, headStart: string, headEnd: string): string => {
   let out = html;
 
   if (headStart) {
@@ -87,9 +87,9 @@ function injectIntoHead(html: string, headStart: string, headEnd: string): strin
   }
 
   return out;
-}
+};
 
-function injectIntoRoot(html: string, rootId: string, markup: string): string {
+const injectIntoRoot = (html: string, rootId: string, markup: string): string => {
   const escapedId = rootId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const rootPattern = new RegExp(`(<([a-zA-Z][a-zA-Z0-9-]*)\\b[^>]*\\bid=["']${escapedId}["'][^>]*>)([\\s\\S]*?)(<\\/\\2>)`);
 
@@ -97,13 +97,13 @@ function injectIntoRoot(html: string, rootId: string, markup: string): string {
   if (/<\/body>/i.test(html)) return html.replace(/<\/body>/i, `<div id="${escapeAttr(rootId)}">${markup}</div>\n</body>`);
 
   throw new Error(`Cannot inject app shell: mount root "#${rootId}" and </body> tag are missing.`);
-}
+};
 
 /**
  * Transforms an HTML document using one of three bundler-agnostic app-shell strategies:
  * `'prerender'` (0ms FCP HTML), `'delayed'` (180ms zero-flash shell), or `'canvas-only'` (theme pre-paint only).
  */
-export function transformAppShellHtml(html: string, options: AppShellTransformOptions): string {
+export const transformAppShellHtml = (html: string, options: AppShellTransformOptions): string => {
   if (typeof html !== 'string' || !html.trim()) throw new Error('transformAppShellHtml requires a non-empty HTML string.');
   if (!APP_SHELL_MODES.includes(options.mode)) throw new Error(`Unsupported app shell mode "${String(options.mode)}".`);
 
@@ -129,4 +129,4 @@ export function transformAppShellHtml(html: string, options: AppShellTransformOp
   }
 
   return out;
-}
+};

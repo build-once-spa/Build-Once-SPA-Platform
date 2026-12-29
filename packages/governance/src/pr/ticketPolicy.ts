@@ -21,11 +21,11 @@ export interface TicketExemptionResolution {
 }
 
 /** Extracts GitHub (`#123`, `owner/repo#123`), GitLab (`group/sub/repo#123`, `!123`), and Jira/Linear (`PROJ-123`) closing refs. */
-export function extractClosingTicketRefs(
+export const extractClosingTicketRefs = (
   body: string,
   closingKeywords: readonly string[] = DEFAULT_PR_POLICY.ticketPolicy.closingKeywords,
   allowCrossRepo = true,
-): string[] {
+): string[] => {
   if (!body || closingKeywords.length === 0) return [];
 
   const kwPattern = closingKeywords.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
@@ -43,20 +43,20 @@ export function extractClosingTicketRefs(
   }
 
   return [...refs];
-}
+};
 
 /** Collects `Refs #<N>` tracking refs and explicit exemption justification lines from a PR body. */
-export function collectExemptionEvidence(body: string, allowCrossRepo = true): ExemptionEvidence {
+export const collectExemptionEvidence = (body: string, allowCrossRepo = true): ExemptionEvidence => {
   const refs = extractClosingTicketRefs(body, EXEMPTION_REF_KEYWORDS, allowCrossRepo);
   const hasJustification = JUSTIFICATION_PATTERN.test(body);
   return { refs, hasJustification, justified: refs.length > 0 || hasJustification };
-}
+};
 
 /** Resolves actor/branch exemptions first, then validates human-applied exemption labels require evidence. */
-export function resolveTicketExemption(
+export const resolveTicketExemption = (
   input: Pick<ChangesetInput, 'body' | 'labels' | 'author' | 'headBranch'>,
   ticketPolicy: ResolvedGovernanceConfig['prPolicy']['ticketPolicy'],
-): TicketExemptionResolution {
+): TicketExemptionResolution => {
   const author = (input.author ?? '').toLowerCase();
   const matchedActor = ticketPolicy.exemptActors.find((a) => a.toLowerCase() === author);
   if (matchedActor) return { reason: `exempt actor "${matchedActor}"`, invalidLabel: null };
@@ -78,4 +78,4 @@ export function resolveTicketExemption(
   }
 
   return { reason: null, invalidLabel: matchedLabel };
-}
+};

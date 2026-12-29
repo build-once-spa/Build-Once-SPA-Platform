@@ -14,9 +14,9 @@ export type {
 };
 
 /** Upserts the idempotent preview comment and backfills the deployed preview URL into `## Testing Instructions`. */
-export async function syncChangesetPreview(
+export const syncChangesetPreview = async (
   options: SyncChangesetPreviewOptions,
-): Promise<SyncChangesetPreviewResult> {
+): Promise<SyncChangesetPreviewResult> => {
   const marker = options.commentMarker ?? CHANGESET_COMMENT_MARKER;
   const commentBody = renderChangesetPreviewComment({
     previewUrl: options.previewUrl,
@@ -38,4 +38,4 @@ export async function syncChangesetPreview(
   }
 
   return syncGitHubPreview(options, options.target, commentBody, marker);
-}
+};

@@ -6,7 +6,7 @@ import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
 /** Handles `build-once-gov sync-preview` to post sticky preview comments and backfill `## Testing Instructions`. */
-export async function handleSyncPreview(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleSyncPreview = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const blocked = checkGovernanceKillSwitch(event, 'sync-preview');
   if (blocked) return blocked;
 
@@ -89,4 +89,4 @@ export async function handleSyncPreview(event: GovernanceCliEvent): Promise<Gove
   if (result.warning) event.services.warn?.(result.warning);
 
   return createGovSuccess('Changeset preview synced', result);
-}
+};

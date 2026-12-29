@@ -47,18 +47,18 @@ export interface RfcLintReport {
   readonly warnings?: readonly string[];
 }
 
-function pushModeHit(
+const pushModeHit = (
   hit: string,
   mode: 'off' | 'audit' | 'enforce',
   warnings: string[],
   violations: string[],
-): void {
+): void => {
   if (mode === 'audit') warnings.push(hit);
   else if (mode === 'enforce') violations.push(hit);
-}
+};
 
 /** Runs the parameterized zero-escape-hatch RFC-001 TypeScript AST linter. */
-export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport> {
+export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport> => {
   const rootDir = path.resolve(options.rootDir);
   if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) {
     throw new Error(`Lint root directory does not exist: ${rootDir}`);
@@ -144,4 +144,4 @@ export async function runRfcLint(options: RfcLintOptions): Promise<RfcLintReport
     ok: violations.length === 0, filesScanned: files.length,
     violations, ...(warnings.length > 0 ? { warnings } : {}),
   };
-}
+};

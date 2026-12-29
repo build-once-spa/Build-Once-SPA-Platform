@@ -42,7 +42,7 @@ export interface CoverageGateReport {
 }
 
 /** Runs Node native test coverage and enforces RFC-001 §10.4 safety floors. */
-export function runCoverageGate(options: CoverageGateOptions): CoverageGateReport {
+export const runCoverageGate = (options: CoverageGateOptions): CoverageGateReport => {
   const minLines = options.minLines ?? DEFAULT_COVERAGE_THRESHOLDS.minLines;
   const minBranches = options.minBranches ?? DEFAULT_COVERAGE_THRESHOLDS.minBranches;
   const minFuncs = options.minFuncs ?? DEFAULT_COVERAGE_THRESHOLDS.minFuncs;
@@ -113,4 +113,4 @@ export function runCoverageGate(options: CoverageGateOptions): CoverageGateRepor
     thresholds,
     failures,
   };
-}
+};

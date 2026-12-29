@@ -42,12 +42,12 @@ export interface AutoRevertPrResult {
 }
 
 /** Returns true when `AGENTIC_KILL_SWITCH` is enabled (`1` or `true`), halting autonomous mutations. */
-export function isAgenticKillSwitchActive(env: Readonly<Record<string, string | undefined>> = resolveDeployProcessEnv()): boolean {
+export const isAgenticKillSwitchActive = (env: Readonly<Record<string, string | undefined>> = resolveDeployProcessEnv()): boolean => {
   return isAgenticKillSwitchEnv(env);
-}
+};
 
 /** Scans closed `delivery:live-verified` issues and comments to find the last-known-good SHA excluding `failedSha`. */
-export async function resolveLastLiveVerifiedSha(options: ResolveLastVerifiedOptions): Promise<LastVerifiedShaResult | null> {
+export const resolveLastLiveVerifiedSha = async (options: ResolveLastVerifiedOptions): Promise<LastVerifiedShaResult | null> => {
   const apiBase = (options.apiBaseUrl ?? DEFAULT_GITHUB_API_BASE_URL).replace(/\/+$/, '');
   const token = options.token ?? resolveGitHubTokenEnv();
   const fetchImpl: HostingFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
@@ -73,10 +73,10 @@ export async function resolveLastLiveVerifiedSha(options: ResolveLastVerifiedOpt
     if (bodySha) return { sha: bodySha, issueNumber, source: 'body' };
   }
   return null;
-}
+};
 
 /** Opens an unmerged conflict-free revert PR using the failed commit's parent tree; fail-safe on HTTP 401/403. */
-export async function openAutoRevertPullRequest(options: OpenAutoRevertPrOptions): Promise<AutoRevertPrResult> {
+export const openAutoRevertPullRequest = async (options: OpenAutoRevertPrOptions): Promise<AutoRevertPrResult> => {
   if (isAgenticKillSwitchActive(options.env)) {
     return { ok: false, haltedByKillSwitch: true, reason: 'AGENTIC_KILL_SWITCH is active; auto-revert PR halted.' };
   }
@@ -134,4 +134,4 @@ export async function openAutoRevertPullRequest(options: OpenAutoRevertPrOptions
     branchName,
     revertCommitSha,
   };
-}
+};

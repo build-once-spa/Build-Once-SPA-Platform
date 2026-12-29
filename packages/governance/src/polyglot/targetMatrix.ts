@@ -28,12 +28,12 @@ export const SUPPORTED_RUNTIMES_BY_LANGUAGE: Readonly<Record<TargetLanguage, rea
 };
 
 /** Checks whether a runtime identifier is valid for the specified target language. */
-export function isSupportedRuntimeForLanguage(language: TargetLanguage, runtime: string): runtime is TargetRuntime {
+export const isSupportedRuntimeForLanguage = (language: TargetLanguage, runtime: string): runtime is TargetRuntime => {
   return SUPPORTED_RUNTIMES_BY_LANGUAGE[language].some((item) => item === runtime);
-}
+};
 
 /** Resolves and validates a partial `{ language, runtime }` target specification. */
-export function resolveTargetSpec(input?: TargetSpec): ResolvedTargetSpec {
+export const resolveTargetSpec = (input?: TargetSpec): ResolvedTargetSpec => {
   const language: TargetLanguage = input?.language ?? 'typescript';
   const runtime = input?.runtime ?? DEFAULT_TARGET_RUNTIME_BY_LANGUAGE[language];
 
@@ -43,7 +43,7 @@ export function resolveTargetSpec(input?: TargetSpec): ResolvedTargetSpec {
   }
 
   return { language, runtime };
-}
+};
 
 /** Monotone TypeScript, JavaScript, and Python rules ordered by activation threshold `tau in (0, 1]`. */
 export const WEB_AND_PYTHON_TYPING_RULES: readonly PolyglotTypingRule[] = [

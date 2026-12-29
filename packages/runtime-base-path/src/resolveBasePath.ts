@@ -33,7 +33,7 @@ export {
  * 5. First matching entry in `options.mountPatterns` against `pathname`
  * 6. `options.defaultBasePath` (defaults to `'/'`)
  */
-export function resolveBasePath(options: ResolveBasePathOptions = {}): string {
+export const resolveBasePath = (options: ResolveBasePathOptions = {}): string => {
   const runtimeGlobal = getSafeRuntimeGlobal(options.runtimeGlobal);
 
   if (options.override !== undefined) {
@@ -74,15 +74,15 @@ export function resolveBasePath(options: ResolveBasePathOptions = {}): string {
   }
 
   return normalizeBasePath(options.defaultBasePath ?? '/');
-}
+};
 
 /**
  * Convenience helper returning basePath, Webpack publicPath, router basename,
  * and packaged-app detection together.
  */
-export function getRuntimeBasePathSnapshot(
+export const getRuntimeBasePathSnapshot = (
   options: ResolveBasePathOptions = {},
-): RuntimeBasePathSnapshot {
+): RuntimeBasePathSnapshot => {
   const isPackagedApp = isPackagedAppRuntime(options);
   const basePath = resolveBasePath(options);
   return {
@@ -91,4 +91,4 @@ export function getRuntimeBasePathSnapshot(
     routerBasename: isPackagedApp ? '' : toRouterBasename(basePath),
     isPackagedApp,
   };
-}
+};

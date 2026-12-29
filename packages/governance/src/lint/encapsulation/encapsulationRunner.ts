@@ -6,7 +6,7 @@ import { checkUnusedImports } from './unusedImportsCheck.ts';
 import { checkUpwardImportDepth } from './upwardImportDepthCheck.ts';
 
 /** Runs upward-import depth, module export-ceiling, and unused/test-only symbol checks together. */
-export function runEncapsulationChecks(
+export const runEncapsulationChecks = (
   ts: typeof TsModule,
   rootDir: string,
   allTsFiles: readonly string[],
@@ -16,7 +16,7 @@ export function runEncapsulationChecks(
     readonly allowedDirs?: ReadonlySet<string>;
     readonly skipDirs?: ReadonlySet<string>;
   },
-): { readonly warnings: readonly string[]; readonly violations: readonly string[] } {
+): { readonly warnings: readonly string[]; readonly violations: readonly string[] } => {
   const warnings: string[] = [];
   const violations: string[] = [];
 
@@ -31,4 +31,4 @@ export function runEncapsulationChecks(
   }
 
   return { warnings, violations };
-}
+};

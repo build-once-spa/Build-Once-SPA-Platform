@@ -31,17 +31,17 @@ export const COST_CLASS_RANK: Readonly<Record<CostClass, number>> = {
 };
 
 /** Normalizes a numeric `[0, 1]` or named `FreedomTier` input into a clamped `[0, 1]` floor. */
-export function normalizeFreedomFloor(input?: FreedomInput, fallback = 0.35): number {
+export const normalizeFreedomFloor = (input?: FreedomInput, fallback = 0.35): number => {
   if (input === undefined) return fallback;
   if (typeof input === 'string') return FREEDOM_TIER_FLOORS[input];
   if (!Number.isFinite(input)) return fallback;
 
   return Math.max(0, Math.min(1, input));
-}
+};
 
-function target(spec: AgentTargetSpec): AgentTargetSpec {
+const target = (spec: AgentTargetSpec): AgentTargetSpec => {
   return spec;
-}
+};
 
 /** Built-in catalog of 11 sanctioned targets spanning `C0`–`C3` and `F1`–`F3` (`#60`, `#61`). */
 export const DEFAULT_AGENT_TARGETS: readonly AgentTargetSpec[] = [

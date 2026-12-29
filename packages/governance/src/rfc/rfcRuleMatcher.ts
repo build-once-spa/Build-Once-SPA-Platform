@@ -1,4 +1,4 @@
-function globToRegExp(glob: string): RegExp {
+const globToRegExp = (glob: string): RegExp => {
   const escaped = glob
     .replace(/[.+^${}()|[\]\\]/g, '\\$&')
     .replace(/\*\*\//g, '__GLOBSTAR_SLASH__')
@@ -8,19 +8,19 @@ function globToRegExp(glob: string): RegExp {
     .replace(/__GLOBSTAR_SLASH__/g, '(?:.*/)?')
     .replace(/__GLOBSTAR__/g, '.*');
   return new RegExp(`^${escaped}$`);
-}
+};
 
 /** Checks whether `relPath` matches at least one `includes` glob and no `excludes` glob. */
-export function matchesGlobPatterns(
+export const matchesGlobPatterns = (
   relPath: string,
   includes: readonly string[],
   excludes: readonly string[] = [],
-): boolean {
+): boolean => {
   const norm = relPath.replace(/\\/g, '/');
   const included = includes.some((p) => globToRegExp(p).test(norm));
   if (!included) return false;
   return !excludes.some((p) => globToRegExp(p).test(norm));
-}
+};
 
 const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
   ['explicit any keyword', 'no-any'],
@@ -75,20 +75,20 @@ const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /** Maps a formatted AST violation message to its manifest `astRule` identifier. */
-export function classifyAstViolation(violation: string): string | null {
+export const classifyAstViolation = (violation: string): string | null => {
   for (const [needle, ruleKey] of AST_VIOLATION_RULES) {
     if (violation.includes(needle)) return ruleKey;
   }
 
   return null;
-}
+};
 
 /** Parses `file:line: message` or `file: message` strings into structured locations. */
-export function parseViolationLocation(violation: string): {
+export const parseViolationLocation = (violation: string): {
   file: string;
   line: number;
   message: string;
-} {
+} => {
   const withLine = /^([^:]+):(\d+):\s*(.+)$/.exec(violation);
   if (withLine) {
     return {
@@ -104,15 +104,15 @@ export function parseViolationLocation(violation: string): {
     line: 1,
     message: noLine?.[2] ?? violation,
   };
-}
+};
 
 /**
  * True when the line directly above carries `rfc-allow <RULE-ID>: <non-empty reason>` for this rule.
  * Scope is exactly the next line; an empty reason never suppresses.
  */
-export function isLineAllowed(ruleId: string, previousLine: string | undefined): boolean {
+export const isLineAllowed = (ruleId: string, previousLine: string | undefined): boolean => {
   if (previousLine === undefined) return false;
 
   const match = /rfc-allow\s+([A-Z0-9-]+)\s*:\s*(\S.*)$/.exec(previousLine);
   return match !== null && match[1] === ruleId;
-}
+};

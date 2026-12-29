@@ -40,7 +40,7 @@ const resolvePrPolicyConfig = (wf: RepoWorkflowsScaffoldConfig | undefined): Rep
 };
 
 /** Plans all enabled generated workflows and PR templates from resolved governance config. */
-export function planRepoScaffolds(config: ResolvedGovernanceConfig): PlannedScaffoldFile[] {
+export const planRepoScaffolds = (config: ResolvedGovernanceConfig): PlannedScaffoldFile[] => {
   const planned: PlannedScaffoldFile[] = [];
   const wf = config.repoScaffolds?.workflows;
   const add = (kind: PlannedScaffoldFile['kind'], filePath: string, content: string): void => {
@@ -90,13 +90,13 @@ export function planRepoScaffolds(config: ResolvedGovernanceConfig): PlannedScaf
   }
 
   return planned;
-}
+};
 
 /** Checks planned repository workflows and PR templates against disk without mutating files. */
-export function checkRepoScaffolds(
+export const checkRepoScaffolds = (
   rootDir: string,
   config: ResolvedGovernanceConfig,
-): RepoScaffoldCheckReport {
+): RepoScaffoldCheckReport => {
   const resolvedRoot = path.resolve(rootDir);
   const planned = planRepoScaffolds(config);
   const drift: ScaffoldDriftItem[] = [];
@@ -114,14 +114,14 @@ export function checkRepoScaffolds(
   }
 
   return { ok: drift.length === 0, checked: planned.length, drift };
-}
+};
 
 /** Writes missing or out-of-date repository workflows and PR templates idempotently. */
-export function syncRepoScaffolds(
+export const syncRepoScaffolds = (
   rootDir: string,
   config: ResolvedGovernanceConfig,
   options: { readonly dryRun?: boolean } = {},
-): RepoScaffoldSyncReport {
+): RepoScaffoldSyncReport => {
   const resolvedRoot = path.resolve(rootDir);
   const dryRun = options.dryRun === true;
   const written: string[] = [];
@@ -144,4 +144,4 @@ export function syncRepoScaffolds(
   }
 
   return { ok: true, dryRun, written, unchanged };
-}
+};

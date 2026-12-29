@@ -12,24 +12,24 @@ interface CachedInstallationToken {
 
 const TOKEN_REFRESH_SKEW_MS = 5 * 60 * 1000;
 
-function readNumericField(raw: unknown, field: string): number | undefined {
+const readNumericField = (raw: unknown, field: string): number | undefined => {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined;
   const val: unknown = Reflect.get(raw, field);
   return typeof val === 'number' ? val : undefined;
-}
+};
 
-function readStringField(raw: unknown, field: string): string | undefined {
+const readStringField = (raw: unknown, field: string): string | undefined => {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined;
   const val: unknown = Reflect.get(raw, field);
   return typeof val === 'string' ? val : undefined;
-}
+};
 
-async function requestOwnerInstallationId(
+const requestOwnerInstallationId = async (
   fetchJson: (method: string, endpointPath: string, jwt: string) => Promise<unknown>,
   owner: string,
   repo: string | undefined,
   jwt: string,
-): Promise<number> {
+): Promise<number> => {
   if (repo) {
     const install = await fetchJson('GET', `/repos/${owner}/${repo}/installation`, jwt);
     const id = readNumericField(install, 'id');
@@ -47,14 +47,14 @@ async function requestOwnerInstallationId(
   }
 
   throw new Error(`GitHub App auth could not resolve an installation for owner "${owner}".`);
-}
+};
 
 /**
  * Creates a dynamic per-owner GitHub App installation token provider.
  * Looks up `GET /repos/{owner}/{repo}/installation` (or user/org installation when passed a bare owner)
  * and exchanges the App JWT for a cached 1-hour installation access token scoped to that owner.
  */
-export function createGitHubAppTokenProvider(options: GitHubAppAuthOptions): GitHubTokenProvider {
+export const createGitHubAppTokenProvider = (options: GitHubAppAuthOptions): GitHubTokenProvider => {
   const baseUrl = (options.apiBaseUrl ?? DEFAULT_TICKET_SYNC_POLICY.apiBaseUrl).replace(/\/$/, '');
   const timeoutMs = options.timeoutMs ?? DEFAULT_TICKET_SYNC_POLICY.timeoutMs;
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
@@ -89,4 +89,4 @@ export function createGitHubAppTokenProvider(options: GitHubAppAuthOptions): Git
 
     return token;
   };
-}
+};

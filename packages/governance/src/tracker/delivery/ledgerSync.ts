@@ -35,7 +35,7 @@ export interface ResolvedLedgerUpdate {
 }
 
 /** Returns true only when tiered verification ledger persistence should run (preserving legacy fast path). */
-export function isTieredLedgerActive(event: DeliveryEvent, ctx: TieredVerificationContext): boolean {
+export const isTieredLedgerActive = (event: DeliveryEvent, ctx: TieredVerificationContext): boolean => {
   if (event !== 'live-verified' && event !== 'verification-failed') return false;
   return Boolean(
     ctx.verificationTier ||
@@ -43,15 +43,15 @@ export function isTieredLedgerActive(event: DeliveryEvent, ctx: TieredVerificati
     ctx.verifier ||
     (ctx.verificationFloor && ctx.verificationFloor !== 'agentic'),
   );
-}
+};
 
 /** Reads any prior ledger comment, upserts the current tier result, evaluates the floor, and formats the update. */
-export async function resolveVerificationLedgerUpdate(
+export const resolveVerificationLedgerUpdate = async (
   event: DeliveryEvent,
   ctx: TieredVerificationContext,
   listComments: () => Promise<readonly LedgerCommentEntry[]>,
   nowIso = new Date().toISOString(),
-): Promise<ResolvedLedgerUpdate> {
+): Promise<ResolvedLedgerUpdate> => {
   const marker = ctx.ledgerCommentMarker ?? DEFAULT_VERIFICATION_LEDGER_MARKER;
   const comments = await listComments();
   const existing = comments.find((c) => c.body.includes(marker));
@@ -82,4 +82,4 @@ export async function resolveVerificationLedgerUpdate(
     ...(existing?.id === undefined ? {} : { existingCommentId: existing.id }),
     marker,
   };
-}
+};

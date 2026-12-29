@@ -35,9 +35,9 @@ export interface ParsedDeliveryFlags {
 }
 
 /** Validates `--event`, `--repo`, `--tier`, `--stage`, and `--floor` CLI flags for `ticket-delivery`. */
-export function validateDeliveryFlags(
+export const validateDeliveryFlags = (
   event: GovernanceCliEvent,
-): { readonly ok: true; readonly value: ParsedDeliveryFlags } | { readonly ok: false; readonly error: GovernanceCliResponse } {
+): { readonly ok: true; readonly value: ParsedDeliveryFlags } | { readonly ok: false; readonly error: GovernanceCliResponse } => {
   const rawEvent = getOptionalFlag(event.flags, 'event');
   const eventFlag = DELIVERY_EVENTS.find((candidate) => candidate === rawEvent);
   if (!eventFlag) {
@@ -83,13 +83,13 @@ export function validateDeliveryFlags(
       ...(sourceText === undefined ? {} : { sourceText }),
     },
   };
-}
+};
 
 /** Handles `ticket-delivery` when `--work-items`, `--tracker`, or `--jira-url` targets cross-tracker refs. */
-export async function handleWorkItemDelivery(
+export const handleWorkItemDelivery = async (
   event: GovernanceCliEvent,
   flags: ParsedDeliveryFlags,
-): Promise<GovernanceCliResponse> {
+): Promise<GovernanceCliResponse> => {
   const workItemFlags = getCsvFlag(event.flags, 'work-items');
   const trackerFlag = getOptionalFlag(event.flags, 'tracker');
   const jiraUrlFlag = getOptionalFlag(event.flags, 'jira-url');
@@ -138,4 +138,4 @@ export async function handleWorkItemDelivery(
   });
 
   return createGovSuccess(`Applied "${flags.eventFlag}" transition to ${report.results.length} work item(s) via ${provider}`, report);
-}
+};

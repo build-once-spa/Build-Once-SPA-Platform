@@ -24,16 +24,16 @@ export interface EdgeResponseLike {
 
 const STATIC_EXT_RE = /\.(?:js|mjs|css|map|png|jpg|jpeg|webp|svg|ico|woff2?|json|txt|xml)$/i;
 
-function hasValidPreviewCookie(cookieHeader: string | null, expectedToken: string): boolean {
+const hasValidPreviewCookie = (cookieHeader: string | null, expectedToken: string): boolean => {
   if (!cookieHeader) return false;
 
   return cookieHeader
     .split(';')
     .map((part) => part.trim())
     .some((part) => part === `spa_preview_token=${expectedToken}`);
-}
+};
 
-function resolveObjectKey(pathname: string): { key: string; isHtml: boolean; isPreview: boolean } {
+const resolveObjectKey = (pathname: string): { key: string; isHtml: boolean; isPreview: boolean } => {
   const previewMatch = /^(\/previews\/[^/]+)(\/.*)?$/.exec(pathname);
   if (previewMatch && previewMatch[1]) {
     const rest = previewMatch[2] ?? '/';
@@ -49,17 +49,17 @@ function resolveObjectKey(pathname: string): { key: string; isHtml: boolean; isP
   }
 
   return { key: 'index.html', isHtml: true, isPreview: false };
-}
+};
 
 /**
  * Cloud-agnostic Cloudflare Workers parity implementation of RFC-002 edge routing:
  * bare-prefix 302 normalization, 403 no-store preview gating, query-token HttpOnly cookie
  * bootstrap, X-Robots-Tag: noindex on previews, and RFC 8246 split cache headers.
  */
-export async function routeBuildOnceEdgeRequest(
+export const routeBuildOnceEdgeRequest = async (
   request: EdgeRequestLike,
   env: CloudflareEdgeEnv,
-): Promise<EdgeResponseLike> {
+): Promise<EdgeResponseLike> => {
   const url = new URL(request.url);
   const { pathname } = url;
 
@@ -109,4 +109,4 @@ export async function routeBuildOnceEdgeRequest(
   if (resolved.isPreview) headers['x-robots-tag'] = 'noindex, nofollow';
 
   return { status: 200, headers, body: obj.body };
-}
+};

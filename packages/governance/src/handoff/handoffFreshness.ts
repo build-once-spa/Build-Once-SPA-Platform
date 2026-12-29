@@ -26,7 +26,7 @@ const DEFAULT_STALE_HOURS = 48;
 const TOP_LINE_SCAN_LIMIT = 20;
 const TIMESTAMP_LINE_RE = /\b(?:generated|updated)\b[:\s]+(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?)/i;
 
-function parseLedgerTimestamp(content: string): { readonly raw: string; readonly millis: number } | null {
+const parseLedgerTimestamp = (content: string): { readonly raw: string; readonly millis: number } | null => {
   const topLines = content.split('\n').slice(0, TOP_LINE_SCAN_LIMIT);
 
   for (const line of topLines) {
@@ -40,10 +40,10 @@ function parseLedgerTimestamp(content: string): { readonly raw: string; readonly
   }
 
   return null;
-}
+};
 
 /** Validates that a local `HANDOFF.md` ledger (when present) has a fresh timestamp within `staleHandoffHours`. */
-export function checkHandoffFreshness(options: HandoffFreshnessOptions): HandoffFreshnessReport {
+export const checkHandoffFreshness = (options: HandoffFreshnessOptions): HandoffFreshnessReport => {
   const rawPath = options.handoffPath ?? 'HANDOFF.md';
   const fullPath = path.resolve(options.rootDir, rawPath);
   if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
@@ -85,4 +85,4 @@ export function checkHandoffFreshness(options: HandoffFreshnessOptions): Handoff
     timestamp: parsed.raw,
     violations: [],
   };
-}
+};

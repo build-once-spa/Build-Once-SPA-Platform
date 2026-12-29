@@ -5,9 +5,9 @@ import type {
   CliMiddlewareNext,
 } from '../types/dependencies.ts';
 
-export function injectDependencies(
+export const injectDependencies = (
   getDependencies: (event: CliCommandEvent) => Promise<CliDependencies>,
-): CliMiddleware {
+): CliMiddleware => {
   if (typeof getDependencies !== 'function') {
     throw new TypeError(
       'injectDependencies: getDependencies must be a function',
@@ -25,4 +25,4 @@ export function injectDependencies(
       dependencies,
     });
   };
-}
+};

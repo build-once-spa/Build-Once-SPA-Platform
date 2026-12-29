@@ -9,16 +9,16 @@ import type { BuildOnceVitePluginOptions } from './types.ts';
 
 export const DEFAULT_RESOLVER_GLOBAL = '__BUILD_ONCE_RESOLVE_ASSET__';
 
-export function assertSafeIdentifier(name: string): string {
+export const assertSafeIdentifier = (name: string): string => {
   if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)) {
     throw new Error(
       `Invalid resolverGlobalName "${name}": must be a valid JavaScript identifier.`,
     );
   }
   return name;
-}
+};
 
-function serializeMountPatterns(patterns: readonly BasePathPattern[]): string {
+const serializeMountPatterns = (patterns: readonly BasePathPattern[]): string => {
   const entries = patterns.map((pattern) => {
     if (typeof pattern === 'string') {
       return JSON.stringify({ kind: 'prefix', value: normalizeBasePath(pattern) });
@@ -30,7 +30,7 @@ function serializeMountPatterns(patterns: readonly BasePathPattern[]): string {
     });
   });
   return `[${entries.join(',')}]`;
-}
+};
 
 /**
  * Generates an ES5/ES2017-compatible synchronous inline `<head>` script
@@ -38,9 +38,9 @@ function serializeMountPatterns(patterns: readonly BasePathPattern[]): string {
  * `window.__BUILD_ONCE_RESOLVE_ASSET__`, and ensures `<base href>` is set for
  * hosted HTTP/HTTPS subpath deep links (while preserving `./` for packaged TVs).
  */
-export function createViteRuntimeBootstrapScript(
+export const createViteRuntimeBootstrapScript = (
   options: BuildOnceVitePluginOptions = {},
-): string {
+): string => {
   const resolverName = assertSafeIdentifier(
     options.resolverGlobalName ?? DEFAULT_RESOLVER_GLOBAL,
   );
@@ -134,4 +134,4 @@ export function createViteRuntimeBootstrapScript(
     }
   }
 })();`;
-}
+};

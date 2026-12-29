@@ -10,17 +10,17 @@ import { handleHandoffVerifyEcho } from './helpers/handoffEchoAction.ts';
 import { parseDataClassification, parseRoleTier } from './helpers/routeInputParsers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
-function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
-function usageErr(message: string): AgenticCliResponse {
+const usageErr = (message: string): AgenticCliResponse => {
   return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
-}
+};
 
 /** Handles `build-once-agentic handoff --to <tool> [flags]` (`#60`, `RFC-006 §2.4`). */
-export async function handleAgenticHandoff(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+export const handleAgenticHandoff = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const verifyEcho = getFlag(event.flags, 'verify-echo');
   const expectedDigest = getFlag(event.flags, 'expected-digest');
   const json = Boolean(event.flags['json']);
@@ -125,4 +125,4 @@ export async function handleAgenticHandoff(event: AgenticCliEvent): Promise<Agen
     ...(rawText === undefined ? {} : { rawText }),
     body: { code: 200, type: 'OK', message: 'Multi-tool handoff prepared', data: { ...packet, dryRun } },
   };
-}
+};

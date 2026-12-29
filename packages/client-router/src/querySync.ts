@@ -8,7 +8,7 @@ interface UrlParts {
   readonly hash: string;
 }
 
-function readUrlParts(location: RouterLocationLike): UrlParts | null {
+const readUrlParts = (location: RouterLocationLike): UrlParts | null => {
   if (typeof location.pathname === 'string') {
     return {
       pathname: location.pathname,
@@ -25,17 +25,17 @@ function readUrlParts(location: RouterLocationLike): UrlParts | null {
   } catch {
     return null;
   }
-}
+};
 
 /**
  * Replaces query parameters in the current browser URL via `history.replaceState`,
  * preserving pathname, hash, existing params, and history state. Nullish values delete keys.
  * Returns the updated pathname+search+hash, or `''` when no browser history is available.
  */
-export function replaceQueryParams(
+export const replaceQueryParams = (
   updates: Readonly<Record<string, QueryValue>>,
   options: QuerySyncOptions = {},
-): string {
+): string => {
   const windowLike = resolveRuntimeWindow(options.runtimeGlobal);
   const location = options.location ?? windowLike?.location;
   const history = options.history ?? windowLike?.history;
@@ -53,13 +53,13 @@ export function replaceQueryParams(
   } catch {
     return '';
   }
-}
+};
 
 /** Sets or deletes one query parameter in the current browser URL via `replaceQueryParams`. */
-export function syncQueryParam(
+export const syncQueryParam = (
   key: string,
   value: QueryValue,
   options: QuerySyncOptions = {},
-): string {
+): string => {
   return replaceQueryParams({ [key]: value }, options);
-}
+};

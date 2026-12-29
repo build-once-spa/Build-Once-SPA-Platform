@@ -16,7 +16,7 @@ export { renderFmvConsoleSection };
 export const escapeMissionHtml = escapeHtml;
 
 /** Renders the Sky-High 4-Enclave overview grid showing identical SHA-256 parity. */
-export function renderSkyHighEnclaveMatrix(vm: MissionConsoleModel): string {
+export const renderSkyHighEnclaveMatrix = (vm: MissionConsoleModel): string => {
   return `
     <div class="matrix-grid">
       ${ENCLAVE_PROFILES.map((p) => {
@@ -34,22 +34,22 @@ export function renderSkyHighEnclaveMatrix(vm: MissionConsoleModel): string {
       }).join('')}
     </div>
   `;
-}
+};
 
-function verdictBadgeLabel(kind: EnclaveBoundaryVerdict['verdictKind']): string {
+const verdictBadgeLabel = (kind: EnclaveBoundaryVerdict['verdictKind']): string => {
   if (kind === 'authorized') return '✓ PASS · AUTHORIZED ACCESS';
   if (kind === 'airgap-protected') return '✓ PASS · 0 INTERNET LEAKS';
   return '✓ PASS · ATTACK BLOCKED (PROTECTED)';
-}
+};
 
-function verdictHttpPill(v: EnclaveBoundaryVerdict): string {
+const verdictHttpPill = (v: EnclaveBoundaryVerdict): string => {
   if (v.verdictKind === 'authorized') return 'HTTP 200';
   if (v.verdictKind === 'attack-blocked') return 'HTTP 403';
   return '0 Egress';
-}
+};
 
 /** Renders the plain-English PM scorecard and active enclave security boundary probe verdicts. */
-export function renderBoundaryVerdicts(verdicts: ReadonlyArray<EnclaveBoundaryVerdict>, liveSha256?: string): string {
+export const renderBoundaryVerdicts = (verdicts: ReadonlyArray<EnclaveBoundaryVerdict>, liveSha256?: string): string => {
   if (verdicts.length === 0) return '';
 
   const headline =
@@ -85,10 +85,10 @@ export function renderBoundaryVerdicts(verdicts: ReadonlyArray<EnclaveBoundaryVe
       )
       .join('')}
   </div>`;
-}
+};
 
 /** Renders the interactive enclave ROI calculator and defense before-vs-after breakdown. */
-export function renderRoiSection(vm: MissionConsoleModel): string {
+export const renderRoiSection = (vm: MissionConsoleModel): string => {
   const roi = computeDefenseRoi(vm.calcEnclaves, vm.calcReleasesPerMonth);
 
   return `
@@ -123,4 +123,4 @@ export function renderRoiSection(vm: MissionConsoleModel): string {
       </div>
     </section>
   `;
-}
+};

@@ -30,7 +30,7 @@ const DEPRECATION_META = {
  * Handles `build-once-gov context init|sync|check|handoff`.
  * @deprecated Moved to `@build-once-spa/agentic` (`build-once-agentic context`); scheduled for removal in `@build-once-spa/governance@0.2.0`.
  */
-export async function handleContext(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleContext = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const warn = event.services.warn ?? ((message: string) => { process.stderr.write(`${message}\n`); });
   warn(CONTEXT_DEPRECATION_NOTICE);
 
@@ -101,4 +101,4 @@ export async function handleContext(event: GovernanceCliEvent): Promise<Governan
   } catch (err) {
     return contextUsageError(err instanceof Error ? err.message : String(err));
   }
-}
+};

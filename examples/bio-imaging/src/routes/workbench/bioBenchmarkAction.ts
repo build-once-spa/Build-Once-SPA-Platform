@@ -37,7 +37,7 @@ export interface BioBenchmarkController {
 }
 
 /** Creates the shared busy/settled controller for `btn-run-dna-race` and `btn-hero-race`. */
-export function createBioBenchmarkController(options: BioBenchmarkControllerOptions): BioBenchmarkController {
+export const createBioBenchmarkController = (options: BioBenchmarkControllerOptions): BioBenchmarkController => {
   let succeeded = false;
   const raceButton = () => options.rootEl.querySelector('#btn-run-dna-race');
   const heroButton = () => options.rootEl.querySelector('#btn-hero-race');
@@ -81,4 +81,4 @@ export function createBioBenchmarkController(options: BioBenchmarkControllerOpti
   };
 
   return { run };
-}
+};

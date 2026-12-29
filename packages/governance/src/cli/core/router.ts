@@ -26,7 +26,7 @@ import type {
 } from './types.ts';
 
 /** Parses `--key value` and boolean `--flag` CLI arguments into a flat dictionary. */
-export function parseGovernanceFlags(argv: readonly string[]): GovernanceCliFlags {
+export const parseGovernanceFlags = (argv: readonly string[]): GovernanceCliFlags => {
   const flags: GovernanceCliFlags = {};
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -44,12 +44,12 @@ export function parseGovernanceFlags(argv: readonly string[]): GovernanceCliFlag
   }
 
   return flags;
-}
+};
 
 /** Builds default injectable service implementations for the governance CLI. */
-export function createGovernanceServices(
+export const createGovernanceServices = (
   overrides: Partial<GovernanceCliServices> = {},
-): GovernanceCliServices {
+): GovernanceCliServices => {
   return {
     loadGovernanceConfig,
     runRfcLint,
@@ -71,17 +71,17 @@ export function createGovernanceServices(
     warn: (message: string) => { process.stderr.write(`${message}\n`); },
     ...overrides,
   };
-}
+};
 
 const COMMAND_HANDLERS = buildGovernanceCommandHandlers((argv, opts) =>
   dispatchGovernanceCli(argv, opts),
 );
 
 /** Dispatches a `build-once-gov` command invocation with injected services. */
-export async function dispatchGovernanceCli(
+export const dispatchGovernanceCli = async (
   argv: readonly string[],
   options: { cwd?: string; serviceOverrides?: Partial<GovernanceCliServices> } = {},
-): Promise<GovernanceCliResponse> {
+): Promise<GovernanceCliResponse> => {
   const [rawCommand, ...rest] = argv;
   const command = rawCommand ?? 'help';
   const handler = COMMAND_HANDLERS[command];
@@ -109,4 +109,4 @@ export async function dispatchGovernanceCli(
   };
 
   return handler(event);
-}
+};

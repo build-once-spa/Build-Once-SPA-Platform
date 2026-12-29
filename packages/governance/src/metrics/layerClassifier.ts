@@ -71,18 +71,18 @@ const FORBIDDEN_LAYER_EDGES: ReadonlyArray<readonly [ArchitectureLayer, Architec
   ['ui', 'data_infra', 'ui layer must not import data_infra directly; route through service/state'],
 ];
 
-function classifyFileLayer(relPath: string): ArchitectureLayer {
+const classifyFileLayer = (relPath: string): ArchitectureLayer => {
   const norm = relPath.replace(/\\/g, '/');
   for (const rule of LAYER_RULES) {
     if (rule.pattern.test(norm)) return rule.layer;
   }
   return 'tooling';
-}
+};
 
 /** Classifies files across >=7 architectural layers, computes owner breadth scores, and reports misclassifications. */
-export function classifyArchitectureLayers(
+export const classifyArchitectureLayers = (
   files: readonly LayerFileInput[],
-): LayerClassificationReport {
+): LayerClassificationReport => {
   const sorted = [...files].sort((a, b) => a.relPath.localeCompare(b.relPath));
   const counts: Record<ArchitectureLayer, number> = {
     ui: 0, state: 0, service: 0, data_infra: 0, platform: 0, contracts: 0, domain: 0, tooling: 0,
@@ -129,4 +129,4 @@ export function classifyArchitectureLayers(
     misclassifications,
     files: classified,
   };
-}
+};

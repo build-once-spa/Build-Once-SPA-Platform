@@ -41,11 +41,11 @@ const SAFE_CONFIG_KEY_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,127}$/;
  * Resolves only explicitly allowlisted keys from an injected environment map, blocking
  * secret keys/values and applying explicit defaults and required-key checks.
  */
-export function resolveEnvConfigFromAllowlist(
+export const resolveEnvConfigFromAllowlist = (
   env: Readonly<Record<string, string | undefined>>,
   allowlist: readonly string[],
   options: ResolveEnvConfigOptions = {},
-): ResolvedEnvConfig {
+): ResolvedEnvConfig => {
   if (!Array.isArray(allowlist) || allowlist.length === 0) {
     throw new Error('resolveEnvConfigFromAllowlist requires a non-empty allowlist.');
   }
@@ -94,16 +94,16 @@ export function resolveEnvConfigFromAllowlist(
     resolvedKeys,
     defaultedKeys,
   };
-}
+};
 
 /**
  * Scans an injected environment map for secret-bearing keys/values and keys outside
  * an optional allowlist without echoing any raw secret values.
  */
-export function scanAmbientProcessEnv(
+export const scanAmbientProcessEnv = (
   env: Readonly<Record<string, string | undefined>>,
   allowlist?: readonly string[],
-): AmbientEnvScanResult {
+): AmbientEnvScanResult => {
   const allowSet = allowlist ? new Set(allowlist) : null;
   const flaggedKeys: string[] = [];
   const unallowlistedKeys: string[] = [];
@@ -126,4 +126,4 @@ export function scanAmbientProcessEnv(
     unallowlistedKeys,
     findings,
   };
-}
+};

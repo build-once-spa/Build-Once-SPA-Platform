@@ -8,7 +8,7 @@ export interface PnlControlCallbacks {
   readonly onFocusRestore: (selector: string) => void;
 }
 
-function parseRegionFilter(raw: string | undefined): RegionId | 'ALL' {
+const parseRegionFilter = (raw: string | undefined): RegionId | 'ALL' => {
   switch (raw) {
     case 'Americas':
     case 'EMEA':
@@ -17,9 +17,9 @@ function parseRegionFilter(raw: string | undefined): RegionId | 'ALL' {
     default:
       return 'ALL';
   }
-}
+};
 
-function parseAssetFilter(raw: string | undefined): AssetClassId | 'ALL' {
+const parseAssetFilter = (raw: string | undefined): AssetClassId | 'ALL' => {
   switch (raw) {
     case 'Rates':
     case 'FX':
@@ -29,9 +29,9 @@ function parseAssetFilter(raw: string | undefined): AssetClassId | 'ALL' {
     default:
       return 'ALL';
   }
-}
+};
 
-function parseSortKey(raw: string | undefined): PnlSortKey {
+const parseSortKey = (raw: string | undefined): PnlSortKey => {
   switch (raw) {
     case 'region':
     case 'assetClass':
@@ -45,15 +45,15 @@ function parseSortKey(raw: string | undefined): PnlSortKey {
     default:
       return 'tickId';
   }
-}
+};
 
-function parseChartMode(raw: string | undefined): ChartViewMode {
+const parseChartMode = (raw: string | undefined): ChartViewMode => {
   if (raw === 'pnl' || raw === 'calibration') return raw;
   return 'split';
-}
+};
 
 /** Wires region/asset/desk filters, grid sorting, live search, chart mode, and benchmark buttons. */
-export function bindPnlControls(rootEl: HTMLElement, filter: PnlFilterState, cb: PnlControlCallbacks): void {
+export const bindPnlControls = (rootEl: HTMLElement, filter: PnlFilterState, cb: PnlControlCallbacks): void => {
   rootEl.querySelectorAll<HTMLButtonElement>('[data-region-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       filter.region = parseRegionFilter(btn.dataset['regionTab']);
@@ -110,4 +110,4 @@ export function bindPnlControls(rootEl: HTMLElement, filter: PnlFilterState, cb:
 
   rootEl.querySelector('#btn-run-benchmark')?.addEventListener('click', () => cb.onRerunBenchmark(false, 'btn-run-benchmark'));
   rootEl.querySelector('#btn-hero-benchmark')?.addEventListener('click', () => cb.onRerunBenchmark(true, 'btn-hero-benchmark'));
-}
+};

@@ -9,17 +9,17 @@ export interface ParsedCoverageTotals {
   readonly funcsPct: number;
 }
 
-function collectDirsRecursive(base: string, out: string[]): void {
+const collectDirsRecursive = (base: string, out: string[]): void => {
   out.push(base);
   for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
     if (entry.isDirectory() && entry.name !== 'node_modules' && entry.name !== '.git') {
       collectDirsRecursive(path.join(base, entry.name), out);
     }
   }
-}
+};
 
 /** Expands `*` and recursive `**` path globs relative to `cwd` into sorted file paths. */
-export function expandSimpleGlob(pattern: string, cwd: string): string[] {
+export const expandSimpleGlob = (pattern: string, cwd: string): string[] => {
   if (!pattern.includes('*')) {
     return fs.existsSync(path.resolve(cwd, pattern)) ? [pattern] : [];
   }
@@ -57,10 +57,10 @@ export function expandSimpleGlob(pattern: string, cwd: string): string[] {
     .filter((p) => fs.statSync(p).isFile())
     .map((p) => path.relative(cwd, p).replace(/\\/g, '/'))
     .sort();
-}
+};
 
 /** Extracts `all files` coverage percentages from Node native test output. */
-export function parseCoverageTotals(output: string): ParsedCoverageTotals | null {
+export const parseCoverageTotals = (output: string): ParsedCoverageTotals | null => {
   const match = output.match(/all files\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)/);
   if (!match || !match[1] || !match[2] || !match[3]) return null;
 
@@ -69,13 +69,13 @@ export function parseCoverageTotals(output: string): ParsedCoverageTotals | null
     branchesPct: Number.parseFloat(match[2]),
     funcsPct: Number.parseFloat(match[3]),
   };
-}
+};
 
 /** Default synchronous Node coverage command runner. */
-export function defaultCoverageRunner(
+export const defaultCoverageRunner = (
   nodeArgs: readonly string[],
   cwd: string,
-): { status: number | null; stdout: string; stderr: string } {
+): { status: number | null; stdout: string; stderr: string } => {
   const proc = spawnSync(process.execPath, [...nodeArgs], {
     cwd,
     encoding: 'utf8',
@@ -87,4 +87,4 @@ export function defaultCoverageRunner(
     stdout: proc.stdout ?? '',
     stderr: proc.stderr ?? '',
   };
-}
+};

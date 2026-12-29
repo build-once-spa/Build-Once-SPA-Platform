@@ -8,10 +8,10 @@ import type {
   HostingRollbackSpec,
 } from './types.ts';
 
-function requireFirebaseTarget(
+const requireFirebaseTarget = (
   projectId: string | undefined,
   siteId: string | undefined,
-): { readonly projectId: string; readonly siteId: string } {
+): { readonly projectId: string; readonly siteId: string } => {
   const cleanProject = projectId?.trim();
   const cleanSite = siteId?.trim();
   if (!cleanProject || !cleanSite) {
@@ -19,10 +19,10 @@ function requireFirebaseTarget(
   }
 
   return { projectId: cleanProject, siteId: cleanSite };
-}
+};
 
 /** Creates the GCP Firebase Hosting (Spark free-tier + Preview Channels + WIF) `HostingProviderAdapter`. */
-export function createGcpFirebaseHostingAdapter(): HostingProviderAdapter {
+export const createGcpFirebaseHostingAdapter = (): HostingProviderAdapter => {
   return {
     provider: 'gcp-firebase-hosting',
 
@@ -109,4 +109,4 @@ export function createGcpFirebaseHostingAdapter(): HostingProviderAdapter {
       };
     },
   };
-}
+};

@@ -27,18 +27,18 @@ export interface GitHubTrackerAdapterOptions {
   readonly fetchImpl?: TrackerFetchLike;
 }
 
-function parseIssueList(raw: unknown): RawGitHubIssue[] {
+const parseIssueList = (raw: unknown): RawGitHubIssue[] => {
   if (!Array.isArray(raw)) return [];
   return raw.map(parseRawGitHubIssue).filter((item): item is RawGitHubIssue => item !== null);
-}
+};
 
 /**
  * Creates a GitHub REST + GraphQL implementation of `IssueTrackerAdapter`.
  * @deprecated Use `createGitHubTaskTrackerAdapter` (sunset in `@build-once-spa/governance@0.2.0`).
  */
-export function createGitHubTrackerAdapter(
+export const createGitHubTrackerAdapter = (
   options: GitHubTrackerAdapterOptions = {},
-): IssueTrackerAdapter {
+): IssueTrackerAdapter => {
   const baseUrl = (options.apiBaseUrl ?? DEFAULT_TICKET_SYNC_POLICY.apiBaseUrl).replace(/\/$/, '');
   const timeoutMs = options.timeoutMs ?? DEFAULT_TICKET_SYNC_POLICY.timeoutMs;
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
@@ -121,4 +121,4 @@ export function createGitHubTrackerAdapter(
         }));
     },
   };
-}
+};

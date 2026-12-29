@@ -8,17 +8,17 @@ import type { AgenticTaskClass, EvaluatedContextProfile } from '../profiles/type
 import { renderFocusedTaskAdapter } from '../toolFloor/focusedAdapter.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
-function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
 /** Evaluates requested `--profile <taskClass|all>` (or all six profiles when `--report` is set). */
-export function resolveProfileReports(
+export const resolveProfileReports = (
   sources: ContextSources,
   l0Bytes: number,
   profileFlag: string | undefined,
-): { readonly ok: true; readonly profiles: readonly EvaluatedContextProfile[]; readonly text: string } | { readonly ok: false; readonly error: string } {
+): { readonly ok: true; readonly profiles: readonly EvaluatedContextProfile[]; readonly text: string } | { readonly ok: false; readonly error: string } => {
   if (!profileFlag || profileFlag === 'all') {
     const profiles = evaluateAllContextProfiles(sources, l0Bytes);
     return { ok: true, profiles, text: formatContextProfilesReport(profiles) };
@@ -30,14 +30,14 @@ export function resolveProfileReports(
 
   const profile = evaluateContextProfile(profileFlag, sources, l0Bytes);
   return { ok: true, profiles: [profile], text: formatContextProfilesReport([profile]) };
-}
+};
 
 /** Handles `build-once-agentic context render-profile --profile <taskClass> [--kind <kind>] [--out <file>]`. */
-export async function handleRenderProfile(
+export const handleRenderProfile = async (
   event: AgenticCliEvent,
   rootDir: string,
   loaded: Awaited<ReturnType<AgenticCliEvent['services']['loadGovernanceConfig']>>,
-): Promise<AgenticCliResponse> {
+): Promise<AgenticCliResponse> => {
   const profileFlag = getFlag(event.flags, 'profile');
   if (!profileFlag || !isAgenticTaskClass(profileFlag)) {
     return {
@@ -81,9 +81,9 @@ export async function handleRenderProfile(
     ...(rawText === undefined ? {} : { rawText }),
     body: { code: 200, type: 'OK', message: `Focused adapter rendered (${taskClass})`, data: { ...rendered, kind, out: outFlag ?? null, dryRun } },
   };
-}
+};
 
 /** Computes always-loaded L0 byte length for profile evaluation. */
-export function measureL0Bytes(sources: ContextSources, pin: RfcPin, rules?: Parameters<typeof renderContextBody>[2]): number {
+export const measureL0Bytes = (sources: ContextSources, pin: RfcPin, rules?: Parameters<typeof renderContextBody>[2]): number => {
   return Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin, rules)), 'utf8');
-}
+};

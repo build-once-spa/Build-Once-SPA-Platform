@@ -1,12 +1,12 @@
 import type { DeployPlanOptions } from '../deployPlan.ts';
 import type { CreateManifestInput } from '../manifest.ts';
 
-export function mockFactory<T extends object>(defaults: T) {
+export const mockFactory = <T extends object>(defaults: T) => {
   return (overrides: Partial<T> = {}): T => ({
     ...defaults,
     ...overrides,
   });
-}
+};
 
 export const mockDeployPlanOptions = (
   args: Partial<DeployPlanOptions> = {},

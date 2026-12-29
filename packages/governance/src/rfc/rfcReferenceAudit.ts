@@ -10,23 +10,23 @@ const SKIP_DIRS = new Set([
 const SCAN_EXTENSIONS = new Set(['.md', '.json', '.yml', '.yaml', '.ts', '.tsx', '.js', '.mjs', '.cjs']);
 const SKIP_FILES = new Set(['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'CHANGELOG.md', 'HISTORY.md']);
 
-function escapeRegExp(value: string): string {
+const escapeRegExp = (value: string): string => {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+};
 
-function normalizeRel(rootDir: string, fullPath: string): string {
+const normalizeRel = (rootDir: string, fullPath: string): string => {
   return path.relative(rootDir, fullPath).split(path.sep).join('/');
-}
+};
 
-function shouldSkipDir(name: string): boolean {
+const shouldSkipDir = (name: string): boolean => {
   return SKIP_DIRS.has(name);
-}
+};
 
-function shouldScanFile(name: string): boolean {
+const shouldScanFile = (name: string): boolean => {
   return !SKIP_FILES.has(name) && SCAN_EXTENSIONS.has(path.extname(name).toLowerCase());
-}
+};
 
-function isManifestDefinition(content: string): boolean {
+const isManifestDefinition = (content: string): boolean => {
   try {
     const parsed: unknown = JSON.parse(content);
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return false;
@@ -36,9 +36,9 @@ function isManifestDefinition(content: string): boolean {
   } catch {
     return false;
   }
-}
+};
 
-function collectFiles(rootDir: string, dir = rootDir): readonly string[] {
+const collectFiles = (rootDir: string, dir = rootDir): readonly string[] => {
   const out: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -49,14 +49,14 @@ function collectFiles(rootDir: string, dir = rootDir): readonly string[] {
     }
   }
   return out;
-}
+};
 
 /** Scans active repository files for retired rule IDs while skipping history and generated paths. */
-export function auditRfcRuleReferences(
+export const auditRfcRuleReferences = (
   rootDir: string,
   manifest: RfcManifest,
   options: { readonly maxFindings?: number } = {},
-): RfcRuleReferenceAudit {
+): RfcRuleReferenceAudit => {
   const aliases = [...(manifest.ruleAliases ?? [])].sort((a, b) => a.id.localeCompare(b.id));
   const retiredRuleIds = aliases.map((alias) => alias.id);
   if (aliases.length === 0) {
@@ -101,13 +101,13 @@ export function auditRfcRuleReferences(
   }
 
   return { ok: findings.length === 0, scannedFiles: files.length, retiredRuleIds, findings };
-}
+};
 
 /** Formats a deterministic Markdown compatibility table for retired rule aliases. */
-export function formatRfcRuleMigrationMarkdown(
+export const formatRfcRuleMigrationMarkdown = (
   manifestVersion: string,
   entries: readonly { readonly id: string; readonly canonicalId: string; readonly retiredIn: string; readonly reason: string; readonly owner: string; readonly expiresAt?: string }[],
-): string {
+): string => {
   const lines = [
     `# RFC Rule Migration Map (${manifestVersion})`,
     '',
@@ -119,4 +119,4 @@ export function formatRfcRuleMigrationMarkdown(
   }
   if (entries.length === 0) lines.push('', '_No retired rule IDs are declared._');
   return lines.join('\n');
-}
+};

@@ -43,12 +43,12 @@ export class TelemetryValidationError extends Error {
 }
 
 /** Normalizes short (`C0`–`C3`) or full router `CostClass` strings to canonical `TelemetryCostClass`. */
-export function normalizeTelemetryCostClass(value: string): TelemetryCostClass | null {
+export const normalizeTelemetryCostClass = (value: string): TelemetryCostClass | null => {
   return COST_CLASS_MAP[value.trim()] ?? null;
-}
+};
 
 /** Rejects raw prompts, multi-line snippets, secrets, tokens, and email PII (`RFC-007 §4.2`). */
-export function assertSafeTelemetryString(field: string, value: string): string {
+export const assertSafeTelemetryString = (field: string, value: string): string => {
   const trimmed = value.trim();
   if (trimmed.length === 0) {
     throw new TelemetryValidationError('INVALID_TELEMETRY_FIELD', `Field "${field}" must be a non-empty string.`);
@@ -63,19 +63,19 @@ export function assertSafeTelemetryString(field: string, value: string): string 
   }
 
   return trimmed;
-}
+};
 
-function assertNonNegativeNumber(field: string, value: number): number {
+const assertNonNegativeNumber = (field: string, value: number): number => {
   if (!Number.isFinite(value) || value < 0) {
     throw new TelemetryValidationError('INVALID_TELEMETRY_FIELD', `Field "${field}" must be a non-negative finite number.`);
   }
 
   return value;
-}
+};
 
-function normalizeGateOutcomes(
+const normalizeGateOutcomes = (
   raw: Readonly<Record<string, TelemetryGateStatus>>,
-): Readonly<Record<string, TelemetryGateStatus>> {
+): Readonly<Record<string, TelemetryGateStatus>> => {
   const out: Record<string, TelemetryGateStatus> = {};
   for (const [key, status] of Object.entries(raw)) {
     const safeKey = assertSafeTelemetryString(`gateOutcomes.${key}`, key);
@@ -87,13 +87,13 @@ function normalizeGateOutcomes(
   }
 
   return out;
-}
+};
 
 /** Validates, sanitizes, and normalizes an agent session telemetry input into an `RFC-007 §4` record. */
-export function buildSessionTelemetryRecord(
+export const buildSessionTelemetryRecord = (
   input: SessionTelemetryInput,
   options: { readonly now?: () => Date; readonly idFactory?: () => string } = {},
-): SessionTelemetryRecord {
+): SessionTelemetryRecord => {
   if (!isAgenticTaskClass(input.taskClass)) {
     throw new TelemetryValidationError('INVALID_TELEMETRY_FIELD', `Invalid taskClass "${String(input.taskClass)}". Expected: ${CANONICAL_TASK_CLASSES.join(', ')}.`);
   }
@@ -139,4 +139,4 @@ export function buildSessionTelemetryRecord(
     ...(estimatedUsd === undefined ? {} : { estimatedUsd }),
     ...(input.durationMs === undefined ? {} : { durationMs: assertNonNegativeNumber('durationMs', input.durationMs) }),
   };
-}
+};

@@ -9,12 +9,12 @@ const OWNER_REPOS_QUERY =
 
 const REPO_SLUG_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
 /** Builds a `BoardGraphQlContext` from user options with deterministic defaults. */
-export function createBoardGraphQlContext(options: DiscoverRepositoriesOptions): BoardGraphQlContext {
+export const createBoardGraphQlContext = (options: DiscoverRepositoriesOptions): BoardGraphQlContext => {
   return {
     fetchImpl: options.fetchImpl ?? ((u, init) => fetch(u, init)),
     url: resolveDirectGraphqlUrl(options),
@@ -23,14 +23,14 @@ export function createBoardGraphQlContext(options: DiscoverRepositoriesOptions):
     baseDelayMs: options.baseDelayMs ?? 250,
     sleep: options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
   };
-}
+};
 
 /** Formats an actionable diagnostic when a GitHub token lacks required ProjectV2 or org/repo scopes. */
-export function formatScopeDiagnostic(status: number, detail: string, contextLabel: string): string {
+export const formatScopeDiagnostic = (status: number, detail: string, contextLabel: string): string => {
   return `Insufficient GitHub token scopes for ${contextLabel} (HTTP ${status}): verify token has "project", "read:org", and "repo" scopes (or GitHub App Read/Write Projects + Issues + Metadata). Detail: ${detail}`;
-}
+};
 
-function readResponseHeader(res: unknown, name: string): string | null {
+const readResponseHeader = (res: unknown, name: string): string | null => {
   if (typeof res !== 'object' || res === null) return null;
   const headers: unknown = Reflect.get(res, 'headers');
   if (typeof headers !== 'object' || headers === null) return null;
@@ -39,31 +39,31 @@ function readResponseHeader(res: unknown, name: string): string | null {
   if (typeof getter !== 'function') return null;
   const val: unknown = Reflect.apply(getter, headers, [name]);
   return typeof val === 'string' ? val : null;
-}
+};
 
-function isRateLimitedResponse(status: number, res: unknown, errors: readonly Record<string, unknown>[]): boolean {
+const isRateLimitedResponse = (status: number, res: unknown, errors: readonly Record<string, unknown>[]): boolean => {
   if (status === 429 || status >= 500) return true;
   if (status === 403 && (readResponseHeader(res, 'x-ratelimit-remaining') === '0' || readResponseHeader(res, 'retry-after') !== null)) return true;
   return errors.some((e) => e['type'] === 'RATE_LIMITED' || String(e['message'] ?? '').toLowerCase().includes('rate limit'));
-}
+};
 
-function isScopeError(status: number, errors: readonly Record<string, unknown>[]): string | undefined {
+const isScopeError = (status: number, errors: readonly Record<string, unknown>[]): string | undefined => {
   for (const err of errors) {
     const type = typeof err['type'] === 'string' ? err['type'] : '';
     const msg = typeof err['message'] === 'string' ? err['message'] : '';
     if (type === 'FORBIDDEN' || type === 'INSUFFICIENT_SCOPES' || /scope|permission|not accessible|authorized/i.test(msg)) return msg || type;
   }
   return status === 401 || status === 403 ? `HTTP ${status}` : undefined;
-}
+};
 
 /** Executes a GraphQL call with exponential backoff retry on rate-limit or transient 5xx responses. */
-export async function runBoardGraphQl(
+export const runBoardGraphQl = async (
   ctx: BoardGraphQlContext,
   token: string | undefined,
   query: string,
   variables: Record<string, unknown>,
   contextLabel: string,
-): Promise<{ readonly ok: boolean; readonly data?: Record<string, unknown>; readonly error?: string }> {
+): Promise<{ readonly ok: boolean; readonly data?: Record<string, unknown>; readonly error?: string }> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json', 'Content-Type': 'application/json',
     'User-Agent': 'build-once-spa-governance', ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -91,19 +91,19 @@ export async function runBoardGraphQl(
     return { ok: true, ...(isRecord(body['data']) ? { data: body['data'] } : {}) };
   }
   return { ok: false, error: `${contextLabel}: exceeded retry budget (${ctx.maxRetries})` };
-}
+};
 
-async function resolveOwnerToken(options: DiscoverRepositoriesOptions, target: string): Promise<string | undefined> {
+const resolveOwnerToken = async (options: DiscoverRepositoriesOptions, target: string): Promise<string | undefined> => {
   if (options.token) return options.token;
   if (options.getToken) {
     try { return await options.getToken(target); }
     catch { return options.fallbackToken; }
   }
   return options.fallbackToken;
-}
+};
 
 /** Discovers active repositories across `--owners` and explicit `--repos`, excluding archived/excluded slugs. */
-export async function discoverRepositories(options: DiscoverRepositoriesOptions = {}): Promise<RepoDiscoveryReport> {
+export const discoverRepositories = async (options: DiscoverRepositoriesOptions = {}): Promise<RepoDiscoveryReport> => {
   const ctx = createBoardGraphQlContext(options);
   const excludeSet = new Set((options.excludeRepos ?? []).map((r) => r.trim().toLowerCase()).filter(Boolean));
   const includeArchived = Boolean(options.includeArchived);
@@ -144,4 +144,4 @@ export async function discoverRepositories(options: DiscoverRepositoriesOptions 
     }
   }
   return { ok: errors.length === 0, repos: [...seen.values()], excludedCount, archivedSkippedCount, errors };
-}
+};

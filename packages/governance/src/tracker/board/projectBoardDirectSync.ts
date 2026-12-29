@@ -40,9 +40,9 @@ export interface ReconcileProjectV2BoardsResult {
 }
 
 /** Reconciles GitHub Projects v2 cards directly by ProjectV2 node ID (handles cross-owner personal/org boards). */
-export async function reconcileProjectV2BoardsById(
+export const reconcileProjectV2BoardsById = async (
   options: ReconcileProjectV2BoardsOptions,
-): Promise<ReconcileProjectV2BoardsResult> {
+): Promise<ReconcileProjectV2BoardsResult> => {
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const url = resolveDirectGraphqlUrl(options);
   const timeoutMs = options.timeoutMs ?? 10_000;
@@ -144,4 +144,4 @@ export async function reconcileProjectV2BoardsById(
       ? { skippedReason: `ProjectV2 access denied for ${uniqueSkipped.join(', ')}.` }
       : {}),
   };
-}
+};

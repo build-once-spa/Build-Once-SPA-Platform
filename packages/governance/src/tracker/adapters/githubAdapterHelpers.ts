@@ -13,24 +13,24 @@ export interface RawGitHubIssue {
   readonly subCompleted: number;
 }
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
+export const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function strVal(obj: Record<string, unknown>, key: string): string | undefined {
+const strVal = (obj: Record<string, unknown>, key: string): string | undefined => {
   const v = obj[key];
   return typeof v === 'string' ? v : undefined;
-}
+};
 
-function extractLabels(raw: unknown): readonly string[] {
+const extractLabels = (raw: unknown): readonly string[] => {
   if (!Array.isArray(raw)) return [];
   return raw
     .map((entry) => (isRecord(entry) ? strVal(entry, 'name') ?? '' : ''))
     .filter(Boolean);
-}
+};
 
 /** Parses an untrusted REST issue payload into a normalized `RawGitHubIssue`. */
-export function parseRawGitHubIssue(raw: unknown): RawGitHubIssue | null {
+export const parseRawGitHubIssue = (raw: unknown): RawGitHubIssue | null => {
   if (!isRecord(raw) || typeof raw['number'] !== 'number') return null;
   const summary = isRecord(raw['sub_issues_summary']) ? raw['sub_issues_summary'] : undefined;
   const repoUrl = strVal(raw, 'repository_url');
@@ -46,10 +46,10 @@ export function parseRawGitHubIssue(raw: unknown): RawGitHubIssue | null {
     subTotal: typeof summary?.['total'] === 'number' ? summary['total'] : 0,
     subCompleted: typeof summary?.['completed'] === 'number' ? summary['completed'] : 0,
   };
-}
+};
 
 /** Parses an untrusted REST pull-request payload into a `PullRequestRecord`. */
-export function parseRawGitHubPull(raw: unknown, fallbackRef: IssueRef): PullRequestRecord | null {
+export const parseRawGitHubPull = (raw: unknown, fallbackRef: IssueRef): PullRequestRecord | null => {
   if (!isRecord(raw)) return null;
   const numberVal = typeof raw['number'] === 'number' ? raw['number'] : fallbackRef.number;
   const user = isRecord(raw['user']) ? raw['user'] : undefined;
@@ -67,16 +67,16 @@ export function parseRawGitHubPull(raw: unknown, fallbackRef: IssueRef): PullReq
     linkedIssueRefs: [],
     url: strVal(raw, 'html_url') ?? '',
   };
-}
+};
 
-function parseRepoFromUrl(repoUrl: string | undefined, fallback: IssueRef): { owner: string; repo: string } {
+const parseRepoFromUrl = (repoUrl: string | undefined, fallback: IssueRef): { owner: string; repo: string } => {
   const match = repoUrl ? /\/repos\/([^/]+)\/([^/]+)$/.exec(repoUrl) : null;
   if (match && match[1] && match[2]) return { owner: match[1], repo: match[2] };
   return { owner: fallback.owner, repo: fallback.repo };
-}
+};
 
 /** Converts a normalized `RawGitHubIssue` into a `SubIssueNode`. */
-export function toSubIssueNode(raw: RawGitHubIssue, fallback: IssueRef): SubIssueNode {
+export const toSubIssueNode = (raw: RawGitHubIssue, fallback: IssueRef): SubIssueNode => {
   const { owner, repo } = parseRepoFromUrl(raw.repository_url, fallback);
   return {
     ref: { owner, repo, number: raw.number },
@@ -85,15 +85,15 @@ export function toSubIssueNode(raw: RawGitHubIssue, fallback: IssueRef): SubIssu
     url: raw.html_url,
     labels: raw.labels,
   };
-}
+};
 
 /** Creates an authenticated REST JSON helper for GitHub repositories. */
-export function createGitHubJsonRequester(
+export const createGitHubJsonRequester = (
   baseUrl: string,
   timeoutMs: number,
   fetchImpl: TrackerFetchLike,
   options: { readonly token?: string; readonly getToken?: GitHubTokenProvider },
-): (method: string, endpointPath: string, body?: Record<string, unknown>) => Promise<{ status: number; data: unknown }> {
+): (method: string, endpointPath: string, body?: Record<string, unknown>) => Promise<{ status: number; data: unknown }> => {
   return async (method, endpointPath, body) => {
     const headers: Record<string, string> = {
       accept: 'application/vnd.github+json',
@@ -123,4 +123,4 @@ export function createGitHubJsonRequester(
       clearTimeout(timer);
     }
   };
-}
+};

@@ -10,7 +10,7 @@ export interface PnlNetworkProof {
   readonly liveSha256: string;
 }
 
-async function computeSha256Hex(buffer: ArrayBuffer): Promise<string> {
+const computeSha256Hex = async (buffer: ArrayBuffer): Promise<string> => {
   if (typeof crypto === 'undefined' || !crypto.subtle) return 'web-crypto-unavailable';
 
   const digest = await crypto.subtle.digest('SHA-256', buffer);
@@ -18,19 +18,19 @@ async function computeSha256Hex(buffer: ArrayBuffer): Promise<string> {
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('')
     .slice(0, 16);
-}
+};
 
-function findLoadedBundleUrl(realBasePath: string): string {
+const findLoadedBundleUrl = (realBasePath: string): string => {
   if (typeof document !== 'undefined') {
     const script = document.querySelector<HTMLScriptElement>('script[type="module"][src*="pnl-explorer"]');
     if (script?.src) return script.src;
   }
 
   return resolveStaticAssetUrl('assets/pnl-explorer.js', { basePath: realBasePath });
-}
+};
 
 /** Runs real fetch() probes comparing an unprefixed /assets/ request against the runtime-resolved /finance/ bundle. */
-export async function runPnlNetworkProbe(realBasePath: string): Promise<PnlNetworkProof> {
+export const runPnlNetworkProbe = async (realBasePath: string): Promise<PnlNetworkProof> => {
   const brokenUrl = '/assets/pnl-explorer.js';
   const liveUrl = findLoadedBundleUrl(realBasePath);
   let brokenHttpStatus = '404 Not Found';
@@ -56,4 +56,4 @@ export async function runPnlNetworkProbe(realBasePath: string): Promise<PnlNetwo
   }
 
   return { brokenUrl, brokenHttpStatus, liveUrl, liveHttpStatus, liveBytes, liveSha256 };
-}
+};

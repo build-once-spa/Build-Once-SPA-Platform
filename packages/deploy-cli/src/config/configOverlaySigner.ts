@@ -9,11 +9,11 @@ import type {
 
 const HEX_SHA256_RE = /^[a-f0-9]{64}$/;
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
+const isPlainRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function canonicalizeOverlayPayload(payload: RuntimeConfigOverlayPayload): string {
+const canonicalizeOverlayPayload = (payload: RuntimeConfigOverlayPayload): string => {
   const sortedValues: Record<string, string> = {};
   for (const key of Object.keys(payload.values).sort()) {
     const val = payload.values[key];
@@ -26,9 +26,9 @@ function canonicalizeOverlayPayload(payload: RuntimeConfigOverlayPayload): strin
     issuedAt: payload.issuedAt,
     values: sortedValues,
   });
-}
+};
 
-function assertCleanOverlayValues(values: Readonly<Record<string, string>>): Record<string, string> {
+const assertCleanOverlayValues = (values: Readonly<Record<string, string>>): Record<string, string> => {
   const clean: Record<string, string> = {};
 
   for (const [key, value] of Object.entries(values)) {
@@ -43,17 +43,17 @@ function assertCleanOverlayValues(values: Readonly<Record<string, string>>): Rec
   }
 
   return clean;
-}
+};
 
 /**
  * Signs a schema-versioned runtime configuration overlay using HMAC-SHA256 after
  * enforcing strict secret-leak guards on every key/value pair.
  */
-export function signRuntimeConfigOverlay(
+export const signRuntimeConfigOverlay = (
   values: Readonly<Record<string, string>>,
   signingSecret: string,
   options: SignRuntimeConfigOverlayOptions = {},
-): SignedRuntimeConfigOverlay {
+): SignedRuntimeConfigOverlay => {
   if (typeof signingSecret !== 'string' || signingSecret.trim().length < 16) {
     throw new Error('signRuntimeConfigOverlay requires a signingSecret of at least 16 characters.');
   }
@@ -78,16 +78,16 @@ export function signRuntimeConfigOverlay(
     ...(options.keyId?.trim() ? { keyId: options.keyId.trim() } : {}),
     signature,
   };
-}
+};
 
 /**
  * Verifies a signed runtime configuration overlay's schema version, secret-leak
  * invariants, and constant-time HMAC-SHA256 signature.
  */
-export function verifyRuntimeConfigOverlay(
+export const verifyRuntimeConfigOverlay = (
   candidate: unknown,
   signingSecret: string,
-): VerifyRuntimeConfigOverlayResult {
+): VerifyRuntimeConfigOverlayResult => {
   if (typeof signingSecret !== 'string' || signingSecret.trim().length < 16) {
     return { valid: false, reason: 'Signing secret must be at least 16 characters.' };
   }
@@ -143,4 +143,4 @@ export function verifyRuntimeConfigOverlay(
   }
 
   return { valid: true, payload };
-}
+};

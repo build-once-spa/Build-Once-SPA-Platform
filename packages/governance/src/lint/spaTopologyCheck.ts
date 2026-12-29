@@ -15,15 +15,15 @@ export interface SpaTopologyCheckOptions {
 const TOPOLOGY_RULE = 'RFC-001-SPA-SRC-TOPOLOGY';
 const REQUIRED_ROOT_FILES: readonly string[] = ['index.ts', 'main.ts'];
 
-function normalizeRel(rel: string): string {
+const normalizeRel = (rel: string): string => {
   return rel.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '');
-}
+};
 
-function isUnderAllowedDir(rel: string, allowedDirs: ReadonlySet<string>): boolean {
+const isUnderAllowedDir = (rel: string, allowedDirs: ReadonlySet<string>): boolean => {
   return [...allowedDirs].some((dir) => rel === dir || rel.startsWith(`${dir}/`));
-}
+};
 
-function checkRootLayout(
+const checkRootLayout = (
   rootDir: string,
   rootRel: string,
   config: ResolvedLintSpaSrcTopologyConfig,
@@ -31,7 +31,7 @@ function checkRootLayout(
   allowedFiles: ReadonlySet<string>,
   allowedDirs: ReadonlySet<string>,
   hits: string[],
-): void {
+): void => {
   const rootAbs = path.join(rootDir, rootRel);
   if (!fs.existsSync(rootAbs) || !fs.statSync(rootAbs).isDirectory()) return;
   const allowedDirNames = new Set(config.allowedRootDirs.map(normalizeRel));
@@ -80,15 +80,15 @@ function checkRootLayout(
       }
     }
   }
-}
+};
 
 /** Enforces canonical feature-first SPA `src/` layout, required entry files, route/feature barrels, and import boundaries. */
-export function checkSpaSrcTopology(
+export const checkSpaSrcTopology = (
   ts: typeof TsModule,
   rootDir: string,
   policy: ResolvedLintSpaSrcTopologyConfig,
   options: SpaTopologyCheckOptions = {},
-): string[] {
+): string[] => {
   if (policy.mode === 'off') return [];
   const skipDirs = options.skipDirs ?? new Set<string>();
   const allowedFiles = options.allowedFiles ?? new Set<string>();
@@ -103,4 +103,4 @@ export function checkSpaSrcTopology(
     hits.push(...checkSpaImportBoundaries(ts, rootDir, rootRel, { skipDirs, allowedFiles, allowedDirs }));
   }
   return hits.sort();
-}
+};

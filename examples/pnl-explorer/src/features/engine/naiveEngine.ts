@@ -5,7 +5,7 @@ import { TRADING_DAY_MINUTES } from './pnlDataset.ts';
 const EPS = 1e-7;
 
 /** Naive idiomatic JS object-row pipeline (.filter() + string-keyed maps + object property lookups). */
-export function aggregateNaiveRows(rows: ReadonlyArray<PnlTickRow>, filter?: Partial<PnlFilterState>): PnlAggregationResult {
+export const aggregateNaiveRows = (rows: ReadonlyArray<PnlTickRow>, filter?: Partial<PnlFilterState>): PnlAggregationResult => {
   const regFilter = filter?.region && filter.region !== 'ALL' ? filter.region : null;
   const assetFilter = filter?.assetClass && filter.assetClass !== 'ALL' ? filter.assetClass : null;
   const deskFilter = filter?.desk && filter.desk !== 'ALL' ? filter.desk : null;
@@ -59,4 +59,4 @@ export function aggregateNaiveRows(rows: ReadonlyArray<PnlTickRow>, filter?: Par
   }
 
   return finalizePnlAggregation(matching.length, totalPnlUsd, totalNotionalM, regionSums, bucketRegionPnl, binCounts, binPredSum, binRealSum, brierSum, logLossSum);
-}
+};

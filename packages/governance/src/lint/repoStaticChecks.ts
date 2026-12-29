@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { isAllowedLintFile } from './lintPathUtils.ts';
 
-function readPackageNodeEngine(pkgPath: string): string | null {
+const readPackageNodeEngine = (pkgPath: string): string | null => {
   try {
     const parsed: unknown = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
     if (typeof parsed !== 'object' || parsed === null) return null;
@@ -17,14 +17,14 @@ function readPackageNodeEngine(pkgPath: string): string | null {
     // Malformed package.json fails install/build checks elsewhere; avoid masking with an uncaught throw.
     return null;
   }
-}
+};
 
 /** Verifies single-source `.nvmrc` presence and major-version alignment with `package.json#engines.node`. */
-export function checkRuntimeVersionFloor(
+export const checkRuntimeVersionFloor = (
   rootDir: string,
   allowedFiles: ReadonlySet<string>,
   policy: ResolvedLintStructureConfig,
-): string[] {
+): string[] => {
   if (!policy.runtimeVersionFloor) return [];
 
   const pkgPath = path.join(rootDir, 'package.json');
@@ -48,21 +48,21 @@ export function checkRuntimeVersionFloor(
   }
 
   return [];
-}
+};
 
 import { checkWorkflowHygiene } from './workflowHygieneCheck.ts';
 
 /** Runs static repository-level checks (Node runtime floor + workflow hygiene). */
-export function runRepoStaticChecks(
+export const runRepoStaticChecks = (
   rootDir: string,
   allowedFiles: ReadonlySet<string>,
   policy: ResolvedLintStructureConfig,
-): string[] {
+): string[] => {
   return [
     ...checkRuntimeVersionFloor(rootDir, allowedFiles, policy),
     ...checkWorkflowHygiene(rootDir, allowedFiles, policy),
   ];
-}
+};
 
 export { checkDirectoryLandingReadmes, resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
 export { checkWorkflowHygiene };

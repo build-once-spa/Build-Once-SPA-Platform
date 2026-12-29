@@ -44,7 +44,7 @@ export interface GeneratedPnlBundle {
   readonly columnar: ColumnarPnlStore;
 }
 
-function createMulberry32(seed: number): () => number {
+const createMulberry32 = (seed: number): () => number => {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -52,19 +52,19 @@ function createMulberry32(seed: number): () => number {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
+};
 
 /** Formats an intraday minute offset (0..479) into `HH:MM` market timestamp. */
-export function formatTradingMinute(minuteSlot: number): string {
+export const formatTradingMinute = (minuteSlot: number): string => {
   const clamped = Math.max(0, Math.min(TRADING_DAY_MINUTES, Math.floor(minuteSlot)));
   const totalMinutes = 8 * 60 + clamped;
   const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
   const mm = String(totalMinutes % 60).padStart(2, '0');
   return `${hh}:${mm}`;
-}
+};
 
 /** Deterministically generates clean-room synthetic PnL ticks in both JS object-row and columnar TypedArray layouts. */
-export function generatePnlDatasets(rowCount: number = DEFAULT_TICK_COUNT, seed: number = 0x20260418): GeneratedPnlBundle {
+export const generatePnlDatasets = (rowCount: number = DEFAULT_TICK_COUNT, seed: number = 0x20260418): GeneratedPnlBundle => {
   const safeCount = Math.max(100, Math.floor(rowCount));
   const rand = createMulberry32(seed);
   const firstDesk = SYNTHETIC_DESK_CATALOG[0];
@@ -146,4 +146,4 @@ export function generatePnlDatasets(rowCount: number = DEFAULT_TICK_COUNT, seed:
       desks: SYNTHETIC_DESK_CATALOG,
     },
   };
-}
+};

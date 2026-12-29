@@ -23,10 +23,10 @@ export interface RenderedFocusedTaskAdapter {
 }
 
 /** Renders the deterministic RFC-007 §3 least-privilege tool-floor Markdown block for generated adapters. */
-export function renderToolFloorAdapterSection(
+export const renderToolFloorAdapterSection = (
   taskClass: AgenticTaskClass,
   overrides?: ToolFloorOverrides,
-): string {
+): string => {
   const floor = resolveToolFloorProfile(taskClass, overrides);
 
   return [
@@ -40,10 +40,10 @@ export function renderToolFloorAdapterSection(
     '- **Zone 1 gate (`RFC-007 §3.3`):** Canonical public mutations always require explicit human approval.',
     '',
   ].join('\n');
-}
+};
 
 /** Renders a task-class-scoped vendor adapter containing only selected L2 modules and its tool-floor allowlist. */
-export function renderFocusedTaskAdapter(input: RenderFocusedTaskAdapterInput): RenderedFocusedTaskAdapter {
+export const renderFocusedTaskAdapter = (input: RenderFocusedTaskAdapterInput): RenderedFocusedTaskAdapter => {
   const fullL0Bytes = Buffer.byteLength(renderForKind(input.kind, renderContextBody(input.sources, input.pin)), 'utf8');
   const profile = evaluateContextProfile(input.taskClass, input.sources, fullL0Bytes, input.profileOverrides);
   const selectedSet = new Set(profile.selectedModules);
@@ -60,4 +60,4 @@ export function renderFocusedTaskAdapter(input: RenderFocusedTaskAdapterInput): 
   const content = renderForKind(input.kind, `${baseBody.trimEnd()}\n\n${toolFloorSection}`);
 
   return { content, profile, toolFloor };
-}
+};

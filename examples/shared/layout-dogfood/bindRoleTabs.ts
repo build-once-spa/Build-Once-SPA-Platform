@@ -3,12 +3,12 @@ import { parseRolePerspectiveId } from './presets.ts';
 import type { DogfoodRootLike, RolePerspectiveId } from './types.ts';
 
 /** Binds clicks, `<details>` toggle persistence, and roving keyboard focus for the 6-Role Switcher (`[data-role-tab]`). */
-export function bindRolePerspectiveTabs(
+export const bindRolePerspectiveTabs = (
   rootEl: DogfoodRootLike,
   onSelect: (id: RolePerspectiveId) => void,
   onFocusRestore?: (selector: string) => void,
   onToggleOpen?: (open: boolean) => void,
-): void {
+): void => {
   const disclosure = rootEl.querySelector<HTMLDetailsElement>('#role-perspectives');
   if (disclosure && onToggleOpen) {
     disclosure.addEventListener('toggle', () => {
@@ -55,4 +55,4 @@ export function bindRolePerspectiveTabs(
       onSelect(id);
     }
   });
-}
+};

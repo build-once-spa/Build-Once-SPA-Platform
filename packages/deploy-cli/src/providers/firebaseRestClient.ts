@@ -15,14 +15,14 @@ export type {
 } from './firebaseRestSupport.ts';
 
 /** Creates a dual-mode Firebase Hosting REST v1beta1 client (`FIREBASE_HOSTING_LIVE_URL` + keyless WIF token). */
-export function createFirebaseHostingRestClient(options: FirebaseRestClientOptions = {}) {
+export const createFirebaseHostingRestClient = (options: FirebaseRestClientOptions = {}) => {
   const envDefaults = resolveFirebaseEnvDefaults();
   const apiBase = (options.apiBaseUrl ?? envDefaults.apiBaseUrl).replace(/\/+$/, '');
   const token = options.accessToken ?? envDefaults.accessToken;
   const timeoutMs = options.timeoutMs ?? 15000;
   const fetchImpl: HostingFetchLike = options.fetchImpl ?? ((url, init) => fetch(url, init));
 
-  async function apiJson(method: string, endpoint: string, body?: Record<string, unknown>): Promise<unknown> {
+  const apiJson = async (method: string, endpoint: string, body?: Record<string, unknown>): Promise<unknown> => {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
     if (body) headers['Content-Type'] = 'application/json';
@@ -45,10 +45,10 @@ export function createFirebaseHostingRestClient(options: FirebaseRestClientOptio
 
     const parsed: unknown = text ? JSON.parse(text) : {};
     return parsed;
-  }
+  };
 
   return {
     ...createPreviewChannelOps(apiJson),
     ...createFirebaseDeployOps({ apiJson, token, timeoutMs, fetchImpl }),
   };
-}
+};

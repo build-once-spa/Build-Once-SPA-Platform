@@ -2,7 +2,7 @@ import type { DeliveryTransitionInput } from '../types/delivery.ts';
 import type { VerificationFloorEvaluation } from '../types/verification.ts';
 
 /** Renders the alert comment posted when post-deploy verification fails. */
-export function formatVerificationFailedComment(input: DeliveryTransitionInput): string {
+export const formatVerificationFailedComment = (input: DeliveryTransitionInput): string => {
   const tierLine = input.verificationTier
     ? [`- **Tier:** \`${input.verificationTier}\`${input.verifier ? ` (by \`${input.verifier}\`)` : ''}`]
     : [];
@@ -18,13 +18,13 @@ export function formatVerificationFailedComment(input: DeliveryTransitionInput):
     '',
     'This ticket has been automatically marked `delivery:verification-failed` (and reopened if closed) until a remediation PR passes live verification.',
   ].join('\n');
-}
+};
 
 /** Renders the confirmation comment posted when live verification satisfies the floor. */
-export function formatLiveVerifiedComment(
+export const formatLiveVerifiedComment = (
   input: DeliveryTransitionInput,
   evaluation?: VerificationFloorEvaluation,
-): string {
+): string => {
   const tierLine = evaluation
     ? [`- **Verification Floor (\`${evaluation.floor}\`):** passed \`${evaluation.passedTiers.join(', ')}\``]
     : [];
@@ -39,13 +39,13 @@ export function formatLiveVerifiedComment(
     '',
     'Post-deploy live verification succeeded; transitioning ticket to `delivery:live-verified` and closing.',
   ].join('\n');
-}
+};
 
 /** Renders the progress comment posted while awaiting remaining required verification tiers. */
-export function formatPendingTierComment(
+export const formatPendingTierComment = (
   input: DeliveryTransitionInput,
   evaluation: VerificationFloorEvaluation,
-): string {
+): string => {
   return [
     `### ⏳ Verification Tier Recorded (\`${evaluation.stage}\` · awaiting floor \`${evaluation.floor}\`)`,
     '',
@@ -56,4 +56,4 @@ export function formatPendingTierComment(
     '',
     'Ticket remains open in `delivery:merged-pending-prod` until all required verification tiers pass.',
   ].join('\n');
-}
+};

@@ -17,7 +17,7 @@ export const CALIBRATION_BINS = 10;
 const ESTIMATED_JS_ROW_BYTES = 144;
 
 /** Converts accumulated numeric arrays into the canonical PnlAggregationResult structure. */
-export function finalizePnlAggregation(
+export const finalizePnlAggregation = (
   matchedRows: number,
   totalPnlUsd: number,
   totalNotionalM: number,
@@ -28,7 +28,7 @@ export function finalizePnlAggregation(
   binRealSum: Float64Array,
   brierSum: number,
   logLossSum: number,
-): PnlAggregationResult {
+): PnlAggregationResult => {
   const intradaySeries: IntradayPnlBucket[] = [];
   let cumAmer = 0;
   let cumEmea = 0;
@@ -78,16 +78,16 @@ export function finalizePnlAggregation(
     logLoss: matchedRows > 0 ? logLossSum / matchedRows : 0,
     expectedCalibrationError: ece,
   };
-}
+};
 
 /** Runs real wall-clock timed iterations of naive row-loop vs. columnar TypedArray scans and verifies < 1e-6 parity. */
-export function runMeasuredBenchmark(
+export const runMeasuredBenchmark = (
   rows: ReadonlyArray<PnlTickRow>,
   store: ColumnarPnlStore,
   runNaive: (r: ReadonlyArray<PnlTickRow>) => PnlAggregationResult,
   runColumnar: (s: ColumnarPnlStore) => PnlAggregationResult,
   iterations: number = 8,
-): BenchmarkComparison {
+): BenchmarkComparison => {
   const safeIters = Math.max(1, Math.floor(iterations));
   const now = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -126,4 +126,4 @@ export function runMeasuredBenchmark(
     maxDeltaUsd,
     equivalent: maxDeltaUsd < 1e-6 && naiveResult.matchedRows === colResult.matchedRows,
   };
-}
+};

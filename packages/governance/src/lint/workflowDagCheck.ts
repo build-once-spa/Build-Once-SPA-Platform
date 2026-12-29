@@ -14,7 +14,7 @@ interface ParsedWorkflowJob {
   ifLine: string;
 }
 
-function parseWorkflowJobs(content: string): ParsedWorkflowJob[] {
+const parseWorkflowJobs = (content: string): ParsedWorkflowJob[] => {
   const jobs: ParsedWorkflowJob[] = [];
   let inJobs = false;
   let current: ParsedWorkflowJob | null = null;
@@ -38,14 +38,14 @@ function parseWorkflowJobs(content: string): ParsedWorkflowJob[] {
   }
 
   return jobs;
-}
+};
 
 /** Verifies deploy/publish workflow jobs declare `needs:` on prerequisite build/verify stages and fail closed. */
-export function checkWorkflowStageDag(
+export const checkWorkflowStageDag = (
   rootDir: string,
   allowedFiles: ReadonlySet<string>,
   policy: ResolvedLintStructureConfig,
-): string[] {
+): string[] => {
   if (!policy.workflowStageDag) return [];
 
   const wfDir = path.join(rootDir, '.github', 'workflows');
@@ -76,4 +76,4 @@ export function checkWorkflowStageDag(
   }
 
   return hits;
-}
+};

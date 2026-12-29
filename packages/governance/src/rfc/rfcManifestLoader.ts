@@ -15,19 +15,19 @@ export interface LoadedRfcManifest {
 }
 
 /** Returns true when `ref` matches a mutable branch ref rather than a pinned tag/SHA. */
-export function isFloatingGitRef(
+export const isFloatingGitRef = (
   ref: string,
   floatingRefs: readonly string[] = DEFAULT_GOVERNANCE_CONFIG.rfcScore.floatingRefs,
-): boolean {
+): boolean => {
   const lowered = ref.trim().toLowerCase();
   return floatingRefs.some((candidate) => candidate.toLowerCase() === lowered);
-}
+};
 
-async function fetchRemoteText(
+const fetchRemoteText = async (
   url: string,
   fetchImpl: RfcFetchLike,
   timeoutMs: number,
-): Promise<string> {
+): Promise<string> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -38,12 +38,12 @@ async function fetchRemoteText(
   } finally {
     clearTimeout(timer);
   }
-}
+};
 
 /** Loads an executable RFC manifest from a local path, remote GitHub raw URL, or bundled fallback. */
-export async function loadRfcManifest(
+export const loadRfcManifest = async (
   options: RfcScoreOptions,
-): Promise<LoadedRfcManifest> {
+): Promise<LoadedRfcManifest> => {
   const envFn = options.resolveEnv ?? readGovernanceEnv;
   const envSource = envFn('RFC_SOURCE');
   const explicitSource = options.rfcSource ?? envSource;
@@ -89,4 +89,4 @@ export async function loadRfcManifest(
       sourceMode: 'fallback',
     };
   }
-}
+};

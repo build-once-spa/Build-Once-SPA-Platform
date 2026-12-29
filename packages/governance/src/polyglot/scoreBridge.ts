@@ -6,11 +6,11 @@ import { resolveTargetSpec } from './targetMatrix.ts';
 import { evaluatePolyglotTyping } from './typingTopology.ts';
 
 /** Runs polyglot `[0, 1]` typing topology rules and ingests external SARIF 2.1.0 findings for `runRfcScore`. */
-export function evaluatePolyglotAndSarifFindings(
+export const evaluatePolyglotAndSarifFindings = (
   targetFiles: readonly string[],
   options: RfcScoreOptions,
   warnOnly: boolean,
-): { readonly findings: readonly RfcScoreFinding[]; readonly sarifFindingsCount: number } {
+): { readonly findings: readonly RfcScoreFinding[]; readonly sarifFindingsCount: number } => {
   const findings: RfcScoreFinding[] = [];
   const shouldRunPolyglot =
     options.typingStrictness !== undefined ||
@@ -40,4 +40,4 @@ export function evaluatePolyglotAndSarifFindings(
       : [];
 
   return { findings: [...findings, ...sarifFindings], sarifFindingsCount: sarifFindings.length };
-}
+};

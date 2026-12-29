@@ -6,9 +6,9 @@ import { createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
 /** Handles `build-once-gov render-checklist [--files a,b | --base origin/main] [--labels a,b] [--format markdown|json]`. */
-export async function handleRenderChecklist(
+export const handleRenderChecklist = async (
   event: GovernanceCliEvent,
-): Promise<GovernanceCliResponse> {
+): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(
     rootDir,
@@ -50,4 +50,4 @@ export async function handleRenderChecklist(
     200,
     rawText,
   );
-}
+};

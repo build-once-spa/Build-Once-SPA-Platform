@@ -11,11 +11,11 @@ import { getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function parseJsonRpcRequest(line: string): JsonRpcRequest | null {
+const parseJsonRpcRequest = (line: string): JsonRpcRequest | null => {
   const raw: unknown = JSON.parse(line);
   if (!isRecord(raw)) return null;
 
@@ -33,10 +33,10 @@ function parseJsonRpcRequest(line: string): JsonRpcRequest | null {
     ...(id === undefined ? {} : { id }),
     ...(params === undefined ? {} : { params }),
   };
-}
+};
 
 /** Creates the `build-once-gov mcp [--task-class <cls>] [--describe]` CLI handler. */
-export function createMcpCommandHandler(dispatch: GovMcpDispatcher) {
+export const createMcpCommandHandler = (dispatch: GovMcpDispatcher) => {
   return async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
     const rawClass = getOptionalFlag(event.flags, 'task-class') ?? 'code-and-unit-test';
     if (!isGovMcpTaskClass(rawClass)) {
@@ -95,4 +95,4 @@ export function createMcpCommandHandler(dispatch: GovMcpDispatcher) {
       body: { code: 200, type: 'OK', message: 'MCP stdio session ended' },
     };
   };
-}
+};

@@ -3,15 +3,15 @@ import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
 const ALLOWED_KEYS = new Set(['verbosity', 'delimiter', 'requireScriptLinks']);
 
-function invalidWorkLog(message: string): never {
+const invalidWorkLog: (message: string) => never = (message) => {
   throw new Error(`Invalid workLog config: ${message}`);
-}
+};
 
 /** Validates and merges the disjoint workLog setting (false | true | thin object) onto resolved defaults. */
-export function mergeWorkLogPolicy(
+export const mergeWorkLogPolicy = (
   base: ResolvedGovernanceConfig['workLog'],
   override?: GovernanceConfig['workLog'],
-): ResolvedGovernanceConfig['workLog'] {
+): ResolvedGovernanceConfig['workLog'] => {
   if (override === undefined) return base;
   const value: unknown = override;
 
@@ -46,4 +46,4 @@ export function mergeWorkLogPolicy(
     delimiter: rawDelimiter === undefined ? base.delimiter : rawDelimiter,
     requireScriptLinks: rawRequireLinks === undefined ? base.requireScriptLinks : rawRequireLinks,
   };
-}
+};

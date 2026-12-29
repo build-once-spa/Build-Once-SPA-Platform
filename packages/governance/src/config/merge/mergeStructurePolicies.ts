@@ -8,26 +8,26 @@ import type {
   ResolvedLintSpaSrcTopologyConfig,
 } from '../types/structurePolicy.ts';
 
-function dedupeStrings(base: readonly string[], override?: readonly string[]): readonly string[] {
+const dedupeStrings = (base: readonly string[], override?: readonly string[]): readonly string[] => {
   if (!override || override.length === 0) return base;
   return [...new Set([...base, ...override])];
-}
+};
 
-function mergeExemptions(
+const mergeExemptions = (
   base: readonly DirectoryLandingReadmeExemption[],
   override?: readonly DirectoryLandingReadmeExemption[],
-): readonly DirectoryLandingReadmeExemption[] {
+): readonly DirectoryLandingReadmeExemption[] => {
   if (!override || override.length === 0) return base;
   const byPath = new Map(base.map((entry) => [entry.path, entry]));
   for (const entry of override) byPath.set(entry.path, entry);
   return [...byPath.values()];
-}
+};
 
 /** Merges feature-first SPA src topology overrides (roots replace; allowlists union). */
-export function mergeSpaSrcTopologyConfig(
+export const mergeSpaSrcTopologyConfig = (
   base: ResolvedLintSpaSrcTopologyConfig,
   override?: LintSpaSrcTopologyConfig,
-): ResolvedLintSpaSrcTopologyConfig {
+): ResolvedLintSpaSrcTopologyConfig => {
   if (!override) return base;
 
   return {
@@ -36,13 +36,13 @@ export function mergeSpaSrcTopologyConfig(
     allowedRootDirs: dedupeStrings(base.allowedRootDirs, override.allowedRootDirs),
     allowedRootFiles: dedupeStrings(base.allowedRootFiles, override.allowedRootFiles),
   };
-}
+};
 
 /** Merges curated landing-README policy overrides (booleans toggle enabled; lists union). */
-export function mergeDirectoryLandingReadmesConfig(
+export const mergeDirectoryLandingReadmesConfig = (
   base: ResolvedLintDirectoryLandingReadmesConfig,
   override?: boolean | LintDirectoryLandingReadmesConfig,
-): ResolvedLintDirectoryLandingReadmesConfig {
+): ResolvedLintDirectoryLandingReadmesConfig => {
   if (override === undefined) return base;
   if (typeof override === 'boolean') return { ...base, enabled: override };
 
@@ -53,13 +53,13 @@ export function mergeDirectoryLandingReadmesConfig(
     excludeDirs: dedupeStrings(base.excludeDirs, override.excludeDirs),
     exemptions: mergeExemptions(base.exemptions, override.exemptions),
   };
-}
+};
 
 /** Merges workspace dependency-depth overrides (scalars replace; excludePackages unions). */
-export function mergeDependencyDepthConfig(
+export const mergeDependencyDepthConfig = (
   base: ResolvedLintDependencyDepthConfig,
   override?: LintDependencyDepthConfig,
-): ResolvedLintDependencyDepthConfig {
+): ResolvedLintDependencyDepthConfig => {
   if (!override) return base;
   const scope = override.scope ?? base.scope;
 
@@ -71,13 +71,13 @@ export function mergeDependencyDepthConfig(
     maxDepth: override.maxDepth ?? base.maxDepth,
     excludePackages: dedupeStrings(base.excludePackages, override.excludePackages),
   };
-}
+};
 
 /** Merges 3-class `runtimeEngines` overrides (booleans toggle enabled; allowlists union). */
-export function mergeRuntimeEnginesConfig(
+export const mergeRuntimeEnginesConfig = (
   base: ResolvedRuntimeEnginesPolicyConfig,
   override?: boolean | RuntimeEnginesPolicyConfig,
-): ResolvedRuntimeEnginesPolicyConfig {
+): ResolvedRuntimeEnginesPolicyConfig => {
   if (override === undefined) return base;
   if (typeof override === 'boolean') return { ...base, enabled: override };
 
@@ -88,4 +88,4 @@ export function mergeRuntimeEnginesConfig(
     minCliNodeRange: override.minCliNodeRange ?? base.minCliNodeRange,
     classAAllowEnginesPackages: dedupeStrings(base.classAAllowEnginesPackages, override.classAAllowEnginesPackages),
   };
-}
+};

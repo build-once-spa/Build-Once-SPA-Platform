@@ -2,13 +2,13 @@ import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import type { RolePerspectiveId, RolePerspectiveTab } from './types.ts';
 
 /** Renders the top-of-page collapsed-by-default expandable 6-Role Stakeholder Deep Dive (`RFC-005 §4.4`) with all 6 light-DOM `[role="tab"]` buttons. */
-export function renderRolePerspectiveSection(
+export const renderRolePerspectiveSection = (
   tabs: ReadonlyArray<RolePerspectiveTab>,
   activeId: RolePerspectiveId,
   sectionTitle: string,
   sectionSubtitle: string,
   isOpen = false,
-): string {
+): string => {
   const active = tabs.find((t) => t.id === activeId) ?? tabs[0];
   if (!active) return '';
 
@@ -56,4 +56,4 @@ export function renderRolePerspectiveSection(
         </div>
       </div>
     </details>`;
-}
+};

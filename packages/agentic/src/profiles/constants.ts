@@ -11,9 +11,9 @@ export const CANONICAL_TASK_CLASSES: readonly AgenticTaskClass[] = [
 ] as const;
 
 /** Type guard verifying that an arbitrary string is one of the six canonical task classes. */
-export function isAgenticTaskClass(value: string): value is AgenticTaskClass {
+export const isAgenticTaskClass = (value: string): value is AgenticTaskClass => {
   return CANONICAL_TASK_CLASSES.some((taskClass) => taskClass === value);
-}
+};
 
 /** Built-in RFC-007 §2 focused context profiles selecting only task-relevant L2 modules. */
 export const DEFAULT_CONTEXT_PROFILES: Readonly<Record<AgenticTaskClass, ContextProfileSpec>> = {

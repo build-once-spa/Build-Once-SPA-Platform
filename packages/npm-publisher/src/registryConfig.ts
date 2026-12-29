@@ -13,7 +13,7 @@ import type {
 
 export { DEFAULT_NPM_REGISTRY_URL };
 
-export function normalizeRegistryUrl(rawUrl?: string): string {
+export const normalizeRegistryUrl = (rawUrl?: string): string => {
   const trimmed = String(rawUrl || DEFAULT_NPM_REGISTRY_URL).trim();
   const parsed = new URL(trimmed);
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
@@ -23,22 +23,22 @@ export function normalizeRegistryUrl(rawUrl?: string): string {
     ? parsed.pathname
     : `${parsed.pathname}/`;
   return `${parsed.origin}${normalizedPath}`;
-}
+};
 
-export function normalizeScope(scope?: string | null): string | null {
+export const normalizeScope = (scope?: string | null): string | null => {
   if (!scope) return null;
   const trimmed = String(scope).trim();
   if (!trimmed) return null;
   return trimmed.startsWith('@') ? trimmed : `@${trimmed}`;
-}
+};
 
 /**
  * Builds an immutable registry configuration accepting explicit overrides or
  * environment variables (`NPM_REGISTRY_URL`, `NPM_PUBLISH_SCOPE`, `NPM_PUBLISH_TAG`).
  */
-export function createRegistryConfig(
+export const createRegistryConfig = (
   options: CreateRegistryConfigOptions = {},
-): NpmRegistryConfig {
+): NpmRegistryConfig => {
   const env = options.env ?? resolvePublisherProcessEnv();
   const registryUrl = normalizeRegistryUrl(
     options.registryUrl || env['NPM_REGISTRY_URL'] || DEFAULT_NPM_REGISTRY_URL,
@@ -64,13 +64,13 @@ export function createRegistryConfig(
     provenance,
     provenanceMode,
   });
-}
+};
 
 /**
  * Renders an `.npmrc` file referencing an injectable registry URL and
  * an environment-variable auth token placeholder (never writing raw secrets).
  */
-export function renderNpmrc(config: NpmRegistryConfig): string {
+export const renderNpmrc = (config: NpmRegistryConfig): string => {
   const parsed = new URL(config.registryUrl);
   const hostAndPath = `//${parsed.host}${parsed.pathname}`;
   const lines: string[] = [];
@@ -84,19 +84,19 @@ export function renderNpmrc(config: NpmRegistryConfig): string {
   lines.push('always-auth=true');
 
   return `${lines.join('\n')}\n`;
-}
+};
 
 /**
  * Queries an injected npm registry for whether `name@version` already exists
  * so repeated CI runs skip already-published versions idempotently.
  */
-export async function checkPackageVersionExists(options: {
+export const checkPackageVersionExists = async (options: {
   name: string;
   version: string;
   registry: NpmRegistryConfig;
   fetchImpl?: FetchLike;
   authToken?: string | null;
-}): Promise<{ exists: boolean; status: number }> {
+}): Promise<{ exists: boolean; status: number }> => {
   const { name, version, registry, authToken } = options;
   const fetchFn: FetchLike =
     options.fetchImpl ?? ((u, init) => globalThis.fetch(u, init));
@@ -128,4 +128,4 @@ export async function checkPackageVersionExists(options: {
     typeof versions === 'object' && versions !== null && version in versions,
   );
   return { exists, status: res.status };
-}
+};

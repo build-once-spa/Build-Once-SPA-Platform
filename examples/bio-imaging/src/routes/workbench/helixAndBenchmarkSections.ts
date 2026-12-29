@@ -5,11 +5,11 @@ import type { BioNetworkProof, Dna2BitBenchmarkResult, PointMutationReport } fro
 import { escapeBioHtml } from '#bio/features/imaging/index';
 
 /** Renders Section 2: Interactive 3D B-DNA Double Helix + Point-Mutation Lab. */
-export function renderHelixAndMutationSection(
+export const renderHelixAndMutationSection = (
   mutation: PointMutationReport,
   activePresetId: string,
   helixBackend: 'webgl' | 'canvas-2d',
-): string {
+): string => {
   const codons = translateMrna(transcribeToMrna(mutation.mutatedDna));
   const badgeLabel =
     mutation.kind === 'none'
@@ -63,25 +63,25 @@ export function renderHelixAndMutationSection(
         </div>
       </div>
     </section>`;
-}
+};
 
 /** Renders the in-place update cards for the 100K-base DNA benchmark metrics. */
-export function renderDnaBenchmarkMetricCards(bench: Dna2BitBenchmarkResult): string {
+export const renderDnaBenchmarkMetricCards = (bench: Dna2BitBenchmarkResult): string => {
   return `
         <div class="kv-box metric-card readout"><span class="kv-label"><span>Exact Memory Reduction</span><span class="readout-tag">READOUT</span></span><span class="kv-val bio-good">${(bench.asciiBytes / 1000).toFixed(0)} KB → ${(bench.packedBytes / 1000).toFixed(0)} KB (${bench.compressionRatio.toFixed(2)}×)</span></div>
         <div class="kv-box metric-card readout"><span class="kv-label"><span>Naive ASCII Scan (${bench.motif})</span><span class="readout-tag">READOUT</span></span><span class="kv-val">${bench.asciiMs.toFixed(2)} ms (${bench.asciiMatches} hits)</span></div>
         <div class="kv-box metric-card readout"><span class="kv-label"><span>2-Bit Packed Bitwise Scan</span><span class="readout-tag">READOUT</span></span><span class="kv-val bio-good">${bench.packedMs.toFixed(2)} ms (${bench.speedupFactor.toFixed(2)}×)</span></div>
         <div class="kv-box metric-card readout"><span class="kv-label"><span>Roundtrip &amp; Match Parity</span><span class="readout-tag">READOUT</span></span><span class="kv-val bio-good">${bench.roundtripExact && bench.matchesExact ? 'EXACT 100%' : 'MISMATCH'} · CRC ${bench.crc32Hex}</span></div>`;
-}
+};
 
 /** Renders Section 3: 100,000-Base Speed & Memory Race + Live Build-Once Subpath Proof. */
-export function renderBenchmarkAndProofSection(
+export const renderBenchmarkAndProofSection = (
   bench: Dna2BitBenchmarkResult,
   proof: BioNetworkProof,
   browserPathname: string,
   versionSha: string,
   benchmarkRunStamp?: ActionRunStamp | null,
-): string {
+): string => {
   const rerun = Boolean(benchmarkRunStamp);
   const benchmarkStatus = actionStatusView(benchmarkRunStamp);
 
@@ -108,4 +108,4 @@ export function renderBenchmarkAndProofSection(
         </div>
       </div>
     </section>`;
-}
+};

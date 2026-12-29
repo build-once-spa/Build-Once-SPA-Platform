@@ -8,20 +8,20 @@ import type { AiContextSettings, ContextFinding, RfcPin } from './types.ts';
 export type ManifestLoader = (options: Parameters<typeof loadRfcManifest>[0]) => ReturnType<typeof loadRfcManifest>;
 
 /** Derives a deterministic pin (manifest version + sorted RFC ids) from a loaded manifest. */
-export function pinFromManifest(manifest: RfcManifest, fallbackVersion: string): RfcPin {
+export const pinFromManifest = (manifest: RfcManifest, fallbackVersion: string): RfcPin => {
   const rfcs = [...new Set(manifest.rules.map((rule) => rule.rfc))].sort();
   const version = manifest.version && manifest.version !== 'unknown' ? manifest.version : fallbackVersion;
 
   return { manifestVersion: version, rfcs };
-}
+};
 
 /** Resolves the RFC pin using the same repo/ref/offline-fallback (FM-4) rules as `rfc-score`. */
-export async function resolveRfcPin(
+export const resolveRfcPin = async (
   rootDir: string,
   settings: AiContextSettings,
   rfcScoreRef: string,
   load: ManifestLoader = loadRfcManifest,
-): Promise<RfcPin> {
+): Promise<RfcPin> => {
   const ref = settings.rfc.ref ?? rfcScoreRef;
   const source = settings.rfc.manifestPath;
 
@@ -36,17 +36,17 @@ export async function resolveRfcPin(
   if (loaded.sourceMode === 'fallback') return { manifestVersion: ref, rfcs: pinFromManifest(loaded.manifest, ref).rfcs };
 
   return pinFromManifest(loaded.manifest, ref);
-}
+};
 
 const PIN_MARKER_RE = /<!-- rfc-pin: manifest=(\S+) -->/;
 
 /** Verifies single-source RFC pin consistency across config (`rfcScore.rfcRef` vs `aiContext.rfc.ref`) and generated adapters. */
-export function checkRfcPinConsistency(input: {
+export const checkRfcPinConsistency = (input: {
   readonly rootDir: string;
   readonly settings: AiContextSettings;
   readonly rfcScoreRef: string;
   readonly expectedPin?: string;
-}): ContextFinding[] {
+}): ContextFinding[] => {
   const findings: ContextFinding[] = [];
   const configuredRfcRef = input.settings.rfc.ref;
   if (configuredRfcRef && configuredRfcRef !== input.rfcScoreRef) {
@@ -89,4 +89,4 @@ export function checkRfcPinConsistency(input: {
   }
 
   return findings;
-}
+};

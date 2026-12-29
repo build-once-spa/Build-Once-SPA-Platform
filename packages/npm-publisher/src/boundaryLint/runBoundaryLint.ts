@@ -7,10 +7,10 @@ import type { BoundaryLintOptions, WorkspaceBoundaryLintReport } from './types.t
 export const BOUNDARY_LINT_SCHEMA_VERSION = '1.0' as const;
 
 /** Runs explicit export-map, deep-import, and `npm pack --dry-run` tarball audits across a packages directory. */
-export async function runWorkspaceBoundaryLint(
+export const runWorkspaceBoundaryLint = async (
   packagesDir: string,
   options: BoundaryLintOptions = {},
-): Promise<WorkspaceBoundaryLintReport> {
+): Promise<WorkspaceBoundaryLintReport> => {
   const discovered = await discoverPublishablePackages(packagesDir);
   const sorted = topologicalSortPackages(discovered);
   const results: Array<{
@@ -54,4 +54,4 @@ export async function runWorkspaceBoundaryLint(
     packagesChecked: results.length,
     results,
   });
-}
+};

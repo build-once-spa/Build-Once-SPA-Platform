@@ -17,14 +17,14 @@ import type {
 export { HANDOFF_TOOL_ALIASES, HANDOFF_TOOL_SPECS, isHandoffToolAlias };
 
 /** Computes a deterministic 12-character hex Turn-1 `CONTEXT_ECHO` digest (`RFC-006 §2.4`). */
-export function computeContextEchoDigest(payload: {
+export const computeContextEchoDigest = (payload: {
   readonly toolAlias: HandoffToolAlias;
   readonly taskClass: string;
   readonly dataClassification: string;
   readonly selectedModules: readonly string[];
   readonly allowedCapabilities: readonly string[];
   readonly ledgerMarkdown: string;
-}): string {
+}): string => {
   const canonical = JSON.stringify({
     tool: payload.toolAlias,
     taskClass: payload.taskClass,
@@ -35,10 +35,10 @@ export function computeContextEchoDigest(payload: {
   });
 
   return crypto.createHash('sha256').update(canonical).digest('hex').slice(0, 12);
-}
+};
 
 /** Verifies that a receiving agent's Turn-1 output echoes the exact expected `CONTEXT_ECHO` digest. */
-export function verifyContextEcho(echoText: string, expectedDigest: string): ContextEchoVerification {
+export const verifyContextEcho = (echoText: string, expectedDigest: string): ContextEchoVerification => {
   const normalizedExpected = expectedDigest.trim().toLowerCase();
   const match = /\bCONTEXT_ECHO\s*[:=]\s*([0-9a-f]{12})\b/i.exec(echoText);
   const foundDigest = match?.[1]?.toLowerCase() ?? null;
@@ -60,10 +60,10 @@ export function verifyContextEcho(echoText: string, expectedDigest: string): Con
       ? `CONTEXT_ECHO mismatch: expected ${normalizedExpected}, received ${foundDigest}.`
       : `Missing "CONTEXT_ECHO: ${normalizedExpected}" in Turn-1 response.`,
   };
-}
+};
 
 /** Builds a privacy-checked, tool-tailored handoff packet with focused modules, tool floor, and Turn-1 Context Echo. */
-export function buildMultiToolHandoff(input: MultiToolHandoffInput): MultiToolHandoffResult {
+export const buildMultiToolHandoff = (input: MultiToolHandoffInput): MultiToolHandoffResult => {
   const tool = HANDOFF_TOOL_SPECS[input.to];
   const fallbackTarget = DEFAULT_AGENT_TARGETS[0];
   if (!fallbackTarget) {
@@ -129,4 +129,4 @@ export function buildMultiToolHandoff(input: MultiToolHandoffInput): MultiToolHa
     handoffLedgerPath: input.handoffLedgerPath,
     resumePrompt,
   };
-}
+};

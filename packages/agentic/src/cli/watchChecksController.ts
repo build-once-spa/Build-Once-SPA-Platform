@@ -2,17 +2,17 @@ import type { WatchChecksResult } from '../watch/types.ts';
 import { createGhCommandRunner, watchPullRequestChecks } from '../watch/watchChecks.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
-function getStringFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getStringFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
-function isPresentFlag(flags: AgenticCliFlags, key: string): boolean {
+const isPresentFlag = (flags: AgenticCliFlags, key: string): boolean => {
   const value = flags[key];
   return value === true || value === 'true' || value === '1';
-}
+};
 
-function formatText(result: WatchChecksResult, compact: boolean): string {
+const formatText = (result: WatchChecksResult, compact: boolean): string => {
   if (result.ok) {
     return compact
       ? `CHECKS PASS ${result.repo}#${result.pr} checks=${result.checks.length}`
@@ -33,10 +33,10 @@ function formatText(result: WatchChecksResult, compact: boolean): string {
   ];
   if (result.diagnostics) lines.push('Diagnostics:', result.diagnostics);
   return lines.join('\n');
-}
+};
 
 /** Handles `build-once-agentic watch-checks --repo <owner/repo> --pr <N> [--fail-fast] [--adaptive] [--compact] [--json]`. */
-export async function handleAgenticWatchChecks(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+export const handleAgenticWatchChecks = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const repo = getStringFlag(event.flags, 'repo');
   const prRaw = getStringFlag(event.flags, 'pr');
 
@@ -97,4 +97,4 @@ export async function handleAgenticWatchChecks(event: AgenticCliEvent): Promise<
       },
     };
   }
-}
+};

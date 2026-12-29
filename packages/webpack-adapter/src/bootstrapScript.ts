@@ -11,16 +11,16 @@ import type { BuildOnceSpaWebpackPluginOptions } from './types.ts';
 export const DEFAULT_WEBPACK_RESOLVER_GLOBAL = '__BUILD_ONCE_RESOLVE_ASSET__';
 
 /** Validates that a configured global identifier is a safe JavaScript identifier. */
-export function assertSafeWebpackIdentifier(name: string): string {
+export const assertSafeWebpackIdentifier = (name: string): string => {
   if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)) {
     throw new Error(
       `Invalid resolverGlobalName "${name}": must be a valid JavaScript identifier.`,
     );
   }
   return name;
-}
+};
 
-function serializeMountPatterns(patterns: readonly BasePathPattern[]): string {
+const serializeMountPatterns = (patterns: readonly BasePathPattern[]): string => {
   const entries = patterns.map((pattern) => {
     if (typeof pattern === 'string') {
       return JSON.stringify({ kind: 'prefix', value: normalizeBasePath(pattern) });
@@ -32,16 +32,16 @@ function serializeMountPatterns(patterns: readonly BasePathPattern[]): string {
     });
   });
   return `[${entries.join(',')}]`;
-}
+};
 
 /**
  * Generates an ES5/ES2017-compatible synchronous `<head>` bootstrap script
  * that sets `window.__BUILD_ONCE_BASE_PATH__`, `window.__webpack_public_path__`,
  * `window[resolverGlobalName]`, and `<base href>` before Webpack chunks run.
  */
-export function createWebpackRuntimeBootstrapScript(
+export const createWebpackRuntimeBootstrapScript = (
   options: BuildOnceSpaWebpackPluginOptions = {},
-): string {
+): string => {
   const resolverName = assertSafeWebpackIdentifier(
     options.resolverGlobalName ?? DEFAULT_WEBPACK_RESOLVER_GLOBAL,
   );
@@ -136,4 +136,4 @@ export function createWebpackRuntimeBootstrapScript(
     }
   }
 })();`;
-}
+};

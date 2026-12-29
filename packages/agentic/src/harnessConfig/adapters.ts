@@ -88,12 +88,12 @@ export const BUILTIN_HARNESS_DESCRIPTORS: readonly HarnessDescriptor[] = [
   },
 ];
 
-function isAdapterInstance(value: HarnessConfigAdapter | HarnessDescriptor): value is HarnessConfigAdapter {
+const isAdapterInstance = (value: HarnessConfigAdapter | HarnessDescriptor): value is HarnessConfigAdapter => {
   return 'descriptor' in value && typeof value.resolveConfigPath === 'function';
-}
+};
 
 /** Wraps a `HarnessDescriptor` into a polymorphic `HarnessConfigAdapter`. */
-export function createHarnessConfigAdapter(descriptor: HarnessDescriptor): HarnessConfigAdapter {
+export const createHarnessConfigAdapter = (descriptor: HarnessDescriptor): HarnessConfigAdapter => {
   return {
     descriptor,
     resolveConfigPath: (homeDir: string, configPathOverride?: string) =>
@@ -103,13 +103,13 @@ export function createHarnessConfigAdapter(descriptor: HarnessDescriptor): Harne
       path.resolve(projectDir, descriptor.projectSkillsDir ?? descriptor.skillsDir),
     isProtectedPath: (targetPath: string) => isProtectedHarnessSettingsPath(targetPath, descriptor.protectedPaths),
   };
-}
+};
 
 /** Creates an extensible registry of harness config adapters (defaults to built-in harnesses). */
-export function createHarnessConfigRegistry(
+export const createHarnessConfigRegistry = (
   initial: readonly (HarnessConfigAdapter | HarnessDescriptor)[] = BUILTIN_HARNESS_DESCRIPTORS,
   options: { readonly immutable?: boolean } = {},
-): HarnessConfigRegistry {
+): HarnessConfigRegistry => {
   const entries = new Map<string, HarnessConfigAdapter>();
   for (const item of initial) {
     const adapter = isAdapterInstance(item) ? item : createHarnessConfigAdapter(item);
@@ -134,7 +134,7 @@ export function createHarnessConfigRegistry(
   };
 
   return registry;
-}
+};
 
 /** Immutable default registry pre-populated with all 7 built-in coding harnesses. */
 export const DEFAULT_HARNESS_CONFIG_REGISTRY: HarnessConfigRegistry = createHarnessConfigRegistry(

@@ -9,9 +9,9 @@ import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts
 import { buildTrackerAdapter } from './prCheckController.ts';
 
 /** Handles `build-once-gov audit-ticket-drift` across target repositories. */
-export async function handleAuditTicketDrift(
+export const handleAuditTicketDrift = async (
   event: GovernanceCliEvent,
-): Promise<GovernanceCliResponse> {
+): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const repos = getCsvFlag(event.flags, 'repos') ?? [];
   if (repos.length === 0) {
@@ -48,12 +48,12 @@ export async function handleAuditTicketDrift(
   }
 
   return createGovSuccess('Zero ticket drift anomalies detected', report, 200, rawText);
-}
+};
 
 /** Audits repositories for uniform `delete_branch_on_merge=true` and `Protect main` ruleset hygiene (`PM-004`). */
-export async function handleAuditRepoHygiene(
+export const handleAuditRepoHygiene = async (
   event: GovernanceCliEvent,
-): Promise<GovernanceCliResponse> {
+): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const repos = getCsvFlag(event.flags, 'repos') ?? [];
   if (repos.length === 0) {
@@ -95,4 +95,4 @@ export async function handleAuditRepoHygiene(
   }
 
   return createGovSuccess(`Repo hygiene verified across ${report.reposChecked} repo(s)`, report, 200, rawText);
-}
+};

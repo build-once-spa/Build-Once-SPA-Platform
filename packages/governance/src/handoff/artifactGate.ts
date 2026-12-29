@@ -32,10 +32,10 @@ export interface HandoffArtifactGateResult {
 export const HANDOFF_ARTIFACT_TEMPLATE = renderHandoffArtifactTemplate();
 
 /** Validates persisted merge-queue and/or method-provenance handoff artifacts deterministically. */
-export function validateHandoffArtifacts(
+export const validateHandoffArtifacts = (
   markdown: string,
   options: HandoffArtifactGateOptions = {},
-): HandoffArtifactGateResult {
+): HandoffArtifactGateResult => {
   const requirement = options.require ?? 'all';
   const findings: HandoffGateFinding[] = [];
 
@@ -62,4 +62,4 @@ export function validateHandoffArtifacts(
       provenance: requirement === 'merge-queue' ? 'skipped' : (provenanceFindings.length === 0 ? 'pass' : 'fail'),
     },
   };
-}
+};

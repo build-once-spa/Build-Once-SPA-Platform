@@ -11,17 +11,17 @@ import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './typ
 
 const SUBCOMMANDS = ['record', 'summary', 'pr-summary'] as const;
 
-function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
-function errRes(statusCode: number, exitCode: number, type: string, message: string): AgenticCliResponse {
+const errRes = (statusCode: number, exitCode: number, type: string, message: string): AgenticCliResponse => {
   return { statusCode, ok: false, exitCode, body: { code: statusCode, type, message } };
-}
+};
 
 /** Handles `build-once-agentic observe <record|summary|pr-summary> [flags]`. */
-export async function handleAgenticObserve(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+export const handleAgenticObserve = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const sub = event.args?.[0];
   if (!sub || !SUBCOMMANDS.some((item) => item === sub)) {
     return errRes(400, 2, 'USAGE_ERROR', `Usage: build-once-agentic observe <${SUBCOMMANDS.join('|')}> [flags]`);
@@ -75,4 +75,4 @@ export async function handleAgenticObserve(event: AgenticCliEvent): Promise<Agen
     if (err instanceof TelemetryValidationError) return errRes(422, 1, err.code, err.message);
     return errRes(400, 2, 'USAGE_ERROR', err instanceof Error ? err.message : String(err));
   }
-}
+};

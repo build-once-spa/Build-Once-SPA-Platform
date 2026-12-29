@@ -48,7 +48,7 @@ export interface RepoQualityContractResult {
 }
 
 /** Renders a provider-neutral live preview status comment for a GitHub PR or GitLab MR. */
-export function renderChangesetPreviewComment(input: RenderChangesetCommentInput): string {
+export const renderChangesetPreviewComment = (input: RenderChangesetCommentInput): string => {
   const retentionDays = input.retentionDays ?? DEFAULT_PR_POLICY.previewRetentionDays;
   const retentionMechanism = input.retentionMechanism ?? 'configured storage lifecycle policy';
   const marker = input.commentMarker ?? CHANGESET_COMMENT_MARKER;
@@ -76,17 +76,17 @@ export function renderChangesetPreviewComment(input: RenderChangesetCommentInput
     statusLine,
     `- **Retention:** Automatically expires ${retentionDays} days after last update via ${retentionMechanism}.`,
   ].join('\n');
-}
+};
 
 /** @deprecated Use `renderChangesetPreviewComment` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
-export function renderPrPreviewComment(input: RenderPrCommentInput): string {
+export const renderPrPreviewComment = (input: RenderPrCommentInput): string => {
   return renderChangesetPreviewComment(input);
-}
+};
 
-export function validatePrTemplateContent(
+export const validatePrTemplateContent = (
   markdown: string,
   requiredSections: readonly string[] = REQUIRED_PR_TEMPLATE_SECTIONS,
-): PrTemplateValidationResult {
+): PrTemplateValidationResult => {
   const missingSections = requiredSections.filter((section) => {
     const escaped = section.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const headingPattern = new RegExp(`^##\\s+${escaped}`, 'mi');
@@ -97,12 +97,12 @@ export function validatePrTemplateContent(
     ok: missingSections.length === 0,
     missingSections,
   };
-}
+};
 
-export async function checkRepoQualityContract(
+export const checkRepoQualityContract = async (
   repoRoot: string,
   options: RepoQualityContractOptions = {},
-): Promise<RepoQualityContractResult> {
+): Promise<RepoQualityContractResult> => {
   const templatePaths = options.templatePaths ?? DEFAULT_PR_POLICY.templatePaths;
   const requiredSections = options.requiredTemplateSections ?? REQUIRED_PR_TEMPLATE_SECTIONS;
 
@@ -123,4 +123,4 @@ export async function checkRepoQualityContract(
     templatePath: path.join(repoRoot, templatePaths[0] ?? '.github/PULL_REQUEST_TEMPLATE.md'),
     missingSections: [...requiredSections],
   };
-}
+};

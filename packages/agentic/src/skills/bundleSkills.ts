@@ -7,16 +7,16 @@ import type { BundledSkillEntry, BundledSkillsManifest } from './types.ts';
 export const AGENTIC_SKILLS_DIR = fileURLToPath(new URL('../../skills', import.meta.url));
 
 /** Resolves the bundled skills root directory and fails fast if packaging omitted it. */
-export function resolveBundledSkillsDir(): string {
+export const resolveBundledSkillsDir = (): string => {
   if (!existsSync(AGENTIC_SKILLS_DIR)) {
     throw new Error(`Bundled skills directory missing at ${AGENTIC_SKILLS_DIR}.`);
   }
 
   return AGENTIC_SKILLS_DIR;
-}
+};
 
 /** Reads and validates the bundled `skills/manifest.json` catalog. */
-export function loadBundledSkillsManifest(skillsDir = resolveBundledSkillsDir()): BundledSkillsManifest {
+export const loadBundledSkillsManifest = (skillsDir = resolveBundledSkillsDir()): BundledSkillsManifest => {
   const manifestPath = join(skillsDir, 'manifest.json');
   if (!existsSync(manifestPath)) {
     throw new Error(`Bundled skills manifest missing at ${manifestPath}.`);
@@ -28,9 +28,9 @@ export function loadBundledSkillsManifest(skillsDir = resolveBundledSkillsDir())
   }
 
   return parsed;
-}
+};
 
-function isManifestObject(value: unknown): value is BundledSkillsManifest {
+const isManifestObject = (value: unknown): value is BundledSkillsManifest => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   return (
     'schemaVersion' in value && typeof value.schemaVersion === 'string' &&
@@ -38,9 +38,9 @@ function isManifestObject(value: unknown): value is BundledSkillsManifest {
     'name' in value && typeof value.name === 'string' &&
     'skills' in value && Array.isArray(value.skills)
   );
-}
+};
 
 /** Returns all bundled skill entries ordered by manifest declaration. */
-export function listBundledSkills(skillsDir = resolveBundledSkillsDir()): readonly BundledSkillEntry[] {
+export const listBundledSkills = (skillsDir = resolveBundledSkillsDir()): readonly BundledSkillEntry[] => {
   return loadBundledSkillsManifest(skillsDir).skills;
-}
+};

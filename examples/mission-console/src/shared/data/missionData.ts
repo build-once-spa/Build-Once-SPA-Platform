@@ -33,24 +33,24 @@ export const FMV_FPS = 24;
 export const FMV_FRAME_STEP_SEC = 1 / FMV_FPS;
 
 /** Computes avoided rebuilds and blended engineering/ATO-review savings from the ROI sliders. */
-export function computeDefenseRoi(calcEnclaves: number, calcReleasesPerMonth: number): {
+export const computeDefenseRoi = (calcEnclaves: number, calcReleasesPerMonth: number): {
   readonly avoidedRebuildsYr: number;
   readonly savedHoursYr: number;
   readonly savedDollarsYr: number;
-} {
+} => {
   const avoidedRebuildsYr = Math.max(1, calcEnclaves - 1) * calcReleasesPerMonth * 12;
   const savedHoursYr = Math.round(avoidedRebuildsYr * 1.4);
   return { avoidedRebuildsYr, savedHoursYr, savedDollarsYr: savedHoursYr * 135 };
-}
+};
 
 /** Synthesizes deterministic flight-test telemetry values synchronized to playback time. */
-export function computeTelemetryAtTime(timeSec: number): {
+export const computeTelemetryAtTime = (timeSec: number): {
   altitudeFt: number;
   airspeedKts: number;
   pitchDeg: string;
   rollDeg: string;
   frameNum: number;
-} {
+} => {
   const t = Math.max(0, Number(timeSec) || 0);
 
   return {
@@ -60,7 +60,7 @@ export function computeTelemetryAtTime(timeSec: number): {
     rollDeg: (Math.sin(t * 0.4) * 11.5).toFixed(1),
     frameNum: Math.floor(t * FMV_FPS),
   };
-}
+};
 
 export const ENCLAVE_PROFILES: ReadonlyArray<EnclaveTargetProfile> = Object.freeze([
   {

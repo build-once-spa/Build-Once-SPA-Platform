@@ -34,11 +34,11 @@ export interface BuildPublishPlanOptions extends CreateRegistryConfigOptions {
  * Rewrites local `file:` dependency specs in a package manifest to exact semver
  * ranges when preparing packages for publishing to a real npm registry.
  */
-export function rewriteFileDepsForPublish(
+export const rewriteFileDepsForPublish = (
   manifest: PackageManifestLike,
   knownVersions: Readonly<Record<string, string>>,
   rangePrefix: '^' | '' = '^',
-): PackageManifestLike {
+): PackageManifestLike => {
   const rewriteMap = (
     deps?: Record<string, string>,
   ): Record<string, string> | undefined => {
@@ -62,15 +62,15 @@ export function rewriteFileDepsForPublish(
     ...(nextDependencies !== undefined ? { dependencies: nextDependencies } : {}),
     ...(nextPeerDependencies !== undefined ? { peerDependencies: nextPeerDependencies } : {}),
   };
-}
+};
 
 /**
  * Discovers publishable packages, sorts them topologically, validates build outputs,
  * and checks the injected registry to produce an idempotent `PublishPlan`.
  */
-export async function buildPublishPlan(
+export const buildPublishPlan = async (
   options: BuildPublishPlanOptions,
-): Promise<PublishPlan> {
+): Promise<PublishPlan> => {
   const registry = createRegistryConfig(options);
   const discovered = await discoverPublishablePackages(options.packagesDir);
   const sorted = topologicalSortPackages(discovered);
@@ -145,4 +145,4 @@ export async function buildPublishPlan(
     entries,
     counts: { total: entries.length, publish: publishCount, skipExisting: skipExistingCount, invalid: invalidCount },
   });
-}
+};

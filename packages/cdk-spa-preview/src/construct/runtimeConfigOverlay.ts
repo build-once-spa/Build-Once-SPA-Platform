@@ -30,7 +30,7 @@ const SECRET_VALUE_PATTERNS: readonly RegExp[] = [
   /(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp|https?):\/\/[^/\s:@]+:[^/\s@]+@/i,
 ];
 
-function assertCleanValues(values: Readonly<Record<string, string>>): Record<string, string> {
+const assertCleanValues = (values: Readonly<Record<string, string>>): Record<string, string> => {
   const sorted: Record<string, string> = {};
 
   for (const key of Object.keys(values).sort()) {
@@ -48,21 +48,21 @@ function assertCleanValues(values: Readonly<Record<string, string>>): Record<str
   }
 
   return sorted;
-}
+};
 
-function canonicalPayload(
+const canonicalPayload = (
   schemaVersion: string,
   environment: string,
   issuedAt: string,
   values: Readonly<Record<string, string>>,
-): string {
+): string => {
   return JSON.stringify({ schemaVersion, environment, issuedAt, values });
-}
+};
 
 /** Builds a signed, schema-versioned runtime-config overlay JSON artifact with no-secret guards. */
-export function createSignedRuntimeConfigOverlayArtifact(
+export const createSignedRuntimeConfigOverlayArtifact = (
   options: CreateRuntimeConfigOverlayOptions,
-): RuntimeConfigOverlayArtifact {
+): RuntimeConfigOverlayArtifact => {
   const environment = options.environment.trim();
   if (!SAFE_ENV_SLUG_RE.test(environment)) {
     throw new Error(`Invalid overlay environment "${options.environment}".`);
@@ -90,13 +90,13 @@ export function createSignedRuntimeConfigOverlayArtifact(
   const sha256 = createHash('sha256').update(json, 'utf8').digest('hex');
 
   return { ...body, sha256, json };
-}
+};
 
 /** Verifies a signed runtime-config overlay artifact using constant-time HMAC-SHA256 comparison. */
-export function verifySignedRuntimeConfigOverlayArtifact(
+export const verifySignedRuntimeConfigOverlayArtifact = (
   artifact: RuntimeConfigOverlayArtifact,
   signingSecret: string,
-): boolean {
+): boolean => {
   if (artifact.schemaVersion !== RUNTIME_CONFIG_SCHEMA_VERSION || artifact.algorithm !== 'hmac-sha256') {
     return false;
   }
@@ -116,13 +116,13 @@ export function verifySignedRuntimeConfigOverlayArtifact(
     // Signature hex decode or secret-leak assertion fails closed.
     return false;
   }
-}
+};
 
 /** Writes the signed runtime-config overlay JSON artifact to `outputDir`. */
-export async function emitRuntimeConfigOverlayArtifact(
+export const emitRuntimeConfigOverlayArtifact = async (
   outputDir: string,
   options: CreateRuntimeConfigOverlayOptions,
-): Promise<EmitRuntimeConfigOverlayResult> {
+): Promise<EmitRuntimeConfigOverlayResult> => {
   const artifact = createSignedRuntimeConfigOverlayArtifact(options);
   const fileName = options.fileName?.trim() || `runtime-config.${artifact.environment}.json`;
   const filePath = path.join(outputDir, fileName);
@@ -130,16 +130,16 @@ export async function emitRuntimeConfigOverlayArtifact(
   await fs.mkdir(outputDir, { recursive: true });
   await fs.writeFile(filePath, artifact.json, 'utf8');
   return { fileName, filePath, artifact };
-}
+};
 
 /** Attaches a CloudFormation output recording the overlay schema version and SHA-256 digest. */
-export function attachRuntimeConfigOverlayOutput(
+export const attachRuntimeConfigOverlayOutput = (
   scope: Construct,
   id: string,
   artifact: RuntimeConfigOverlayArtifact,
-): cdk.CfnOutput {
+): cdk.CfnOutput => {
   return new cdk.CfnOutput(scope, id, {
     value: `${artifact.schemaVersion}:${artifact.sha256}`,
     description: `Signed runtime-config overlay (${artifact.environment}) schema and SHA-256 digest`,
   });
-}
+};

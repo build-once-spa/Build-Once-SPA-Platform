@@ -10,10 +10,10 @@ import type { RfcBreakdownEntry, RfcRuleSpec, RfcScoreFinding, RfcScoreOptions, 
 const RFC005_DOC_URL = DEFAULT_RFC_DOC_URLS.rfc005ProductSpec;
 
 /** Computes capped deterministic penalty points across non-semantic compliance findings. */
-export function computeDeterministicPenalty(
+export const computeDeterministicPenalty = (
   findings: readonly RfcScoreFinding[],
   rulesById: ReadonlyMap<string, RfcRuleSpec>,
-): number {
+): number => {
   const byRule = new Map<string, number>();
 
   for (const f of findings) {
@@ -28,13 +28,13 @@ export function computeDeterministicPenalty(
   let total = 0;
   for (const value of byRule.values()) total += value;
   return total;
-}
+};
 
 /** Aggregates deterministic findings and penalties grouped by RFC identifier. */
-export function buildRfcBreakdown(
+export const buildRfcBreakdown = (
   rules: readonly RfcRuleSpec[],
   findings: readonly RfcScoreFinding[],
-): readonly RfcBreakdownEntry[] {
+): readonly RfcBreakdownEntry[] => {
   const rfcNames = [
     ...new Set([
       ...rules.map((r) => r.rfc),
@@ -55,15 +55,15 @@ export function buildRfcBreakdown(
       penalty: computeDeterministicPenalty(rfcFindings, ruleMap),
     };
   });
-}
+};
 
 /** Evaluates workspace and module dependency graph cycle rules when applicable to target files. */
-export function evaluateGraphCycleFindings(
+export const evaluateGraphCycleFindings = (
   rules: readonly RfcRuleSpec[],
   targetFiles: readonly string[],
   options: RfcScoreOptions,
   warnOnly: boolean,
-): readonly RfcScoreFinding[] {
+): readonly RfcScoreFinding[] => {
   const graphRule = rules.find((r) => r.engine === 'graph' && r.graphRule === 'no-cycles');
   if (!graphRule || !targetFiles.some((f) => matchesGlobPatterns(f, graphRule.appliesTo, graphRule.exclude))) {
     return [];
@@ -75,14 +75,14 @@ export function evaluateGraphCycleFindings(
     message: `Circular ${cycle.scope} dependency detected: ${cycle.cycle.join(' -> ')}`,
     why: graphRule.why, fixSuggestion: graphRule.fixSuggestion, docUrl: graphRule.docUrl, penalty: graphRule.weight,
   }));
-}
+};
 
 /** Converts opt-in RFC-005 contract violations into deterministic `RfcScoreFinding` entries (0ms skip when absent). */
-export function evaluateProductSpecFindings(
+export const evaluateProductSpecFindings = (
   rootDir: string,
   warnOnly: boolean,
   specPath?: string,
-): readonly RfcScoreFinding[] {
+): readonly RfcScoreFinding[] => {
   const result = validateProductSpecContract(rootDir, specPath ? { specPath } : undefined);
   if (result.skipped || result.ok) return [];
 
@@ -92,10 +92,10 @@ export function evaluateProductSpecFindings(
     why: 'Opted-in RFC-005 thin product contracts must stay schema-valid and 1:1 bound to real executable tests.',
     fixSuggestion: 'Fix spec/product-spec.json schemaVersion/invariants and ensure every blocking testFile contains its testTag.',
   }));
-}
+};
 
 /** Writes optional Markdown and SARIF scorecard artifacts configured in `RfcScoreOptions`. */
-export function writeRfcScoreArtifacts(report: RfcScoreReport, options: RfcScoreOptions): void {
+export const writeRfcScoreArtifacts = (report: RfcScoreReport, options: RfcScoreOptions): void => {
   if (options.markdownOut) {
     const outPath = path.resolve(options.rootDir, options.markdownOut);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
@@ -107,4 +107,4 @@ export function writeRfcScoreArtifacts(report: RfcScoreReport, options: RfcScore
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, formatRfcScoreSarif(report), 'utf8');
   }
-}
+};

@@ -13,7 +13,7 @@ import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 import { createTaskTrackerFromCli } from './taskTrackerFactory.ts';
 
-function resolveProjectIds(event: GovernanceCliEvent, cfg: ResolvedGovernanceConfig['ticketSync']): readonly string[] {
+const resolveProjectIds = (event: GovernanceCliEvent, cfg: ResolvedGovernanceConfig['ticketSync']): readonly string[] => {
   const fromFlag = getCsvFlag(event.flags, 'project-ids') ?? [];
   const envRaw = event.services.resolveEnv('GOV_PROJECT_IDS') ?? '';
   const fromEnv = envRaw.split(',').map((s) => s.trim()).filter(Boolean);
@@ -22,9 +22,9 @@ function resolveProjectIds(event: GovernanceCliEvent, cfg: ResolvedGovernanceCon
     ...(cfg.projectBoard?.projectIds ?? []),
   ];
   return [...new Set([...fromFlag, ...fromEnv, ...fromCfg])];
-}
+};
 
-function resolveSyncAuth(event: GovernanceCliEvent, cfg: ResolvedGovernanceConfig['ticketSync']) {
+const resolveSyncAuth = (event: GovernanceCliEvent, cfg: ResolvedGovernanceConfig['ticketSync']) => {
   const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? cfg.apiBaseUrl;
   const explicitToken = getOptionalFlag(event.flags, 'token');
   const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
@@ -50,13 +50,13 @@ function resolveSyncAuth(event: GovernanceCliEvent, cfg: ResolvedGovernanceConfi
     graphqlUrl: cfg.graphqlUrl,
     timeoutMs: cfg.timeoutMs,
   };
-}
+};
 
-function appPrivateKeyOrThrow(key: string): string {
+const appPrivateKeyOrThrow = (key: string): string => {
   return key;
-}
+};
 
-function buildAdapter(event: GovernanceCliEvent, cfg: ResolvedGovernanceConfig['ticketSync']): IssueTrackerAdapter {
+const buildAdapter = (event: GovernanceCliEvent, cfg: ResolvedGovernanceConfig['ticketSync']): IssueTrackerAdapter => {
   if (event.services.trackerAdapter) return event.services.trackerAdapter;
   const auth = resolveSyncAuth(event, cfg);
   return event.services.createGitHubTrackerAdapter({
@@ -66,10 +66,10 @@ function buildAdapter(event: GovernanceCliEvent, cfg: ResolvedGovernanceConfig['
     graphqlUrl: auth.graphqlUrl,
     timeoutMs: auth.timeoutMs,
   });
-}
+};
 
 /** Handles `build-once-gov sync-parent-issue` across single issues, Epics, multi-repo reconciles, and ProjectV2 IDs. */
-export async function handleSyncParentIssue(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleSyncParentIssue = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const blocked = checkGovernanceKillSwitch(event, 'sync-parent-issue');
   if (blocked) return blocked;
 
@@ -134,4 +134,4 @@ export async function handleSyncParentIssue(event: GovernanceCliEvent): Promise<
     loaded.config.ticketSync, Boolean(event.flags['dry-run']), mutationAuth,
   );
   return createGovSuccess(result.summary, result);
-}
+};

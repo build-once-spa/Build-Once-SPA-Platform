@@ -16,12 +16,12 @@ import { extractDeliveryWorkItemRefs, formatWorkItemRef, parseWorkItemRef } from
 export { extractDeliveryWorkItemRefs, formatWorkItemRef, parseWorkItemRef };
 
 /** Applies a Delivery FSM transition across work items and syncs boards when capability-enabled. */
-export async function applyWorkItemDeliveryTransitions(
+export const applyWorkItemDeliveryTransitions = async (
   adapter: TaskTrackerAdapter,
   refs: readonly WorkItemRef[],
   event: DeliveryEvent,
   context: WorkItemTransitionContext = {},
-): Promise<WorkItemDeliveryBatchReport> {
+): Promise<WorkItemDeliveryBatchReport> => {
   const dryRun = Boolean(context.dryRun);
   const results: WorkItemTransitionResult[] = [];
 
@@ -37,9 +37,9 @@ export async function applyWorkItemDeliveryTransitions(
   }
 
   return { ok: true, provider: adapter.provider, event, dryRun, results };
-}
+};
 
-function renderWorkItemRollup(marker: string, children: readonly WorkItemNode[], allClosed: boolean): string {
+const renderWorkItemRollup = (marker: string, children: readonly WorkItemNode[], allClosed: boolean): string => {
   const closedCount = children.filter((c) => c.state === 'CLOSED').length;
   const header = allClosed
     ? `### ✅ All ${closedCount}/${children.length} Sub-Items Complete`
@@ -47,15 +47,15 @@ function renderWorkItemRollup(marker: string, children: readonly WorkItemNode[],
   const rows = children.map((c) => `- ${c.state === 'CLOSED' ? '[x]' : '[ ]'} ${formatWorkItemRef(c.ref)} — ${c.title}`);
 
   return [marker, header, '', ...rows].join('\n');
-}
+};
 
 /** Provider-agnostic parent Epic rollup using the 5-op `TaskTrackerAdapter` contract. */
-export async function syncParentWorkItem(
+export const syncParentWorkItem = async (
   adapter: TaskTrackerAdapter,
   target: WorkItemRef,
   policy: ResolvedGovernanceConfig['ticketSync'] = DEFAULT_TICKET_SYNC_POLICY,
   dryRun = false,
-): Promise<ParentSyncResult> {
+): Promise<ParentSyncResult> => {
   const hierarchy = await adapter.getWorkItemHierarchy(target);
   if (!hierarchy.parent) {
     return { ok: true, hasParent: false, closedCount: 0, totalCount: 0, closedParent: false, updatedComment: false, summary: `${formatWorkItemRef(target)} has no parent work item; nothing to sync.` };
@@ -113,4 +113,4 @@ export async function syncParentWorkItem(
     ...(syncedProjects !== undefined ? { syncedProjects } : {}),
     summary,
   };
-}
+};

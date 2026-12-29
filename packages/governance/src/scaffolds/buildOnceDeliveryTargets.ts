@@ -4,11 +4,11 @@ import type { RepoBuildOnceFirebaseTarget, RepoBuildOncePagesTarget } from './ty
 const q = (value: string): string => `'${value.replace(/'/g, "''")}'`;
 
 /** Renders the Firebase Hosting deployment job consuming the shared build-once artifact. */
-export function buildFirebaseDeployJobLines(
+export const buildFirebaseDeployJobLines = (
   fb: RepoBuildOnceFirebaseTarget,
   artifactName: string,
   defaultDistDir: string,
-): string[] {
+): string[] => {
   const withEntries: string[] = [
     `      gcp-project-id: ${fb.gcpProjectId}`,
     `      firebase-site-id: ${fb.firebaseSiteId}`,
@@ -42,14 +42,14 @@ export function buildFirebaseDeployJobLines(
     '      GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}',
     '      SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}',
   ];
-}
+};
 
 /** Renders the static host (GitHub Pages) deploy job and optional post-deploy domain sync job. */
-export function buildPagesDeployJobsLines(
+export const buildPagesDeployJobsLines = (
   pages: RepoBuildOncePagesTarget,
   artifactName: string,
   defaultDistDir: string,
-): string[] {
+): string[] => {
   const withEntries: string[] = [
     '      platform: github-pages',
     `      artifact-name: ${artifactName}`,
@@ -111,4 +111,4 @@ export function buildPagesDeployJobsLines(
   }
 
   return lines;
-}
+};

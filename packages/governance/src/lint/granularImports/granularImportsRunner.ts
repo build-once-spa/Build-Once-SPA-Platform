@@ -16,22 +16,22 @@ import {
   type OwningPackageExports,
 } from './undeclaredBarrelCheck.ts';
 
-function isAllowlisted(relPath: string, allowlist: readonly string[]): boolean {
+const isAllowlisted = (relPath: string, allowlist: readonly string[]): boolean => {
   return allowlist.some((entry) => {
     if (entry.endsWith('/**')) return relPath.startsWith(entry.slice(0, -2));
     if (entry.endsWith('*')) return relPath.startsWith(entry.slice(0, -1));
     return relPath === entry;
   });
-}
+};
 
 /** Runs all enabled granular subpath import, namespace/re-export, type-only import, and self/internal-barrel AST checks. */
-export function runGranularImportsChecks(
+export const runGranularImportsChecks = (
   ts: typeof TsModule,
   rootDir: string,
   allTsFiles: readonly string[],
   policy: ResolvedLintGranularImportsConfig,
   workspacePkgs?: ReadonlyMap<string, WorkspacePackageEntry>,
-): { readonly warnings: readonly string[]; readonly violations: readonly string[] } {
+): { readonly warnings: readonly string[]; readonly violations: readonly string[] } => {
   if (policy.mode === ENCAPSULATION_MODES.OFF) return { warnings: [], violations: [] };
 
   const resolvedRoot = path.resolve(rootDir);
@@ -72,4 +72,4 @@ export function runGranularImportsChecks(
   }
 
   return policy.mode === ENCAPSULATION_MODES.WARN ? { warnings: hits, violations: [] } : { warnings: [], violations: hits };
-}
+};

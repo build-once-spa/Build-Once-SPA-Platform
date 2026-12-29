@@ -29,15 +29,15 @@ export interface SarifRunRecord {
   readonly results?: readonly SarifResultRecord[];
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function strOrUndef(value: unknown): string | undefined {
+const strOrUndef = (value: unknown): string | undefined => {
   return typeof value === 'string' ? value : undefined;
-}
+};
 
-function parseSarifRules(rawRules: unknown): readonly SarifRuleDescriptor[] {
+const parseSarifRules = (rawRules: unknown): readonly SarifRuleDescriptor[] => {
   if (!Array.isArray(rawRules)) return [];
   return rawRules.filter(isRecord).map((r) => {
     const id = strOrUndef(r['id']);
@@ -52,9 +52,9 @@ function parseSarifRules(rawRules: unknown): readonly SarifRuleDescriptor[] {
       ...(helpUri === undefined ? {} : { helpUri }),
     };
   });
-}
+};
 
-function parseSarifLocations(rawLocs: unknown): SarifResultRecord['locations'] {
+const parseSarifLocations = (rawLocs: unknown): SarifResultRecord['locations'] => {
   if (!Array.isArray(rawLocs)) return undefined;
   return rawLocs.filter(isRecord).map((loc) => {
     const phys = isRecord(loc['physicalLocation']) ? loc['physicalLocation'] : undefined;
@@ -72,9 +72,9 @@ function parseSarifLocations(rawLocs: unknown): SarifResultRecord['locations'] {
       },
     };
   });
-}
+};
 
-function parseSarifResults(rawResults: unknown): readonly SarifResultRecord[] {
+const parseSarifResults = (rawResults: unknown): readonly SarifResultRecord[] => {
   if (!Array.isArray(rawResults)) return [];
   return rawResults.filter(isRecord).map((res) => {
     const ruleId = strOrUndef(res['ruleId']);
@@ -89,10 +89,10 @@ function parseSarifResults(rawResults: unknown): readonly SarifResultRecord[] {
       ...(locations === undefined ? {} : { locations }),
     };
   });
-}
+};
 
 /** Validates and normalizes an untrusted SARIF 2.1.0 JSON value into typed run records. */
-export function parseSarifRuns(raw: unknown): readonly SarifRunRecord[] {
+export const parseSarifRuns = (raw: unknown): readonly SarifRunRecord[] => {
   if (!isRecord(raw) || !Array.isArray(raw['runs'])) {
     throw new Error('Invalid SARIF 2.1.0 payload: expected an object with a "runs" array.');
   }
@@ -116,4 +116,4 @@ export function parseSarifRuns(raw: unknown): readonly SarifRunRecord[] {
       results: parseSarifResults(run['results']),
     };
   });
-}
+};

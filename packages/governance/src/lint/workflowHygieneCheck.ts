@@ -17,11 +17,11 @@ interface ParsedHygieneJob {
   readonly jobNameLine?: { readonly line: number; readonly text: string };
 }
 
-function parseWorkflowTopAndJobs(content: string): {
+const parseWorkflowTopAndJobs = (content: string): {
   topName?: { readonly line: number; readonly value: string };
   isReusable: boolean;
   jobs: ParsedHygieneJob[];
-} {
+} => {
   const lines = content.split('\n');
   let topName: { readonly line: number; readonly value: string } | undefined;
   let isReusable = false;
@@ -69,10 +69,10 @@ function parseWorkflowTopAndJobs(content: string): {
 
   flushJob();
   return { ...(topName ? { topName } : {}), isReusable, jobs };
-}
+};
 
 /** Verifies workflow hygiene: no duplicate test/build execution and concise workflow/job names. */
-export function checkWorkflowHygiene(rootDir: string, allowedFiles: ReadonlySet<string>, policy: ResolvedLintStructureConfig): string[] {
+export const checkWorkflowHygiene = (rootDir: string, allowedFiles: ReadonlySet<string>, policy: ResolvedLintStructureConfig): string[] => {
   if (!policy.workflowStageDag) return [];
 
   const wfDir = path.join(rootDir, '.github', 'workflows');
@@ -110,4 +110,4 @@ export function checkWorkflowHygiene(rootDir: string, allowedFiles: ReadonlySet<
   }
 
   return hits;
-}
+};

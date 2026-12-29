@@ -24,12 +24,12 @@ export interface FileStructureMetric {
 
 const TOP_LEVEL_INTEGRATION_TEST_RE = /(?:e2e|integration|wire|cdk|live|smoke|contract)/i;
 
-function checkDirectoryStructure(
+const checkDirectoryStructure = (
   rootDir: string,
   skipDirs: ReadonlySet<string>,
   allowedDirs: ReadonlySet<string>,
   policy: ResolvedLintStructureConfig,
-): string[] {
+): string[] => {
   const hits: string[] = [];
   const dirs = findSourceDirectories(rootDir, policy.sourceRoots, skipDirs, allowedDirs);
 
@@ -62,15 +62,15 @@ function checkDirectoryStructure(
   }
 
   return hits;
-}
+};
 
-function checkTopLevelTests(
+const checkTopLevelTests = (
   dir: string,
   rootDir: string,
   skipDirs: ReadonlySet<string>,
   allowedFiles: ReadonlySet<string>,
   hits: string[],
-): void {
+): void => {
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return;
 
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -88,10 +88,10 @@ function checkTopLevelTests(
       hits.push(`${rel}: unit test in top-level tests/ should be co-located under __tests__/ (RFC-001-COLOCATED-UNIT-TESTS)`);
     }
   }
-}
+};
 
 /** Counts top-level exported class declarations in a TypeScript SourceFile. */
-export function countExportedClasses(ts: typeof TsModule, sf: TsModule.SourceFile): number {
+export const countExportedClasses = (ts: typeof TsModule, sf: TsModule.SourceFile): number => {
   let count = 0;
 
   for (const stmt of sf.statements) {
@@ -100,13 +100,13 @@ export function countExportedClasses(ts: typeof TsModule, sf: TsModule.SourceFil
   }
 
   return count;
-}
+};
 
 /** Checks RFC-001 LOC ceilings, class cohesion, barrels, sibling shims, tsconfig strictness, and test layout. */
-export function checkRepoStructure(
+export const checkRepoStructure = (
   ts: typeof TsModule, rootDir: string, metrics: readonly FileStructureMetric[],
   skipDirs: ReadonlySet<string>, policy: ResolvedLintStructureConfig,
-): string[] {
+): string[] => {
   const structureActive = policy.mode !== 'off';
   const spaMode = policy.spaSrcTopology.mode;
   const landingMode = resolveDirectoryLandingReadmesMode(policy);
@@ -146,4 +146,4 @@ export function checkRepoStructure(
   if (spaMode !== 'off') hits.push(...checkSpaSrcTopology(ts, rootDir, policy.spaSrcTopology, { skipDirs, allowedFiles, allowedDirs }));
   if (landingMode !== 'off') hits.push(...checkDirectoryLandingReadmes(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
   return hits;
-}
+};

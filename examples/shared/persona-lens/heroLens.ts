@@ -19,14 +19,14 @@ const LENS_ALIASES: Readonly<Record<string, RolePerspectiveId>> = Object.freeze(
 });
 
 /** Normalizes a URL query or storage lens token (including friendly aliases) to a valid RolePerspectiveId. */
-export function parseLensParam(raw: string | null | undefined): RolePerspectiveId | null {
+export const parseLensParam = (raw: string | null | undefined): RolePerspectiveId | null => {
   if (!raw) return null;
   const key = raw.trim().toLowerCase();
   return LENS_ALIASES[key] ?? null;
-}
+};
 
 /** Resolves the initial persona lens from `?lens=<id>`, then `localStorage`, defaulting to `'staff'`. */
-export function resolveInitialDemoLens(search?: string): RolePerspectiveId {
+export const resolveInitialDemoLens = (search?: string): RolePerspectiveId => {
   const queryText = search ?? (typeof location !== 'undefined' ? location.search : '');
   if (queryText) {
     const params = parseQuery(queryText);
@@ -44,9 +44,9 @@ export function resolveInitialDemoLens(search?: string): RolePerspectiveId {
   }
 
   return 'staff';
-}
+};
 
-function storeDemoLens(role: RolePerspectiveId): void {
+const storeDemoLens = (role: RolePerspectiveId): void => {
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(DEMO_LENS_STORAGE_KEY, role);
@@ -54,19 +54,19 @@ function storeDemoLens(role: RolePerspectiveId): void {
   } catch {
     return;
   }
-}
+};
 
 /** Persists the active persona lens to `localStorage` and updates `?lens=<id>` via shared query sync. */
-export function persistDemoLens(role: RolePerspectiveId): void {
+export const persistDemoLens = (role: RolePerspectiveId): void => {
   storeDemoLens(role);
   syncQueryParam('lens', role);
-}
+};
 
 /** Renders the whisper-quiet single-row `Viewing as:` hero lens switcher + 1-sentence role callout. */
-export function renderHeroLensStrip(
+export const renderHeroLensStrip = (
   tabs: ReadonlyArray<RolePerspectiveTab>,
   activeId: RolePerspectiveId,
-): string {
+): string => {
   const active = tabs.find((t) => t.id === activeId) ?? tabs[0];
   if (!active) return '';
 
@@ -85,14 +85,14 @@ export function renderHeroLensStrip(
         <strong>Why this matters to a ${escapeHtml(active.label)}:</strong> ${escapeHtml(active.headline)}
       </p>
     </section>`;
-}
+};
 
 /** Binds click and roving ArrowLeft/ArrowRight/Home/End navigation for `[data-hero-lens-tab]`. */
-export function bindHeroLensStrip(
+export const bindHeroLensStrip = (
   rootEl: HTMLElement,
   onSelect: (id: RolePerspectiveId) => void,
   onFocusRestore?: (selector: string) => void,
-): void {
+): void => {
   const tabs = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('[data-hero-lens-tab]'));
   if (tabs.length === 0) return;
 
@@ -130,4 +130,4 @@ export function bindHeroLensStrip(
     persistDemoLens(parsed);
     onSelect(parsed);
   });
-}
+};

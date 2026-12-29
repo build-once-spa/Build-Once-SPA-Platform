@@ -36,10 +36,10 @@ const RELATIVE_IMAGE_RE =
  * per-surface / per-endpoint coverage (`2 * N` images + explicit surface mentions, `PM-003`)
  * and effectively-UI-changing dependency bumps / shared workflow surface changes (`PM-010`).
  */
-export function evaluateVisualEvidence(
+export const evaluateVisualEvidence = (
   input: VisualEvidenceInput,
   policy: ResolvedGovernanceConfig['prPolicy']['visualEvidence'],
-): VisualEvidenceFinding[] {
+): VisualEvidenceFinding[] => {
   if (!policy.enabled) return [];
 
   const effectiveUiGlobs = [
@@ -102,4 +102,4 @@ export function evaluateVisualEvidence(
   }
 
   return findings;
-}
+};

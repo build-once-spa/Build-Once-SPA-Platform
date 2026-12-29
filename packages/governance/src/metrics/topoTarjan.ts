@@ -9,7 +9,7 @@ interface TarjanState {
   readonly sccs: string[][];
 }
 
-function strongConnect(node: string, adj: ReadonlyMap<string, readonly string[]>, state: TarjanState): void {
+const strongConnect = (node: string, adj: ReadonlyMap<string, readonly string[]>, state: TarjanState): void => {
   state.indices.set(node, state.index);
   state.lowlinks.set(node, state.index);
   state.index += 1;
@@ -40,18 +40,18 @@ function strongConnect(node: string, adj: ReadonlyMap<string, readonly string[]>
     if (w === node) break;
   }
   state.sccs.push(component.sort());
-}
+};
 
-function findAllTarjanSccs(nodes: readonly string[], adj: ReadonlyMap<string, readonly string[]>): string[][] {
+const findAllTarjanSccs = (nodes: readonly string[], adj: ReadonlyMap<string, readonly string[]>): string[][] => {
   const state: TarjanState = { index: 0, indices: new Map(), lowlinks: new Map(), onStack: new Set(), stack: [], sccs: [] };
 
   for (const node of [...nodes].sort()) {
     if (!state.indices.has(node)) strongConnect(node, adj, state);
   }
   return state.sccs;
-}
+};
 
-function computeCondensationDepth(sccs: readonly (readonly string[])[], adj: ReadonlyMap<string, readonly string[]>): number {
+const computeCondensationDepth = (sccs: readonly (readonly string[])[], adj: ReadonlyMap<string, readonly string[]>): number => {
   if (sccs.length === 0) return 0;
 
   const compOf = new Map<string, number>();
@@ -96,9 +96,9 @@ function computeCondensationDepth(sccs: readonly (readonly string[])[], adj: Rea
     }
   }
   return maxDepth;
-}
+};
 
-function countReachable(start: string, adj: ReadonlyMap<string, readonly string[]>): number {
+const countReachable = (start: string, adj: ReadonlyMap<string, readonly string[]>): number => {
   const visited = new Set<string>([start]);
   const queue = [start];
 
@@ -113,13 +113,13 @@ function countReachable(start: string, adj: ReadonlyMap<string, readonly string[
     }
   }
   return visited.size - 1;
-}
+};
 
 /** Computes Tarjan SCC cycles, Kahn condensation depth, average transitive reach, and isolated node counts. */
-export function summarizeGraphMetrics(
+export const summarizeGraphMetrics = (
   nodes: readonly string[],
   adj: ReadonlyMap<string, readonly string[]>,
-): TopoGraphMetrics {
+): TopoGraphMetrics => {
   const sortedNodes = [...nodes].sort();
   const sccs = findAllTarjanSccs(sortedNodes, adj);
   const cycles = sccs
@@ -140,4 +140,4 @@ export function summarizeGraphMetrics(
   const avgReach = sortedNodes.length === 0 ? 0 : Number((totalReach / sortedNodes.length).toFixed(2));
 
   return { nodeCount: sortedNodes.length, edgeCount, sccCount: cycles.length, cycles, maxDepth: computeCondensationDepth(sccs, adj), avgReach, isolatedCount };
-}
+};

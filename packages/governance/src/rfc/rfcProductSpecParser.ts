@@ -22,25 +22,25 @@ export interface ProductSpecViolation {
 }
 
 /** Type guard for plain record objects. */
-export function isSpecRecord(value: unknown): value is Record<string, unknown> {
+export const isSpecRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
 /** Creates a `ProductSpecViolation` with optional binding metadata. */
-export function specFail(
+export const specFail = (
   message: string,
   extra?: Omit<ProductSpecViolation, 'ruleId' | 'message'>,
-): ProductSpecViolation {
+): ProductSpecViolation => {
   return { ruleId: RULE_ID, message, ...extra };
-}
+};
 
-function verifyBinding(
+const verifyBinding = (
   rootDir: string,
   id: string,
   testFile: string,
   testTag: string,
   cache: Map<string, string | null>,
-): ProductSpecViolation | null {
+): ProductSpecViolation | null => {
   const rootAbs = path.resolve(rootDir);
   const testAbs = path.resolve(rootAbs, testFile);
   if (!testAbs.startsWith(`${rootAbs}${path.sep}`)) {
@@ -59,16 +59,16 @@ function verifyBinding(
   }
 
   return null;
-}
+};
 
 /** Validates one product-spec invariant entry and its bound verification test tag. */
-export function validateInvariantEntry(
+export const validateInvariantEntry = (
   rootDir: string,
   entry: unknown,
   index: number,
   seenIds: Set<string>,
   cache: Map<string, string | null>,
-): { readonly checked: boolean; readonly violations: readonly ProductSpecViolation[] } {
+): { readonly checked: boolean; readonly violations: readonly ProductSpecViolation[] } => {
   if (!isSpecRecord(entry) || typeof entry['id'] !== 'string' || !INVARIANT_ID_RE.test(entry['id'].trim())) {
     return { checked: false, violations: [specFail(`invariants[${index}] must include a valid SPEC-(VIS|INT|BIZ|PERF|LAY|MED)-* id.`)] };
   }
@@ -101,4 +101,4 @@ export function validateInvariantEntry(
   const err = verifyBinding(rootDir, id, testFile, testTag, cache);
   if (err) out.push(err);
   return { checked: true, violations: out };
-}
+};

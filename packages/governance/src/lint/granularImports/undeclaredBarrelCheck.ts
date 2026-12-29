@@ -14,7 +14,7 @@ export interface OwningPackageExports {
   readonly importsMap: ReadonlyMap<string, unknown> | null;
 }
 
-function collectDeclaredTargets(value: unknown, out: Set<string>): void {
+const collectDeclaredTargets = (value: unknown, out: Set<string>): void => {
   if (typeof value === 'string') {
     const clean = value.replace(/^\.\//, '');
     out.add(clean);
@@ -27,13 +27,13 @@ function collectDeclaredTargets(value: unknown, out: Set<string>): void {
   }
   if (Array.isArray(value)) { for (const item of value) collectDeclaredTargets(item, out); return; }
   if (typeof value === 'object' && value !== null) { for (const child of Object.values(value)) collectDeclaredTargets(child, out); }
-}
+};
 
-function resolveOwningPackageExports(
+const resolveOwningPackageExports = (
   absFile: string,
   rootDir: string,
   cache: Map<string, OwningPackageExports | null>,
-): OwningPackageExports | null {
+): OwningPackageExports | null => {
   const stop = path.resolve(rootDir);
   let cur = path.dirname(path.resolve(absFile));
 
@@ -59,15 +59,15 @@ function resolveOwningPackageExports(
     cur = path.dirname(cur);
   }
   return null;
-}
+};
 
 /** Flags any `index.*` barrel not declared in its owning package's `package.json` `"exports"` or `"main"`. */
-export function checkUndeclaredBarrelFile(
+export const checkUndeclaredBarrelFile = (
   absFile: string,
   relPath: string,
   rootDir: string,
   cache: Map<string, OwningPackageExports | null>,
-): string[] {
+): string[] => {
   if (!BARREL_FILE_NAMES.has(path.basename(absFile))) return [];
   const norm = relPath.replace(/\\/g, '/');
   if (norm.includes('__tests__/') || norm.includes('__fixtures__/')) return [];
@@ -81,9 +81,9 @@ export function checkUndeclaredBarrelFile(
   return [
     `${norm}:1: ${GRANULAR_CHECK_TAGS.NO_UNDECLARED_BARREL_FILE}: internal barrel "${norm}" is not declared in owning package.json "exports" (${NO_INTERNAL_BARRELS_RULE_ID})`,
   ];
-}
+};
 
-function resolveAliasTarget(owner: OwningPackageExports, spec: string): string | null {
+const resolveAliasTarget = (owner: OwningPackageExports, spec: string): string | null => {
   if (!owner.importsMap) return null;
 
   const direct = owner.importsMap.get(spec);
@@ -107,17 +107,17 @@ function resolveAliasTarget(owner: OwningPackageExports, spec: string): string |
     }
   }
   return null;
-}
+};
 
 /** Flags relative or `#alias` imports resolving to an undeclared internal `index.ts` barrel. */
-export function checkInternalBarrelImportsInFile(
+export const checkInternalBarrelImportsInFile = (
   ts: typeof TsModule,
   sf: TsModule.SourceFile,
   relPath: string,
   absFile: string,
   rootDir: string,
   cache: Map<string, OwningPackageExports | null>,
-): string[] {
+): string[] => {
   const norm = relPath.replace(/\\/g, '/');
   if (isTestFileName(path.basename(norm)) || norm.includes('__tests__/') || norm.startsWith('tests/')) return [];
 
@@ -144,4 +144,4 @@ export function checkInternalBarrelImportsInFile(
     hits.push(`${norm}:${lineOf(st)}: ${tag}: barrel import "${spec}" must target the defining leaf file directly (${NO_INTERNAL_BARRELS_RULE_ID})`);
   }
   return hits;
-}
+};

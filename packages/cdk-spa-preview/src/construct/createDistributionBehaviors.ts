@@ -12,10 +12,10 @@ export interface SpaDistributionBehaviorOptions {
 }
 
 /** Builds default and subpath-aware CloudFront behaviors for immutable assets, HTML entrypoints, and previews. */
-export function createSpaDistributionBehaviors(options: SpaDistributionBehaviorOptions): {
+export const createSpaDistributionBehaviors = (options: SpaDistributionBehaviorOptions): {
   readonly defaultBehavior: cloudfront.BehaviorOptions;
   readonly additionalBehaviors: Record<string, cloudfront.BehaviorOptions>;
-} {
+} => {
   const viewerRequestAssociation: cloudfront.FunctionAssociation = {
     function: options.viewerRequestFunction,
     eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
@@ -65,4 +65,4 @@ export function createSpaDistributionBehaviors(options: SpaDistributionBehaviorO
       ...(options.additionalBehaviors ?? {}),
     },
   };
-}
+};

@@ -1,19 +1,19 @@
 import type { QueryUpdates } from './types.ts';
 
-function decodeQueryComponent(raw: string): string {
+const decodeQueryComponent = (raw: string): string => {
   try {
     return decodeURIComponent(raw);
   } catch {
     return raw;
   }
-}
+};
 
-function encodeQueryComponent(raw: string): string {
+const encodeQueryComponent = (raw: string): string => {
   return encodeURIComponent(raw);
-}
+};
 
 /** Parses a query string (with or without leading `?`) into a last-write-wins string map. */
-export function parseQuery(search: string | null | undefined): Record<string, string> {
+export const parseQuery = (search: string | null | undefined): Record<string, string> => {
   const out: Record<string, string> = {};
   if (!search) return out;
 
@@ -32,10 +32,10 @@ export function parseQuery(search: string | null | undefined): Record<string, st
   }
 
   return out;
-}
+};
 
 /** Serializes query params into an encoded string without a leading `?`, skipping nullish values. */
-export function serializeQuery(params: QueryUpdates): string {
+export const serializeQuery = (params: QueryUpdates): string => {
   const chunks: string[] = [];
 
   for (const [key, value] of Object.entries(params)) {
@@ -47,13 +47,13 @@ export function serializeQuery(params: QueryUpdates): string {
   }
 
   return chunks.join('&');
-}
+};
 
 /** Applies set/delete updates to an existing query string and returns it with a leading `?` or `''`. */
-export function updateQueryString(
+export const updateQueryString = (
   search: string | null | undefined,
   updates: QueryUpdates,
-): string {
+): string => {
   const merged: Record<string, string> = parseQuery(search);
 
   for (const [key, value] of Object.entries(updates)) {
@@ -67,13 +67,13 @@ export function updateQueryString(
 
   const serialized = serializeQuery(merged);
   return serialized ? `?${serialized}` : '';
-}
+};
 
 /** Compares two query maps independent of key insertion order. */
-export function queriesEqual(
+export const queriesEqual = (
   left: Readonly<Record<string, string>>,
   right: Readonly<Record<string, string>>,
-): boolean {
+): boolean => {
   const leftKeys = Object.keys(left);
   const rightKeys = Object.keys(right);
   if (leftKeys.length !== rightKeys.length) return false;
@@ -84,4 +84,4 @@ export function queriesEqual(
   }
 
   return true;
-}
+};

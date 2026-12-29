@@ -25,9 +25,9 @@ export const RUNTIME_BASE_PATH_KEY: InjectionKey<VueRuntimeBasePath> = Symbol(
   '@build-once-spa/vue:runtime-base-path',
 );
 
-function buildRuntimeBasePathApi(
+const buildRuntimeBasePathApi = (
   options?: ResolveBasePathOptions,
-): VueRuntimeBasePath {
+): VueRuntimeBasePath => {
   const snapshot = getRuntimeBasePathSnapshot(options);
 
   return {
@@ -46,15 +46,15 @@ function buildRuntimeBasePathApi(
       return resolveAppRedirectUrl(routePath, redirectOptions);
     },
   };
-}
+};
 
 /**
  * Vue 3 plugin that resolves the runtime base path once at startup and injects
  * `useRuntimeBasePath()` plus `$assetUrl` / `$basePath` global template helpers.
  */
-export function createRuntimeBasePathPlugin(
+export const createRuntimeBasePathPlugin = (
   options?: ResolveBasePathOptions,
-): Plugin {
+): Plugin => {
   return {
     install(app: App) {
       const api = buildRuntimeBasePathApi(options);
@@ -63,22 +63,22 @@ export function createRuntimeBasePathPlugin(
       app.config.globalProperties['$assetUrl'] = api.assetUrl;
     },
   };
-}
+};
 
 /**
  * Vue 3 composable returning `{ basePath, publicPath, routerBasename, assetUrl, redirectUrl }`.
  * Falls back cleanly to a live snapshot if called outside `createRuntimeBasePathPlugin`.
  */
-export function useRuntimeBasePath(
+export const useRuntimeBasePath = (
   fallbackOptions?: ResolveBasePathOptions,
-): VueRuntimeBasePath {
+): VueRuntimeBasePath => {
   const injected = inject(RUNTIME_BASE_PATH_KEY, null);
   return injected ?? buildRuntimeBasePathApi(fallbackOptions);
-}
+};
 
 /**
  * Computes the base argument for Vue Router's `createWebHistory(getVueRouterBase())`.
  */
-export function getVueRouterBase(options?: ResolveBasePathOptions): string {
+export const getVueRouterBase = (options?: ResolveBasePathOptions): string => {
   return toRouterBasename(resolveBasePath(options));
-}
+};

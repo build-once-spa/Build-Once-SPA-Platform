@@ -6,22 +6,22 @@ import { VERIFY_PLATFORMS } from '../verify/platforms.ts';
 import type { VerifyPlatform } from '../verify/types.ts';
 import { getOptionalFlag, getRequiredFlag } from './flagUtils.ts';
 
-function isVerifyPlatform(value: string): value is VerifyPlatform {
+const isVerifyPlatform = (value: string): value is VerifyPlatform => {
   return VERIFY_PLATFORMS.some((platform) => platform === value);
-}
+};
 
-function parseBrowserEngine(raw: string | undefined): BrowserSmokeEngine | null {
+const parseBrowserEngine = (raw: string | undefined): BrowserSmokeEngine | null => {
   if (raw === undefined || raw === 'auto') return 'auto';
   if (raw === 'playwright' || raw === 'chrome') return raw;
   return null;
-}
+};
 
-function parseBoundedIntFlag(
+const parseBoundedIntFlag = (
   raw: string | undefined,
   flagName: string,
   min: number,
   max?: number,
-): { ok: true; value: number | undefined } | { ok: false; message: string } {
+): { ok: true; value: number | undefined } | { ok: false; message: string } => {
   if (raw === undefined) return { ok: true, value: undefined };
 
   if (!/^\d+$/.test(raw)) {
@@ -40,11 +40,11 @@ function parseBoundedIntFlag(
   }
 
   return { ok: true, value: parsed };
-}
+};
 
-export async function verifyController(
+export const verifyController = async (
   event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   const url = getRequiredFlag(event.flags, 'url');
   if (!url) {
     return createFailedResponse('Invalid Request', 'verify requires --url flag.', 400);
@@ -134,4 +134,4 @@ export async function verifyController(
   }
 
   return createSuccessfulResponse('Deployment verification succeeded', report, 200);
-}
+};

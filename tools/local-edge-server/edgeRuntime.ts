@@ -35,9 +35,9 @@ export interface LocalEdgeServerOptions extends ViewerRequestFunctionOptions {
   canaryRoot?: string;
 }
 
-export function compileEdgeHandler(
+export const compileEdgeHandler = (
   options: ViewerRequestFunctionOptions,
-): (ev: EdgeEvent) => EdgeResult {
+): (ev: EdgeEvent) => EdgeResult => {
   const source = createViewerRequestFunctionCode(options);
   const context: { __handler?: (ev: EdgeEvent) => EdgeResult } = {};
   vm.createContext(context);
@@ -46,9 +46,9 @@ export function compileEdgeHandler(
     throw new Error('Failed to compile CloudFront viewer-request handler.');
   }
   return context.__handler;
-}
+};
 
-export function sendEdgeResponse(res: http.ServerResponse, result: EdgeResult): void {
+export const sendEdgeResponse = (res: http.ServerResponse, result: EdgeResult): void => {
   const headers: Record<string, string | string[]> = {};
   if (result.headers) {
     for (const [k, v] of Object.entries(result.headers)) {
@@ -65,4 +65,4 @@ export function sendEdgeResponse(res: http.ServerResponse, result: EdgeResult): 
 
   res.writeHead(result.statusCode ?? 200, headers);
   res.end(result.body ?? '');
-}
+};

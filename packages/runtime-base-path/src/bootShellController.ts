@@ -7,7 +7,7 @@ import type {
   BootShellTimerSnapshot,
 } from './types.ts';
 
-function createDefaultTimerAdapter(): BootShellTimerAdapter {
+const createDefaultTimerAdapter = (): BootShellTimerAdapter => {
   const active = new Map<symbol, ReturnType<typeof globalThis.setTimeout>>();
   return {
     setTimeout(callback: () => void, ms: number): unknown {
@@ -28,15 +28,15 @@ function createDefaultTimerAdapter(): BootShellTimerAdapter {
       }
     },
   };
-}
+};
 
 /**
  * Creates a deterministic state controller that reveals the boot indicator strictly after
  * `delayMs` elapses (never sooner) and cancels cleanly if `dismiss()` runs first.
  */
-export function createBootShellTimerController(
+export const createBootShellTimerController = (
   options?: BootShellTimerControllerOptions,
-): BootShellTimerController {
+): BootShellTimerController => {
   const safeDelayMs = clampBootDelayMs(options?.delayMs);
   const adapter = options?.timers ?? createDefaultTimerAdapter();
 
@@ -46,33 +46,33 @@ export function createBootShellTimerController(
   let hasTimer = false;
   let timerHandle: unknown = null;
 
-  function getSnapshot(): BootShellTimerSnapshot {
+  const getSnapshot = (): BootShellTimerSnapshot => {
     return {
       phase,
       delayMs: safeDelayMs,
       revealed,
       dismissed,
     };
-  }
+  };
 
-  function handleReveal(): void {
+  const handleReveal = (): void => {
     if (phase !== 'pending') return;
     hasTimer = false;
     timerHandle = null;
     phase = 'visible';
     revealed = true;
     options?.onReveal?.();
-  }
+  };
 
-  function start(): BootShellTimerSnapshot {
+  const start = (): BootShellTimerSnapshot => {
     if (phase !== 'idle') return getSnapshot();
     phase = 'pending';
     hasTimer = true;
     timerHandle = adapter.setTimeout(handleReveal, safeDelayMs);
     return getSnapshot();
-  }
+  };
 
-  function dismiss(): BootShellTimerSnapshot {
+  const dismiss = (): BootShellTimerSnapshot => {
     if (phase === 'dismissed') return getSnapshot();
     if (hasTimer) {
       const handle = timerHandle;
@@ -84,11 +84,11 @@ export function createBootShellTimerController(
     dismissed = true;
     options?.onDismiss?.({ wasRevealed: revealed });
     return getSnapshot();
-  }
+  };
 
   return {
     start,
     dismiss,
     getSnapshot,
   };
-}
+};

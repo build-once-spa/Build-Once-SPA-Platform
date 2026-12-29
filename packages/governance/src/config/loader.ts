@@ -22,20 +22,20 @@ export interface LoadedGovernanceConfig {
   readonly sourceKind: 'ts' | 'mjs' | 'json' | 'package-json' | 'default';
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function isGovernanceConfig(value: unknown): value is GovernanceConfig {
+const isGovernanceConfig = (value: unknown): value is GovernanceConfig => {
   return isRecord(value);
-}
+};
 
 /** Identity helper providing full TypeScript autocomplete inside `build-once-spa.config.ts`. */
-export function defineGovernanceConfig(config: GovernanceConfig): GovernanceConfig {
+export const defineGovernanceConfig = (config: GovernanceConfig): GovernanceConfig => {
   return config;
-}
+};
 
-async function importRawConfigFile(filePath: string): Promise<GovernanceConfig> {
+const importRawConfigFile = async (filePath: string): Promise<GovernanceConfig> => {
   if (filePath.endsWith('.json')) {
     const parsed: unknown = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     if (!isGovernanceConfig(parsed)) {
@@ -60,12 +60,12 @@ async function importRawConfigFile(filePath: string): Promise<GovernanceConfig> 
   }
 
   return exported;
-}
+};
 
-function readPackageJsonConfig(rootDir: string): {
+const readPackageJsonConfig = (rootDir: string): {
   config: GovernanceConfig;
   sourcePath: string;
-} | null {
+} | null => {
   const pkgPath = path.join(rootDir, 'package.json');
   if (!fs.existsSync(pkgPath)) return null;
 
@@ -74,13 +74,13 @@ function readPackageJsonConfig(rootDir: string): {
   if (!isGovernanceConfig(rawConfig)) return null;
 
   return { config: rawConfig, sourcePath: pkgPath };
-}
+};
 
-async function resolveExtendedConfig(
+const resolveExtendedConfig = async (
   raw: GovernanceConfig,
   baseDir: string,
   seen: Set<string>,
-): Promise<ResolvedGovernanceConfig & { conditionalPrBodySections?: readonly ConditionalPrBodySectionConfig[] }> {
+): Promise<ResolvedGovernanceConfig & { conditionalPrBodySections?: readonly ConditionalPrBodySectionConfig[] }> => {
   let resolved: ResolvedGovernanceConfig & { conditionalPrBodySections?: readonly ConditionalPrBodySectionConfig[] } = DEFAULT_GOVERNANCE_CONFIG;
 
   if (raw.extends) {
@@ -105,19 +105,19 @@ async function resolveExtendedConfig(
   const sections = raw.changesetPolicy?.conditionalPrBodySections ?? raw.prPolicy?.conditionalPrBodySections ?? resolved.conditionalPrBodySections;
   const merged = mergeGovernanceConfig(resolved, raw);
   return sections === undefined ? merged : { ...merged, conditionalPrBodySections: sections };
-}
+};
 
-function classifySourceKind(filePath: string): 'ts' | 'mjs' | 'json' {
+const classifySourceKind = (filePath: string): 'ts' | 'mjs' | 'json' => {
   if (filePath.endsWith('.ts')) return 'ts';
   if (filePath.endsWith('.mjs')) return 'mjs';
   return 'json';
-}
+};
 
 /** Loads governance config from `.ts`, `.mjs`, `.json`, or `package.json#buildOnceSpa`. */
-export async function loadGovernanceConfig(
+export const loadGovernanceConfig = async (
   rootDir: string,
   explicitPath?: string,
-): Promise<LoadedGovernanceConfig> {
+): Promise<LoadedGovernanceConfig> => {
   const resolvedRoot = path.resolve(rootDir);
 
   if (explicitPath) {
@@ -145,4 +145,4 @@ export async function loadGovernanceConfig(
   }
 
   return { config: DEFAULT_GOVERNANCE_CONFIG, sourcePath: null, sourceKind: 'default' };
-}
+};

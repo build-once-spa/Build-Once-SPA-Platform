@@ -23,7 +23,7 @@ import {
 } from './rfcScoreMetrics.ts';
 
 /** Evaluates a repository changeset against a synced executable RFC manifest and opt-in RFC-005 contract. */
-export async function runRfcScore(options: RfcScoreOptions): Promise<RfcScoreReport> {
+export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreReport> => {
   const loaded = await loadRfcManifest(options);
   const { manifest } = loaded;
   const lifecycle = validateRfcRuleLifecycle(manifest);
@@ -135,4 +135,4 @@ export async function runRfcScore(options: RfcScoreOptions): Promise<RfcScoreRep
 
   writeRfcScoreArtifacts(report, options);
   return report;
-}
+};

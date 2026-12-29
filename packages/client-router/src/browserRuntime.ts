@@ -13,14 +13,14 @@ import type {
 } from './types.ts';
 
 /** Resolves an injected or browser `window`-like object without throwing in SSR. */
-export function resolveRuntimeWindow(
+export const resolveRuntimeWindow = (
   runtimeGlobal?: RouterRuntimeGlobalLike,
-): RouterWindowLike | null {
+): RouterWindowLike | null => {
   if (runtimeGlobal !== undefined) return runtimeGlobal;
   return createDefaultWindow();
-}
+};
 
-function readHashRoute(location: RouterLocationLike): BrowserRouteLocation {
+const readHashRoute = (location: RouterLocationLike): BrowserRouteLocation => {
   const rawHash = location.hash ?? '';
   const withoutHash = rawHash.startsWith('#') ? rawHash.slice(1) : rawHash;
   if (!withoutHash) return { path: '/', query: {} };
@@ -29,13 +29,13 @@ function readHashRoute(location: RouterLocationLike): BrowserRouteLocation {
   const rawPath = queryIndex === -1 ? withoutHash : withoutHash.slice(0, queryIndex);
   const queryText = queryIndex === -1 ? '' : withoutHash.slice(queryIndex + 1);
   return { path: normalizeAppPath(rawPath || '/'), query: parseQuery(queryText) };
-}
+};
 
 /** Reads the active application route from a window-like object for the resolved history mode. */
-export function readBrowserRoute(
+export const readBrowserRoute = (
   windowLike: RouterWindowLike | null,
   context: RouteLocationContext,
-): BrowserRouteLocation {
+): BrowserRouteLocation => {
   const location = windowLike?.location;
   if (!location) return { path: '/', query: {} };
   if (context.mode === 'hash') return readHashRoute(location);
@@ -45,21 +45,21 @@ export function readBrowserRoute(
     path: stripBasePath(pathname, context.basePath),
     query: parseQuery(location.search ?? ''),
   };
-}
+};
 
 /** Reads a browser-facing address string (pathname + search + hash) when a location exists. */
-export function readBrowserHref(location: RouterLocationLike | undefined): string | undefined {
+export const readBrowserHref = (location: RouterLocationLike | undefined): string | undefined => {
   if (!location || typeof location.pathname !== 'string' || location.pathname.length === 0) {
     return undefined;
   }
 
   return `${location.pathname}${location.search ?? ''}${location.hash ?? ''}`;
-}
+};
 
-function applyHistoryNavigation(
+const applyHistoryNavigation = (
   history: RouterHistoryLike | undefined,
   request: BrowserNavigationRequest,
-): void {
+): void => {
   if (request.action === 'replace') {
     if (typeof history?.replaceState === 'function') {
       history.replaceState({}, '', request.href);
@@ -70,9 +70,9 @@ function applyHistoryNavigation(
   if (typeof history?.pushState === 'function') {
     history.pushState({}, '', request.href);
   }
-}
+};
 
-function tryReplaceState(history: RouterHistoryLike | undefined, href: string): boolean {
+const tryReplaceState = (history: RouterHistoryLike | undefined, href: string): boolean => {
   if (typeof history?.replaceState !== 'function') return false;
 
   try {
@@ -81,13 +81,13 @@ function tryReplaceState(history: RouterHistoryLike | undefined, href: string): 
   } catch {
     return false;
   }
-}
+};
 
-function applyHashNavigation(
+const applyHashNavigation = (
   location: RouterLocationLike | undefined,
   history: RouterHistoryLike | undefined,
   request: BrowserNavigationRequest,
-): void {
+): void => {
   if (!location) return;
 
   if (request.packaged) {
@@ -106,13 +106,13 @@ function applyHashNavigation(
     return;
   }
   if (request.hashFragment !== null) location.hash = request.hashFragment;
-}
+};
 
 /** Applies a push/replace navigation request to the window-like object without throwing in SSR. */
-export function applyBrowserNavigation(
+export const applyBrowserNavigation = (
   windowLike: RouterWindowLike | null,
   request: BrowserNavigationRequest,
-): void {
+): void => {
   if (!windowLike?.location) return;
   if (request.mode === 'hash') {
     applyHashNavigation(windowLike.location, windowLike.history, request);
@@ -120,4 +120,4 @@ export function applyBrowserNavigation(
   }
 
   applyHistoryNavigation(windowLike.history, request);
-}
+};

@@ -5,12 +5,12 @@ import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../ty
 
 const SUBCOMMANDS = ['status', 'check', 'raise', 'reset', 'hook'] as const;
 
-function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
-function parseNonNegFlag(flags: AgenticCliFlags, ...keys: string[]): number | undefined {
+const parseNonNegFlag = (flags: AgenticCliFlags, ...keys: string[]): number | undefined => {
   for (const key of keys) {
     const raw = getFlag(flags, key);
     if (raw === undefined) continue;
@@ -21,9 +21,9 @@ function parseNonNegFlag(flags: AgenticCliFlags, ...keys: string[]): number | un
     return num;
   }
   return undefined;
-}
+};
 
-function mergeCounters(state: BudgetState, flags: AgenticCliFlags): EfficiencyCounters {
+const mergeCounters = (state: BudgetState, flags: AgenticCliFlags): EfficiencyCounters => {
   const tokens = parseNonNegFlag(flags, 'tokens');
   const usd = parseNonNegFlag(flags, 'usd');
   const transcriptBytes = parseNonNegFlag(flags, 'transcript-bytes');
@@ -48,20 +48,20 @@ function mergeCounters(state: BudgetState, flags: AgenticCliFlags): EfficiencyCo
     consecutiveRetries: consecutiveRetries ?? state.counters.consecutiveRetries,
     subagentSpawns: subagentSpawns ?? state.counters.subagentSpawns,
   };
-}
+};
 
-function formatEvaluationText(result: CircuitBreakerResult, compact: boolean): string {
+const formatEvaluationText = (result: CircuitBreakerResult, compact: boolean): string => {
   const base = `BUDGET ${result.decision.toUpperCase()} code=${result.code} tokens=${result.usage.tokens} usd=$${result.usage.usd.toFixed(4)} breached=${result.breached.length}`;
   if (compact || !result.stopAndAskPrompt) return base;
   return `${base}\n${result.stopAndAskPrompt}`;
-}
+};
 
-function usageErr(message: string): AgenticCliResponse {
+const usageErr = (message: string): AgenticCliResponse => {
   return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
-}
+};
 
 /** Handles `build-once-agentic budget <status|check|raise|reset|hook> [flags]`. */
-export async function handleAgenticBudget(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+export const handleAgenticBudget = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const sub = event.args?.[0];
   if (!sub || !SUBCOMMANDS.some((item) => item === sub)) {
     return usageErr(`Usage: build-once-agentic budget <${SUBCOMMANDS.join('|')}> [flags]`);
@@ -131,4 +131,4 @@ export async function handleAgenticBudget(event: AgenticCliEvent): Promise<Agent
   } catch (err: unknown) {
     return usageErr(err instanceof Error ? err.message : String(err));
   }
-}
+};

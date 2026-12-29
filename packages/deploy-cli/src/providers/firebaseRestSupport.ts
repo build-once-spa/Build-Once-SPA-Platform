@@ -59,19 +59,19 @@ export class FirebaseHostingApiError extends Error {
 }
 
 /** Returns true when a REST error indicates preview-channel quota exhaustion. */
-export function isQuotaExceeded(err: unknown): boolean {
+export const isQuotaExceeded = (err: unknown): boolean => {
   return err instanceof FirebaseHostingApiError
     && (err.status === 429 || /RESOURCE_EXHAUSTED|quota reached/i.test(err.body));
-}
+};
 
 /** Normalizes a raw channels API record into a safe channel descriptor. */
-export function normalizePreviewChannel(raw: {
+export const normalizePreviewChannel = (raw: {
   readonly name?: string;
   readonly url?: string;
   readonly createTime?: string;
   readonly expireTime?: string;
   readonly ttl?: string;
-}): FirebasePreviewChannelInfo | null {
+}): FirebasePreviewChannelInfo | null => {
   const name = raw.name ?? '';
   if (!name) return null;
   return {
@@ -82,14 +82,14 @@ export function normalizePreviewChannel(raw: {
     ...(typeof raw.expireTime === 'string' ? { expireTime: raw.expireTime } : {}),
     ...(typeof raw.ttl === 'string' ? { ttl: raw.ttl } : {}),
   };
-}
+};
 
 /** Returns oldest closed-PR `pr-*` channels eligible for quota eviction first. */
-export function stalePreviewChannelCandidates(
+export const stalePreviewChannelCandidates = (
   channels: readonly FirebasePreviewChannelInfo[],
   currentChannelId: string,
   openPrNumbers: readonly number[] | undefined,
-): readonly FirebasePreviewChannelInfo[] {
+): readonly FirebasePreviewChannelInfo[] => {
   const openPrs = new Set(openPrNumbers ?? []);
   return channels
     .flatMap((channel) => {
@@ -105,12 +105,12 @@ export function stalePreviewChannelCandidates(
       return aTime.localeCompare(bTime) || a.prNumber - b.prNumber;
     })
     .map((entry) => entry.channel);
-}
+};
 
 /** Evaluates a set of static files against verified Firebase Hosting Spark free-tier hard caps. */
-export function evaluateFirebaseSparkQuotas(
+export const evaluateFirebaseSparkQuotas = (
   entries: readonly { readonly path: string; readonly sizeBytes: number }[],
-): SparkQuotaEvaluation {
+): SparkQuotaEvaluation => {
   let totalBytes = 0;
   let maxFileBytes = 0;
   const violations: string[] = [];
@@ -128,4 +128,4 @@ export function evaluateFirebaseSparkQuotas(
   }
 
   return { ok: violations.length === 0, totalBytes, maxFileBytes, violations };
-}
+};

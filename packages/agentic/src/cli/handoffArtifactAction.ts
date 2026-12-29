@@ -4,18 +4,18 @@ import { renderHandoffArtifactTemplate, validateHandoffArtifacts } from '@build-
 import type { HandoffArtifactRequirement, ResolvedWorkLogConfig } from '../context/types.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
-function getOptionalFlag(flags: AgenticCliEvent['flags'], key: string): string | undefined {
+const getOptionalFlag = (flags: AgenticCliEvent['flags'], key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
 /** Handles `context handoff --template` and `--check <file> [--require ...] [--json]`. */
-export function handleHandoffArtifactAction(
+export const handleHandoffArtifactAction = (
   event: AgenticCliEvent,
   rootDir: string,
   text: (value: string) => string | undefined,
   workLog?: ResolvedWorkLogConfig,
-): AgenticCliResponse | null {
+): AgenticCliResponse | null => {
   if (event.flags['template']) {
     const template = renderHandoffArtifactTemplate(workLog);
     const templateResult = validateHandoffArtifacts(template);
@@ -66,4 +66,4 @@ export function handleHandoffArtifactAction(
     ...(raw === undefined ? {} : { rawText: raw }),
     body: { code: 200, type: 'OK', message: 'Handoff artifact gate passed', data: { file: checkPath, ...result } },
   };
-}
+};

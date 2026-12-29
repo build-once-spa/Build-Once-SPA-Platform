@@ -24,9 +24,9 @@ export interface SyncConsumerDependenciesOptions extends CreateRegistryConfigOpt
  * for consuming published component packages from an injected npm registry
  * (or local `file:` paths during offline workspace development).
  */
-export async function syncConsumerPackageDependencies(
+export const syncConsumerPackageDependencies = async (
   options: SyncConsumerDependenciesOptions,
-): Promise<ConsumerDependencySyncReport> {
+): Promise<ConsumerDependencySyncReport> => {
   const registry = createRegistryConfig(options);
   const mode = options.mode ?? 'registry';
   const rangePrefix = options.rangePrefix ?? '^';
@@ -62,4 +62,4 @@ export async function syncConsumerPackageDependencies(
     dependencies,
     missingOnRegistry,
   });
-}
+};

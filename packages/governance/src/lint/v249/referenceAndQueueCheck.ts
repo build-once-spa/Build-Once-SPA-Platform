@@ -27,7 +27,7 @@ const NO_QUEUE_RE = /\bno (?:ordered )?merge queue (?:is )?required\b/i;
 
 const isRegularFile = (fullPath: string): boolean => fs.existsSync(fullPath) && fs.statSync(fullPath).isFile();
 
-function collectMarkdownDocs(dir: string, rootDir: string, skipDirs: ReadonlySet<string>, out: string[]): void {
+const collectMarkdownDocs = (dir: string, rootDir: string, skipDirs: ReadonlySet<string>, out: string[]): void => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (skipDirs.has(entry.name) || EXCLUDED_DIRS.has(entry.name)) continue;
 
@@ -37,9 +37,9 @@ function collectMarkdownDocs(dir: string, rootDir: string, skipDirs: ReadonlySet
       out.push(path.relative(rootDir, full).replace(/\\/g, '/'));
     }
   }
-}
+};
 
-function resolveDocTargets(rootDir: string, options: ClickableReferenceOptions): string[] {
+const resolveDocTargets = (rootDir: string, options: ClickableReferenceOptions): string[] => {
   if (options.docPaths) return options.docPaths.filter((rel) => isRegularFile(path.resolve(rootDir, rel)));
 
   const seen = new Set<string>(DEFAULT_ROOT_DOCS.filter((rel) => isRegularFile(path.resolve(rootDir, rel))));
@@ -50,18 +50,18 @@ function resolveDocTargets(rootDir: string, options: ClickableReferenceOptions):
   collectMarkdownDocs(docsDir, rootDir, options.skipDirs ?? DEFAULT_SKIP_DIRS, nested);
   for (const rel of nested) seen.add(rel);
   return [...seen];
-}
+};
 
-function safeDecodeTarget(raw: string): string {
+const safeDecodeTarget = (raw: string): string => {
   try {
     return decodeURIComponent(raw);
   } catch {
     // Malformed percent-encoding should still be checked verbatim on disk.
     return raw;
   }
-}
+};
 
-function scanDocLine(rootDir: string, docFullPath: string, rel: string, line: string, lineNo: number, hits: string[]): void {
+const scanDocLine = (rootDir: string, docFullPath: string, rel: string, line: string, lineNo: number, hits: string[]): void => {
   for (const match of line.matchAll(BACKTICK_URL_RE)) {
     hits.push(`${rel}:${lineNo}: backtick-wrapped raw URL "${match[1]}" should be a clickable Markdown link [label](url) (RFC-004-CLICKABLE-REFERENCE-HYGIENE)`);
   }
@@ -83,10 +83,10 @@ function scanDocLine(rootDir: string, docFullPath: string, rel: string, line: st
       hits.push(`${rel}:${lineNo}: broken relative file link "${rawTarget}" does not exist on disk (RFC-004-CLICKABLE-REFERENCE-HYGIENE)`);
     }
   }
-}
+};
 
 /** Scans active docs and PR templates for backtick-wrapped raw URLs and broken relative file links. */
-export function checkClickableReferences(rootDir: string, options: ClickableReferenceOptions = {}): string[] {
+export const checkClickableReferences = (rootDir: string, options: ClickableReferenceOptions = {}): string[] => {
   const hits: string[] = [];
 
   for (const rel of resolveDocTargets(rootDir, options)) {
@@ -109,10 +109,10 @@ export function checkClickableReferences(rootDir: string, options: ClickableRefe
   }
 
   return hits;
-}
+};
 
 /** Validates existing merge-queue/handoff artifacts have concrete numbered linked queues or explicit exemptions. */
-export function checkExplicitMergeQueueArtifacts(rootDir: string, options: ExplicitMergeQueueOptions = {}): string[] {
+export const checkExplicitMergeQueueArtifacts = (rootDir: string, options: ExplicitMergeQueueOptions = {}): string[] => {
   const hits: string[] = [];
 
   for (const rawRel of options.artifactPaths ?? DEFAULT_QUEUE_ARTIFACTS) {
@@ -134,4 +134,4 @@ export function checkExplicitMergeQueueArtifacts(rootDir: string, options: Expli
   }
 
   return hits;
-}
+};

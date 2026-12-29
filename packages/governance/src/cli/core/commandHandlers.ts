@@ -28,9 +28,9 @@ import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
 export type GovernanceCommandHandler = (event: GovernanceCliEvent) => Promise<GovernanceCliResponse>;
 
 /** Builds the command dispatch table mapping CLI subcommand names to controller handlers. */
-export function buildGovernanceCommandHandlers(
+export const buildGovernanceCommandHandlers = (
   dispatch: GovMcpDispatcher,
-): Readonly<Record<string, GovernanceCommandHandler>> {
+): Readonly<Record<string, GovernanceCommandHandler>> => {
   return {
     help: async () => createGovSuccess('Usage', { usage: GOVERNANCE_CLI_USAGE }, 200, GOVERNANCE_CLI_USAGE),
     '--help': async () => createGovSuccess('Usage', { usage: GOVERNANCE_CLI_USAGE }, 200, GOVERNANCE_CLI_USAGE),
@@ -62,4 +62,4 @@ export function buildGovernanceCommandHandlers(
     mcp: createMcpCommandHandler(dispatch),
     ...buildMetricsAndGatesHandlers(),
   };
-}
+};

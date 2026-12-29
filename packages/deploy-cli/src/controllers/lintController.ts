@@ -2,9 +2,9 @@ import { createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
 
-export async function lintController(
+export const lintController = async (
   event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const noFrameworks = Boolean(event.flags['no-frameworks']);
   const report = await event.dependencies.runRfcLint({ rootDir, noFrameworks });
@@ -23,4 +23,4 @@ export async function lintController(
   }
 
   return createSuccessfulResponse('RFC-001 AST lint passed', report, 200);
-}
+};

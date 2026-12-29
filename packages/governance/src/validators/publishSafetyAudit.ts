@@ -18,7 +18,7 @@ const SECRET_PATTERNS: ReadonlyArray<{ readonly label: string; readonly re: RegE
 
 const WORKSTATION_PATH_RE = new RegExp(`(?:^|[\\s"'=(\`,])(?:${['/Us', 'ers/'].join('')}[A-Za-z0-9._-]+/|${['C:\\\\Us', 'ers\\\\'].join('')}[A-Za-z0-9._-]+\\\\|${['/ho', 'me/'].join('')}[A-Za-z0-9._-]+/)`);
 
-function collectFiles(rootDir: string, skipDirs: ReadonlySet<string>): string[] {
+const collectFiles = (rootDir: string, skipDirs: ReadonlySet<string>): string[] => {
   const git = spawnSync('git', ['ls-files', '-z'], { cwd: rootDir, encoding: 'utf8' });
   if (git.status === 0 && git.stdout) {
     return git.stdout.split('\0').map((s) => s.trim()).filter((s) => s.length > 0 && fs.existsSync(path.join(rootDir, s)));
@@ -35,14 +35,14 @@ function collectFiles(rootDir: string, skipDirs: ReadonlySet<string>): string[] 
   };
   walk(rootDir);
   return files.sort();
-}
+};
 
-function scanFileContent(
+const scanFileContent = (
   relPath: string,
   text: string,
   forbiddenTerms: readonly string[],
   findings: PublishSafetyFinding[],
-): void {
+): void => {
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? '';
@@ -65,10 +65,10 @@ function scanFileContent(
       }
     }
   }
-}
+};
 
 /** Runs deterministic clean-room publish-safety audit (forbidden files, secret tokens, workstation paths, forbidden terms). */
-export function runPublishSafetyAudit(options: PublishSafetyAuditOptions): PublishSafetyAuditReport {
+export const runPublishSafetyAudit = (options: PublishSafetyAuditOptions): PublishSafetyAuditReport => {
   const rootDir = path.resolve(options.rootDir);
   if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) {
     throw new Error(`Publish safety audit root does not exist: ${rootDir}`);
@@ -105,4 +105,4 @@ export function runPublishSafetyAudit(options: PublishSafetyAuditOptions): Publi
   const ok = strict ? findings.length === 0 : errorCount === 0;
 
   return { ok, strict, filesScanned, errorCount, warningCount, findings };
-}
+};

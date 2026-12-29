@@ -4,11 +4,11 @@ import { createErr, createOk } from './contextControllerHelpers.ts';
 import type { AgenticCliResponse } from './types.ts';
 
 /** Handles `context check-coverage` with deterministic exit codes (0 clean, 1 findings, 2 config error). */
-export function handleContextCoverageCommand(
+export const handleContextCoverageCommand = (
   rootDir: string,
   coverageSettings: ContextCoverageSettings | null,
   text: (value: string) => string | undefined,
-): AgenticCliResponse {
+): AgenticCliResponse => {
   if (coverageSettings === null) {
     return createErr('aiContext.coverage not configured; add { sourceDirs, archives }.', 400, 2);
   }
@@ -22,4 +22,4 @@ export function handleContextCoverageCommand(
 
   const failure = createErr('Context coverage check failed', 422, 1, coverage);
   return raw === undefined ? failure : { ...failure, rawText: raw };
-}
+};

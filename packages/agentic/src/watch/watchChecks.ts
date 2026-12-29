@@ -30,7 +30,7 @@ export const createGhCommandRunner = (): GhCommandRunner => (args) => {
  * Watches PR checks with optional fail-fast short-circuiting and adaptive poll decay (`--adaptive`),
  * snapshots sibling checks, fetches compact failed-step logs, and classifies metadata vs code failures.
  */
-export async function watchPullRequestChecks(options: WatchChecksOptions): Promise<WatchChecksResult> {
+export const watchPullRequestChecks = async (options: WatchChecksOptions): Promise<WatchChecksResult> => {
   const { repo, pr, failFast, runner, adaptive } = options;
   const outcome = adaptive ? await runAdaptivePollLoop(options) : await runBlockingWatch(options);
   const { ok, checks, failedChecks, stdout: watchStdout, stderr: watchStderr, exitCode: watchExitCode, pollCount } =
@@ -83,4 +83,4 @@ export async function watchPullRequestChecks(options: WatchChecksOptions): Promi
     message,
     ...(pollCount === undefined ? {} : { pollCount }),
   };
-}
+};

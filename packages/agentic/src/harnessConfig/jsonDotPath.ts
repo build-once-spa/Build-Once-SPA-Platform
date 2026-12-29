@@ -5,12 +5,12 @@ const FORBIDDEN_DOT_SEGMENTS: ReadonlySet<string> = new Set([
 ]);
 
 /** Type guard checking whether `value` is a non-null, non-array plain JSON record. */
-export function isPlainJsonRecord(value: unknown): value is Record<string, unknown> {
+export const isPlainJsonRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
 /** Splits and validates a dot-separated JSON path against empty or prototype-polluting segments. */
-export function parseDotPath(dotPath: string): readonly string[] {
+export const parseDotPath = (dotPath: string): readonly string[] => {
   const trimmed = dotPath.trim();
   if (trimmed.length === 0) {
     throw new Error('Config key path must be a non-empty dot-separated string.');
@@ -27,15 +27,15 @@ export function parseDotPath(dotPath: string): readonly string[] {
   }
 
   return segments;
-}
+};
 
-function getOwnProperty(record: Record<string, unknown>, key: string): unknown {
+const getOwnProperty = (record: Record<string, unknown>, key: string): unknown => {
   if (!Object.prototype.hasOwnProperty.call(record, key)) return undefined;
   return Object.getOwnPropertyDescriptor(record, key)?.value;
-}
+};
 
 /** Reads a nested value at `dotPath` without traversing prototypes; returns `undefined` if absent. */
-export function readDotPath(obj: unknown, dotPath: string): unknown {
+export const readDotPath = (obj: unknown, dotPath: string): unknown => {
   const segments = parseDotPath(dotPath);
   let cursor: unknown = obj;
 
@@ -47,23 +47,23 @@ export function readDotPath(obj: unknown, dotPath: string): unknown {
   }
 
   return cursor;
-}
+};
 
-function clonePlainWithoutForbidden(record: Readonly<Record<string, unknown>>): Record<string, unknown> {
+const clonePlainWithoutForbidden = (record: Readonly<Record<string, unknown>>): Record<string, unknown> => {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(record)) {
     if (FORBIDDEN_DOT_SEGMENTS.has(k)) continue;
     Object.defineProperty(out, k, { value: v, enumerable: true, writable: true, configurable: true });
   }
   return out;
-}
+};
 
 /** Returns a shallow-cloned object with `dotPath` set to `value`, preserving sibling keys safely. */
-export function writeDotPath(
+export const writeDotPath = (
   obj: Readonly<Record<string, unknown>>,
   dotPath: string,
   value: unknown,
-): Record<string, unknown> {
+): Record<string, unknown> => {
   const segments = parseDotPath(dotPath);
 
   const assignAt = (node: unknown, idx: number): Record<string, unknown> => {
@@ -82,10 +82,10 @@ export function writeDotPath(
   };
 
   return assignAt(obj, 0);
-}
+};
 
 /** Flattens nested plain-object keys into sorted dot-separated paths while skipping prototype keys. */
-export function flattenConfigKeys(obj: Readonly<Record<string, unknown>>, prefix = ''): readonly string[] {
+export const flattenConfigKeys = (obj: Readonly<Record<string, unknown>>, prefix = ''): readonly string[] => {
   const keys: string[] = [];
 
   for (const [key, val] of Object.entries(obj)) {
@@ -101,4 +101,4 @@ export function flattenConfigKeys(obj: Readonly<Record<string, unknown>>, prefix
   }
 
   return keys.sort();
-}
+};

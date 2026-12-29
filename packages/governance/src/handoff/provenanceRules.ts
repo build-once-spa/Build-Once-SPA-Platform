@@ -10,7 +10,7 @@ const PROVENANCE_CONTEXT = /\b(?:command|commands|query|source|selection|filtere
 const CODE_SPAN = /`([^`]{2,})`/g;
 const FILLER = /\b(?:tbd|todo|placeholder|lorem ipsum|fill (?:in|me))\b/i;
 
-function extractField(markdown: string, label: RegExp): string | null {
+const extractField = (markdown: string, label: RegExp): string | null => {
   const lines = markdown.split('\n');
   const startIndex = lines.findIndex((line) => label.test(line));
   if (startIndex < 0) return null;
@@ -23,27 +23,27 @@ function extractField(markdown: string, label: RegExp): string | null {
   }
 
   return collected.join('\n').trim();
-}
+};
 
-function hasObservableCommand(content: string): boolean {
+const hasObservableCommand = (content: string): boolean => {
   for (const match of content.matchAll(CODE_SPAN)) {
     const span = match[1] ?? '';
     if (/[a-z0-9_./-]+\.(?:ts|mjs|cjs|js|sh|py|json)\b/i.test(span) || /\s/.test(span.trim())) return true;
   }
   return COMMAND_VERB.test(content);
-}
+};
 
-function countCheckpointEntries(content: string): number {
+const countCheckpointEntries = (content: string): number => {
   const lines = content
     .split('\n')
     .map((line) => line.replace(/^\s*(?:[-*+]|\d+[.)])\s*/, '').trim())
     .filter((line) => line.length > 0);
   const expanded = lines.flatMap((line) => line.split(/\s*(?:;|→|\|)\s*/).map((part) => part.trim()).filter(Boolean));
   return expanded.filter((entry) => isSubstantive(entry, 2)).length;
-}
+};
 
 /** Evaluates observable method/command provenance and checkpoint semantics (`RFC-004 §4.11`). */
-export function evaluateProvenance(markdown: string): readonly HandoffGateFinding[] {
+export const evaluateProvenance = (markdown: string): readonly HandoffGateFinding[] => {
   const findings: HandoffGateFinding[] = [];
   const provenance = extractField(markdown, PROVENANCE_LABEL);
   const checkpoints = extractField(markdown, CHECKPOINTS_LABEL);
@@ -79,4 +79,4 @@ export function evaluateProvenance(markdown: string): readonly HandoffGateFindin
   }
 
   return findings;
-}
+};

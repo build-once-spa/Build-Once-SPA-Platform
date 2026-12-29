@@ -11,35 +11,35 @@ import { isAllowedLintFile } from '../lintPathUtils.ts';
 
 const RULE_ID = 'RFC-001-DIRECTORY-LANDING-README';
 
-function normalizeRel(rel: string): string {
+const normalizeRel = (rel: string): string => {
   return rel.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '');
-}
+};
 
-function isUnderAllowedDir(rel: string, allowedDirs: ReadonlySet<string>): boolean {
+const isUnderAllowedDir = (rel: string, allowedDirs: ReadonlySet<string>): boolean => {
   return [...allowedDirs].some((dir) => rel === dir || rel.startsWith(`${dir}/`));
-}
+};
 
-function matchesExcludedDir(rel: string, name: string, patterns: readonly string[]): boolean {
+const matchesExcludedDir = (rel: string, name: string, patterns: readonly string[]): boolean => {
   return patterns.some((rawPattern) => {
     const pattern = normalizeRel(rawPattern);
     return pattern.length > 0 && (rel === pattern || rel.startsWith(`${pattern}/`) || name === pattern || matchesGlobPatterns(rel, [pattern]) || matchesGlobPatterns(name, [pattern]));
   });
-}
+};
 
-function hasExemption(rel: string, exemptions: readonly DirectoryLandingReadmeExemption[]): boolean {
+const hasExemption = (rel: string, exemptions: readonly DirectoryLandingReadmeExemption[]): boolean => {
   return exemptions.some((entry) => {
     const target = normalizeRel(entry.path);
     const reason = entry.reason.trim();
     return target.length > 0 && reason.length > 0 && (rel === target || rel.startsWith(`${target}/`));
   });
-}
+};
 
-function subtreeHasMarkdown(
+const subtreeHasMarkdown = (
   dir: string,
   rel: string,
   skipDirs: ReadonlySet<string>,
   config: ResolvedLintDirectoryLandingReadmesConfig,
-): boolean {
+): boolean => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.name.startsWith('.') || skipDirs.has(entry.name)) continue;
     const childRel = `${rel}/${entry.name}`;
@@ -48,9 +48,9 @@ function subtreeHasMarkdown(
     if (entry.isDirectory() && subtreeHasMarkdown(path.join(dir, entry.name), childRel, skipDirs, config)) return true;
   }
   return false;
-}
+};
 
-function collectTestReadmes(rootDir: string, relBase: string, skipDirs: ReadonlySet<string>, hits: string[]): void {
+const collectTestReadmes = (rootDir: string, relBase: string, skipDirs: ReadonlySet<string>, hits: string[]): void => {
   const dir = path.join(rootDir, relBase);
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return;
 
@@ -65,23 +65,23 @@ function collectTestReadmes(rootDir: string, relBase: string, skipDirs: Readonly
     }
     collectTestReadmes(rootDir, childRel, skipDirs, hits);
   }
-}
+};
 
 /** Resolves the effective landing-README mode, inheriting `lint.structure.mode` when configured. */
-export function resolveDirectoryLandingReadmesMode(policy: ResolvedLintStructureConfig): StructureCheckMode {
+export const resolveDirectoryLandingReadmesMode = (policy: ResolvedLintStructureConfig): StructureCheckMode => {
   const config = policy.directoryLandingReadmes;
   if (!config.enabled || config.mode === 'off') return 'off';
   return config.mode === 'inherit' ? policy.mode : config.mode;
-}
+};
 
 /** Audits curated docs/hub directories and workspace package roots for landing READMEs with exclusions/exemptions. */
-export function checkDirectoryLandingReadmes(
+export const checkDirectoryLandingReadmes = (
   rootDir: string,
   skipDirs: ReadonlySet<string>,
   allowedDirs: ReadonlySet<string>,
   allowedFiles: ReadonlySet<string>,
   policy: ResolvedLintStructureConfig,
-): string[] {
+): string[] => {
   const config = policy.directoryLandingReadmes;
   if (!config.enabled || config.mode === 'off') return [];
 
@@ -140,4 +140,4 @@ export function checkDirectoryLandingReadmes(
     if (!isAllowedLintFile(file, allowedFiles)) hits.push(hit);
   }
   return hits;
-}
+};

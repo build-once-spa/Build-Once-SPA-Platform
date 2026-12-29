@@ -4,23 +4,23 @@ import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flag
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
-function resolveLintMode<M extends string>(
+const resolveLintMode = <M extends string>(
   baseMode: M,
   offMode: M,
   warnMode: M,
   enforceMode: M,
   primaryFlag: string | boolean | undefined,
   allFlag: string | boolean | undefined,
-): M {
+): M => {
   const effective = primaryFlag ?? allFlag;
   if (effective === offMode) return offMode;
   if (effective === warnMode || effective === 'audit' || effective === 'warn') return warnMode;
   if (effective === enforceMode || (effective === true && baseMode === offMode)) return enforceMode;
   return baseMode;
-}
+};
 
 /** Handles `build-once-gov lint` against RFC-001 structural and hygiene rules. */
-export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleLint = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(
     rootDir,
@@ -57,10 +57,10 @@ export async function handleLint(event: GovernanceCliEvent): Promise<GovernanceC
   }
 
   return createGovSuccess('RFC-001 lint passed', report, 200, rawText);
-}
+};
 
 /** Handles `build-once-gov coverage-gate` against configured test coverage floors. */
-export async function handleCoverageGate(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleCoverageGate = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const cwd = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(
     cwd,
@@ -103,10 +103,10 @@ export async function handleCoverageGate(event: GovernanceCliEvent): Promise<Gov
   }
 
   return createGovSuccess('Coverage gate passed', report, 200, rawText);
-}
+};
 
 /** Handles `build-once-gov check-quality` for repo quality contracts and scaffold drift. */
-export async function handleCheckQuality(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleCheckQuality = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(
     rootDir,
@@ -143,4 +143,4 @@ export async function handleCheckQuality(event: GovernanceCliEvent): Promise<Gov
   }
 
   return createGovSuccess('Quality contract verified', result, 200, rawText);
-}
+};

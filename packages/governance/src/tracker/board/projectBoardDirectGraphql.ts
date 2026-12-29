@@ -42,11 +42,11 @@ export const DIRECT_BOARD_QUERY =
 export const UPDATE_FIELD_MUTATION =
   'mutation($projectId:ID!,$itemId:ID!,$fieldId:ID!,$optionId:String!){updateProjectV2ItemFieldValue(input:{projectId:$projectId,itemId:$itemId,fieldId:$fieldId,value:{singleSelectOptionId:$optionId}}){projectV2Item{id}}}';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function parseDirectPayload(raw: unknown): DirectGraphQlPayload {
+const parseDirectPayload = (raw: unknown): DirectGraphQlPayload => {
   if (!isRecord(raw)) return {};
 
   const dataObj = isRecord(raw['data']) ? raw['data'] : undefined;
@@ -64,24 +64,24 @@ function parseDirectPayload(raw: unknown): DirectGraphQlPayload {
     ...(nodeVal !== undefined ? { data: { node: nodeVal } } : {}),
     ...(errors !== undefined ? { errors } : {}),
   };
-}
+};
 
 /** Resolves the GitHub GraphQL URL from explicit `graphqlUrl` or `apiBaseUrl`. */
-export function resolveDirectGraphqlUrl(options: { readonly graphqlUrl?: string; readonly apiBaseUrl?: string }): string {
+export const resolveDirectGraphqlUrl = (options: { readonly graphqlUrl?: string; readonly apiBaseUrl?: string }): string => {
   if (options.graphqlUrl) return options.graphqlUrl;
   const base = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
   return base.endsWith('/api/v3') ? `${base.slice(0, -3)}/graphql` : `${base}/graphql`;
-}
+};
 
 /** Executes one GraphQL POST request and returns a validated `DirectGraphQlPayload`. */
-export async function runDirectGraphQl(
+export const runDirectGraphQl = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   token: string | undefined,
   timeoutMs: number,
   query: string,
   variables: Record<string, unknown>,
-): Promise<{ readonly status: number; readonly payload: DirectGraphQlPayload }> {
+): Promise<{ readonly status: number; readonly payload: DirectGraphQlPayload }> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'Content-Type': 'application/json',
@@ -96,32 +96,32 @@ export async function runDirectGraphQl(
   const text = await res.text();
   const parsed: unknown = text ? JSON.parse(text) : {};
   return { status: res.status, payload: parseDirectPayload(parsed) };
-}
+};
 
 /** Returns true if a GraphQL payload includes any errors. */
-export function hasDirectProjectErrors(payload: DirectGraphQlPayload): boolean {
+export const hasDirectProjectErrors = (payload: DirectGraphQlPayload): boolean => {
   return (payload.errors?.length ?? 0) > 0;
-}
+};
 
 /** Resolves the target ProjectV2 column name for an issue or single-issue filter. */
-export function deriveDirectTargetColumn(
+export const deriveDirectTargetColumn = (
   state: string | undefined,
   labels: readonly string[],
   policy: ResolvedBoardSyncPolicy,
   onlyIssueFilter?: SingleIssueBoardFilter,
-): string | undefined {
+): string | undefined => {
   if (onlyIssueFilter) return onlyIssueFilter.targetColumn;
   const plan = planDeliveryParity({ state: state ?? 'OPEN', labels }, policy);
   return plan.ambiguous ? undefined : plan.targetColumn;
-}
+};
 
 /** Extracts `name -> optionId` map from a ProjectV2 single-select field. */
-export function buildProjectOptionMap(
+export const buildProjectOptionMap = (
   field: DirectProjectNode['field'],
-): Map<string, string> {
+): Map<string, string> => {
   const map = new Map<string, string>();
   for (const opt of field?.options ?? []) {
     if (opt.id && opt.name) map.set(opt.name, opt.id);
   }
   return map;
-}
+};

@@ -25,12 +25,12 @@ export interface FetchVersionManifestOptions {
   readonly timeoutMs?: number;
 }
 
-function readOptionalString(record: object, key: string): string | undefined {
+const readOptionalString = (record: object, key: string): string | undefined => {
   const val: unknown = Reflect.get(record, key);
   return typeof val === 'string' && val.length > 0 ? val : undefined;
-}
+};
 
-function parseVersionManifest(raw: unknown): VersionManifest | null {
+const parseVersionManifest = (raw: unknown): VersionManifest | null => {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
 
   const commitSha = readOptionalString(raw, 'commitSha');
@@ -46,14 +46,14 @@ function parseVersionManifest(raw: unknown): VersionManifest | null {
     ...(ref !== undefined ? { ref } : {}),
     ...(appName !== undefined ? { appName } : {}),
   };
-}
+};
 
 /**
  * Fetches and validates the build provenance `version.json` manifest cleanly with fail-soft null fallback.
  */
-export async function fetchVersionManifest(
+export const fetchVersionManifest = async (
   options: FetchVersionManifestOptions = {},
-): Promise<VersionManifest | null> {
+): Promise<VersionManifest | null> => {
   const fetchImpl = options.fetchFn ?? (typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : undefined);
   if (!fetchImpl) return null;
 
@@ -78,17 +78,17 @@ export async function fetchVersionManifest(
     void err;
     return null;
   }
-}
+};
 
 /** Formats a compact 8-char SHA + release/ref badge string from a resolved `VersionManifest`. */
-export function formatVersionSummary(
+export const formatVersionSummary = (
   manifest: VersionManifest | null,
   fallback = 'unavailable',
   defaultReleaseLabel = 'stamped',
-): string {
+): string => {
   if (!manifest) return fallback;
 
   const sha = (manifest.commitSha ?? '').slice(0, 8);
   const tag = manifest.releaseId || manifest.ref || defaultReleaseLabel;
   return `${sha} (${tag})`;
-}
+};

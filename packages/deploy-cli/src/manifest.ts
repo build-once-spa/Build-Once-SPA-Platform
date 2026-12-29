@@ -19,9 +19,9 @@ export interface CreateManifestInput {
   builtAt?: string;
 }
 
-export function createVersionManifest(
+export const createVersionManifest = (
   input: CreateManifestInput,
-): VersionManifest {
+): VersionManifest => {
   const commitSha = input.commitSha.trim();
   if (!commitSha || commitSha.length < 7) {
     throw new Error('commitSha must be at least 7 characters.');
@@ -49,18 +49,18 @@ export function createVersionManifest(
   };
 
   return manifest;
-}
+};
 
-function readManifestField(raw: object, field: string): string {
+const readManifestField = (raw: object, field: string): string => {
   const entry = Object.entries(raw).find(([key]) => key === field);
   const value = entry ? entry[1] : undefined;
   if (typeof value !== 'string' || value.trim().length === 0) {
     throw new Error(`version.json is missing required string field "${field}".`);
   }
   return value.trim();
-}
+};
 
-export function validateVersionManifest(raw: unknown): VersionManifest {
+export const validateVersionManifest = (raw: unknown): VersionManifest => {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error('version.json must be a JSON object.');
   }
@@ -81,15 +81,15 @@ export function validateVersionManifest(raw: unknown): VersionManifest {
       ? { appName: appNameVal.trim() }
       : {}),
   };
-}
+};
 
-export async function stampVersionManifest(
+export const stampVersionManifest = async (
   distDir: string,
   input: CreateManifestInput,
-): Promise<{ filePath: string; manifest: VersionManifest }> {
+): Promise<{ filePath: string; manifest: VersionManifest }> => {
   const manifest = createVersionManifest(input);
   await fs.mkdir(distDir, { recursive: true });
   const filePath = path.join(distDir, 'version.json');
   await fs.writeFile(filePath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
   return { filePath, manifest };
-}
+};

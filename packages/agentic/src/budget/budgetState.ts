@@ -6,31 +6,31 @@ import type { BudgetState, BudgetWindowExtension, BudgetWindowGrant } from './ty
 /** Default repository-relative JSON state path for the efficiency circuit breaker. */
 export const DEFAULT_BUDGET_STATE_REL_PATH = '.ai/telemetry/budget-state.json';
 
-function readNonNegNum(map: ReadonlyMap<string, unknown>, key: string, fallback = 0): number {
+const readNonNegNum = (map: ReadonlyMap<string, unknown>, key: string, fallback = 0): number => {
   const val = map.get(key);
   if (val === undefined) return fallback;
   if (typeof val !== 'number' || !Number.isFinite(val) || val < 0) {
     throw new Error(`Invalid budget state field "${key}": expected non-negative finite number.`);
   }
   return val;
-}
+};
 
-function toRecordMap(value: unknown, label: string): ReadonlyMap<string, unknown> {
+const toRecordMap = (value: unknown, label: string): ReadonlyMap<string, unknown> => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error(`Invalid ${label}: expected JSON object.`);
   }
   return new Map<string, unknown>(Object.entries(value));
-}
+};
 
-function parseExt(map: ReadonlyMap<string, unknown>): BudgetWindowExtension {
+const parseExt = (map: ReadonlyMap<string, unknown>): BudgetWindowExtension => {
   return {
     extraTokens: readNonNegNum(map, 'extraTokens', 0),
     extraUsd: readNonNegNum(map, 'extraUsd', 0),
     extraCalls: readNonNegNum(map, 'extraCalls', 0),
   };
-}
+};
 
-function parseGrant(raw: unknown, index: number): BudgetWindowGrant {
+const parseGrant = (raw: unknown, index: number): BudgetWindowGrant => {
   const entry = toRecordMap(raw, `grants[${index}]`);
   const grantedAt = entry.get('grantedAt');
   const reason = entry.get('reason');
@@ -38,9 +38,9 @@ function parseGrant(raw: unknown, index: number): BudgetWindowGrant {
     throw new Error(`Invalid grants[${index}]: grantedAt and reason must be strings.`);
   }
   return { grantedAt, reason, ...parseExt(entry) };
-}
+};
 
-function parseBudgetState(raw: unknown): BudgetState {
+const parseBudgetState = (raw: unknown): BudgetState => {
   const root = toRecordMap(raw, 'budget state');
   if (root.get('schemaVersion') !== '1.0') {
     throw new Error(`Unsupported budget state schemaVersion "${String(root.get('schemaVersion'))}".`);
@@ -66,20 +66,20 @@ function parseBudgetState(raw: unknown): BudgetState {
     windowExtension: parseExt(ext),
     grants: Array.isArray(grantsRaw) ? grantsRaw.map((item, idx) => parseGrant(item, idx)) : [],
   };
-}
+};
 
 /** Resolves the budget state JSON path (`explicitPath` > `AGENTIC_BUDGET_STATE_PATH` > `.ai/telemetry/budget-state.json`). */
-export function resolveBudgetStatePath(
+export const resolveBudgetStatePath = (
   rootDir: string,
   explicitPath?: string,
   env: NodeJS.ProcessEnv = resolveAgenticProcessEnv(),
-): string {
+): string => {
   const chosen = explicitPath?.trim() || env['AGENTIC_BUDGET_STATE_PATH']?.trim() || DEFAULT_BUDGET_STATE_REL_PATH;
   return path.isAbsolute(chosen) ? chosen : path.resolve(rootDir, chosen);
-}
+};
 
 /** Creates a fresh empty `BudgetState` (`schemaVersion: '1.0'`). */
-export function createEmptyBudgetState(now: () => Date = () => new Date()): BudgetState {
+export const createEmptyBudgetState = (now: () => Date = () => new Date()): BudgetState => {
   return {
     schemaVersion: '1.0',
     updatedAt: now().toISOString(),
@@ -87,28 +87,28 @@ export function createEmptyBudgetState(now: () => Date = () => new Date()): Budg
     windowExtension: { extraTokens: 0, extraUsd: 0, extraCalls: 0 },
     grants: [],
   };
-}
+};
 
 /** Loads persisted `BudgetState` from `statePath`, returning a fresh empty state if absent. */
-export function loadBudgetState(statePath: string, options: { readonly now?: () => Date } = {}): BudgetState {
+export const loadBudgetState = (statePath: string, options: { readonly now?: () => Date } = {}): BudgetState => {
   if (!fs.existsSync(statePath)) return createEmptyBudgetState(options.now);
 
   const parsed: unknown = JSON.parse(fs.readFileSync(statePath, 'utf8'));
   return parseBudgetState(parsed);
-}
+};
 
 /** Persists `BudgetState` as formatted JSON (`schemaVersion: '1.0'`), creating parent directories as needed. */
-export function saveBudgetState(statePath: string, state: BudgetState): void {
+export const saveBudgetState = (statePath: string, state: BudgetState): void => {
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
   fs.writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
-}
+};
 
 /** Grants an additive bounded window extension (`extraTokens`, `extraUsd`, `extraCalls`) and persists it. */
-export function raiseBudgetWindow(
+export const raiseBudgetWindow = (
   statePath: string,
   delta: Partial<BudgetWindowExtension> & { readonly reason?: string },
   options: { readonly now?: () => Date } = {},
-): BudgetState {
+): BudgetState => {
   const now = options.now ?? (() => new Date());
   const extraTokens = delta.extraTokens ?? 0;
   const extraUsd = delta.extraUsd ?? 0;
@@ -139,11 +139,11 @@ export function raiseBudgetWindow(
 
   saveBudgetState(statePath, next);
   return next;
-}
+};
 
 /** Resets persisted budget counters and window extensions to a clean baseline. */
-export function resetBudgetState(statePath: string, options: { readonly now?: () => Date } = {}): BudgetState {
+export const resetBudgetState = (statePath: string, options: { readonly now?: () => Date } = {}): BudgetState => {
   const fresh = createEmptyBudgetState(options.now);
   saveBudgetState(statePath, fresh);
   return fresh;
-}
+};

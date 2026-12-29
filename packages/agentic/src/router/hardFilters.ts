@@ -10,22 +10,22 @@ import type {
   TaskProfile,
 } from './types.ts';
 
-export function toTimestampMs(value: string | number | null | undefined): number | null {
+export const toTimestampMs = (value: string | number | null | undefined): number | null => {
   if (value === null || value === undefined) return null;
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
 
   const parsed = Date.parse(value);
   return Number.isNaN(parsed) ? null : parsed;
-}
+};
 
-export function evaluateHardFilters(
+export const evaluateHardFilters = (
   candidate: AgentTargetSpec,
   task: TaskProfile,
   pool: PoolQuotaStatus | undefined,
   nowMs: number,
   effective: EffectiveRoutingPolicy,
   defaultContextBytesRequired: number,
-): RejectedCandidateReason | null {
+): RejectedCandidateReason | null => {
   if (effective.disabledTargetIds.has(candidate.id)) {
     return { targetId: candidate.id, code: 'DISABLED_BY_POLICY', reason: 'Disabled by routing policy override.' };
   }
@@ -89,4 +89,4 @@ export function evaluateHardFilters(
   }
 
   return null;
-}
+};

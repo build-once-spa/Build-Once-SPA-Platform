@@ -9,10 +9,10 @@ import {
   mergeHooks,
 } from './mergeAiContextTools.ts';
 
-function mergeRules(
+const mergeRules = (
   base: ResolvedGovernanceConfig['aiContext']['rules'],
   override?: AiContextRulesConfig,
-): ResolvedGovernanceConfig['aiContext']['rules'] {
+): ResolvedGovernanceConfig['aiContext']['rules'] => {
   if (!override) return base;
 
   const extended = override.extends ? [...override.extends] : (base.extends ?? []);
@@ -31,13 +31,13 @@ function mergeRules(
     scope,
     digest: { enabled, verbatimIds },
   };
-}
+};
 
 /** Merges the optional `aiContext` overlay onto resolved defaults; an absent overlay leaves the baseline untouched. */
-export function mergeAiContext(
+export const mergeAiContext = (
   base: ResolvedGovernanceConfig['aiContext'],
   override?: GovernanceConfig['aiContext'],
-): ResolvedGovernanceConfig['aiContext'] {
+): ResolvedGovernanceConfig['aiContext'] => {
   if (!override) return base;
 
   const manifestPath = override.rfc?.manifestPath ?? base.rfc.manifestPath;
@@ -69,4 +69,4 @@ export function mergeAiContext(
     hooks: mergeHooks(base.hooks, override.hooks),
     install: mergeContextInstallConfig(base.install, override.install),
   };
-}
+};

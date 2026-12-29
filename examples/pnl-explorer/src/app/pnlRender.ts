@@ -51,7 +51,7 @@ export interface PnlExplorerViewModel {
 }
 
 /** Pure HTML renderer for the Global Financial PnL & Forecast Time-Series Explorer. */
-export function renderPnlExplorerHtml(vm: PnlExplorerViewModel): string {
+export const renderPnlExplorerHtml = (vm: PnlExplorerViewModel): string => {
   const regions: ReadonlyArray<'ALL' | (typeof REGION_LIST)[number]> = ['ALL', ...REGION_LIST];
   const assets: ReadonlyArray<'ALL' | (typeof ASSET_CLASS_LIST)[number]> = ['ALL', ...ASSET_CLASS_LIST];
   const tour = vm.tour ?? createGuidedTourState();
@@ -121,4 +121,4 @@ export function renderPnlExplorerHtml(vm: PnlExplorerViewModel): string {
     </main>
     ${renderLayoutDogfoodDrawer(vm.layout, vm.dogfood)}
   `;
-}
+};

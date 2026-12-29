@@ -16,7 +16,7 @@ export default defineGovernanceConfig({
   lint: {
     allowedCastFiles: ['playwrightRunner.ts', 'getSafeRuntimeGlobal.ts'],
     strictHygiene: { mode: 'enforce', themeFilePatterns: ['theme', 'token', 'palette', 'styles'] },
-    functions: { mode: 'enforce', strictness: 0.25, newFilesStrictness: 1.0, baseRef: 'origin/main' },
+    functions: { mode: 'enforce', strictness: 1.0, newFilesStrictness: 1.0, baseRef: 'origin/main' },
     structure: {
       mode: 'enforce',
       sourceRoots: ['packages', 'examples'],

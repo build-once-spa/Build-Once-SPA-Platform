@@ -29,13 +29,13 @@ export const firstCoverageWords = (text: string, count: number): string =>
   normalizeCoverageText(text).split(' ').slice(0, count).join(' ');
 
 /** Reads a file if it exists as a regular file, or returns `null`. */
-export function readCoverageFile(rootDir: string, configured: string): string | null {
+export const readCoverageFile = (rootDir: string, configured: string): string | null => {
   const full = resolveCoveragePath(rootDir, configured);
   return fs.existsSync(full) && fs.statSync(full).isFile() ? fs.readFileSync(full, 'utf8') : null;
-}
+};
 
 /** Recursively collects matching source file contents under `configuredDir`. */
-export function walkCoverageSources(rootDir: string, configuredDir: string, extensions: readonly string[]): string[] {
+export const walkCoverageSources = (rootDir: string, configuredDir: string, extensions: readonly string[]): string[] => {
   const dir = resolveCoveragePath(rootDir, configuredDir);
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return [];
   const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => codepoint(a.name, b.name));
@@ -44,10 +44,10 @@ export function walkCoverageSources(rootDir: string, configuredDir: string, exte
     if (entry.isDirectory()) return walkCoverageSources(rootDir, full, extensions);
     return entry.isFile() && extensions.some((ext) => entry.name.endsWith(ext)) ? [fs.readFileSync(full, 'utf8')] : [];
   });
-}
+};
 
 /** Extracts top-level and sub-bullet lead phrases from an archive Markdown file. */
-export function extractCoverageLeads(markdown: string): CoverageLead[] {
+export const extractCoverageLeads = (markdown: string): CoverageLead[] => {
   const leads: CoverageLead[] = [];
   markdown.split('\n').forEach((raw, index) => {
     const match = /^(\s*)(?:[-*]|\d+\.)\s+(.*)$/.exec(raw);
@@ -61,14 +61,14 @@ export function extractCoverageLeads(markdown: string): CoverageLead[] {
     leads.push({ text, indent, must: /MUST/.test(body.slice(0, 220)), line: index + 1 });
   });
   return leads;
-}
+};
 
 /** Reads an optional JSON phrase equivalence map. */
-export function readCoverageEquivalence(
+export const readCoverageEquivalence = (
   rootDir: string,
   equivalencePath: string | undefined,
   problems: string[],
-): Record<string, string> {
+): Record<string, string> => {
   if (equivalencePath === undefined) return {};
   const raw = readCoverageFile(rootDir, equivalencePath);
   if (raw === null) {
@@ -88,4 +88,4 @@ export function readCoverageEquivalence(
     problems.push(`INVALID equivalence map ${equivalencePath}`);
     return {};
   }
-}
+};

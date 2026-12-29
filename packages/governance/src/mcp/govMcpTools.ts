@@ -69,32 +69,32 @@ const MUTATING_ALLOWED_CLASSES: ReadonlySet<GovMcpTaskClass> = new Set([
 ]);
 
 /** Type guard for canonical `RFC-007 §2` task classes. */
-export function isGovMcpTaskClass(value: string): value is GovMcpTaskClass {
+export const isGovMcpTaskClass = (value: string): value is GovMcpTaskClass => {
   return GOV_MCP_TASK_CLASSES.some((cls) => cls === value);
-}
+};
 
 /** Returns only the tools permitted for the active `taskClass` floor. */
-export function listGovMcpToolsForTaskClass(taskClass: GovMcpTaskClass): readonly GovMcpToolSchema[] {
+export const listGovMcpToolsForTaskClass = (taskClass: GovMcpTaskClass): readonly GovMcpToolSchema[] => {
   if (MUTATING_ALLOWED_CLASSES.has(taskClass)) return GOV_MCP_TOOLS;
   return GOV_MCP_TOOLS.filter((tool) => tool.name !== 'ticket_delivery');
-}
+};
 
 /** Computes exact UTF-8 byte size and estimated tokens (`bytes / 4`) for the exposed MCP catalog. */
-export function measureGovMcpSchemaBudget(tools: readonly GovMcpToolSchema[]): {
+export const measureGovMcpSchemaBudget = (tools: readonly GovMcpToolSchema[]): {
   readonly bytes: number;
   readonly estTokens: number;
   readonly within600TokenFloor: boolean;
-} {
+} => {
   const bytes = Buffer.byteLength(JSON.stringify(tools), 'utf8');
   const estTokens = Math.ceil(bytes / 4);
   return { bytes, estTokens, within600TokenFloor: estTokens <= 600 };
-}
+};
 
 /** Builds CLI argv from an MCP tool invocation name and argument dictionary. */
-export function buildToolArgv(
+export const buildToolArgv = (
   name: GovMcpToolSchema['name'],
   args: Readonly<Record<string, unknown>>,
-): string[] {
+): string[] => {
   if (name === 'rfc_score') {
     const argv = ['rfc-score', '--compact'];
     if (typeof args['rootDir'] === 'string') argv.push('--root', args['rootDir']);
@@ -124,4 +124,4 @@ export function buildToolArgv(
   if (args['dryRun'] === true) argv.push('--dry-run');
 
   return argv;
-}
+};

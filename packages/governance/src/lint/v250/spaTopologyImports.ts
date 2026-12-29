@@ -18,42 +18,42 @@ type LayerTarget = LayerRef | 'main' | 'index' | null;
 const BOUNDARY_RULE = 'RFC-001-SPA-LAYER-BOUNDARIES';
 const LAYER_RANK: Readonly<Record<string, number>> = { shared: 0, components: 1, features: 2, routes: 3, app: 4 };
 
-function normalizeRel(rel: string): string {
+const normalizeRel = (rel: string): string => {
   return rel.replace(/\\/g, '/').replace(/^\.\//, '');
-}
+};
 
-function isUnderAllowedDir(rel: string, allowedDirs: ReadonlySet<string>): boolean {
+const isUnderAllowedDir = (rel: string, allowedDirs: ReadonlySet<string>): boolean => {
   return [...allowedDirs].some((dir) => rel === dir || rel.startsWith(`${dir}/`));
-}
+};
 
-function isTestPath(rel: string): boolean {
+const isTestPath = (rel: string): boolean => {
   const parts = rel.split('/');
   return isTestFileName(parts.at(-1) ?? '') || parts.includes('__tests__') || parts.includes('__fixtures__') || parts.includes('tests');
-}
+};
 
-function classifyLayer(relToRoot: string): LayerTarget {
+const classifyLayer = (relToRoot: string): LayerTarget => {
   if (relToRoot === 'main.ts') return 'main';
   if (relToRoot === 'index.ts') return 'index';
   const [layer, scope] = relToRoot.split('/');
   if (!layer || LAYER_RANK[layer] === undefined) return null;
   return { layer, scope: scope ?? '' };
-}
+};
 
-function resolveCandidate(rel: string, absRoot: string): string {
+const resolveCandidate = (rel: string, absRoot: string): string => {
   const stripped = rel.replace(/\.(?:m?js)$/, '');
   const candidates = rel.endsWith('.ts') ? [rel] : [rel, `${rel}.ts`, `${stripped}.ts`, `${rel}/index.ts`];
   const found = candidates.find((c) => fs.existsSync(path.join(absRoot, c)) && fs.statSync(path.join(absRoot, c)).isFile());
   return normalizeRel(found ?? rel);
-}
+};
 
-function resolveTarget(specifier: string, sourceRel: string, absRoot: string): string | null {
+const resolveTarget = (specifier: string, sourceRel: string, absRoot: string): string | null => {
   if (!specifier.startsWith('./') && !specifier.startsWith('../')) return null;
   const joined = path.posix.normalize(path.posix.join(path.posix.dirname(sourceRel), specifier));
   if (joined === '..' || joined.startsWith('../')) return null;
   return resolveCandidate(joined, absRoot);
-}
+};
 
-function collectImportSpecifiers(ts: typeof TsModule, sf: TsModule.SourceFile): Array<{ readonly specifier: string; readonly line: number }> {
+const collectImportSpecifiers = (ts: typeof TsModule, sf: TsModule.SourceFile): Array<{ readonly specifier: string; readonly line: number }> => {
   const specs: Array<{ readonly specifier: string; readonly line: number }> = [];
 
   const add = (lit: TsModule.StringLiteralLike): void => {
@@ -72,13 +72,13 @@ function collectImportSpecifiers(ts: typeof TsModule, sf: TsModule.SourceFile): 
 
   visit(sf);
   return specs;
-}
+};
 
-function isFeatureFacade(targetRel: string, scope: string): boolean {
+const isFeatureFacade = (targetRel: string, scope: string): boolean => {
   return targetRel === `features/${scope}` || targetRel === `features/${scope}/index.ts`;
-}
+};
 
-function classifyBoundaryViolation(source: LayerRef, target: LayerRef, targetRel: string, specifier: string): string | null {
+const classifyBoundaryViolation = (source: LayerRef, target: LayerRef, targetRel: string, specifier: string): string | null => {
   const srcRank = LAYER_RANK[source.layer] ?? 0;
   const tgtRank = LAYER_RANK[target.layer] ?? 0;
 
@@ -96,10 +96,10 @@ function classifyBoundaryViolation(source: LayerRef, target: LayerRef, targetRel
     return `deep feature import "${specifier}" must use features/${target.scope}/index.ts (${BOUNDARY_RULE})`;
   }
   return null;
-}
+};
 
 /** Checks relative TS imports against the app → routes → features → components → shared matrix. */
-export function checkSpaImportBoundaries(ts: typeof TsModule, rootDir: string, rootRel: string, options: SpaImportBoundaryOptions): string[] {
+export const checkSpaImportBoundaries = (ts: typeof TsModule, rootDir: string, rootRel: string, options: SpaImportBoundaryOptions): string[] => {
   const absRoot = path.join(rootDir, rootRel);
   if (!fs.existsSync(absRoot) || !fs.statSync(absRoot).isDirectory()) return [];
   const hits: string[] = [];
@@ -136,4 +136,4 @@ export function checkSpaImportBoundaries(ts: typeof TsModule, rootDir: string, r
     }
   }
   return hits;
-}
+};

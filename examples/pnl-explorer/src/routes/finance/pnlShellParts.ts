@@ -13,7 +13,7 @@ export const PNL_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
 ]);
 
 /** Renders the PnL Explorer topbar and mobile navigation drawer. */
-export function renderPnlTopbar(dogfoodOpen: boolean): string {
+export const renderPnlTopbar = (dogfoodOpen: boolean): string => {
   return `
     <a class="skip-link" href="#top">Skip to main content</a>
     <nav class="topbar" aria-label="Primary Financial Explorer Navigation">
@@ -55,4 +55,4 @@ export function renderPnlTopbar(dogfoodOpen: boolean): string {
         <a href="https://build-once-spa-platform.web.app/bio/">Bio-Imaging &amp; DNA Lab ↗</a>
       </nav>
     </aside>`;
-}
+};

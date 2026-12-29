@@ -12,21 +12,21 @@ export interface DeclaredExportSymbol {
   readonly line: number;
 }
 
-function addRef(map: Map<string, Set<string>>, target: string | null, name: string): void {
+const addRef = (map: Map<string, Set<string>>, target: string | null, name: string): void => {
   if (!target) return;
   let set = map.get(target);
   if (!set) { set = new Set(); map.set(target, set); }
   set.add(name);
-}
+};
 
-function recordConsumerRefs(
+const recordConsumerRefs = (
   ts: typeof TsModule,
   sf: TsModule.SourceFile,
   fromAbsFile: string,
   rootDir: string,
   workspacePkgs: ReturnType<typeof buildWorkspacePackageMap>,
   refs: Map<string, Set<string>>,
-): void {
+): void => {
   const resolve = (spec: string): string | null => resolveImportSpecifier(spec, fromAbsFile, rootDir, workspacePkgs);
 
   for (const st of sf.statements) {
@@ -52,17 +52,17 @@ function recordConsumerRefs(
     }
   }
 
-  function scanDynamic(node: TsModule.Node): void {
+  const scanDynamic = (node: TsModule.Node): void => {
     if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) {
       addRef(refs, resolve(node.arguments[0].text), '*');
     }
     ts.forEachChild(node, scanDynamic);
-  }
+  };
   ts.forEachChild(sf, scanDynamic);
-}
+};
 
 /** Collects all top-level exported symbol names (values, types, default, and local export clauses). */
-export function collectDeclaredExports(ts: typeof TsModule, sf: TsModule.SourceFile): readonly DeclaredExportSymbol[] {
+export const collectDeclaredExports = (ts: typeof TsModule, sf: TsModule.SourceFile): readonly DeclaredExportSymbol[] => {
   const out: DeclaredExportSymbol[] = [];
   const lineOf = (n: TsModule.Node): number => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
 
@@ -85,9 +85,9 @@ export function collectDeclaredExports(ts: typeof TsModule, sf: TsModule.SourceF
   }
 
   return out;
-}
+};
 
-function shouldSkipExportTarget(relPath: string, absPath: string, entrypoints: ReadonlySet<string>, policy: ResolvedLintUnusedSymbolsConfig): boolean {
+const shouldSkipExportTarget = (relPath: string, absPath: string, entrypoints: ReadonlySet<string>, policy: ResolvedLintUnusedSymbolsConfig): boolean => {
   const base = path.basename(relPath);
   if (relPath.endsWith('.d.ts') || relPath.includes('__tests__') || relPath.startsWith('tests/') || relPath.includes('.test.')) return true;
   if (policy.excludeBarrels && (base === 'index.ts' || base === 'index.mts')) return true;
@@ -95,15 +95,15 @@ function shouldSkipExportTarget(relPath: string, absPath: string, entrypoints: R
   if (base === 'main.ts' || base === 'cli.ts' || relPath.endsWith('.config.ts')) return true;
   if (policy.excludeEntrypoints && entrypoints.has(absPath)) return true;
   return policy.allowlist.some((p) => (p.endsWith('*') ? relPath.startsWith(p.slice(0, -1)) : relPath === p));
-}
+};
 
 /** Detects exports with zero production consumers, explicitly calling out test-only exports (`RFC-001-NO-UNUSED-EXPORTS`). */
-export function checkUnusedExports(
+export const checkUnusedExports = (
   ts: typeof TsModule,
   rootDir: string,
   allTsFiles: readonly string[],
   policy: ResolvedLintUnusedSymbolsConfig,
-): { readonly warnings: readonly string[]; readonly violations: readonly string[] } {
+): { readonly warnings: readonly string[]; readonly violations: readonly string[] } => {
   if (policy.mode === ENCAPSULATION_MODES.OFF || !policy.checkUnusedExports) return { warnings: [], violations: [] };
   const resolvedRoot = path.resolve(rootDir);
   const targets = resolveTargetTsFiles(resolvedRoot, allTsFiles, policy);
@@ -146,4 +146,4 @@ export function checkUnusedExports(
   }
 
   return policy.mode === ENCAPSULATION_MODES.WARN ? { warnings: hits, violations: [] } : { warnings: [], violations: hits };
-}
+};

@@ -10,10 +10,10 @@ import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts
 import { handleCheckChangeset } from '../governance/changesetController.ts';
 
 /** Builds an `IssueTrackerAdapter` from CLI flags or returns an injected test adapter. */
-export function buildTrackerAdapter(
+export const buildTrackerAdapter = (
   event: GovernanceCliEvent,
   cfg: ResolvedGovernanceConfig['ticketSync'],
-): IssueTrackerAdapter {
+): IssueTrackerAdapter => {
   if (event.services.trackerAdapter) return event.services.trackerAdapter;
 
   const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? cfg.apiBaseUrl;
@@ -38,10 +38,10 @@ export function buildTrackerAdapter(
     graphqlUrl: cfg.graphqlUrl,
     timeoutMs: cfg.timeoutMs,
   });
-}
+};
 
 /** Handles deprecated `build-once-gov check-pr` while delegating live `--repo --pr` calls to `check-changeset`. */
-export async function handleCheckPr(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleCheckPr = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const repoFlag = getOptionalFlag(event.flags, 'repo');
   const prNum = getOptionalNumberFlag(event.flags, 'pr');
   if (repoFlag && prNum !== undefined && !event.services.trackerAdapter) {
@@ -100,4 +100,4 @@ export async function handleCheckPr(event: GovernanceCliEvent): Promise<Governan
   }
 
   return createGovSuccess('PR governance gate passed', report, 200, rawText);
-}
+};

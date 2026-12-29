@@ -12,13 +12,13 @@ import {
 import { parseRoutingPolicy } from './helpers/routePolicyParser.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
-function getStringFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getStringFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
 /** Handles `build-once-agentic route --role <tier> --data <class> [flags]`. */
-export async function handleAgenticRoute(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+export const handleAgenticRoute = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const role = getStringFlag(event.flags, 'role');
   const roleTier = parseRoleTier(role);
   if (!roleTier) {
@@ -118,4 +118,4 @@ export async function handleAgenticRoute(event: AgenticCliEvent): Promise<Agenti
       body: { code: 400, type: 'USAGE_ERROR', message: err instanceof Error ? err.message : String(err) },
     };
   }
-}
+};

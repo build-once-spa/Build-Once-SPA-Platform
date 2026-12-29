@@ -13,7 +13,7 @@ import type {
 } from './types.ts';
 import { WORKFLOW_SIGNATURES } from './workflowSignatures.ts';
 
-function collectInstalledSkillNames(options: SkillMinerOptions): string[] {
+const collectInstalledSkillNames = (options: SkillMinerOptions): string[] => {
   const names = new Set<string>(options.existingSkills ?? []);
 
   for (const skill of listBundledSkills(options.bundledSkillsDir)) {
@@ -29,13 +29,13 @@ function collectInstalledSkillNames(options: SkillMinerOptions): string[] {
   }
 
   return [...names].sort();
-}
+};
 
 /**
  * Mines local Antigravity and OpenCode logs read-only into a privacy-redacted, deduplicated,
  * ROI/Effort-ranked skill promotion report (`RFC-004 §4.13`).
  */
-export function mineConversationSkills(options: SkillMinerOptions = {}): SkillMiningReport {
+export const mineConversationSkills = (options: SkillMinerOptions = {}): SkillMiningReport => {
   const minOccurrences = Math.max(2, options.minOccurrences ?? 2);
   const agy = options.agyDir ? readAgySessionEntries(options.agyDir) : { entries: [], skippedProtectedFiles: 0 };
   const oc = options.openCodeDir ? readOpenCodeSessionEntries(options.openCodeDir) : { entries: [], skippedProtectedFiles: 0 };
@@ -89,10 +89,10 @@ export function mineConversationSkills(options: SkillMinerOptions = {}): SkillMi
     deduplicatedExisting,
     candidates,
   };
-}
+};
 
 /** Formats a `SkillMiningReport` into deterministic Markdown for review and backlog promotion. */
-export function formatSkillMiningMarkdown(report: SkillMiningReport): string {
+export const formatSkillMiningMarkdown = (report: SkillMiningReport): string => {
   const lines = [
     '# Skill Mining Report',
     '',
@@ -115,4 +115,4 @@ export function formatSkillMiningMarkdown(report: SkillMiningReport): string {
   }
 
   return `${lines.join('\n')}\n`;
-}
+};

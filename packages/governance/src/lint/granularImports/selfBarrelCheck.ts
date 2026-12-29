@@ -6,7 +6,7 @@ import { GRANULAR_CHECK_TAGS, GRANULAR_RULE_ID } from './constants.ts';
 
 const BARREL_FILE_NAMES = new Set(['index.ts', 'index.mts']);
 
-function isSelfBarrelTarget(fromAbsFile: string, specifier: string): boolean {
+const isSelfBarrelTarget = (fromAbsFile: string, specifier: string): boolean => {
   if (specifier !== '.' && specifier !== '..' && !specifier.startsWith('./') && !specifier.startsWith('../')) {
     return false;
   }
@@ -17,15 +17,15 @@ function isSelfBarrelTarget(fromAbsFile: string, specifier: string): boolean {
 
   const relFromBarrel = path.relative(path.dirname(targetAbs), fromAbsFile);
   return relFromBarrel !== '..' && !relFromBarrel.startsWith(`..${path.sep}`) && !path.isAbsolute(relFromBarrel);
-}
+};
 
 /** Bans intra-slice self-barrel imports while preserving cross-feature public barrel boundaries. */
-export function checkSelfBarrelImportsInFile(
+export const checkSelfBarrelImportsInFile = (
   ts: typeof TsModule,
   sf: TsModule.SourceFile,
   relPath: string,
   fromAbsFile: string,
-): string[] {
+): string[] => {
   const norm = relPath.replace(/\\/g, '/');
   if (isTestFileName(path.basename(norm)) || norm.includes('__tests__/') || norm.startsWith('tests/')) {
     return [];
@@ -50,4 +50,4 @@ export function checkSelfBarrelImportsInFile(
   }
 
   return hits;
-}
+};

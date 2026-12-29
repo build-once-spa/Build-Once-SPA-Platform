@@ -16,6 +16,6 @@ export const WINDOW_LEVEL_RANGE: BioSliderRange = Object.freeze({ min: 0, max: 6
 export const SLICE_DEPTH_RANGE: BioSliderRange = Object.freeze({ min: 0, max: 1, step: 0.02, fallback: 0.5 });
 
 /** Formats a raw 16-bit intensity value with thousands separators for scale labels. */
-export function formatRawIntensity(value: number): string {
+export const formatRawIntensity = (value: number): string => {
   return Math.round(value).toLocaleString('en-US');
-}
+};

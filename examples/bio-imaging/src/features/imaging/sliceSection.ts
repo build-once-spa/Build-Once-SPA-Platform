@@ -19,10 +19,10 @@ const LUT_OPTIONS: ReadonlyArray<{ readonly id: ColormapLut; readonly label: str
 ]);
 
 /** Renders Section 1: Pure WebGL GLSL 16-bit Shepp-Logan Medical Slice Viewer. */
-export function renderSliceViewerSection(
+export const renderSliceViewerSection = (
   settings: SliceViewerSettings,
   rendererBackend: 'webgl' | 'canvas-2d',
-): string {
+): string => {
   return `
     <section class="panel" id="medical-slice" aria-label="WebGL 16-Bit Medical Imaging Slice Viewer">
       <div class="subhead-row">
@@ -69,4 +69,4 @@ export function renderSliceViewerSection(
         </div>
       </div>
     </section>`;
-}
+};

@@ -20,30 +20,30 @@ export interface StackContextInput {
   canaryRolloutPct?: string | number;
 }
 
-function parseCsvList(raw?: string): string[] {
+const parseCsvList = (raw?: string): string[] => {
   if (!raw) return [];
   return raw
     .split(',')
     .map((entry) => entry.trim())
     .filter(Boolean);
-}
+};
 
-function parseOptionalNumber(
+const parseOptionalNumber = (
   raw: string | number | undefined,
   fallback?: number,
-): number | undefined {
+): number | undefined => {
   if (raw === undefined || raw === '') return fallback;
   const parsed = Number(raw);
   return Number.isFinite(parsed) ? parsed : fallback;
-}
+};
 
 /**
  * Translates CLI `-c key=value` CDK context inputs into typed
  * `BuildOnceSpaConstructProps` with safe defaults and validation.
  */
-export function parseStackConfig(
+export const parseStackConfig = (
   input: StackContextInput = {},
-): BuildOnceSpaConstructProps {
+): BuildOnceSpaConstructProps => {
   const appName = (input.appName || 'build-once-spa').trim();
   const environment = (input.env || 'dev').trim();
   const previewRetentionDays = parseOptionalNumber(
@@ -95,4 +95,4 @@ export function parseStackConfig(
     ...(previewAccessControl ? { previewAccessControl } : {}),
     ...(canary ? { canary } : {}),
   };
-}
+};

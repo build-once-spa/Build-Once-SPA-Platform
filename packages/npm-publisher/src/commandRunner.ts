@@ -4,7 +4,7 @@ import type { CommandRunner } from './types.ts';
 
 const execFileAsync = promisify(execFile);
 
-function readExecError(error: unknown): { code: number; stdout: string; stderr: string } {
+const readExecError = (error: unknown): { code: number; stdout: string; stderr: string } => {
   if (typeof error !== 'object' || error === null) {
     return { code: 1, stdout: '', stderr: String(error || 'Command failed') };
   }
@@ -19,7 +19,7 @@ function readExecError(error: unknown): { code: number; stdout: string; stderr: 
         : 'Command failed';
 
   return { code, stdout, stderr };
-}
+};
 
 /** Default subprocess runner executing npm commands via `execFile` without shell interpolation. */
 export const defaultCommandRunner: CommandRunner = async (command, args, options) => {

@@ -12,19 +12,19 @@ import { checkClickableReferences, checkExplicitMergeQueueArtifacts } from './re
 import { checkSubpathAbsoluteImports } from './subpathImportsCheck.ts';
 import { checkLivingVisualDocs } from './visualDocsCheck.ts';
 
-function collectRelativeTsFiles(rootDir: string, skipDirs: ReadonlySet<string>): string[] {
+const collectRelativeTsFiles = (rootDir: string, skipDirs: ReadonlySet<string>): string[] => {
   return collectTsFiles(rootDir, skipDirs).map((abs) => path.relative(rootDir, abs).replace(/\\/g, '/'));
-}
+};
 
 /** Runs opt-in v2.49 structural, coverage-scope, import, config-root, docs, and handoff checks. */
-export function runV249StructureChecks(
+export const runV249StructureChecks = (
   ts: typeof TsModule,
   rootDir: string,
   skipDirs: ReadonlySet<string>,
   allowedFiles: ReadonlySet<string>,
   allowedDirs: ReadonlySet<string>,
   policy: ResolvedLintStructureConfig,
-): string[] {
+): string[] => {
   const hits: string[] = [];
   const needsTsFiles = policy.subpathAbsoluteImports || policy.compositionRootDefaults;
   const relTsFiles = needsTsFiles ? collectRelativeTsFiles(rootDir, skipDirs) : [];
@@ -85,4 +85,4 @@ export function runV249StructureChecks(
   if (policy.livingVisualDocs) hits.push(...checkLivingVisualDocs(rootDir, { skipDirs }));
 
   return hits;
-}
+};

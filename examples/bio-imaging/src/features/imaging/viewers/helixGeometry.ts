@@ -40,7 +40,7 @@ void main() {
 `;
 
 /** Builds 3D rung and sugar-phosphate backbone segments for a DNA coding sequence. */
-export function buildHelixSegments(dna: string, highlightCodonIndex: number): HelixSegment[] {
+export const buildHelixSegments = (dna: string, highlightCodonIndex: number): HelixSegment[] => {
   const segs: HelixSegment[] = [];
   const n = Math.max(12, dna.length);
   const r = 0.56;
@@ -77,15 +77,15 @@ export function buildHelixSegments(dna: string, highlightCodonIndex: number): He
   }
 
   return segs;
-}
+};
 
 /** Software 3D-projection Canvas 2D fallback when WebGL is unavailable. */
-export function drawHelix2dFallback(
+export const drawHelix2dFallback = (
   canvas: HTMLCanvasElement,
   segs: readonly HelixSegment[],
   yaw: number,
   pitch: number,
-): void {
+): void => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
@@ -120,4 +120,4 @@ export function drawHelix2dFallback(
     ctx.lineTo(sx2, sy2);
     ctx.stroke();
   }
-}
+};

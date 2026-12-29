@@ -14,21 +14,21 @@ export interface MirroredTestsConfig {
 const EXEMPT_NAMES: ReadonlySet<string> = new Set(['index.ts', 'types.ts', 'main.ts']);
 const TYPES_SUBDIR_RE = /(?:^|\/)types\/[^/]+\.ts$/;
 
-function hasFolderContractTest(dir: string): boolean {
+const hasFolderContractTest = (dir: string): boolean => {
   const testDir = path.join(dir, '__tests__');
   if (!fs.existsSync(testDir)) return false;
   return fs
     .readdirSync(testDir, { withFileTypes: true })
     .some((e) => e.isFile() && isTestFileName(e.name));
-}
+};
 
 /** Requires every non-exempt behavioral module `<dir>/<name>.ts` to have `<dir>/__tests__/<name>.test.ts` and exempted static catalogs to have a folder contract test. */
-export function checkMirroredUnitTests(
+export const checkMirroredUnitTests = (
   ts: typeof TsModule,
   rootDir: string,
   skipDirs: ReadonlySet<string>,
   options: MirroredTestsConfig,
-): string[] {
+): string[] => {
   const allowedDirs = new Set([...options.allowedDirs].map((d) => d.replace(/\\/g, '/').replace(/\/+$/, '')));
   const dirs = findSourceDirectories(rootDir, options.sourceRoots, new Set([...skipDirs, '__tests__', 'tests']), allowedDirs)
     .sort((a, b) => a.relDir.localeCompare(b.relDir));
@@ -64,4 +64,4 @@ export function checkMirroredUnitTests(
   }
 
   return hits;
-}
+};

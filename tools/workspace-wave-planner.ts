@@ -21,13 +21,13 @@ export interface WaveTask {
   readonly cwd: string;
 }
 
-function asRecord(value: unknown): Record<string, unknown> | undefined {
+const asRecord = (value: unknown): Record<string, unknown> | undefined => {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
     ? Object.fromEntries(Object.entries(value))
     : undefined;
-}
+};
 
-function readStringMap(obj: unknown): Record<string, string> {
+const readStringMap = (obj: unknown): Record<string, string> => {
   const rec = asRecord(obj);
   if (!rec) return {};
 
@@ -37,15 +37,15 @@ function readStringMap(obj: unknown): Record<string, string> {
   }
 
   return out;
-}
+};
 
-function buildNpmArgs(scriptName: string): { readonly command: string; readonly args: readonly string[] } {
+const buildNpmArgs = (scriptName: string): { readonly command: string; readonly args: readonly string[] } => {
   return process.platform === 'win32'
     ? { command: 'cmd.exe', args: ['/d', '/s', '/c', 'npm', 'run', scriptName] }
     : { command: 'npm', args: ['run', scriptName] };
-}
+};
 
-function readWorkspaceManifest(dir: string, relDir: string): WorkspaceManifest | undefined {
+const readWorkspaceManifest = (dir: string, relDir: string): WorkspaceManifest | undefined => {
   const pkgPath = path.join(dir, 'package.json');
   if (!fs.existsSync(pkgPath)) return undefined;
 
@@ -66,10 +66,10 @@ function readWorkspaceManifest(dir: string, relDir: string): WorkspaceManifest |
     scripts: readStringMap(parsed['scripts']),
     internalDeps: [...depKeys].filter((dep) => dep !== name),
   };
-}
+};
 
 /** Discovers workspace manifests under the given relative parent folders (e.g. `packages`, `examples`). */
-export function discoverWorkspaces(rootDir: string, folders: readonly string[]): WorkspaceManifest[] {
+export const discoverWorkspaces = (rootDir: string, folders: readonly string[]): WorkspaceManifest[] => {
   const out: WorkspaceManifest[] = [];
 
   for (const folder of folders) {
@@ -86,10 +86,10 @@ export function discoverWorkspaces(rootDir: string, folders: readonly string[]):
   }
 
   return out;
-}
+};
 
 /** Groups workspaces into deterministic topological dependency waves. */
-export function computeDependencyWaves(manifests: readonly WorkspaceManifest[]): WorkspaceManifest[][] {
+export const computeDependencyWaves = (manifests: readonly WorkspaceManifest[]): WorkspaceManifest[][] => {
   const names = new Set(manifests.map((m) => m.name));
   const remaining = new Map(manifests.map((m) => [m.name, m]));
   const completed = new Set<string>();
@@ -112,10 +112,10 @@ export function computeDependencyWaves(manifests: readonly WorkspaceManifest[]):
   }
 
   return waves;
-}
+};
 
 /** Builds ordered parallel task waves for `build:packages`, `build`, or `typecheck:only`. */
-export function planWorkspaceWaves(rootDir: string, mode: WorkspaceWaveMode): WaveTask[][] {
+export const planWorkspaceWaves = (rootDir: string, mode: WorkspaceWaveMode): WaveTask[][] => {
   if (mode === 'typecheck:only') {
     const npmTc = buildNpmArgs('typecheck');
     const tasks: WaveTask[] = discoverWorkspaces(rootDir, ['packages', 'examples'])
@@ -138,4 +138,4 @@ export function planWorkspaceWaves(rootDir: string, mode: WorkspaceWaveMode): Wa
   return computeDependencyWaves(manifests).map((wave) =>
     wave.map((m) => ({ label: m.name, command: npmBuild.command, args: npmBuild.args, cwd: m.dir })),
   );
-}
+};

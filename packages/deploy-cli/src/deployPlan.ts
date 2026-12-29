@@ -33,21 +33,21 @@ export interface DeployPlan {
   steps: AwsCommandStep[];
 }
 
-function cleanSegment(raw: string, fallback: string): string {
+const cleanSegment = (raw: string, fallback: string): string => {
   const cleaned = raw.trim().replace(/^\/+|\/+$/g, '');
   return cleaned || fallback;
-}
+};
 
-function normalizeDistDir(distDir: string): string {
+const normalizeDistDir = (distDir: string): string => {
   return distDir.replace(/\/+$/, '');
-}
+};
 
 /**
  * Computes a deterministic, shell-injection-safe AWS S3 + CloudFront deployment
  * plan with split Cache-Control headers (immutable hashed assets vs. short-TTL
  * HTML/version.json entrypoints).
  */
-export function buildDeployPlan(options: DeployPlanOptions): DeployPlan {
+export const buildDeployPlan = (options: DeployPlanOptions): DeployPlan => {
   const distDir = normalizeDistDir(options.distDir);
   const bucket = options.bucketName.trim();
   if (!bucket) {
@@ -100,12 +100,12 @@ export function buildDeployPlan(options: DeployPlanOptions): DeployPlan {
     invalidationPaths: built.invalidationPaths,
     steps,
   };
-}
+};
 
-export function executeDeployPlan(
+export const executeDeployPlan = (
   plan: DeployPlan,
   options: { dryRun?: boolean } = {},
-): void {
+): void => {
   for (const step of plan.steps) {
     if (options.dryRun) {
       continue;
@@ -121,4 +121,4 @@ export function executeDeployPlan(
       );
     }
   }
-}
+};

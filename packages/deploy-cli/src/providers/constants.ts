@@ -13,6 +13,6 @@ export const FIREBASE_SPARK_QUOTAS = {
 } as const;
 
 /** Type guard verifying a string is a supported `HostingProviderId`. */
-export function isHostingProviderId(value: string): value is HostingProviderId {
+export const isHostingProviderId = (value: string): value is HostingProviderId => {
   return HOSTING_PROVIDERS.some((provider) => provider === value);
-}
+};

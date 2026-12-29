@@ -15,10 +15,10 @@ export interface SelectorPollOptions {
  * present, polls at `pollIntervalMs` (default 100ms) until found or `selectorTimeoutMs`
  * (default 10000ms) elapses. Always evaluates at least once even when timeout is 0.
  */
-export async function pollForDomSnapshot<T extends { readonly selectorFound: boolean }>(
+export const pollForDomSnapshot = async <T extends { readonly selectorFound: boolean }>(
   evaluateOnce: () => Promise<T>,
   options: SelectorPollOptions,
-): Promise<T> {
+): Promise<T> => {
   const hasSelector =
     typeof options.expectSelector === 'string' && options.expectSelector.length > 0;
   const timeoutMs = Math.max(0, options.selectorTimeoutMs ?? DEFAULT_SELECTOR_TIMEOUT_MS);
@@ -41,4 +41,4 @@ export async function pollForDomSnapshot<T extends { readonly selectorFound: boo
   }
 
   return snapshot;
-}
+};

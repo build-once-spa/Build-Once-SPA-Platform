@@ -4,9 +4,9 @@ import type { GlobalRuntimeLike } from '../types.ts';
  * Safe global lookup compatible with legacy Smart TV engines (e.g. Chromium 53-70
  * on Tizen 4/5 and WebOS 4/5) that predate `globalThis`.
  */
-export function getSafeRuntimeGlobal(
+export const getSafeRuntimeGlobal = (
   explicitGlobal?: GlobalRuntimeLike,
-): GlobalRuntimeLike {
+): GlobalRuntimeLike => {
   if (explicitGlobal) {
     return explicitGlobal;
   }
@@ -22,4 +22,4 @@ export function getSafeRuntimeGlobal(
   }
 
   return {};
-}
+};

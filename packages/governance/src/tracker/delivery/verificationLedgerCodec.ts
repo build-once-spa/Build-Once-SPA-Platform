@@ -13,15 +13,15 @@ import {
 
 const LEDGER_JSON_REGEX = /<!--\s*bos-verification-ledger-json:(\{[\s\S]*?\})\s*-->/;
 
-function isVerificationStageValue(value: unknown): value is VerificationStage {
+const isVerificationStageValue = (value: unknown): value is VerificationStage => {
   return typeof value === 'string' && VERIFICATION_STAGES.some((s) => s === value);
-}
+};
 
-function isVerificationTierValue(value: unknown): value is VerificationTier {
+const isVerificationTierValue = (value: unknown): value is VerificationTier => {
   return typeof value === 'string' && VERIFICATION_TIERS.some((t) => t === value);
-}
+};
 
-function parseVerificationRecord(raw: unknown): VerificationRecord | null {
+const parseVerificationRecord = (raw: unknown): VerificationRecord | null => {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
 
   const stage: unknown = Reflect.get(raw, 'stage');
@@ -46,14 +46,14 @@ function parseVerificationRecord(raw: unknown): VerificationRecord | null {
     recordedAt: typeof recordedAt === 'string' ? recordedAt : '',
     ...(typeof evidenceUrl === 'string' ? { evidenceUrl } : {}),
   };
-}
+};
 
 /** Serializes a verification ledger into an idempotent Markdown comment with embedded JSON state. */
-export function serializeVerificationLedgerComment(
+export const serializeVerificationLedgerComment = (
   ledger: VerificationLedger,
   evaluation?: VerificationFloorEvaluation,
   marker = DEFAULT_VERIFICATION_LEDGER_MARKER,
-): string {
+): string => {
   const stage = evaluation?.stage ?? 'post-prod';
   const sha = evaluation?.commitSha ?? ledger.entries[ledger.entries.length - 1]?.commitSha ?? 'unknown';
   const floor = evaluation?.floor ?? 'agentic';
@@ -84,13 +84,13 @@ export function serializeVerificationLedgerComment(
     '',
     `<!-- bos-verification-ledger-json:${JSON.stringify({ entries: ledger.entries })} -->`,
   ].join('\n');
-}
+};
 
 /** Parses an idempotent verification ledger comment back into a structured `VerificationLedger`. */
-export function parseVerificationLedgerComment(
+export const parseVerificationLedgerComment = (
   commentText: string,
   marker = DEFAULT_VERIFICATION_LEDGER_MARKER,
-): VerificationLedger {
+): VerificationLedger => {
   if (!commentText || !commentText.includes(marker)) return { entries: [] };
   const match = LEDGER_JSON_REGEX.exec(commentText);
   if (!match?.[1]) return { entries: [] };
@@ -108,12 +108,12 @@ export function parseVerificationLedgerComment(
   } catch {
     return { entries: [] };
   }
-}
+};
 
 /** Maps a `VerificationFloorEvaluation` to the canonical Project v2 `"Verification"` field option. */
-export function formatVerificationBoardOption(
+export const formatVerificationBoardOption = (
   evaluation?: VerificationFloorEvaluation,
-): 'Failed' | 'All 3 (Gold)' | 'Agentic + Dev' | 'Agentic' | 'None' {
+): 'Failed' | 'All 3 (Gold)' | 'Agentic + Dev' | 'Agentic' | 'None' => {
   if (!evaluation) return 'None';
   if (evaluation.failedTiers.length > 0) return 'Failed';
 
@@ -122,4 +122,4 @@ export function formatVerificationBoardOption(
   if (passed.has('agentic') && (passed.has('dev') || passed.has('qa'))) return 'Agentic + Dev';
 
   return passed.size > 0 ? 'Agentic' : 'None';
-}
+};

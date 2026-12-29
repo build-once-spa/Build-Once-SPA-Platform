@@ -9,14 +9,14 @@ import type {
 } from './types.ts';
 
 /** Verifies ephemeral preview token cookie bootstrap and token stripping. */
-export async function checkPreviewTokenBootstrap({
+export const checkPreviewTokenBootstrap = async ({
   origin,
   normalizedPath,
   targetUrl,
   isSubpathMount,
   previewToken,
   requestHeaders,
-}: PreviewTokenBootstrapInput): Promise<VerificationCheckResult> {
+}: PreviewTokenBootstrapInput): Promise<VerificationCheckResult> => {
   const bareUrl = isSubpathMount ? `${origin}${normalizedPath.slice(0, -1)}` : targetUrl;
   const bootstrapUrl = `${bareUrl}?preview_token=${encodeURIComponent(previewToken)}`;
   const res = await fetch(bootstrapUrl, { redirect: 'manual' });
@@ -38,15 +38,15 @@ export async function checkPreviewTokenBootstrap({
       ? `302 -> ${location} with session cookie set and token stripped`
       : `Expected 302 -> ${normalizedPath} with cookie, got ${res.status} -> ${location}`,
   };
-}
+};
 
 /** Verifies trailing-slash redirect normalization for bare subpath mounts across CDN platforms. */
-export async function checkBareSubpathRedirect({
+export const checkBareSubpathRedirect = async ({
   origin,
   normalizedPath,
   requestHeaders,
   platform = 'cloudfront',
-}: BareSubpathRedirectInput): Promise<VerificationCheckResult> {
+}: BareSubpathRedirectInput): Promise<VerificationCheckResult> => {
   const bareUrl = `${origin}${normalizedPath.slice(0, -1)}`;
   const res = await fetch(bareUrl, { redirect: 'manual', headers: requestHeaders });
 
@@ -63,14 +63,14 @@ export async function checkBareSubpathRedirect({
       ? `${res.status} -> ${location}`
       : `Expected ${allows301 ? '301/302' : '302'} -> ${normalizedPath}, got ${res.status} -> ${location}`,
   };
-}
+};
 
 /** Fetches and validates `version.json` build provenance against an optional expected SHA prefix. */
-export async function checkVersionManifest({
+export const checkVersionManifest = async ({
   targetUrl,
   expectedSha,
   requestHeaders,
-}: VersionManifestProbeInput): Promise<{ check: VerificationCheckResult; manifest?: VersionManifest }> {
+}: VersionManifestProbeInput): Promise<{ check: VerificationCheckResult; manifest?: VersionManifest }> => {
   const manifestUrl = `${targetUrl}version.json`;
   const manifestRes = await fetch(manifestUrl, { headers: requestHeaders });
   if (manifestRes.status !== 200) {
@@ -108,14 +108,14 @@ export async function checkVersionManifest({
       },
     };
   }
-}
+};
 
 /** Verifies SPA deep-link HTML fallback and cache-control headers. */
-export async function checkDeepLinkHtmlRewrite({
+export const checkDeepLinkHtmlRewrite = async ({
   deepUrl,
   requestHeaders,
   platform = 'cloudfront',
-}: DeepLinkRewriteProbeInput): Promise<VerificationCheckResult> {
+}: DeepLinkRewriteProbeInput): Promise<VerificationCheckResult> => {
   const deepRes = await fetch(deepUrl, { headers: requestHeaders });
   const contentType = deepRes.headers.get('content-type') ?? '';
   const cacheControl = deepRes.headers.get('cache-control') ?? '';
@@ -145,4 +145,4 @@ export async function checkDeepLinkHtmlRewrite({
       ? `200 text/html with Cache-Control: ${cacheControl}`
       : `Expected 200 text/html with max-age, got ${deepRes.status} (${contentType}, ${cacheControl})`,
   };
-}
+};

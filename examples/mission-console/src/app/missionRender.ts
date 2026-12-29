@@ -25,7 +25,7 @@ import type { MissionConsoleModel } from '../routes/home/types.ts';
 export type { MissionConsoleModel } from '../routes/home/types.ts';
 
 /** Pure HTML renderer for the Air-Gapped GovCloud Build-Once & Flight-Test FMV Console. */
-export function renderMissionConsoleHtml(vm: MissionConsoleModel): string {
+export const renderMissionConsoleHtml = (vm: MissionConsoleModel): string => {
   const gated = vm.enclave.previewGate && !vm.previewUnlocked;
   const isSkyHigh = vm.enclaveViewMode === 'sky-high-matrix';
   const dogfood = vm.dogfood ?? createInitialDogfoodState();
@@ -70,4 +70,4 @@ export function renderMissionConsoleHtml(vm: MissionConsoleModel): string {
     </main>
     ${renderLayoutDogfoodDrawer(layout, dogfood)}
   `;
-}
+};

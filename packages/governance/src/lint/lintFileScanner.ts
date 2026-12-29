@@ -28,12 +28,12 @@ export interface ResolvedLintRules {
 }
 
 /** Runs AST, readability, strict-hygiene, and domain-type checks on one TypeScript source file. */
-export function lintSingleFile(
+export const lintSingleFile = (
   ts: typeof TsModule,
   filePath: string,
   rootDir: string,
   rules: ResolvedLintRules,
-): { violations: string[]; warnings: string[]; metric: FileStructureMetric } {
+): { violations: string[]; warnings: string[]; metric: FileStructureMetric } => {
   const rel = path.relative(rootDir, filePath).replace(/\\/g, '/');
   const text = fs.readFileSync(filePath, 'utf8');
   const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
@@ -80,4 +80,4 @@ export function lintSingleFile(
       ...(domainTypeHits?.length ? { domainTypeHits } : {}),
     },
   };
-}
+};

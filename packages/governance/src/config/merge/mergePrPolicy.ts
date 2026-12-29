@@ -3,15 +3,15 @@ import type { GovernanceConfig } from '../types/governance.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
 /** Deduplicates string arrays when an override array is provided. */
-export function dedupeStrings(base: readonly string[], extra?: readonly string[]): readonly string[] {
+export const dedupeStrings = (base: readonly string[], extra?: readonly string[]): readonly string[] => {
   if (!extra || extra.length === 0) return base;
   return [...new Set([...base, ...extra])];
-}
+};
 
-function mergeConventionalTitle(
+const mergeConventionalTitle = (
   base: ResolvedGovernanceConfig['prPolicy']['conventionalTitle'],
   override?: boolean | ConventionalTitleConfig,
-): ResolvedGovernanceConfig['prPolicy']['conventionalTitle'] {
+): ResolvedGovernanceConfig['prPolicy']['conventionalTitle'] => {
   if (override === undefined) return base;
   if (typeof override === 'boolean') return { ...base, enabled: override };
 
@@ -20,13 +20,13 @@ function mergeConventionalTitle(
     types: override.types ? [...override.types] : base.types,
     requireScope: override.requireScope ?? base.requireScope,
   };
-}
+};
 
 /** Merges `changesetPolicy` / legacy `prPolicy` settings onto resolved defaults. */
-export function mergePrPolicy(
+export const mergePrPolicy = (
   base: ResolvedGovernanceConfig['prPolicy'],
   override?: GovernanceConfig['prPolicy'],
-): ResolvedGovernanceConfig['prPolicy'] {
+): ResolvedGovernanceConfig['prPolicy'] => {
   if (!override) return base;
   const maxLines = override.diffSizeBudget?.maxLines ?? base.diffSizeBudget.maxLines;
 
@@ -82,4 +82,4 @@ export function mergePrPolicy(
       allowCrossRepo: override.ticketPolicy?.allowCrossRepo ?? base.ticketPolicy.allowCrossRepo,
     },
   };
-}
+};

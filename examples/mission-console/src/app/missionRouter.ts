@@ -19,18 +19,18 @@ export const MISSION_ROUTES: ReadonlyArray<RouteDefinition<MissionRouteView>> = 
 export type MissionRouterOptions = Omit<CreateClientRouterOptions<MissionRouteView>, 'routes' | 'historyMode'>;
 
 /** Creates a hash-mode mission router preserving `/#/enclave/:id` and `/defense/#/enclave/:id` URLs. */
-export function createMissionRouter(options: MissionRouterOptions = {}): ClientRouter<MissionRouteView> {
+export const createMissionRouter = (options: MissionRouterOptions = {}): ClientRouter<MissionRouteView> => {
   return createClientRouter<MissionRouteView>({
     ...options,
     routes: MISSION_ROUTES,
     historyMode: 'hash',
   });
-}
+};
 
 /** Builds the hash-mode enclave href for an enclave identifier and optional base-path options. */
-export function buildMissionEnclaveHref(
+export const buildMissionEnclaveHref = (
   enclaveId: string,
   options: MissionRouterOptions = {},
-): string {
+): string => {
   return createMissionRouter(options).resolveHref(`/enclave/${encodeURIComponent(enclaveId)}`);
-}
+};

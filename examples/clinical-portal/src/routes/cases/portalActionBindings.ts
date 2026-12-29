@@ -17,24 +17,24 @@ export interface PortalControllerState extends PortalSuiteRunState {
   activePrincipal: AbacPrincipalProfile;
 }
 
-function findPrincipalForSite(siteId: string): AbacPrincipalProfile {
+const findPrincipalForSite = (siteId: string): AbacPrincipalProfile => {
   return ABAC_PRINCIPALS.find((p) => p.siteId === siteId) ?? getPrincipalByIndex(1);
-}
+};
 
 /** Builds a browser subpath URL anchored to the active host base path via the shared router. */
-export function buildLiveBrowserPath(realBasePath: string, mountPrefix: string): string {
+export const buildLiveBrowserPath = (realBasePath: string, mountPrefix: string): string => {
   const router = createClientRouter({ override: realBasePath, historyMode: 'history' });
   return router.resolveHref(`${mountPrefix}/cases`);
-}
+};
 
 /** Binds mount switcher, ABAC role/probe actions, preview unlock, and boundary suite triggers. */
-export function bindPortalActionControls(
+export const bindPortalActionControls = (
   rootEl: HTMLElement,
   state: PortalControllerState,
   router: Pick<ClientRouter, 'navigate'>,
   render: () => void,
   refreshProbe: (focusTarget?: ActionFocusTarget) => Promise<unknown>,
-): void {
+): void => {
   rootEl.querySelectorAll<HTMLButtonElement>('button[data-mount-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const next = INSTITUTION_MOUNTS.find((m) => m.id === btn.dataset['mountId']);
@@ -118,4 +118,4 @@ export function bindPortalActionControls(
   rootEl.querySelector('#btn-run-probe')?.addEventListener('click', () => { void refreshProbe(); });
   rootEl.querySelector('#btn-unlock-preview')?.addEventListener('click', () => { state.previewUnlocked = true; render(); });
   rootEl.querySelector('#btn-lock-preview')?.addEventListener('click', () => { state.previewUnlocked = false; render(); });
-}
+};

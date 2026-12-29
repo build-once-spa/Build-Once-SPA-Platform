@@ -8,6 +8,6 @@ export const DEFAULT_AUTH_TOKEN_ENV = 'NPM_TOKEN';
 export const DEFAULT_PUBLISH_TAG = 'latest';
 
 /** Returns the runtime process environment map from the package composition root. */
-export function resolvePublisherProcessEnv(): Record<string, string | undefined> {
+export const resolvePublisherProcessEnv = (): Record<string, string | undefined> => {
   return typeof process !== 'undefined' ? process.env : {};
-}
+};

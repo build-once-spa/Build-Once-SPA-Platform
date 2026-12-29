@@ -11,12 +11,12 @@ export interface GitHubChangesetAdapterOptions {
   readonly timeoutMs?: number;
 }
 
-async function fetchJson(
+const fetchJson = async (
   url: string,
   headers: Record<string, string>,
   fetchImpl: TrackerFetchLike,
   timeoutMs: number,
-): Promise<unknown> {
+): Promise<unknown> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -30,12 +30,12 @@ async function fetchJson(
   } finally {
     clearTimeout(timer);
   }
-}
+};
 
 /** Creates a `ChangesetProviderAdapter` backed by GitHub Pull Requests REST API. */
-export function createGitHubChangesetAdapter(
+export const createGitHubChangesetAdapter = (
   options: GitHubChangesetAdapterOptions = {},
-): ChangesetProviderAdapter {
+): ChangesetProviderAdapter => {
   const baseUrl = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((url, init) => fetch(url, init));
   const timeoutMs = options.timeoutMs ?? 10_000;
@@ -84,4 +84,4 @@ export function createGitHubChangesetAdapter(
       };
     },
   };
-}
+};

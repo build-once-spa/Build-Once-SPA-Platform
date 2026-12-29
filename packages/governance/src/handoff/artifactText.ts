@@ -12,24 +12,24 @@ const PLACEHOLDER_WORDS = /^(?:tbd|todo|tba|n\/?a|none|pending|placeholder|fill|
 const MARKUP = /[#>*_`~|[\](){}:;,"'!?]+/g;
 
 /** Converts markdown-heavy content into trimmed, meaningful words for semantic filler checks. */
-export function meaningfulWords(text: string): string[] {
+export const meaningfulWords = (text: string): string[] => {
   return text
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(MARKUP, ' ')
     .split(/\s+/)
     .map((word) => word.replace(/^[-–—•]+|[-–—•]+$/g, '').trim())
     .filter((word) => word.length > 1 && !PLACEHOLDER_WORDS.test(word));
-}
+};
 
 /** Returns true when text carries at least `minWords` non-placeholder words. */
-export function isSubstantive(text: string, minWords = 3): boolean {
+export const isSubstantive = (text: string, minWords = 3): boolean => {
   const words = meaningfulWords(text);
   if (words.length < minWords) return false;
   return !/\b(?:tbd|todo|placeholder|lorem ipsum|fill (?:in|me))\b/i.test(text);
-}
+};
 
 /** Returns true when a marker line or its immediate following non-empty line has substantive content. */
-export function hasSubstantiveMarker(text: string, marker: RegExp): boolean {
+export const hasSubstantiveMarker = (text: string, marker: RegExp): boolean => {
   const lines = text.split('\n');
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index] ?? '';
@@ -40,9 +40,9 @@ export function hasSubstantiveMarker(text: string, marker: RegExp): boolean {
     if (next !== undefined && !/^#{1,6}\s/.test(next) && isSubstantive(next, 4)) return true;
   }
   return false;
-}
+};
 
 /** Builds a pass/fail result from collected findings (warnings never fail the gate). */
-export function okFromFindings(findings: readonly HandoffGateFinding[]): boolean {
+export const okFromFindings = (findings: readonly HandoffGateFinding[]): boolean => {
   return findings.every((finding) => finding.severity !== 'error');
-}
+};

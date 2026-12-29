@@ -15,34 +15,34 @@ const SECRET_PATTERNS: readonly RegExp[] = [
 ];
 
 /** Flags local absolute user paths (skipped for absolute-path targets by the caller). */
-export function scanAbsolutePaths(label: string, text: string): ContextFinding[] {
+export const scanAbsolutePaths = (label: string, text: string): ContextFinding[] => {
   if (!ABSOLUTE_PATH.test(text)) return [];
 
   return [{ code: 'absolute-path', severity: 'error', path: label, message: 'Contains a local absolute user path (`/Users/...` or `C:\\Users\\...`).' }];
-}
+};
 
 /** Flags secret-like tokens anywhere in a source or generated output. */
-export function scanSecrets(label: string, text: string): ContextFinding[] {
+export const scanSecrets = (label: string, text: string): ContextFinding[] => {
   if (!SECRET_PATTERNS.some((pattern) => pattern.test(text))) return [];
 
   return [{ code: 'secret-like', severity: 'error', path: label, message: 'Contains a secret-like token; remove it and rotate if it was real.' }];
-}
+};
 
 /** Flags hand-typed RFC version pins in sources; pins must come from the manifest. */
-export function scanHandTypedPins(label: string, text: string): ContextFinding[] {
+export const scanHandTypedPins = (label: string, text: string): ContextFinding[] => {
   const match = HAND_TYPED_PIN.exec(text);
   if (!match) return [];
 
   return [{ code: 'hand-typed-pin', severity: 'error', path: label, message: `Hand-typed RFC version pin "${match[0]}"; remove it, pins are generated from the manifest.` }];
-}
+};
 
 /** Warns (never fails) about environment facts whose `verifiedAt` is missing or older than `staleDays`. */
-export function scanStaleEnvFacts(
+export const scanStaleEnvFacts = (
   label: string,
   sources: ContextSources,
   staleDays: number,
   now: Date,
-): ContextFinding[] {
+): ContextFinding[] => {
   const findings: ContextFinding[] = [];
 
   for (const fact of sources.environment) {
@@ -55,9 +55,9 @@ export function scanStaleEnvFacts(
   }
 
   return findings;
-}
+};
 
 /** Collects the text blobs of all sources for source-level scans. */
-export function sourceTexts(sources: ContextSources): string {
+export const sourceTexts = (sources: ContextSources): string => {
   return [sources.core, ...sources.modules.map((m) => m.body), ...sources.environment.map((f) => f.text)].join('\n');
-}
+};

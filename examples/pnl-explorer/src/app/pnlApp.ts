@@ -41,7 +41,7 @@ import { PNL_EXPLORER_STYLES } from '../shared/styles/pnlStyles.ts';
 import type { ChartViewMode } from '../shared/types.ts';
 
 /** Boots the clean-room 50K-row Financial PnL & Forecast Time-Series Explorer at /finance/. */
-export function mountPnlExplorer(rootEl: HTMLElement | null): void {
+export const mountPnlExplorer = (rootEl: HTMLElement | null): void => {
   if (!rootEl) return;
 
   ensureHeadStylesheet('pnl-explorer-styles', PNL_EXPLORER_STYLES);
@@ -141,4 +141,4 @@ export function mountPnlExplorer(rootEl: HTMLElement | null): void {
 
   render();
   loadPnlLiveProof(rootEl, realBasePath, (proof) => { networkProof = proof; }, (sha) => { versionSha = sha; });
-}
+};

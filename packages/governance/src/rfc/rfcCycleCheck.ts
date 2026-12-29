@@ -9,12 +9,12 @@ import {
 
 export type { DependencyCycleFinding };
 
-function collectTsModules(
+const collectTsModules = (
   rootDir: string,
   skipDirs: ReadonlySet<string>,
   dir = rootDir,
   out: string[] = [],
-): string[] {
+): string[] => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (skipDirs.has(entry.name)) continue;
 
@@ -27,18 +27,18 @@ function collectTsModules(
   }
 
   return out;
-}
+};
 
-function resolveRelativeTarget(fromRel: string, spec: string, knownSet: ReadonlySet<string>): string | null {
+const resolveRelativeTarget = (fromRel: string, spec: string, knownSet: ReadonlySet<string>): string | null => {
   const baseDir = path.posix.dirname(fromRel);
   const raw = path.posix.normalize(path.posix.join(baseDir, spec));
   const stripped = raw.replace(/\.(?:[cm]?js|ts)$/, '');
   const candidates = [raw, `${stripped}.ts`, `${stripped}/index.ts`];
 
   return candidates.find((c) => knownSet.has(c)) ?? null;
-}
+};
 
-function detectModuleImportCycles(rootDir: string, skipDirs: ReadonlySet<string>): DependencyCycleFinding[] {
+const detectModuleImportCycles = (rootDir: string, skipDirs: ReadonlySet<string>): DependencyCycleFinding[] => {
   const files = collectTsModules(rootDir, skipDirs);
   const knownSet = new Set(files);
   const adj = new Map<string, string[]>();
@@ -64,17 +64,17 @@ function detectModuleImportCycles(rootDir: string, skipDirs: ReadonlySet<string>
     file: cycle[0] ?? '',
     cycle,
   }));
-}
+};
 
 /** Detects circular dependencies across both `packages/*` manifests and runtime TypeScript module imports. */
-export function detectDependencyCycles(
+export const detectDependencyCycles = (
   rootDir: string,
   skipDirs: readonly string[] = DEFAULT_LINT_CONFIG.skipDirs,
-): DependencyCycleFinding[] {
+): DependencyCycleFinding[] => {
   const skipSet = new Set(skipDirs);
 
   return [
     ...detectWorkspacePackageCycles(rootDir),
     ...detectModuleImportCycles(rootDir, skipSet),
   ];
-}
+};

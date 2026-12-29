@@ -21,11 +21,11 @@ export const DEFAULT_RULE_SIGNALS: readonly string[] = [
   'guard against',
 ];
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function resolveRowDate(raw: unknown): string | undefined {
+const resolveRowDate = (raw: unknown): string | undefined => {
   if (typeof raw === 'number' && Number.isFinite(raw)) {
     return new Date(raw).toISOString().slice(0, 10);
   }
@@ -34,17 +34,17 @@ function resolveRowDate(raw: unknown): string | undefined {
     if (Number.isFinite(parsed)) return new Date(parsed).toISOString().slice(0, 10);
   }
   return undefined;
-}
+};
 
-function resolveRowText(record: Record<string, unknown>): string | undefined {
+const resolveRowText = (record: Record<string, unknown>): string | undefined => {
   for (const key of ['display', 'text', 'content', 'prompt']) {
     const val = record[key];
     if (typeof val === 'string' && val.trim().length > 0) return val;
   }
   return undefined;
-}
+};
 
-function resolveRawJsonl(options: SignalMiningOptions): string {
+const resolveRawJsonl = (options: SignalMiningOptions): string => {
   if (options.rawJsonl !== undefined) return options.rawJsonl;
   if (!options.inputPath) {
     throw new Error('Specify inputPath or rawJsonl for signal mining.');
@@ -53,13 +53,13 @@ function resolveRawJsonl(options: SignalMiningOptions): string {
     throw new Error(`Signal mining input file does not exist: ${options.inputPath}`);
   }
   return readFileSync(options.inputPath, 'utf8');
-}
+};
 
 /**
  * Mines JSONL prompt history for durable-rule signals with injectable signal keywords,
  * malformed-JSON tolerance, and mandatory redaction by default (`RFC-004 §3.2`).
  */
-export function mineSignalsFromJsonl(options: SignalMiningOptions): SignalMiningReport {
+export const mineSignalsFromJsonl = (options: SignalMiningOptions): SignalMiningReport => {
   const rawSignals = (options.signals ?? DEFAULT_RULE_SIGNALS).map((s) => s.trim().toLowerCase()).filter(Boolean);
   if (rawSignals.length === 0) {
     throw new Error('Signal mining requires at least one non-empty signal keyword.');
@@ -115,4 +115,4 @@ export function mineSignalsFromJsonl(options: SignalMiningOptions): SignalMining
   }
 
   return report;
-}
+};

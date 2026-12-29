@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_LINT_CONFIG } from '../config/defaults/lintDefaults.ts';
 
-function walkRepoFiles(
+const walkRepoFiles = (
   rootDir: string,
   skipDirs: ReadonlySet<string>,
   dir = rootDir,
   out: string[] = [],
-): string[] {
+): string[] => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (skipDirs.has(entry.name)) continue;
 
@@ -18,16 +18,16 @@ function walkRepoFiles(
   }
 
   return out;
-}
+};
 
 /** Collects target relative file paths from explicit files, full repo walk, or `git diff`. */
-export function collectComplianceFiles(options: {
+export const collectComplianceFiles = (options: {
   rootDir: string;
   baseRef?: string;
   allFiles?: boolean;
   files?: readonly string[];
   skipDirs?: readonly string[];
-}): string[] {
+}): string[] => {
   const skipDirs = new Set(options.skipDirs ?? DEFAULT_LINT_CONFIG.skipDirs);
 
   if (options.files) {
@@ -55,4 +55,4 @@ export function collectComplianceFiles(options: {
     // Non-git or shallow single-commit checkout: fall back to full repo scan cleanly.
     return walkRepoFiles(options.rootDir, skipDirs);
   }
-}
+};

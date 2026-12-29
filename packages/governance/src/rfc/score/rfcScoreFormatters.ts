@@ -3,7 +3,7 @@ import type { RfcScoreReport } from '../types/score.ts';
 /** Stable HTML marker used to update an existing PR compliance comment in place. */
 export const RFC_SCORE_COMMENT_MARKER = '<!-- rfc-compliance-scorecard -->';
 
-export function formatRfcScoreMarkdown(report: RfcScoreReport): string {
+export const formatRfcScoreMarkdown = (report: RfcScoreReport): string => {
   const icon = report.status === 'pass' ? '✅' : report.status === 'warn' ? '⚠️' : '❌';
   const lines = [
     RFC_SCORE_COMMENT_MARKER,
@@ -54,9 +54,9 @@ export function formatRfcScoreMarkdown(report: RfcScoreReport): string {
   }
 
   return lines.join('\n');
-}
+};
 
-export function formatRfcScoreSarif(report: RfcScoreReport): string {
+export const formatRfcScoreSarif = (report: RfcScoreReport): string => {
   const seen = new Map<string, { id: string; shortDescription: { text: string }; helpUri: string }>();
   for (const f of report.findings) {
     if (!seen.has(f.ruleId)) {
@@ -98,4 +98,4 @@ export function formatRfcScoreSarif(report: RfcScoreReport): string {
   };
 
   return `${JSON.stringify(sarif, null, 2)}\n`;
-}
+};

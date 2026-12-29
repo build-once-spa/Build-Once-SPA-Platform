@@ -6,15 +6,15 @@ const GITHUB_FULL_PATTERN = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)#(\d+)$/;
 const LOCAL_NUM_PATTERN = /^#?(\d+)$/;
 
 /** Formats a canonical `WorkItemRef` into its human-readable token (`owner/repo#42` or `PROJ-123`). */
-export function formatWorkItemRef(ref: WorkItemRef): string {
+export const formatWorkItemRef = (ref: WorkItemRef): string => {
   return ref.provider === 'jira' ? ref.key : `${ref.owner}/${ref.repo}#${ref.number}`;
-}
+};
 
 /** Parses a Jira key (`PROJ-123`), GitHub slug (`owner/repo#42`), or local issue number (`#42`). */
-export function parseWorkItemRef(
+export const parseWorkItemRef = (
   raw: string,
   defaultRepo?: { readonly owner: string; readonly repo: string },
-): WorkItemRef | null {
+): WorkItemRef | null => {
   const token = raw.trim();
   if (!token) return null;
 
@@ -40,13 +40,13 @@ export function parseWorkItemRef(
   }
 
   return null;
-}
+};
 
 /** Extracts deduplicated `WorkItemRef` entries referenced by closing keywords in text. */
-export function extractDeliveryWorkItemRefs(
+export const extractDeliveryWorkItemRefs = (
   text: string,
   defaultRepo?: { readonly owner: string; readonly repo: string },
-): WorkItemRef[] {
+): WorkItemRef[] => {
   const seen = new Set<string>();
   const refs: WorkItemRef[] = [];
 
@@ -60,4 +60,4 @@ export function extractDeliveryWorkItemRefs(
   }
 
   return refs;
-}
+};

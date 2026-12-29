@@ -46,7 +46,7 @@ export interface SetupGitHubAppSecretsResult {
 }
 
 /** Default `gh secret set` writer passing secret bytes via stdin (never CLI argv). */
-export function defaultGhSecretSetter(target: SecretTarget, value: string): void {
+export const defaultGhSecretSetter = (target: SecretTarget, value: string): void => {
   const args =
     target.scope === 'org'
       ? ['secret', 'set', target.secretName, '--org', target.target, '--visibility', target.visibility ?? 'all']
@@ -61,15 +61,15 @@ export function defaultGhSecretSetter(target: SecretTarget, value: string): void
         : '';
     throw new Error(`gh ${args.join(' ')} failed: ${detail}${hint}`);
   }
-}
+};
 
 /**
  * Cryptographically validates a GitHub App ID + PEM private key, uploads both secrets
  * across the requested GitHub orgs/repos, and optionally moves the key to a `0600` vault or deletes it.
  */
-export function setupGitHubAppSecrets(
+export const setupGitHubAppSecrets = (
   options: SetupGitHubAppSecretsOptions,
-): SetupGitHubAppSecretsResult {
+): SetupGitHubAppSecretsResult => {
   const appId = options.appId.trim();
   if (!appId) throw new Error('GitHub App ID (--app-id) is required.');
   if (options.moveToVault && options.cleanupPem) {
@@ -129,4 +129,4 @@ export function setupGitHubAppSecrets(
   }
 
   return { ok: true, dryRun, appId, pemPath: finalPemPath, pemDisposition, targets };
-}
+};

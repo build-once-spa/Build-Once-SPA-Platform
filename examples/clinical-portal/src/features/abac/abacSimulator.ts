@@ -4,11 +4,11 @@ import { ABAC_PRINCIPALS, getPrincipalByIndex } from './abacPrincipals.ts';
 import type { AbacPolicyDecision, AbacPrincipalProfile } from './types.ts';
 
 /** Evaluates a concrete partitioned-KV / edge operation against the active principal's row-prefix ABAC & role. */
-export function evaluateAbacAccess(
+export const evaluateAbacAccess = (
   principal: AbacPrincipalProfile,
   targetCase: Pick<SyntheticIntakeCase, 'caseId' | 'institutionId'>,
   action: 'GetItem' | 'PutItem' | 'UpdateStatus',
-): AbacPolicyDecision {
+): AbacPolicyDecision => {
   const targetPk = `TENANT#${targetCase.institutionId}`;
   const scenarioPlain = describeAbacScenario(principal, targetCase, action);
 
@@ -98,12 +98,12 @@ export function evaluateAbacAccess(
     scenarioPlain,
     businessImpact: describeAbacBusinessImpact('ALLOW', principal, targetCase, action),
   };
-}
+};
 
 /** Runs an automated cross-site and cross-role boundary verification matrix across all principals. */
-export function runFullBoundaryVerificationSuite(
+export const runFullBoundaryVerificationSuite = (
   cases: ReadonlyArray<SyntheticIntakeCase>,
-): { totalProbes: number; passedAssertions: number; decisions: ReadonlyArray<AbacPolicyDecision> } {
+): { totalProbes: number; passedAssertions: number; decisions: ReadonlyArray<AbacPolicyDecision> } => {
   const firstCase = cases[0];
   if (!firstCase) return { totalProbes: 0, passedAssertions: 0, decisions: [] };
 
@@ -126,4 +126,4 @@ export function runFullBoundaryVerificationSuite(
   const passedAssertions = decisions.filter((d, idx) => d.allowed === probes[idx]?.expectAllowed).length;
 
   return { totalProbes: probes.length, passedAssertions, decisions };
-}
+};

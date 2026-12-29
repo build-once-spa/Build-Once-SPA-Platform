@@ -22,20 +22,20 @@ export type {
 
 const CHECKLIST_HEADING_RE = /^##\s+Operational\s+Readiness\s+Checklist\b.*$/mi;
 
-function extractChecklistSection(body: string): string {
+const extractChecklistSection = (body: string): string => {
   const match = CHECKLIST_HEADING_RE.exec(body);
   if (!match || match.index === undefined) return '';
 
   const rest = body.slice(match.index + match[0].length);
   const nextHeading = /\n##\s+/.exec(rest);
   return nextHeading ? rest.slice(0, nextHeading.index) : rest;
-}
+};
 
 /** Resolves the Universal Floor and diff-scoped Context Domain checklist items for `changedPaths`. */
-export function resolveOperationalChecklist(
+export const resolveOperationalChecklist = (
   changedPaths: readonly string[],
   _config?: OperationalChecklistPolicyConfig,
-): ResolvedOperationalChecklist {
+): ResolvedOperationalChecklist => {
   const matched = DOMAIN_CHECKLIST_RULES.filter((rule) =>
     changedPaths.some((filePath) => matchesGlobPatterns(filePath, rule.globs)),
   );
@@ -45,14 +45,14 @@ export function resolveOperationalChecklist(
     floorItems: UNIVERSAL_FLOOR_ITEMS,
     domainItems: matched,
   };
-}
+};
 
 /** Validates a PR body's `## Operational Readiness Checklist` against the Universal Floor and triggered domains. */
-export function validateOperationalChecklist(
+export const validateOperationalChecklist = (
   body: string,
   changedPaths: readonly string[],
   config: OperationalChecklistPolicyConfig = DEFAULT_PR_POLICY.operationalChecklist,
-): OperationalChecklistValidationResult {
+): OperationalChecklistValidationResult => {
   const enabled = config.enabled ?? DEFAULT_PR_POLICY.operationalChecklist.enabled;
   const mode = config.mode ?? DEFAULT_PR_POLICY.operationalChecklist.mode;
   const resolved = resolveOperationalChecklist(changedPaths, config);
@@ -88,13 +88,13 @@ export function validateOperationalChecklist(
     missingDomains,
     findings,
   };
-}
+};
 
 /** Renders a copy-paste-ready Markdown `## Operational Readiness Checklist` for the given changed files. */
-export function renderOperationalChecklistMarkdown(
+export const renderOperationalChecklistMarkdown = (
   changedPaths: readonly string[],
   config?: OperationalChecklistPolicyConfig,
-): string {
+): string => {
   const resolved = resolveOperationalChecklist(changedPaths, config);
   const lines = [
     '## Operational Readiness Checklist',
@@ -111,4 +111,4 @@ export function renderOperationalChecklistMarkdown(
   }
 
   return `${lines.join('\n')}\n`;
-}
+};

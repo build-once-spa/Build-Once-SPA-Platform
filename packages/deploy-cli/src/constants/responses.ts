@@ -21,11 +21,11 @@ Commands:
   audit-ticket-drift --repos <owner/repo,...> [--root <dir>] [--config <path>] [--lookback-days 7] [--format json|markdown]
   ticket-delivery    --event <pr-opened|pr-merged|verification-failed|fix-pr-opened|live-verified> --repo <owner/repo> --issues <1,2> [--text <str>] [--sha <sha>] [--run-url <url>] [--live-url <url>] [--package <spec>] [--reason <text>] [--dry-run]`;
 
-export function createSuccessfulResponse<T>(
+export const createSuccessfulResponse = <T>(
   message: string,
   data: T,
   statusCode = 200,
-): CliResponseEnvelope<T> {
+): CliResponseEnvelope<T> => {
   return {
     statusCode,
     ok: true,
@@ -36,13 +36,13 @@ export function createSuccessfulResponse<T>(
       data,
     },
   };
-}
+};
 
-export function createFailedResponse(
+export const createFailedResponse = (
   type: string,
   message: string,
   statusCode = 400,
-): CliResponseEnvelope<undefined> {
+): CliResponseEnvelope<undefined> => {
   return {
     statusCode,
     ok: false,
@@ -52,4 +52,4 @@ export function createFailedResponse(
       message,
     },
   };
-}
+};

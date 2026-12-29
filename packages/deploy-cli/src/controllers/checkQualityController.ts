@@ -2,9 +2,9 @@ import { createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
 
-export async function checkQualityController(
+export const checkQualityController = async (
   event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   const root = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const result = await event.dependencies.checkRepoQualityContract(root);
   if (!result.ok) {
@@ -21,4 +21,4 @@ export async function checkQualityController(
   }
 
   return createSuccessfulResponse('Quality contract verified', result, 200);
-}
+};

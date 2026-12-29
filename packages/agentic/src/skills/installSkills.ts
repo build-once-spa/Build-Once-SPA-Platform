@@ -3,16 +3,16 @@ import { dirname, join } from 'node:path';
 import { listBundledSkills, resolveBundledSkillsDir } from './bundleSkills.ts';
 import type { BundledSkillEntry, InstallBundledSkillsOptions, InstallBundledSkillsReport } from './types.ts';
 
-function isSameFile(a: string, b: string): boolean {
+const isSameFile = (a: string, b: string): boolean => {
   if (!existsSync(a) || !existsSync(b)) return false;
   return readFileSync(a).equals(readFileSync(b));
-}
+};
 
-function resolveSelectedFiles(
+const resolveSelectedFiles = (
   skill: BundledSkillEntry,
   skillsDir: string,
   targetDir: string,
-): Array<{ readonly src: string; readonly dest: string }> {
+): Array<{ readonly src: string; readonly dest: string }> => {
   const files = [
     {
       src: join(skillsDir, skill.entry),
@@ -28,13 +28,13 @@ function resolveSelectedFiles(
   }
 
   return files;
-}
+};
 
 /** Installs or drift-checks bundled universal `SKILL.md` files into `options.targetDir`. */
-export function installBundledSkills(
+export const installBundledSkills = (
   options: InstallBundledSkillsOptions,
   skillsDir = resolveBundledSkillsDir(),
-): InstallBundledSkillsReport {
+): InstallBundledSkillsReport => {
   const catalog = listBundledSkills(skillsDir);
   const selected = options.skills
     ? catalog.filter((item) => options.skills?.includes(item.name))
@@ -74,4 +74,4 @@ export function installBundledSkills(
     upToDate,
     drifted,
   };
-}
+};

@@ -1,15 +1,15 @@
 import type { LintEmptyDirsConfig, ResolvedLintEmptyDirsConfig } from '../types/lintPolicy.ts';
 
-function dedupeStrings(base: readonly string[], override?: readonly string[]): readonly string[] {
+const dedupeStrings = (base: readonly string[], override?: readonly string[]): readonly string[] => {
   if (!override) return base;
   return [...new Set([...base, ...override])];
-}
+};
 
 /** Merges empty-directory lint configuration overrides against resolved defaults. */
-export function mergeEmptyDirsConfig(
+export const mergeEmptyDirsConfig = (
   base: ResolvedLintEmptyDirsConfig,
   override?: LintEmptyDirsConfig,
-): ResolvedLintEmptyDirsConfig {
+): ResolvedLintEmptyDirsConfig => {
   if (!override) return base;
 
   return {
@@ -18,4 +18,4 @@ export function mergeEmptyDirsConfig(
     excludeDirs: dedupeStrings(base.excludeDirs, override.excludeDirs),
     allowlist: dedupeStrings(base.allowlist, override.allowlist),
   };
-}
+};

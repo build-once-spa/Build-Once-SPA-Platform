@@ -16,17 +16,17 @@ import { buildSessionTelemetryRecord } from './telemetryValidator.ts';
 export { DEFAULT_TELEMETRY_LEDGER_REL_PATH };
 
 /** Resolves the session ledger path (`--ledger` > `AGENTIC_TELEMETRY_PATH` > `.ai/telemetry/sessions.jsonl`). */
-export function resolveTelemetryLedgerPath(
+export const resolveTelemetryLedgerPath = (
   rootDir: string,
   explicitPath?: string,
   env: NodeJS.ProcessEnv = resolveAgenticProcessEnv(),
-): string {
+): string => {
   const chosen = explicitPath?.trim() || env['AGENTIC_TELEMETRY_PATH']?.trim() || DEFAULT_TELEMETRY_LEDGER_REL_PATH;
   return path.isAbsolute(chosen) ? chosen : path.resolve(rootDir, chosen);
-}
+};
 
 /** Validates and appends one structured JSONL session telemetry record to the local ledger. */
-export function appendSessionTelemetry(
+export const appendSessionTelemetry = (
   input: SessionTelemetryInput,
   options: {
     readonly rootDir?: string;
@@ -36,7 +36,7 @@ export function appendSessionTelemetry(
     readonly now?: () => Date;
     readonly idFactory?: () => string;
   } = {},
-): { readonly record: SessionTelemetryRecord; readonly ledgerPath: string } {
+): { readonly record: SessionTelemetryRecord; readonly ledgerPath: string } => {
   const record = buildSessionTelemetryRecord(input, {
     ...(options.now === undefined ? {} : { now: options.now }),
     ...(options.idFactory === undefined ? {} : { idFactory: options.idFactory }),
@@ -49,10 +49,10 @@ export function appendSessionTelemetry(
   }
 
   return { record, ledgerPath };
-}
+};
 
 /** Reads and validates all JSONL session telemetry records from a ledger file (`[]` when absent). */
-export function readSessionTelemetryLedger(ledgerPath: string): readonly SessionTelemetryRecord[] {
+export const readSessionTelemetryLedger = (ledgerPath: string): readonly SessionTelemetryRecord[] => {
   if (!fs.existsSync(ledgerPath)) return [];
 
   const lines = fs
@@ -62,12 +62,12 @@ export function readSessionTelemetryLedger(ledgerPath: string): readonly Session
     .filter((line) => line.length > 0);
 
   return lines.map((line) => buildSessionTelemetryRecord(parseSessionTelemetryInput(line)));
-}
+};
 
 /** Aggregates cost-class distribution, footprint, tokens, USD, and gate outcomes across sessions. */
-export function summarizeSessionTelemetry(
+export const summarizeSessionTelemetry = (
   records: readonly SessionTelemetryRecord[],
-): SessionTelemetrySummary {
+): SessionTelemetrySummary => {
   const byCostClass: Record<TelemetryCostClass, number> = { C0: 0, C1: 0, C2: 0, C3: 0 };
   let totalFilesTouched = 0;
   let totalCommandsRun = 0;
@@ -107,17 +107,17 @@ export function summarizeSessionTelemetry(
     totalDurationMs,
     allGatesPassedCount,
   };
-}
+};
 
-function formatDuration(ms: number | undefined): string {
+const formatDuration = (ms: number | undefined): string => {
   if (ms === undefined) return 'n/a';
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`;
-}
+};
 
 /** Renders the concise 3-line Markdown PR summary block specified in `RFC-007 Chapter 02 §4.3`. */
-export function renderSessionPrSummary(
+export const renderSessionPrSummary = (
   target: SessionTelemetryRecord | readonly SessionTelemetryRecord[],
-): string {
+): string => {
   const list: readonly SessionTelemetryRecord[] = Array.isArray(target) ? target : [target];
   const latest = list[list.length - 1];
   if (!latest) return '- **Agent Session Telemetry:** No sessions recorded.';
@@ -136,4 +136,4 @@ export function renderSessionPrSummary(
     `- **Verification Gates:** ${gates || 'none recorded'} · **Tools:** ${latest.toolsUsed.length}${tools ? ` (${tools})` : ''}`,
     `- **Footprint & Cost:** ${summary.totalFilesTouched} files · ${summary.totalCommandsRun} cmds · ${summary.totalHandbacks} handbacks · ${totalTokens} tok (${tokenTag}) · $${summary.totalEstimatedUsd.toFixed(4)} · ${formatDuration(summary.totalDurationMs > 0 ? summary.totalDurationMs : latest.durationMs)}`,
   ].join('\n');
-}
+};

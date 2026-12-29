@@ -1,11 +1,11 @@
 import type { GlobalRuntimeLike, ResolveBasePathOptions } from '../types.ts';
 
-export function mockFactory<T extends object>(defaults: T) {
+export const mockFactory = <T extends object>(defaults: T) => {
   return (overrides: Partial<T> = {}): T => ({
     ...defaults,
     ...overrides,
   });
-}
+};
 
 export const mockRuntimeGlobal = (
   args: Partial<GlobalRuntimeLike> = {},

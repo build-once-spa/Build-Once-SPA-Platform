@@ -13,11 +13,11 @@ const REQUIRED_NEGATIVE_FILE_GLOBS = [
   '!dist/**/*.map',
 ] as const;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function collectPublishablePackageDirs(rootDir: string): string[] {
+const collectPublishablePackageDirs = (rootDir: string): string[] => {
   const dirs: string[] = [];
   if (fs.existsSync(path.join(rootDir, 'package.json'))) dirs.push(rootDir);
   const pkgsDir = path.join(rootDir, 'packages');
@@ -29,13 +29,13 @@ function collectPublishablePackageDirs(rootDir: string): string[] {
     }
   }
   return dirs;
-}
+};
 
 /** Validates fail-closed `"files"` allowlists and build `tsconfig.json` test/fixture exclusions. */
-export function checkCleanNpmTarballConfig(
+export const checkCleanNpmTarballConfig = (
   rootDir: string,
   allowedFiles: ReadonlySet<string>,
-): string[] {
+): string[] => {
   const resolvedRoot = path.resolve(rootDir);
   const hits: string[] = [];
 
@@ -92,4 +92,4 @@ export function checkCleanNpmTarballConfig(
   }
 
   return hits;
-}
+};

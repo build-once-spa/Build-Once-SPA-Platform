@@ -12,11 +12,11 @@ import { getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function readSnapshotJson(filePath: string): RatchetSnapshot {
+const readSnapshotJson = (filePath: string): RatchetSnapshot => {
   const parsed: unknown = JSON.parse(fs.readFileSync(filePath, 'utf8'));
   if (!isRecord(parsed)) throw new Error(`Invalid ratchet snapshot JSON at ${filePath}`);
 
@@ -32,10 +32,10 @@ function readSnapshotJson(filePath: string): RatchetSnapshot {
     hotfixCount: typeof parsed['hotfixCount'] === 'number' ? parsed['hotfixCount'] : 0,
     typeSuppressions: toStrings('typeSuppressions'),
   };
-}
+};
 
 /** Builds CLI command handlers for `topo-analyze`, `layer-classify`, `arch-gate`, `ratchet`, and `changed-type-gate`. */
-export function buildMetricsAndGatesHandlers(): Readonly<Record<string, (e: GovernanceCliEvent) => Promise<GovernanceCliResponse>>> {
+export const buildMetricsAndGatesHandlers = (): Readonly<Record<string, (e: GovernanceCliEvent) => Promise<GovernanceCliResponse>>> => {
   return {
     'topo-analyze': async (event) => {
       const rootDir = path.resolve(event.cwd, getOptionalFlag(event.flags, 'root') ?? '.');
@@ -91,4 +91,4 @@ export function buildMetricsAndGatesHandlers(): Readonly<Record<string, (e: Gove
         : createGovFailure('Changed-Lines Type Gate Failed', report.violations.join('\n'), 422, report);
     },
   };
-}
+};

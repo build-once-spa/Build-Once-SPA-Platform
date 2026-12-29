@@ -23,15 +23,15 @@ const SECRET_VALUE_PATTERNS: readonly RegExp[] = [
   /(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp|https?):\/\/[^/\s:@]+:[^/\s@]+@/i,
 ];
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
+const isPlainRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
 /**
  * Inspects a single key/value pair for secret-like key names or credential-like values.
  * Never echoes raw secret values in returned diagnostic details.
  */
-export function detectSecretLeak(key: string, value: string): SecretLeakFinding | null {
+export const detectSecretLeak = (key: string, value: string): SecretLeakFinding | null => {
   if (SECRET_KEY_RE.test(key)) {
     return {
       key,
@@ -51,16 +51,16 @@ export function detectSecretLeak(key: string, value: string): SecretLeakFinding 
   }
 
   return null;
-}
+};
 
 /**
  * Validates an untrusted runtime environment config payload against schema version
  * `1.0.0`, flat primitive value invariants, allowlist rules, and secret-leak guards.
  */
-export function validateEnvConfigPayload(
+export const validateEnvConfigPayload = (
   payload: unknown,
   options: ValidateEnvConfigOptions = {},
-): ValidateEnvConfigResult {
+): ValidateEnvConfigResult => {
   const errors: string[] = [];
   const secretFindings: SecretLeakFinding[] = [];
   const values: Record<string, string> = {};
@@ -131,4 +131,4 @@ export function validateEnvConfigPayload(
     errors,
     secretFindings,
   };
-}
+};

@@ -9,7 +9,7 @@ import type { RfcManifest, RfcRuleSpec } from './types/score.ts';
 
 export { buildRfcRuleMigrationMap, diffRfcManifests };
 
-function validateAliases(manifest: RfcManifest, rulesById: ReadonlyMap<string, RfcRuleSpec>, now: Date): string[] {
+const validateAliases = (manifest: RfcManifest, rulesById: ReadonlyMap<string, RfcRuleSpec>, now: Date): string[] => {
   const errors: string[] = [];
   const aliases = manifest.ruleAliases ?? [];
   if (!Array.isArray(aliases)) return ['Manifest ruleAliases must be an array when present.'];
@@ -37,13 +37,13 @@ function validateAliases(manifest: RfcManifest, rulesById: ReadonlyMap<string, R
     if (!isNonEmptyString(alias.retiredIn)) errors.push(`Rule alias "${alias.id}" requires non-empty retiredIn.`);
   }
   return errors;
-}
+};
 
 /** Validates rule lifecycle metadata and the alias graph without mutating the manifest. */
-export function validateRfcRuleLifecycle(
+export const validateRfcRuleLifecycle = (
   manifest: RfcManifest,
   now: Date = new Date(),
-): RfcRuleLifecycleValidation {
+): RfcRuleLifecycleValidation => {
   const errors: string[] = [];
   const warnings: string[] = [];
   const rulesById = new Map<string, RfcRuleSpec>();
@@ -88,10 +88,10 @@ export function validateRfcRuleLifecycle(
     deprecatedRuleIds: deprecatedRuleIds.sort(),
     aliasCount: manifest.ruleAliases?.length ?? 0,
   };
-}
+};
 
 /** Resolves an active, deprecated, or retired alias ID to its canonical active rule ID. */
-export function resolveRfcRuleId(manifest: RfcManifest, requestedId: string): RfcRuleResolution | null {
+export const resolveRfcRuleId = (manifest: RfcManifest, requestedId: string): RfcRuleResolution | null => {
   const rule = manifest.rules.find((candidate) => candidate.id === requestedId);
   if (rule) {
     const deprecated = rule.lifecycle === 'deprecated';
@@ -118,4 +118,4 @@ export function resolveRfcRuleId(manifest: RfcManifest, requestedId: string): Rf
     alias,
     warning: `Rule "${alias.id}" was retired in ${alias.retiredIn} and now resolves to "${alias.canonicalId}": ${alias.reason}`,
   };
-}
+};

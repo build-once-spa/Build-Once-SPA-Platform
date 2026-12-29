@@ -3,14 +3,14 @@ import { computeTelemetryAtTime } from '#mission/shared/data/missionData';
 /** Visual mode for the offline synthetic flight-test EO/IR gimbal renderer. */
 export type FmvSensorMode = 'eo-daylight' | 'flir-thermal';
 
-function drawHorizonAndPitchLadder(
+const drawHorizonAndPitchLadder = (
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   pitchPx: number,
   rollRad: number,
   isIr: boolean,
-): void {
+): void => {
   ctx.save();
   ctx.translate(width / 2, height / 2 + pitchPx);
   ctx.rotate(-rollRad);
@@ -49,15 +49,15 @@ function drawHorizonAndPitchLadder(
   }
 
   ctx.restore();
-}
+};
 
-function drawReticleAndHud(
+const drawReticleAndHud = (
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   timeSec: number,
   isIr: boolean,
-): void {
+): void => {
   const m = computeTelemetryAtTime(timeSec);
   const cx = width / 2;
   const cy = height / 2;
@@ -101,16 +101,16 @@ function drawReticleAndHud(
   ctx.fillText(`ALT ${m.altitudeFt.toLocaleString()} FT`, 14, height - 36);
   ctx.fillText(`IAS ${m.airspeedKts} KTS  HDG ${(270 + Math.round(Math.sin(timeSec * 0.2) * 14)) % 360}°`, 14, height - 16);
   ctx.fillText(`T+${timeSec.toFixed(2)}s  FRAME #${String(m.frameNum).padStart(4, '0')}  24FPS`, width - 255, height - 16);
-}
+};
 
 /** Renders a realistic 24fps aerospace EO/IR or FLIR thermal frame synchronized to `timeSec`. */
-export function drawFmvSensorFrame(
+export const drawFmvSensorFrame = (
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   timeSec: number,
   mode: FmvSensorMode,
-): void {
+): void => {
   const m = computeTelemetryAtTime(timeSec);
   const isIr = mode === 'flir-thermal';
   const pitchPx = Number(m.pitchDeg) * 7;
@@ -123,4 +123,4 @@ export function drawFmvSensorFrame(
   drawHorizonAndPitchLadder(ctx, width, height, pitchPx, rollRad, isIr);
   drawReticleAndHud(ctx, width, height, timeSec, isIr);
   ctx.restore();
-}
+};

@@ -1,7 +1,7 @@
 import type { ReconcileDeliveryParityReport } from '../types/deliveryParity.ts';
 
 /** Formats a delivery parity report as concise Markdown for CI summaries. */
-export function formatDeliveryParityMarkdown(report: ReconcileDeliveryParityReport): string {
+export const formatDeliveryParityMarkdown = (report: ReconcileDeliveryParityReport): string => {
   const icon = report.ok ? '✅' : '⚠️';
   const lines = [
     `## ${icon} Delivery Parity Reconcile (${report.dryRun ? 'dry-run' : 'applied'})`,
@@ -18,4 +18,4 @@ export function formatDeliveryParityMarkdown(report: ReconcileDeliveryParityRepo
     }
   }
   return lines.join('\n');
-}
+};

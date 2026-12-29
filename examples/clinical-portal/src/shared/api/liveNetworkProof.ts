@@ -11,30 +11,30 @@ export interface LiveNetworkProof {
   liveSha256: string;
 }
 
-async function sha256Hex(buffer: ArrayBuffer): Promise<string> {
+const sha256Hex = async (buffer: ArrayBuffer): Promise<string> => {
   if (typeof crypto === 'undefined' || !crypto.subtle) return 'subtle-crypto-unavailable';
 
   const digest = await crypto.subtle.digest('SHA-256', buffer);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
-}
+};
 
-function findActiveBundleUrl(realBasePath: string, fallbackFile: string): string {
+const findActiveBundleUrl = (realBasePath: string, fallbackFile: string): string => {
   if (typeof document !== 'undefined') {
     const mod = document.querySelector<HTMLScriptElement>('script[type="module"][src*="assets/"]');
     if (mod?.src) return mod.src;
   }
 
   return resolveStaticAssetUrl(fallbackFile, { basePath: realBasePath });
-}
+};
 
 /** Executes real browser fetch() probes comparing an unprefixed hardcoded path vs build-once resolution. */
-export async function runLiveBuildOnceProbe(
+export const runLiveBuildOnceProbe = async (
   realBasePath: string,
   hardcodedBrokenPath: string,
   fallbackAssetFile: string,
-): Promise<LiveNetworkProof> {
+): Promise<LiveNetworkProof> => {
   const liveUrl = findActiveBundleUrl(realBasePath, fallbackAssetFile);
 
   let brokenHttpStatus = '404 Not Found (simulated offline)';
@@ -70,4 +70,4 @@ export async function runLiveBuildOnceProbe(
     liveBytes,
     liveSha256,
   };
-}
+};

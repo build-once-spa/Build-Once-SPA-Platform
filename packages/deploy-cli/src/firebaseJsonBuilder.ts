@@ -12,7 +12,7 @@ export interface FirebaseHostingArtifactInput {
   readonly projectId?: string;
 }
 
-async function discoverNestedSpaSubpaths(distDir: string, indexFile: string): Promise<readonly string[]> {
+const discoverNestedSpaSubpaths = async (distDir: string, indexFile: string): Promise<readonly string[]> => {
   const entries = await fs.readdir(distDir, { withFileTypes: true });
   const subpaths: string[] = [];
 
@@ -35,16 +35,16 @@ async function discoverNestedSpaSubpaths(distDir: string, indexFile: string): Pr
   }
 
   return subpaths.sort();
-}
+};
 
 /**
  * Emits `firebase.json` (with ordered nested-subpath SPA rewrites and cache headers) and, when both
  * `projectId` and `siteId` are supplied, a `.firebaserc` target binding so multi-site deploys work
  * cleanly with `firebase deploy --only hosting:<siteId>` and preview channels.
  */
-export async function writeFirebaseHostingArtifacts(
+export const writeFirebaseHostingArtifacts = async (
   input: FirebaseHostingArtifactInput,
-): Promise<readonly string[]> {
+): Promise<readonly string[]> => {
   const destination = input.basePath === '/' ? `/${input.indexFile}` : `${input.basePath}/${input.indexFile}`;
   const nestedSubpaths = await discoverNestedSpaSubpaths(input.distDir, input.indexFile);
   const rewrites = [
@@ -80,4 +80,4 @@ export async function writeFirebaseHostingArtifacts(
   };
   await fs.writeFile(path.join(input.distDir, '.firebaserc'), `${JSON.stringify(firebaserc, null, 2)}\n`, 'utf8');
   return ['firebase.json', '.firebaserc'];
-}
+};

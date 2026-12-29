@@ -36,19 +36,19 @@ const PROBE_IDLE_LABEL = 'Re-Run Live fetch() + SHA-256 Check';
 const PROBE_BUSY_LABEL = 'Probing live fetch() + SHA-256…';
 const PROBE_BUSY_STATUS = 'Probing live fetch() and computing SHA-256…';
 
-function setText(rootEl: ProbeRootLike, selector: string, value: string): void {
+const setText = (rootEl: ProbeRootLike, selector: string, value: string): void => {
   const el = rootEl.querySelector(selector);
   if (el) el.textContent = value;
-}
+};
 
-function applyProbeCard(rootEl: ProbeRootLike, proof: LiveNetworkProof): void {
+const applyProbeCard = (rootEl: ProbeRootLike, proof: LiveNetworkProof): void => {
   setText(rootEl, '#probe-broken-status', `fetch("${proof.brokenUrl}") → ${proof.brokenHttpStatus}`);
   const liveLine = `fetch(resolvedBundle) → ${proof.liveHttpStatus} · ${(proof.liveBytes / 1024).toFixed(1)} KB · SHA-256: ${proof.liveSha256}`;
   setText(rootEl, '#probe-live-status', liveLine);
-}
+};
 
 /** Creates the shared busy/settled controller for `#btn-run-probe` and mount-switch refreshes. */
-export function createPortalProbeController(params: PortalProbeControllerOptions): PortalProbeController {
+export const createPortalProbeController = (params: PortalProbeControllerOptions): PortalProbeController => {
   const runState = createActionRunState();
   let stamp: ActionRunStamp | null = null;
 
@@ -92,4 +92,4 @@ export function createPortalProbeController(params: PortalProbeControllerOptions
       return { text: formatActionStamp(stamp), state: stamp.ok ? 'settled' : 'error' };
     },
   };
-}
+};

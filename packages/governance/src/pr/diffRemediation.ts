@@ -54,11 +54,11 @@ const ORDERED_OPTIONS: readonly DiffRemediationOption[] = Object.freeze([
 ]);
 
 /** Builds structured split-PR remediation guidance for `DIFF_SIZE_WARN` and `DIFF_SIZE_MAX`. */
-export function buildDiffSizeRemediation(
+export const buildDiffSizeRemediation = (
   triggerCode: 'DIFF_SIZE_WARN' | 'DIFF_SIZE_MAX',
   countedLines: number,
   limitLines: number,
-): DiffSizeRemediation {
+): DiffSizeRemediation => {
   return {
     triggerCode,
     countedLines,
@@ -74,10 +74,10 @@ export function buildDiffSizeRemediation(
       freshApprovalReminder: 'Each PR merge requires fresh explicit per-action human approval.',
     },
   };
-}
+};
 
 /** Formats concise ordered remediation guidance appended to diff-size finding messages. */
-export function formatDiffSizeGuidance(remediation: DiffSizeRemediation): string {
+export const formatDiffSizeGuidance = (remediation: DiffSizeRemediation): string => {
   const steps = remediation.options.map((opt) => `${opt.rank}) ${opt.title}`).join('; ');
   return `Remediation order: ${steps}. ${remediation.antiCompactionWarning}`;
-}
+};

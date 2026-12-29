@@ -11,7 +11,7 @@ import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
-function parseStates(rawStates: readonly string[] | undefined): readonly IssueStateFilter[] | null {
+const parseStates = (rawStates: readonly string[] | undefined): readonly IssueStateFilter[] | null => {
   if (!rawStates || rawStates.length === 0) return ['OPEN'];
 
   const out: IssueStateFilter[] = [];
@@ -21,9 +21,9 @@ function parseStates(rawStates: readonly string[] | undefined): readonly IssueSt
     if (!out.includes(upper)) out.push(upper);
   }
   return out;
-}
+};
 
-function formatBoardUpsertMarkdown(report: BoardUpsertReport): string {
+const formatBoardUpsertMarkdown = (report: BoardUpsertReport): string => {
   const lines = [
     `## ProjectV2 Board Auto-Upsert (${report.dryRun ? 'dry-run' : 'apply'})`,
     `- **Discovered repos:** ${report.discoveredRepos}`,
@@ -37,10 +37,10 @@ function formatBoardUpsertMarkdown(report: BoardUpsertReport): string {
     for (const err of report.errors.slice(0, 20)) lines.push(`  - ${err}`);
   }
   return lines.join('\n');
-}
+};
 
 /** Handles `build-once-gov board-upsert` across configured owners, repositories, and ProjectV2 boards. */
-export async function handleBoardUpsert(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleBoardUpsert = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const blocked = checkGovernanceKillSwitch(event, 'board-upsert');
   if (blocked) return blocked;
 
@@ -110,4 +110,4 @@ export async function handleBoardUpsert(event: GovernanceCliEvent): Promise<Gove
     200,
     rawText,
   );
-}
+};

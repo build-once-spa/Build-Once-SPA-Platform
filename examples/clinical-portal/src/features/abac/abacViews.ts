@@ -5,7 +5,7 @@ import { evaluateAbacAccess } from './abacSimulator.ts';
 import type { AbacPolicyDecision, AbacSectionViewModel } from './types.ts';
 
 /** Renders the Sky-High Control-Plane Super-Admin matrix across all tenants and roles. */
-export function renderSkyHighView(vm: AbacSectionViewModel): string {
+export const renderSkyHighView = (vm: AbacSectionViewModel): string => {
   const siteCounts = (siteId: string): number =>
     siteId === '*' ? vm.cases.length : vm.cases.filter((c) => c.institutionId === siteId).length;
 
@@ -40,9 +40,9 @@ export function renderSkyHighView(vm: AbacSectionViewModel): string {
         .join('')}
     </div>
   `;
-}
+};
 
-function renderInlineVerdictBanner(latest: AbacPolicyDecision | undefined): string {
+const renderInlineVerdictBanner = (latest: AbacPolicyDecision | undefined): string => {
   if (!latest) return '';
 
   const cls = latest.allowed ? 'verdict-allow' : 'verdict-deny';
@@ -59,10 +59,10 @@ function renderInlineVerdictBanner(latest: AbacPolicyDecision | undefined): stri
       <div class="audit-impact">${escapeAbacHtml(latest.plainExplanation)}</div>
       <div class="audit-tech">Condition: <code>${escapeAbacHtml(latest.evaluatedCondition)}</code></div>
     </div>`;
-}
+};
 
 /** Renders the isolated single-role ABAC boundary probe table. */
-export function renderIsolatedRoleView(vm: AbacSectionViewModel): string {
+export const renderIsolatedRoleView = (vm: AbacSectionViewModel): string => {
   const p = vm.activePrincipal;
   const targetSiteId = vm.activeMountId ?? (p.siteId === '*' ? 'hospital-north' : p.siteId);
   const allowedRows = vm.cases.filter((c) => evaluateAbacAccess(p, c, 'GetItem').allowed);
@@ -127,4 +127,4 @@ export function renderIsolatedRoleView(vm: AbacSectionViewModel): string {
       </div>
     </div>
   `;
-}
+};

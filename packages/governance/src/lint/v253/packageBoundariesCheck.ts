@@ -5,11 +5,11 @@ import { isAllowedLintFile } from '#lint/lintPathUtils.ts';
 
 const RULE_ID = 'RFC-001-EXPLICIT-PACKAGE-BOUNDARIES';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function collectPackageManifestPaths(rootDir: string): string[] {
+const collectPackageManifestPaths = (rootDir: string): string[] => {
   const out: string[] = [];
   const rootPkg = path.join(rootDir, 'package.json');
   if (fs.existsSync(rootPkg)) out.push(rootPkg);
@@ -23,15 +23,15 @@ function collectPackageManifestPaths(rootDir: string): string[] {
     if (fs.existsSync(p)) out.push(p);
   }
   return out;
-}
+};
 
 /** Enforces explicit `"exports"` (banning `"./*"` / `"./**"` wildcards) and checks deep cross-package imports. */
-export function checkExplicitPackageBoundaries(
+export const checkExplicitPackageBoundaries = (
   ts: typeof TsModule,
   rootDir: string,
   relTsFiles: readonly string[],
   allowedFiles: ReadonlySet<string>,
-): string[] {
+): string[] => {
   const resolvedRoot = path.resolve(rootDir);
   const hits: string[] = [];
 
@@ -73,4 +73,4 @@ export function checkExplicitPackageBoundaries(
   }
 
   return hits;
-}
+};

@@ -8,16 +8,16 @@ import type { HostingProviderId } from '../providers/types.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
 
-function resolveProviderFromFlags(event: CliCommandEventWithDeps): HostingProviderId | null {
+const resolveProviderFromFlags = (event: CliCommandEventWithDeps): HostingProviderId | null => {
   const explicit = getOptionalFlag(event.flags, 'provider');
   if (explicit) return isHostingProviderId(explicit) ? explicit : null;
   if (getOptionalFlag(event.flags, 'site') || getOptionalFlag(event.flags, 'project')) {
     return 'gcp-firebase-hosting';
   }
   return 'aws-s3-cloudfront';
-}
+};
 
-function buildProviderOptions(event: CliCommandEventWithDeps) {
+const buildProviderOptions = (event: CliCommandEventWithDeps) => {
   const siteId = getOptionalFlag(event.flags, 'site');
   const siteUrl = getOptionalFlag(event.flags, 'site-url');
   const bucketName = getOptionalFlag(event.flags, 'bucket');
@@ -36,10 +36,10 @@ function buildProviderOptions(event: CliCommandEventWithDeps) {
     ...(projectId !== undefined ? { projectId } : {}),
     ...(siteId !== undefined ? { siteId } : {}),
   };
-}
+};
 
 /** Handles `build-once-spa preview-cleanup` across AWS S3 and GCP Firebase Hosting preview channels. */
-export async function previewCleanupController(event: CliCommandEventWithDeps): Promise<CliResponseEnvelope> {
+export const previewCleanupController = async (event: CliCommandEventWithDeps): Promise<CliResponseEnvelope> => {
   const provider = resolveProviderFromFlags(event);
   if (!provider) return createFailedResponse('Invalid Provider', `--provider must be one of ${HOSTING_PROVIDERS.join('|')}.`, 400);
 
@@ -51,12 +51,12 @@ export async function previewCleanupController(event: CliCommandEventWithDeps): 
   const plan = resolveHostingProviderAdapter(provider).planPreviewCleanup({ prNumber, ...buildProviderOptions(event) });
   if (!event.flags['dry-run']) executeHostingPlan(plan);
   return createSuccessfulResponse(event.flags['dry-run'] ? 'Preview cleanup plan generated' : 'Preview cleanup executed', plan, 200);
-}
+};
 
 /** Handles `build-once-spa rollback` with optional auto-discovery, Firebase REST execution, kill-switch, and auto-revert PR. */
-export async function rollbackController(
+export const rollbackController = async (
   event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   if (!event.flags['dry-run'] && isAgenticKillSwitchActive()) {
     return createFailedResponse('Kill Switch Active', 'AGENTIC_KILL_SWITCH is active; rollback execution halted.', 409);
   }
@@ -139,4 +139,4 @@ export async function rollbackController(
     { ...plan, targetReleaseId, resolvedFromIssue, restRollback, verification, revertPr },
     200,
   );
-}
+};

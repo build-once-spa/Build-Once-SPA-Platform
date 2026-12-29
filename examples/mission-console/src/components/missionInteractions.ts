@@ -35,10 +35,10 @@ export const MISSION_ICONS: Readonly<Record<string, string>> = Object.freeze({
 });
 
 /** Binds roving ArrowLeft/ArrowRight/Home/End keyboard navigation to all Mission Console tablists. */
-export function bindMissionRovingTablists(
+export const bindMissionRovingTablists = (
   rootEl: HTMLElement,
   onFocusRestoreSelector: (selector: string) => void,
-): void {
+): void => {
   rootEl.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((tablist) => {
     const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     if (tabs.length < 2 || tabs[0]?.dataset['roleTab']) return;
@@ -75,10 +75,10 @@ export function bindMissionRovingTablists(
       target.click();
     });
   });
-}
+};
 
 /** Wires the mobile navigation drawer and glossary Escape handling with focus restoration. */
-export function bindMissionDrawerAndEscape(rootEl: HTMLElement): () => void {
+export const bindMissionDrawerAndEscape = (rootEl: HTMLElement): () => void => {
   const openBtn = rootEl.querySelector<HTMLButtonElement>('#btn-mobile-nav');
   const closeBtn = rootEl.querySelector<HTMLButtonElement>('#btn-close-drawer');
   const drawer = rootEl.querySelector<HTMLElement>('#mobile-nav-drawer');
@@ -118,4 +118,4 @@ export function bindMissionDrawerAndEscape(rootEl: HTMLElement): () => void {
   return () => {
     window.removeEventListener('keydown', onKeyDown);
   };
-}
+};

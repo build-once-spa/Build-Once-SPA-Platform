@@ -2,11 +2,11 @@ import { computePriorityScore, orderByPriorityScore } from './priorityScorePolic
 import type { PriorityScoreOrderCandidate, ResolvedPriorityScorePolicy } from '../types/policy.ts';
 import type { BoardSnapshot, MetricRecord, PriorityScoreRankAdvisory } from '../types/priorityScore.ts';
 
-export function collectRankAdvisories(
+export const collectRankAdvisories = (
   boards: readonly BoardSnapshot[],
   metrics: ReadonlyMap<string, MetricRecord>,
   policy: ResolvedPriorityScorePolicy,
-): readonly PriorityScoreRankAdvisory[] {
+): readonly PriorityScoreRankAdvisory[] => {
   if (!policy.reportRankAdvisory) return [];
   const candidates: Array<PriorityScoreOrderCandidate & { currentRank?: number }> = [];
   const seen = new Set<string>();
@@ -36,5 +36,5 @@ export function collectRankAdvisories(
       score: candidate.score, ...(candidate.currentRank !== undefined ? { currentRank: candidate.currentRank } : {}),
     }))
     .filter((row) => row.currentRank !== undefined && row.currentRank !== row.recommendedRank);
-}
+};
 

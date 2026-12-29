@@ -6,12 +6,12 @@ import type { ViewerRequestFunctionOptions } from './viewerRequest/types.ts';
 
 export type { CanaryRoutingConfig, PreviewAccessControlConfig, ViewerRequestFunctionOptions } from './viewerRequest/types.ts';
 
-export function createViewerRequestFunctionCode(
+export const createViewerRequestFunctionCode = (
   input: readonly string[] | ViewerRequestFunctionOptions = [
     'previews',
     'releases',
   ],
-): string {
+): string => {
   const { roots, accessConfig, canaryConfig } =
     normalizeViewerRequestConfig(input);
 
@@ -23,4 +23,4 @@ export function createViewerRequestFunctionCode(
     VIEWER_REQUEST_POLICIES_TEMPLATE,
     VIEWER_REQUEST_HANDLER_TEMPLATE,
   ].join('\n\n');
-}
+};

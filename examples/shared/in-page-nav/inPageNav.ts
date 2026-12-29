@@ -27,14 +27,14 @@ export interface InPageNavRootLike {
   querySelectorAll(selector: string): Iterable<InPageNavAnchorLike>;
 }
 
-function escapeIdSelector(id: string): string {
+const escapeIdSelector = (id: string): string => {
   if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
     return CSS.escape(id);
   }
   return id.replace(/([^\w-])/g, '\\$1');
-}
+};
 
-function closeMobileNavIfOpen(rootEl: InPageNavRootLike): void {
+const closeMobileNavIfOpen = (rootEl: InPageNavRootLike): void => {
   const drawer = rootEl.querySelector('#mobile-nav-drawer');
   if (!drawer || drawer.hidden) return;
 
@@ -44,9 +44,9 @@ function closeMobileNavIfOpen(rootEl: InPageNavRootLike): void {
 
   const toggle = rootEl.querySelector('#btn-mobile-nav');
   toggle?.setAttribute?.('aria-expanded', 'false');
-}
+};
 
-function openAncestorDetails(target: InPageNavElementLike): void {
+const openAncestorDetails = (target: InPageNavElementLike): void => {
   if (target.tagName?.toLowerCase() === 'details') {
     target.open = true;
   }
@@ -58,9 +58,9 @@ function openAncestorDetails(target: InPageNavElementLike): void {
     }
     parent = parent.parentElement ?? null;
   }
-}
+};
 
-function syncActiveNavState(rootEl: InPageNavRootLike, activeHash: string): void {
+const syncActiveNavState = (rootEl: InPageNavRootLike, activeHash: string): void => {
   const navLinks = Array.from(
     rootEl.querySelectorAll('.topbar .topnav a[href^="#"], .mobile-drawer a[href^="#"]'),
   );
@@ -71,13 +71,13 @@ function syncActiveNavState(rootEl: InPageNavRootLike, activeHash: string): void
     if (matches) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   });
-}
+};
 
 /**
  * Intercepts in-page `#section` links inside `.topbar`, `.mobile-drawer`, and `.pass-banner`
  * so `<base href>` + `history.pushState()` subpath mounts never navigate away from the live SPA.
  */
-export function bindInPageSectionNav(rootEl: InPageNavRootLike): void {
+export const bindInPageSectionNav = (rootEl: InPageNavRootLike): void => {
   const links = Array.from(
     rootEl.querySelectorAll(
       '.topbar a[href^="#"], .mobile-drawer a[href^="#"], .pass-banner a[href^="#"]',
@@ -118,4 +118,4 @@ export function bindInPageSectionNav(rootEl: InPageNavRootLike): void {
       syncActiveNavState(rootEl, href);
     });
   });
-}
+};

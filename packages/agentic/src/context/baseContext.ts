@@ -10,19 +10,19 @@ export const AGENTIC_BASE_RULES_REGISTRY_PATH = fileURLToPath(
 );
 
 /** Returns the bundled base context pack directory and verifies the asset ships with the package. */
-export function resolveAgenticBaseContextDir(): string {
+export const resolveAgenticBaseContextDir = (): string => {
   if (!existsSync(AGENTIC_BASE_CONTEXT_DIR)) {
     throw new Error(`Bundled base context pack missing at ${AGENTIC_BASE_CONTEXT_DIR}.`);
   }
 
   return AGENTIC_BASE_CONTEXT_DIR;
-}
+};
 
 /** Returns the bundled base rule-symbol registry file path and fails fast if packaging omitted it. */
-export function resolveAgenticBaseRulesRegistryPath(): string {
+export const resolveAgenticBaseRulesRegistryPath = (): string => {
   if (!existsSync(AGENTIC_BASE_RULES_REGISTRY_PATH)) {
     throw new Error(`Bundled base rule registry missing at ${AGENTIC_BASE_RULES_REGISTRY_PATH}.`);
   }
 
   return AGENTIC_BASE_RULES_REGISTRY_PATH;
-}
+};

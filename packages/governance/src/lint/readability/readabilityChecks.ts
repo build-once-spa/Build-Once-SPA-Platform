@@ -3,7 +3,7 @@ import { DEFAULT_LINT_CONFIG } from '#config/defaults/lintDefaults.ts';
 import type { ReadabilityConfig } from '#config/types/governance.ts';
 import { hasLeadingJsDoc, isObjectContractStatement } from './readabilityAstHelpers.ts';
 
-function checkBlockDensity(
+const checkBlockDensity = (
   block: TsModule.Block,
   sf: TsModule.SourceFile,
   text: string,
@@ -14,7 +14,7 @@ function checkBlockDensity(
     maxBlockLines: number;
   },
   violations: string[],
-): void {
+): void => {
   const stmts = block.statements;
   if (stmts.length < limits.minStatementsForSpanCheck) return;
 
@@ -51,16 +51,16 @@ function checkBlockDensity(
   }
 
   flushRun(stmts.length - 1);
-}
+};
 
 /** Checks RFC-001 §7.5 semantic readability invariants on a non-test TypeScript module. */
-export function checkSemanticReadability(
+export const checkSemanticReadability = (
   ts: typeof TsModule,
   sf: TsModule.SourceFile,
   text: string,
   rel: string,
   config?: ReadabilityConfig,
-): string[] {
+): string[] => {
   const defaults = DEFAULT_LINT_CONFIG.readability;
   const limits = {
     maxBlockStatements: config?.maxBlockStatements ?? defaults.maxBlockStatements,
@@ -82,12 +82,12 @@ export function checkSemanticReadability(
     }
   }
 
-  function visitBlocks(node: TsModule.Node): void {
+  const visitBlocks = (node: TsModule.Node): void => {
     if (ts.isBlock(node)) checkBlockDensity(node, sf, text, rel, limits, violations);
     ts.forEachChild(node, visitBlocks);
-  }
+  };
 
   visitBlocks(sf);
 
   return violations;
-}
+};

@@ -10,10 +10,10 @@ export interface RawWorkspacePackageNode {
 }
 
 /** Discovers workspace package manifests under `<rootDir>/<packagesDir>/*` matching optional `scope`. */
-export function readWorkspacePackageNodes(
+export const readWorkspacePackageNodes = (
   rootDir: string,
   policy: ResolvedLintDependencyDepthConfig,
-): RawWorkspacePackageNode[] {
+): RawWorkspacePackageNode[] => {
   const pkgsRoot = path.resolve(rootDir, policy.packagesDir);
   if (!fs.existsSync(pkgsRoot) || !fs.statSync(pkgsRoot).isDirectory()) return [];
 
@@ -50,13 +50,13 @@ export function readWorkspacePackageNodes(
   }
 
   return nodes;
-}
+};
 
 /** Extracts deterministic canonical dependency cycles across unresolved package nodes. */
-export function findDependencyCycles(
+export const findDependencyCycles = (
   depsByPkg: ReadonlyMap<string, readonly string[]>,
   unresolved: ReadonlySet<string>,
-): string[] {
+): string[] => {
   const state = new Map<string, 1 | 2>();
   const stack: string[] = [];
   const cycles = new Set<string>();
@@ -86,14 +86,14 @@ export function findDependencyCycles(
     if (!state.has(name)) dfs(name);
   }
   return [...cycles].sort();
-}
+};
 
 /** Computes the longest ordered non-excluded dependency chain across topological waves. */
-export function computeCriticalPath(
+export const computeCriticalPath = (
   waves: readonly (readonly string[])[],
   depsByPkg: ReadonlyMap<string, readonly string[]>,
   excludedSet: ReadonlySet<string>,
-): string[] {
+): string[] => {
   const chains = new Map<string, string[]>();
   let bestPath: string[] = [];
 
@@ -119,4 +119,4 @@ export function computeCriticalPath(
   }
 
   return bestPath;
-}
+};

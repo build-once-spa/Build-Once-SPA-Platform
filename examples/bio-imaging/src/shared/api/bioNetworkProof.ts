@@ -1,7 +1,7 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import type { BioNetworkProof } from '../types.ts';
 
-async function sha256Short(bytes: Uint8Array): Promise<string> {
+const sha256Short = async (bytes: Uint8Array): Promise<string> => {
   if (typeof crypto === 'undefined' || !crypto.subtle) return 'offline-digest';
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
@@ -10,19 +10,19 @@ async function sha256Short(bytes: Uint8Array): Promise<string> {
     .slice(0, 8)
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
-}
+};
 
-function findActiveBioBundleUrl(basePath: string): string {
+const findActiveBioBundleUrl = (basePath: string): string => {
   if (typeof document !== 'undefined') {
     const scripts = Array.from(document.querySelectorAll<HTMLScriptElement>('script[type="module"][src]'));
     const match = scripts.find((s) => s.src.includes('bio-imaging'));
     if (match?.src) return match.src;
   }
   return resolveStaticAssetUrl('assets/bio-imaging.js', { basePath });
-}
+};
 
 /** Runs live fetch() parity + Web Crypto SHA-256 verification on the `/bio/` bundle. */
-export async function runBioNetworkProbe(basePath: string): Promise<BioNetworkProof> {
+export const runBioNetworkProbe = async (basePath: string): Promise<BioNetworkProof> => {
   const brokenUrl = '/assets/bio-imaging.js';
   const liveUrl = findActiveBioBundleUrl(basePath);
   let brokenHttpStatus = 'HTTP 404 (Subpath Breakage)';
@@ -52,4 +52,4 @@ export async function runBioNetworkProbe(basePath: string): Promise<BioNetworkPr
   }
 
   return { brokenUrl, brokenHttpStatus, liveUrl, liveHttpStatus, liveBytes, liveSha256 };
-}
+};

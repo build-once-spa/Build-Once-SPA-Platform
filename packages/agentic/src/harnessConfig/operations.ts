@@ -13,30 +13,30 @@ import type {
   MinedHarnessSetting,
 } from './types.ts';
 
-function resolveAdapter(registry: HarnessConfigRegistry, harnessId: string): HarnessConfigAdapter {
+const resolveAdapter = (registry: HarnessConfigRegistry, harnessId: string): HarnessConfigAdapter => {
   const adapter = registry.get(harnessId);
   if (!adapter) {
     const known = registry.list().map((item) => item.descriptor.id).join(', ');
     throw new Error(`Unknown harness "${harnessId}". Supported harnesses: ${known}.`);
   }
   return adapter;
-}
+};
 
 /** Resolves target adapters from `registry` for a given harness list or `'all'`. */
-export function resolveAdapters(registry: HarnessConfigRegistry, harnesses?: readonly string[]): readonly HarnessConfigAdapter[] {
+export const resolveAdapters = (registry: HarnessConfigRegistry, harnesses?: readonly string[]): readonly HarnessConfigAdapter[] => {
   if (!harnesses || harnesses.length === 0 || (harnesses.length === 1 && harnesses[0] === 'all')) {
     return registry.list();
   }
   return harnesses.map((id) => resolveAdapter(registry, id));
-}
+};
 
 /** Returns true if `configPath` matches global or adapter-specific protected paths. */
-export function isAdapterPathProtected(adapter: HarnessConfigAdapter, configPath: string): boolean {
+export const isAdapterPathProtected = (adapter: HarnessConfigAdapter, configPath: string): boolean => {
   return adapter.isProtectedPath(configPath) || isProtectedHarnessSettingsPath(configPath, adapter.descriptor.protectedPaths);
-}
+};
 
 /** Mines config keys, verbosity, and skills presence across registered harnesses without reading protected files in agent mode. */
-export function mineHarnessSettings(options: HarnessConfigOptions = {}): readonly MinedHarnessSetting[] {
+export const mineHarnessSettings = (options: HarnessConfigOptions = {}): readonly MinedHarnessSetting[] => {
   const actor = options.actor ?? 'agent';
   const homeDir = options.homeDir ?? os.homedir();
   const registry = options.registry ?? DEFAULT_HARNESS_CONFIG_REGISTRY;
@@ -75,10 +75,10 @@ export function mineHarnessSettings(options: HarnessConfigOptions = {}): readonl
     const rawVerbosity = readDotPath(loaded.data, adapter.descriptor.verbosityKey);
     return { harness: adapter.descriptor.id, displayName: adapter.descriptor.displayName, configPath, skillsDir, skillsPresent, protected: isProtected, status: 'ok', verbosity: isVerbosityLevel(rawVerbosity) ? rawVerbosity : null, keys: flattenConfigKeys(loaded.data) };
   });
-}
+};
 
 /** Reads a single config key (resolving `'verbosity'` via the harness adapter) with fail-closed agent protection. */
-export function loadHarnessSetting(harnessId: string, key: string, options: HarnessConfigOptions = {}): HarnessConfigReadResult {
+export const loadHarnessSetting = (harnessId: string, key: string, options: HarnessConfigOptions = {}): HarnessConfigReadResult => {
   const actor = options.actor ?? 'agent';
   const homeDir = options.homeDir ?? os.homedir();
   const registry = options.registry ?? DEFAULT_HARNESS_CONFIG_REGISTRY;
@@ -103,10 +103,10 @@ export function loadHarnessSetting(harnessId: string, key: string, options: Harn
 
   const value = readDotPath(loaded.data, resolvedKey);
   return { ok: true, harness: adapter.descriptor.id, key, resolvedKey, configPath, protected: isProtected, status: value === undefined ? 'missing' : 'ok', value, found: value !== undefined };
-}
+};
 
 /** Writes a harness setting atomically while preserving sibling keys and blocking agent writes to protected paths. */
-export function setHarnessSetting(harnessId: string, key: string, value: unknown, options: HarnessConfigOptions = {}): HarnessConfigWriteResult {
+export const setHarnessSetting = (harnessId: string, key: string, value: unknown, options: HarnessConfigOptions = {}): HarnessConfigWriteResult => {
   const actor = options.actor ?? 'agent';
   const homeDir = options.homeDir ?? os.homedir();
   const dryRun = Boolean(options.dryRun);
@@ -138,4 +138,4 @@ export function setHarnessSetting(harnessId: string, key: string, value: unknown
   if (!dryRun) writeJsonConfigAtomic(configPath, nextObj);
 
   return { ok: true, harness: adapter.descriptor.id, key, resolvedKey, configPath, protected: isProtected, status: dryRun ? 'dry-run' : 'updated', dryRun, previousValue, newValue: value };
-}
+};

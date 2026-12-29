@@ -48,7 +48,7 @@ export const CODON_TABLE: Readonly<Record<string, { readonly code: string; reado
 });
 
 /** Coerces a character token into a canonical DNA base letter, defaulting to `'A'`. */
-export function normalizeDnaBase(ch: string | undefined): DnaBase {
+export const normalizeDnaBase = (ch: string | undefined): DnaBase => {
   if (ch === 'C' || ch === 'G' || ch === 'T') return ch;
   return 'A';
-}
+};

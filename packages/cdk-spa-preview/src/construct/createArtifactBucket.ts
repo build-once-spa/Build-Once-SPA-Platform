@@ -2,7 +2,7 @@ import * as cdk from 'aws-cdk-lib';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
 
-export function createSpaArtifactBucket(
+export const createSpaArtifactBucket = (
   scope: Construct,
   {
     previewPrefix,
@@ -15,7 +15,7 @@ export function createSpaArtifactBucket(
     noncurrentVersionExpirationDays: number;
     removalPolicy: cdk.RemovalPolicy;
   },
-): s3.Bucket {
+): s3.Bucket => {
   return new s3.Bucket(scope, 'SpaArtifactsBucket', {
     blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
     encryption: s3.BucketEncryption.S3_MANAGED,
@@ -44,4 +44,4 @@ export function createSpaArtifactBucket(
       },
     ],
   });
-}
+};

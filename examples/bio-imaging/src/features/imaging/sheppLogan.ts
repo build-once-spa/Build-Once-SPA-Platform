@@ -27,7 +27,7 @@ const SHEPP_LOGAN_ELLIPSES: ReadonlyArray<PhantomEllipse> = Object.freeze([
 ]);
 
 /** Generates a deterministic 256x256 Uint16Array 16-bit Shepp-Logan phantom slice at depth `sliceZ in [0, 1]`. */
-export function generateSheppLoganPhantom(sliceZ = 0.5, size = PHANTOM_SIZE): Uint16Array {
+export const generateSheppLoganPhantom = (sliceZ = 0.5, size = PHANTOM_SIZE): Uint16Array => {
   const zOffset = (Math.min(1, Math.max(0, sliceZ)) - 0.5) * 2;
   const radiusMod = Math.max(0.42, Math.sqrt(Math.max(0.05, 1 - zOffset * zOffset * 0.55)));
   const out = new Uint16Array(size * size);
@@ -68,10 +68,10 @@ export function generateSheppLoganPhantom(sliceZ = 0.5, size = PHANTOM_SIZE): Ui
   }
 
   return out;
-}
+};
 
 /** Maps a normalized `[0, 1]` windowed intensity to an RGB triplet for the selected medical LUT. */
-export function mapIntensityToRgb(t: number, lut: ColormapLut): readonly [number, number, number] {
+export const mapIntensityToRgb = (t: number, lut: ColormapLut): readonly [number, number, number] => {
   const x = Math.min(1, Math.max(0, t));
   if (lut === 'grayscale') {
     const g = Math.round(x * 255);
@@ -93,15 +93,15 @@ export function mapIntensityToRgb(t: number, lut: ColormapLut): readonly [number
   const g = Math.round(Math.min(1, Math.max(0, 0.005 + x * (0.87 + x * 0.04))) * 255);
   const b = Math.round(Math.min(1, Math.max(0, 0.329 + x * (0.45 - x * 0.65))) * 255);
   return [r, g, b];
-}
+};
 
 /** Software Canvas 2D renderer providing exact WW/WL, LUT, and 3x3 Sobel fallback when WebGL is unavailable. */
-export function renderPhantomTo2dCanvas(
+export const renderPhantomTo2dCanvas = (
   canvas: HTMLCanvasElement,
   phantom: Uint16Array,
   settings: SliceViewerSettings,
   size = PHANTOM_SIZE,
-): void {
+): void => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
@@ -143,4 +143,4 @@ export function renderPhantomTo2dCanvas(
   }
 
   ctx.putImageData(img, 0, 0);
-}
+};

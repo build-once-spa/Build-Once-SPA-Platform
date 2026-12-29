@@ -33,28 +33,28 @@ Commands:
 Global output flag:  --compact (1-line pass / delta-only failure output on lint, rfc-score, check-changeset, check-pr, check-quality, coverage-gate)`;
 
 /** Creates a standard success envelope for CLI controllers. */
-export function createGovSuccess<T>(
+export const createGovSuccess = <T>(
   message: string,
   data: T,
   statusCode = 200,
   rawText?: string,
-): GovernanceCliResponse<T> {
+): GovernanceCliResponse<T> => {
   return {
     statusCode,
     ok: true,
     ...(rawText === undefined ? {} : { rawText }),
     body: { code: statusCode, type: 'OK', message, data },
   };
-}
+};
 
 /** Creates a standard failure envelope for CLI controllers. */
-export function createGovFailure<T = undefined>(
+export const createGovFailure = <T = undefined>(
   type: string,
   message: string,
   statusCode = 400,
   data?: T,
   rawText?: string,
-): GovernanceCliResponse<T> {
+): GovernanceCliResponse<T> => {
   return {
     statusCode,
     ok: false,
@@ -66,4 +66,4 @@ export function createGovFailure<T = undefined>(
       ...(data === undefined ? {} : { data }),
     },
   };
-}
+};

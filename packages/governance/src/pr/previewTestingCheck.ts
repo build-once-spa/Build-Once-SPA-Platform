@@ -50,7 +50,7 @@ const NON_PREVIEW_HOSTS = new Set([
   'img.shields.io',
 ]);
 
-function findLivePreviewUrls(section: string): readonly string[] {
+const findLivePreviewUrls = (section: string): readonly string[] => {
   const matches = section.match(HTTPS_URL_RE) ?? [];
   return matches.filter((rawUrl) => {
     try {
@@ -60,16 +60,16 @@ function findLivePreviewUrls(section: string): readonly string[] {
       return false;
     }
   });
-}
+};
 
 /**
  * Enforces diff-scoped RFC-001 §10.4 deployed sandbox/preview verification instructions
  * inside `## Testing Instructions` whenever client-side files change.
  */
-export function evaluatePreviewTesting(
+export const evaluatePreviewTesting = (
   input: PreviewTestingInput,
   policy: ResolvedGovernanceConfig['prPolicy']['previewTesting'],
-): PreviewTestingFinding[] {
+): PreviewTestingFinding[] => {
   if (!policy.enabled) return [];
 
   const matchedClientFiles = input.changedPaths.filter((filePath) =>
@@ -117,4 +117,4 @@ export function evaluatePreviewTesting(
       message: `Client-side files changed (${matchedClientFiles.slice(0, 3).join(', ')}); "## Testing Instructions" must include ${missing.join('; ')} (RFC-001 §10.4), a "No deployed preview: <reason>" line, or label "${exemptLabel}".`,
     },
   ];
-}
+};

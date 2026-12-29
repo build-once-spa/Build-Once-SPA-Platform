@@ -2,13 +2,13 @@
 export const DEFAULT_TELEMETRY_LEDGER_REL_PATH = '.ai/telemetry/sessions.jsonl';
 
 /** Returns the runtime process environment map from the agentic composition root. */
-export function resolveAgenticProcessEnv(): NodeJS.ProcessEnv {
+export const resolveAgenticProcessEnv = (): NodeJS.ProcessEnv => {
   return process.env;
-}
+};
 
 /** Evaluates whether `AGENTIC_KILL_SWITCH` is enabled in the supplied environment map. */
-export function isAgenticKillSwitchEnvEnabled(
+export const isAgenticKillSwitchEnvEnabled = (
   env: Readonly<Record<string, string | undefined>> = resolveAgenticProcessEnv(),
-): boolean {
+): boolean => {
   return env['AGENTIC_KILL_SWITCH'] === '1';
-}
+};

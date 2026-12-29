@@ -11,19 +11,19 @@ import { getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
-function isLocalOrUrlRevision(revision: string): boolean {
+const isLocalOrUrlRevision = (revision: string): boolean => {
   return /^https?:\/\//i.test(revision) || revision.startsWith('.') || revision.startsWith('/') || revision.endsWith('.json');
-}
+};
 
 type ResolvedGovernance = Awaited<ReturnType<typeof loadGovernanceConfig>>;
 type RfcScoreCliConfig = ResolvedGovernance['config']['rfcScore'];
 
-function manifestOptions(
+const manifestOptions = (
   event: GovernanceCliEvent,
   rootDir: string,
   cfg: RfcScoreCliConfig,
   revision?: string,
-): RfcScoreOptions {
+): RfcScoreOptions => {
   const flags = event.flags;
   const rfcRef = revision === undefined ? getOptionalFlag(flags, 'ref') : (isLocalOrUrlRevision(revision) ? undefined : revision);
   const rfcSource = revision === undefined ? getOptionalFlag(flags, 'rfc-source') : (isLocalOrUrlRevision(revision) ? revision : undefined);
@@ -40,15 +40,15 @@ function manifestOptions(
     ...(rfcRef === undefined ? {} : { rfcRef }),
     ...(rfcSource === undefined ? {} : { rfcSource }),
   };
-}
+};
 
-async function loadSingle(event: GovernanceCliEvent, rootDir: string): Promise<{ manifest: RfcManifest; cfg: RfcScoreCliConfig }> {
+const loadSingle = async (event: GovernanceCliEvent, rootDir: string): Promise<{ manifest: RfcManifest; cfg: RfcScoreCliConfig }> => {
   const loadedCfg = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
   const loaded = await event.services.loadRfcManifest(manifestOptions(event, rootDir, loadedCfg.config.rfcScore));
   return { manifest: loaded.manifest, cfg: loadedCfg.config.rfcScore };
-}
+};
 
-function listPayload(manifest: RfcManifest) {
+const listPayload = (manifest: RfcManifest) => {
   const deprecated = manifest.rules.filter((r) => r.lifecycle === 'deprecated').map((r) => r.id).sort();
   const active = manifest.rules.filter((r) => r.lifecycle !== 'deprecated').map((r) => r.id).sort();
   return {
@@ -59,10 +59,10 @@ function listPayload(manifest: RfcManifest) {
     deprecatedRuleIds: deprecated,
     ruleAliases: [...(manifest.ruleAliases ?? [])].sort((a, b) => a.id.localeCompare(b.id)),
   };
-}
+};
 
 /** Handles `build-once-gov rfc-rules <list|resolve|diff|validate|migration-map>`. */
-export async function handleRfcRules(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleRfcRules = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const subcommand = event.args?.[0] ?? 'list';
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   try {
@@ -132,4 +132,4 @@ export async function handleRfcRules(event: GovernanceCliEvent): Promise<Governa
   } catch (err) {
     return createGovFailure('RFC Rules Command Error', err instanceof Error ? err.message : String(err), 400);
   }
-}
+};

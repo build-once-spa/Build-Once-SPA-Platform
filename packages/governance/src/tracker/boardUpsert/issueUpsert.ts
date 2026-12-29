@@ -13,7 +13,7 @@ interface LoadedProjectBoard {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-async function resolveTokenCandidates(options: BoardUpsertOptions, owners: readonly string[]): Promise<readonly (string | undefined)[]> {
+const resolveTokenCandidates = async (options: BoardUpsertOptions, owners: readonly string[]): Promise<readonly (string | undefined)[]> => {
   const tokens: string[] = [];
   if (options.token) tokens.push(options.token);
   if (options.getToken) {
@@ -25,11 +25,11 @@ async function resolveTokenCandidates(options: BoardUpsertOptions, owners: reado
   if (options.fallbackToken) tokens.push(options.fallbackToken);
   const unique = [...new Set(tokens.filter(Boolean))];
   return unique.length > 0 ? unique : [undefined];
-}
+};
 
-async function loadProjectBoard(
+const loadProjectBoard = async (
   ctx: BoardGraphQlContext, projectId: string, tokens: readonly (string | undefined)[], initialStatusName: string | false,
-): Promise<{ readonly board?: LoadedProjectBoard; readonly error?: string }> {
+): Promise<{ readonly board?: LoadedProjectBoard; readonly error?: string }> => {
   let lastError = `ProjectV2 "${projectId}" could not be loaded.`;
 
   for (const token of tokens) {
@@ -67,11 +67,11 @@ async function loadProjectBoard(
     };
   }
   return { error: lastError };
-}
+};
 
-async function scanRepoIssues(
+const scanRepoIssues = async (
   ctx: BoardGraphQlContext, repoSlug: string, token: string | undefined, states: readonly IssueStateFilter[], since: string | undefined,
-): Promise<{ readonly issues: ReadonlyArray<{ readonly id: string; readonly number: number }>; readonly error?: string }> {
+): Promise<{ readonly issues: ReadonlyArray<{ readonly id: string; readonly number: number }>; readonly error?: string }> => {
   const [owner, name] = repoSlug.split('/');
   if (!owner || !name) return { issues: [], error: `Invalid repository slug "${repoSlug}"` };
   const issues: Array<{ readonly id: string; readonly number: number }> = [];
@@ -91,10 +91,10 @@ async function scanRepoIssues(
     else break;
   }
   return { issues };
-}
+};
 
 /** Discovers repositories, scans paginated issues, and idempotently upserts missing cards onto ProjectV2 boards. */
-export async function upsertIssuesToProjectBoards(options: BoardUpsertOptions): Promise<BoardUpsertReport> {
+export const upsertIssuesToProjectBoards = async (options: BoardUpsertOptions): Promise<BoardUpsertReport> => {
   const dryRun = Boolean(options.dryRun);
   const projectIds = [...new Set(options.projectIds.map((id) => id.trim()).filter(Boolean))];
   if (projectIds.length === 0) {
@@ -145,4 +145,4 @@ export async function upsertIssuesToProjectBoards(options: BoardUpsertOptions): 
     }
   }
   return { ok: errors.length === 0, dryRun, discoveredRepos: discovery.repos.length, scannedIssues, alreadyOnBoard, upserted, skipped, repos: discovery.repos, items, errors };
-}
+};
