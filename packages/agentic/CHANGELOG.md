@@ -1,5 +1,16 @@
 # @build-once-spa/agentic
 
+## 0.24.0
+
+### Minor Changes
+
+- 4a4c5ff: Compile full 115-rule `engineering-rfcs` `v2.61` manifest into `packages/agentic/base-context/`, fix `secrets.*` in `if:` expression in `.github/workflows/sync-rfc-base-context.yml`, and filter `skipDirs` in `collectComplianceFiles` git diff mode.
+
+### Patch Changes
+
+- Updated dependencies [4a4c5ff]
+  - @build-once-spa/governance@0.36.1
+
 ## 0.23.0
 
 ### Minor Changes
