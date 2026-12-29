@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.34.0
+
+### Minor Changes
+
+- 7390244: Default PR-metadata lint rules (`requiredBodySectionsMode`, `conventionalTitle`, `ticketPolicy`, `diffSizeBudget`, `visualEvidence`, `conditionalPrBodySections`, `operationalChecklist`, `previewTesting`) to `warn` while keeping `publishSafety` strictly `error`.
+
 ## 0.33.0
 
 ### Minor Changes
