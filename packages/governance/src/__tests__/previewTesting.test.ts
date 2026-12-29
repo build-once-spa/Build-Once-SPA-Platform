@@ -12,7 +12,13 @@ import {
   syncChangesetPreview,
 } from '../index.ts';
 
-const SPA_POLICY = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, GOVERNANCE_PRESETS['spa-app']).changesetPolicy;
+const SPA_POLICY = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, {
+  ...GOVERNANCE_PRESETS['spa-app'],
+  prPolicy: {
+    ...GOVERNANCE_PRESETS['spa-app'].prPolicy,
+    previewTesting: { enabled: true, mode: 'error' },
+  },
+}).changesetPolicy;
 const BACKEND_POLICY = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, GOVERNANCE_PRESETS['backend-service']).changesetPolicy;
 
 const BASE_CLIENT_BODY = `## Overview

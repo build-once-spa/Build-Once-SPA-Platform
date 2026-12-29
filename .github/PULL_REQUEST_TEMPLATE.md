@@ -43,7 +43,7 @@ Longer engineering write-up covering:
 
 ## Testing Instructions
 
-**Deployed Ephemeral Preview URL:** [Preview host placeholder](https://<preview-host>/) *(automatically backfilled by `build-once-gov sync-preview` once the PR preview deploys; client-side PRs fail `check-changeset` if this placeholder remains unreplaced)*
+**Deployed Ephemeral Preview URL:** [Preview host placeholder](https://<preview-host>/) *(automatically backfilled by `build-once-gov sync-preview` once the PR preview deploys; client-side PRs warn in `check-changeset` if this placeholder remains unreplaced)*
 **Build Provenance Manifest:** [Build provenance manifest placeholder](https://<preview-host>/version.json) *(confirm `commitSha` matches PR head)*
 
 ### Happy Paths to Verify

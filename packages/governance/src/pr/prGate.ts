@@ -38,7 +38,7 @@ export const evaluateChangeset = (
   if (!sectionCheck.ok) {
     findings.push({
       code: 'MISSING_BODY_SECTIONS',
-      severity: 'error',
+      severity: policy.requiredBodySectionsMode ?? 'warn',
       message: `PR body missing required sections: ${sectionCheck.missingSections.join(', ')}.`,
     });
   }
@@ -62,16 +62,18 @@ export const evaluateChangeset = (
   const ticketExemption = resolveTicketExemption(input, policy.ticketPolicy);
   const ticketExemptReason = ticketExemption.reason;
 
+  const ticketSeverity = policy.ticketPolicy.mode ?? 'warn';
+
   if (policy.ticketPolicy.required && ticketExemption.invalidLabel !== null) {
     findings.push({
       code: 'UNJUSTIFIED_TICKET_EXEMPTION',
-      severity: 'error',
+      severity: ticketSeverity,
       message: `Exemption label "${ticketExemption.invalidLabel}" is a human-applied narrow exemption requiring a "Refs #<N>" reference or an explicit "Exemption justification: <reason>" / "Hotfix justification: <reason>" line.`,
     });
   } else if (policy.ticketPolicy.required && !ticketExemptReason && detectedTicketRefs.length === 0) {
     findings.push({
       code: 'MISSING_TICKET_LINK',
-      severity: 'error',
+      severity: ticketSeverity,
       message: `Changeset must link a ticket using a closing keyword (e.g. "Closes #123", "Closes PROJ-123"); ${policy.ticketPolicy.exemptLabels.join(', ')} are human-applied exemptions requiring Refs #<N> or explicit justification.`,
     });
   }

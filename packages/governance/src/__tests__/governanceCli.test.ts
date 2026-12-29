@@ -33,6 +33,10 @@ describe('dispatchGovernanceCli', () => {
       );
       assert.equal(pass.ok, true);
 
+      fs.writeFileSync(
+        path.join(dir, 'build-once-spa.config.json'),
+        JSON.stringify({ changesetPolicy: { conventionalTitle: { mode: 'error' } } }),
+      );
       const fail = await dispatchGovernanceCli(
         ['check-pr', '--root', dir, '--title', 'bad title', '--body', 'missing everything'],
         { cwd: dir },

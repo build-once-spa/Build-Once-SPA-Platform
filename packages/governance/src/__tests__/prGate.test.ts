@@ -37,6 +37,13 @@ describe('extractClosingTicketRefs', () => {
   });
 });
 
+const STRICT_PR_POLICY = {
+  ...DEFAULT_PR_POLICY,
+  requiredBodySectionsMode: 'error' as const,
+  conventionalTitle: { ...DEFAULT_PR_POLICY.conventionalTitle, mode: 'error' as const },
+  ticketPolicy: { ...DEFAULT_PR_POLICY.ticketPolicy, mode: 'error' as const },
+};
+
 describe('evaluatePullRequest', () => {
   it('should pass when sections, conventional title, closing ticket, and files are compliant', () => {
     const report = evaluatePullRequest({
@@ -50,11 +57,36 @@ describe('evaluatePullRequest', () => {
     assert.equal(report.findings.length, 0);
   });
 
-  it('should fail on missing body sections, non-conventional title, and missing ticket link', () => {
-    const report = evaluatePullRequest({
+  it('should warn by default on missing body sections, non-conventional title, and missing ticket link while keeping publishSafety as error', () => {
+    const warnReport = evaluatePullRequest({
       title: 'Updated stuff',
       body: 'Quick change without sections or issue',
     });
+
+    assert.equal(warnReport.ok, true);
+    const codes = warnReport.findings.map((f) => f.code);
+    assert.ok(codes.includes('MISSING_BODY_SECTIONS'));
+    assert.ok(codes.includes('INVALID_CONVENTIONAL_TITLE'));
+    assert.ok(codes.includes('MISSING_TICKET_LINK'));
+    assert.ok(warnReport.findings.every((f) => f.severity === 'warn'));
+
+    const secretReport = evaluatePullRequest({
+      title: 'Updated stuff',
+      body: 'Quick change without sections or issue',
+      changedFiles: [{ path: '.env.local', additions: 1, deletions: 0 }],
+    });
+    assert.equal(secretReport.ok, false);
+    assert.ok(secretReport.findings.some((f) => f.code === 'FORBIDDEN_FILE' && f.severity === 'error'));
+  });
+
+  it('should fail on missing body sections, non-conventional title, and missing ticket link when mode is error', () => {
+    const report = evaluatePullRequest(
+      {
+        title: 'Updated stuff',
+        body: 'Quick change without sections or issue',
+      },
+      STRICT_PR_POLICY,
+    );
 
     assert.equal(report.ok, false);
     const codes = report.findings.map((f) => f.code);
@@ -103,21 +135,27 @@ describe('evaluatePullRequest', () => {
   it('should reject unjustified exemption labels and dependencies-label-only bypasses', () => {
     const bodyNoTicket = VALID_BODY.replace('Closes #42', '');
 
-    const unjustified = evaluatePullRequest({
-      title: 'chore(docs): routine update',
-      body: bodyNoTicket,
-      labels: ['chore:no-ticket'],
-    });
+    const unjustified = evaluatePullRequest(
+      {
+        title: 'chore(docs): routine update',
+        body: bodyNoTicket,
+        labels: ['chore:no-ticket'],
+      },
+      STRICT_PR_POLICY,
+    );
     assert.equal(unjustified.ok, false);
     assert.equal(unjustified.ticketExemptReason, null);
     assert.ok(unjustified.findings.some((f) => f.code === 'UNJUSTIFIED_TICKET_EXEMPTION'));
 
-    const dependenciesLabel = evaluatePullRequest({
-      title: 'chore(deps): bump vite',
-      body: bodyNoTicket,
-      author: 'contributor',
-      labels: ['dependencies'],
-    });
+    const dependenciesLabel = evaluatePullRequest(
+      {
+        title: 'chore(deps): bump vite',
+        body: bodyNoTicket,
+        author: 'contributor',
+        labels: ['dependencies'],
+      },
+      STRICT_PR_POLICY,
+    );
     assert.equal(dependenciesLabel.ok, false);
     assert.ok(dependenciesLabel.findings.some((f) => f.code === 'MISSING_TICKET_LINK'));
   });

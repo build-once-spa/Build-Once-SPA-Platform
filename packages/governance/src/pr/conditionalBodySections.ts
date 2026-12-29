@@ -29,7 +29,7 @@ export const validateConditionalBodySections = (body: string, input: Conditional
 
   for (const rule of triggered) {
     if (!missingSections.includes(rule.section)) continue;
-    const severity = rule.mode ?? 'error';
+    const severity = rule.mode ?? 'warn';
     const code = severity === 'error' ? 'CONDITIONAL_BODY_SECTION_ERROR' : 'CONDITIONAL_BODY_SECTION_WARN';
     findings.push({ code, severity, section: rule.section, message: `PR body missing context-triggered section "${rule.section}". Run "build-once-gov render-checklist" to generate required sections.` });
   }

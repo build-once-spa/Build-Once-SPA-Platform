@@ -71,6 +71,12 @@ describe('max-words file-metric engine', () => {
   });
 });
 
+const STRICT_WAVE2_POLICY = {
+  ...DEFAULT_PR_POLICY,
+  diffSizeBudget: { ...DEFAULT_PR_POLICY.diffSizeBudget, mode: 'error' as const },
+  visualEvidence: { ...DEFAULT_PR_POLICY.visualEvidence, mode: 'error' as const },
+};
+
 describe('atomic PR diff size ceiling and exempt labels', () => {
   it('should pass at 300 lines, warn above 300, fail above 750, and exclude Cargo.lock and dist artifacts', () => {
     const passAt300 = evaluatePullRequest({
@@ -89,15 +95,18 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
     assert.equal(warnAt301.ok, true);
     assert.ok(warnAt301.findings.some((f) => f.code === 'DIFF_SIZE_WARN' && f.severity === 'warn'));
 
-    const report = evaluatePullRequest({
-      title: 'feat(governance): enforce atomic diff ceiling',
-      body: FLOOR_BODY,
-      changedFiles: [
-        { path: 'Cargo.lock', additions: 3000, deletions: 0 },
-        { path: 'packages/governance/dist/index.js', additions: 2000, deletions: 0 },
-        { path: 'packages/governance/src/pr/prGate.ts', additions: 751, deletions: 0 },
-      ],
-    });
+    const report = evaluatePullRequest(
+      {
+        title: 'feat(governance): enforce atomic diff ceiling',
+        body: FLOOR_BODY,
+        changedFiles: [
+          { path: 'Cargo.lock', additions: 3000, deletions: 0 },
+          { path: 'packages/governance/dist/index.js', additions: 2000, deletions: 0 },
+          { path: 'packages/governance/src/pr/prGate.ts', additions: 751, deletions: 0 },
+        ],
+      },
+      STRICT_WAVE2_POLICY,
+    );
 
     assert.equal(report.ok, false);
     assert.equal(report.countedDiffLines, 751);
@@ -174,11 +183,14 @@ describe('diff-scoped RFC-005 visual evidence gate', () => {
   });
 
   it('should fail when UI files change without visual evidence or exemption', () => {
-    const report = evaluatePullRequest({
-      title: 'feat(ui): update hero styles',
-      body: FLOOR_BODY,
-      changedFiles: [{ path: 'src/components/heroStyles.ts', additions: 25, deletions: 5 }],
-    });
+    const report = evaluatePullRequest(
+      {
+        title: 'feat(ui): update hero styles',
+        body: FLOOR_BODY,
+        changedFiles: [{ path: 'src/components/heroStyles.ts', additions: 25, deletions: 5 }],
+      },
+      STRICT_WAVE2_POLICY,
+    );
 
     assert.equal(report.ok, false);
     assert.ok(report.findings.some((f) => f.code === 'MISSING_VISUAL_EVIDENCE'));
@@ -220,11 +232,14 @@ describe('diff-scoped RFC-005 visual evidence gate', () => {
 ![After](https://example.com/after.png)
 ![After2](https://example.com/after2.png)
 `;
-    const report = evaluatePullRequest({
-      title: 'feat(ui): update card',
-      body: relativeBody,
-      changedFiles: [{ path: 'src/views/cardRender.ts', additions: 10, deletions: 2 }],
-    });
+    const report = evaluatePullRequest(
+      {
+        title: 'feat(ui): update card',
+        body: relativeBody,
+        changedFiles: [{ path: 'src/views/cardRender.ts', additions: 10, deletions: 2 }],
+      },
+      STRICT_WAVE2_POLICY,
+    );
 
     assert.equal(report.ok, false);
     assert.ok(report.findings.some((f) => f.code === 'RELATIVE_VISUAL_EVIDENCE_PATH'));
@@ -234,6 +249,7 @@ describe('diff-scoped RFC-005 visual evidence gate', () => {
     const multiSurfaceConfig = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, {
       prPolicy: {
         visualEvidence: {
+          mode: 'error',
           sharedUiGlobs: ['examples/shared/**'],
           surfaces: [
             { id: 'clinical-portal', label: 'Clinical Portal', endpoint: '/', globs: ['examples/clinical-portal/src/**'] },
@@ -299,14 +315,17 @@ describe('diff-scoped RFC-005 visual evidence gate', () => {
 ![Before](https://example.com/1.png)
 ![After](https://example.com/2.png)
 `;
-    const report = evaluatePullRequest({
-      title: 'fix(examples): polish two apps',
-      body: onlyOneAppBody,
-      changedFiles: [
-        { path: 'examples/clinical-portal/src/portalStyles.ts', additions: 4, deletions: 2 },
-        { path: 'examples/bio-imaging/src/bioStyles.ts', additions: 4, deletions: 2 },
-      ],
-    });
+    const report = evaluatePullRequest(
+      {
+        title: 'fix(examples): polish two apps',
+        body: onlyOneAppBody,
+        changedFiles: [
+          { path: 'examples/clinical-portal/src/portalStyles.ts', additions: 4, deletions: 2 },
+          { path: 'examples/bio-imaging/src/bioStyles.ts', additions: 4, deletions: 2 },
+        ],
+      },
+      STRICT_WAVE2_POLICY,
+    );
     assert.equal(report.ok, false);
     assert.ok(report.findings.some((f) => f.code === 'MISSING_VISUAL_EVIDENCE' && f.message.includes('>= 4')));
   });
@@ -441,11 +460,14 @@ describe('effectively UI-changing dependency bump visual evidence (PM-010)', () 
   ];
 
   it('should fail when a dependency-only UI/player bump has no visual evidence or escape hatch', () => {
-    const report = evaluatePullRequest({
-      title: 'chore(deps): bump shared-browser-client-components to ^0.1.21',
-      body: FLOOR_BODY,
-      changedFiles: manifestFiles,
-    });
+    const report = evaluatePullRequest(
+      {
+        title: 'chore(deps): bump shared-browser-client-components to ^0.1.21',
+        body: FLOOR_BODY,
+        changedFiles: manifestFiles,
+      },
+      STRICT_WAVE2_POLICY,
+    );
 
     assert.equal(report.ok, false);
     const finding = report.findings.find((f) => f.code === 'MISSING_VISUAL_EVIDENCE');
@@ -505,6 +527,7 @@ No visual change: dependency-only lockfile normalization with identical resolved
     const config = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, {
       prPolicy: {
         visualEvidence: {
+          mode: 'error',
           uiWorkflowGlobs: ['.github/workflows/reusable-render-*.yml'],
           uiDependencyPatterns: ['custom-player-kit'],
         },
