@@ -5,6 +5,7 @@ import {
   type SbcThemeMode,
 } from '@openwebclient/ui-tokens/theme';
 
+export { DEMO_OBSIDIAN_SHELL_CSS } from './demoObsidianShellCss.ts';
 export { DEMO_LIGHT_THEME_STYLES } from './demoThemeStyles.ts';
 export {
   DEMO_CINEMA_TOKEN_STYLES,
