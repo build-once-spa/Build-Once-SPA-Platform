@@ -4,6 +4,7 @@ export const GOVERNANCE_CLI_USAGE = `build-once-gov <command> [options]
 
 Commands:
   lint               [--root <dir>] [--config <path>] [--no-frameworks]
+  check-bundles      [--root <dir>] [--dist <dir>] [--entry <path>] [--manifest <path>] [--max-eager-gzip-kb <n>] [--forbid-eager <a,b>] [--require-preload <a,b>] [--mode <off|warn|error>] [--json] [--compact]
   check-deps         [--root <dir>] [--config <path>] [--packages-dir <dir>] [--scope <@scope/>] [--warn-depth <n>] [--max-depth <n>] [--mode <off|warn|error>] [--exclude <a,b>] [--json] [--markdown]
   coverage-gate      [--root <dir>] [--config <path>] [--tests <globs>] [--min-lines 80] [--min-branches 75] [--min-funcs 80] [--include <globs>] [--exclude <globs>]
   rfc-rules          <list|resolve|diff|validate|migration-map> [--root <dir>] [--config <path>] [--rfc-source <path|url>] [--rfc-repo <owner/repo>] [--ref <tag>] [--id <ruleId>] [--from <ref|path>] [--to <ref|path>] [--check-references] [--fail-on-references] [--format json|markdown]

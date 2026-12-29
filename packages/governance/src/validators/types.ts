@@ -48,3 +48,58 @@ export interface DeterministicValidatorEntry {
   readonly deterministic: true;
   readonly description: string;
 }
+
+/** Enforcement mode for `build-once-gov check-bundles`. */
+export type BundleGateMode = 'off' | 'warn' | 'error';
+
+/** Single chunk entry emitted in a container `bundle-manifest.json`. */
+export interface BundleManifestChunk {
+  readonly fileName: string;
+  readonly isEntry?: boolean;
+  readonly imports?: readonly string[];
+  readonly dynamicImports?: readonly string[];
+  readonly moduleIds?: readonly string[];
+}
+
+/** Optional container bundle manifest describing entry, chunk graph, and module IDs. */
+export interface BundleManifestLike {
+  readonly entry?: string;
+  readonly chunks: readonly BundleManifestChunk[];
+}
+
+/** Input options for `evaluateBundleGate`. */
+export interface BundleGateOptions {
+  readonly rootDir: string;
+  readonly distDir?: string;
+  readonly entry?: string;
+  readonly manifestPath?: string;
+  readonly maxEagerGzipKb?: number;
+  readonly forbidEager?: readonly string[];
+  readonly requirePreload?: readonly string[];
+  readonly mode?: BundleGateMode;
+}
+
+/** Per-chunk byte and module summary for an eager boot chunk. */
+export interface BundleChunkSummary {
+  readonly fileName: string;
+  readonly rawBytes: number;
+  readonly gzipBytes: number;
+  readonly gzipKb: number;
+  readonly moduleCount: number;
+}
+
+/** Result returned by `evaluateBundleGate`. */
+export interface BundleGateReport {
+  readonly ok: boolean;
+  readonly mode: BundleGateMode;
+  readonly distDir: string;
+  readonly entry: string;
+  readonly maxEagerGzipKb: number;
+  readonly eagerRawBytes: number;
+  readonly eagerGzipBytes: number;
+  readonly eagerGzipKb: number;
+  readonly eagerChunks: readonly BundleChunkSummary[];
+  readonly preloadedHrefs: readonly string[];
+  readonly violations: readonly string[];
+  readonly warnings: readonly string[];
+}

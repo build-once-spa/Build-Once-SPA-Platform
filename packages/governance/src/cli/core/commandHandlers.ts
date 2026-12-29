@@ -1,6 +1,7 @@
 import type { GovMcpDispatcher } from '#mcp/govMcpServer.ts';
 import { handleContext } from '../context/contextController.ts';
 import { handleCheckChangeset } from '../governance/changesetController.ts';
+import { handleCheckBundles } from '../governance/checkBundlesController.ts';
 import { handleCheckDeps } from '../governance/checkDepsController.ts';
 import { handleRenderChecklist } from '../governance/checklistController.ts';
 import { handleCheckQuality, handleCoverageGate, handleLint } from '../governance/governanceControllers.ts';
@@ -35,6 +36,7 @@ export const buildGovernanceCommandHandlers = (
     help: async () => createGovSuccess('Usage', { usage: GOVERNANCE_CLI_USAGE }, 200, GOVERNANCE_CLI_USAGE),
     '--help': async () => createGovSuccess('Usage', { usage: GOVERNANCE_CLI_USAGE }, 200, GOVERNANCE_CLI_USAGE),
     lint: handleLint,
+    'check-bundles': handleCheckBundles,
     'check-deps': handleCheckDeps,
     'coverage-gate': handleCoverageGate,
     'rfc-score': handleRfcScore,
