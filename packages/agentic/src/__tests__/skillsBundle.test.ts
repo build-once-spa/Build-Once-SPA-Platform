@@ -15,16 +15,14 @@ const EXPECTED_SKILLS = [
   'device-test-matrix',
   'framework-fidelity-review',
   'ingestion-pipeline-ops',
-  'markdown-to-pdf-docs',
   'modular-web-components',
   'multilang-quality-review',
-  'oss-docs-and-demos',
   'serverless-service-hardening',
   'smart-tv-ux-and-focus',
   'study-guide-rigor',
 ];
 
-test('bundles all 15 sanitized universal skills cleanly with alphabetical manifest parity', () => {
+test('bundles all 13 sanitized universal skills cleanly with alphabetical manifest parity', () => {
   const manifest = loadBundledSkillsManifest(AGENTIC_SKILLS_DIR);
   const skills = listBundledSkills(AGENTIC_SKILLS_DIR);
 

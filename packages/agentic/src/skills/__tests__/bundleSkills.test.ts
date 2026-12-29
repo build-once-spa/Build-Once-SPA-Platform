@@ -17,17 +17,15 @@ const EXPECTED_SKILLS = [
   'device-test-matrix',
   'framework-fidelity-review',
   'ingestion-pipeline-ops',
-  'markdown-to-pdf-docs',
   'modular-web-components',
   'multilang-quality-review',
-  'oss-docs-and-demos',
   'serverless-service-hardening',
   'smart-tv-ux-and-focus',
   'study-guide-rigor',
 ] as const;
 
 describe('agentic skills bundleSkills', () => {
-  it('resolves bundled skills directory and loads all 15 alphabetically sorted manifest entries cleanly', () => {
+  it('resolves bundled skills directory and loads all 13 alphabetically sorted manifest entries cleanly', () => {
     const dir = resolveBundledSkillsDir();
     assert.equal(existsSync(dir), true);
 

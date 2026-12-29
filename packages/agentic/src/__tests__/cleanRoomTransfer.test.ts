@@ -120,8 +120,8 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
     }
 
     for (const skillBase of [path.join(home, '.config', 'opencode', 'skills'), path.join(home, '.gemini', 'config', 'skills')]) {
-      assert.equal(fs.existsSync(path.join(skillBase, 'markdown-to-pdf-docs', 'SKILL.md')), true);
-      assert.equal(fs.existsSync(path.join(skillBase, 'markdown-to-pdf-docs', 'scripts', 'md_to_pdf.py')), true);
+      assert.equal(fs.existsSync(path.join(skillBase, 'study-guide-rigor', 'SKILL.md')), true);
+      assert.equal(fs.existsSync(path.join(skillBase, 'study-guide-rigor', 'scripts', 'audit_guide.py')), true);
     }
 
     const cleanCheck = await dispatchAgenticCli(['context', 'install', '--root', repo, '--check'], { cwd: cleanRoomDir });
