@@ -47,6 +47,7 @@ describe('runCoverageGate', () => {
         testFiles: ['src/__tests__/*.test.ts'],
         runner: () => ({ status: 0, stdout: 'all files | 91.00 | 82.00 | 88.00 |', stderr: '' }),
       });
+      assert.deepEqual(pass.failures, []);
       assert.equal(pass.ok, true);
       assert.deepEqual(pass.failures, []);
 

@@ -130,7 +130,8 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.doesNotMatch(dag, /needs: \[typecheck-and-lint\]/);
     assert.doesNotMatch(dag, /needs: \[typecheck-and-lint, coverage-and-integration-gate\]/);
     assert.match(dag, /^  shared-build:\n    name: Build\n    if:/m);
-    assert.match(dag, /needs: \[shared-build\]/);
+    assert.match(dag, /needs: \[shared-build, build-packages, changes\]/);
+    assert.ok(dag.includes('packages-dist-${{ github.sha }}'));
     assert.match(dag, /deploy-firebase-preview:/);
     assert.match(dag, /needs: \[shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth\]/);
     assert.equal(dag.includes('pr-quality-and-security-gate:'), false);

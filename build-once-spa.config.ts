@@ -4,6 +4,34 @@ const FANOUT_GLOBS = ['.github/workflows/**', 'packages/governance/src/config/**
 const PROVENANCE_GLOBS = ['.github/workflows/**', 'packages/governance/src/handoff/**', 'packages/governance/src/tracker/**', 'packages/agentic/src/**', 'scripts/**'];
 
 const COVERAGE_INCLUDES = ['packages/*/src/**', 'examples/*/src/**', 'examples/shared/**', 'examples/cdk-app/lib/**', 'examples/cloudflare-terraform/src/**'];
+const ISOLATED_UNIT_TESTS = [
+  'packages/agentic/src/skills/__tests__/skillRegistry.test.ts',
+  'packages/client-router/src/__tests__/browserRuntime.test.ts',
+  'packages/client-router/src/__tests__/browserWindow.test.ts',
+  'packages/client-router/src/__tests__/createClientRouter.test.ts',
+  'packages/deploy-cli/src/__tests__/deployCli.test.ts',
+  'packages/deploy-cli/src/__tests__/verifyDeployment.test.ts',
+  'packages/deploy-cli/src/browser/__tests__/chromeCdpRunner.test.ts',
+  'packages/deploy-cli/src/verify/__tests__/manifestRetry.test.ts',
+  'packages/deploy-cli/src/verify/__tests__/probes.test.ts',
+  'packages/governance/src/__tests__/deliveryParity.test.ts',
+  'packages/governance/src/__tests__/priorityScore.test.ts',
+  'packages/governance/src/config/defaults/__tests__/envDefaults.test.ts',
+  'packages/governance/src/lint/__tests__/astRuleChecks.test.ts',
+  'packages/governance/src/lint/v249/__tests__/compositionRootConfigCheck.test.ts',
+  'packages/runtime-base-path/src/__tests__/runtimeEdgeCases.test.ts',
+  'packages/runtime-base-path/src/utils/__tests__/getSafeRuntimeGlobal.test.ts',
+  'examples/bio-imaging/src/app/__tests__/bioAppHelpers.test.ts',
+  'examples/bio-imaging/src/shared/api/__tests__/bioNetworkProof.test.ts',
+  'examples/clinical-portal/src/app/__tests__/portalAppHelpers.test.ts',
+  'examples/clinical-portal/src/shared/api/__tests__/liveNetworkProof.test.ts',
+  'examples/mission-console/src/app/__tests__/missionAppHelpers.test.ts',
+  'examples/mission-console/src/shared/api/__tests__/liveNetworkProof.test.ts',
+  'examples/pnl-explorer/src/app/__tests__/pnlAppHelpers.test.ts',
+  'examples/pnl-explorer/src/shared/api/__tests__/pnlNetworkProof.test.ts',
+  'examples/shared/layout-dogfood/__tests__/bindDrawer.test.ts',
+  'examples/shared/persona-lens/__tests__/heroLens.test.ts',
+];
 const NODE_INTEGRATION_TESTS = [
   'baseContext', 'bioImaging', 'clinicalPortal', 'cloudflareEdgeParity',
   'consumerTypesBoundary', 'demoTintTokens', 'displayMatrix', 'localEdgeInstance',
@@ -59,6 +87,7 @@ export default defineGovernanceConfig({
       'examples/shared/**/__tests__/*.test.ts', 'examples/cdk-app/lib/__tests__/*.test.ts',
       'examples/cdk-app/test/*.test.ts', 'tools/**/__tests__/*.test.ts', ...NODE_INTEGRATION_TESTS,
     ],
+    isolatedTests: [...ISOLATED_UNIT_TESTS, ...NODE_INTEGRATION_TESTS],
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',

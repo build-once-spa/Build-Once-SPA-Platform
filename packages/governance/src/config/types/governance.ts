@@ -54,6 +54,7 @@ export interface CoverageConfig {
   readonly includes?: readonly string[];
   readonly excludes?: readonly string[];
   readonly tests?: readonly string[];
+  readonly isolatedTests?: readonly string[];
 }
 
 /** Parameterized executable RFC source and scoring configuration. */

@@ -1,4 +1,6 @@
 import { mergeInvariantsV262Config } from '#config/merge/mergeLintPolicies.ts';
+import { runCoverageGate } from '#coverage-gate/coverageGate.ts';
+import { runCoverageGateAsync } from '#coverage-gate/pooledCoverageGate.ts';
 import { checkRepoScaffolds, planRepoScaffolds } from '#scaffolds/repoSync.ts';
 import { formatCompactCoverage, formatCompactLint, formatCompactQuality } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
@@ -76,9 +78,8 @@ export const handleCoverageGate = async (event: GovernanceCliEvent): Promise<Gov
   }
 
   const structureCfg = loaded.config.lint.structure;
-  const report = event.services.runCoverageGate({
-    cwd,
-    testFiles,
+  const gateOptions = {
+    cwd, testFiles, isolatedTests: cfg.isolatedTests,
     minLines: getOptionalNumberFlag(event.flags, 'min-lines') ?? cfg.minLines,
     minBranches: getOptionalNumberFlag(event.flags, 'min-branches') ?? cfg.minBranches,
     minFuncs: getOptionalNumberFlag(event.flags, 'min-funcs') ?? cfg.minFuncs,
@@ -87,7 +88,9 @@ export const handleCoverageGate = async (event: GovernanceCliEvent): Promise<Gov
     auditScope: Boolean(event.flags['audit-scope']) || structureCfg.coverageScopeAudit,
     sourceRoots: structureCfg.sourceRoots,
     documentedExclusions: structureCfg.coverageDocumentedExclusions,
-  });
+  };
+  const report = event.services.runCoverageGate === runCoverageGate
+    ? await runCoverageGateAsync(gateOptions) : event.services.runCoverageGate(gateOptions);
 
   const rawText = event.flags['compact'] ? formatCompactCoverage(report) : undefined;
   if (!report.ok) {

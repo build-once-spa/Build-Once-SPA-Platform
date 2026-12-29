@@ -29,6 +29,7 @@ export type {
   ContextDuplicateReport, ContextDuplicatesSettings, ContextHooksOptions, ContextHooksReport, ContextHooksSettings, AiContextSettings, ContextFinding, ContextFindingCode, ContextFindingSeverity, ContextModule, ContextRuleRegistry, ContextRuleRegistryEvaluation, ContextRuleRegistrySource, ContextSources, EnvironmentFact, RenderedTarget, RfcPin,
 } from './context/index.ts';
 export { runCoverageGate } from './coverage-gate/coverageGate.ts';
+export { runCoverageGateAsync } from './coverage-gate/pooledCoverageGate.ts';
 export type { CoverageGateOptions, CoverageGateReport } from './coverage-gate/coverageGate.ts';
 export { expandSimpleGlob, parseCoverageTotals } from './coverage-gate/coverageHelpers.ts';
 export type { ParsedCoverageTotals } from './coverage-gate/coverageHelpers.ts';

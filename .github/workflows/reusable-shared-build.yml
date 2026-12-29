@@ -39,6 +39,10 @@ on:
         description: Behavior when artifact-path produces no files (error|warn|ignore)
         type: string
         default: "error"
+      skip:
+        description: Skip dependency install, build, and artifact upload (e.g., docs-only PRs)
+        type: boolean
+        default: false
     outputs:
       artifact-name:
         description: Uploaded workflow artifact name
@@ -58,23 +62,26 @@ jobs:
       artifact-name: ${{ steps.meta.outputs.artifact-name }}
       artifact-sha: ${{ steps.meta.outputs.artifact-sha }}
     steps:
-      - uses: actions/checkout@v4
-      - if: ${{ inputs.node-version == '' }}
+      - if: ${{ !inputs.skip }}
+        uses: actions/checkout@v4
+      - if: ${{ !inputs.skip && inputs.node-version == '' }}
         uses: actions/setup-node@v4
         with:
           node-version-file: ${{ inputs.node-version-file }}
           cache: npm
-      - if: ${{ inputs.node-version != '' }}
+      - if: ${{ !inputs.skip && inputs.node-version != '' }}
         uses: actions/setup-node@v4
         with:
           node-version: ${{ inputs.node-version }}
           cache: npm
       - name: Install dependencies
+        if: ${{ !inputs.skip }}
         run: ${{ inputs.install-command }}
       - name: Build immutable bundle
+        if: ${{ !inputs.skip }}
         run: ${{ inputs.build-command }}
       - name: Assemble combined artifact bundle
-        if: ${{ inputs.assemble-command != '' }}
+        if: ${{ !inputs.skip && inputs.assemble-command != '' }}
         run: ${{ inputs.assemble-command }}
       - name: Record artifact provenance
         id: meta
@@ -82,6 +89,7 @@ jobs:
           echo "artifact-name=${{ inputs.artifact-name }}" >> "$GITHUB_OUTPUT"
           echo "artifact-sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
       - name: Upload immutable build artifact
+        if: ${{ !inputs.skip }}
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.artifact-name }}

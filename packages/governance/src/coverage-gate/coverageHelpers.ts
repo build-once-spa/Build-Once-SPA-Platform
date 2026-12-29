@@ -1,6 +1,14 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
+
+/** Result returned by a sync or async Node coverage command runner. */
+export interface CoverageCommandResult {
+  readonly status: number | null;
+  readonly stdout: string;
+  readonly stderr: string;
+}
 
 /** Parsed coverage totals extracted from Node's native test runner coverage table. */
 export interface ParsedCoverageTotals {
@@ -75,7 +83,7 @@ export const parseCoverageTotals = (output: string): ParsedCoverageTotals | null
 export const defaultCoverageRunner = (
   nodeArgs: readonly string[],
   cwd: string,
-): { status: number | null; stdout: string; stderr: string } => {
+): CoverageCommandResult => {
   const proc = spawnSync(process.execPath, [...nodeArgs], {
     cwd,
     encoding: 'utf8',
@@ -87,4 +95,49 @@ export const defaultCoverageRunner = (
     stdout: proc.stdout ?? '',
     stderr: proc.stderr ?? '',
   };
+};
+
+/** Default asynchronous Node coverage command runner for parallel worker pools. */
+export const defaultAsyncCoverageRunner = (
+  nodeArgs: readonly string[],
+  cwd: string,
+  env?: NodeJS.ProcessEnv,
+): Promise<CoverageCommandResult> => {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [...nodeArgs], { cwd, ...(env ? { env } : {}), stdio: ['ignore', 'pipe', 'pipe'] });
+    const stdoutChunks: string[] = [];
+    const stderrChunks: string[] = [];
+
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+    child.stdout.on('data', (chunk: string) => stdoutChunks.push(chunk));
+    child.stderr.on('data', (chunk: string) => stderrChunks.push(chunk));
+    child.on('error', (err) => resolve({ status: 1, stdout: stdoutChunks.join(''), stderr: `${stderrChunks.join('')}\n${err.message}` }));
+    child.on('close', (code) => resolve({ status: code, stdout: stdoutChunks.join(''), stderr: stderrChunks.join('') }));
+  });
+};
+
+/** Partitions expanded test files into stateless pooled tests and process-isolated tests. */
+export const partitionTestFiles = (
+  expandedTests: readonly string[],
+  isolatedPatterns: readonly string[],
+  cwd: string,
+): { readonly stateless: readonly string[]; readonly isolated: readonly string[] } => {
+  if (isolatedPatterns.length === 0) {
+    return { stateless: expandedTests, isolated: [] };
+  }
+
+  const expandedIsolated = new Set(isolatedPatterns.flatMap((pattern) => expandSimpleGlob(pattern, cwd)));
+  const stateless: string[] = [];
+  const isolated: string[] = [];
+
+  for (const testFile of expandedTests) {
+    if (expandedIsolated.has(testFile) || matchesGlobPatterns(testFile, isolatedPatterns)) {
+      isolated.push(testFile);
+    } else {
+      stateless.push(testFile);
+    }
+  }
+
+  return { stateless, isolated };
 };
