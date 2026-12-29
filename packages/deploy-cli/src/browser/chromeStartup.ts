@@ -20,9 +20,18 @@ export const sanitizeChromeStderr = (stderr: string, maxChars = 400): string => 
   return tail ? ` | stderr: ${tail}` : ' | stderr: (empty)';
 };
 
+/** Minimal process-like handle needed to observe Chrome's DevTools stderr stream. */
+export interface DevToolsProcessLike {
+  readonly stderr: NodeJS.ReadableStream | null;
+  once(event: 'exit', listener: (code: number | null) => void): unknown;
+  once(event: 'error', listener: (err: Error) => void): unknown;
+  off(event: 'exit', listener: (code: number | null) => void): unknown;
+  off(event: 'error', listener: (err: Error) => void): unknown;
+}
+
 /** Waits for Chrome's DevTools listening line; rejects on early exit or timeout. */
 export const waitForDevToolsEndpoint = (
-  proc: ChildProcess,
+  proc: DevToolsProcessLike,
   chromeBin: string,
   timeoutMs: number,
 ): Promise<string> => {
