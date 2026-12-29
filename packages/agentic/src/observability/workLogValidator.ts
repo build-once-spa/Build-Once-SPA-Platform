@@ -1,8 +1,18 @@
+import {
+  classifyAndScanContainers,
+  shouldExemptAdaptiveShortOrChecklist,
+  validateRunningScriptProvenance,
+} from './workLogContainerChecks.ts';
+
 /** Machine-readable violation code emitted by `validateVisibleWorkLog` (`#282`). */
 export type WorkLogViolationCode =
   | 'MISSING_RUNNING_PRELUDE' | 'MISSING_CHECKPOINT' | 'BROKEN_CHECKPOINT_FORMAT'
   | 'MISSING_PR_URL' | 'PR_URL_NOT_FLUSH_LEFT'
-  | 'URL_IN_CONTAINER' | 'COMMAND_IN_CONTAINER' | 'TOKEN_IN_CONTAINER';
+  | 'URL_IN_CONTAINER' | 'COMMAND_IN_CONTAINER' | 'TOKEN_IN_CONTAINER'
+  | 'INLINE_HEREDOC_IN_RUNNING' | 'MISSING_SCRIPT_PROVENANCE_LINK';
+
+/** Enforcement strictness mode for `validateVisibleWorkLog`. */
+export type WorkLogValidationMode = 'strict' | 'adaptive';
 
 /** Single visible work-log format violation discovered during validation. */
 export interface WorkLogViolation {
@@ -13,6 +23,7 @@ export interface WorkLogViolation {
 
 /** Optional enforcement controls for `validateVisibleWorkLog`. */
 export interface WorkLogValidationOptions {
+  readonly mode?: WorkLogValidationMode;
   readonly requireCheckpoint?: boolean;
   readonly expectedPrUrls?: readonly string[];
   readonly requireRunningPrelude?: boolean;
@@ -25,13 +36,6 @@ export interface WorkLogValidationResult {
   readonly violations: readonly WorkLogViolation[];
 }
 
-const FENCE_RE = /^\s*(```+|~~~+)(.*)$/;
-const URL_RE = /https?:\/\/[^\s)>\]]+/i;
-const TOKEN_RE =
-  /(?:gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{16,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{20,}|Bearer\s+[A-Za-z0-9._~+/-]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/;
-const SHELL_CMD_RE =
-  /^(?:\$\s+\S|(?:npm|npx|pnpm|yarn|node|git|gh|curl|wget|cd|rm|cp|mv|mkdir|chmod|export|docker|aws|python3?|pip3?|brew|make)\s+\S)/;
-const SHELL_FENCE_LANGS = new Set(['bash', 'sh', 'zsh', 'shell', 'console']);
 const CHECKPOINT_FIELDS = [
   ['**Running:**', /^\*\*Running:\*\*\s+\S/],
   ['**Why:**', /^\*\*Why:\*\*\s+\S/],
@@ -43,40 +47,12 @@ const pushViolation = (out: WorkLogViolation[], code: WorkLogViolationCode, mess
   out.push({ code, message, ...(line === undefined ? {} : { line }) });
 };
 
-const scanContainerLine = (text: string, lineNo: number, box: string, out: WorkLogViolation[], shellFence: boolean): void => {
-  if (URL_RE.test(text)) pushViolation(out, 'URL_IN_CONTAINER', `Raw URL inside ${box}; place links flush-left instead.`, lineNo);
-  if (TOKEN_RE.test(text)) pushViolation(out, 'TOKEN_IN_CONTAINER', `Secret or auth token detected inside ${box}.`, lineNo);
-  const segs = box === 'table' ? text.split('|').map((s) => s.trim().replace(/^`+|`+$/g, '')).filter(Boolean) : [text.trim().replace(/^`+|`+$/g, '')];
-  if (segs.some((s) => SHELL_CMD_RE.test(s)) || (shellFence && text.trim().length > 0 && !text.trim().startsWith('#'))) {
-    pushViolation(out, 'COMMAND_IN_CONTAINER', `Shell command inside ${box}; keep commands out of tables/quotes/boxes.`, lineNo);
-  }
-};
-
-const classifyAndScanContainers = (lines: readonly string[], out: WorkLogViolation[]): readonly boolean[] => {
-  const isContainer = new Array<boolean>(lines.length).fill(false);
-  let fenceChar = '';
-  let shellFence = false;
-
-  for (const [i, line] of lines.entries()) {
-    const fence = FENCE_RE.exec(line);
-    if (fence) {
-      isContainer[i] = true;
-      const marker = fence[1] ?? '';
-      const info = (fence[2] ?? '').trim().toLowerCase();
-      if (fenceChar === '') { fenceChar = marker[0] ?? ''; shellFence = SHELL_FENCE_LANGS.has(info); }
-      else if (marker.startsWith(fenceChar) && info === '') { fenceChar = ''; shellFence = false; }
-      continue;
-    }
-
-    if (fenceChar !== '') { isContainer[i] = true; scanContainerLine(line, i + 1, 'code block', out, shellFence); }
-    else if (/^\s*\|/.test(line)) { isContainer[i] = true; scanContainerLine(line, i + 1, 'table', out, false); }
-    else if (/^\s*>/.test(line)) { isContainer[i] = true; scanContainerLine(line.replace(/^\s*(?:>\s*)+/, ''), i + 1, 'blockquote', out, false); }
-  }
-
-  return isContainer;
-};
-
-const validateCheckpoints = (lines: readonly string[], isContainer: readonly boolean[], required: boolean, out: WorkLogViolation[]): void => {
+const validateCheckpoints = (
+  lines: readonly string[],
+  isContainer: readonly boolean[],
+  required: boolean,
+  out: WorkLogViolation[],
+): void => {
   const headings = lines.flatMap((line, i) => (!isContainer[i] && /^###\s+Checkpoint\b/i.test(line.trim()) ? [i] : []));
   if (required && headings.length === 0) {
     pushViolation(out, 'MISSING_CHECKPOINT', 'Visible output must include at least one ### Checkpoint #N block.');
@@ -110,35 +86,48 @@ const validateCheckpoints = (lines: readonly string[], isContainer: readonly boo
   }
 };
 
-const validatePreludeAndPrUrls = (lines: readonly string[], isContainer: readonly boolean[], options: WorkLogValidationOptions, out: WorkLogViolation[]): void => {
-  if (options.requireRunningPrelude) {
+const validatePreludeAndPrUrls = (
+  lines: readonly string[],
+  isContainer: readonly boolean[],
+  options: WorkLogValidationOptions,
+  adaptiveExempt: boolean,
+  out: WorkLogViolation[],
+): void => {
+  if (options.requireRunningPrelude && !adaptiveExempt) {
     const findLine = (re: RegExp): number => lines.findIndex((l, i) => !isContainer[i] && re.test(l.trim()));
     const [r, w, n] = [findLine(/^\*\*Running:\*\*\s+\S/), findLine(/^\*\*Why:\*\*\s+\S/), findLine(/^\*\*Next:\*\*\s+\S/)];
     if (r === -1 || w === -1 || n === -1 || !(r < w && w < n)) {
       pushViolation(out, 'MISSING_RUNNING_PRELUDE', 'Visible output must include a non-empty **Running:** / **Why:** / **Next:** prelude in order.');
     }
   }
+
   for (const rawUrl of options.expectedPrUrls ?? []) {
     const url = rawUrl.trim();
     if (url.length === 0) continue;
+
     const isFlushLeft = lines.some((line, i) => {
       if (isContainer[i] || /^\s/.test(line) || /^(?:[-*] |>|\|)/.test(line)) return false;
       return line.startsWith(url) || (/^\[[^\]]+\]\([^)]+\)/.test(line) && line.includes(`](${url})`));
     });
-    if (!isFlushLeft) {
-      const foundIdx = lines.findIndex((line) => line.includes(url));
-      if (foundIdx === -1) pushViolation(out, 'MISSING_PR_URL', `Expected PR URL "${url}" was omitted from visible output.`);
-      else pushViolation(out, 'PR_URL_NOT_FLUSH_LEFT', `Expected PR URL "${url}" must appear flush-left outside containers/lists.`, foundIdx + 1);
-    }
+    if (isFlushLeft) continue;
+
+    const foundIdx = lines.findIndex((line) => line.includes(url));
+    if (foundIdx === -1) pushViolation(out, 'MISSING_PR_URL', `Expected PR URL "${url}" was omitted from visible output.`);
+    else pushViolation(out, 'PR_URL_NOT_FLUSH_LEFT', `Expected PR URL "${url}" must appear flush-left outside containers/lists.`, foundIdx + 1);
   }
 };
 
 /** Validates visible agent work-log markdown against `#176` and `#282` formatting invariants. */
 export const validateVisibleWorkLog = (markdown: string, options: WorkLogValidationOptions = {}): WorkLogValidationResult => {
+  const mode: WorkLogValidationMode = options.mode ?? 'strict';
   const lines = markdown.split(/\r?\n/);
   const violations: WorkLogViolation[] = [];
   const isContainer = classifyAndScanContainers(lines, violations);
-  validatePreludeAndPrUrls(lines, isContainer, options, violations);
-  validateCheckpoints(lines, isContainer, options.requireCheckpoint === true, violations);
+  const adaptiveExempt = mode === 'adaptive' && shouldExemptAdaptiveShortOrChecklist(lines, isContainer);
+
+  validateRunningScriptProvenance(lines, isContainer, violations);
+  validatePreludeAndPrUrls(lines, isContainer, options, adaptiveExempt, violations);
+  validateCheckpoints(lines, isContainer, options.requireCheckpoint === true && !adaptiveExempt, violations);
+
   return { schemaVersion: '1.0', ok: violations.length === 0, violations };
 };

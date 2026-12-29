@@ -10,10 +10,13 @@ export {
 } from './nonceProbe.ts';
 export { DEFAULT_COMPLIANCE_PROMPTS } from './compliancePrompts.ts';
 export {
+  RAW_SYMBOL_RE,
   evaluateComplianceTranscript,
+  extractRawRuleSymbols,
   summarizeComplianceEvals,
   toEvalTelemetryRecord,
 } from './complianceEval.ts';
+export { evaluateTranscriptJsonl } from './transcriptEval.ts';
 export type {
   ComplianceEvalResult,
   ComplianceEvalSummary,

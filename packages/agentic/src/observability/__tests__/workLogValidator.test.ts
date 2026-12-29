@@ -110,4 +110,63 @@ describe('agentic observability workLogValidator (#282 regressions)', () => {
     assert.equal(missing.ok, false);
     assert.equal(missing.violations[0]?.code, 'MISSING_RUNNING_PRELUDE');
   });
+
+  it('regression #282d: detects inline heredocs and missing clickable file:// script provenance links in **Running:**', () => {
+    const heredocPrelude = [
+      "**Running:** python3 - <<'PY' inline check",
+      '**Why:** Quick check',
+      '**Next:** Report',
+    ].join('\n');
+    const heredocRes = validateVisibleWorkLog(heredocPrelude, { requireRunningPrelude: true });
+    assert.equal(heredocRes.ok, false);
+    assert.ok(heredocRes.violations.some((v) => v.code === 'INLINE_HEREDOC_IN_RUNNING'));
+
+    const missingLink = [
+      '---',
+      '### Checkpoint #1',
+      '**Running:** python3 /tmp/audit_repo.py',
+      '**Why:** Verify inventory',
+      '**Result/evidence:** Passed',
+      '**Next:** Commit',
+      '---',
+    ].join('\n');
+    const missingLinkRes = validateVisibleWorkLog(missingLink, { requireCheckpoint: true });
+    assert.equal(missingLinkRes.ok, false);
+    assert.ok(missingLinkRes.violations.some((v) => v.code === 'MISSING_SCRIPT_PROVENANCE_LINK'));
+
+    const withProvenanceLink = [
+      '---',
+      '### Checkpoint #1',
+      '**Running:** [audit_repo.py](file:///tmp/audit_repo.py) inventory audit',
+      '**Why:** Verify inventory',
+      '**Result/evidence:** Passed',
+      '**Next:** Commit',
+      '---',
+    ].join('\n');
+    const okRes = validateVisibleWorkLog(withProvenanceLink, { requireCheckpoint: true });
+    assert.equal(okRes.ok, true);
+  });
+
+  it('supports mode: adaptive to exempt short single-turn responses and native checklists while enforcing multi-step checkpoints', () => {
+    const shortReply = 'All unit tests pass (12/12).';
+    assert.equal(validateVisibleWorkLog(shortReply, { mode: 'strict', requireCheckpoint: true }).ok, false);
+    assert.equal(validateVisibleWorkLog(shortReply, { mode: 'adaptive', requireCheckpoint: true, requireRunningPrelude: true }).ok, true);
+
+    const nativeChecklist = [
+      'Progress checklist:',
+      '- [x] Read config',
+      '- [x] Update validator',
+      '- [ ] Run CI',
+    ].join('\n');
+    assert.equal(validateVisibleWorkLog(nativeChecklist, { mode: 'adaptive', requireCheckpoint: true }).ok, true);
+
+    const brokenCheckpointInAdaptive = [
+      '---',
+      '### Checkpoint #1',
+      '**Running:** Step 1',
+    ].join('\n');
+    const brokenRes = validateVisibleWorkLog(brokenCheckpointInAdaptive, { mode: 'adaptive', requireCheckpoint: true });
+    assert.equal(brokenRes.ok, false);
+    assert.ok(brokenRes.violations.some((v) => v.code === 'BROKEN_CHECKPOINT_FORMAT'));
+  });
 });
