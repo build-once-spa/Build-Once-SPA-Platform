@@ -9,6 +9,7 @@ import { lintController } from '../controllers/lintController.ts';
 import { planOrDeployController } from '../controllers/planOrDeployController.ts';
 import { prCommentController } from '../controllers/prCommentController.ts';
 import { rfcScoreController } from '../controllers/rfcScoreController.ts';
+import { releaseChannelsController } from '../controllers/releaseChannelsController.ts';
 import { stampController } from '../controllers/stampController.ts';
 import { stampStaticController } from '../controllers/stampStaticController.ts';
 import { verifyController } from '../controllers/verifyController.ts';
@@ -56,6 +57,7 @@ const COMMAND_CONTROLLERS: Record<string, CliController> = {
   lint: lintController,
   'coverage-gate': coverageGateController,
   'rfc-score': rfcScoreController,
+  'release-channels': releaseChannelsController,
   config: configController,
 };
 

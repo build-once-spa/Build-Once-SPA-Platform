@@ -92,6 +92,17 @@ export {
   resolveFirebaseEnvDefaults, resolveGitHubTokenEnv, isAgenticKillSwitchEnv,
 } from './config/defaults.ts';
 
+export {
+  DEFAULT_RELEASE_CHANNELS, RELEASE_CHANNEL_JSON_SCHEMA, RELEASE_CHANNEL_SCHEMA_VERSION,
+  ReleaseChannelConfigError, buildChannelManifest, computeLockfileFingerprint,
+  computeLockfileFingerprintFromContent, computeLockfileFingerprintFromFile, emitChannelManifests,
+  resolveReleaseChannelOverlay, validateReleaseChannelConfig,
+} from './releaseChannels.ts';
+export type {
+  BuiltInReleaseChannel, EmitChannelManifestsOptions, EmitChannelManifestsResult, OverlayLayerSource,
+  OverlayPrimitive, OverlayRecord, OverlayValue, ReleaseChannelErrorCode, ReleaseChannelManifest,
+  ReleaseChannelOverlayConfig, ResolveReleaseChannelOptions, ResolvedReleaseChannel,
+} from './releaseChannels.ts';
 export { CLI_USAGE_TEXT, createFailedResponse, createSuccessfulResponse } from './constants/responses.ts';
 export { injectDependencies } from './middleware/injectDependencies.ts';
 export { createServices } from './services/createServices.ts';
