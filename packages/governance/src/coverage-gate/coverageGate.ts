@@ -47,11 +47,9 @@ export interface CoverageGateReport {
 
 /** Extracts concise failure diagnostics from combined test runner output. */
 export const extractDiagnosticLines = (combined: string): string[] => {
-  return combined
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => /^(not ok\b|✖|AssertionError|Error:|err:|message:)/i.test(line))
-    .slice(0, 8);
+  const lines = combined.split('\n').map((line) => line.trim()).filter(Boolean);
+  const matched = lines.filter((line) => /^(not ok\b|✖|AssertionError|Error:|err:|message:)/i.test(line));
+  return (matched.length > 0 ? matched : lines).slice(0, 8);
 };
 
 /** Evaluates coverage totals and scope violations against RFC-001 §10.4 thresholds. */

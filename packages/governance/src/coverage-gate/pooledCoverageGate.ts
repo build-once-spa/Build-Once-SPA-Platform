@@ -35,8 +35,13 @@ export const runCoverageGateAsync = async (options: CoverageGateOptions): Promis
 
     if (stateless.length > 0) {
       const workerCount = Math.max(1, Math.min(stateless.length, options.workers ?? os.availableParallelism()));
-      for (let i = 1; i <= workerCount; i += 1) {
-        tasks.push(asyncRunner(['--test', '--test-isolation=none', `--test-shard=${i}/${workerCount}`, ...stateless], options.cwd, workerEnv));
+      const buckets: string[][] = Array.from({ length: workerCount }, () => []);
+      for (let i = 0; i < stateless.length; i += 1) {
+        const file = stateless[i];
+        if (file) buckets[i % workerCount]?.push(file);
+      }
+      for (const bucket of buckets) {
+        if (bucket.length > 0) tasks.push(asyncRunner(['--test', '--test-isolation=none', ...bucket], options.cwd, workerEnv));
       }
     }
 

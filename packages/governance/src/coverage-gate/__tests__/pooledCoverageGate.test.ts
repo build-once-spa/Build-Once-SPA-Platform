@@ -58,6 +58,8 @@ describe('runCoverageGateAsync', () => {
       assert.equal(shardCalls.length, 2);
       assert.equal(isoCalls.length, 1);
       assert.ok(shardCalls.every((c) => !c.args.includes('src/__tests__/iso.test.ts')));
+      assert.ok(shardCalls[0]?.args.includes('src/__tests__/a.test.ts'));
+      assert.ok(shardCalls[1]?.args.includes('src/__tests__/b.test.ts'));
       assert.ok(isoCalls[0]?.args.includes('src/__tests__/iso.test.ts'));
       assert.ok(calls.every((c) => Boolean(c.covDir)));
     } finally {
