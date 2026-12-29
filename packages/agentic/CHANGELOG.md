@@ -1,5 +1,13 @@
 # @build-once-spa/agentic
 
+## 0.20.2
+
+### Patch Changes
+
+- c9c4f52: Co-locate governance (`rfc-001-audit`, `strict-ts-migration`) and publisher (`npm-package-publish`) Agent Skills with `skills/manifest.json` and `package.json#agentskills` metadata, and support `{ skills: [{ name, path }] }` discovery in `SkillRegistry`.
+- Updated dependencies [c9c4f52]
+  - @build-once-spa/governance@0.31.1
+
 ## 0.20.1
 
 ### Patch Changes
