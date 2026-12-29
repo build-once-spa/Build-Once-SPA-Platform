@@ -31,7 +31,7 @@ function assertAllCliInvocationsGuarded(content: string, workflowName: string): 
 }
 
 describe('reusable build-once artifact and npm publish workflows', () => {
-  it('reusable-pr-merge-gate decouples parallel static-checks and unit-tests gating build, and exposes artifact upload and run-parallel inputs', () => {
+  it('reusable-pr-merge-gate runs parallel static-checks, unit-tests, and build at t=0, and exposes artifact upload and run-parallel inputs', () => {
     const content = readWorkflow('reusable-pr-merge-gate.yml');
 
     assert.match(content, /^\s+upload-artifact-name:/m);
@@ -42,7 +42,9 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.match(content, /^\s+post-build-command:/m);
     assert.match(content, /^  static-checks:/m);
     assert.match(content, /^  unit-tests:/m);
-    assert.match(content, /^  build:\n    name: Build & Verify\n    needs: \[static-checks, unit-tests\]/m);
+    assert.match(content, /^  build:\n    name: Build & Verify\n    if:/m);
+    assert.doesNotMatch(content, /needs:\s*\[static-checks,\s*unit-tests\]/);
+    assert.doesNotMatch(content, /needs\.(static-checks|unit-tests)\.result/);
     assert.match(content, /^  pr-policy:/m);
     assert.ok(content.includes('uses: actions/upload-artifact@v4'));
     assert.ok(content.includes("inputs.upload-artifact-name != ''"));
@@ -126,7 +128,8 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-static-deploy.yml'));
     assert.ok(dag.includes('artifact-name: platform-demos-dist-${{ github.sha }}'));
     assert.doesNotMatch(dag, /needs: \[typecheck-and-lint\]/);
-    assert.match(dag, /needs: \[typecheck-and-lint, coverage-and-integration-gate\]/);
+    assert.doesNotMatch(dag, /needs: \[typecheck-and-lint, coverage-and-integration-gate\]/);
+    assert.match(dag, /^  shared-build:\n    name: Build\n    if:/m);
     assert.match(dag, /needs: \[shared-build\]/);
     assert.match(dag, /deploy-firebase-preview:/);
     assert.match(dag, /needs: \[shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth\]/);

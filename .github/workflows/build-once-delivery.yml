@@ -42,8 +42,7 @@ jobs:
 
   shared-build:
     name: Build
-    needs: [typecheck-and-lint, coverage-and-integration-gate]
-    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') && needs.typecheck-and-lint.result == 'success' && needs.coverage-and-integration-gate.result == 'success' }}
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
     uses: ./.github/workflows/reusable-shared-build.yml
     with:
       artifact-name: platform-demos-dist-${{ github.sha }}
