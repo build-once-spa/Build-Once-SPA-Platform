@@ -15,7 +15,7 @@ function matchesAllowPattern(specifier: string, allowlist: readonly string[]): b
   return false;
 }
 
-/** Flags banned `import * as ns from '<pkg>'` namespace imports and `export * from '<external-pkg>'` mega-barrels. */
+/** Flags banned `import * as ns from '<pkg>'` namespace imports and wildcard `export *` / `export type *` re-exports. */
 export function checkNamespaceAndReexportInFile(
   ts: typeof TsModule,
   sf: TsModule.SourceFile,
@@ -47,15 +47,21 @@ export function checkNamespaceAndReexportInFile(
     if (
       policy.checkNoWildcardReexport &&
       ts.isExportDeclaration(st) &&
-      !st.isTypeOnly &&
       !st.exportClause &&
       st.moduleSpecifier &&
       ts.isStringLiteral(st.moduleSpecifier)
     ) {
       const spec = st.moduleSpecifier.text;
-      if (!spec.startsWith('./') && !spec.startsWith('../') && !spec.startsWith('#')) {
+      const exportKind = st.isTypeOnly ? 'export type *' : 'export *';
+      const isLocal = spec.startsWith('./') || spec.startsWith('../') || spec.startsWith('#');
+
+      if (!isLocal) {
         hits.push(
-          `${relPath}:${lineOf(st)}: ${GRANULAR_CHECK_TAGS.NO_WILDCARD_REEXPORT}: external wildcard re-export "export * from '${spec}'" is forbidden; re-export explicit named symbols (${GRANULAR_RULE_ID})`,
+          `${relPath}:${lineOf(st)}: ${GRANULAR_CHECK_TAGS.NO_WILDCARD_REEXPORT}: external wildcard re-export "${exportKind} from '${spec}'" is forbidden; re-export explicit named symbols (${GRANULAR_RULE_ID})`,
+        );
+      } else if (policy.checkNoLocalWildcardReexport) {
+        hits.push(
+          `${relPath}:${lineOf(st)}: ${GRANULAR_CHECK_TAGS.NO_WILDCARD_REEXPORT}: local wildcard re-export "${exportKind} from '${spec}'" is forbidden; re-export explicit named symbols (${GRANULAR_RULE_ID})`,
         );
       }
     }

@@ -88,6 +88,7 @@ export interface LintGranularImportsConfig {
   readonly checkPreferSubpath?: boolean;
   readonly checkNoNamespaceImport?: boolean;
   readonly checkNoWildcardReexport?: boolean;
+  readonly checkNoLocalWildcardReexport?: boolean;
   readonly checkStrictTypeOnlyImports?: boolean;
   readonly checkNoSelfBarrelImport?: boolean;
   readonly checkNoUndeclaredBarrelFile?: boolean;
@@ -105,6 +106,7 @@ export interface ResolvedLintGranularImportsConfig {
   readonly checkPreferSubpath: boolean;
   readonly checkNoNamespaceImport: boolean;
   readonly checkNoWildcardReexport: boolean;
+  readonly checkNoLocalWildcardReexport: boolean;
   readonly checkStrictTypeOnlyImports: boolean;
   readonly checkNoSelfBarrelImport: boolean;
   readonly checkNoUndeclaredBarrelFile: boolean;

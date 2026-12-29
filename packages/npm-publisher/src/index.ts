@@ -1,4 +1,8 @@
-export type * from './types.ts';
+export type {
+  ProvenanceMode, NpmRegistryConfig, CreateRegistryConfigOptions, PackageManifestLike, DiscoveredPackage,
+  PublishAction, PublishPlanEntry, PublishPlan, CommandRunnerResult, CommandRunner, FetchLike, PublishResultEntry,
+  PublishReport, ConsumerDependencySyncReport,
+} from './types.ts';
 export {
   DEFAULT_NPM_REGISTRY_URL,
   checkPackageVersionExists,

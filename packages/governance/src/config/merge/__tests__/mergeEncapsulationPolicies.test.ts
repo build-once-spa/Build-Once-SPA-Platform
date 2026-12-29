@@ -71,9 +71,11 @@ describe('mergeEncapsulationPolicies', () => {
       mode: 'error',
       allowNamespaceFor: ['typescript', '@openwebclient/chunks/*'],
       checkNoSelfBarrelImport: false,
+      checkNoLocalWildcardReexport: false,
     });
     assert.equal(second.mode, 'error');
     assert.equal(second.checkNoSelfBarrelImport, false);
+    assert.equal(second.checkNoLocalWildcardReexport, false);
     assert.deepEqual(second.allowNamespaceFor, ['node:*', 'typescript', 'aws-cdk-lib', '@openwebclient/chunks/*']);
     assert.deepEqual(second.allowlist, ['src/legacy/**']);
   });

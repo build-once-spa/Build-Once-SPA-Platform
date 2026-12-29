@@ -54,7 +54,31 @@ export type {
   VerificationCheckResult, VerificationReport, VerifyDeploymentOptions, VerifyPlatform,
 } from './verifyDeployment.ts';
 
-export * from './governanceExports.ts';
+export {
+  FALLBACK_RFC_MANIFEST, PR_COMMENT_MARKER, REQUIRED_PR_TEMPLATE_SECTIONS, RFC_SCORE_COMMENT_MARKER,
+  checkRepoQualityContract, detectDependencyCycles, dispatchGovernanceCli, evaluatePullRequest, expandSimpleGlob,
+  extractClosingTicketRefs, formatRfcScoreMarkdown, formatRfcScoreSarif, isFloatingGitRef, loadRfcManifest,
+  parseCoverageTotals, renderPrPreviewComment, runCoverageGate, runRfcScore, validatePrTemplateContent,
+  CONFIG_FILE_CANDIDATES, DEFAULT_COVERAGE_THRESHOLDS, DEFAULT_GOVERNANCE_CONFIG, DEFAULT_LINT_CONFIG,
+  DEFAULT_PR_POLICY, DEFAULT_RFC_SOURCE_CONFIG, DEFAULT_TICKET_SYNC_POLICY, GOVERNANCE_PRESETS,
+  defineGovernanceConfig, loadGovernanceConfig, mergeGovernanceConfig, checkSemanticReadability, runRfcLint,
+  DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_STATES, applyDeliveryTransitionToGithub, auditTicketDrift,
+  computeDeliveryTransition, createGitHubTrackerAdapter, extractDeliveryIssueNumbers, formatDriftAuditMarkdown,
+  resolveCurrentDeliveryState, syncParentIssue,
+} from './governanceExports.ts';
+export type {
+  CoverageGateOptions, CoverageGateReport, LoadedRfcManifest, ParsedCoverageTotals, PrChangedFileInput, PrGateFinding,
+  PrGateInput, PrGateReport, PrTemplateValidationResult, PullRequestRecord, RenderPrCommentInput,
+  RepoQualityContractOptions, RepoQualityContractResult, RfcBreakdownEntry, RfcFetchLike, RfcManifest,
+  RfcManifestThresholds, RfcRuleEngine, RfcRuleSpec, RfcRuleTier, RfcScoreFinding, RfcScoreOptions, RfcScoreReport,
+  RfcScoreStatus, ConventionalTitleConfig, CoverageConfig, DiffSizeBudgetConfig, DriftAuditPolicyConfig,
+  GovernanceConfig, GovernancePresetName, LintBoundaryDirsConfig, LintConfig, LoadedGovernanceConfig, PrPolicyConfig,
+  ProjectBoardSyncConfig, PublishSafetyConfig, ReadabilityConfig, RfcScoreConfig, TicketLinkPolicyConfig,
+  TicketSyncConfig, RfcLintOptions, RfcLintReport, ApplyDeliveryTransitionOptions, ApplyDeliveryTransitionReport,
+  DeliveryEvent, DeliveryIssueActionResult, DeliveryLabelSpec, DeliveryState, DeliveryTransitionInput,
+  DeliveryTransitionPlan, DriftAnomaly, DriftAuditReport, GitHubTrackerAdapterOptions, IssueHierarchyRecord, IssueRef,
+  IssueTrackerAdapter, OpenIssueRecord, ParentSyncResult, SubIssueNode, TrackerFetchLike,
+} from './governanceExports.ts';
 export { signRuntimeConfigOverlay, verifyRuntimeConfigOverlay } from './config/configOverlaySigner.ts';
 export {
   type SecretLeakFinding, type ValidateEnvConfigOptions, type ValidateEnvConfigResult,

@@ -91,4 +91,43 @@ describe('runGranularImportsChecks', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('enforces checkNoLocalWildcardReexport across ./, ../, and # specifiers unless opted out', () => {
+    const dir = writeFiles({
+      'package.json': JSON.stringify({ name: 'root', private: true }),
+      'src/shared.ts': 'export const sharedVal = 1;\nexport type SharedType = string;\n',
+      'src/feature/a.ts': 'export const a = 1;\n',
+      'src/feature/barrel.ts': [
+        "export * from './a.ts';",
+        "export type * from '../shared.ts';",
+        "export * from '#src/shared.ts';",
+      ].join('\n'),
+    });
+
+    try {
+      const files = [
+        path.join(dir, 'src/shared.ts'),
+        path.join(dir, 'src/feature/a.ts'),
+        path.join(dir, 'src/feature/barrel.ts'),
+      ];
+
+      const enforced = runGranularImportsChecks(ts, dir, files, {
+        ...DEFAULT_GRANULAR_IMPORTS_CONFIG,
+        mode: 'error',
+        scope: 'all',
+      });
+      assert.equal(enforced.violations.length, 3);
+      assert.ok(enforced.violations.every((v) => v.includes('no-wildcard-reexport') && v.includes('local wildcard re-export')));
+
+      const optedOut = runGranularImportsChecks(ts, dir, files, {
+        ...DEFAULT_GRANULAR_IMPORTS_CONFIG,
+        mode: 'error',
+        scope: 'all',
+        checkNoLocalWildcardReexport: false,
+      });
+      assert.deepEqual(optedOut, { warnings: [], violations: [] });
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

@@ -37,6 +37,7 @@ export default defineGovernanceConfig({
       granularImports: {
         mode: 'error', scope: 'all', baseRef: 'origin/main',
         allowNamespaceFor: ['node:*', 'typescript', 'aws-cdk-lib', 'aws-cdk-lib/*'],
+        checkNoWildcardReexport: true, checkNoLocalWildcardReexport: true,
         checkNoUndeclaredBarrelFile: true, checkNoInternalBarrelImport: true,
         allowlist: ['examples/**', 'tools/config/**', 'tools/local-edge-server/**'],
       },

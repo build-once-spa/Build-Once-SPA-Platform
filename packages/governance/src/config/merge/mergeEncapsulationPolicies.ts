@@ -93,6 +93,7 @@ export function mergeGranularImportsConfig(
     checkPreferSubpath: override.checkPreferSubpath ?? base.checkPreferSubpath,
     checkNoNamespaceImport: override.checkNoNamespaceImport ?? base.checkNoNamespaceImport,
     checkNoWildcardReexport: override.checkNoWildcardReexport ?? base.checkNoWildcardReexport,
+    checkNoLocalWildcardReexport: override.checkNoLocalWildcardReexport ?? base.checkNoLocalWildcardReexport,
     checkStrictTypeOnlyImports: override.checkStrictTypeOnlyImports ?? base.checkStrictTypeOnlyImports,
     checkNoSelfBarrelImport: override.checkNoSelfBarrelImport ?? base.checkNoSelfBarrelImport,
     checkNoUndeclaredBarrelFile: override.checkNoUndeclaredBarrelFile ?? base.checkNoUndeclaredBarrelFile,
