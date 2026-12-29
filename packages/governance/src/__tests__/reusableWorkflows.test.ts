@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { checkWorkflowHygiene, checkWorkflowStageDag, DEFAULT_STRUCTURE_CONFIG } from '../index.ts';
+import { checkWorkflowHygiene, checkWorkflowHygieneWarnings, checkWorkflowStageDag, DEFAULT_STRUCTURE_CONFIG } from '../index.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../../..');
 const WORKFLOWS_DIR = path.join(REPO_ROOT, '.github/workflows');
@@ -129,7 +129,7 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(dag.includes('artifact-name: platform-demos-dist-${{ github.sha }}'));
     assert.doesNotMatch(dag, /needs: \[typecheck-and-lint\]/);
     assert.doesNotMatch(dag, /needs: \[typecheck-and-lint, coverage-and-integration-gate\]/);
-    assert.match(dag, /^  shared-build:\n    name: Build\n    if:/m);
+    assert.match(dag, /^  shared-build:\n    name: Demos\n    if:/m);
     assert.match(dag, /needs: \[shared-build, build-packages, changes\]/);
     assert.ok(dag.includes('packages-dist-${{ github.sha }}'));
     assert.match(dag, /deploy-firebase-preview:/);
@@ -137,7 +137,7 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.equal(dag.includes('pr-quality-and-security-gate:'), false);
     assert.match(prPolicy, /^name: PR Policy$/m);
     assert.match(prPolicy, /types:\s*\[opened,\s*synchronize,\s*reopened,\s*ready_for_review,\s*edited,\s*labeled,\s*unlabeled\]/);
-    assert.match(prPolicy, /pr-quality-and-security-gate:\n\s+name: PR Policy/);
+    assert.match(prPolicy, /pr-quality-and-security-gate:\n\s+name: Checks/);
   });
 
   it('reusable-npm-publish parameterizes topological publishing and parallel verification cleanly', () => {
@@ -184,6 +184,9 @@ describe('reusable build-once artifact and npm publish workflows', () => {
 
     const hygieneHits = checkWorkflowHygiene(REPO_ROOT, new Set(), DEFAULT_STRUCTURE_CONFIG);
     assert.deepEqual(hygieneHits, []);
+
+    const stutterWarnings = checkWorkflowHygieneWarnings(REPO_ROOT, new Set(), DEFAULT_STRUCTURE_CONFIG);
+    assert.deepEqual(stutterWarnings, []);
   });
 
   it('no repository workflow uses secrets.* directly inside an if: expression (#537)', () => {

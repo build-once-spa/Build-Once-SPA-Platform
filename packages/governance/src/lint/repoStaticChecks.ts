@@ -50,7 +50,7 @@ export const checkRuntimeVersionFloor = (
   return [];
 };
 
-import { checkWorkflowHygiene } from './workflowHygieneCheck.ts';
+import { checkWorkflowHygiene, checkWorkflowHygieneWarnings } from './workflowHygieneCheck.ts';
 
 /** Runs static repository-level checks (Node runtime floor + workflow hygiene). */
 export const runRepoStaticChecks = (
@@ -65,4 +65,4 @@ export const runRepoStaticChecks = (
 };
 
 export { checkDirectoryLandingReadmes, resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
-export { checkWorkflowHygiene };
+export { checkWorkflowHygiene, checkWorkflowHygieneWarnings };

@@ -10,6 +10,7 @@ describe('scaffolds/workflows', () => {
       runPrGate: true,
     });
     assert.match(mergeYaml, /^name: PR Gate$/m);
+    assert.match(mergeYaml, /merge-gate:\n    name: Checks/);
     assert.match(mergeYaml, /gov-cli: npm exec --no -- build-once-gov/);
     assert.match(mergeYaml, /run-pr-gate: false/);
     assert.match(mergeYaml, /require-ticket: true/);
@@ -18,6 +19,6 @@ describe('scaffolds/workflows', () => {
     const syncYaml = renderTicketSyncWorkflow({ includeParentRollup: false, includePrDelivery: true });
     assert.match(syncYaml, /^name: Tickets$/m);
     assert.equal(syncYaml.includes('rollup:'), false);
-    assert.match(syncYaml, /pr-delivery:/);
+    assert.match(syncYaml, /pr-delivery:\n    name: PR Delivery/);
   });
 });

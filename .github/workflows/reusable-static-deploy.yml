@@ -98,6 +98,7 @@ permissions:
 
 jobs:
   build-and-deploy:
+    name: Deploy
     runs-on: ubuntu-latest
     outputs:
       page-url: ${{ steps.deployment.outputs.page_url }}

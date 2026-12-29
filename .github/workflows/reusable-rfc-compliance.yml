@@ -56,7 +56,7 @@ permissions:
 
 jobs:
   rfc-compliance:
-    name: RFC Score
+    name: Score
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

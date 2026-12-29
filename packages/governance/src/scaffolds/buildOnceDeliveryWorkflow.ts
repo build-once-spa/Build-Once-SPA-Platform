@@ -54,6 +54,7 @@ export const renderBuildOnceDeliveryWorkflow = (cfg: RepoBuildOnceDeliveryScaffo
 
   const jobs: string[] = [
     '  build-and-verify:',
+    '    name: Checks',
     "    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}",
     `    uses: ${mergeRef}`,
     '    with:',

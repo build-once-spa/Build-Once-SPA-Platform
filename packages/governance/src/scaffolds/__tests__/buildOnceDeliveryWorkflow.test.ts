@@ -12,7 +12,7 @@ describe('renderBuildOnceDeliveryWorkflow', () => {
     });
 
     assert.match(yaml, /^name: CI$/m);
-    assert.match(yaml, /build-and-verify:/);
+    assert.match(yaml, /build-and-verify:\n    name: Checks/);
     assert.match(yaml, /deploy-firebase:/);
     assert.match(yaml, /deploy-pages:/);
     assert.equal(yaml.includes('pr-policy-gate:'), false);

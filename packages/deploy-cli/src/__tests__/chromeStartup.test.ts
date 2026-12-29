@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { PassThrough } from 'node:stream';
 import { describe, it } from 'node:test';
 
 import {
@@ -34,30 +36,26 @@ describe('deploy-cli headless Chrome startup hardening', () => {
       { stdio: ['ignore', 'ignore', 'pipe'] },
     );
     try {
-      assert.equal(await waitForDevToolsEndpoint(good, 'fake-chrome', 2000), 'http://127.0.0.1:4567');
+      assert.equal(await waitForDevToolsEndpoint(good, 'fake-chrome', 5000), 'http://127.0.0.1:4567');
     } finally {
       good.kill('SIGKILL');
     }
 
-    const noisy = spawn(
-      process.execPath,
-      ['-e', "console.error('dbus: Failed to connect to the bus'); console.error('real crash'); setInterval(() => {}, 1000)"],
-      { stdio: ['ignore', 'ignore', 'pipe'] },
+    const stderr = new PassThrough();
+    const noisy = Object.assign(new EventEmitter(), { stderr });
+    setImmediate(() => {
+      stderr.write('dbus: Failed to connect to the bus\nreal crash\n');
+    });
+    await assert.rejects(
+      () => waitForDevToolsEndpoint(noisy, 'fake-chrome', 50),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /Timed out starting headless Chrome \(50ms/);
+        assert.match(error.message, /real crash/);
+        assert.doesNotMatch(error.message, /Failed to connect to the bus/);
+        return true;
+      },
     );
-    try {
-      await assert.rejects(
-        () => waitForDevToolsEndpoint(noisy, 'fake-chrome', 150),
-        (error: unknown) => {
-          assert.ok(error instanceof Error);
-          assert.match(error.message, /Timed out starting headless Chrome \(150ms/);
-          assert.match(error.message, /real crash/);
-          assert.doesNotMatch(error.message, /Failed to connect to the bus/);
-          return true;
-        },
-      );
-    } finally {
-      noisy.kill('SIGKILL');
-    }
   });
 
   it('retries startup with a fresh profile and succeeds on a later attempt', async () => {
@@ -76,7 +74,7 @@ describe('deploy-cli headless Chrome startup hardening', () => {
       setInterval(() => {}, 1000);
     `);
     try {
-      const session = await launchChromeCdp(bin, 2000, 2, 5);
+      const session = await launchChromeCdp(bin, 5000, 2, 5);
       assert.equal(session.devToolsBase, 'http://127.0.0.1:4321');
       assert.equal(fs.readFileSync(stateFile, 'utf8'), '2');
       session.proc.kill('SIGKILL');

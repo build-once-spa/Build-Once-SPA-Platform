@@ -30,6 +30,7 @@ export const buildFirebaseDeployJobLines = (
 
   return [
     '  deploy-firebase:',
+    '    name: Firebase',
     '    needs: build-and-verify',
     "    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !(github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) && (always() && (needs.build-and-verify.result == 'success' || (github.event_name == 'pull_request' && github.event.action == 'closed'))) }}",
     `    uses: ${fb.reusableRef ?? DEFAULT_SCAFFOLD_REFS.firebaseDeploy}`,
@@ -70,6 +71,7 @@ export const buildPagesDeployJobsLines = (
 
   const lines: string[] = [
     '  deploy-pages:',
+    '    name: GitHub Pages',
     '    needs: build-and-verify',
     "    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
     `    uses: ${pages.reusableRef ?? DEFAULT_SCAFFOLD_REFS.staticDeploy}`,
@@ -85,6 +87,7 @@ export const buildPagesDeployJobsLines = (
     lines.push(
       '',
       `  ${pages.postDeployJobName ?? 'post-pages-sync'}:`,
+      '    name: Domain Sync',
       '    needs: deploy-pages',
       "    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'",
       '    runs-on: ubuntu-latest',

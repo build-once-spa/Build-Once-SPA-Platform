@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { DEFAULT_STRUCTURE_CONFIG } from '#config/defaults/lintDefaults.ts';
-import { checkWorkflowHygiene } from '../workflowHygieneCheck.ts';
+import { checkWorkflowHygiene, checkWorkflowHygieneWarnings } from '../workflowHygieneCheck.ts';
 
 describe('checkWorkflowHygiene', () => {
   it('flags duplicate test chains, redundant npm run build alongside shared-build, long names, and sha/artifact job names', () => {
@@ -72,6 +72,45 @@ describe('checkWorkflowHygiene', () => {
       ].join('\n'));
 
       assert.deepEqual(checkWorkflowHygiene(dir, new Set(), DEFAULT_STRUCTURE_CONFIG), []);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('warns on caller==callee <X> / <X> job-name stutters without failing checkWorkflowHygiene', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-wf-stutter-'));
+    try {
+      const wfDir = path.join(dir, '.github/workflows');
+      fs.mkdirSync(wfDir, { recursive: true });
+      fs.writeFileSync(path.join(wfDir, 'reusable-shared-build.yml'), [
+        'name: Reusable Build',
+        'on:',
+        '  workflow_call:',
+        'jobs:',
+        '  build:',
+        '    name: Build',
+        '    runs-on: ubuntu-latest',
+      ].join('\n'));
+      fs.writeFileSync(path.join(wfDir, 'ci.yml'), [
+        'name: CI',
+        'jobs:',
+        '  shared-build:',
+        '    name: Build',
+        '    uses: ./.github/workflows/reusable-shared-build.yml',
+      ].join('\n'));
+      fs.writeFileSync(path.join(wfDir, 'ci-clean.yml'), [
+        'name: CI Clean',
+        'jobs:',
+        '  demos-build:',
+        '    name: Demos',
+        '    uses: ./.github/workflows/reusable-shared-build.yml',
+      ].join('\n'));
+
+      assert.deepEqual(checkWorkflowHygiene(dir, new Set(), DEFAULT_STRUCTURE_CONFIG), []);
+      const warnings = checkWorkflowHygieneWarnings(dir, new Set(), DEFAULT_STRUCTURE_CONFIG);
+      assert.equal(warnings.length, 1);
+      assert.match(warnings[0] ?? '', /shared-build.*Build \/ Build.*stutter/);
+      assert.deepEqual(checkWorkflowHygieneWarnings(dir, new Set(['.github/workflows/ci.yml']), DEFAULT_STRUCTURE_CONFIG), []);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

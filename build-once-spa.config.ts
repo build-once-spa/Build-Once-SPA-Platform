@@ -9,6 +9,7 @@ const ISOLATED_UNIT_TESTS = [
   'packages/client-router/src/__tests__/browserRuntime.test.ts',
   'packages/client-router/src/__tests__/browserWindow.test.ts',
   'packages/client-router/src/__tests__/createClientRouter.test.ts',
+  'packages/deploy-cli/src/__tests__/chromeStartup.test.ts',
   'packages/deploy-cli/src/__tests__/deployCli.test.ts',
   'packages/deploy-cli/src/__tests__/verifyDeployment.test.ts',
   'packages/deploy-cli/src/browser/__tests__/chromeCdpRunner.test.ts',
