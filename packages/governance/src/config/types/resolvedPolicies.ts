@@ -82,6 +82,7 @@ export interface ResolvedChangesetPolicyConfig {
 /** Fully normalized `aiContext` configuration settings. */
 export interface ResolvedAiContextConfig {
   readonly extends: readonly string[];
+  readonly dedupeInheritedCore?: boolean;
   readonly sourceDir: string;
   readonly coreFile: string;
   readonly modulesDir: string;

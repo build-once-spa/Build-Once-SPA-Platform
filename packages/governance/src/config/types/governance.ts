@@ -96,6 +96,8 @@ export interface AiContextHandoffConfig {
 export interface AiContextConfig {
   /** Ordered base context pack directories (relative to repo root or absolute) layered beneath local sources. */
   readonly extends?: readonly string[];
+  /** When true, omit inherited parent `core.md` prose in child overlays and emit a 1-line `extends` pin. */
+  readonly dedupeInheritedCore?: boolean;
   readonly sourceDir?: string;
   readonly coreFile?: string;
   readonly modulesDir?: string;

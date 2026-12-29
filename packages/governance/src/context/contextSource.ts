@@ -125,7 +125,9 @@ export const loadExtendedContextSources = (rootDir: string, settings: AiContextS
   }
 
   return {
-    sources: composeContextSources(extended.packs, local, ruleRegistry, extendedRuleRegistries),
+    sources: composeContextSources(extended.packs, local, ruleRegistry, extendedRuleRegistries, {
+      dedupeInheritedCore: Boolean(settings.dedupeInheritedCore),
+    }),
     findings: extended.findings,
   };
 };

@@ -24,10 +24,15 @@ export type ContextRulePatch =
   | { readonly op: 'override'; readonly id: string; readonly changes: Partial<Omit<ContextRuleRecord, 'id'>> }
   | { readonly op: 'disable'; readonly id: string; readonly reason?: string };
 
+/** L0 rule digest rendering format: flat bullet list or 2-tier cue-grouped index. */
+export type AiContextRuleDigestFormat = 'list' | 'cue-index';
+
 /** Optional rule-symbol registry + L0 digest settings for agent rules. */
 export interface AiContextRuleDigestConfig {
   readonly enabled?: boolean;
   readonly verbatimIds?: readonly string[];
+  readonly format?: AiContextRuleDigestFormat;
+  readonly mustOnlyIds?: boolean;
 }
 
 /** Composable rule registry configuration supporting `extends` base packs and injectable `patches`. */
@@ -48,6 +53,8 @@ export interface ResolvedAiContextRulesConfig {
   readonly digest: {
     readonly enabled: boolean;
     readonly verbatimIds: readonly string[];
+    readonly format?: AiContextRuleDigestFormat;
+    readonly mustOnlyIds?: boolean;
   };
 }
 

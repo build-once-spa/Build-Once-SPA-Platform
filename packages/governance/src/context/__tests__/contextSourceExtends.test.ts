@@ -32,6 +32,17 @@ describe('contextSourceExtends', () => {
       );
       assert.match(composed.core, /# Base\n\n# Local/);
       assert.deepEqual(composed.modules.map((m) => m.name), ['a', 'b']);
+
+      const deduped = composeContextSources(
+        res.packs,
+        { dir, core: '# Base\n\n# Local', modules: [], environment: [] },
+        undefined,
+        [],
+        { dedupeInheritedCore: true },
+      );
+      assert.match(deduped.core, /<!-- extends: base \(core deduped\) -->/);
+      assert.doesNotMatch(deduped.core, /# Base/);
+      assert.match(deduped.core, /# Local/);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

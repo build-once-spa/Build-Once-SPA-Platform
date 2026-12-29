@@ -12,6 +12,7 @@ import {
 import { delegateContextSkillsSync } from '../contextInstallController.ts';
 import { measureL0Bytes, resolveProfileReports } from '../contextProfileHelper.ts';
 import { handleHandoffArtifactAction } from '../handoffArtifactAction.ts';
+import { handleHandoffCompactAction } from './contextHandoffCompactAction.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 
 type LoadedGovernance = Awaited<ReturnType<AgenticCliEvent['services']['loadGovernanceConfig']>>;
@@ -123,6 +124,7 @@ export const handleContextLifecycleSubcommand = async (options: {
 
   const artifactAction = handleHandoffArtifactAction(event, rootDir, text, loaded.config.workLog);
   if (artifactAction !== null) return artifactAction;
+  if (Boolean(event.flags['compact'])) return handleHandoffCompactAction(event, rootDir, settings, dryRun, text);
 
   const notesFlag = getOptionalFlag(event.flags, 'notes');
   const notesPath = notesFlag ? path.resolve(rootDir, notesFlag) : undefined;

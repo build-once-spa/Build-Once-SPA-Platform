@@ -14,6 +14,7 @@ import {
   mergeRegistrySource,
 } from './contextRuleChecks.ts';
 import { applyRulePatches } from './contextRuleMerge.ts';
+import { renderCueIndexDigest } from './contextRuleDigestFormat.ts';
 
 /** Evaluates base + local rule registries and consumer patches against context sources. */
 export const evaluateRuleRegistry = (
@@ -75,6 +76,12 @@ export const renderRuleDigest = (sources: ContextSources, rules?: AiContextSetti
   if (selected.length === 0) return '';
 
   const registryDesc = rules.registryPath ? `(\`${rules.registryPath}\`)` : '(composed base + overlay registries)';
+  if (rules.digest.format === 'cue-index') {
+    return renderCueIndexDigest(selected, rules.scope, registryDesc, {
+      ...(rules.digest.mustOnlyIds === undefined ? {} : { mustOnlyIds: rules.digest.mustOnlyIds }),
+    });
+  }
+
   const lines = [
     `## Rule digest (${rules.scope}; resolve before acting)`,
     '',

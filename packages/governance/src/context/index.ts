@@ -2,6 +2,13 @@
  * Portable AI context exports.
  * @deprecated Moved to `@build-once-spa/agentic`; scheduled for removal in `@build-once-spa/governance@0.2.0` (`RFC-001 §7.4`).
  */
+export { compileBaseContextFromManifest } from './compileBaseContext.ts';
+export type {
+  CompileBaseContextOptions,
+  CompileBaseContextResult,
+  RfcManifestInput,
+  RfcManifestRuleInput,
+} from './compileBaseContext.ts';
 export { checkContext } from './contextCheck.ts';
 export type { ContextCheckInput, ContextCheckResult } from './contextCheck.ts';
 export {
@@ -16,6 +23,8 @@ export {
   parseHandoffNotes,
   writeHandoff,
 } from './contextHandoff.ts';
+export { compactHandoffLedger } from './contextHandoffCompact.ts';
+export type { CompactHandoffResult } from './contextHandoffCompact.ts';
 export { defaultHandoffProbe } from './contextHandoffProbe.ts';
 export type { HandoffPr, HandoffProbe } from './contextHandoffProbe.ts';
 export { initContext } from './contextInit.ts';

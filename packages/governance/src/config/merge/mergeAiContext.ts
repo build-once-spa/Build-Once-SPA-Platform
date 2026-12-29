@@ -23,13 +23,20 @@ const mergeRules = (
   const hasRegistrySource = registryPath !== undefined || extended.length > 0 || patches.length > 0;
   const enabled = override.digest?.enabled ?? (hasRegistrySource ? true : base.digest.enabled);
   const verbatimIds = override.digest?.verbatimIds ? [...override.digest.verbatimIds] : base.digest.verbatimIds;
+  const format = override.digest?.format ?? base.digest.format;
+  const mustOnlyIds = override.digest?.mustOnlyIds ?? base.digest.mustOnlyIds;
 
   return {
     ...(extended.length === 0 ? {} : { extends: extended }),
     ...(registryPath === undefined ? {} : { registryPath }),
     ...(patches.length === 0 ? {} : { patches }),
     scope,
-    digest: { enabled, verbatimIds },
+    digest: {
+      enabled,
+      verbatimIds,
+      ...(format === undefined ? {} : { format }),
+      ...(mustOnlyIds === undefined ? {} : { mustOnlyIds }),
+    },
   };
 };
 
@@ -43,8 +50,11 @@ export const mergeAiContext = (
   const manifestPath = override.rfc?.manifestPath ?? base.rfc.manifestPath;
   const ref = override.rfc?.ref ?? base.rfc.ref;
 
+  const dedupeInheritedCore = override.dedupeInheritedCore ?? base.dedupeInheritedCore;
+
   return {
     extends: override.extends ? [...override.extends] : base.extends,
+    ...(dedupeInheritedCore === undefined ? {} : { dedupeInheritedCore }),
     sourceDir: override.sourceDir ?? base.sourceDir,
     coreFile: override.coreFile ?? base.coreFile,
     modulesDir: override.modulesDir ?? base.modulesDir,
