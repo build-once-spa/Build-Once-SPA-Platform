@@ -2,17 +2,42 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { renderBuildOnceDeliveryWorkflow } from './buildOnceDeliveryWorkflow.ts';
+import { renderPrPolicyWorkflow } from './prPolicyWorkflow.ts';
 import { renderPrTemplate } from './prTemplate.ts';
 import { renderPreviewCleanupWorkflow } from './previewCleanupWorkflow.ts';
 import { renderNpmPublishWorkflow, renderRfcComplianceWorkflow } from './rfcAndPublishWorkflows.ts';
+import type { RepoPrPolicyScaffoldConfig } from './types/delivery.ts';
 import type {
   PlannedScaffoldFile,
   RepoScaffoldCheckReport,
   RepoScaffoldSyncReport,
+  RepoWorkflowsScaffoldConfig,
   ScaffoldDriftItem,
 } from './types/scaffold.ts';
 import { renderVerifyWorkflow } from './verifyWorkflow.ts';
 import { renderMergeGateWorkflow, renderTicketSyncWorkflow } from './workflows.ts';
+
+const resolvePrPolicyConfig = (wf: RepoWorkflowsScaffoldConfig | undefined): RepoPrPolicyScaffoldConfig => {
+  const source = wf?.buildOnceDelivery?.enabled !== false ? wf?.buildOnceDelivery : wf?.mergeGate;
+  const reusableRef = wf?.prPolicy?.reusableRef ?? wf?.buildOnceDelivery?.mergeGateRef ?? wf?.mergeGate?.reusableRef;
+  const configPath = wf?.prPolicy?.configPath ?? source?.configPath;
+
+  const nodeVersionFile = wf?.prPolicy?.nodeVersionFile ?? source?.nodeVersionFile;
+  const nodeVersion = wf?.prPolicy?.nodeVersion ?? source?.nodeVersion;
+  const runInstall = wf?.prPolicy?.runInstall ?? source?.runInstall;
+  const requireTicket = wf?.prPolicy?.requireTicket ?? source?.requireTicket;
+  const govCli = wf?.prPolicy?.govCli ?? source?.govCli;
+
+  return {
+    ...(reusableRef !== undefined ? { reusableRef } : {}),
+    ...(configPath !== undefined ? { configPath } : {}),
+    ...(nodeVersionFile !== undefined ? { nodeVersionFile } : {}),
+    ...(nodeVersion !== undefined ? { nodeVersion } : {}),
+    ...(runInstall !== undefined ? { runInstall } : {}),
+    ...(requireTicket !== undefined ? { requireTicket } : {}),
+    ...(govCli !== undefined ? { govCli } : {}),
+  };
+};
 
 /** Plans all enabled generated workflows and PR templates from resolved governance config. */
 export function planRepoScaffolds(config: ResolvedGovernanceConfig): PlannedScaffoldFile[] {
@@ -25,6 +50,16 @@ export function planRepoScaffolds(config: ResolvedGovernanceConfig): PlannedScaf
   if (wf?.mergeGate && wf.mergeGate.enabled !== false) {
     add('merge-gate', wf.mergeGate.path ?? '.github/workflows/pr-merge-gate.yml', renderMergeGateWorkflow(wf.mergeGate));
   }
+
+  const shouldEmitPrPolicy =
+    wf?.prPolicy?.enabled !== false
+    && (Boolean(wf?.prPolicy)
+      || (wf?.buildOnceDelivery !== undefined && wf.buildOnceDelivery.enabled !== false)
+      || (wf?.mergeGate !== undefined && wf.mergeGate.enabled !== false && wf.mergeGate.runPrGate !== false));
+  if (shouldEmitPrPolicy) {
+    add('pr-policy', wf?.prPolicy?.path ?? '.github/workflows/pr-policy.yml', renderPrPolicyWorkflow(resolvePrPolicyConfig(wf)));
+  }
+
   if (wf?.ticketSync && wf.ticketSync.enabled !== false) {
     add('ticket-sync', wf.ticketSync.path ?? '.github/workflows/ticket-sync.yml', renderTicketSyncWorkflow(wf.ticketSync));
   }

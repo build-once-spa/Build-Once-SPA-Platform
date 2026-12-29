@@ -1,3 +1,16 @@
+/** Configuration for generating `.github/workflows/pr-policy.yml`. */
+export interface RepoPrPolicyScaffoldConfig {
+  readonly enabled?: boolean;
+  readonly path?: string;
+  readonly reusableRef?: string;
+  readonly configPath?: string;
+  readonly nodeVersionFile?: string;
+  readonly nodeVersion?: string;
+  readonly runInstall?: boolean;
+  readonly requireTicket?: boolean;
+  readonly govCli?: string;
+}
+
 /** Configuration for generating `.github/workflows/rfc-compliance.yml`. */
 export interface RepoRfcComplianceScaffoldConfig {
   readonly enabled?: boolean;

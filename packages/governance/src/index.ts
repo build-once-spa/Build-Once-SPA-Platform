@@ -100,12 +100,13 @@ export { renderBuildOnceDeliveryWorkflow } from './scaffolds/buildOnceDeliveryWo
 export { DEFAULT_DOC_BUDGET_CONFIG } from './scaffolds/defaults.ts';
 export { countMarkdownWords, evaluateDocBudget } from './scaffolds/docBudget.ts';
 export { renderPreviewCleanupWorkflow, validatePreviewCleanupConcurrency } from './scaffolds/previewCleanupWorkflow.ts';
+export { renderPrPolicyWorkflow } from './scaffolds/prPolicyWorkflow.ts';
 export { renderPrTemplate } from './scaffolds/prTemplate.ts';
 export { checkRepoScaffolds, planRepoScaffolds, syncRepoScaffolds } from './scaffolds/repoSync.ts';
 export { renderNpmPublishWorkflow, renderRfcComplianceWorkflow } from './scaffolds/rfcAndPublishWorkflows.ts';
 export type {
   RepoBuildOnceDeliveryScaffoldConfig, RepoBuildOnceFirebaseTarget, RepoBuildOncePagesTarget,
-  RepoNpmPublishScaffoldConfig, RepoRfcComplianceScaffoldConfig,
+  RepoNpmPublishScaffoldConfig, RepoPrPolicyScaffoldConfig, RepoRfcComplianceScaffoldConfig,
 } from './scaffolds/types/delivery.ts';
 export type {
   DocBudgetConfig, DocBudgetReport, DocBudgetViolation, PlannedScaffoldFile, RepoMergeGateScaffoldConfig,

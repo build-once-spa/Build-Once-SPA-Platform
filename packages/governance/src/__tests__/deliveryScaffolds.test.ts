@@ -63,12 +63,21 @@ describe('delivery, rfc-compliance, and npm-publish repo scaffolds', () => {
       const planned = planRepoScaffolds(cfg);
       assert.deepEqual(
         planned.map((p) => p.kind),
-        ['merge-gate', 'rfc-compliance', 'npm-publish', 'build-once-delivery'],
+        ['merge-gate', 'pr-policy', 'rfc-compliance', 'npm-publish', 'build-once-delivery'],
       );
 
       const mergeGate = planned.find((p) => p.kind === 'merge-gate')?.content ?? '';
       assert.ok(mergeGate.includes("parallel-check-scripts: 'typecheck lint quality:check'"));
       assert.ok(mergeGate.includes("upload-artifact-name: 'dist-${{ github.sha }}'"));
+      assert.ok(mergeGate.includes('run-pr-gate: false'));
+      assert.ok(mergeGate.includes('types: [opened, synchronize, reopened, ready_for_review]'));
+
+      const prPolicy = planned.find((p) => p.kind === 'pr-policy')?.content ?? '';
+      assert.match(prPolicy, /^name: PR Policy$/m);
+      assert.ok(prPolicy.includes('types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled]'));
+      assert.ok(prPolicy.includes('pr-policy-gate:'));
+      assert.ok(prPolicy.includes('run-pr-gate: true'));
+      assert.ok(prPolicy.includes('run-quality-check: false'));
 
       const rfc = planned.find((p) => p.kind === 'rfc-compliance')?.content ?? '';
       assert.ok(rfc.includes('reusable-rfc-compliance.yml@main'));
@@ -84,13 +93,13 @@ describe('delivery, rfc-compliance, and npm-publish repo scaffolds', () => {
       assert.ok(delivery.includes("upload-artifact-name: spa-dist-${{ github.sha }}"));
       assert.ok(delivery.includes('artifact-name: spa-dist-${{ github.sha }}'));
       assert.ok(delivery.includes('needs: build-and-verify'));
-      assert.ok(delivery.includes('pr-policy-gate:'));
+      assert.equal(delivery.includes('pr-policy-gate:'), false);
       assert.ok(delivery.includes('sync-root-domain:'));
-      assert.ok(delivery.includes('types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed]'));
+      assert.ok(delivery.includes('types: [opened, synchronize, reopened, ready_for_review, closed]'));
       assert.equal(delivery.includes('meta-pr-'), false);
 
       const syncRes = syncRepoScaffolds(dir, cfg);
-      assert.equal(syncRes.written.length, 4);
+      assert.equal(syncRes.written.length, 5);
       assert.equal(checkRepoScaffolds(dir, cfg).ok, true);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

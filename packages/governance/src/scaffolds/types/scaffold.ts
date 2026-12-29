@@ -1,6 +1,7 @@
 import type {
   RepoBuildOnceDeliveryScaffoldConfig,
   RepoNpmPublishScaffoldConfig,
+  RepoPrPolicyScaffoldConfig,
   RepoRfcComplianceScaffoldConfig,
 } from './delivery.ts';
 
@@ -70,6 +71,7 @@ export interface RepoPreviewCleanupScaffoldConfig {
 /** Workflow scaffold specifications configured under `repoScaffolds.workflows`. */
 export interface RepoWorkflowsScaffoldConfig {
   readonly mergeGate?: RepoMergeGateScaffoldConfig;
+  readonly prPolicy?: RepoPrPolicyScaffoldConfig;
   readonly ticketSync?: RepoTicketSyncScaffoldConfig;
   readonly verify?: RepoVerifyWorkflowScaffoldConfig;
   readonly previewCleanup?: RepoPreviewCleanupScaffoldConfig;
@@ -102,7 +104,7 @@ export interface RepoScaffoldsConfig {
 /** One planned generated repository scaffold file. */
 export interface PlannedScaffoldFile {
   readonly kind:
-    | 'merge-gate' | 'ticket-sync' | 'verify' | 'preview-cleanup'
+    | 'merge-gate' | 'pr-policy' | 'ticket-sync' | 'verify' | 'preview-cleanup'
     | 'rfc-compliance' | 'npm-publish' | 'build-once-delivery' | 'pr-template';
   readonly path: string;
   readonly content: string;

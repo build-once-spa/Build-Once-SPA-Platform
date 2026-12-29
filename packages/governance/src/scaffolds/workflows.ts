@@ -41,7 +41,7 @@ export function renderMergeGateWorkflow(cfg: RepoMergeGateScaffoldConfig): strin
     ['upload-artifact-path', cfg.uploadArtifactPath, true],
     ['upload-artifact-retention-days', cfg.uploadArtifactRetentionDays, false],
     ['run-quality-check', cfg.runQualityCheck, false],
-    ['run-pr-gate', cfg.runPrGate, false],
+    ['run-pr-gate', cfg.runPrGate !== false ? false : cfg.runPrGate, false],
     ['require-ticket', cfg.requireTicket, false],
   ];
 
@@ -58,7 +58,7 @@ export function renderMergeGateWorkflow(cfg: RepoMergeGateScaffoldConfig): strin
     'on:',
     '  pull_request:',
     '    branches: [main]',
-    '    types: [opened, synchronize, reopened, edited, labeled, unlabeled]',
+    '    types: [opened, synchronize, reopened, ready_for_review]',
     '  push:',
     '    branches: [main]',
     '',
