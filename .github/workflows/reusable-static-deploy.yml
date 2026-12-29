@@ -74,7 +74,7 @@ on:
       gov-cli:
         description: Command prefix invoking @build-once-spa/governance CLI for optional delivery lifecycle updates
         type: string
-        default: npx --yes @build-once-spa/governance@0.18.0
+        default: npx --yes @build-once-spa/governance@0.34.0
     outputs:
       page-url:
         description: Deployed static origin URL (GitHub Pages page_url when platform is github-pages)

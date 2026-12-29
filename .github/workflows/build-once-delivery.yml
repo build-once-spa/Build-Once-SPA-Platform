@@ -128,7 +128,7 @@ jobs:
       dist-dir: examples/clinical-portal/dist
       channel-id: ${{ format('pr-{0}', github.event.pull_request.number) }}
       deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
-      gov-cli: npx --yes @build-once-spa/governance@0.24.0
+      gov-cli: npx --yes @build-once-spa/governance@0.34.0
       verify-expect-selector: '[role="tablist"]'
       verify-subpaths: defense,finance,bio
       verify-ignore-url-pattern: /assets/clinical-portal.js,/assets/mission-console.js,/assets/pnl-explorer.js,/assets/bio-imaging.js
@@ -145,7 +145,7 @@ jobs:
       dist-dir: examples/clinical-portal/dist
       channel-id: live
       deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
-      gov-cli: npx --yes @build-once-spa/governance@0.24.0
+      gov-cli: npx --yes @build-once-spa/governance@0.34.0
       verify-expect-selector: '[role="tablist"]'
       verify-subpaths: defense,finance,bio
       verify-ignore-url-pattern: /assets/clinical-portal.js,/assets/mission-console.js,/assets/pnl-explorer.js,/assets/bio-imaging.js
@@ -165,5 +165,5 @@ jobs:
       verify-subpaths: defense,finance,bio
       verify-ignore-url-pattern: /assets/clinical-portal.js,/assets/mission-console.js,/assets/pnl-explorer.js,/assets/bio-imaging.js
       deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
-      gov-cli: npx --yes @build-once-spa/governance@0.24.0
+      gov-cli: npx --yes @build-once-spa/governance@0.34.0
     secrets: inherit

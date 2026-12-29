@@ -23,5 +23,5 @@ jobs:
       delivery-event: ${{ github.event.action == 'closed' && 'pr-merged' || 'pr-opened' }}
       source-text: ${{ format('{0}\n{1}', github.event.pull_request.title, github.event.pull_request.body) }}
       commit-sha: ${{ github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha }}
-      gov-cli: npx --yes @build-once-spa/governance@0.20.0
+      gov-cli: npx --yes @build-once-spa/governance@0.34.0
     secrets: inherit
