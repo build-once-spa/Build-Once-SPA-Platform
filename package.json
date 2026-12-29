@@ -67,7 +67,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@openwebclient/ui-chrome": "^0.1.1",
-    "@openwebclient/ui-tokens": "^0.1.2"
+    "@openwebclient/ui-chrome": "^0.1.5",
+    "@openwebclient/ui-tokens": "^0.1.5"
   }
 }

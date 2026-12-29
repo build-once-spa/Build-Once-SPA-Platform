@@ -1,9 +1,11 @@
 import { createClientRouter } from '@build-once-spa/client-router';
 import {
   CLINICAL_GLOSSARY,
+  DEMO_CINEMA_TOKEN_STYLES,
   applyDemoTheme,
   attachDemoGlossary,
   bindContainerDisplayMatrix,
+  bindDemoDevToolsDock,
   bindDemoThemeToggle,
   bindGuidedTourBar,
   bindInPageSectionNav,
@@ -44,6 +46,7 @@ const buildPortalRoutes = (): ReadonlyArray<{ readonly path: string; readonly vi
 export const mountClinicalPortal = (rootEl: HTMLElement | null): void => {
   if (!rootEl) return;
 
+  ensureHeadStylesheet('demo-cinema-tokens', DEMO_CINEMA_TOKEN_STYLES);
   ensureHeadStylesheet('clinical-portal-styles', CLINICAL_PORTAL_STYLES);
   applyDemoTheme(resolveInitialDemoTheme());
 
@@ -66,6 +69,7 @@ export const mountClinicalPortal = (rootEl: HTMLElement | null): void => {
   let pendingFocusSelector = '';
   let cleanupDrawer: () => void = () => {};
   let cleanupDogfood: () => void = () => {};
+  let cleanupDevTools: () => void = () => {};
   let cleanupTheme: () => void = () => {};
 
   let networkProof: LiveNetworkProof = createInitialPortalProof(realBasePath);
@@ -78,6 +82,7 @@ export const mountClinicalPortal = (rootEl: HTMLElement | null): void => {
   const render = (): void => {
     cleanupDrawer();
     cleanupDogfood();
+    cleanupDevTools();
     cleanupTheme();
 
     const browserPathname = router.getCurrent().href ?? buildLiveBrowserPath(realBasePath, state.activeMount.mountPrefix);
@@ -119,6 +124,7 @@ export const mountClinicalPortal = (rootEl: HTMLElement | null): void => {
 
     cleanupDrawer = bindMobileDrawer(rootEl);
     cleanupDogfood = bindLayoutDogfoodDrawer(rootEl, displayCtrl, dogfood, render);
+    cleanupDevTools = bindDemoDevToolsDock(rootEl, { appLabel: 'Clinical Portal', route: state.activeMount.mountPrefix });
     cleanupTheme = bindDemoThemeToggle(rootEl);
 
     if (pendingFocusSelector) {

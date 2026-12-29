@@ -10,6 +10,8 @@ export const DEFAULT_HARNESS_LOAD_MATRIX: readonly HarnessLoadContract[] = [
     loadOrder: ['~/.config/opencode/AGENTS.md', '<workspace>/AGENTS.md'],
     singleLoadNotes: 'Remove legacy workspace opencode.json instructions bridge after global install is verified.',
     introspectionHint: 'opencode debug config',
+    recommendedDigestFormat: 'cue-index',
+    supportsDedupeInheritedCore: true,
   },
   {
     harness: 'codex',
@@ -18,6 +20,8 @@ export const DEFAULT_HARNESS_LOAD_MATRIX: readonly HarnessLoadContract[] = [
     workspacePaths: ['AGENTS.md'],
     loadOrder: ['~/.codex/AGENTS.md', '<workspace>/AGENTS.md'],
     singleLoadNotes: 'Codex reads global ~/.codex/AGENTS.md then repository AGENTS.md.',
+    recommendedDigestFormat: 'cue-index',
+    supportsDedupeInheritedCore: true,
   },
   {
     harness: 'gemini',
@@ -26,6 +30,8 @@ export const DEFAULT_HARNESS_LOAD_MATRIX: readonly HarnessLoadContract[] = [
     workspacePaths: ['GEMINI.md'],
     loadOrder: ['~/.gemini/GEMINI.md', '<workspace>/GEMINI.md'],
     singleLoadNotes: 'Gemini CLI and Antigravity load ~/.gemini/GEMINI.md plus workspace GEMINI.md.',
+    recommendedDigestFormat: 'cue-index',
+    supportsDedupeInheritedCore: true,
   },
   {
     harness: 'claude',
@@ -35,6 +41,8 @@ export const DEFAULT_HARNESS_LOAD_MATRIX: readonly HarnessLoadContract[] = [
     workspacePaths: ['CLAUDE.md'],
     loadOrder: ['~/.claude/CLAUDE.md (when ~/.claude exists)', '<workspace>/CLAUDE.md'],
     singleLoadNotes: 'Install skips ~/.claude/CLAUDE.md cleanly when ~/.claude is absent.',
+    recommendedDigestFormat: 'cue-index',
+    supportsDedupeInheritedCore: true,
   },
   {
     harness: 'cursor',
@@ -42,6 +50,8 @@ export const DEFAULT_HARNESS_LOAD_MATRIX: readonly HarnessLoadContract[] = [
     workspacePaths: ['.cursor/rules/core.mdc'],
     loadOrder: ['<workspace>/.cursor/rules/core.mdc'],
     singleLoadNotes: 'Workspace-only disposition; global rules remain unmanaged outside Cursor UI.',
+    recommendedDigestFormat: 'cue-index',
+    supportsDedupeInheritedCore: true,
   },
   {
     harness: 'copilot',
@@ -49,5 +59,7 @@ export const DEFAULT_HARNESS_LOAD_MATRIX: readonly HarnessLoadContract[] = [
     workspacePaths: ['.github/copilot-instructions.md'],
     loadOrder: ['<workspace>/.github/copilot-instructions.md'],
     singleLoadNotes: 'Workspace-only disposition; repository instructions are authoritative.',
+    recommendedDigestFormat: 'cue-index',
+    supportsDedupeInheritedCore: true,
   },
 ];

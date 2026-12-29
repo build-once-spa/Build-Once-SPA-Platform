@@ -2,12 +2,14 @@ import { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import { handleAgenticAuditTooling } from './handlers/auditAgentToolingController.ts';
 import { handleAgenticBudget } from './handlers/budgetController.ts';
 import { handleAgenticConfig } from './handlers/configController.ts';
+import { handleAgenticEval } from './handlers/evalController.ts';
 import { handleAgenticContext } from './contextController.ts';
 import { handleAgenticHandoff } from './handoffController.ts';
 import { handleAgenticHooks } from './handlers/hooksController.ts';
 import { handleAgenticMetrics } from './handlers/metricsController.ts';
 import { handleAgenticSkills } from './handlers/skillsController.ts';
 import { handleAgenticSubagents } from './handlers/subagentsController.ts';
+import { handleAgenticWorklogCheck } from './handlers/worklogCheckController.ts';
 import { handleAgenticObserve } from './observeController.ts';
 import { handleAgenticRoute } from './routeController.ts';
 import { handleAgenticToolFloor } from './toolFloorController.ts';
@@ -31,6 +33,8 @@ export const AGENTIC_CLI_USAGE = [
   '  route --role <planner|executor|mechanical> --data <public-oss|private-repo|restricted-local> [--min-freedom <0..1|F0..F3>] [--region <code|offline>] [--pools-json <json|file>] [--policy <file>] [--compact] [--json]',
   '  watch-checks --repo <owner/repo> --pr <N> [--fail-fast] [--compact] [--json]',
   '  audit-agent-tooling [--root <dir>] [--config <path>] [--format json|markdown] [--compact] [--dry-run] [--severity off|warn|enforce]',
+  '  eval [load-matrix|compliance|all] [--home <dir>] [--workspace <dir>] [--require-cue-index] [--require-dedupe-core] [--transcript <file>] [--harness <id>] [--model <id>] [--threshold <0..1>] [--registry <file>] [--compact] [--json]',
+  '  worklog-check --file <path> [--text <md>] [--mode strict|adaptive] [--require-checkpoint] [--require-prelude] [--expected-pr <csv>] [--compact] [--json]',
   '  metrics <capture [--root <path>] [--repo <path> ...] [--cmd "<script>"] [--dist-dir <path>] [--pack] [--json [<out.json>]] [--md [<out.md>]] | diff --before <before.json> --after <after.json> [--json [<out.json>]] [--md [<out.md>]]>',
   '  version | --version',
   '  help | --help',
@@ -70,31 +74,14 @@ export const createAgenticServices = (overrides: Partial<AgenticCliServices> = {
 
 type CommandHandler = (event: AgenticCliEvent) => Promise<AgenticCliResponse>;
 
+const staticRes = (rawText: string, message: string, data: Record<string, string>): CommandHandler =>
+  async () => ({ statusCode: 200, ok: true, rawText, body: { code: 200, type: 'OK', message, data } });
+
 const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
-  help: async () => ({
-    statusCode: 200,
-    ok: true,
-    rawText: AGENTIC_CLI_USAGE,
-    body: { code: 200, type: 'OK', message: 'Usage', data: { usage: AGENTIC_CLI_USAGE } },
-  }),
-  '--help': async () => ({
-    statusCode: 200,
-    ok: true,
-    rawText: AGENTIC_CLI_USAGE,
-    body: { code: 200, type: 'OK', message: 'Usage', data: { usage: AGENTIC_CLI_USAGE } },
-  }),
-  version: async () => ({
-    statusCode: 200,
-    ok: true,
-    rawText: AGENTIC_CLI_VERSION,
-    body: { code: 200, type: 'OK', message: 'Version', data: { version: AGENTIC_CLI_VERSION } },
-  }),
-  '--version': async () => ({
-    statusCode: 200,
-    ok: true,
-    rawText: AGENTIC_CLI_VERSION,
-    body: { code: 200, type: 'OK', message: 'Version', data: { version: AGENTIC_CLI_VERSION } },
-  }),
+  help: staticRes(AGENTIC_CLI_USAGE, 'Usage', { usage: AGENTIC_CLI_USAGE }),
+  '--help': staticRes(AGENTIC_CLI_USAGE, 'Usage', { usage: AGENTIC_CLI_USAGE }),
+  version: staticRes(AGENTIC_CLI_VERSION, 'Version', { version: AGENTIC_CLI_VERSION }),
+  '--version': staticRes(AGENTIC_CLI_VERSION, 'Version', { version: AGENTIC_CLI_VERSION }),
   budget: handleAgenticBudget,
   config: handleAgenticConfig,
   context: handleAgenticContext,
@@ -107,7 +94,9 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   route: handleAgenticRoute,
   'watch-checks': handleAgenticWatchChecks,
   'audit-agent-tooling': handleAgenticAuditTooling,
+  eval: handleAgenticEval,
   metrics: handleAgenticMetrics,
+  'worklog-check': handleAgenticWorklogCheck,
 };
 
 /** Dispatches a `build-once-agentic` CLI invocation and returns a structured response. */

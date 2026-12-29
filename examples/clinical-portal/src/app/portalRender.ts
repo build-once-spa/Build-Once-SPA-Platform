@@ -3,6 +3,7 @@ import {
   CLINICAL_PERSPECTIVES,
   createGuidedTourState,
   createInitialDogfoodState,
+  renderDemoDevToolsDock,
   renderDemoGlossaryPanel,
   renderGuidedTourBar,
   renderLayoutDogfoodDrawer,
@@ -108,5 +109,6 @@ export const renderClinicalPortalHtml = (vm: PortalViewModel): string => {
       )}
     </main>
     ${renderLayoutDogfoodDrawer(layout, dogfood)}
+    ${renderDemoDevToolsDock()}
   `;
 };

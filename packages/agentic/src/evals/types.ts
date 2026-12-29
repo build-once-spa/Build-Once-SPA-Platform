@@ -16,6 +16,8 @@ export interface HarnessLoadContract {
   readonly loadOrder: readonly string[];
   readonly singleLoadNotes: string;
   readonly introspectionHint?: string;
+  readonly recommendedDigestFormat?: 'cue-index' | 'list';
+  readonly supportsDedupeInheritedCore?: boolean;
 }
 
 /** Deterministic load-matrix check outcome for one harness. */
@@ -27,6 +29,8 @@ export interface HarnessLoadCheckResult {
   readonly bytesLoaded: number;
   readonly budgetBytes: number;
   readonly singleLoadVerified: boolean;
+  readonly cueIndexVerified?: boolean;
+  readonly dedupeInheritedCoreVerified?: boolean;
   readonly issues: readonly string[];
 }
 

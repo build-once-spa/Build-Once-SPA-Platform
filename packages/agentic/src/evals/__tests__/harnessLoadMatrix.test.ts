@@ -45,4 +45,52 @@ describe('harnessLoadMatrix', () => {
       fs.rmSync(base, { recursive: true, force: true });
     }
   });
+
+  it('enforces dedupeInheritedCore and cue-index digest format when requested', () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-matrix-cue-'));
+    const homeDir = path.join(base, 'home');
+    const workspaceDir = path.join(base, 'ws');
+    try {
+      const cueGlobal = '<!-- extends: base-context (core deduped) -->\n## Rule digest (global; cue-index, resolve before acting)\n';
+      const plainGlobal = '# Global Adapter plain list\n';
+      const cueCursor = '<!-- extends: base-context (core deduped) -->\n## Rule digest (workspace; cue-index)\n';
+      const cueCopilot = '<!-- extends: base-context (core deduped) -->\n## Rule digest (workspace; cue-index)\n';
+
+      for (const rel of ['.config/opencode/AGENTS.md', '.codex/AGENTS.md', '.gemini/GEMINI.md']) {
+        fs.mkdirSync(path.dirname(path.join(homeDir, rel)), { recursive: true });
+        fs.writeFileSync(path.join(homeDir, rel), cueGlobal, 'utf8');
+      }
+      fs.mkdirSync(path.join(workspaceDir, '.cursor/rules'), { recursive: true });
+      fs.mkdirSync(path.join(workspaceDir, '.github'), { recursive: true });
+      fs.writeFileSync(path.join(workspaceDir, '.cursor/rules/core.mdc'), cueCursor, 'utf8');
+      fs.writeFileSync(path.join(workspaceDir, '.github/copilot-instructions.md'), cueCopilot, 'utf8');
+
+      const okReport = evaluateHarnessLoadMatrix({
+        homeDir,
+        workspaceDir,
+        requireCueIndex: true,
+        requireDedupeInheritedCore: true,
+      });
+      assert.equal(okReport.ok, true);
+      assert.equal(
+        okReport.results.every((r) => r.checkedPaths.length === 0 || (r.cueIndexVerified === true && r.dedupeInheritedCoreVerified === true)),
+        true,
+      );
+
+      fs.writeFileSync(path.join(homeDir, '.codex/AGENTS.md'), plainGlobal, 'utf8');
+      const failReport = evaluateHarnessLoadMatrix({
+        homeDir,
+        workspaceDir,
+        requireCueIndex: true,
+        requireDedupeInheritedCore: true,
+      });
+      assert.equal(failReport.ok, false);
+      const codex = failReport.results.find((r) => r.harness === 'codex');
+      assert.equal(codex?.cueIndexVerified, false);
+      assert.equal(codex?.dedupeInheritedCoreVerified, false);
+      assert.equal(codex?.issues.length, 2);
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
+  });
 });

@@ -1,8 +1,10 @@
 import { createMissionRouter } from './missionRouter.ts';
 import {
+  DEMO_CINEMA_TOKEN_STYLES,
   applyDemoTheme,
   attachDemoGlossary,
   bindContainerDisplayMatrix,
+  bindDemoDevToolsDock,
   bindDemoThemeToggle,
   bindGuidedTourBar,
   bindInPageSectionNav,
@@ -36,6 +38,7 @@ import { MISSION_CONSOLE_STYLES } from './missionStyles.ts';
 export const mountMissionConsole = (rootEl: HTMLElement | null): void => {
   if (!rootEl) return;
 
+  ensureHeadStylesheet('demo-cinema-tokens', DEMO_CINEMA_TOKEN_STYLES);
   ensureHeadStylesheet('mission-console-styles', MISSION_CONSOLE_STYLES);
   applyDemoTheme(resolveInitialDemoTheme());
 
@@ -54,14 +57,16 @@ export const mountMissionConsole = (rootEl: HTMLElement | null): void => {
   let pendingFocusSelector = '';
   let cleanupDrawer: () => void = () => {};
   let cleanupDogfood: () => void = () => {};
+  let cleanupDevTools: () => void = () => {};
   let cleanupFmvHud: () => void = () => {};
   let cleanupTheme: () => void = () => {};
+
   let networkProof: MissionNetworkProof = createInitialMissionProof();
 
   const stopLoop = (): void => { if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId); rafId = 0; };
 
   const render = (): void => {
-    stopLoop(); cleanupDrawer(); cleanupDogfood(); cleanupFmvHud(); cleanupTheme();
+    stopLoop(); cleanupDrawer(); cleanupDogfood(); cleanupDevTools(); cleanupFmvHud(); cleanupTheme();
 
     rootEl.innerHTML = renderMissionConsoleHtml(buildMissionViewModel({
       state, realBasePath, networkProof, activeRole, rolePerspectiveOpen, layout: displayCtrl.getLayout(), dogfood, tour, router,
@@ -117,6 +122,7 @@ export const mountMissionConsole = (rootEl: HTMLElement | null): void => {
 
     cleanupDrawer = bindMissionDrawerAndEscape(rootEl);
     cleanupDogfood = bindLayoutDogfoodDrawer(rootEl, displayCtrl, dogfood, render);
+    cleanupDevTools = bindDemoDevToolsDock(rootEl, { appLabel: 'Mission Console', route: '/defense/' });
     cleanupTheme = bindDemoThemeToggle(rootEl);
     paintFrame();
 

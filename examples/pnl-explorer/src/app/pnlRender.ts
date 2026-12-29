@@ -2,6 +2,7 @@ import {
   FINANCE_GLOSSARY,
   FINANCE_PERSPECTIVES,
   createGuidedTourState,
+  renderDemoDevToolsDock,
   renderDemoGlossaryPanel,
   renderGuidedTourBar,
   renderLayoutDogfoodDrawer,
@@ -120,5 +121,6 @@ export const renderPnlExplorerHtml = (vm: PnlExplorerViewModel): string => {
       )}
     </main>
     ${renderLayoutDogfoodDrawer(vm.layout, vm.dogfood)}
+    ${renderDemoDevToolsDock()}
   `;
 };
