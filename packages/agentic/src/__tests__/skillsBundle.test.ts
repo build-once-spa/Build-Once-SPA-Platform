@@ -18,16 +18,13 @@ const EXPECTED_SKILLS = [
   'markdown-to-pdf-docs',
   'modular-web-components',
   'multilang-quality-review',
-  'npm-package-publish',
   'oss-docs-and-demos',
-  'rfc-001-audit',
   'serverless-service-hardening',
   'smart-tv-ux-and-focus',
-  'strict-ts-migration',
   'study-guide-rigor',
 ];
 
-test('bundles all 18 sanitized universal skills cleanly with alphabetical manifest parity', () => {
+test('bundles all 15 sanitized universal skills cleanly with alphabetical manifest parity', () => {
   const manifest = loadBundledSkillsManifest(AGENTIC_SKILLS_DIR);
   const skills = listBundledSkills(AGENTIC_SKILLS_DIR);
 
@@ -50,7 +47,7 @@ test('installBundledSkills supports dry-run, idempotent apply, and drift detecti
   const dry = installBundledSkills({ targetDir: dest, dryRun: true });
   assert.equal(dry.ok, true);
   assert.deepEqual(dry.installed, EXPECTED_SKILLS);
-  assert.equal(fs.existsSync(path.join(dest, 'rfc-001-audit', 'SKILL.md')), false);
+  assert.equal(fs.existsSync(path.join(dest, 'modular-web-components', 'SKILL.md')), false);
 
   const checkBefore = installBundledSkills({ targetDir: dest, check: true });
   assert.equal(checkBefore.ok, false);
@@ -64,8 +61,8 @@ test('installBundledSkills supports dry-run, idempotent apply, and drift detecti
   assert.equal(checkClean.ok, true);
   assert.deepEqual(checkClean.upToDate, EXPECTED_SKILLS);
 
-  fs.writeFileSync(path.join(dest, 'strict-ts-migration', 'SKILL.md'), '# drifted\n', 'utf8');
+  fs.writeFileSync(path.join(dest, 'study-guide-rigor', 'SKILL.md'), '# drifted\n', 'utf8');
   const checkDrift = installBundledSkills({ targetDir: dest, check: true });
   assert.equal(checkDrift.ok, false);
-  assert.deepEqual(checkDrift.drifted, ['strict-ts-migration']);
+  assert.deepEqual(checkDrift.drifted, ['study-guide-rigor']);
 });
