@@ -49,6 +49,7 @@ export const mergeAiContext = (
 
   const manifestPath = override.rfc?.manifestPath ?? base.rfc.manifestPath;
   const ref = override.rfc?.ref ?? base.rfc.ref;
+  const liveManifestSync = override.rfc?.liveManifestSync ?? base.rfc.liveManifestSync;
 
   const dedupeInheritedCore = override.dedupeInheritedCore ?? base.dedupeInheritedCore;
 
@@ -66,6 +67,7 @@ export const mergeAiContext = (
     rfc: {
       ...(manifestPath === undefined ? {} : { manifestPath }),
       ...(ref === undefined ? {} : { ref }),
+      ...(liveManifestSync === undefined ? {} : { liveManifestSync }),
     },
     handoff: {
       path: override.handoff?.path ?? base.handoff.path,

@@ -24,7 +24,7 @@ export const evaluateRuleRegistry = (
   if (rules === undefined) return { registry: null, findings: [] };
   const extendedList = rules.extends ?? [];
   const patchList = rules.patches ?? [];
-  const hasExtended = extendedList.length > 0;
+  const hasExtended = extendedList.length > 0 || (sources.extendedRuleRegistries?.length ?? 0) > 0;
   const hasPatches = patchList.length > 0;
   if (rules.registryPath === undefined && !hasExtended && !hasPatches) return { registry: null, findings: [] };
 
@@ -65,7 +65,7 @@ const tierRank = (tier: ContextRuleTier): number => {
 /** Renders the deterministic L0 rule digest (symbols + cues + contract) for the configured scope. */
 export const renderRuleDigest = (sources: ContextSources, rules?: AiContextSettings['rules']): string => {
   if (rules === undefined || !rules.digest.enabled) return '';
-  if (rules.registryPath === undefined && (rules.extends?.length ?? 0) === 0 && (rules.patches?.length ?? 0) === 0) return '';
+  if (rules.registryPath === undefined && (rules.extends?.length ?? 0) === 0 && (rules.patches?.length ?? 0) === 0 && (sources.extendedRuleRegistries?.length ?? 0) === 0) return '';
   const { registry } = evaluateRuleRegistry(sources, rules);
   if (registry === null) return '';
 

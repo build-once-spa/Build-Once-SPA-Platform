@@ -1,0 +1,103 @@
+name: Sync RFC Base Context
+
+on:
+  repository_dispatch:
+    types:
+      - rfc-manifest-released
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'RFC manifest tag (e.g. v2.61)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-pr:
+    name: Sync Base Context PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Mint GitHub App token
+        id: app-token
+        if: ${{ secrets.GOV_APP_ID != '' && secrets.GOV_APP_PRIVATE_KEY != '' }}
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.GOV_APP_ID }}
+          private-key: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+
+      - name: Install and build workspace
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+
+      - name: Download, verify SHA-256, and compile base-context
+        env:
+          PAYLOAD_TAG: ${{ github.event.client_payload.tag }}
+          PAYLOAD_URL: ${{ github.event.client_payload.manifest_url }}
+          PAYLOAD_SHA256: ${{ github.event.client_payload.sha256 }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${PAYLOAD_TAG:-$INPUT_TAG}"
+          if [ -z "$TAG" ]; then
+            echo "::error::Missing RFC tag in client_payload.tag or inputs.tag"
+            exit 1
+          fi
+          MANIFEST_URL="${PAYLOAD_URL:-https://raw.githubusercontent.com/bbcawodu/engineering-rfcs/${TAG}/rules/rfc-manifest.json}"
+          curl -fsSL "$MANIFEST_URL" -o /tmp/rfc-manifest.json
+          if [ -n "$PAYLOAD_SHA256" ]; then
+            ACTUAL_SHA256="$(sha256sum /tmp/rfc-manifest.json | awk '{print $1}')"
+            if [ "$ACTUAL_SHA256" != "$PAYLOAD_SHA256" ]; then
+              echo "::error::Manifest SHA-256 mismatch: expected $PAYLOAD_SHA256, got $ACTUAL_SHA256"
+              exit 1
+            fi
+          fi
+          node packages/agentic/dist/cli/main.js context compile-base \
+            --manifest /tmp/rfc-manifest.json \
+            --out packages/agentic/base-context
+          echo "RFC_TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: Check diff, generate changeset, and verify
+        id: diff-check
+        run: |
+          if [ -z "$(git status --porcelain packages/agentic/base-context)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "---" '"@build-once-spa/agentic": minor' "---" "" "Sync bundled base-context with engineering-rfcs ${RFC_TAG}." > ".changeset/rfc-sync-${RFC_TAG}.md"
+          npm run typecheck
+          npm run lint
+          npm test
+
+      - name: Open or update sync PR
+        if: steps.diff-check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="chore/rfc-sync-${RFC_TAG}"
+          git config user.name "build-once-bot[bot]"
+          git config user.email "build-once-bot[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add packages/agentic/base-context ".changeset/rfc-sync-${RFC_TAG}.md"
+          git commit -m "chore(agentic): sync base-context with engineering-rfcs ${RFC_TAG}"
+          git push -u origin "$BRANCH" --force-with-lease
+          EXISTING_PR="$(gh pr list --head "$BRANCH" --base main --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "chore(agentic): sync base-context with engineering-rfcs ${RFC_TAG}"
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore(agentic): sync base-context with engineering-rfcs ${RFC_TAG}" \
+              --body "Automated base-context sync from engineering-rfcs ${RFC_TAG}. Closes #527."
+          fi

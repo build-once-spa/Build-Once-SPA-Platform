@@ -75,6 +75,11 @@ const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /** Maps a formatted AST violation message to its manifest `astRule` identifier. */
+export const REGISTERED_AST_RULE_KEYS: ReadonlySet<string> = new Set(
+  AST_VIOLATION_RULES.map(([, ruleKey]) => ruleKey),
+);
+
+/** Maps a formatted AST violation message to its manifest `astRule` identifier. */
 export const classifyAstViolation = (violation: string): string | null => {
   for (const [needle, ruleKey] of AST_VIOLATION_RULES) {
     if (violation.includes(needle)) return ruleKey;

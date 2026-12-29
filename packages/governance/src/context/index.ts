@@ -27,6 +27,8 @@ export { compactHandoffLedger } from './contextHandoffCompact.ts';
 export type { CompactHandoffResult } from './contextHandoffCompact.ts';
 export { defaultHandoffProbe } from './contextHandoffProbe.ts';
 export type { HandoffPr, HandoffProbe } from './contextHandoffProbe.ts';
+export { compileRuleRegistryFromManifest, resolveLiveManifestForSync } from './rules/liveManifestSync.ts';
+export type { LiveManifestSyncOutcome } from './rules/liveManifestSync.ts';
 export { initContext } from './contextInit.ts';
 export type { ContextInitAction } from './contextInit.ts';
 export { checkRfcPinConsistency, pinFromManifest, resolveRfcPin } from './contextPins.ts';
