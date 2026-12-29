@@ -99,7 +99,11 @@ Schema-validated, secret-/PII-free prompt provenance contracts (`validateSemanti
 
 ### Hardened Superset & Single-Active-Profile Switching
 
-Consumer repositories can extend this package into a private, stricter superset using build-time composition (`aiContext.extends`, `aiContext.rules.extends + patches`, `aiContext.install`) while keeping `DataClassification` privacy boundaries (`RFC-004 §3.2`) intact. Run **one active profile at a time** for shared workstation paths and verify with `build-once-agentic context install --check`.
+Consumer repositories can extend this package into a private, stricter superset using build-time composition (`aiContext.extends`, `aiContext.rules.extends + patches`, `aiContext.install`) while keeping `DataClassification` privacy boundaries (`RFC-004 §3.2`) intact. Run **one active profile at a time** for shared workstation paths and verify with `build-once-agentic context install --check`. See [**Hardened Superset & Single-Active-Profile Switching →**](./docs/hardened-superset-profiles.md) for the complete sanitized `my-private-ai-context` config and switching runbook.
+
+### 5-Harness Subagent Adapters (`subagents sync|check`)
+
+Configure least-privilege `subagents` and `delegation` (`maxDepth: 1`, `canDelegate: false`, RFC-007 `resolveToolFloorProfile`, cycle detection, Zone 1 rejection) in `defineAgenticConfig`, then run `build-once-agentic subagents sync|check` to generate and drift-check `.agents/agents/<id>.md` (`agy`), `.opencode/agents/<id>.md` (V2 frontmatter), `.claude/agents/<id>.md`, `.codex/agents/<id>.toml`, and `.github/agents/<id>.agent.md` (`copilot`).
 
 ### Runbook Templates (`./templates`) & Workspace Schema (`./workspace`)
 

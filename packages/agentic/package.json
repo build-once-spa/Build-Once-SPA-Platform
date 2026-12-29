@@ -60,6 +60,11 @@
       "types": "./dist/skills/index.d.ts",
       "import": "./dist/skills/index.js"
     },
+    "./subagents": {
+      "@openclient/source": "./src/subagents/index.ts",
+      "types": "./dist/subagents/index.d.ts",
+      "import": "./dist/subagents/index.js"
+    },
     "./backlog": {
       "@openclient/source": "./src/backlog/index.ts",
       "types": "./dist/backlog/index.d.ts",

@@ -60,7 +60,7 @@ export interface SkillBootstrapResult { readonly ok: boolean; readonly dryRun: b
 export type SkillExposeScope = 'user' | 'project';
 export type SkillExposeMode = 'copy' | 'symlink';
 /** Options for exposing discovered skills to harness target directories. */
-export interface SkillExposeOptions extends SkillRegistryOptions { readonly harnesses?: readonly string[] | 'all'; readonly targetDir?: string; readonly projectDir?: string; readonly scope?: SkillExposeScope; readonly mode?: SkillExposeMode; readonly skills?: readonly string[]; readonly prune?: boolean; readonly dryRun?: boolean; readonly check?: boolean; readonly compatibilityContext?: SkillCompatibilityContext; }
+export interface SkillExposeOptions extends SkillRegistryOptions { readonly harnesses?: readonly string[] | 'all'; readonly targetDir?: string; readonly projectDir?: string; readonly scope?: SkillExposeScope; readonly mode?: SkillExposeMode; readonly skills?: readonly string[]; readonly prune?: boolean; readonly dryRun?: boolean; readonly check?: boolean; readonly includeSharedAgentsDir?: boolean; readonly compatibilityContext?: SkillCompatibilityContext; }
 /** Compatibility skip entry recorded when a skill does not match a target harness. */
 export interface SkillExposeSkipped { readonly name: string; readonly reasons: readonly string[]; }
 /** Per-harness or per-target exposure report. */

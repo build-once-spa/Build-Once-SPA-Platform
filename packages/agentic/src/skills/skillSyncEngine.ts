@@ -6,6 +6,7 @@ import { DEFAULT_HARNESS_CONFIG_REGISTRY } from '#agentic/harnessConfig/adapters
 import { assertMutableByActor, isProtectedHarnessSettingsPath, ProtectedHarnessSettingsError } from '#agentic/harnessConfig/protectedBoundary';
 import { DEFAULT_SKILL_PACK } from './defaults.ts';
 import { evaluateSkillCompatibility } from './frontmatter.ts';
+import { normalizeSkillsHarnessId } from './harnessSkills.ts';
 import { createSkillRegistry, resolveSkillStoreDir } from './skillRegistry.ts';
 import type { DiscoveredSkill, SkillBootstrapOptions, SkillBootstrapResult, SkillCommandRunner, SkillDoctorIssue, SkillDoctorReport, SkillExposeOptions, SkillExposeReport, SkillExposeScope, SkillExposeSkipped, SkillExposeTargetReport, SkillRegistryOptions, SkillSyncOptions, SkillSyncReport } from './types.ts';
 
@@ -27,8 +28,12 @@ const symlinkMatches = (dest: string, src: string): boolean => {
 const resolveTargets = (options: SkillExposeOptions, homeDir: string, projectDir: string) => {
   const scope: SkillExposeScope = options.scope ?? 'user';
   if (options.targetDir) return [{ harness: 'custom', targetDir: path.resolve(projectDir, options.targetDir), scope }];
+
   const reg = DEFAULT_HARNESS_CONFIG_REGISTRY;
-  const ids = !options.harnesses || options.harnesses === 'all' || (options.harnesses.length === 1 && options.harnesses[0] === 'all') ? reg.list().map((a) => a.descriptor.id) : options.harnesses;
+  const rawIds = !options.harnesses || options.harnesses === 'all' || (options.harnesses.length === 1 && options.harnesses[0] === 'all') ? reg.list().map((a) => a.descriptor.id) : options.harnesses;
+  const ids = [...new Set(rawIds.map((raw) => normalizeSkillsHarnessId(raw)))];
+  if (options.includeSharedAgentsDir !== false && !ids.includes('agents') && reg.has('agents')) ids.push('agents');
+
   return ids.map((id) => { const a = reg.get(id); if (!a) throw new Error(`Unknown harness "${id}". Supported harnesses: ${reg.list().map((x) => x.descriptor.id).join(', ')}.`); return { harness: a.descriptor.id, targetDir: scope === 'project' ? a.resolveProjectSkillsDir(projectDir) : a.resolveSkillsDir(homeDir), scope }; });
 };
 const exposeOneTarget = (target: { readonly harness: string; readonly targetDir: string; readonly scope: SkillExposeScope }, discovered: readonly DiscoveredSkill[], options: SkillExposeOptions): SkillExposeTargetReport => {
