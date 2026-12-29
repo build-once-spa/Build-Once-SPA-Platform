@@ -152,7 +152,8 @@ describe('bundled base context pack', () => {
     assert.ok(sources);
     const evaluation = evaluateRuleRegistry(sources, rules);
     assert.equal(evaluation.findings.length, 0);
-    assert.equal(evaluation.registry?.rules.length, 12);
+    assert.equal(evaluation.registry?.rules.length, 13);
     assert.equal(evaluation.registry?.rules.some((r) => r.id === 'CORE-CHECKPOINT-GATE' && r.tier === 'MUST'), true);
+    assert.equal(evaluation.registry?.rules.some((r) => r.anchor === 'RFC-001-SHARED-CORE-HARNESS-FIRST' && r.tier === 'SHOULD'), true);
   });
 });

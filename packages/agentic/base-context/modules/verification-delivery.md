@@ -20,12 +20,29 @@ description: Evidence-first verification, behavioral tests, fail-closed workflow
 - After merge or deploy, inspect every workflow run for the exact merged SHA (required and non-required) and verify the live origin, version SHA parity, deep links, and runtime regressions before reporting verified.
 - Track delivery status from CI-driven evidence, not from "PR merged"; apply human-approved skip exceptions only.
 
+<!-- rule:RFC-001-SHARED-CORE-HARNESS-FIRST -->
 <!-- rule:RFC-004-SHARED-DEPENDENCY-FANOUT -->
 <!-- rule:RFC-001-ATOMIC-TASK-EFFORT-CAP -->
-## Sequencing & fan-out
+## Sequencing, shared-core harness & fan-out
 
 - Keep atomic tasks within the `<= 1` engineering-day soft cap; split or justify oversized work before implementation.
 - Trace shared root causes upstream; classify downstream consumers and roll out fixes topologically (publish shared contracts before consuming them).
+- Follow the 3-layer **Shared-Core + Isolated Harness First -> Consumer Fan-Out** progression for reusable capabilities:
+  1. **Shared Core:** Author consumer-agnostic contracts/DI with zero concrete consumer imports.
+  2. **Isolated Reference Harness:** Prove the core in a self-contained harness (decoupling litmus test + fast, flake-free verification layer) before touching downstream apps.
+  3. **Versioned Consumer Fan-Out:** Release/tag topologically and wire thin consumer adapters.
+
+| Domain | Shared Core | Isolated Reference Harness | Consumer Fan-Out |
+| :--- | :--- | :--- | :--- |
+| **UI & Design Systems** | Framework-agnostic primitives, Web Components, tokens | Component workbench / headless DOM harness | Product web & TV apps via thin adapters |
+| **SDKs & Client Libs** | Protocol client, typed models, transport interfaces | In-memory conformance / wire-mock suite | CLI, web, and backend consumers |
+| **Backend & APIs** | Domain services, middleware, storage ports | Local API emulator / contract test server | Production services & edge workers |
+| **Cloud & IaC** | Composable constructs & capability contracts | Ephemeral sandbox / `synth` + policy checks | Staging & production stacks |
+| **CLIs & Tooling** | Pure command/AST core & schema validators | Fixture repos / clean-room temp dirs | CI workflows & local developer CLIs |
+
+- **Rule-of-Two Carve-Out:** Do not extract a shared package for a single consumer with no planned second consumer; extract once a second consumer or independent release boundary emerges.
+- **Anti-Harness-Leakage:** Production bundles and published packages **MUST NOT** import harness mocks, fixture servers, or dev workbenches.
+- **Exploration Escape Hatch:** Time-boxed (`< 2 week`) spikes **MAY** explore in a single sandbox before refactoring into the 3-layer model prior to multi-consumer adoption.
 
 ## Rollback & compatibility evidence
 
