@@ -158,6 +158,19 @@
       ],
       "module": "verification-delivery",
       "anchor": "RFC-006-PARALLEL-INDEPENDENT-EXECUTION"
+    },
+    {
+      "id": "BASE-SHARED-CORE-HARNESS-FIRST-12",
+      "scope": "global",
+      "tier": "SHOULD",
+      "title": "Author Reusable Capabilities in Shared Core, Verify in Isolated Harness, Then Fan Out",
+      "cues": [
+        "ALWAYS",
+        "PRE-EDIT",
+        "PRE-PR"
+      ],
+      "module": "verification-delivery",
+      "anchor": "RFC-001-SHARED-CORE-HARNESS-FIRST"
     }
   ]
 }
