@@ -39,12 +39,19 @@ describe('skills/miner/skillMiner', () => {
         'utf8',
       );
 
-      const report = mineConversationSkills({ agyDir, openCodeDir: ocDir, overlaySkillsDir: overlayDir, minOccurrences: 2 });
+      const report = mineConversationSkills({
+        agyDir,
+        openCodeDir: ocDir,
+        overlaySkillsDir: overlayDir,
+        existingSkills: ['rfc-001-audit'],
+        minOccurrences: 2,
+      });
       assert.equal(report.schemaVersion, '1.0');
       assert.equal(report.scannedEntries, 8);
       assert.equal(report.redactionCounts.tokens, 1);
       assert.equal(report.redactionCounts.paths, 1);
       assert.equal(report.existingSkills.includes('rfc-001-audit'), true);
+      assert.equal(report.existingSkills.includes('modular-web-components'), true);
       assert.equal(report.existingSkills.includes('workspace-context-sync'), true);
       assert.equal(report.deduplicatedExisting.some((d) => d.startsWith('workspace-context-sync')), true);
       assert.equal(report.deduplicatedExisting.some((d) => d.startsWith('ast-codemod-migration')), true);
