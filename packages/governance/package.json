@@ -162,6 +162,7 @@
   "files": [
     "bin",
     "dist",
+    "skills",
     "README.md",
     "!dist/**/__tests__/**",
     "!dist/**/__fixtures__/**",
@@ -170,6 +171,18 @@
     "!dist/**/*.tsbuildinfo",
     "!dist/**/*.map"
   ],
+  "agentskills": {
+    "skills": [
+      {
+        "name": "rfc-001-audit",
+        "path": "./skills/rfc-001-audit"
+      },
+      {
+        "name": "strict-ts-migration",
+        "path": "./skills/strict-ts-migration"
+      }
+    ]
+  },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "build": "tsc",

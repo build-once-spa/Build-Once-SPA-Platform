@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "version": "1",
+  "name": "@build-once-spa/npm-publisher/skills",
+  "skills": [
+    {
+      "name": "npm-package-publish",
+      "description": "Guides preparing, validating, topologically publishing, and consuming granular npm packages using @build-once-spa/npm-publisher with any injectable npm registry (npmjs, GitHub Packages, Verdaccio, Artifactory, AWS CodeArtifact). Use when adding publishable packages, configuring registries, or syncing composer dependencies.",
+      "entry": "npm-package-publish/SKILL.md"
+    }
+  ]
+}

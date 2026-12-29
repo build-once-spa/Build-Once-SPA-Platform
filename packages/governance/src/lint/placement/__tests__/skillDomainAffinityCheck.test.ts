@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { DEFAULT_PLACEMENT_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { checkSkillDomainAffinity } from '../skillDomainAffinityCheck.ts';
 
@@ -26,5 +27,30 @@ describe('checkSkillDomainAffinity', () => {
       assert.deepEqual(res.violations.map((v) => v.split(':')[0]), ['packages/other/skills/unowned/SKILL.md', 'skills/stray/SKILL.md']);
       assert.equal(checkSkillDomainAffinity(dir, { ...DEFAULT_PLACEMENT_CONFIG, mode: 'warn', skillDomainAffinity: true }).warnings.length, 2);
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it('passes with zero violations across workspace co-located skills and valid manifest.json catalogs', () => {
+    const repoRoot = fileURLToPath(new URL('../../../../../..', import.meta.url));
+    const res = checkSkillDomainAffinity(repoRoot, { ...DEFAULT_PLACEMENT_CONFIG, mode: 'enforce', skillDomainAffinity: true });
+    assert.deepEqual(res.violations, []);
+    assert.deepEqual(res.warnings, []);
+
+    for (const [pkgDir, expectedSkills] of [
+      ['packages/docs-tooling', ['markdown-to-pdf-docs', 'oss-docs-and-demos']],
+      ['packages/governance', ['rfc-001-audit', 'strict-ts-migration']],
+      ['packages/npm-publisher', ['npm-package-publish']],
+    ] as const) {
+      const parsed: unknown = JSON.parse(fs.readFileSync(path.join(repoRoot, pkgDir, 'skills/manifest.json'), 'utf8'));
+      assert.ok(typeof parsed === 'object' && parsed !== null);
+      assert.equal(Reflect.get(parsed, 'schemaVersion'), '1.0');
+      const rawSkills = Reflect.get(parsed, 'skills');
+      assert.ok(Array.isArray(rawSkills));
+      assert.deepEqual(rawSkills.map((s: unknown) => typeof s === 'object' && s !== null ? Reflect.get(s, 'name') : undefined), [...expectedSkills]);
+      for (const s of rawSkills) {
+        const entry = typeof s === 'object' && s !== null ? Reflect.get(s, 'entry') : undefined;
+        assert.equal(typeof entry === 'string' && fs.existsSync(path.join(repoRoot, pkgDir, 'skills', entry)), true);
+      }
+    }
+    assert.equal(fs.existsSync(path.join(repoRoot, 'packages/governance/skills/rfc-001-audit/scripts/audit_rfc.py')), true);
   });
 });
