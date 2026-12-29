@@ -89,7 +89,7 @@ export interface ResolvedAiContextConfig {
   readonly environmentFile: string;
   readonly targets: readonly AiContextTarget[];
   readonly budgets: { readonly alwaysLoadedBytes: number };
-  readonly rfc: { readonly manifestPath?: string; readonly ref?: string };
+  readonly rfc: { readonly manifestPath?: string; readonly ref?: string; readonly liveManifestSync?: boolean };
   readonly handoff: {
     readonly path: string;
     readonly repos: readonly string[];

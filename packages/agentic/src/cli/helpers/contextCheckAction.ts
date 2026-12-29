@@ -69,10 +69,12 @@ export const handleContextLifecycleSubcommand = async (options: {
   }
 
   if (sub === 'sync') {
+    const fromManifest = getOptionalFlag(event.flags, 'from-manifest');
     const result = await syncContext({
       ...refs,
       dryRun,
       scaffold,
+      ...(fromManifest === undefined ? {} : { fromManifest }),
       ...(event.services.contextManifestLoader !== undefined
         ? { loadManifest: event.services.contextManifestLoader }
         : {}),

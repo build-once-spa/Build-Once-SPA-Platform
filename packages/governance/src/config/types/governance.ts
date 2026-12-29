@@ -83,7 +83,7 @@ export type AiContextTargetKind =
 export interface AiContextTarget { readonly kind: AiContextTargetKind; readonly path: string }
 
 /** RFC pin source for generated adapters (reuses rfcScore repo and ref resolution). */
-export interface AiContextRfcConfig { readonly manifestPath?: string; readonly ref?: string }
+export interface AiContextRfcConfig { readonly manifestPath?: string; readonly ref?: string; readonly liveManifestSync?: boolean }
 
 /** Handoff ledger settings (volatile layer L4, never part of the always-loaded core). */
 export interface AiContextHandoffConfig {

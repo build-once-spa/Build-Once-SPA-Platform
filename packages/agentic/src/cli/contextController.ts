@@ -10,13 +10,14 @@ import { handleContextCoverageCommand } from './contextCoverageController.ts';
 import { handleContextHooksCommand } from './contextHooksController.ts';
 import { handleContextInstallCommand } from './contextInstallController.ts';
 import { handleContextCompileBase } from './helpers/contextCompileBaseAction.ts';
+import { handleContextAuditMechanical } from './helpers/contextAuditMechanicalAction.ts';
 import { handleContextLifecycleSubcommand } from './helpers/contextCheckAction.ts';
 import { handleContextRuleList } from './helpers/contextRuleListAction.ts';
 import { handleBundleSubcommand, handleCheckDuplicatesSubcommand } from './helpers/contextSubcommands.ts';
 import { handleContextMineSignals } from './helpers/contextMineSignalsAction.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
-const SUBCOMMANDS = ['init', 'sync', 'check', 'install', 'handoff', 'render-profile', 'bundle', 'compose', 'check-duplicates', 'check-coverage', 'check-hooks', 'mine-signals', 'rule', 'compile-base'] as const;
+const SUBCOMMANDS = ['init', 'sync', 'check', 'install', 'handoff', 'render-profile', 'bundle', 'compose', 'check-duplicates', 'check-coverage', 'check-hooks', 'mine-signals', 'rule', 'compile-base', 'audit-mechanical'] as const;
 
 /** Handles canonical `build-once-agentic context init|sync|check|handoff`. */
 export const handleAgenticContext = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
@@ -44,6 +45,10 @@ export const handleAgenticContext = async (event: AgenticCliEvent): Promise<Agen
 
     if (sub === 'compile-base') {
       return await handleContextCompileBase(event, rootDir, dryRun, text);
+    }
+
+    if (sub === 'audit-mechanical') {
+      return await handleContextAuditMechanical(event, rootDir, loaded, text);
     }
 
     if (sub === 'rule') {

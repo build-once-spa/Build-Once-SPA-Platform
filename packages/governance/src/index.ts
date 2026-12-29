@@ -87,6 +87,8 @@ export type { LoadedRfcManifest } from './rfc/rfcManifestLoader.ts';
 export { validateProductSpecContract } from './rfc/rfcProductSpecCheck.ts';
 export type { ProductSpecCheckOptions, ProductSpecCheckResult, ProductSpecViolation } from './rfc/rfcProductSpecCheck.ts';
 export { auditRfcRuleReferences, formatRfcRuleMigrationMarkdown } from './rfc/rfcReferenceAudit.ts';
+export { auditMechanicalRuleCoverage, formatMechanicalCoverageReport, type MechanicalCoverageAuditReport, type UncoveredMechanicalRule } from './rfc/mechanicalCoverageAudit.ts';
+export { REGISTERED_AST_RULE_KEYS } from './rfc/rfcRuleMatcher.ts';
 export { classifyAstViolation, collectComplianceFiles, evaluateNonAstRuleOnFile, matchesGlobPatterns, parseViolationLocation } from './rfc/rfcRuleEvaluator.ts';
 export { buildRfcRuleMigrationMap, diffRfcManifests, resolveRfcRuleId, validateRfcRuleLifecycle } from './rfc/rfcRuleLifecycle.ts';
 export { runRfcAiAdvisory } from './rfc/score/rfcAiAdvisory.ts';

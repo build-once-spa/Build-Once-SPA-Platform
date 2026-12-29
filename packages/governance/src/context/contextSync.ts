@@ -6,6 +6,7 @@ import { evaluateRuleRegistry } from './rules/contextRules.ts';
 import { resolveRfcPin } from './contextPins.ts';
 import { renderTargets } from './contextRender.ts';
 import { loadExtendedContextSources } from './contextSource.ts';
+import { resolveLiveManifestForSync } from './rules/liveManifestSync.ts';
 
 /** Outcome of syncing one adapter target. */
 export interface ContextSyncEntry {
@@ -28,20 +29,34 @@ export const syncContext = async (input: {
   readonly rfcScoreRef: string;
   readonly dryRun: boolean;
   readonly scaffold?: boolean;
+  readonly fromManifest?: string;
   readonly loadManifest?: ManifestLoader;
 }): Promise<ContextSyncResult> => {
   const { rootDir, settings, dryRun } = input;
   const loaded = loadExtendedContextSources(rootDir, settings);
-  const sources = loaded.sources;
-  if (!sources) return { sourceMissing: true, dryRun, entries: [], findings: [] };
+  const initialSources = loaded.sources;
+  if (!initialSources) return { sourceMissing: true, dryRun, entries: [], findings: [] };
 
+  const useLiveManifest = Boolean(input.fromManifest || settings.rfc.liveManifestSync);
+  const liveSync = useLiveManifest
+    ? await resolveLiveManifestForSync({
+        rootDir,
+        settings,
+        rfcScoreRef: input.rfcScoreRef,
+        sources: initialSources,
+        ...(input.fromManifest === undefined ? {} : { fromManifest: input.fromManifest }),
+        ...(input.loadManifest === undefined ? {} : { loadManifest: input.loadManifest }),
+      })
+    : null;
+
+  const sources = liveSync ? liveSync.sources : initialSources;
   const ruleEvaluation = evaluateRuleRegistry(sources, settings.rules);
-  const findings = [...loaded.findings, ...ruleEvaluation.findings];
+  const findings = [...loaded.findings, ...(liveSync?.diagnostics ?? []), ...ruleEvaluation.findings];
   if (findings.some((finding) => finding.severity === 'error')) {
     return { sourceMissing: false, dryRun, entries: [], findings };
   }
 
-  const pin = await resolveRfcPin(rootDir, settings, input.rfcScoreRef, input.loadManifest);
+  const pin = liveSync ? liveSync.pin : await resolveRfcPin(rootDir, settings, input.rfcScoreRef, input.loadManifest);
   const targets = renderTargets(rootDir, settings, sources, pin);
   const guardFindings: ContextFinding[] = [];
 
