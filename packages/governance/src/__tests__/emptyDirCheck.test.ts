@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { DEFAULT_INVARIANTS_V262_CONFIG } from '../config/defaults/lintDefaults.ts';
 import {
   checkEmptyDirectories,
   DEFAULT_EMPTY_DIRS_CONFIG,
@@ -53,6 +54,7 @@ test('runRfcLint enforces emptyDirs by default and warns only in audit mode', as
   const audited = await runRfcLint({
     rootDir: root,
     emptyDirs: { ...DEFAULT_EMPTY_DIRS_CONFIG, mode: 'audit' },
+    invariants: { ...DEFAULT_INVARIANTS_V262_CONFIG, mode: 'off' },
   });
   assert.equal(audited.ok, true);
   assert.equal(audited.violations.length, 0);

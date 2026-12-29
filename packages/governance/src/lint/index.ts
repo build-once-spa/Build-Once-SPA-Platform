@@ -118,6 +118,10 @@ export type { WorkspacePackageEntry } from './encapsulation/specifierResolver.ts
 export type { DeclaredExportSymbol } from './encapsulation/unusedExportsCheck.ts';
 export { GRANULAR_CHECK_TAGS, GRANULAR_RULE_ID } from './granularImports/constants.ts';
 export { runGranularImportsChecks } from './granularImports/granularImportsRunner.ts';
+export { checkExhaustiveTypedRegistries } from './v262/exhaustiveRegistryCheck.ts';
+export { checkNoSynonymAliases } from './v262/noSynonymAliasesCheck.ts';
+export { checkReflectAnyEscape } from './v262/reflectEscapeCheck.ts';
+export { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts';
 export { checkNamespaceAndReexportInFile } from './granularImports/namespaceAndReexportCheck.ts';
 export { checkPreferSubpathInFile } from './granularImports/preferSubpathCheck.ts';
 export { checkSelfBarrelImportsInFile } from './granularImports/selfBarrelCheck.ts';
@@ -129,20 +133,12 @@ export { checkWorkflowStageDag } from './workflowDagCheck.ts';
 export { checkPackageMetadataHygiene } from './v253/packageMetadataCheck.ts';
 export { checkRuntimeEngines } from './v257/runtimeEngineCheck.ts';
 export { classifyPackageRuntime, type PackageRuntimeClass, type PackageRuntimeClassification } from './v257/runtimeEngineClassifier.ts';
-export {
-  checkPreferArrowFunctions,
-  resolveArrowStrictnessTiers,
-  type ArrowEnforcementTier,
-} from './v254/preferArrowFunctionsCheck.ts';
+export { checkPreferArrowFunctions, resolveArrowStrictnessTiers, type ArrowEnforcementTier } from './v254/preferArrowFunctionsCheck.ts';
 export { checkDependencyGravity } from './placement/dependencyGravityCheck.ts';
 export { checkDisconnectedIslands } from './placement/disconnectedIslandCheck.ts';
 export { checkGenericBuckets } from './placement/genericBucketCheck.ts';
 export { checkLifecycleBoundaries } from './placement/lifecycleEnvCheck.ts';
-export {
-  discoverPlacementPackages,
-  findOwningPlacementPackage,
-  isExemptPlacementPath,
-} from './placement/packageDiscovery.ts';
+export { discoverPlacementPackages, findOwningPlacementPackage, isExemptPlacementPath } from './placement/packageDiscovery.ts';
 export { runPlacementChecks } from './placement/placementRunner.ts';
 export { checkSkillDomainAffinity } from './placement/skillDomainAffinityCheck.ts';
 export type { PlacementCheckResult, PlacementPackageContext } from './placement/types.ts';

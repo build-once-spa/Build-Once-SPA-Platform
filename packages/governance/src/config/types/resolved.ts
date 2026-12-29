@@ -3,6 +3,7 @@ import type { RepoScaffoldsConfig } from '#scaffolds/types/scaffold.ts';
 import type { VerificationFloor } from '#tracker/types/verification.ts';
 import type { GovernancePresetName } from './governance.ts';
 import type { PriorityScoreConfig, ProjectBoardSyncConfig } from './ticketSync.ts';
+import type { ResolvedLintInvariantsV262Config } from '#lint/v262/types.ts';
 import type {
   ResolvedLintEmptyDirsConfig,
   ResolvedLintFunctionsConfig,
@@ -43,6 +44,7 @@ export interface ResolvedGovernanceConfig {
     readonly functions: ResolvedLintFunctionsConfig;
     readonly placement: ResolvedLintPlacementConfig;
     readonly structure: ResolvedLintStructureConfig;
+    readonly invariants: ResolvedLintInvariantsV262Config;
   };
   readonly coverage: {
     readonly minLines: number;

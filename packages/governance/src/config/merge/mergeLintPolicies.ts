@@ -1,3 +1,4 @@
+import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
 import type {
   LintFunctionsConfig,
   LintPlacementConfig,
@@ -113,5 +114,25 @@ export const mergePlacementConfig = (
     genericBuckets,
     genericBucketNames,
     skillDomainAffinity: override.skillDomainAffinity ?? base.skillDomainAffinity,
+  };
+};
+
+/** Merges v2.62 Distinguished-Engineer invariant overrides (`warn` default, `error` ratchet). */
+export const mergeInvariantsV262Config = (
+  base: ResolvedGovernanceConfig['lint']['invariants'],
+  override?: LintInvariantsV262Config,
+): ResolvedGovernanceConfig['lint']['invariants'] => {
+  if (!override) return base;
+  const mode = override.mode ?? base.mode;
+  const fallback = override.mode ?? undefined;
+
+  return {
+    mode,
+    noReflectAnyEscape: override.noReflectAnyEscape ?? fallback ?? base.noReflectAnyEscape,
+    workspaceDepAndDirHygiene: override.workspaceDepAndDirHygiene ?? fallback ?? base.workspaceDepAndDirHygiene,
+    noSynonymAliases: override.noSynonymAliases ?? fallback ?? base.noSynonymAliases,
+    exhaustiveTypedRegistries: override.exhaustiveTypedRegistries ?? fallback ?? base.exhaustiveTypedRegistries,
+    allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
+    allowedGhostDirs: dedupeStrings(base.allowedGhostDirs, override.allowedGhostDirs),
   };
 };

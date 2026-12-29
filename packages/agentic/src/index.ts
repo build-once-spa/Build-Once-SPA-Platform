@@ -1,4 +1,6 @@
 export { DEFAULT_BUDGET_STATE_REL_PATH, createEmptyBudgetState, loadBudgetState, raiseBudgetWindow, resetBudgetState, resolveBudgetStatePath, saveBudgetState } from './budget/budgetState.ts';
+export { auditBacklog, detectBacklogDrift, detectCrossRepoDuplicates, detectTitleBodyMismatches, reconcileBacklogPriorityScores } from './backlog/index.ts';
+export type { AuditBacklogOptions, BackfillAction, BacklogAuditFinding, BacklogAuditFindingCode, BacklogAuditPolicy, BacklogAuditReport, BacklogDriftReport, BacklogIssueInput, CrossRepoDuplicateGroup, DetectDriftOptions, DuplicateIssueRef, PriorityRankEntry, PriorityReconcileItem, PriorityReconcileReport, ReconcilePriorityOptions, TitleBodyMismatchFinding } from './backlog/index.ts';
 export { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from './budget/circuitBreaker.ts';
 export { DEFAULT_MODEL_TIER, MODEL_TIER_USD_PER_MILLION_TOKENS, estimateTranscriptUsage, resolveModelTierRate } from './budget/estimator.ts';
 export type { BudgetState, BudgetWindowExtension, BudgetWindowGrant, CircuitBreakerCode, CircuitBreakerDecision, CircuitBreakerOptions, CircuitBreakerResult, EfficiencyBreach, EfficiencyBudget, EfficiencyCounters, EfficiencyDimension, EfficiencyThresholdPair, TranscriptUsageEstimate, TranscriptUsageInput } from './budget/types.ts';

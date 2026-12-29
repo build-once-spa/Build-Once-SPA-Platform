@@ -5,6 +5,7 @@ import type {
   ResolvedLintSiblingPathsConfig,
   ResolvedLintStrictHygieneConfig,
 } from '../types/lintPolicy.ts';
+import type { ResolvedLintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 import { DEFAULT_STRUCTURE_CONFIG } from './structureDefaults.ts';
 
@@ -28,19 +29,8 @@ export const DEFAULT_EMPTY_DIRS_CONFIG: ResolvedLintEmptyDirsConfig = {
   enabled: true,
   mode: 'enforce',
   excludeDirs: [
-    '.git',
-    'node_modules',
-    'dist',
-    'dist-lib',
-    'dist-legacy',
-    'dist-packages',
-    'dist-workbench',
-    'coverage',
-    'cdk.out',
-    'archive',
-    '.cache',
-    '.turbo',
-    '.next',
+    '.git', 'node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench',
+    'coverage', 'cdk.out', 'archive', '.cache', '.turbo', '.next',
   ],
   allowlist: [],
 };
@@ -122,6 +112,12 @@ export const DEFAULT_PLACEMENT_CONFIG: ResolvedLintPlacementConfig = {
   skillDomainAffinity: false,
 };
 
+/** Default v2.62 Distinguished-Engineer invariant policy (`warn` default for safe rollout, `error` ratchet). */
+export const DEFAULT_INVARIANTS_V262_CONFIG: ResolvedLintInvariantsV262Config = {
+  mode: 'warn', noReflectAnyEscape: 'warn', workspaceDepAndDirHygiene: 'warn',
+  noSynonymAliases: 'warn', exhaustiveTypedRegistries: 'warn', allowedFiles: [], allowedGhostDirs: [],
+};
+
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */
 export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   skipDirs: ['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage'],
@@ -144,4 +140,5 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   functions: DEFAULT_FUNCTIONS_CONFIG,
   placement: DEFAULT_PLACEMENT_CONFIG,
   structure: DEFAULT_STRUCTURE_CONFIG,
+  invariants: DEFAULT_INVARIANTS_V262_CONFIG,
 };

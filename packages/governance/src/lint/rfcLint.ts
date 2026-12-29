@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_LINT_CONFIG, DEFAULT_SIBLING_PATHS_CONFIG } from '../config/defaults/lintDefaults.ts';
+import {
+  DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_INVARIANTS_V262_CONFIG, DEFAULT_LINT_CONFIG, DEFAULT_SIBLING_PATHS_CONFIG,
+} from '../config/defaults/lintDefaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
+import type { ResolvedLintInvariantsV262Config } from './v262/types.ts';
 import type {
-  ResolvedLintEmptyDirsConfig,
-  ResolvedLintFunctionsConfig,
-  ResolvedLintPlacementConfig,
-  ResolvedLintSiblingPathsConfig,
-  ResolvedLintStrictHygieneConfig,
+  ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig,
+  ResolvedLintPlacementConfig, ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
 } from '../config/types/lintPolicy.ts';
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
@@ -21,6 +21,7 @@ import { lintSingleFile, type ResolvedLintRules } from './lintFileScanner.ts';
 import { collectTsFiles } from './lintPathUtils.ts';
 import { checkSiblingRepoPaths } from './siblingPathCheck.ts';
 import { checkRepoStructure } from './structureCheck.ts';
+import { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts';
 
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
@@ -37,6 +38,7 @@ export interface RfcLintOptions {
   readonly functions?: ResolvedLintFunctionsConfig;
   readonly placement?: ResolvedLintPlacementConfig;
   readonly structure?: ResolvedLintStructureConfig;
+  readonly invariants?: ResolvedLintInvariantsV262Config;
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
@@ -47,15 +49,10 @@ export interface RfcLintReport {
   readonly warnings?: readonly string[];
 }
 
-const pushModeHit = (
-  hit: string,
-  mode: 'off' | 'audit' | 'enforce',
-  warnings: string[],
-  violations: string[],
-): void => {
-  if (mode === 'audit') warnings.push(hit);
-  else if (mode === 'enforce') violations.push(hit);
-};
+const resolveNewFnFiles = (rootDir: string, files: readonly string[], fnCfg?: ResolvedLintFunctionsConfig) =>
+  fnCfg && fnCfg.mode !== 'off' && fnCfg.newFilesStrictness !== undefined
+    ? new Set(fnCfg.newFiles !== undefined ? fnCfg.newFiles.map((f) => path.resolve(rootDir, f)) : resolveNewlyAddedTsFiles(rootDir, fnCfg.baseRef ?? 'origin/main', files))
+    : undefined;
 
 /** Runs the parameterized zero-escape-hatch RFC-001 TypeScript AST linter. */
 export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport> => {
@@ -66,6 +63,8 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
 
   const baseForbidden = options.forbiddenImports ?? DEFAULT_LINT_CONFIG.forbiddenImports;
   const skipDirs = new Set(options.skipDirs ?? DEFAULT_LINT_CONFIG.skipDirs);
+  const invariants = options.invariants ?? DEFAULT_INVARIANTS_V262_CONFIG;
+
   const rules: ResolvedLintRules = {
     skipDirs, allowedCastFiles: new Set(options.allowedCastFiles ?? DEFAULT_LINT_CONFIG.allowedCastFiles),
     forbiddenImports: options.noFrameworks ? [...new Set([...baseForbidden, 'react', 'vue'])] : [...baseForbidden],
@@ -73,15 +72,12 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
     selectorDirs: options.boundaryDirs?.selectors ?? DEFAULT_LINT_CONFIG.boundaryDirs.selectors,
     controllerDirs: options.boundaryDirs?.controllers ?? DEFAULT_LINT_CONFIG.boundaryDirs.controllers,
     readability: options.readability ?? DEFAULT_LINT_CONFIG.readability,
-    strictHygiene: options.strictHygiene, functions: options.functions, structure: options.structure,
+    strictHygiene: options.strictHygiene, functions: options.functions, structure: options.structure, invariants,
   };
 
   const tsMod = (await import('typescript')).default;
   const files = collectTsFiles(rootDir, rules.skipDirs);
-  const fnCfg = options.functions;
-  const newFunctionFiles = fnCfg && fnCfg.mode !== 'off' && fnCfg.newFilesStrictness !== undefined
-    ? new Set(fnCfg.newFiles !== undefined ? fnCfg.newFiles.map((f) => path.resolve(rootDir, f)) : resolveNewlyAddedTsFiles(rootDir, fnCfg.baseRef ?? 'origin/main', files))
-    : undefined;
+  const newFunctionFiles = resolveNewFnFiles(rootDir, files, options.functions);
 
   const perFile = files.map((file) => lintSingleFile(tsMod, file, rootDir, newFunctionFiles ? { ...rules, newFunctionFiles } : rules));
   const violations = perFile.flatMap((r) => r.violations);
@@ -106,11 +102,11 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
       const structHits = checkRepoStructure(tsMod, rootDir, perFile.map((r) => r.metric), rules.skipDirs, structure);
       for (const hit of structHits) {
         if (hit.includes('RFC-001-SPA-SRC-TOPOLOGY') || hit.includes('RFC-001-SPA-LAYER-BOUNDARIES')) {
-          pushModeHit(hit, structure.spaSrcTopology.mode, warnings, violations);
+          (structure.spaSrcTopology.mode === 'audit' ? warnings : structure.spaSrcTopology.mode === 'enforce' ? violations : []).push(hit);
         } else if (hit.includes('RFC-001-DIRECTORY-LANDING-README')) {
-          pushModeHit(hit, landingMode, warnings, violations);
+          (landingMode === 'audit' ? warnings : landingMode === 'enforce' ? violations : []).push(hit);
         } else {
-          pushModeHit(hit, structure.mode, warnings, violations);
+          (structure.mode === 'audit' ? warnings : structure.mode === 'enforce' ? violations : []).push(hit);
         }
       }
     }
@@ -138,6 +134,12 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
     const placementRes = runPlacementChecks(tsMod, rootDir, files, options.placement);
     warnings.push(...placementRes.warnings);
     violations.push(...placementRes.violations);
+  }
+
+  if (invariants.mode !== 'off' && invariants.workspaceDepAndDirHygiene !== 'off') {
+    const wsHits = checkWorkspaceDepAndDirHygiene(tsMod, rootDir, skipDirs, new Set(invariants.allowedGhostDirs));
+    if (invariants.workspaceDepAndDirHygiene === 'warn') warnings.push(...wsHits);
+    else violations.push(...wsHits);
   }
 
   return {

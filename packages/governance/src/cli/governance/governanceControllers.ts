@@ -1,3 +1,4 @@
+import { mergeInvariantsV262Config } from '#config/merge/mergeLintPolicies.ts';
 import { checkRepoScaffolds, planRepoScaffolds } from '#scaffolds/repoSync.ts';
 import { formatCompactCoverage, formatCompactLint, formatCompactQuality } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
@@ -30,19 +31,16 @@ export const handleLint = async (event: GovernanceCliEvent): Promise<GovernanceC
   const allFlag = event.flags['strict-all'];
 
   const report = await event.services.runRfcLint({
-    rootDir,
-    noFrameworks: Boolean(event.flags['no-frameworks']),
-    skipDirs: cfg.skipDirs,
-    allowedCastFiles: cfg.allowedCastFiles,
-    forbiddenImports: cfg.forbiddenImports,
-    boundaryDirs: cfg.boundaryDirs,
-    readability: cfg.readability,
-    emptyDirs: cfg.emptyDirs,
-    siblingPaths: cfg.siblingPaths,
+    rootDir, noFrameworks: Boolean(event.flags['no-frameworks']),
+    skipDirs: cfg.skipDirs, allowedCastFiles: cfg.allowedCastFiles, forbiddenImports: cfg.forbiddenImports,
+    boundaryDirs: cfg.boundaryDirs, readability: cfg.readability, emptyDirs: cfg.emptyDirs, siblingPaths: cfg.siblingPaths,
     strictHygiene: { ...cfg.strictHygiene, mode: resolveLintMode(cfg.strictHygiene.mode, 'off', 'audit', 'enforce', event.flags['strict-hygiene'], allFlag) },
     functions: { ...cfg.functions, mode: resolveLintMode(cfg.functions.mode, 'off', 'audit', 'enforce', event.flags['strict-functions'], allFlag) },
     placement: { ...cfg.placement, mode: resolveLintMode(cfg.placement.mode, 'off', 'warn', 'enforce', event.flags['strict-placement'], allFlag) },
     structure: { ...cfg.structure, mode: resolveLintMode(cfg.structure.mode, 'off', 'audit', 'enforce', event.flags['strict-structure'], allFlag) },
+    invariants: mergeInvariantsV262Config(cfg.invariants, {
+      mode: resolveLintMode(cfg.invariants.mode, 'off', 'warn', 'error', event.flags['strict-invariants'], allFlag),
+    }),
   });
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;

@@ -146,6 +146,15 @@ npx build-once-gov rfc-rules migration-map --rfc-repo bbcawodu/engineering-rfcs 
 - **Multi-Org GitHub App Auth:** Register one GitHub App (`Issues: R/W`, `Pull requests: R`, zero code-write), store `GOV_APP_ID` + `GOV_APP_PRIVATE_KEY` via `setup-app-secrets`, and `createGitHubAppTokenProvider` mints cached 1-hour per-owner installation tokens (`SYNC_TOKEN` / `GITHUB_TOKEN` fallback).
 - **Provider-Agnostic Ports:** See [`docs/reference/changeset-provider-port.md`](../../docs/reference/changeset-provider-port.md) (`ChangesetAdapter`) and [`docs/reference/task-tracker-provider-port.md`](../../docs/reference/task-tracker-provider-port.md) (5-op `TaskTrackerAdapter` for GitHub & Jira Cloud; legacy `IssueTrackerAdapter` deprecated until `0.2.0`).
 
+## v2.62 Distinguished-Engineer Invariant Validators (`lint.invariants`)
+
+`runRfcLint` includes four mechanical AST/workspace validators (defaulting to `'warn'` for safe rollout and supporting `'error'` ratchet via `lint.invariants` or `--strict-invariants`):
+
+- `no-reflect-any-escape` (`RFC-001-NO-REFLECT-ANY-ESCAPE`): Flags `Reflect.get/set/construct` on object literals or DOM receivers, `: object` widening wrappers, and `customElements.define('sbc-*', ...)` missing `HTMLElementTagNameMap` (exempting `domGuards.ts` and `platform/`).
+- `workspace-dep-and-dir-hygiene` (`RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE`): Flags undeclared workspace `@scope/pkg` imports missing from `package.json` and `package.json`-less ghost `packages/<dir>` directories.
+- `no-synonym-aliases` (`RFC-001-NO-SYNONYM-ALIASES`): Flags pure identity `export type AppFoo = SharedFoo` synonyms and 1:1 pass-through wrappers in `apps/*/src/**`.
+- `exhaustive-typed-registries` (`RFC-001-EXHAUSTIVE-TYPED-REGISTRIES`): Flags `Partial<Record<...ViewId, ...>>` / `Record<string, ...>` route/component registries and unfrozen `*_EVENTS` / `*_TAGS` / `*_ROUTES` / `STORAGE_KEYS` maps.
+
 ---
 
 ## Where to Go Next

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 import type { ReadabilityConfig } from '../config/types/governance.ts';
+import type { ResolvedLintInvariantsV262Config } from './v262/types.ts';
 import type { ResolvedLintFunctionsConfig, ResolvedLintStrictHygieneConfig } from '../config/types/lintPolicy.ts';
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { collectCoreAstViolations } from './astRuleChecks.ts';
@@ -11,6 +12,9 @@ import { checkSemanticReadability } from './readability/readabilityChecks.ts';
 import { checkStrictHygiene } from './strictHygieneChecks.ts';
 import { countExportedClasses, type FileStructureMetric } from './structureCheck.ts';
 import { checkPreferArrowFunctions } from './v254/preferArrowFunctionsCheck.ts';
+import { checkExhaustiveTypedRegistries } from './v262/exhaustiveRegistryCheck.ts';
+import { checkNoSynonymAliases } from './v262/noSynonymAliasesCheck.ts';
+import { checkReflectAnyEscape } from './v262/reflectEscapeCheck.ts';
 
 /** Normalized rule set passed into `lintSingleFile`. */
 export interface ResolvedLintRules {
@@ -25,6 +29,7 @@ export interface ResolvedLintRules {
   readonly functions?: ResolvedLintFunctionsConfig | undefined;
   readonly newFunctionFiles?: ReadonlySet<string> | undefined;
   readonly structure: ResolvedLintStructureConfig | undefined;
+  readonly invariants?: ResolvedLintInvariantsV262Config | undefined;
 }
 
 /** Runs AST, readability, strict-hygiene, and domain-type checks on one TypeScript source file. */
@@ -64,6 +69,26 @@ export const lintSingleFile = (
       const fnHits = checkPreferArrowFunctions(ts, sf, text, rel, rules.functions, isNewFile);
       if (rules.functions.mode === 'audit') warnings.push(...fnHits);
       else violations.push(...fnHits);
+    }
+  }
+
+  const inv = rules.invariants;
+  if (inv && inv.mode !== 'off' && !isAllowedLintFile(rel, new Set(inv.allowedFiles))) {
+    const route = (mode: 'off' | 'warn' | 'error', hits: readonly string[]): void => {
+      if (mode === 'warn') warnings.push(...hits);
+      else if (mode === 'error') violations.push(...hits);
+    };
+
+    if (inv.noReflectAnyEscape !== 'off') {
+      route(inv.noReflectAnyEscape, checkReflectAnyEscape(ts, sf, text, rel, { isTest, inPlatform, allowCast }));
+    }
+
+    if (inv.noSynonymAliases !== 'off') {
+      route(inv.noSynonymAliases, checkNoSynonymAliases(ts, sf, text, rel, isTest));
+    }
+
+    if (inv.exhaustiveTypedRegistries !== 'off') {
+      route(inv.exhaustiveTypedRegistries, checkExhaustiveTypedRegistries(ts, sf, rel, isTest));
     }
   }
 

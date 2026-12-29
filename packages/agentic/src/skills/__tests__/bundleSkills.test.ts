@@ -10,6 +10,7 @@ import {
 
 const EXPECTED_SKILLS = [
   'attribution-aware-review',
+  'backlog-management',
   'benchmark-calibration',
   'collaboration-uplift',
   'component-library-publishing',
@@ -25,7 +26,7 @@ const EXPECTED_SKILLS = [
 ] as const;
 
 describe('agentic skills bundleSkills', () => {
-  it('resolves bundled skills directory and loads all 13 alphabetically sorted manifest entries cleanly', () => {
+  it('resolves bundled skills directory and loads all 14 alphabetically sorted manifest entries cleanly', () => {
     const dir = resolveBundledSkillsDir();
     assert.equal(existsSync(dir), true);
 
