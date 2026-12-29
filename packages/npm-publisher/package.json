@@ -27,6 +27,7 @@
   "files": [
     "bin",
     "dist",
+    "skills",
     "!dist/**/__tests__/**",
     "!dist/**/__fixtures__/**",
     "!dist/**/*.test.*",
@@ -34,6 +35,14 @@
     "!dist/**/*.tsbuildinfo",
     "!dist/**/*.map"
   ],
+  "agentskills": {
+    "skills": [
+      {
+        "name": "npm-package-publish",
+        "path": "./skills/npm-package-publish"
+      }
+    ]
+  },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "build": "tsc",

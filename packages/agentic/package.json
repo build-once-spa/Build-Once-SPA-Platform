@@ -85,7 +85,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "build": "tsc",
-    "test": "node --test src/__tests__/*.test.ts"
+    "test": "node --conditions=@openclient/source --test src/__tests__/*.test.ts src/*/__tests__/*.test.ts src/*/*/__tests__/*.test.ts"
   },
   "dependencies": {
     "@build-once-spa/governance": "^0.31.0"

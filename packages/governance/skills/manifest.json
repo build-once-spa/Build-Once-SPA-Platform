@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "version": "1",
+  "name": "@build-once-spa/governance/skills",
+  "skills": [
+    {
+      "name": "rfc-001-audit",
+      "description": "Audits and refactors repositories for strict RFC-001 coding style, modularity, abstraction, and TypeScript hygiene compliance. Use when asked to scan, audit, refactor, split oversized modules, enforce barrels, remove sibling shims, or verify code quality against RFC-001.",
+      "entry": "rfc-001-audit/SKILL.md"
+    },
+    {
+      "name": "strict-ts-migration",
+      "description": "Guides converting JavaScript projects and monorepos to maximum-strict TypeScript with zero escape hatches while preserving Node native type-stripping, browser ESM output, Web Component SSR safety, and RFC-001 modularity. Use when migrating a repo to TypeScript, hardening tsconfig, or fixing strict typecheck failures.",
+      "entry": "strict-ts-migration/SKILL.md"
+    }
+  ]
+}

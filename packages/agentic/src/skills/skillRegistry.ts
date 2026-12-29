@@ -24,12 +24,18 @@ const scanSkillsDir = (dir: string, sourceKind: SkillSourceKind, packageName?: s
   });
 };
 
+const extractSkillPaths = (val: unknown): string[] =>
+  Array.isArray(val) ? val.flatMap((x) => typeof x === 'string' ? [x] : isObj(x) && typeof x['path'] === 'string' ? [x['path']] : []) : [];
+
 const pkgSkillDirs = (pkgDir: string, pkg: Record<string, unknown>): string[] => {
   const dirs: string[] = [];
   const as = pkg['agentskills'];
   if (typeof as === 'string') dirs.push(as);
-  else if (Array.isArray(as)) dirs.push(...as.filter((x): x is string => typeof x === 'string'));
-  else if (isObj(as) && typeof (as['dir'] ?? as['skillsDir']) === 'string') dirs.push(String(as['dir'] ?? as['skillsDir']));
+  else if (Array.isArray(as)) dirs.push(...extractSkillPaths(as));
+  else if (isObj(as)) {
+    if (typeof (as['dir'] ?? as['skillsDir']) === 'string') dirs.push(String(as['dir'] ?? as['skillsDir']));
+    dirs.push(...extractSkillPaths(as['skills']));
+  }
   const skillsExp = isObj(pkg['exports']) ? pkg['exports']['./skills'] : undefined;
   if (typeof skillsExp === 'string' && !/\.(?:ts|js)$/.test(skillsExp)) dirs.push(skillsExp);
   return [...new Set(dirs.map((d) => path.resolve(pkgDir, d)))];
