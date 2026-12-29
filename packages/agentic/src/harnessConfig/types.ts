@@ -3,6 +3,7 @@ export type HarnessId =
   | 'agy'
   | 'gemini-cli'
   | 'opencode'
+  | 'agents'
   | 'claude-code'
   | 'codex'
   | 'cursor'
@@ -24,6 +25,7 @@ export interface HarnessDescriptor {
   readonly configPath: string;
   readonly protectedPaths: readonly string[];
   readonly skillsDir: string;
+  readonly projectSkillsDir?: string;
   readonly verbosityKey: HarnessSettingPath;
   readonly userHint: string;
 }
@@ -33,6 +35,7 @@ export interface HarnessConfigAdapter {
   readonly descriptor: HarnessDescriptor;
   readonly resolveConfigPath: (homeDir: string, configPathOverride?: string) => string;
   readonly resolveSkillsDir: (homeDir: string) => string;
+  readonly resolveProjectSkillsDir: (projectDir: string) => string;
   readonly isProtectedPath: (targetPath: string) => boolean;
 }
 

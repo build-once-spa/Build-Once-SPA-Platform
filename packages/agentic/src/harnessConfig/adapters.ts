@@ -14,6 +14,7 @@ export const BUILTIN_HARNESS_DESCRIPTORS: readonly HarnessDescriptor[] = [
     configPath: '.gemini/antigravity-cli/settings.json',
     protectedPaths: ['.gemini/antigravity-cli/settings.json'],
     skillsDir: '.gemini/config/skills',
+    projectSkillsDir: '.gemini/skills',
     verbosityKey: 'verbosity',
     userHint:
       'Use /effort or Antigravity settings UI to set verbosity to high, or run build-once-agentic config set --harness agy --key verbosity --value high --user-interactive.',
@@ -24,6 +25,7 @@ export const BUILTIN_HARNESS_DESCRIPTORS: readonly HarnessDescriptor[] = [
     configPath: '.gemini/config/config.json',
     protectedPaths: ['.gemini/config/config.json'],
     skillsDir: '.gemini/config/skills',
+    projectSkillsDir: '.gemini/skills',
     verbosityKey: 'ui.verbosity',
     userHint:
       'Use /effort or edit ~/.gemini/config/config.json to set ui.verbosity to high, or run build-once-agentic config set --harness gemini-cli --key verbosity --value high --user-interactive.',
@@ -34,8 +36,19 @@ export const BUILTIN_HARNESS_DESCRIPTORS: readonly HarnessDescriptor[] = [
     configPath: '.config/opencode/opencode.json',
     protectedPaths: [],
     skillsDir: '.config/opencode/skills',
+    projectSkillsDir: '.opencode/skills',
     verbosityKey: 'verbosity',
     userHint: 'Run build-once-agentic config set --harness opencode --key verbosity --value high',
+  },
+  {
+    id: 'agents',
+    displayName: 'Universal Agents',
+    configPath: '.agents/config.json',
+    protectedPaths: [],
+    skillsDir: '.agents/skills',
+    projectSkillsDir: '.agents/skills',
+    verbosityKey: 'verbosity',
+    userHint: 'Universal agentskills.io directory (~/.agents/skills and .agents/skills).',
   },
   {
     id: 'claude-code',
@@ -86,6 +99,8 @@ export function createHarnessConfigAdapter(descriptor: HarnessDescriptor): Harne
     resolveConfigPath: (homeDir: string, configPathOverride?: string) =>
       configPathOverride ? path.resolve(configPathOverride) : path.resolve(homeDir, descriptor.configPath),
     resolveSkillsDir: (homeDir: string) => path.resolve(homeDir, descriptor.skillsDir),
+    resolveProjectSkillsDir: (projectDir: string) =>
+      path.resolve(projectDir, descriptor.projectSkillsDir ?? descriptor.skillsDir),
     isProtectedPath: (targetPath: string) => isProtectedHarnessSettingsPath(targetPath, descriptor.protectedPaths),
   };
 }

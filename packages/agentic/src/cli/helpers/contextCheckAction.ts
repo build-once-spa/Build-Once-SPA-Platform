@@ -1,15 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  buildHandoff,
-  checkContext,
-  formatContextReport,
-  initContext,
-  loadContextSources,
-  resolveRfcPin,
-  syncContext,
-  writeHandoff,
-} from '@build-once-spa/governance/context';
+import { buildHandoff, checkContext, formatContextReport, initContext, loadContextSources, resolveRfcPin, syncContext, writeHandoff } from '@build-once-spa/governance/context';
 import type { EvaluatedContextProfile } from '#agentic/profiles/types';
 import {
   buildContextReportForCli,
@@ -18,6 +9,7 @@ import {
   formatContextFindings,
   getOptionalFlag,
 } from '../contextControllerHelpers.ts';
+import { delegateContextSkillsSync } from '../contextInstallController.ts';
 import { measureL0Bytes, resolveProfileReports } from '../contextProfileHelper.ts';
 import { handleHandoffArtifactAction } from '../handoffArtifactAction.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
@@ -93,7 +85,9 @@ export async function handleContextLifecycleSubcommand(options: {
     }
 
     const lines = result.entries.map((e) => `${e.status} ${e.path}`).join('\n');
-    return createOk('Context synced', { ...result, report, profileReports }, text(`${lines}${reportText}`));
+    if (!event.flags['skills']) return createOk('Context synced', { ...result, report, profileReports }, text(`${lines}${reportText}`));
+    const skillsSync = delegateContextSkillsSync(event, rootDir, { dryRun });
+    return createOk('Context synced', { ...result, report, profileReports, skillsSync }, text(`${lines}${reportText}\nskills sync: ok=${skillsSync.ok} targets=${skillsSync.expose.targets.length}`));
   }
 
   if (sub === 'check') {

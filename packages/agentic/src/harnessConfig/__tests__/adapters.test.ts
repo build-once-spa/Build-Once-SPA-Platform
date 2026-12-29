@@ -9,13 +9,15 @@ import {
 } from '../adapters.ts';
 
 describe('harnessConfig/adapters (#442)', () => {
-  it('registers all 7 built-in harnesses with expected protected boundaries and paths', () => {
-    assert.equal(BUILTIN_HARNESS_DESCRIPTORS.length, 7);
+  it('registers all 8 built-in harnesses including opencode and universal agents', () => {
+    assert.equal(BUILTIN_HARNESS_DESCRIPTORS.length, 8);
     assert.equal(DEFAULT_HARNESS_CONFIG_REGISTRY.has('agy'), true);
     assert.equal(DEFAULT_HARNESS_CONFIG_REGISTRY.has('gemini-cli'), true);
+    assert.equal(DEFAULT_HARNESS_CONFIG_REGISTRY.has('agents'), true);
     assert.equal(DEFAULT_HARNESS_CONFIG_REGISTRY.get('gemini-cli')?.descriptor.verbosityKey, 'ui.verbosity');
 
     const home = '/tmp/mock-home';
+    const proj = '/tmp/mock-proj';
     const agy = DEFAULT_HARNESS_CONFIG_REGISTRY.get('agy');
     assert.ok(agy);
     assert.equal(agy.resolveConfigPath(home), path.resolve(home, '.gemini/antigravity-cli/settings.json'));
@@ -26,6 +28,13 @@ describe('harnessConfig/adapters (#442)', () => {
     assert.ok(opencode);
     assert.equal(opencode.isProtectedPath(opencode.resolveConfigPath(home)), false);
     assert.equal(opencode.resolveConfigPath(home, '/tmp/custom.json'), path.resolve('/tmp/custom.json'));
+    assert.equal(opencode.resolveSkillsDir(home), path.resolve(home, '.config/opencode/skills'));
+    assert.equal(opencode.resolveProjectSkillsDir(proj), path.resolve(proj, '.opencode/skills'));
+
+    const agents = DEFAULT_HARNESS_CONFIG_REGISTRY.get('agents');
+    assert.ok(agents);
+    assert.equal(agents.resolveSkillsDir(home), path.resolve(home, '.agents/skills'));
+    assert.equal(agents.resolveProjectSkillsDir(proj), path.resolve(proj, '.agents/skills'));
   });
 
   it('supports registering custom adapters without mutating the default registry', () => {
