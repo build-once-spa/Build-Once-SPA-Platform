@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.37.0
+
+### Minor Changes
+
+- 6a60f05: Add v2.62 Distinguished-Engineer invariant AST/workspace validators (`no-reflect-any-escape`, `workspace-dep-and-dir-hygiene`, `no-synonym-aliases`, `exhaustive-typed-registries`) defaulting to `warn` with `error` ratchet support.
+
 ## 0.36.1
 
 ### Patch Changes
