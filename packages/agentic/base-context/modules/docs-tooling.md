@@ -1,37 +1,60 @@
 ---
 description: Problem-first plain docs, quantitative framing, doc/PR budgets, context budgets, and tooling inventory
 ---
-# Docs & Tooling
 
-<!-- rule:RFC-001-PROBLEM-FIRST-DOCS -->
-<!-- rule:RFC-001-COLD-START-UX -->
-## Documentation baseline
+# docs-tooling
 
-- Frame technical designs, RFCs, and docs problem-first: concrete failure modes and costs before requirements.
-- Define technical acronyms and jargon at first occurrence; keep reader-facing docs plain-language and scaffolded from intuition to formal detail.
-- Use relative sibling links inside Markdown files; verify external links and include practical "Where to Go Next" orientation in longer docs.
-- Keep authored Markdown within `<= 1,750` words soft / `<= 3,500` hard (rolling out CLI defaults per `RFC-001-DOC-WORD-BUDGET`), maintain concise landing `README.md` indexes in curated doc directories and synchronized package/site symbol docs, and split monoliths cleanly (`RFC-001-LOSSLESS-MODULAR-DECOMPOSITION`).
+<!-- rule:RFC-005-BOX-CONTAINMENT -->
+## RFC-005-BOX-CONTAINMENT (MUST) — Element-Level Box-Containment & Zero-FOUC First-Paint Floor (Anti-Slop Gate) across Mobile, Tablet & Desktop Breakpoints
+- **Why:** Viewport-only scrollWidth checks miss clipped badges, overflowing SVG diagram labels, escaping header pills, cards stuck invisible at opacity: 0 after filter or scroll-reveal transitions, and jarring white/Times-New-Roman Flash of Unstyled Content (FOUC) frames on cold loads.
+- **Fix:** Add an automated element-level box-containment and Zero-FOUC first-paint sweep to headless E2E and post-deploy regression suites asserting 0 SVG text/rect overflows (< 4px margin), 0 HTML parent-box escapes (> +1px) or non-scrollable overflows, 0 cards stuck at opacity: 0 across 390px/768px/1280px/1440px, and render-blocking inline critical theme CSS + <head>-mounted stylesheets verified with JS blocked.
 
-<!-- rule:RFC-001-QUANTITATIVE-ADOPTION-CASE -->
-## Quantitative & structural analysis
+<!-- rule:RFC-005-DISPLAY-MATRIX -->
+## RFC-005-DISPLAY-MATRIX (MUST) — Deterministic Container-Aware Display Matrix, Toggleable strictBinding Flag, Continuous 0->1 Scale & 10-Foot TV Mapping
+- **Why:** One-shot boot checks and raw window.innerWidth branching break on live window/pane resizes, clip heroes on short screens, leave sub-48px targets on 10-foot TVs, and without a toggleable strictBinding flag and continuous 0->1 dogfooding scale lock QA/designers out of inspecting mid-breakpoint transitions.
+- **Fix:** Route layout resolution through a pure (DeviceContext, ContainerDimensions, OverrideOptions?) -> ResolvedDisplayLayout Display Matrix backed by ResizeObserver + @container, expose the toggleable displayMatrix.strictBinding feature flag (default true) with discrete overrideMode and continuous 0->1 overrideScale (?layout / ?layoutScale), and reflect data-layout-strict and data-layout-override on the container.
 
-- When alternatives exist, pair before/after comparisons with assumption-stated costs, engineering time, and operational metrics; never fabricate ungrounded numbers.
-- Prefer deep structural metrics (fan-out, complexity/duplication deletion, ownership, reliability, test/type hardening) over raw commit or LOC counts.
-- Apply the 6-class ecosystem propagation matrix to non-trivial changes and keep multi-perspective impact framing for decision docs (`RFC-001-ECOSYSTEM-PROPAGATION-MATRIX`, `RFC-001-UI-CRAFT-POLISH`).
+<!-- rule:RFC-005-EFFECTIVELY-UI-DEPENDENCY-BUMPS -->
+## RFC-005-EFFECTIVELY-UI-DEPENDENCY-BUMPS (MUST) — Require Before & After visual evidence for effectively UI-changing dependency bumps and shared-workflow surface changes
+- **Why:** Composer PR #53 bumped shared-browser-client-components ^0.1.20 -> ^0.1.21 (ui-player 0.1.14, media-core 0.1.9, media-shaka 0.1.11) changing the live loading overlay and DVR scrub clamp with zero src diff; path-only uiGlobs in visualEvidenceCheck classified it as non-UI and green CI did not catch the missing screenshots (PM-010, recurring >= 2 with PM-003).
+- **Fix:** Detect dependency manifest/lockfile diffs via governance visualEvidence.dependencyManifestGlobs + uiDependencyPatterns (and optional uiWorkflowGlobs), treat matched bumps as effectively UI-changing in evaluateVisualEvidence, and capture live Before/After screenshots on the preview/live origin with Before/After versions + commit SHAs in the PR body; fix shared tooling upstream.
 
-<!-- rule:RFC-001-PR-DIFF-BUDGET -->
-<!-- rule:RFC-001-CHANGESET-HUMAN-READABILITY -->
-## PR & changeset hygiene
+<!-- rule:RFC-005-GUIDED-ACCESSIBILITY -->
+## RFC-005-GUIDED-ACCESSIBILITY (SHOULD) — Universal Cognitive Accessibility & Interactive Guided-Discovery Standard (Middle-Schooler UI Floor + High-Schooler Docs Floor)
+- **Why:** Author-centric UIs with acronym-only buttons and notation-first docs cause 60-80% of cold walk-in visitors to bounce within 5-15 minutes before experiencing real system value, whereas layered cognitive scaffolding delivers <30s time-to-first-aha without sacrificing formal depth for experts.
+- **Fix:** Surface one clear above-the-fold starting CTA with everyday action verbs + optional technical subtitles, add <150ms visual cause-and-effect cues and a 1-click dismissible 3-5 step Interactive Guided Walkthrough quest bar that auto-checks on real interaction, lead docs with everyday analogies + plain-English acronym definitions + worked numeric examples, use clickable Section N — Topic links, and end docs with Where to Go Next footers.
 
-- Keep authored PRs within `<= 300-400` lines soft / `<= 750-1,000` hard (preset warnings may tighten); isolate formatting churn and prefer readable multi-line diffs.
-- Lead changesets and PR descriptions with plain-English what-changed and why; keep generated/provenance fields accurate and linked to issues.
+<!-- rule:RFC-005-LIVING-VISUAL-DOCS -->
+## RFC-005-LIVING-VISUAL-DOCS (SHOULD) — Keep durable visual documentation living with owner/provenance metadata, event-first refresh triggers, and anti-Goodhart guardrails
+- **Why:** Durable screenshots and diagrams age into shelfware while PR-time visual evidence only proves a point-in-time diff; stale portfolio/README visuals misrepresent the shipped product without an ownership, provenance, or refresh trigger.
+- **Fix:** Record owner/source/last-verified provenance for applicable visuals, refresh event-first when represented UI/routes/architecture materially change with a modest backstop, mark stale or retire outdated assets, and avoid raw binary screenshot dumps.
 
-<!-- rule:RFC-006-CONTEXT-BUDGET -->
-<!-- rule:RFC-006-SINGLE-SOURCE-ADAPTERS -->
-<!-- rule:RFC-004-SKILLS-TOOLS-INVENTORY-AND-AUDIT -->
-## Context & tooling contracts
+<!-- rule:RFC-005-NO-INLINE-STYLES -->
+## RFC-005-NO-INLINE-STYLES (SHOULD) — Forbid inline style attributes inside UI templates
+- **Why:** Inline `style="..."` attributes bypass CSS cascade discipline, CSP hygiene, and shared layout classes.
+- **Fix:** Replace inline `style=` attributes with semantic CSS classes defined in stylesheets.
 
-- Keep always-loaded context `<= 16,384` bytes with overflow in indexed on-demand modules; never hand-edit generated vendor adapters.
-- Generate vendor adapters from one canonical source and verify the source → dist → installed chain (including global module directories `~/.config/ai-context/modules` and `~/.config/ai-context/base-modules` so clean-room non-repo sessions resolve rule modules cleanly); derive manifest pins from a manifest instead of hand-typing versions.
-- Maintain an inventoried, reuse-first, usage-audited catalog of skills/tools/tasks; close gaps and prune stale entries (`RFC-004-SKILLS-TOOLS-INVENTORY-AND-AUDIT`).
-- Scope focused profiles to minimal per-task modules and least-privilege tool floors (`RFC-007-FOCUSED-CONTEXT-PROFILES`, `RFC-007-LEAST-PRIVILEGE-TOOL-FLOOR`).
+<!-- rule:RFC-005-PLAYER-CONTROLS-INTEGRATED -->
+## RFC-005-PLAYER-CONTROLS-INTEGRATED (SHOULD) — Media player integrated viewport HUD, fullscreen continuity, auto-hide caption glide & dual-mode keyboard/LRUD parity (Advisory)
+- **Why:** Detached transport bars, missing fullscreen controls, hijacked text inputs, and broken LRUD focus break core video playback even when unit tests and TypeScript compilation pass.
+- **Fix:** Mount the HUD and caption layer inside the shared fullscreen player stage container, bind Desktop shortcuts with input/IME guards alongside LRUD focus navigation, and verify with tagged headless E2E assertions.
+
+<!-- rule:RFC-005-PR-VISUAL-EVIDENCE -->
+## RFC-005-PR-VISUAL-EVIDENCE (SHOULD) — Before & After Visual Evidence on Effectively-UI-Changing Pull Requests (Zero Git-History Bloat)
+- **Why:** Code diffs alone cannot prove CSS spacing, header clipping, Dark/Light contrast, mobile overlap, or dependency-bumped player overlays/scrubbers; without effectively-UI-scoped Before/After visual evidence, reviewers waste 10-25 minutes checking out branches locally or approve broken visuals blindly, while committing raw review PNGs bloats Git history (PM-003, PM-010).
+- **Fix:** For effectively UI-changing PRs—including UI/player dependency bumps such as shared-browser-client-components ^0.1.20 -> ^0.1.21—add '## Before & After Visual Evidence' with inline Before (main/live/previous version) and After (preview/branch/live) screenshots (Desktop + Mobile on layout/chrome changes), record Before/After package versions + commit SHAs, host PNGs via GitHub attachments/unlisted Gist (verify HTTP 200 image/png; never commit PNGs) or preview URL, or record a verified 'No visual change: <reason>' / human-applied chore:no-ui-visual-change label only when pixel-neutral.
+
+<!-- rule:RFC-005-PRODUCT-SPEC-CONTRACT -->
+## RFC-005-PRODUCT-SPEC-CONTRACT (SHOULD) — Opt-In Thin Product Contract (spec/product-spec.json) bound to behavioral E2E tests (Advisory)
+- **Why:** Code-level unit tests and linters miss end-to-end UX, layout, fullscreen, and input regressions, while heavyweight pixel-diff specs stifle legitimate visual iteration; a thin opt-in behavioral contract protects critical user journeys at near-zero maintenance cost.
+- **Fix:** Maintain a lean 5-15 entry spec/product-spec.json in user-facing product repos with each blocking invariant bound to a real headless E2E test tag ([SPEC-*]), and skip entirely on non-UI library/CLI/IaC repos.
+
+<!-- rule:RFC-005-SUBTITLE-DIAGNOSTICS -->
+## RFC-005-SUBTITLE-DIAGNOSTICS (SHOULD) — Structured 4-state subtitle and track failure diagnostics (Advisory)
+- **Why:** Silent subtitle failures hide real network, parser, and overlay bugs behind an ambiguous off-state while causing false-positive error noise when a title genuinely lacks subtitles.
+- **Fix:** Emit a typed 4-state diagnostic result (source-unavailable | fetch-error | parse-error | render-error) with appropriate log severity and user-facing status feedback, backed by wire-stubbed E2E tests.
+
+<!-- rule:RFC-005-THEME-TOKENS -->
+## RFC-005-THEME-TOKENS (SHOULD) — Enforce theme tokens instead of raw #hex color literals outside theme files
+- **Why:** Hardcoded hex colors in component views/styles break light/dark theming and contrast guarantees.
+- **Fix:** Replace raw `#hex` literals with CSS custom property tokens defined in theme/token modules.

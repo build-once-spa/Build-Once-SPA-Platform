@@ -21,13 +21,9 @@
 
 Copying full normative rules into always-loaded adapter files pushes prompts past the `16,384` byte (`L0`) ceiling, causing models to truncate late instructions silently. Moving detailed rule text into on-demand modules and rendering only a sorted **L0 digest** keeps always-loaded adapters small while preserving `verbatimIds` inline for irreversible safety gates.
 
-### Worked Example (Hybrid Verbatim + Symbolized Digest)
+### Worked Example (Hybrid Verbatim + Strategy A `cue-index` Digest)
 
-Suppose a global pack defines `11` rules (`2` critical gate rules listed in `digest.verbatimIds` inline in `core.md`, and `9` symbolized rules in `.ai/modules/*.md`):
-
-1. Inline verbatim block in `core.md`: ~`950 B` (never dropped or deferred).
-2. L0 digest header + `9` single-line symbol entries (~`90 B` per line): ~`960 B`.
-3. Total rendered `AGENTS.md` / `GEMINI.md` adapter: well under the `16,384 B` global cap (and `8,192 B` workspace cap for repo-local overlays), while full multi-paragraph rule bodies remain resolvable offline.
+The bundled `@build-once-spa/agentic/base-context` pack compiles all `115` `engineering-rfcs` `v2.61` rules into 5 anchored modules and `rules/registry.json`. With `dedupeInheritedCore: true` and Strategy A `digest.format: 'cue-index'`, every adapter (`agents-md`, `claude-md`, `gemini-md`, `cursor-rules`, `copilot-instructions`, `portable-profile`) renders under `16,384 B` L0 while full multi-paragraph rule bodies remain resolvable offline via `context rule resolve <ID>` or `context rule list --cue <CUE>`.
 
 ### Before vs After
 

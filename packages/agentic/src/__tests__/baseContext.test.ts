@@ -9,7 +9,10 @@ import {
   AGENTIC_BASE_RULES_REGISTRY_PATH,
   evaluateRuleRegistry,
   loadContextSources,
+  loadExtendedContextSources,
   loadGovernanceConfig,
+  renderContextBody,
+  renderForKind,
   resolveAgenticBaseContextDir,
   resolveAgenticBaseRulesRegistryPath,
 } from '../index.ts';
@@ -152,8 +155,49 @@ describe('bundled base context pack', () => {
     assert.ok(sources);
     const evaluation = evaluateRuleRegistry(sources, rules);
     assert.equal(evaluation.findings.length, 0);
-    assert.equal(evaluation.registry?.rules.length, 13);
-    assert.equal(evaluation.registry?.rules.some((r) => r.id === 'CORE-CHECKPOINT-GATE' && r.tier === 'MUST'), true);
-    assert.equal(evaluation.registry?.rules.some((r) => r.anchor === 'RFC-001-SHARED-CORE-HARNESS-FIRST' && r.tier === 'SHOULD'), true);
+    assert.equal(evaluation.registry?.version, 'v2.61');
+    assert.equal(evaluation.registry?.rules.length, 115);
+    assert.equal(
+      evaluation.registry?.rules.some((r) => r.id === 'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY' && r.tier === 'MUST'),
+      true,
+    );
+    assert.equal(
+      evaluation.registry?.rules.some((r) => r.anchor === 'RFC-001-SHARED-CORE-HARNESS-FIRST' && r.tier === 'SHOULD'),
+      true,
+    );
+  });
+
+  it('renders all adapter kinds for the 115-rule v2.61 pack under 16,384 B with cue-index and dedupeInheritedCore', async () => {
+    const dir = resolveAgenticBaseContextDir();
+    const registryPath = resolveAgenticBaseRulesRegistryPath();
+    const loaded = await loadGovernanceConfig(dir);
+    const rules = {
+      registryPath,
+      scope: 'global' as const,
+      digest: { enabled: true, format: 'cue-index' as const, verbatimIds: [] },
+    };
+    const extended = loadExtendedContextSources(dir, {
+      ...loaded.config.aiContext,
+      extends: [dir],
+      dedupeInheritedCore: true,
+      sourceDir: dir,
+      rules,
+    });
+    assert.deepEqual(extended.findings, []);
+    assert.ok(extended.sources);
+    const body = renderContextBody(extended.sources, { manifestVersion: 'v2.61', rfcs: [] }, rules);
+    for (const kind of [
+      'agents-md',
+      'claude-md',
+      'gemini-md',
+      'cursor-rules',
+      'copilot-instructions',
+      'portable-profile',
+    ]) {
+      const rendered = renderForKind(kind, body);
+      const bytes = Buffer.byteLength(rendered, 'utf8');
+      assert.ok(bytes <= 16384, `${kind} rendered ${bytes} B, exceeding 16,384 B L0 budget`);
+      assert.equal(rendered.includes('cue-index'), true, `${kind} must render cue-index digest`);
+    }
   });
 });

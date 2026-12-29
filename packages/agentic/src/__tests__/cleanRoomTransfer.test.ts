@@ -50,7 +50,7 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
         rules: {
           extends: [resolveAgenticBaseRulesRegistryPath()],
           scope: 'global',
-          digest: { enabled: true, verbatimIds: ['BASE-HUMAN-GATES-TICKETS-09', 'BASE-WORKLOG-DOCS-10'] },
+          digest: { enabled: true, format: 'cue-index', verbatimIds: ['RFC-001-TICKET-FIRST-MANDATORY', 'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY'] },
         },
         install: {
           homeDir: home,
@@ -115,7 +115,7 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
       { registryPath: installedReg, scope: 'global', digest: { enabled: false, verbatimIds: [] } },
     );
     assert.equal(evaluation.findings.length, 0);
-    for (const id of ['BASE-HUMAN-GATES-TICKETS-09', 'BASE-WORKLOG-DOCS-10']) {
+    for (const id of ['RFC-001-TICKET-FIRST-MANDATORY', 'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY']) {
       assert.equal(evaluation.registry?.rules.some((r) => r.id === id && r.tier === 'MUST'), true, `Missing MUST rule ${id}`);
     }
 
