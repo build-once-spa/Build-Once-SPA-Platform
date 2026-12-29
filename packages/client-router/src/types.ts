@@ -10,7 +10,6 @@ export type Unsubscribe = () => void;
 export type QueryValue = string | number | boolean | null | undefined;
 /** Key/value map of query updates; `null` and `undefined` remove the key. */
 export type QueryUpdates = Readonly<Record<string, QueryValue>>;
-
 /** Minimal browser location surface inspected and updated by the shared router. */
 export interface RouterLocationLike {
   pathname?: string;
@@ -66,7 +65,6 @@ export interface RouteMatchResult<TView extends string = string> {
   readonly matched: RouteDefinition<TView> | null;
   readonly params: Record<string, string>;
 }
-
 /** Base-path, history-mode, route table, and event-bus inputs for `createClientRouter`. */
 export interface CreateClientRouterOptions<TView extends string = string> {
   readonly routes?: ReadonlyArray<RouteDefinition<TView>>;
@@ -79,7 +77,20 @@ export interface CreateClientRouterOptions<TView extends string = string> {
   readonly protocol?: ResolveBasePathOptions['protocol'];
   readonly pathname?: ResolveBasePathOptions['pathname'];
   readonly historyMode?: HistoryModeOption;
+  readonly beforeNavigate?: BeforeNavigateGuard<TView>;
 }
+/** Context passed to the synchronous `beforeNavigate` navigation guard. */
+export interface BeforeNavigateContext<TView extends string = string> {
+  readonly to: RouteState<TView>;
+  readonly from: RouteState<TView>;
+  readonly replace: boolean;
+}
+/** Return value of `beforeNavigate`: `false` cancels, `string` redirects, otherwise proceeds. */
+export type BeforeNavigateResult = boolean | string | void;
+/** Synchronous guard invoked before committing an internal `navigate()` transition. */
+export type BeforeNavigateGuard<TView extends string = string> = (
+  context: BeforeNavigateContext<TView>,
+) => BeforeNavigateResult;
 
 /** Base-path- and packaged-runtime-aware SPA router managing history and route subscriptions. */
 export interface ClientRouter<TView extends string = string> {
@@ -95,15 +106,6 @@ export interface ClientRouter<TView extends string = string> {
   resolveHref(appPath: string): string;
   resolveAsset(assetPath: string): string;
 }
-
-/** Optional environment and history-state inputs for query replacement helpers. */
-export interface QuerySyncOptions {
-  readonly runtimeGlobal?: RouterRuntimeGlobalLike;
-  readonly location?: RouterLocationLike;
-  readonly history?: RouterHistoryLike;
-  readonly historyState?: unknown;
-}
-
 /** Parsed application path and query split from a navigation target. */
 export interface ParsedAppTarget {
   readonly path: string;

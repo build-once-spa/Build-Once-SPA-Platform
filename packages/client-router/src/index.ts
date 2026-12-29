@@ -1,6 +1,6 @@
 export { createClientRouter } from './createClientRouter.ts';
 export { createLazyLoader } from './lazyLoader.ts';
-export { matchRoutePattern } from './routeMatcher.ts';
+export { createRouteMatcher, matchRoutePattern } from './routeMatcher.ts';
 export {
   parseQuery,
   queriesEqual,
@@ -14,7 +14,12 @@ export type {
   CreateLazyLoaderOptions,
   LazyModuleLoader,
 } from './lazyLoader.ts';
+export type { QuerySyncOptions } from './querySync.ts';
+export type { CompiledRouteMatcher } from './routeMatcher.ts';
 export type {
+  BeforeNavigateContext,
+  BeforeNavigateGuard,
+  BeforeNavigateResult,
   BrowserNavigationRequest,
   BrowserRouteLocation,
   ClientRouter,
@@ -23,7 +28,6 @@ export type {
   HistoryMode,
   HistoryModeOption,
   ParsedAppTarget,
-  QuerySyncOptions,
   QueryUpdates,
   QueryValue,
   ResolvedBrowserHref,

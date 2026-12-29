@@ -379,4 +379,30 @@ describe('client-router createClientRouter', () => {
     fallbackRouter.navigate('/watch/2', { replace: true });
     assert.equal(noReplaceLocation.hash, '#/watch/2');
   });
+
+  it('supports synchronous beforeNavigate cancel, redirect, and loop guard', () => {
+    const { runtime, pushed } = createHistoryRecorder();
+    const router = createClientRouter({
+      routes: [
+        { path: '/', view: 'home' },
+        { path: '/items/:id', view: 'details' },
+        { path: '/watch/:id', view: 'player', requiresAuth: true },
+        { path: '/login', view: 'not-found' },
+      ],
+      runtimeGlobal: runtime,
+      beforeNavigate: ({ to }) => {
+        if (to.path === '/items/blocked') return false;
+        if (to.matched?.requiresAuth) return '/login';
+        if (to.path === '/loop-a') return '/loop-b';
+        if (to.path === '/loop-b') return '/loop-a';
+        return undefined;
+      },
+    });
+
+    assert.equal(router.navigate('/items/1').path, '/items/1');
+    assert.equal(router.navigate('/items/blocked').path, '/items/1');
+    assert.equal(router.navigate('/watch/99').path, '/login');
+    assert.equal(router.navigate('/loop-a').path, '/login');
+    assert.deepEqual(pushed, ['/items/1', '/login']);
+  });
 });

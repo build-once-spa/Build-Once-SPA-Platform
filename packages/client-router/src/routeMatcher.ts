@@ -44,6 +44,40 @@ const matchSegments = (
   return patternSegments.length === pathSegments.length ? params : null;
 };
 
+interface CompiledRouteEntry<TView extends string> {
+  readonly route: RouteDefinition<TView>;
+  readonly segments: readonly string[];
+}
+
+/** Pre-compiled route matcher function produced by `createRouteMatcher`. */
+export type CompiledRouteMatcher<TView extends string = string> = (
+  appPath: string,
+) => RouteMatchResult<TView>;
+
+/**
+ * Compiles ordered route definitions by pre-splitting route patterns once at construction.
+ * Returns a reusable matcher supporting static segments, decoded `:param` segments, and `*` wildcards.
+ */
+export const createRouteMatcher = <TView extends string = string>(
+  routes: ReadonlyArray<RouteDefinition<TView>>,
+): CompiledRouteMatcher<TView> => {
+  const compiled: ReadonlyArray<CompiledRouteEntry<TView>> = routes.map((route) => ({
+    route,
+    segments: splitPath(route.path),
+  }));
+
+  return (appPath: string): RouteMatchResult<TView> => {
+    const pathSegments = splitPath(appPath);
+
+    for (const entry of compiled) {
+      const params = matchSegments(entry.segments, pathSegments);
+      if (params !== null) return { matched: entry.route, params };
+    }
+
+    return { matched: null, params: {} };
+  };
+};
+
 /**
  * Matches an application path against ordered route definitions.
  * Supports static segments, decoded `:param` segments, and `*` wildcard capture.

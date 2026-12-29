@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { matchRoutePattern } from '../index.ts';
+import { createRouteMatcher, matchRoutePattern } from '../index.ts';
 
 const routes = [
   { path: '/', view: 'home', title: 'Home' },
@@ -49,5 +49,24 @@ describe('client-router routeMatcher', () => {
     const wildcardRoot = matchRoutePattern([{ path: '*', view: 'any' }], '/');
     assert.equal(wildcardRoot.matched?.view, 'any');
     assert.equal(wildcardRoot.params['wildcard'], '/');
+  });
+
+  it('compiles route patterns once via createRouteMatcher and matches identically', () => {
+    const matchRoute = createRouteMatcher(routes);
+
+    const home = matchRoute('/');
+    assert.equal(home.matched?.view, 'home');
+    assert.deepEqual(home.params, {});
+
+    const player = matchRoute('/watch/ep%202/');
+    assert.equal(player.matched?.view, 'player');
+    assert.equal(player.params['id'], 'ep 2');
+
+    const files = matchRoute('/files/docs/readme.md');
+    assert.equal(files.matched?.view, 'files');
+    assert.equal(files.params['wildcard'], '/docs/readme.md');
+
+    const emptyMatcher = createRouteMatcher([]);
+    assert.equal(emptyMatcher('/anything').matched, null);
   });
 });
