@@ -9,6 +9,16 @@
       "entry": "attribution-aware-review/SKILL.md"
     },
     {
+      "name": "backlog-management",
+      "description": "Provider-agnostic backlog auditing, ProjectV2/board backfill planning, Priority Score reconciliation (ROI / Effort Points), Assign-at-Work-Start compliance, and title/body mismatch plus cross-repo duplicate detection. Use when triaging tickets, grooming backlogs, auditing board coverage, or reconciling priority metrics across GitHub Projects v2, Jira, or Linear.",
+      "entry": "backlog-management/SKILL.md",
+      "scripts": [
+        "scripts/audit-backlog.ts",
+        "scripts/reconcile-priority.ts",
+        "scripts/detect-drift.ts"
+      ]
+    },
+    {
       "name": "benchmark-calibration",
       "description": "Calibrates performance microbenchmarks, startup timing checks, and E2E latency assertions with warm-up isolation, percentile bounds, and variance guards. Use when authoring or stabilizing performance gates in CI or device labs.",
       "entry": "benchmark-calibration/SKILL.md"

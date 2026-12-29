@@ -60,6 +60,11 @@
       "types": "./dist/skills/index.d.ts",
       "import": "./dist/skills/index.js"
     },
+    "./backlog": {
+      "@openclient/source": "./src/backlog/index.ts",
+      "types": "./dist/backlog/index.d.ts",
+      "import": "./dist/backlog/index.js"
+    },
     "./package.json": "./package.json"
   },
   "imports": {

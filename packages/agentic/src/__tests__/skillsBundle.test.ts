@@ -8,6 +8,7 @@ import { installBundledSkills } from '../skills/installSkills.ts';
 
 const EXPECTED_SKILLS = [
   'attribution-aware-review',
+  'backlog-management',
   'benchmark-calibration',
   'collaboration-uplift',
   'component-library-publishing',
@@ -22,7 +23,7 @@ const EXPECTED_SKILLS = [
   'study-guide-rigor',
 ];
 
-test('bundles all 13 sanitized universal skills cleanly with alphabetical manifest parity', () => {
+test('bundles all 14 sanitized universal skills cleanly with alphabetical manifest parity', () => {
   const manifest = loadBundledSkillsManifest(AGENTIC_SKILLS_DIR);
   const skills = listBundledSkills(AGENTIC_SKILLS_DIR);
 
