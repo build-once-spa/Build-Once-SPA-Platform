@@ -73,6 +73,7 @@ export const renderMergeGateWorkflow = (cfg: RepoMergeGateScaffoldConfig): strin
     '',
     'jobs:',
     '  merge-gate:',
+    '    name: Checks',
     `    uses: ${cfg.reusableRef ?? DEFAULT_SCAFFOLD_REFS.mergeGate}`,
     '    with:',
     ...withEntries,
@@ -90,6 +91,7 @@ export const renderTicketSyncWorkflow = (cfg: RepoTicketSyncScaffoldConfig): str
   if (cfg.includeParentRollup !== false) {
     jobs.push(
       '  rollup:',
+      '    name: Rollup',
       "    if: github.event_name == 'issues' || github.event_name == 'workflow_dispatch'",
       `    uses: ${ref}`,
       '    with:',
@@ -105,6 +107,7 @@ export const renderTicketSyncWorkflow = (cfg: RepoTicketSyncScaffoldConfig): str
     if (jobs.length > 0) jobs.push('');
     jobs.push(
       '  pr-delivery:',
+      '    name: PR Delivery',
       "    if: github.event_name == 'pull_request' && (github.event.action != 'closed' || github.event.pull_request.merged == true)",
       `    uses: ${ref}`,
       '    with:',

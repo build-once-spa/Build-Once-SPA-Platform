@@ -22,6 +22,7 @@ import { collectTsFiles } from './lintPathUtils.ts';
 import { checkSiblingRepoPaths } from './siblingPathCheck.ts';
 import { checkRepoStructure } from './structureCheck.ts';
 import { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts';
+import { checkWorkflowHygieneWarnings } from './workflowHygieneCheck.ts';
 
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
@@ -111,6 +112,7 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
       }
     }
 
+    if (structure.mode !== 'off') warnings.push(...checkWorkflowHygieneWarnings(rootDir, new Set(structure.allowedFiles), structure));
     if (structure.dependencyDepth && structure.dependencyDepth.mode !== 'off') {
       const depthRes = checkWorkspaceDependencyDepth(rootDir, structure.dependencyDepth);
       warnings.push(...depthRes.warnings);
@@ -118,9 +120,7 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
     }
 
     const encapRes = runEncapsulationChecks(tsMod, rootDir, files, structure, {
-      allowedFiles: new Set(structure.allowedFiles),
-      allowedDirs: new Set(structure.allowedDirs),
-      skipDirs: rules.skipDirs,
+      allowedFiles: new Set(structure.allowedFiles), allowedDirs: new Set(structure.allowedDirs), skipDirs: rules.skipDirs,
     });
     warnings.push(...encapRes.warnings);
     violations.push(...encapRes.violations);

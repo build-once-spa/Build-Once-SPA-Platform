@@ -17,7 +17,7 @@ describe('buildOnceDeliveryTargets', () => {
       'dist',
     ).join('\n');
 
-    assert.match(lines, /deploy-firebase:/);
+    assert.match(lines, /deploy-firebase:\n    name: Firebase/);
     assert.match(lines, /gcp-project-id: proj-1/);
     assert.match(lines, /base-path: \/app\//);
     assert.match(lines, /verify-expect-selector: '#root'/);
@@ -37,8 +37,8 @@ describe('buildOnceDeliveryTargets', () => {
       'dist',
     ).join('\n');
 
-    assert.match(lines, /deploy-pages:/);
-    assert.match(lines, /post-pages-sync:/);
+    assert.match(lines, /deploy-pages:\n    name: GitHub Pages/);
+    assert.match(lines, /post-pages-sync:\n    name: Domain Sync/);
     assert.match(lines, /run: npm run sync-domain/);
     assert.match(lines, /run: npm run verify-domain/);
   });

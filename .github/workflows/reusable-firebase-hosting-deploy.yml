@@ -36,6 +36,7 @@ permissions:
 
 jobs:
   firebase-deploy:
+    name: Deploy
     if: ${{ !(github.event_name == 'pull_request' && (github.event.action == 'closed' || github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
     runs-on: ubuntu-latest
     steps:
@@ -509,7 +510,7 @@ jobs:
         run: exit 1
 
   cleanup-preview:
-    name: Preview Cleanup
+    name: Cleanup
     if: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && inputs.channel-id != 'live' }}
     runs-on: ubuntu-latest
     steps:

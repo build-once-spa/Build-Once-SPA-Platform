@@ -42,11 +42,11 @@ describe('shared build job artifacts contract & pilot workflow (#219)', () => {
     assert.equal(yaml.includes('pr-quality-and-security-gate:'), false);
     assert.doesNotMatch(yaml, /needs:\s*\[typecheck-and-lint\]/);
     assert.doesNotMatch(yaml, /needs:\s*\[typecheck-and-lint,\s*coverage-and-integration-gate\]/);
-    assert.match(yaml, /shared-build:\s*\n\s*name:\s*Build\s*\n\s*if:/);
+    assert.match(yaml, /shared-build:\s*\n\s*name:\s*Demos\s*\n\s*if:/);
     assert.match(yaml, /coverage-and-integration-gate:\s*\n\s*name:\s*Coverage & Integration\s*\n\s*if:/);
     assert.match(yaml, /cdk-synth:\s*\n\s*name:\s*CDK Synth\s*\n\s*if:/);
     assert.match(yaml, /browser-e2e:\s*\n\s*name:\s*Browser E2E\s*\n\s*needs:\s*\[shared-build,\s*build-packages,\s*changes\]/);
-    assert.match(yaml, /deploy-firebase-preview:\s*\n\s*needs:\s*\[shared-build,\s*changes\]/);
+    assert.match(yaml, /deploy-firebase-preview:\s*\n\s*name:\s*Firebase Preview\s*\n\s*needs:\s*\[shared-build,\s*changes\]/);
     assert.match(yaml, /github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository/);
     assert.equal(
       (yaml.match(/needs:\s*\[shared-build,\s*typecheck-and-lint,\s*coverage-and-integration-gate,\s*browser-e2e,\s*cdk-synth\]/g) ?? []).length,
@@ -54,7 +54,7 @@ describe('shared build job artifacts contract & pilot workflow (#219)', () => {
     );
     const prPolicyYaml = fs.readFileSync(path.join(ROOT_DIR, '.github/workflows/pr-policy.yml'), 'utf8');
     assert.match(prPolicyYaml, /^name:\s*PR Policy$/m);
-    assert.match(prPolicyYaml, /pr-quality-and-security-gate:\s*\n\s*name:\s*PR Policy/);
+    assert.match(prPolicyYaml, /pr-quality-and-security-gate:\s*\n\s*name:\s*Checks/);
   });
 
   it('documents duplication inventory, guardrails, fork-PR isolation, and rollback in docs/reference/shared-build-artifact-contract.md', () => {
