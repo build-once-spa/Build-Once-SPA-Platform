@@ -64,14 +64,22 @@ describe('evaluateChangeset', () => {
     assert.ok(warnReport.findings.some((f) => f.code === 'DIFF_SIZE_WARN' && f.severity === 'warn'));
     assert.ok(warnReport.findings.some((f) => f.code === 'MISSING_VISUAL_EVIDENCE' && f.severity === 'warn'));
 
+    const syntheticKey = ['AKIA', '1234567890ABCDEF'].join('');
     const secretReport = evaluateChangeset({
       title: 'invalid title',
       body: 'No sections or ticket.',
-      changedFiles: [{ path: '.env', additions: 1, deletions: 0, patch: '+SECRET=AKIA1234567890ABCDEF' }],
+      changedFiles: [{ path: '.env', additions: 1, deletions: 0, patch: `+SECRET=${syntheticKey}` }],
     });
 
     assert.equal(secretReport.ok, false);
     assert.ok(secretReport.findings.some((f) => f.code === 'FORBIDDEN_FILE' && f.severity === 'error'));
-    assert.ok(secretReport.findings.some((f) => f.code === 'FORBIDDEN_CONTENT' && f.severity === 'error'));
+    const forbiddenContent = secretReport.findings.find(
+      (f) => f.code === 'FORBIDDEN_CONTENT' && f.severity === 'error',
+    );
+    assert.ok(forbiddenContent);
+    assert.match(forbiddenContent.message, /\.env/);
+    assert.match(forbiddenContent.message, /added diff line 1/);
+    assert.match(forbiddenContent.message, /redacted: "AKIA…\[20 chars\]"/);
+    assert.equal(forbiddenContent.message.includes(syntheticKey), false);
   });
 });

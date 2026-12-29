@@ -1,4 +1,4 @@
-import type { TrackerFetchLike } from '../tracker/types/tracker.ts';
+import type { TrackerFetchLike } from '#tracker/types/tracker.ts';
 
 /** Provider-agnostic target identifying a GitHub PR or GitLab MR to sync preview metadata onto. */
 export type SyncPreviewTarget =
@@ -35,7 +35,7 @@ export interface SyncChangesetPreviewResult {
 }
 
 /** Normalized HTTP response envelope used by preview sync providers. */
-export interface PreviewHttpResult {
+interface PreviewHttpResult {
   readonly status: number;
   readonly ok: boolean;
   readonly text: string;

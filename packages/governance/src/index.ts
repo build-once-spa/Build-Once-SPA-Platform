@@ -67,6 +67,7 @@ export { resolveConditionalBodySections, renderConditionalBodySectionsMarkdown, 
 export type { ConditionalBodySectionInput } from './pr/conditionalBodySections.ts';
 export { buildDiffSizeRemediation, formatDiffSizeGuidance } from './pr/diffRemediation.ts';
 export type { DiffRemediationOption, DiffSizeRemediation, DiffSplitPlanHint } from './pr/diffRemediation.ts';
+export { redactMatchedSecret, scanPatchForbiddenContent } from './pr/forbiddenContentScanner.ts';
 export { UNIVERSAL_FLOOR_ITEMS, renderOperationalChecklistMarkdown, resolveOperationalChecklist, validateOperationalChecklist } from './pr/operationalChecklist.ts';
 export type { OperationalChecklistFinding, OperationalChecklistItem, OperationalChecklistValidationResult, ResolvedOperationalChecklist } from './pr/operationalChecklist.ts';
 export { PR_COMMENT_MARKER, REQUIRED_PR_TEMPLATE_SECTIONS, checkRepoQualityContract, renderPrPreviewComment, validatePrTemplateContent } from './pr/prContract.ts';

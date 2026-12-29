@@ -1,4 +1,4 @@
-import type { TrackerFetchLike } from '../tracker/types/tracker.ts';
+import type { TrackerFetchLike } from '#tracker/types/tracker.ts';
 import {
   buildGithubPreviewHeaders,
   findMarkedCommentId,
@@ -8,7 +8,7 @@ import {
   type SyncChangesetPreviewResult,
   type SyncPreviewTarget,
 } from './previewSyncHttp.ts';
-import { injectPreviewUrlIntoBody } from './previewTestingCheck.ts';
+import { injectPreviewUrlIntoBody } from '../previewTestingCheck.ts';
 
 export type {
   SyncChangesetPreviewOptions,

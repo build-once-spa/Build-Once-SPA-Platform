@@ -5,7 +5,7 @@ import {
   type SyncChangesetPreviewOptions,
   type SyncChangesetPreviewResult,
   type SyncPreviewTarget,
-} from './previewSyncProviders.ts';
+} from './preview/previewSyncProviders.ts';
 
 export type {
   SyncChangesetPreviewOptions,

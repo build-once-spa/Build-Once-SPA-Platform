@@ -2,6 +2,7 @@ import type { ChangesetFileDiff, ChangesetFinding } from '../changeset/types.ts'
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import { buildDiffSizeRemediation, formatDiffSizeGuidance } from './diffRemediation.ts';
+import { scanPatchForbiddenContent } from './forbiddenContentScanner.ts';
 
 /** Validates a changeset title against the configured Conventional Commits policy. */
 export const checkConventionalTitle = (
@@ -51,20 +52,9 @@ export const checkChangedFiles = (
 
     if (!file.patch) continue;
 
-    const addedLines = file.patch
-      .split('\n')
-      .filter((line) => line.startsWith('+') && !line.startsWith('+++'))
-      .join('\n');
-
-    for (const pattern of policy.publishSafety.forbiddenContentPatterns) {
-      if (new RegExp(pattern).test(addedLines)) {
-        findings.push({
-          code: 'FORBIDDEN_CONTENT',
-          severity: 'error',
-          message: `Publish safety violation: forbidden pattern (${pattern}) matched in "${file.path}".`,
-        });
-      }
-    }
+    findings.push(
+      ...scanPatchForbiddenContent(file.path, file.patch, policy.publishSafety.forbiddenContentPatterns),
+    );
   }
 
   if (policy.diffSizeBudget.maxLines && countedLines > policy.diffSizeBudget.maxLines) {
