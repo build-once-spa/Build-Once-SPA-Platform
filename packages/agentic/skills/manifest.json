@@ -44,11 +44,6 @@
       "entry": "ingestion-pipeline-ops/SKILL.md"
     },
     {
-      "name": "markdown-to-pdf-docs",
-      "description": "Converts Markdown documents (playbooks, LinkedIn Featured cards, briefs, RFCs) to print-styled PDFs via headless Chrome and enforces safe .docx resume edits and direct-link/audience hygiene. Use when generating PDFs from Markdown or updating resumes and career documents.",
-      "entry": "markdown-to-pdf-docs/SKILL.md"
-    },
-    {
       "name": "modular-web-components",
       "description": "Guides decomposing and authoring zero-framework, strict-TypeScript Custom Elements (sbc-*) in openwebclient, wiring them into granular @openclient/* packages, workbench bundling, composer views, and jellyfin-web-parity OSS docs. Use when adding or refactoring UI components.",
       "entry": "modular-web-components/SKILL.md"
@@ -57,11 +52,6 @@
       "name": "multilang-quality-review",
       "description": "Enforces consistent strictness, modularity, error handling, and clean-room test hygiene across polyglot TypeScript, Python, Shell, and IaC repositories. Use when reviewing multi-language PRs or aligning cross-stack quality gates.",
       "entry": "multilang-quality-review/SKILL.md"
-    },
-    {
-      "name": "oss-docs-and-demos",
-      "description": "Authors, consolidates, and visually upgrades OSS Markdown documentation and screenshot-backed DEMO.md walkthroughs using jellyfin-web modern GitHub UI/UX styling, single-spine problem-first framing, per-package README/DEMO separation, headless Chromium captures, and automated Mermaid/link audits.",
-      "entry": "oss-docs-and-demos/SKILL.md"
     },
     {
       "name": "serverless-service-hardening",

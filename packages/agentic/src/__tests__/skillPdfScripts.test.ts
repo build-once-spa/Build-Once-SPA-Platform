@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const SKILLS_DIR = fileURLToPath(new URL('../../skills', import.meta.url));
+const SKILLS_DIR = fileURLToPath(new URL('../../../docs-tooling/skills', import.meta.url));
 const PDF_SCRIPTS = [
   'markdown-to-pdf-docs/scripts/audit_external_links.py',
   'markdown-to-pdf-docs/scripts/md_to_pdf.py',

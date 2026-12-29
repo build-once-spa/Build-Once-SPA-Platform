@@ -6,6 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const AGENTIC_SKILLS_DIR = fileURLToPath(new URL('../../skills', import.meta.url));
+const DOCS_TOOLING_SKILLS_DIR = fileURLToPath(new URL('../../../docs-tooling/skills', import.meta.url));
 const GOVERNANCE_SKILLS_DIR = fileURLToPath(new URL('../../../governance/skills', import.meta.url));
 const AUDIT_SCRIPTS: ReadonlyArray<{ readonly label: string; readonly full: string }> = [
   {
@@ -13,8 +14,8 @@ const AUDIT_SCRIPTS: ReadonlyArray<{ readonly label: string; readonly full: stri
     full: path.join(GOVERNANCE_SKILLS_DIR, 'rfc-001-audit/scripts/audit_rfc.py'),
   },
   {
-    label: 'oss-docs-and-demos/scripts/audit_doc_hero.py',
-    full: path.join(AGENTIC_SKILLS_DIR, 'oss-docs-and-demos/scripts/audit_doc_hero.py'),
+    label: 'packages/docs-tooling/skills/oss-docs-and-demos/scripts/audit_doc_hero.py',
+    full: path.join(DOCS_TOOLING_SKILLS_DIR, 'oss-docs-and-demos/scripts/audit_doc_hero.py'),
   },
   {
     label: 'study-guide-rigor/scripts/audit_guide.py',
