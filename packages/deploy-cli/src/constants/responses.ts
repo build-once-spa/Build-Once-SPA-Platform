@@ -15,6 +15,7 @@ Commands:
   lint           [--root <repoDir>] [--no-frameworks]
   coverage-gate  --tests <glob1,glob2> [--root <repoDir>] [--min-lines 80] [--min-branches 75] [--min-funcs 80] [--include <globs>] [--exclude <globs>]
   config         <validate|resolve> [--file <path> | --json <payload>] [--allowlist <k1,k2>] [--env-file <path>] [--defaults <json>] [--required <k1,k2>] [--environment <name>] [--scan-ambient]
+  release-channels --config <path> [--channel <name>] [--env <name>] [--lockfile <path>] [--out-dir <dir>] [--dry-run] [--json]
   rfc-score          [--root <repoDir>] [--rfc-source <path|url>] [--rfc-repo <owner/repo>] [--ref <tag>] [--base <gitRef>] [--all] [--fail-under 85] [--warn-under 95] [--warn-only] [--allow-floating-ref] [--strict-remote] [--ai-advisory] [--format json|markdown] [--markdown-out <file>] [--sarif-out <file>]
   check-pr           [--root <dir>] [--config <path>] [--title <str>] [--body <str>] [--body-file <path>] [--labels <a,b>] [--repo <owner/repo> --pr <num>]
   sync-parent-issue  --repo <owner/repo> --issue <num> [--root <dir>] [--config <path>] [--dry-run]

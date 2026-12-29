@@ -1,0 +1,93 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
+import {
+  ReleaseChannelConfigError,
+  emitChannelManifests,
+} from '../releaseChannels.ts';
+import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
+import { getOptionalFlag } from './flagUtils.ts';
+
+const readOverlayConfigInput = async (
+  cwd: string,
+  configFlag: string | undefined,
+  jsonFlag: string | boolean | undefined,
+): Promise<unknown> => {
+  if (typeof jsonFlag === 'string') {
+    return JSON.parse(jsonFlag);
+  }
+  if (configFlag !== undefined) {
+    const raw = await fs.readFile(path.resolve(cwd, configFlag), 'utf8');
+    return JSON.parse(raw);
+  }
+  throw new ReleaseChannelConfigError(
+    'INVALID_SCHEMA',
+    'release-channels requires --config <path> (or --file <path>) or inline JSON.',
+  );
+};
+
+const resolveLockfilePath = async (
+  cwd: string,
+  explicitLockfile: string | undefined,
+  explicitFingerprint: string | undefined,
+): Promise<string | undefined> => {
+  if (explicitFingerprint !== undefined) return undefined;
+  if (explicitLockfile !== undefined) return path.resolve(cwd, explicitLockfile);
+
+  const defaultLockfile = path.join(cwd, 'package-lock.json');
+  try {
+    await fs.access(defaultLockfile);
+    return defaultLockfile;
+  } catch {
+    throw new ReleaseChannelConfigError(
+      'LOCKFILE_ERROR',
+      'No lockfile found. Pass --lockfile <path> or --lockfile-fingerprint <sha256>.',
+    );
+  }
+};
+
+/**
+ * CLI controller for `build-once-spa release-channels [options]`.
+ */
+export const releaseChannelsController = async (
+  event: CliCommandEventWithDeps,
+): Promise<CliResponseEnvelope> => {
+  try {
+    const configFlag = getOptionalFlag(event.flags, 'config') ?? getOptionalFlag(event.flags, 'file');
+    const jsonFlag = event.flags['json'];
+    const channelFlag = getOptionalFlag(event.flags, 'channel');
+
+    const envFlag = getOptionalFlag(event.flags, 'env');
+    const outDirFlag = getOptionalFlag(event.flags, 'out-dir');
+    const dryRun = event.flags['dry-run'] === true;
+
+    const rawConfig = await readOverlayConfigInput(event.cwd, configFlag, jsonFlag);
+    const lockfileFingerprint = getOptionalFlag(event.flags, 'lockfile-fingerprint');
+    const lockfilePath = await resolveLockfilePath(
+      event.cwd,
+      getOptionalFlag(event.flags, 'lockfile'),
+      lockfileFingerprint,
+    );
+
+    const outputDir = path.resolve(event.cwd, outDirFlag ?? path.join('dist', 'release-channels'));
+    const result = await emitChannelManifests(rawConfig, outputDir, {
+      ...(envFlag !== undefined ? { env: envFlag } : {}),
+      ...(channelFlag !== undefined ? { channels: [channelFlag] } : {}),
+      ...(lockfilePath !== undefined ? { lockfilePath } : {}),
+      ...(lockfileFingerprint !== undefined ? { lockfileFingerprint } : {}),
+      dryRun,
+    });
+
+    const response = createSuccessfulResponse('Release-channel manifests resolved', result, 200);
+    if (jsonFlag === true) {
+      return { ...response, rawText: JSON.stringify(result, null, 2) };
+    }
+    return response;
+  } catch (err) {
+    if (err instanceof ReleaseChannelConfigError) {
+      return createFailedResponse(err.code, err.message, 400);
+    }
+    const message = err instanceof Error ? err.message : String(err);
+    return createFailedResponse('ReleaseChannelError', message, 400);
+  }
+};

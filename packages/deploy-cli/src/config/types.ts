@@ -74,3 +74,74 @@ export interface VerifyRuntimeConfigOverlayResult {
   readonly reason?: string;
   readonly payload?: RuntimeConfigOverlayPayload;
 }
+
+/** Supported built-in release channel names. */
+export type BuiltInReleaseChannel = 'dev' | 'canary' | 'staging' | 'prod';
+/** Machine-readable error codes emitted by release-channel validation and merging. */
+export type ReleaseChannelErrorCode =
+  | 'INVALID_SCHEMA' | 'UNKNOWN_KEY' | 'INVALID_CHANNEL' | 'INVALID_ENV' | 'SECRET_LEAK' | 'LOCKFILE_ERROR';
+/** Primitive value allowed in a release-channel overlay entry. */
+export type OverlayPrimitive = string | number | boolean;
+/** Recursive value allowed in a release-channel overlay record. */
+export type OverlayValue = OverlayPrimitive | readonly OverlayPrimitive[] | OverlayRecord;
+/** Precedence layer that supplied a resolved configuration key. */
+export type OverlayLayerSource = 'base' | 'channel' | 'env';
+
+/** Plain key-value configuration record used in base, channel, and environment overlays. */
+export interface OverlayRecord { readonly [key: string]: OverlayValue; }
+
+/** Input document describing `base -> channel -> env` release-channel overlays. */
+export interface ReleaseChannelOverlayConfig {
+  readonly schemaVersion: '1.0';
+  readonly allowedChannels?: readonly string[];
+  readonly base: OverlayRecord;
+  readonly channels: Readonly<Record<string, OverlayRecord>>;
+  readonly environments?: Readonly<Record<string, OverlayRecord>>;
+}
+
+/** Options controlling `resolveReleaseChannelOverlay`. */
+export interface ResolveReleaseChannelOptions {
+  readonly channel: string;
+  readonly env?: string;
+  readonly allowedKeys?: readonly string[];
+  readonly allowedChannels?: readonly string[];
+}
+
+/** Deterministic result of merging `base -> channel -> env` overlays. */
+export interface ResolvedReleaseChannel {
+  readonly schemaVersion: '1.0';
+  readonly channel: string;
+  readonly environment: string;
+  readonly precedence: readonly ['base', 'channel', 'env'];
+  readonly config: OverlayRecord;
+  readonly sources: Readonly<Record<string, OverlayLayerSource>>;
+}
+
+/** Deterministic per-channel manifest artifact with lockfile fingerprint and canonical JSON. */
+export interface ReleaseChannelManifest extends ResolvedReleaseChannel {
+  readonly lockfileFingerprint: string;
+  readonly manifestHash: string;
+  readonly json: string;
+}
+
+/** Options for emitting per-channel manifests to disk or dry-run preview. */
+export interface EmitChannelManifestsOptions {
+  readonly env?: string;
+  readonly channels?: readonly string[];
+  readonly lockfilePath?: string;
+  readonly lockfileContent?: string;
+  readonly lockfileFingerprint?: string;
+  readonly allowedKeys?: readonly string[];
+  readonly dryRun?: boolean;
+}
+
+/** Result returned by `emitChannelManifests`. */
+export interface EmitChannelManifestsResult {
+  readonly schemaVersion: '1.0';
+  readonly environment: string;
+  readonly lockfileFingerprint: string;
+  readonly dryRun: boolean;
+  readonly outputDir: string;
+  readonly manifests: readonly ReleaseChannelManifest[];
+  readonly writtenFiles: readonly string[];
+}

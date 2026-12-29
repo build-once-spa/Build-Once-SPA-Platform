@@ -67,6 +67,7 @@ Binary: `build-once-spa <command> [flags]`. Flags follow `--key value` (string) 
 | `lint` | *(none)* | `--root <dir>`, `--no-frameworks` *(boolean)* | `200` / `422` |
 | `coverage-gate` | `--tests <csv>` | `--root <dir>`, `--min-lines <n>` *(`80`)*, `--min-branches <n>` *(`75`)*, `--min-funcs <n>` *(`80`)*, `--include <csv>`, `--exclude <csv>` *(`**/__tests__/**`)* | `200` / `400` / `422` |
 | `rfc-score` | *(none)* | `--root <dir>`, `--rfc-source <path\|url>`, `--rfc-repo <owner/repo>`, `--ref <tag>`, `--manifest-path <path>`, `--base <gitRef>`, `--all`, `--fail-under <n>`, `--warn-under <n>`, `--warn-only`, `--allow-floating-ref`, `--strict-remote`, `--ai-advisory`, `--ai-endpoint <url>`, `--ai-model <id>`, `--format <json\|markdown>` *(`json`)*, `--markdown-out <file>`, `--sarif-out <file>` | `200` / `400` / `422` |
+| `release-channels` | `--config <path>` *(or `--file <path>`)* | `--channel <name>` *(defaults to all configured channels)*, `--env <name>` *(default `default`)*, `--lockfile <path>` *(default `package-lock.json`)*, `--lockfile-fingerprint <sha256>`, `--out-dir <dir>` *(default `dist/release-channels`)*, `--dry-run`, `--json` | `200` / `400` |
 | `check-pr`, `sync-parent-issue`, `audit-ticket-drift`, `ticket-delivery` | Delegated directly to [`@build-once-spa/governance`](../governance/README.md#cli-commands-flags--env-vars) | See `@build-once-spa/governance` CLI Reference for full flags, 5-state delivery FSM transitions, & auth env precedence (`GOV_APP_ID`, `GOV_APP_PRIVATE_KEY`, `SYNC_TOKEN`, `GITHUB_TOKEN`). | `200` / `400` / `422` |
 | `help` / `--help` | *(none)* | *(none)* | `200` (raw usage text); unknown command → `404` |
 
@@ -161,6 +162,24 @@ export interface StaticHostPlatformAdapter {
 ```
 
 Throws `TypeError` on empty `distDir` and `Error` on unsupported `platform` when no custom `adapter` is provided.
+
+---
+
+## Release-Channel Configuration Overlays (`release-channels`)
+
+`releaseChannels.ts` (`src/releaseChannels.ts`) resolves schema-validated `base -> channel -> env` configuration overlays (`schemaVersion: '1.0'`), computes a deterministic SHA-256 lockfile fingerprint, and emits deterministically key-ordered per-channel manifest files (`channel.<name>.manifest.json`).
+
+- **Precedence:** `base` (lowest) → `channels.<channel>` → `environments.<env>` (highest).
+- **Fail-Closed Validation:** Rejects unsupported `schemaVersion`, unknown top-level or undeclared overlay keys (`UNKNOWN_KEY`), disallowed channels (`INVALID_CHANNEL`), invalid environment slugs (`INVALID_ENV`), missing/empty lockfiles (`LOCKFILE_ERROR`), and secret-bearing keys/values (`SECRET_LEAK`).
+- **Deterministic Outputs:** Nested object keys are recursively sorted before computing `manifestHash` (SHA-256) and writing `channel.<name>.manifest.json`. Use `--dry-run` to preview without writing files.
+
+```bash
+# Preview canary channel overlay for staging without writing files
+npx build-once-spa release-channels --config channels.json --channel canary --env staging --dry-run --json
+
+# Emit per-channel manifests with explicit lockfile fingerprint
+npx build-once-spa release-channels --config channels.json --env production --lockfile package-lock.json --out-dir dist/release-channels
+```
 
 ---
 
