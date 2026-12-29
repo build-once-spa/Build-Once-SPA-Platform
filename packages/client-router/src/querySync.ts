@@ -1,6 +1,19 @@
 import { resolveRuntimeWindow } from './browserRuntime.ts';
 import { updateQueryString } from './queryString.ts';
-import type { QuerySyncOptions, QueryValue, RouterLocationLike } from './types.ts';
+import type {
+  QueryValue,
+  RouterHistoryLike,
+  RouterLocationLike,
+  RouterRuntimeGlobalLike,
+} from './types.ts';
+
+/** Optional environment and history-state inputs for query replacement helpers. */
+export interface QuerySyncOptions {
+  readonly runtimeGlobal?: RouterRuntimeGlobalLike;
+  readonly location?: RouterLocationLike;
+  readonly history?: RouterHistoryLike;
+  readonly historyState?: unknown;
+}
 
 interface UrlParts {
   readonly pathname: string;
