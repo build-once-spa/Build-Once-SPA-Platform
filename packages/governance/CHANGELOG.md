@@ -1,5 +1,12 @@
 # @build-once-spa/governance
 
+## 0.36.0
+
+### Minor Changes
+
+- d502352: Decouple `reusable-pr-merge-gate.yml` into parallel `static-checks` and `unit-tests` jobs gating `build`, add `post-build-command` scaffold support, and gate `shared-build` in `build-once-delivery.yml` on parallel `typecheck-and-lint` and `coverage-and-integration-gate`.
+- 48f336c: Implement Epic #525 tickets #527, #528, and #529: add cross-org RFC base-context sync workflow, zero-lag pinned-manifest sync with task-profile/MCP toolFloor L0 scoping, and mechanical rule coverage + SKILL.md/modules spec-budget audits.
+
 ## 0.35.0
 
 ### Minor Changes
