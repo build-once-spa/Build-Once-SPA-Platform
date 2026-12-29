@@ -1,5 +1,11 @@
 # @build-once-spa/agentic
 
+## 0.20.3
+
+### Patch Changes
+
+- d3dd2f7: Prune duplicate `rfc-001-audit`, `strict-ts-migration`, and `npm-package-publish` Agent Skills from `packages/agentic/skills/` now that they are co-located in `@build-once-spa/governance` and `@build-once-spa/npm-publisher`.
+
 ## 0.20.2
 
 ### Patch Changes
