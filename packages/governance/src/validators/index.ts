@@ -1,3 +1,12 @@
+export { evaluateBundleGate } from './bundleGate.ts';
+export type {
+  BundleChunkSummary,
+  BundleGateMode,
+  BundleGateOptions,
+  BundleGateReport,
+  BundleManifestChunk,
+  BundleManifestLike,
+} from './types.ts';
 export { runPublishSafetyAudit } from './publishSafetyAudit.ts';
 export type {
   DeterministicValidatorCategory,
