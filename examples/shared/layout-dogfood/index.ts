@@ -1,3 +1,9 @@
+export {
+  bindDemoDevToolsDock,
+  ensureDemoDevToolsElements,
+  renderDemoDevToolsDock,
+  type DemoDevToolsDockOptions,
+} from './demoDevTools.ts';
 export { bindLayoutDogfoodDrawer } from './bindDrawer.ts';
 export { bindRolePerspectiveTabs } from './bindRoleTabs.ts';
 export { LAYOUT_DOGFOOD_STYLES } from './layoutDogfoodStyles.ts';

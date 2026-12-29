@@ -70,17 +70,28 @@ export {
   type GuidedTourStep,
 } from './guided-tour/index.ts';
 export {
+  DEMO_CINEMA_TOKEN_STYLES,
   DEMO_LIGHT_THEME_STYLES,
+  DEMO_THEME_PRESET_STORAGE_KEY,
   DEMO_THEME_STORAGE_KEY,
   applyDemoTheme,
+  applyDemoThemePreset,
   bindDemoThemeToggle,
   ensureHeadStylesheet,
   getDemoThemeIcon,
   renderDemoThemeToggleButton,
   resolveInitialDemoTheme,
+  resolveInitialDemoThemePresetId,
   toggleDemoTheme,
+  toggleDemoThemePolarity,
   type DemoTheme,
 } from './theme/index.ts';
+export {
+  bindDemoDevToolsDock,
+  ensureDemoDevToolsElements,
+  renderDemoDevToolsDock,
+  type DemoDevToolsDockOptions,
+} from './layout-dogfood/index.ts';
 export {
   DEMO_LENS_STORAGE_KEY,
   bindHeroLensStrip,

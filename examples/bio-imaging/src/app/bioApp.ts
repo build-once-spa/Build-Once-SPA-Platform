@@ -1,9 +1,11 @@
 import { createClientRouter } from '@build-once-spa/client-router';
 import {
   BIO_GLOSSARY,
+  DEMO_CINEMA_TOKEN_STYLES,
   applyDemoTheme,
   attachDemoGlossary,
   bindContainerDisplayMatrix,
+  bindDemoDevToolsDock,
   bindDemoThemeToggle,
   bindGuidedTourBar,
   bindInPageSectionNav,
@@ -40,6 +42,7 @@ import {
 export const mountBioWorkbench = (rootEl: HTMLElement | null): void => {
   if (!rootEl) return;
 
+  ensureHeadStylesheet('demo-cinema-tokens', DEMO_CINEMA_TOKEN_STYLES);
   ensureHeadStylesheet('bio-imaging-styles', BIO_IMAGING_STYLES);
   applyDemoTheme(resolveInitialDemoTheme());
 
@@ -67,6 +70,7 @@ export const mountBioWorkbench = (rootEl: HTMLElement | null): void => {
   let pendingFocusSelector = '';
   let cleanupDrawer: () => void = () => {};
   let cleanupDogfood: () => void = () => {};
+  let cleanupDevTools: () => void = () => {};
   let cleanupTheme: () => void = () => {};
 
   let sliceHandle: SliceViewerHandle | null = null;
@@ -81,11 +85,8 @@ export const mountBioWorkbench = (rootEl: HTMLElement | null): void => {
   });
 
   const render = (): void => {
-    cleanupDrawer();
-    cleanupDogfood();
-    cleanupTheme();
-    sliceHandle?.dispose();
-    helixHandle?.dispose();
+    cleanupDrawer(); cleanupDogfood(); cleanupDevTools(); cleanupTheme();
+    sliceHandle?.dispose(); helixHandle?.dispose();
 
     const browserPathname = initialRoute.href ?? realBasePath;
     rootEl.innerHTML = renderBioWorkbenchHtml({
@@ -132,6 +133,7 @@ export const mountBioWorkbench = (rootEl: HTMLElement | null): void => {
 
     cleanupDrawer = bindBioMobileDrawer(rootEl);
     cleanupDogfood = bindLayoutDogfoodDrawer(rootEl, displayCtrl, dogfood, render);
+    cleanupDevTools = bindDemoDevToolsDock(rootEl, { appLabel: 'Bio-Imaging & DNA Lab', route: '/bio/' });
     cleanupTheme = bindDemoThemeToggle(rootEl);
 
     if (pendingFocusSelector) {

@@ -19,6 +19,11 @@ const router = createRouter({
       name: 'item-details',
       component: () => import('./DetailsView.vue'),
     },
+    {
+      path: '/session-expired',
+      name: 'session-expired',
+      component: { template: '<section aria-label="Session Recovery"><p>Session expired demo state resolved cleanly in-app with zero dead-end 404s.</p><RouterLink class="demo-btn" to="/">Return to Home</RouterLink></section>' },
+    },
   ],
 });
 

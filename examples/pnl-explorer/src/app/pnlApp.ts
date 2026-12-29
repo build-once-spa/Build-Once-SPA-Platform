@@ -1,9 +1,11 @@
 import { createClientRouter } from '@build-once-spa/client-router';
 import {
+  DEMO_CINEMA_TOKEN_STYLES,
   FINANCE_GLOSSARY,
   applyDemoTheme,
   attachDemoGlossary,
   bindContainerDisplayMatrix,
+  bindDemoDevToolsDock,
   bindDemoThemeToggle,
   bindGuidedTourBar,
   bindInPageSectionNav,
@@ -44,6 +46,7 @@ import type { ChartViewMode } from '../shared/types.ts';
 export const mountPnlExplorer = (rootEl: HTMLElement | null): void => {
   if (!rootEl) return;
 
+  ensureHeadStylesheet('demo-cinema-tokens', DEMO_CINEMA_TOKEN_STYLES);
   ensureHeadStylesheet('pnl-explorer-styles', PNL_EXPLORER_STYLES);
   applyDemoTheme(resolveInitialDemoTheme());
 
@@ -68,6 +71,7 @@ export const mountPnlExplorer = (rootEl: HTMLElement | null): void => {
   let pendingFocusSelector = '';
   let cleanupDrawer: () => void = () => {};
   let cleanupDogfood: () => void = () => {};
+  let cleanupDevTools: () => void = () => {};
 
   let cleanupTheme: () => void = () => {};
   let disposeVirtual: () => void = () => {};
@@ -81,9 +85,7 @@ export const mountPnlExplorer = (rootEl: HTMLElement | null): void => {
   });
 
   const render = (): void => {
-    cleanupDrawer();
-    cleanupDogfood();
-    cleanupTheme();
+    cleanupDrawer(); cleanupDogfood(); cleanupDevTools(); cleanupTheme();
     disposeVirtual();
 
     const browserPathname = initialRoute.href ?? realBasePath;
@@ -130,6 +132,7 @@ export const mountPnlExplorer = (rootEl: HTMLElement | null): void => {
 
     cleanupDrawer = bindPnlMobileDrawer(rootEl);
     cleanupDogfood = bindLayoutDogfoodDrawer(rootEl, displayCtrl, dogfood, render);
+    cleanupDevTools = bindDemoDevToolsDock(rootEl, { appLabel: 'PnL Explorer', route: '/finance/' });
     cleanupTheme = bindDemoThemeToggle(rootEl);
 
     if (pendingFocusSelector) {
