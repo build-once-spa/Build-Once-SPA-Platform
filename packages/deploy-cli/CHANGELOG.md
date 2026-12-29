@@ -1,5 +1,11 @@
 # @build-once-spa/deploy-cli
 
+## 0.7.0
+
+### Minor Changes
+
+- 17befc5: Add schema-validated `base -> channel -> env` release-channel configuration overlay system (`releaseChannels.ts`), lockfile fingerprinting, deterministic per-channel manifest output, and `release-channels` CLI command (`--channel`, `--env`, `--dry-run`, `--json`).
+
 ## 0.6.16
 
 ### Patch Changes
