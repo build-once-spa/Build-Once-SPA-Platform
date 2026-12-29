@@ -8,13 +8,13 @@ import { checkExplicitPackageBoundaries } from './packageBoundariesCheck.ts';
 import { checkPackageMetadataHygiene } from './packageMetadataCheck.ts';
 
 /** Runs v2.53 package boundary, clean npm tarball, and unnecessary JS-family file checks. */
-export function runV253StructureChecks(
+export const runV253StructureChecks = (
   ts: typeof TsModule,
   rootDir: string,
   skipDirs: ReadonlySet<string>,
   allowedFiles: ReadonlySet<string>,
   policy: ResolvedLintStructureConfig,
-): string[] {
+): string[] => {
   const hits: string[] = [];
 
   if (policy.explicitPackageBoundaries) {
@@ -35,4 +35,4 @@ export function runV253StructureChecks(
   }
 
   return hits;
-}
+};

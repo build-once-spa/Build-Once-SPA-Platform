@@ -3,11 +3,11 @@ import path from 'node:path';
 import type { DiscoveredPackage } from '../types.ts';
 import type { ExportMapLintOptions, ExportMapLintResult } from './types.ts';
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
+const isPlainRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function collectExportTargetStrings(value: unknown, out: string[]): void {
+const collectExportTargetStrings = (value: unknown, out: string[]): void => {
   if (typeof value === 'string') {
     out.push(value);
     return;
@@ -22,9 +22,9 @@ function collectExportTargetStrings(value: unknown, out: string[]): void {
       collectExportTargetStrings(child, out);
     }
   }
-}
+};
 
-async function collectSrcFiles(dir: string, out: string[]): Promise<void> {
+const collectSrcFiles = async (dir: string, out: string[]): Promise<void> => {
   try {
     await fs.access(dir);
   } catch {
@@ -40,11 +40,11 @@ async function collectSrcFiles(dir: string, out: string[]): Promise<void> {
       out.push(full);
     }
   }
-}
+};
 
 const IMPORT_SPEC_RE = /(?:from|import)\s*\(?\s*['"]([^'"]+)['"]\s*\)?/g;
 
-function extractDeclaredSubpaths(pkg: DiscoveredPackage): Set<string> | null {
+const extractDeclaredSubpaths = (pkg: DiscoveredPackage): Set<string> | null => {
   const exp = pkg.manifest.exports;
   if (!isPlainRecord(exp)) return null;
   const subpaths = new Set<string>();
@@ -53,13 +53,13 @@ function extractDeclaredSubpaths(pkg: DiscoveredPackage): Set<string> | null {
     else if (key.startsWith('./') && !key.includes('*')) subpaths.add(`${pkg.name}/${key.slice(2)}`);
   }
   return subpaths;
-}
+};
 
-async function checkCrossPackageDeepImports(
+const checkCrossPackageDeepImports = async (
   pkg: DiscoveredPackage,
   workspacePackages: ReadonlyArray<DiscoveredPackage>,
   errors: string[],
-): Promise<void> {
+): Promise<void> => {
   const srcFiles: string[] = [];
   await collectSrcFiles(path.join(pkg.dir, 'src'), srcFiles);
   if (srcFiles.length === 0) return;
@@ -91,13 +91,13 @@ async function checkCrossPackageDeepImports(
       match = IMPORT_SPEC_RE.exec(raw);
     }
   }
-}
+};
 
 /** Validates explicit `package.json#exports`, bans wildcard `"./*"` keys, and checks cross-package deep imports. */
-export async function lintPackageExportMap(
+export const lintPackageExportMap = async (
   pkg: DiscoveredPackage,
   options: ExportMapLintOptions = {},
-): Promise<ExportMapLintResult> {
+): Promise<ExportMapLintResult> => {
   const requireExplicitExports = options.requireExplicitExports ?? true;
   const checkTargetsExist = options.checkTargetsExist ?? true;
   const checkDeepImports = options.checkDeepImports ?? true;
@@ -135,4 +135,4 @@ export async function lintPackageExportMap(
   }
 
   return { ok: errors.length === 0, packageName: pkg.name, errors };
-}
+};

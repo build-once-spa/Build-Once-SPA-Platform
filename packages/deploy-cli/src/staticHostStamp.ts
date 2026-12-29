@@ -32,19 +32,19 @@ export interface StampStaticHostResult {
 }
 
 /** Normalizes a runtime base path (e.g. `repo` -> `/repo`, `/` -> `/`, trims trailing slash). */
-export function normalizeStaticBasePath(raw: string | undefined): string {
+export const normalizeStaticBasePath = (raw: string | undefined): string => {
   const trimmed = String(raw ?? '/').trim();
   if (!trimmed || trimmed === '/') return '/';
 
   const withLeading = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
   return withLeading.replace(/\/+$/, '') || '/';
-}
+};
 
 /**
  * Injects or updates `<meta name="app-base-path" content="..." />` directly after `<head>`
  * so `@build-once-spa/runtime-base-path` resolves subpaths before any script executes.
  */
-export function injectBasePathMeta(html: string, basePath: string): string {
+export const injectBasePathMeta = (html: string, basePath: string): string => {
   const normalized = normalizeStaticBasePath(basePath);
   const metaTag = `<meta name="app-base-path" content="${normalized}" />`;
   const existingPattern = /<meta\s+name=["']app-base-path["'][^>]*>/i;
@@ -58,13 +58,13 @@ export function injectBasePathMeta(html: string, basePath: string): string {
   }
 
   return `${metaTag}\n${html}`;
-}
+};
 
 /**
  * Stamps an already-built `dist/` SPA bundle for any target static hosting platform
  * without rebuilding JS/CSS artifacts (RFC-002 §2.5 build-once promotion).
  */
-export async function stampStaticHost(options: StampStaticHostOptions): Promise<StampStaticHostResult> {
+export const stampStaticHost = async (options: StampStaticHostOptions): Promise<StampStaticHostResult> => {
   if (!options.distDir) {
     throw new TypeError('stampStaticHost requires a non-empty distDir.');
   }
@@ -99,4 +99,4 @@ export async function stampStaticHost(options: StampStaticHostOptions): Promise<
     basePath,
     filesWritten: Object.freeze([indexFile, ...extraFiles]),
   });
-}
+};

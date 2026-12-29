@@ -8,10 +8,10 @@ import { mergeLintConfig } from './mergeLint.ts';
 import { dedupeStrings, mergePrPolicy } from './mergePrPolicy.ts';
 import { mergeWorkLogPolicy } from './mergeWorkLog.ts';
 
-function mergePriorityScore(
+const mergePriorityScore = (
   base?: PriorityScoreConfig,
   override?: PriorityScoreConfig,
-): PriorityScoreConfig | undefined {
+): PriorityScoreConfig | undefined => {
   if (!base && !override) return undefined;
   const legacyNames = [...new Set([...(base?.legacyFieldNames ?? []), ...(override?.legacyFieldNames ?? [])])];
 
@@ -20,12 +20,12 @@ function mergePriorityScore(
     ...override,
     ...(override?.legacyFieldNames ? { legacyFieldNames: legacyNames } : {}),
   };
-}
+};
 
-function mergeProjectBoard(
+const mergeProjectBoard = (
   base?: ProjectBoardSyncConfig,
   override?: ProjectBoardSyncConfig,
-): ProjectBoardSyncConfig | undefined {
+): ProjectBoardSyncConfig | undefined => {
   if (!base && !override) return undefined;
   const hasMapping = base?.statusMapping || override?.statusMapping;
   const projectIds = override?.projectIds ?? base?.projectIds;
@@ -40,13 +40,13 @@ function mergeProjectBoard(
       ? { statusMapping: { ...DEFAULT_DELIVERY_STATUS_MAPPING, ...base?.statusMapping, ...override?.statusMapping } }
       : {}),
   };
-}
+};
 
 /** Merges a partial governance config overlay onto a resolved baseline with array deduplication. */
-export function mergeGovernanceConfig(
+export const mergeGovernanceConfig = (
   base: ResolvedGovernanceConfig,
   override?: GovernanceConfig,
-): ResolvedGovernanceConfig {
+): ResolvedGovernanceConfig => {
   if (!override) return base;
 
   const target = override.target
@@ -141,4 +141,4 @@ export function mergeGovernanceConfig(
       excludeGlobs: dedupeStrings(base.docBudget.excludeGlobs, override.docBudget?.excludeGlobs),
     },
   };
-}
+};

@@ -20,7 +20,7 @@ import { PORTAL_ICONS } from '#portal/components/portalInteractions';
 export const escapePortalHtml = escapeHtml;
 
 /** Renders the Clinical Portal topbar and mobile navigation drawer. */
-export function renderPortalTopbar(sector: string, dogfoodOpen: boolean): string {
+export const renderPortalTopbar = (sector: string, dogfoodOpen: boolean): string => {
   return `
     <a class="skip-link" href="#top">Skip to main content</a>
     <nav class="topbar" aria-label="Primary Console Navigation">
@@ -62,10 +62,10 @@ export function renderPortalTopbar(sector: string, dogfoodOpen: boolean): string
         <a href="https://build-once-spa-platform.web.app/bio/">Bio-Imaging &amp; DNA Lab ↗</a>
       </nav>
     </aside>`;
-}
+};
 
 /** Renders Section 1: Live browser subpath routing and fetch() SHA-256 verification. */
-export function renderSubpathProofSection(
+export const renderSubpathProofSection = (
   activeMount: InstitutionMountProfile,
   previewUnlocked: boolean,
   browserPathname: string,
@@ -73,7 +73,7 @@ export function renderSubpathProofSection(
   versionSha: string,
   networkProof: LiveNetworkProof,
   probeStatus?: ActionStatusMarkupOptions,
-): string {
+): string => {
   const blockedByGate = activeMount.previewTokenRequired && !previewUnlocked;
 
   return `
@@ -114,10 +114,10 @@ export function renderSubpathProofSection(
           <div class="kv-box"><span class="kv-label">Cloud Residency &amp; Auth</span><span class="kv-val">${escapePortalHtml(activeMount.residency)}</span></div>
         </div>
       </section>`;
-}
+};
 
 /** Renders Section 3: Interactive Private Cloud Edge vs. Enterprise PaaS cost calculator. */
-export function renderCostModelSection(calcTenants: number, calcSeats: number): string {
+export const renderCostModelSection = (calcTenants: number, calcSeats: number): string => {
   const costEstimate = computePortalCostEstimate(calcTenants, calcSeats);
   const paasMin = computePortalCostEstimate(1, 3).paasAnnual;
   const paasMax = computePortalCostEstimate(15, 40).paasAnnual;
@@ -137,4 +137,4 @@ export function renderCostModelSection(calcTenants: number, calcSeats: number): 
           <div class="kv-box"><span class="kv-label">Source &amp; Portfolio</span><span class="kv-val"><a href="${DEFAULT_PLATFORM_REPO_URL}" target="_blank" rel="noopener">Build-Once-SPA-Platform ↗</a> · <a href="${DEFAULT_ARCHITECT_SITE_URL}" target="_blank" rel="noopener">Bradley Awodu ↗</a></span></div>
         </div>
       </section>`;
-}
+};

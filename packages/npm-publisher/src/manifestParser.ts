@@ -1,25 +1,25 @@
 import type { PackageManifestLike } from './types.ts';
 
-function toStringRecord(value: unknown): Record<string, string> | undefined {
+const toStringRecord = (value: unknown): Record<string, string> | undefined => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(value)) {
     if (typeof v === 'string') out[k] = v;
   }
   return out;
-}
+};
 
-function toUnknownRecord(value: unknown): Record<string, unknown> | undefined {
+const toUnknownRecord = (value: unknown): Record<string, unknown> | undefined => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value)) {
     out[k] = v;
   }
   return out;
-}
+};
 
 /** Parses and validates a raw `package.json` string into a typed `PackageManifestLike`. */
-export function parsePackageManifest(raw: string): PackageManifestLike | null {
+export const parsePackageManifest = (raw: string): PackageManifestLike | null => {
   const parsed: unknown = JSON.parse(raw);
   const fields = toUnknownRecord(parsed);
   if (!fields) return null;
@@ -52,4 +52,4 @@ export function parsePackageManifest(raw: string): PackageManifestLike | null {
         }
       : {}),
   };
-}
+};

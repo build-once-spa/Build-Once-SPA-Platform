@@ -13,24 +13,24 @@ export interface ModuleExportCounts {
   readonly totalExports: number;
 }
 
-function matchesAllowlist(relPath: string, allowlist: readonly string[]): boolean {
+const matchesAllowlist = (relPath: string, allowlist: readonly string[]): boolean => {
   return allowlist.some((pattern) => {
     const clean = pattern.replace(/\\/g, '/').replace(/\/+$/, '');
     return clean.endsWith('*') ? relPath.startsWith(clean.slice(0, -1)) : relPath === clean;
   });
-}
+};
 
-function shouldSkipModuleFile(relPath: string, policy: ResolvedLintModuleExportsConfig): boolean {
+const shouldSkipModuleFile = (relPath: string, policy: ResolvedLintModuleExportsConfig): boolean => {
   const base = path.basename(relPath);
   const isTest = relPath.includes('__tests__') || relPath.startsWith('tests/') || relPath.includes('.test.');
   if (policy.excludeTests && isTest) return true;
   if (policy.excludeBarrels && (base === 'index.ts' || base === 'index.mts')) return true;
   if (policy.excludeTypeModules && (base === 'types.ts' || relPath.includes('/types/') || relPath.startsWith('types/'))) return true;
   return matchesAllowlist(relPath, policy.allowlist);
-}
+};
 
 /** Counts top-level runtime value exports, type exports, and re-exports in one TypeScript file. */
-export function countModuleExports(ts: typeof TsModule, sf: TsModule.SourceFile): ModuleExportCounts {
+export const countModuleExports = (ts: typeof TsModule, sf: TsModule.SourceFile): ModuleExportCounts => {
   let valueExports = 0;
   let typeExports = 0;
   let reexports = 0;
@@ -53,15 +53,15 @@ export function countModuleExports(ts: typeof TsModule, sf: TsModule.SourceFile)
   }
 
   return { valueExports, typeExports, reexports, totalExports: valueExports + typeExports + reexports };
-}
+};
 
 /** Enforces configurable runtime-value and total-export ceilings per target module (`RFC-001-MODULE-EXPORT-CEILING`). */
-export function checkModuleExports(
+export const checkModuleExports = (
   ts: typeof TsModule,
   rootDir: string,
   candidateTsFiles: readonly string[],
   policy: ResolvedLintModuleExportsConfig,
-): { readonly warnings: readonly string[]; readonly violations: readonly string[] } {
+): { readonly warnings: readonly string[]; readonly violations: readonly string[] } => {
   if (policy.mode === ENCAPSULATION_MODES.OFF) return { warnings: [], violations: [] };
 
   const resolvedRoot = path.resolve(rootDir);
@@ -84,4 +84,4 @@ export function checkModuleExports(
   }
 
   return policy.mode === ENCAPSULATION_MODES.WARN ? { warnings: hits, violations: [] } : { warnings: [], violations: hits };
-}
+};

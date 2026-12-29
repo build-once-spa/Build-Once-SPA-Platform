@@ -71,14 +71,14 @@ export const ABAC_PRINCIPALS: ReadonlyArray<AbacPrincipalProfile> = Object.freez
 ]);
 
 /** Returns the default super-admin or fallback site principal safely. */
-export function getPrincipalByIndex(index: number): AbacPrincipalProfile {
+export const getPrincipalByIndex = (index: number): AbacPrincipalProfile => {
   const principal = ABAC_PRINCIPALS[index] ?? ABAC_PRINCIPALS[0];
   if (!principal) throw new Error('ABAC_PRINCIPALS must contain at least one principal');
   return principal;
-}
+};
 
 /** Formats the exact infrastructure policy Condition snippet active for a given principal. */
-export function formatIamLeadingKeysPolicy(principal: AbacPrincipalProfile): string {
+export const formatIamLeadingKeysPolicy = (principal: AbacPrincipalProfile): string => {
   if (principal.role === 'unauthenticated-viewer') {
     return 'Edge Policy: Edge Function blocks request (HTTP 403 no-store) — zero session credentials issued.';
   }
@@ -91,4 +91,4 @@ export function formatIamLeadingKeysPolicy(principal: AbacPrincipalProfile): str
   const keys = JSON.stringify(principal.allowedLeadingKeys);
 
   return `Action: ${actions} | Condition: { "ForAllValues:StringLike": { "storage:PartitionPrefix": ${keys} } }`;
-}
+};

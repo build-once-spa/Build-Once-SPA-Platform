@@ -27,10 +27,10 @@ export interface PortalCalcState {
 }
 
 /** Binds roving ArrowLeft/ArrowRight/Home/End keyboard navigation to all `[role="tablist"]` containers. */
-export function bindRovingTablists(
+export const bindRovingTablists = (
   rootEl: HTMLElement,
   onFocusRestoreSelector: (selector: string) => void,
-): void {
+): void => {
   rootEl.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((tablist) => {
     const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     if (tabs.length < 2 || tabs[0]?.dataset['roleTab']) return;
@@ -62,10 +62,10 @@ export function bindRovingTablists(
       target.click();
     });
   });
-}
+};
 
 /** Wires the mobile navigation drawer with Escape close and deterministic trigger focus restoration. */
-export function bindMobileDrawer(rootEl: HTMLElement): () => void {
+export const bindMobileDrawer = (rootEl: HTMLElement): () => void => {
   const openBtn = rootEl.querySelector<HTMLButtonElement>('#btn-mobile-nav');
   const closeBtn = rootEl.querySelector<HTMLButtonElement>('#btn-close-drawer');
   const drawer = rootEl.querySelector<HTMLElement>('#mobile-nav-drawer');
@@ -96,10 +96,10 @@ export function bindMobileDrawer(rootEl: HTMLElement): () => void {
   return () => {
     window.removeEventListener('keydown', onKeyDown);
   };
-}
+};
 
 /** Wires the Private AWS vs. Enterprise PaaS cost calculator range sliders. */
-export function bindPortalCalculator(rootEl: HTMLElement, state: PortalCalcState): void {
+export const bindPortalCalculator = (rootEl: HTMLElement, state: PortalCalcState): void => {
   const recalc = (): void => {
     const estimate = computePortalCostEstimate(state.calcTenants, state.calcSeats);
     const set = (id: string, txt: string): void => {
@@ -127,4 +127,4 @@ export function bindPortalCalculator(rootEl: HTMLElement, state: PortalCalcState
     state.calcSeats = Number(e.target.value) || 10;
     recalc();
   });
-}
+};

@@ -11,21 +11,21 @@ export interface ChromeLaunchSession {
 }
 
 /** Removes dbus noise from Chrome stderr and returns a compact diagnostic tail. */
-export function sanitizeChromeStderr(stderr: string, maxChars = 400): string {
+export const sanitizeChromeStderr = (stderr: string, maxChars = 400): string => {
   const lines = stderr
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line.length > 0 && !/dbus|Failed to connect to the bus/i.test(line));
   const tail = lines.slice(-8).join(' | ').slice(-maxChars);
   return tail ? ` | stderr: ${tail}` : ' | stderr: (empty)';
-}
+};
 
 /** Waits for Chrome's DevTools listening line; rejects on early exit or timeout. */
-export function waitForDevToolsEndpoint(
+export const waitForDevToolsEndpoint = (
   proc: ChildProcess,
   chromeBin: string,
   timeoutMs: number,
-): Promise<string> {
+): Promise<string> => {
   return new Promise((resolve, reject) => {
     let stderrBuf = '';
     let settled = false;
@@ -79,24 +79,24 @@ export function waitForDevToolsEndpoint(
     proc.once('exit', onExit);
     proc.once('error', onError);
   });
-}
+};
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function cleanupFailedLaunch(proc: ChildProcess, userDataDir: string): Promise<void> {
+const cleanupFailedLaunch = async (proc: ChildProcess, userDataDir: string): Promise<void> => {
   proc.kill('SIGKILL');
   proc.stderr?.destroy();
   proc.unref();
   await fsp.rm(userDataDir, { recursive: true, force: true }).catch(() => undefined);
-}
+};
 
 /** Launches headless Chrome over CDP with fresh profile dirs and bounded startup retries. */
-export async function launchChromeCdp(
+export const launchChromeCdp = async (
   chromeBin: string,
   startupTimeoutMs: number,
   attempts = 3,
   retryDelayMs = 1000,
-): Promise<ChromeLaunchSession> {
+): Promise<ChromeLaunchSession> => {
   let lastError: Error | undefined;
 
   for (let attempt = 1; attempt <= Math.max(1, attempts); attempt += 1) {
@@ -130,4 +130,4 @@ export async function launchChromeCdp(
   throw new Error(
     `Headless Chrome startup failed after ${attempts} attempt(s): ${lastError?.message ?? 'unknown error'}`,
   );
-}
+};

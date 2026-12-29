@@ -4,9 +4,9 @@ import { executeHostingPlan, resolveHostingProviderAdapter } from '../providers/
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag, getRequiredFlag } from './flagUtils.ts';
 
-export async function planOrDeployController(
+export const planOrDeployController = async (
   event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   const mode = getRequiredFlag(event.flags, 'mode');
   const distDir = getRequiredFlag(event.flags, 'dist');
   const providerFlag = getOptionalFlag(event.flags, 'provider');
@@ -85,4 +85,4 @@ export async function planOrDeployController(
 
   event.dependencies.executeDeployPlan(plan);
   return createSuccessfulResponse('Deploy plan executed', plan, 200);
-}
+};

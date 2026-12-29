@@ -33,7 +33,7 @@ import { renderMissionConsoleHtml } from './missionRender.ts';
 import { MISSION_CONSOLE_STYLES } from './missionStyles.ts';
 
 /** Mounts the interactive mission console with Sky-High 4-Enclave Overview, real URLs, live SHA-256 probe & EO/IR gimbal. */
-export function mountMissionConsole(rootEl: HTMLElement | null): void {
+export const mountMissionConsole = (rootEl: HTMLElement | null): void => {
   if (!rootEl) return;
 
   ensureHeadStylesheet('mission-console-styles', MISSION_CONSOLE_STYLES);
@@ -134,4 +134,4 @@ export function mountMissionConsole(rootEl: HTMLElement | null): void {
   render();
   void runMissionNetworkProbe(realBasePath).then((p) => { networkProof = p; render(); });
   fetchMissionVersionSha(realBasePath, (sha) => { state.versionSha = sha; render(); });
-}
+};

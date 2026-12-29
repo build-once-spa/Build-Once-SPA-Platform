@@ -12,20 +12,20 @@ import {
 
 export { formatDriftAuditMarkdown };
 
-function parseOwnerRepo(slug: string): { owner: string; repo: string } | null {
+const parseOwnerRepo = (slug: string): { owner: string; repo: string } | null => {
   const parts = slug.trim().split('/');
   if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
   return { owner: parts[0], repo: parts[1] };
-}
+};
 
 /** Scans repositories for unlinked merged PRs, unjustified/repeated exemptions, stale open tickets, and completed-but-open Epics. */
-export async function auditTicketDrift(
+export const auditTicketDrift = async (
   adapter: IssueTrackerAdapter,
   repoSlugs: readonly string[],
   ticketPolicy: ResolvedGovernanceConfig['prPolicy']['ticketPolicy'] = DEFAULT_PR_POLICY.ticketPolicy,
   driftPolicy: ResolvedGovernanceConfig['ticketSync']['driftAudit'] = DEFAULT_TICKET_SYNC_POLICY.driftAudit,
   nowMs = Date.now(),
-): Promise<DriftAuditReport> {
+): Promise<DriftAuditReport> => {
   const ignored = new Set(driftPolicy.ignoreRepos.map((r) => r.toLowerCase()));
   const ignoreLabels = new Set(driftPolicy.ignoreLabels.map((l) => l.toLowerCase()));
   const exemptActors = new Set(ticketPolicy.exemptActors.map((a) => a.toLowerCase()));
@@ -102,4 +102,4 @@ export async function auditTicketDrift(
     lookbackDays: driftPolicy.lookbackDays,
     anomalies,
   };
-}
+};

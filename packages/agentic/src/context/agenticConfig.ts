@@ -18,6 +18,6 @@ export type AgenticGovernanceConfig = Omit<GovernanceConfig, 'aiContext'> & {
 /**
 Identity helper providing type-safe autocomplete for `build-once-spa.config.ts` agentic sections.
 */
-export function defineAgenticConfig(config: AgenticGovernanceConfig): GovernanceConfig {
+export const defineAgenticConfig = (config: AgenticGovernanceConfig): GovernanceConfig => {
   return defineGovernanceConfig(config);
-}
+};

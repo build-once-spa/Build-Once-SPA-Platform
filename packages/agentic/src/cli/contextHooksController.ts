@@ -4,11 +4,11 @@ import { createErr, createOk } from './contextControllerHelpers.ts';
 import type { AgenticCliResponse } from './types.ts';
 
 /** Handles `context check-hooks` with deterministic exit codes (0 clean, 1 problems, 2 config error). */
-export function handleContextHooksCommand(
+export const handleContextHooksCommand = (
   rootDir: string,
   hooksSettings: ContextHooksSettings | null,
   text: (value: string) => string | undefined,
-): AgenticCliResponse {
+): AgenticCliResponse => {
   if (hooksSettings === null || (hooksSettings.git === null && hooksSettings.agents.length === 0)) {
     return createErr('aiContext.hooks not configured; add { git, agents }.', 400, 2);
   }
@@ -19,4 +19,4 @@ export function handleContextHooksCommand(
 
   const failure = createErr('Hook validation failed', 422, 1, hooks);
   return raw === undefined ? failure : { ...failure, rawText: raw };
-}
+};

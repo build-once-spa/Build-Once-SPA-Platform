@@ -71,7 +71,7 @@ export const STATIC_HOST_ADAPTERS: Readonly<Record<StaticHostPlatform, StaticHos
 });
 
 /** Resolves a built-in static host adapter by platform ID without unsafe index casts. */
-export function resolveStaticHostAdapter(platform: string): StaticHostPlatformAdapter | undefined {
+export const resolveStaticHostAdapter = (platform: string): StaticHostPlatformAdapter | undefined => {
   switch (platform) {
     case 'github-pages':
     case 'cloudflare-pages':
@@ -82,4 +82,4 @@ export function resolveStaticHostAdapter(platform: string): StaticHostPlatformAd
     default:
       return undefined;
   }
-}
+};

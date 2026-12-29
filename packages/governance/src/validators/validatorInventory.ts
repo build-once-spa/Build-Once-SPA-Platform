@@ -111,9 +111,9 @@ export const DETERMINISTIC_VALIDATORS_INVENTORY: readonly DeterministicValidator
 ];
 
 /** Returns consolidated deterministic validators, optionally filtered by category. */
-export function listDeterministicValidators(
+export const listDeterministicValidators = (
   category?: DeterministicValidatorCategory,
-): readonly DeterministicValidatorEntry[] {
+): readonly DeterministicValidatorEntry[] => {
   if (!category) return DETERMINISTIC_VALIDATORS_INVENTORY;
   return DETERMINISTIC_VALIDATORS_INVENTORY.filter((entry) => entry.category === category);
-}
+};

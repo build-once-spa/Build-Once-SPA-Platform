@@ -33,11 +33,11 @@ export interface WorkspaceDependencyDepthCheckResult {
   readonly violations: readonly string[];
 }
 
-function evaluateFindings(
+const evaluateFindings = (
   policy: ResolvedLintDependencyDepthConfig,
   packages: readonly WorkspacePackageDepthMetric[],
   cycles: readonly string[],
-): { warnings: string[]; violations: string[] } {
+): { warnings: string[]; violations: string[] } => {
   const warnings: string[] = [];
   const violations: string[] = [];
   if (policy.mode === 'off') return { warnings, violations };
@@ -58,13 +58,13 @@ function evaluateFindings(
     }
   }
   return { warnings, violations };
-}
+};
 
 /** Computes topological wave depths, coupling fan-in/fan-out, critical path, cycles, and findings (`#447`). */
-export function analyzeWorkspaceDependencyDepth(
+export const analyzeWorkspaceDependencyDepth = (
   rootDir: string,
   config: LintDependencyDepthConfig = {},
-): WorkspaceDependencyDepthReport {
+): WorkspaceDependencyDepthReport => {
   const policy = mergeDependencyDepthConfig(DEFAULT_DEPENDENCY_DEPTH_CONFIG, config);
   const rawNodes = readWorkspacePackageNodes(rootDir, policy);
   const knownNames = new Set(rawNodes.map((n) => n.name));
@@ -126,14 +126,14 @@ export function analyzeWorkspaceDependencyDepth(
     warnings,
     violations,
   };
-}
+};
 
 /** Evaluates configured workspace dependency-depth policy; returns empty arrays when `mode === 'off'`. */
-export function checkWorkspaceDependencyDepth(
+export const checkWorkspaceDependencyDepth = (
   rootDir: string,
   policy: ResolvedLintDependencyDepthConfig,
-): WorkspaceDependencyDepthCheckResult {
+): WorkspaceDependencyDepthCheckResult => {
   if (policy.mode === 'off') return { warnings: [], violations: [] };
   const report = analyzeWorkspaceDependencyDepth(rootDir, policy);
   return { warnings: report.warnings, violations: report.violations };
-}
+};

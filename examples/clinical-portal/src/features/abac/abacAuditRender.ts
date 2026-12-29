@@ -6,10 +6,10 @@ import type { AbacPolicyDecision } from './types.ts';
 export const escapeAbacHtml = escapeHtml;
 
 /** Renders the plain-English executive scorecard summarizing passed ABAC boundary checks. */
-export function renderAbacPmScorecard(
+export const renderAbacPmScorecard = (
   suiteSummary: string,
   auditLog: ReadonlyArray<AbacPolicyDecision>,
-): string {
+): string => {
   if (!suiteSummary && auditLog.length === 0) return '';
 
   const headline =
@@ -26,10 +26,10 @@ export function renderAbacPmScorecard(
     </div>
     <div class="pm-scorecard-note">${escapeAbacHtml(CLINICAL_PM_SCORECARD_COPY.badgeNote)}</div>
   </div>`;
-}
+};
 
 /** Renders up to 7 structured live infrastructure policy evaluation audit trace cards. */
-export function renderAbacAuditTrace(auditLog: ReadonlyArray<AbacPolicyDecision>): string {
+export const renderAbacAuditTrace = (auditLog: ReadonlyArray<AbacPolicyDecision>): string => {
   if (auditLog.length === 0) {
     return '<div class="audit-empty">Click <strong>Run 7-Probe Proof Now</strong> above, or test any individual <strong>Read / Approve / Attempt Cross-Tenant Read</strong> button to view the Plain-English Scorecard and live row-prefix ABAC policy proof.</div>';
   }
@@ -49,4 +49,4 @@ export function renderAbacAuditTrace(auditLog: ReadonlyArray<AbacPolicyDecision>
       </div>`,
     )
     .join('');
-}
+};

@@ -8,18 +8,18 @@ export interface DependencyCycleFinding {
   readonly cycle: readonly string[];
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
 /** Finds unique elementary cycles in a directed adjacency graph. */
-export function findCyclesInGraph(adjacency: ReadonlyMap<string, readonly string[]>): string[][] {
+export const findCyclesInGraph = (adjacency: ReadonlyMap<string, readonly string[]>): string[][] => {
   const state = new Map<string, 0 | 1 | 2>();
   const stack: string[] = [];
   const cycles: string[][] = [];
   const seenKeys = new Set<string>();
 
-  function dfs(node: string): void {
+  const dfs = (node: string): void => {
     state.set(node, 1);
     stack.push(node);
 
@@ -40,17 +40,17 @@ export function findCyclesInGraph(adjacency: ReadonlyMap<string, readonly string
 
     stack.pop();
     state.set(node, 2);
-  }
+  };
 
   for (const node of [...adjacency.keys()].sort()) {
     if ((state.get(node) ?? 0) === 0) dfs(node);
   }
 
   return cycles;
-}
+};
 
 /** Detects circular dependencies among workspace `packages/*` manifests. */
-export function detectWorkspacePackageCycles(rootDir: string): DependencyCycleFinding[] {
+export const detectWorkspacePackageCycles = (rootDir: string): DependencyCycleFinding[] => {
   const packagesDir = path.join(rootDir, 'packages');
   if (!fs.existsSync(packagesDir)) return [];
 
@@ -89,4 +89,4 @@ export function detectWorkspacePackageCycles(rootDir: string): DependencyCycleFi
     file: manifests.get(cycle[0] ?? '')?.relFile ?? 'packages',
     cycle,
   }));
-}
+};

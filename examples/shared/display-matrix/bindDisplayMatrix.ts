@@ -16,11 +16,11 @@ import type {
 } from './types.ts';
 
 /** Observes container dimensions with ResizeObserver (and window resize fallback) and stamps live Display Matrix attributes. */
-export function bindContainerDisplayMatrix(
+export const bindContainerDisplayMatrix = (
   containerEl: DisplayMatrixTargetElement,
   deviceContext: DisplayDeviceContext,
   options: DisplayMatrixBindOptions = {},
-): DisplayMatrixController {
+): DisplayMatrixController => {
   const querySearch = options.querySearch ?? (typeof location !== 'undefined' ? location.search : '');
   const query = parseLayoutQueryParams(querySearch);
 
@@ -131,4 +131,4 @@ export function bindContainerDisplayMatrix(
       }
     },
   };
-}
+};

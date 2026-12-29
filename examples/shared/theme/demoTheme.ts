@@ -20,43 +20,43 @@ const MOON_ICON =
   '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
 
 /** Resolves the initial display theme from `<html data-theme>`, `localStorage`, or system preference via `@openwebclient/ui-tokens`. */
-export function resolveInitialDemoTheme(): DemoTheme {
+export const resolveInitialDemoTheme = (): DemoTheme => {
   if (typeof document !== 'undefined') {
     const attr = document.documentElement?.getAttribute('data-theme');
     if (attr === 'light' || attr === 'dark') return attr;
   }
 
   return resolveInitialTheme(DEMO_THEME_STORAGE_KEY);
-}
+};
 
 /** Applies `data-theme` on `document.documentElement`, `--sbc-*` light tokens, and `localStorage` via `@openwebclient/ui-tokens`. */
-export function applyDemoTheme(theme: DemoTheme): DemoTheme {
+export const applyDemoTheme = (theme: DemoTheme): DemoTheme => {
   return applyDisplayTheme(theme, DEMO_THEME_STORAGE_KEY);
-}
+};
 
 /** Flips the active display theme between `'dark'` and `'light'` and persists the new selection via `@openwebclient/ui-tokens`. */
-export function toggleDemoTheme(): DemoTheme {
+export const toggleDemoTheme = (): DemoTheme => {
   return toggleTheme(DEMO_THEME_STORAGE_KEY);
-}
+};
 
 /** Returns the monochrome 1.75px-stroke SVG icon representing the theme action target (sun in dark, moon in light). */
-export function getDemoThemeIcon(theme: DemoTheme): string {
+export const getDemoThemeIcon = (theme: DemoTheme): string => {
   return theme === 'light' ? MOON_ICON : SUN_ICON;
-}
+};
 
 /** Renders the accessible monochrome `#theme-toggle` button for demo topbars. */
-export function renderDemoThemeToggleButton(theme: DemoTheme = resolveInitialDemoTheme()): string {
+export const renderDemoThemeToggleButton = (theme: DemoTheme = resolveInitialDemoTheme()): string => {
   const isLight = theme === 'light';
   const title = isLight ? 'Switch to Dark theme' : 'Switch to Light theme';
 
   return `<button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle light and dark theme" aria-pressed="${isLight}" title="${title}">${getDemoThemeIcon(theme)}</button>`;
-}
+};
 
 /** Binds click handling on `#theme-toggle` inside `root` without tearing down the surrounding DOM. */
-export function bindDemoThemeToggle(
+export const bindDemoThemeToggle = (
   root: ParentNode,
   onToggle?: (theme: DemoTheme) => void,
-): () => void {
+): () => void => {
   const btn = root.querySelector<HTMLButtonElement>('#theme-toggle');
   if (!btn) return () => {};
 
@@ -79,10 +79,10 @@ export function bindDemoThemeToggle(
   return () => {
     btn.removeEventListener('click', onClick);
   };
-}
+};
 
 /** Mounts a demo stylesheet once into `document.head` so re-renders never tear down or re-parse CSS. */
-export function ensureHeadStylesheet(styleId: string, cssText: string): void {
+export const ensureHeadStylesheet = (styleId: string, cssText: string): void => {
   if (typeof document === 'undefined' || !document.head) return;
 
   const existing = document.getElementById(styleId);
@@ -92,4 +92,4 @@ export function ensureHeadStylesheet(styleId: string, cssText: string): void {
   styleEl.id = styleId;
   styleEl.textContent = cssText;
   document.head.appendChild(styleEl);
-}
+};

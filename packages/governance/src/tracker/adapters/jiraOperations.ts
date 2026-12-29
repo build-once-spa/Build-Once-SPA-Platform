@@ -14,12 +14,12 @@ import {
 export type JiraRequester = (method: string, apiPath: string, body?: Record<string, unknown>) => Promise<unknown>;
 
 /** Transitions a Jira work item's delivery label, workflow state, and verification ledger comment. */
-export async function executeJiraDeliveryTransition(
+export const executeJiraDeliveryTransition = async (
   jiraRequest: JiraRequester,
   ref: WorkItemRef,
   event: DeliveryEvent,
   context: WorkItemTransitionContext,
-): Promise<WorkItemTransitionResult> {
+): Promise<WorkItemTransitionResult> => {
   const jiraRef = assertJiraRef(ref);
   const key = encodeURIComponent(jiraRef.key);
   const raw = parseRawJiraIssue(await jiraRequest('GET', `/rest/api/3/issue/${key}?fields=summary,status,labels`));
@@ -68,4 +68,4 @@ export async function executeJiraDeliveryTransition(
   }
 
   return { ref: jiraRef, plan, mutated: !context.dryRun, syncedBoards: 0, ...(ledgerUpdate ? { verification: ledgerUpdate.evaluation } : {}) };
-}
+};

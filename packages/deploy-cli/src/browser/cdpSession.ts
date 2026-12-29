@@ -19,7 +19,7 @@ export interface CdpSession {
   close: () => void;
 }
 
-function connectWebSocket(wsUrl: string, timeoutMs: number): Promise<WebSocket> {
+const connectWebSocket = (wsUrl: string, timeoutMs: number): Promise<WebSocket> => {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(wsUrl);
     const timer = setTimeout(
@@ -36,12 +36,12 @@ function connectWebSocket(wsUrl: string, timeoutMs: number): Promise<WebSocket> 
       reject(new Error(`CDP WebSocket error: ${String(ev)}`));
     });
   });
-}
+};
 
-export async function createCdpSession(
+export const createCdpSession = async (
   wsUrl: string,
   timeoutMs: number,
-): Promise<CdpSession> {
+): Promise<CdpSession> => {
   const ws = await connectWebSocket(wsUrl, timeoutMs);
   const pending = new Map<
     number,
@@ -103,7 +103,7 @@ export async function createCdpSession(
       ws.send(JSON.stringify({ id, method, params }));
     });
 
-  async function waitForLoad(waitMs: number): Promise<void> {
+  const waitForLoad = async (waitMs: number): Promise<void> => {
     let loadTimer: ReturnType<typeof setTimeout> | undefined;
     try {
       await Promise.race([
@@ -118,7 +118,7 @@ export async function createCdpSession(
     } finally {
       if (loadTimer) clearTimeout(loadTimer);
     }
-  }
+  };
 
   return {
     send,
@@ -128,4 +128,4 @@ export async function createCdpSession(
     failedResponses,
     close: () => ws.close(),
   };
-}
+};

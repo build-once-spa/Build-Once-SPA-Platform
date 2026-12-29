@@ -46,9 +46,9 @@ export interface ApplyClosedIssueDeliveryResult {
  * merged pull request (in any repository), applies the normal `pr-merged` FSM transition using that PR's metadata.
  * Guardrails: no auto-advance when closed as not planned, unmerged, or without a merged closing-PR reference.
  */
-export async function applyClosedIssueDeliveryTransition(
+export const applyClosedIssueDeliveryTransition = async (
   options: ApplyClosedIssueDeliveryOptions,
-): Promise<ApplyClosedIssueDeliveryResult> {
+): Promise<ApplyClosedIssueDeliveryResult> => {
   const resolved = await resolveClosingPullRequestsForIssue({
     owner: options.owner,
     repo: options.repo,
@@ -95,4 +95,4 @@ export async function applyClosedIssueDeliveryTransition(
   });
 
   return { ok: true, closingPullRequest, report };
-}
+};

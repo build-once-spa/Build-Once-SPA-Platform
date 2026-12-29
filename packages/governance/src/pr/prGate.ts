@@ -28,10 +28,10 @@ export type PrGateFinding = ChangesetFinding;
 export type PrGateReport = ChangesetReport;
 
 /** Evaluates a provider-agnostic changeset (GitHub PR, GitLab MR, or local git diff) against governance policy. */
-export function evaluateChangeset(
+export const evaluateChangeset = (
   input: ChangesetInput,
   policy: ResolvedGovernanceConfig['prPolicy'] = DEFAULT_PR_POLICY,
-): ChangesetReport {
+): ChangesetReport => {
   const findings: ChangesetFinding[] = [];
   const sectionCheck = validatePrTemplateContent(input.body, policy.requiredPrBodySections);
 
@@ -95,15 +95,15 @@ export function evaluateChangeset(
     findings,
     ...(diffResult.remediation === undefined ? {} : { remediation: diffResult.remediation }),
   };
-}
+};
 
 /**
  * Evaluates a pull request against governance policy rules.
  * @deprecated Use `evaluateChangeset` (scheduled for removal in `@build-once-spa/governance@0.2.0`).
  */
-export function evaluatePullRequest(
+export const evaluatePullRequest = (
   input: PrGateInput,
   policy: ResolvedGovernanceConfig['prPolicy'] = DEFAULT_PR_POLICY,
-): PrGateReport {
+): PrGateReport => {
   return evaluateChangeset(input, policy);
-}
+};

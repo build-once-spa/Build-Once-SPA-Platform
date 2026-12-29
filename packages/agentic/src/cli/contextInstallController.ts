@@ -9,28 +9,28 @@ import { buildContextInstallPlan, expandInstallTargetPath } from './helpers/cont
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
 /** Delegates `--skills` sync flags from `context sync|install` to the 3-layer skills engine. */
-export function delegateContextSkillsSync(event: AgenticCliEvent, rootDir: string, options: { readonly dryRun: boolean; readonly check?: boolean }) {
+export const delegateContextSkillsSync = (event: AgenticCliEvent, rootDir: string, options: { readonly dryRun: boolean; readonly check?: boolean }) => {
   const [skillsFlag, homeArg, scope] = [event.flags['skills'], typeof event.flags['home'] === 'string' ? event.flags['home'].trim() : undefined, event.flags['scope'] === 'project' ? ('project' as const) : ('user' as const)];
   const hRaw = typeof event.flags['harnesses'] === 'string' ? event.flags['harnesses'].trim() : (typeof event.flags['harness'] === 'string' ? event.flags['harness'].trim() : undefined);
   const harnesses = hRaw && hRaw !== 'all' ? hRaw.split(',').map((s) => s.trim()).filter(Boolean) : 'all';
   const skills = typeof skillsFlag === 'string' ? skillsFlag.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
   return syncSkills({ rootDir, projectDir: rootDir, scope, harnesses, dryRun: options.dryRun, check: Boolean(options.check), ...(homeArg ? { homeDir: path.resolve(event.cwd, homeArg) } : {}), ...(skills?.length ? { skills } : {}) });
-}
+};
 
-function formatCheckText(missingSources: readonly string[], drift: readonly { kind: string; path: string }[]): string {
+const formatCheckText = (missingSources: readonly string[], drift: readonly { kind: string; path: string }[]): string => {
   if (missingSources.length === 0 && drift.length === 0) return 'PASS context install --check: 0 drift';
   return [
     ...missingSources.map((src) => `FAIL canonical-source-missing: ${src}`),
     ...drift.map((item) => `FAIL ${item.kind}: ${item.path}`),
   ].join('\n');
-}
+};
 
 /** Handles `build-once-agentic context install [--check|--dry-run]` declaratively over `contextInstall`. */
-export function handleContextInstallCommand(
+export const handleContextInstallCommand = (
   rootDir: string,
   installCfg: ResolvedAiContextInstallConfig | null,
   options: { readonly check: boolean; readonly dryRun: boolean; readonly text: (v: string) => string | undefined; readonly skills?: string | boolean; readonly harnesses?: string; readonly scope?: string },
-): AgenticCliResponse {
+): AgenticCliResponse => {
   const hasCfg = installCfg !== null && (installCfg.files.length > 0 || installCfg.directories.length > 0 || installCfg.pointers.length > 0 || installCfg.cleanupPaths.length > 0);
   if (!hasCfg && options.skills) {
     const scope = options.scope === 'project' ? 'project' : 'user';
@@ -84,4 +84,4 @@ export function handleContextInstallCommand(
   const summary = `${prefix}install: ${result.written} updated, ${result.skipped} skipped, ${cleaned.length} cleaned`;
 
   return createOk('Context installed', { ...result, dryRun: options.dryRun, cleaned }, options.text(summary));
-}
+};

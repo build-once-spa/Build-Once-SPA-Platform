@@ -18,12 +18,12 @@ export const DEFAULT_TICKET_LABEL_PREFIXES: Readonly<Record<'type' | 'priority' 
 /** Default Markdown headings required in ticket bodies under `standard`/`all` floors. */
 export const DEFAULT_TICKET_BODY_SECTIONS: readonly string[] = ['## Summary', '## Acceptance Criteria', '## Verification'];
 
-function checkLabels(
+const checkLabels = (
   labels: readonly string[],
   prefixes: Readonly<Record<'type' | 'priority' | 'effort' | 'track', string>>,
   categories: ReadonlyArray<'type' | 'priority' | 'effort' | 'track'>,
   findings: TicketCreationFinding[],
-): void {
+): void => {
   const lowered = labels.map((l) => l.trim().toLowerCase()).filter(Boolean);
   for (const cat of categories) {
     const prefix = prefixes[cat].toLowerCase();
@@ -31,9 +31,9 @@ function checkLabels(
       findings.push({ code: `MISSING_LABEL_${cat.toUpperCase()}`, severity: 'error', message: `Missing required "${prefix}<value>" label for category "${cat}".` });
     }
   }
-}
+};
 
-function checkBodySections(body: string, sections: readonly string[], findings: TicketCreationFinding[]): void {
+const checkBodySections = (body: string, sections: readonly string[], findings: TicketCreationFinding[]): void => {
   const trimmed = body.trim();
   if (!trimmed) {
     findings.push({ code: 'EMPTY_TICKET_BODY', severity: 'error', message: 'Ticket body must not be empty.' });
@@ -46,14 +46,14 @@ function checkBodySections(body: string, sections: readonly string[], findings: 
       findings.push({ code: 'MISSING_BODY_SECTION', severity: 'error', message: `Ticket body missing required section "${section}".` });
     }
   }
-}
+};
 
-function checkBoardFields(
+const checkBoardFields = (
   fields: TicketBoardFieldsInput | undefined,
   expectedStatus: string,
   decimals: number,
   findings: TicketCreationFinding[],
-): number | undefined {
+): number | undefined => {
   if (!fields) {
     findings.push({ code: 'MISSING_BOARD_FIELDS', severity: 'error', message: 'Board metadata fields (Status, Priority, Roadmap Track, Effort, ROI, Effort Points) are required.' });
     return undefined;
@@ -81,13 +81,13 @@ function checkBoardFields(
   }
 
   return computed.score;
-}
+};
 
 /** Validates ticket creation labels, body sections, board fields, computed Priority Score, assignee policy, and ProjectV2 memberships. */
-export function validateTicketCreation(
+export const validateTicketCreation = (
   input: TicketCreationInput,
   policy: TicketCreationPolicy = {},
-): TicketCreationValidationReport {
+): TicketCreationValidationReport => {
   const floor: TicketCreationFloor = policy.floor ?? 'all';
   const findings: TicketCreationFinding[] = [];
 
@@ -146,4 +146,4 @@ export function validateTicketCreation(
     ...(computedPriorityScore === undefined ? {} : { computedPriorityScore }),
     findings,
   };
-}
+};

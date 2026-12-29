@@ -8,11 +8,11 @@ export interface RawRepoIssue {
   readonly subTotal: number;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function parseRepoIssue(raw: unknown): RawRepoIssue | null {
+const parseRepoIssue = (raw: unknown): RawRepoIssue | null => {
   if (!isRecord(raw) || raw['pull_request'] !== undefined || typeof raw['number'] !== 'number') return null;
   const labels = Array.isArray(raw['labels'])
     ? raw['labels'].map((l) => (isRecord(l) && typeof l['name'] === 'string' ? l['name'] : '')).filter(Boolean)
@@ -24,17 +24,17 @@ function parseRepoIssue(raw: unknown): RawRepoIssue | null {
     labels,
     subTotal: subSummary && typeof subSummary['total'] === 'number' ? subSummary['total'] : 0,
   };
-}
+};
 
 /** Lists all non-PR issues across up to 5 paginated REST pages. */
-export async function listAllRepoIssues(
+export const listAllRepoIssues = async (
   fetchImpl: TrackerFetchLike,
   apiBase: string,
   owner: string,
   repo: string,
   token: string | undefined,
   timeoutMs: number,
-): Promise<readonly RawRepoIssue[]> {
+): Promise<readonly RawRepoIssue[]> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'build-once-spa-governance',
@@ -54,17 +54,17 @@ export async function listAllRepoIssues(
   }
 
   return issues;
-}
+};
 
 /** Sends a REST mutation and returns the HTTP status code. */
-export async function boardRestCall(
+export const boardRestCall = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   method: string,
   token: string | undefined,
   timeoutMs: number,
   body?: unknown,
-): Promise<number> {
+): Promise<number> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'build-once-spa-governance',
@@ -78,4 +78,4 @@ export async function boardRestCall(
     signal: AbortSignal.timeout(timeoutMs),
   });
   return res.status;
-}
+};

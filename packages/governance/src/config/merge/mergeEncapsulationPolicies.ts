@@ -9,16 +9,16 @@ import type {
   ResolvedLintUpwardImportDepthConfig,
 } from '../types/encapsulationPolicy.ts';
 
-function dedupeList(base: readonly string[], override?: readonly string[]): readonly string[] {
+const dedupeList = (base: readonly string[], override?: readonly string[]): readonly string[] => {
   if (!override || override.length === 0) return base;
   return [...new Set([...base, ...override])];
-}
+};
 
 /** Merges upward relative-import depth overrides while preserving `exactOptionalPropertyTypes`. */
-export function mergeUpwardImportDepthConfig(
+export const mergeUpwardImportDepthConfig = (
   base: ResolvedLintUpwardImportDepthConfig,
   override?: LintUpwardImportDepthConfig,
-): ResolvedLintUpwardImportDepthConfig {
+): ResolvedLintUpwardImportDepthConfig => {
   if (!override) return base;
   const newFiles = override.newFiles ?? base.newFiles;
 
@@ -29,13 +29,13 @@ export function mergeUpwardImportDepthConfig(
     baseRef: override.baseRef ?? base.baseRef,
     ...(newFiles !== undefined ? { newFiles } : {}),
   };
-}
+};
 
 /** Merges per-module export ceiling overrides (scalars replace; allowlist unions). */
-export function mergeModuleExportsConfig(
+export const mergeModuleExportsConfig = (
   base: ResolvedLintModuleExportsConfig,
   override?: LintModuleExportsConfig,
-): ResolvedLintModuleExportsConfig {
+): ResolvedLintModuleExportsConfig => {
   if (!override) return base;
   const maxTotalExports = override.maxTotalExports ?? base.maxTotalExports;
   const newFiles = override.newFiles ?? base.newFiles;
@@ -52,13 +52,13 @@ export function mergeModuleExportsConfig(
     excludeTests: override.excludeTests ?? base.excludeTests,
     allowlist: dedupeList(base.allowlist, override.allowlist),
   };
-}
+};
 
 /** Merges unused-imports and unused/test-only-exports overrides (scalars replace; allowlist unions). */
-export function mergeUnusedSymbolsConfig(
+export const mergeUnusedSymbolsConfig = (
   base: ResolvedLintUnusedSymbolsConfig,
   override?: LintUnusedSymbolsConfig,
-): ResolvedLintUnusedSymbolsConfig {
+): ResolvedLintUnusedSymbolsConfig => {
   if (!override) return base;
   const newFiles = override.newFiles ?? base.newFiles;
 
@@ -74,13 +74,13 @@ export function mergeUnusedSymbolsConfig(
     excludeEntrypoints: override.excludeEntrypoints ?? base.excludeEntrypoints,
     allowlist: dedupeList(base.allowlist, override.allowlist),
   };
-}
+};
 
 /** Merges granular subpath-import overrides (scalars replace; `allowNamespaceFor` and `allowlist` union). */
-export function mergeGranularImportsConfig(
+export const mergeGranularImportsConfig = (
   base: ResolvedLintGranularImportsConfig,
   override?: LintGranularImportsConfig,
-): ResolvedLintGranularImportsConfig {
+): ResolvedLintGranularImportsConfig => {
   if (!override) return base;
   const newFiles = override.newFiles ?? base.newFiles;
 
@@ -100,4 +100,4 @@ export function mergeGranularImportsConfig(
     checkNoInternalBarrelImport: override.checkNoInternalBarrelImport ?? base.checkNoInternalBarrelImport,
     allowlist: dedupeList(base.allowlist, override.allowlist),
   };
-}
+};

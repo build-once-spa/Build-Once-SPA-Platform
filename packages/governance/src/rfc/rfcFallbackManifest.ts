@@ -57,20 +57,20 @@ export const FALLBACK_RFC_MANIFEST: RfcManifest = {
   ],
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function isRuleSpecArray(value: unknown): value is readonly RfcRuleSpec[] {
+const isRuleSpecArray = (value: unknown): value is readonly RfcRuleSpec[] => {
   return Array.isArray(value) && value.every(isRecord);
-}
+};
 
-function isRuleAliasArray(value: unknown): value is readonly RfcRuleAlias[] {
+const isRuleAliasArray = (value: unknown): value is readonly RfcRuleAlias[] => {
   return Array.isArray(value) && value.every(isRecord);
-}
+};
 
 /** Validates and normalizes raw `rfc-manifest.json` content into a typed `RfcManifest`. */
-export function parseManifestJson(raw: string, sourceLabel: string): RfcManifest {
+export const parseManifestJson = (raw: string, sourceLabel: string): RfcManifest => {
   const parsed: unknown = JSON.parse(raw);
   if (!isRecord(parsed) || !isRuleSpecArray(parsed['rules'])) {
     throw new Error(`Invalid RFC manifest at ${sourceLabel}: missing rules[] array.`);
@@ -98,4 +98,4 @@ export function parseManifestJson(raw: string, sourceLabel: string): RfcManifest
     rules: parsed['rules'],
     ...(ruleAliases === undefined ? {} : { ruleAliases }),
   };
-}
+};

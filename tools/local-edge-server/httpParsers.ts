@@ -29,7 +29,7 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = Object.freeze({
   '.txt': 'text/plain; charset=utf-8',
 });
 
-export function parseCookies(cookieHeader: string | undefined): Record<string, CfValueEntry> {
+export const parseCookies = (cookieHeader: string | undefined): Record<string, CfValueEntry> => {
   if (!cookieHeader) return {};
 
   const result: Record<string, CfValueEntry> = {};
@@ -41,9 +41,9 @@ export function parseCookies(cookieHeader: string | undefined): Record<string, C
     if (key) result[key] = { value };
   }
   return result;
-}
+};
 
-export function parseQueryString(searchParams: URLSearchParams): Record<string, CfValueEntry> {
+export const parseQueryString = (searchParams: URLSearchParams): Record<string, CfValueEntry> => {
   const result: Record<string, CfValueEntry> = {};
   for (const [key, value] of searchParams.entries()) {
     const existing = result[key];
@@ -59,9 +59,9 @@ export function parseQueryString(searchParams: URLSearchParams): Record<string, 
     }
   }
   return result;
-}
+};
 
-export function parseHeaders(rawHeaders: http.IncomingHttpHeaders): Record<string, CfValueEntry> {
+export const parseHeaders = (rawHeaders: http.IncomingHttpHeaders): Record<string, CfValueEntry> => {
   const result: Record<string, CfValueEntry> = {};
   for (const [key, value] of Object.entries(rawHeaders)) {
     if (typeof value === 'string') {
@@ -71,9 +71,9 @@ export function parseHeaders(rawHeaders: http.IncomingHttpHeaders): Record<strin
     }
   }
   return result;
-}
+};
 
-export function resolveCacheControl(rewrittenUri: string): string {
+export const resolveCacheControl = (rewrittenUri: string): string => {
   if (rewrittenUri.endsWith('/index.html') || rewrittenUri === '/index.html') {
     return rewrittenUri.startsWith('/previews/')
       ? 'public, max-age=60, must-revalidate'
@@ -87,12 +87,12 @@ export function resolveCacheControl(rewrittenUri: string): string {
     return 'public, max-age=1800';
   }
   return 'public, max-age=31536000, immutable';
-}
+};
 
-export function mapUriToDisk(
+export const mapUriToDisk = (
   rewrittenUri: string,
   { stableRoot, previewRoot, canaryRoot, canaryReleasePath, hasCanary }: DiskMappingOptions,
-): { baseDir: string; filePath: string } {
+): { baseDir: string; filePath: string } => {
   const clean = rewrittenUri.replace(/^\/+/, '');
   const segments = clean.split('/').filter(Boolean);
 
@@ -112,4 +112,4 @@ export function mapUriToDisk(
     return { baseDir, filePath: path.resolve(baseDir, rel) };
   }
   return { baseDir: stableRoot, filePath: path.resolve(stableRoot, clean) };
-}
+};

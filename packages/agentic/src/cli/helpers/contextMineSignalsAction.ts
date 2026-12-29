@@ -3,14 +3,14 @@ import { mineSignalsFromJsonl } from '#agentic/provenance/signalMiner';
 import { createErr, createOk, getOptionalFlag } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 
-function parseSignalsCsv(raw?: string): readonly string[] | undefined {
+const parseSignalsCsv = (raw?: string): readonly string[] | undefined => {
   if (raw === undefined) return undefined;
   const list = raw.split(',').map((item) => item.trim()).filter(Boolean);
   return list.length > 0 ? list : undefined;
-}
+};
 
 /** Handles `build-once-agentic context mine-signals` with injectable signals and zero hardcoded personal paths. */
-export function handleContextMineSignals(event: AgenticCliEvent): AgenticCliResponse {
+export const handleContextMineSignals = (event: AgenticCliEvent): AgenticCliResponse => {
   const inputArg = getOptionalFlag(event.flags, 'input');
   if (!inputArg) {
     return createErr(
@@ -40,4 +40,4 @@ export function handleContextMineSignals(event: AgenticCliEvent): AgenticCliResp
   } catch (err: unknown) {
     return createErr(err instanceof Error ? err.message : String(err), 400, 2);
   }
-}
+};

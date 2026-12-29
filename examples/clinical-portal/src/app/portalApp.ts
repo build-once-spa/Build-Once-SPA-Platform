@@ -36,12 +36,12 @@ import { CLINICAL_PORTAL_STYLES } from '../shared/styles/portalStyles.ts';
 export { renderClinicalPortalHtml, type PortalViewModel } from './portalRender.ts';
 
 /** Builds declarative institution mount routes for the shared client router. */
-function buildPortalRoutes(): ReadonlyArray<{ readonly path: string; readonly view: InstitutionMountProfile['id'] }> {
+const buildPortalRoutes = (): ReadonlyArray<{ readonly path: string; readonly view: InstitutionMountProfile['id'] }> => {
   return INSTITUTION_MOUNTS.map((mount) => ({ path: `${mount.mountPrefix}/cases`, view: mount.id }));
-}
+};
 
 /** Boots the regulated clinical portal with shared router URLs, live SHA-256 probes, and Sky-High -> Isolated ABAC testing. */
-export function mountClinicalPortal(rootEl: HTMLElement | null): void {
+export const mountClinicalPortal = (rootEl: HTMLElement | null): void => {
   if (!rootEl) return;
 
   ensureHeadStylesheet('clinical-portal-styles', CLINICAL_PORTAL_STYLES);
@@ -139,4 +139,4 @@ export function mountClinicalPortal(rootEl: HTMLElement | null): void {
     const el = rootEl.querySelector('#probe-version-sha');
     if (el) el.textContent = sha;
   });
-}
+};

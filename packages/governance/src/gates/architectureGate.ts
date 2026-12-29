@@ -13,15 +13,15 @@ import type {
 
 const ARCH_GATE_SCHEMA_VERSION = '1.0' as const;
 
-function countLines(absPath: string): number {
+const countLines = (absPath: string): number => {
   return fs.readFileSync(absPath, 'utf8').split('\n').length;
-}
+};
 
 /** Evaluates architecture boundary invariants: zero cycles, <=250 LOC unless waived, no high-fan-in orphans. */
-export function runArchitectureGate(
+export const runArchitectureGate = (
   ts: typeof TsModule,
   options: ArchitectureGateOptions,
-): ArchitectureGateReport {
+): ArchitectureGateReport => {
   const rootDir = path.resolve(options.rootDir);
   const subdir = options.targetSubdir ?? 'packages';
   const hardMaxLoc = options.hardMaxLoc ?? 250;
@@ -87,4 +87,4 @@ export function runArchitectureGate(
     violations,
     warnings,
   };
-}
+};

@@ -17,12 +17,12 @@ export type {
 };
 
 /** Syncs the idempotent preview comment and testing URL onto a GitHub pull request. */
-export async function syncGitHubPreview(
+export const syncGitHubPreview = async (
   opts: SyncChangesetPreviewOptions,
   target: Extract<SyncPreviewTarget, { readonly provider: 'github-pr' }>,
   commentBody: string,
   marker: string,
-): Promise<SyncChangesetPreviewResult> {
+): Promise<SyncChangesetPreviewResult> => {
   const fetchImpl: TrackerFetchLike = opts.fetchImpl ?? ((url, init) => fetch(url, init));
   const timeoutMs = opts.timeoutMs ?? 10_000;
   const baseUrl = (opts.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
@@ -62,15 +62,15 @@ export async function syncGitHubPreview(
   }
 
   return { commentAction, bodyUpdated: true, commentBody };
-}
+};
 
 /** Syncs the idempotent preview note and testing URL onto a GitLab merge request. */
-export async function syncGitLabPreview(
+export const syncGitLabPreview = async (
   opts: SyncChangesetPreviewOptions,
   target: Extract<SyncPreviewTarget, { readonly provider: 'gitlab-mr' }>,
   commentBody: string,
   marker: string,
-): Promise<SyncChangesetPreviewResult> {
+): Promise<SyncChangesetPreviewResult> => {
   const fetchImpl: TrackerFetchLike = opts.fetchImpl ?? ((url, init) => fetch(url, init));
   const timeoutMs = opts.timeoutMs ?? 10_000;
   const baseUrl = (opts.apiBaseUrl ?? 'https://gitlab.com/api/v4').replace(/\/+$/, '');
@@ -102,4 +102,4 @@ export async function syncGitLabPreview(
   if (!putRes.ok) return { commentAction, bodyUpdated: false, commentBody, warning: `MR description preview-URL backfill skipped (PUT ${putRes.status}).` };
 
   return { commentAction, bodyUpdated: true, commentBody };
-}
+};

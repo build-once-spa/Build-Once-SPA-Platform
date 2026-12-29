@@ -31,7 +31,7 @@ description: Verified environment facts for this machine and repo (re-verify whe
 - Replace this line with a fact you verified, e.g. which tools are missing (verifiedAt: 1970-01-01)
 `;
 
-function writeScaffold(file: string, content: string, force: boolean, dryRun: boolean): ContextInitAction['status'] {
+const writeScaffold = (file: string, content: string, force: boolean, dryRun: boolean): ContextInitAction['status'] => {
   const exists = fs.existsSync(file);
   if (exists && !force) return 'skipped-exists';
   if (!dryRun) {
@@ -40,24 +40,24 @@ function writeScaffold(file: string, content: string, force: boolean, dryRun: bo
   }
 
   return exists ? 'overwritten' : 'created';
-}
+};
 
-function ensureGitignore(rootDir: string, entry: string, dryRun: boolean): ContextInitAction['status'] {
+const ensureGitignore = (rootDir: string, entry: string, dryRun: boolean): ContextInitAction['status'] => {
   const file = path.join(rootDir, '.gitignore');
   const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   if (current.split('\n').some((line) => line.trim() === entry)) return 'gitignore-ok';
   if (!dryRun) fs.writeFileSync(file, `${current}${current === '' || current.endsWith('\n') ? '' : '\n'}${entry}\n`);
 
   return 'gitignore-updated';
-}
+};
 
 /** Scaffolds `.ai/core.md` + environment module and gitignores the handoff ledger; idempotent unless `force`. */
-export function initContext(input: {
+export const initContext = (input: {
   readonly rootDir: string;
   readonly settings: AiContextSettings;
   readonly force: boolean;
   readonly dryRun: boolean;
-}): ContextInitAction[] {
+}): ContextInitAction[] => {
   const { rootDir, settings, force, dryRun } = input;
   const sourceDir = path.resolve(rootDir, settings.sourceDir);
   const corePath = path.join(sourceDir, settings.coreFile);
@@ -68,4 +68,4 @@ export function initContext(input: {
     { path: path.join(settings.sourceDir, settings.environmentFile), status: writeScaffold(envPath, ENVIRONMENT_TEMPLATE, force, dryRun) },
     { path: '.gitignore', status: ensureGitignore(rootDir, settings.handoff.path, dryRun) },
   ];
-}
+};

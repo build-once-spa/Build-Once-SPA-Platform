@@ -23,7 +23,7 @@ export interface ContextRuleResolveRequest {
   readonly loadManifest?: ManifestLoader;
 }
 
-function resolveRegistryRule(input: ContextRuleResolveRequest): ContextRuleResolveOutcome {
+const resolveRegistryRule = (input: ContextRuleResolveRequest): ContextRuleResolveOutcome => {
   const rules = input.settings.rules;
   if (rules.registryPath === undefined && (rules.extends?.length ?? 0) === 0 && (rules.patches?.length ?? 0) === 0) {
     return buildRuleResolveFailure(400, 2, 'No aiContext.rules.registryPath or extends configured; register a rule registry or resolve an RFC-* manifest id.');
@@ -65,9 +65,9 @@ function resolveRegistryRule(input: ContextRuleResolveRequest): ContextRuleResol
     warning,
     Boolean(input.compact),
   );
-}
+};
 
-async function resolveManifestRule(input: ContextRuleResolveRequest): Promise<ContextRuleResolveOutcome> {
+const resolveManifestRule = async (input: ContextRuleResolveRequest): Promise<ContextRuleResolveOutcome> => {
   const options = {
     rootDir: input.rootDir,
     rfcRef: input.settings.rfc.ref ?? input.rfcScoreRef,
@@ -96,11 +96,11 @@ async function resolveManifestRule(input: ContextRuleResolveRequest): Promise<Co
     resolution.warning,
     Boolean(input.compact),
   );
-}
+};
 
 /** Resolves a registry symbol (id/alias) or `RFC-*` manifest rule to authoritative text with deterministic exit codes. */
-export async function resolveContextRule(input: ContextRuleResolveRequest): Promise<ContextRuleResolveOutcome> {
+export const resolveContextRule = async (input: ContextRuleResolveRequest): Promise<ContextRuleResolveOutcome> => {
   if (input.requestedId.startsWith('RFC-')) return resolveManifestRule(input);
 
   return resolveRegistryRule(input);
-}
+};

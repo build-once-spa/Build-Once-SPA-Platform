@@ -5,7 +5,7 @@ import { escapePnlHtml } from './pnlSections.ts';
 import type { BenchmarkComparison } from '#pnl/shared/types';
 
 /** Renders the in-place benchmark comparison cards for naive vs. columnar timings. */
-export function renderPnlBenchmarkMetrics(benchmark: BenchmarkComparison): string {
+export const renderPnlBenchmarkMetrics = (benchmark: BenchmarkComparison): string => {
   const colMb = (benchmark.columnarBytes / (1024 * 1024)).toFixed(2);
   const naiveMb = (benchmark.naiveEstimatedBytes / (1024 * 1024)).toFixed(2);
 
@@ -20,16 +20,16 @@ export function renderPnlBenchmarkMetrics(benchmark: BenchmarkComparison): strin
           <div class="diff-code">${benchmark.columnarMs.toFixed(2)} ms / pass · ${benchmark.columnarRowsPerSec.toLocaleString()} rows/sec · ${benchmark.speedupRatio.toFixed(2)}× measured</div>
           <div>Exact TypedArray footprint: <strong>${colMb} MB</strong> (${benchmark.columnarBytes.toLocaleString()} bytes) · Equivalence: <strong>${benchmark.equivalent ? 'PASS (< 1e-6 USD)' : 'MISMATCH'}</strong>.</div>
         </div>`;
-}
+};
 
 /** Renders the Live Measured Naive Row-Loop vs. Columnar Typed-Array Benchmark and Live SHA-256 Subpath Proof. */
-export function renderBenchmarkAndProofSection(
+export const renderBenchmarkAndProofSection = (
   benchmark: BenchmarkComparison,
   proof: PnlNetworkProof,
   browserPathname: string,
   versionSha: string,
   benchmarkRunStamp?: ActionRunStamp | null,
-): string {
+): string => {
   const rerun = Boolean(benchmarkRunStamp);
   const benchmarkStatus = actionStatusView(benchmarkRunStamp);
 
@@ -56,4 +56,4 @@ export function renderBenchmarkAndProofSection(
         </div>
       </div>
     </section>`;
-}
+};

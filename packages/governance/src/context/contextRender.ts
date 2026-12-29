@@ -10,15 +10,15 @@ const CURSOR_FRONT_MATTER = '---\ndescription: Always-on project context (genera
 /** Matches the machine-readable pin comment emitted into every adapter. */
 export const PIN_COMMENT = /<!-- rfc-pin: manifest=(\S+) -->/;
 
-function renderModuleIndex(sources: ContextSources): string {
+const renderModuleIndex = (sources: ContextSources): string => {
   const entries = sources.modules.map((m) => `- \`${m.name}\` — ${m.description || 'no description'}`);
   if (sources.environment.length > 0) entries.push('- `environment` — Verified environment facts (dated, re-verify when stale)');
   if (entries.length === 0) return '';
 
   return `## On-demand modules\n\nLoad only when the task needs them (files under \`.ai/modules/\`):\n\n${entries.join('\n')}\n\n`;
-}
+};
 
-function renderPinSection(pin: RfcPin): string {
+const renderPinSection = (pin: RfcPin): string => {
   return [
     '## Pinned org invariants (L1)',
     '',
@@ -26,33 +26,33 @@ function renderPinSection(pin: RfcPin): string {
     `Org invariants (RFC-001 and siblings) are pinned to the engineering-rfcs manifest \`${pin.manifestVersion}\`. Read them at that tag; they are never copied here.`,
     '',
   ].join('\n');
-}
+};
 
 /** Renders the always-loaded (L0) body: core + optional rule digest + module index + RFC pins. Pure and deterministic. */
-export function renderContextBody(
+export const renderContextBody = (
   sources: ContextSources,
   pin: RfcPin,
   rules?: AiContextSettings['rules'],
-): string {
+): string => {
   const digest = rules === undefined ? '' : renderRuleDigest(sources, rules);
   const digestBlock = digest.length > 0 ? `${digest}\n` : '';
   return `${sources.core.trimEnd()}\n\n${digestBlock}${renderModuleIndex(sources)}${renderPinSection(pin)}`;
-}
+};
 
 /** Wraps the shared body for one vendor adapter kind. */
-export function renderForKind(kind: string, body: string): string {
+export const renderForKind = (kind: string, body: string): string => {
   const prefix = kind === 'cursor-rules' ? CURSOR_FRONT_MATTER : '';
 
   return `${prefix}${GENERATED_HEADER}\n\n${body}`;
-}
+};
 
 /** Renders every configured adapter target with identical bodies. */
-export function renderTargets(
+export const renderTargets = (
   rootDir: string,
   settings: AiContextSettings,
   sources: ContextSources,
   pin: RfcPin,
-): RenderedTarget[] {
+): RenderedTarget[] => {
   const body = renderContextBody(sources, pin, settings.rules);
 
   return settings.targets.map((target) => ({
@@ -62,4 +62,4 @@ export function renderTargets(
     repoScoped: !path.isAbsolute(target.path),
     content: renderForKind(target.kind, body),
   }));
-}
+};

@@ -27,15 +27,15 @@ export interface CoverageScopeAuditResult {
 const NON_BEHAVIORAL_BASENAMES: ReadonlySet<string> = new Set(['index.ts', 'types.ts']);
 const NON_BEHAVIORAL_DIR_SEGMENTS: ReadonlySet<string> = new Set(['tests', '__tests__', 'types']);
 
-function normalizeGlob(glob: string): string {
+const normalizeGlob = (glob: string): string => {
   return glob.replace(/\\/g, '/').replace(/^\.\//, '');
-}
+};
 
-function isNonBehavioralDir(relDir: string): boolean {
+const isNonBehavioralDir = (relDir: string): boolean => {
   return relDir.split('/').some((seg) => NON_BEHAVIORAL_DIR_SEGMENTS.has(seg));
-}
+};
 
-function isDocumentedExclusion(relDir: string, documented: readonly string[]): boolean {
+const isDocumentedExclusion = (relDir: string, documented: readonly string[]): boolean => {
   for (const raw of documented) {
     const pattern = normalizeGlob(raw).replace(/\/+$/, '');
     if (pattern.length === 0) continue;
@@ -52,9 +52,9 @@ function isDocumentedExclusion(relDir: string, documented: readonly string[]): b
   }
 
   return false;
-}
+};
 
-function collectBehavioralDirFiles(dir: string, relDir: string): string[] {
+const collectBehavioralDirFiles = (dir: string, relDir: string): string[] => {
   return fs
     .readdirSync(dir, { withFileTypes: true })
     .filter(
@@ -67,10 +67,10 @@ function collectBehavioralDirFiles(dir: string, relDir: string): string[] {
     )
     .map((entry) => `${relDir}/${entry.name}`)
     .sort();
-}
+};
 
 /** Audits active behavioral source directories to ensure none are omitted from `coverage.includes`. */
-export function auditCoverageScope(options: CoverageScopeAuditOptions): CoverageScopeAuditResult {
+export const auditCoverageScope = (options: CoverageScopeAuditOptions): CoverageScopeAuditResult => {
   const rootDir = path.resolve(options.rootDir);
   const skipDirs = new Set([...(options.skipDirs ?? DEFAULT_LINT_CONFIG.skipDirs), '__tests__', 'tests']);
   const normIncludes = options.includes.map(normalizeGlob);
@@ -119,4 +119,4 @@ export function auditCoverageScope(options: CoverageScopeAuditOptions): Coverage
     omittedDirs,
     violations,
   };
-}
+};

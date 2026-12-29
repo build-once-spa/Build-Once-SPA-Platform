@@ -2,25 +2,25 @@ import { createFailedResponse, createSuccessfulResponse } from '../constants/res
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
 
-function splitCsvFlag(value: string | undefined): string[] {
+const splitCsvFlag = (value: string | undefined): string[] => {
   if (!value) return [];
 
   return value
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
-}
+};
 
-function parseNumericFlag(value: string | undefined, fallback: number): number {
+const parseNumericFlag = (value: string | undefined, fallback: number): number => {
   if (!value) return fallback;
   const parsed = Number(value);
 
   return Number.isFinite(parsed) ? parsed : fallback;
-}
+};
 
-export async function coverageGateController(
+export const coverageGateController = async (
   event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   const testFiles = splitCsvFlag(getOptionalFlag(event.flags, 'tests'));
   if (testFiles.length === 0) {
     return createFailedResponse(
@@ -59,4 +59,4 @@ export async function coverageGateController(
   }
 
   return createSuccessfulResponse('Coverage safety floor passed', report, 200);
-}
+};

@@ -1,18 +1,18 @@
 import type { IntradayPnlBucket } from '#pnl/shared/types';
 
-function formatCompactUsd(val: number): string {
+const formatCompactUsd = (val: number): string => {
   const abs = Math.abs(val);
   const sign = val >= 0 ? '+' : '-';
   if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
   if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(0)}K`;
   return `${sign}$${abs.toFixed(0)}`;
-}
+};
 
 /** Prepares a crisp hi-DPI 2D canvas surface respecting devicePixelRatio. */
-export function prepareHiDpiCanvas(
+export const prepareHiDpiCanvas = (
   canvas: HTMLCanvasElement,
   logicalH: number,
-): { ctx: CanvasRenderingContext2D; w: number; h: number } | null {
+): { ctx: CanvasRenderingContext2D; w: number; h: number } | null => {
   const ctx = canvas.getContext?.('2d');
   if (!ctx) return null;
 
@@ -25,10 +25,10 @@ export function prepareHiDpiCanvas(
   canvas.height = Math.round(h * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, w, h };
-}
+};
 
 /** Draws the synchronized intraday multi-region cumulative PnL curve onto a crisp hi-DPI canvas. */
-export function drawIntradayPnlChart(canvas: HTMLCanvasElement | null, series: ReadonlyArray<IntradayPnlBucket>): void {
+export const drawIntradayPnlChart = (canvas: HTMLCanvasElement | null, series: ReadonlyArray<IntradayPnlBucket>): void => {
   if (!canvas || series.length < 2) return;
   const setup = prepareHiDpiCanvas(canvas, 240);
   if (!setup) return;
@@ -111,4 +111,4 @@ export function drawIntradayPnlChart(canvas: HTMLCanvasElement | null, series: R
     const label = series[idx]?.timeLabel ?? '';
     ctx.fillText(label, Math.min(w - 38, Math.max(padL, toX(idx) - 16)), h - 10);
   }
-}
+};

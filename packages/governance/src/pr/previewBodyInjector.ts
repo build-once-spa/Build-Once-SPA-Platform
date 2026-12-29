@@ -10,12 +10,12 @@ const PREVIEW_LINE_RE = /^(\*\*Deployed(?: Ephemeral)? Preview URL:\*\*)\s*.+$/m
 const MANIFEST_LINE_RE = /^(\*\*Build Provenance Manifest:\*\*)\s*.+$/mi;
 
 /** Extracts the `## Testing Instructions` section boundaries and content from a PR/MR body. */
-export function extractTestingSection(body: string): {
+export const extractTestingSection = (body: string): {
   readonly start: number;
   readonly end: number;
   readonly headingEnd: number;
   readonly content: string;
-} | null {
+} | null => {
   const match = TESTING_HEADING_RE.exec(body);
   if (!match || match.index === undefined) return null;
 
@@ -25,14 +25,14 @@ export function extractTestingSection(body: string): {
   const end = nextHeading ? headingEnd + nextHeading.index : body.length;
 
   return { start: match.index, end, headingEnd, content: body.slice(headingEnd, end) };
-}
+};
 
 /** Idempotently injects or replaces the deployed ephemeral preview URL inside `## Testing Instructions`. */
-export function injectPreviewUrlIntoBody(
+export const injectPreviewUrlIntoBody = (
   body: string,
   previewUrl: string,
   manifestUrl?: string,
-): InjectPreviewUrlResult {
+): InjectPreviewUrlResult => {
   const section = extractTestingSection(body);
   if (!section) return { body, updated: false };
 
@@ -55,4 +55,4 @@ export function injectPreviewUrlIntoBody(
 
   const nextBody = `${body.slice(0, section.headingEnd)}${nextContent}${body.slice(section.end)}`;
   return { body: nextBody, updated: nextBody !== body };
-}
+};

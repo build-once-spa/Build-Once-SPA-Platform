@@ -24,7 +24,7 @@ import {
 import type { MissionConsoleModel } from './missionRender.ts';
 
 /** Builds the immutable render model snapshot for `renderMissionConsoleHtml`. */
-export function buildMissionViewModel(params: {
+export const buildMissionViewModel = (params: {
   readonly state: MissionConsoleState;
   readonly realBasePath: string;
   readonly networkProof: MissionNetworkProof;
@@ -34,7 +34,7 @@ export function buildMissionViewModel(params: {
   readonly dogfood: DogfoodDrawerState;
   readonly tour: GuidedTourState;
   readonly router?: ClientRouter<MissionRouteView>;
-}): MissionConsoleModel {
+}): MissionConsoleModel => {
   const { state, realBasePath, networkProof, activeRole, rolePerspectiveOpen, layout, dogfood, tour, router } = params;
   const browserPathname = router?.getCurrent().href ??
     buildMissionEnclaveHref(state.enclave.id, { override: realBasePath });
@@ -48,26 +48,26 @@ export function buildMissionViewModel(params: {
     markers: state.markers, calcEnclaves: state.calcEnclaves, calcReleasesPerMonth: state.calcReleasesPerMonth,
     auditRunStamp: state.auditRunStamp, activeRole, rolePerspectiveOpen, layout, dogfood, tour,
   };
-}
+};
 
 /** Stamps the initial hash-prefixed enclave route through the shared router when not already on one. */
-export function ensureInitialEnclaveRoute(
+export const ensureInitialEnclaveRoute = (
   realBasePath: string,
   enclaveId: string,
   activeRouter?: ClientRouter<MissionRouteView>,
-): void {
+): void => {
   const router = activeRouter ?? createMissionRouter({ override: realBasePath });
   const current = router.resolveCurrent();
   if (current.matched?.view === 'single-enclave') return;
 
   router.navigate(`/enclave/${encodeURIComponent(enclaveId)}`, { replace: true });
-}
+};
 
 /** Resolves simulated base path and live asset URL for the active enclave profile. */
-export function resolveMissionEnclaveUrls(enclave: EnclaveTargetProfile): {
+export const resolveMissionEnclaveUrls = (enclave: EnclaveTargetProfile): {
   readonly simulatedBase: string;
   readonly assetUrl: string;
-} {
+} => {
   const simulatedRouter = createMissionRouter({
     runtimeGlobal: { location: { protocol: enclave.protocol, pathname: enclave.pathname } },
     mountPatterns: [/^\/(?:dev-nipr|govcloud\/previews\/pr-\d+|scif-enclave\/ops-v4)/],
@@ -76,19 +76,19 @@ export function resolveMissionEnclaveUrls(enclave: EnclaveTargetProfile): {
     simulatedBase: simulatedRouter.basePath,
     assetUrl: simulatedRouter.resolveAsset('assets/mission-console.js'),
   };
-}
+};
 
 /** Returns the default NIPR enclave profile safely. */
-export function getDefaultEnclave(): EnclaveTargetProfile {
+export const getDefaultEnclave = (): EnclaveTargetProfile => {
   const first = ENCLAVE_PROFILES[0];
   if (!first) throw new Error('ENCLAVE_PROFILES must contain at least one profile');
   return first;
-}
+};
 
 /** Creates initial mutable Mission Console state from the resolved route and reduced-motion preference. */
-export function createInitialMissionState(
+export const createInitialMissionState = (
   activeRouter?: ClientRouter<MissionRouteView>,
-): MissionConsoleState {
+): MissionConsoleState => {
   const router = activeRouter ?? createMissionRouter();
   const current = router.resolveCurrent();
   const isEnclaveRoute = current.matched?.view === 'single-enclave';
@@ -115,10 +115,10 @@ export function createInitialMissionState(
     auditRunState: createActionRunState(),
     auditRunStamp: null,
   };
-}
+};
 
 /** Creates initial pending network proof state for `/defense/`. */
-export function createInitialMissionProof(): MissionNetworkProof {
+export const createInitialMissionProof = (): MissionNetworkProof => {
   return {
     brokenUrl: '/assets/mission-console.js',
     brokenHttpStatus: 'probing...',
@@ -126,10 +126,10 @@ export function createInitialMissionProof(): MissionNetworkProof {
     liveBytes: 0,
     liveSha256: 'computing...',
   };
-}
+};
 
 /** Fetches the stamped `version.json` commit SHA for the Mission Console mount. */
-export function fetchMissionVersionSha(realBasePath: string, onResolved: (sha: string) => void): void {
+export const fetchMissionVersionSha = (realBasePath: string, onResolved: (sha: string) => void): void => {
   void fetchVersionManifest({ basePath: realBasePath })
     .then((manifest) => onResolved(formatVersionSummary(manifest, 'local-ato-sha')));
-}
+};

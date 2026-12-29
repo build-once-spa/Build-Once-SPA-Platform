@@ -3,13 +3,13 @@ import type { MissionConsoleState } from './fmvTelemetry.ts';
 import { bindMissionHudController } from './missionHudController.ts';
 
 /** Wires Cinema HUD playback, frame-stepping, speed, mute, fullscreen, markers, and local file input. */
-export function bindFmvTransport(
+export const bindFmvTransport = (
   rootEl: HTMLElement,
   state: MissionConsoleState,
   video: HTMLVideoElement | null,
   seekTo: (nextSec: number) => void,
   render: () => void,
-): () => void {
+): () => void => {
   const isLocal = state.activeSourceId === 'local-file';
   const isLocalUnloaded = (): boolean => state.activeSourceId === 'local-file' && !state.activeObjectUrl;
   const currentSec = (): number => (isLocal && video ? video.currentTime : state.simTimeSec);
@@ -128,4 +128,4 @@ export function bindFmvTransport(
     tagAnomaly,
     loadFile: loadLocalFile,
   });
-}
+};

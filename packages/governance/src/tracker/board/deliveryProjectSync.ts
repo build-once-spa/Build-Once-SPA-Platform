@@ -13,9 +13,9 @@ export type { SyncIssueProjectV2StatusOptions, SyncIssueProjectV2StatusResult };
 export const DELIVERY_STATE_TO_PROJECT_STATUS: Readonly<Record<DeliveryState, string>> = DEFAULT_DELIVERY_STATUS_MAPPING;
 
 /** Moves an issue's linked GitHub Projects v2 cards to the target column (fail-safe with token fallbacks). */
-export async function syncIssueProjectV2Status(
+export const syncIssueProjectV2Status = async (
   options: SyncIssueProjectV2StatusOptions,
-): Promise<SyncIssueProjectV2StatusResult> {
+): Promise<SyncIssueProjectV2StatusResult> => {
   const targetColumn = options.targetColumn ?? (options.nextState ? DELIVERY_STATE_TO_PROJECT_STATUS[options.nextState] : undefined);
   if (!targetColumn) return { syncedProjects: 0, updatedProjects: 0, skippedReason: 'No target column resolved.' };
 
@@ -54,4 +54,4 @@ export async function syncIssueProjectV2Status(
   return skippedReason && synced === 0
     ? { syncedProjects: 0, updatedProjects: 0, skippedReason }
     : { syncedProjects: synced, updatedProjects: updated, ...(skippedReason ? { skippedReason } : {}) };
-}
+};

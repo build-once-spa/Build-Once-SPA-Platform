@@ -16,16 +16,16 @@ const CRC32_TABLE = (() => {
 const BASE_DECODE: readonly DnaBase[] = ['A', 'C', 'G', 'T'];
 
 /** Maps a single DNA base to its 2-bit Shannon-optimal code (`A=0, C=1, G=2, T=3`). */
-export function baseToTwoBits(ch: number): number {
+export const baseToTwoBits = (ch: number): number => {
   if (ch === 65 || ch === 97) return 0;
   if (ch === 67 || ch === 99) return 1;
   if (ch === 71 || ch === 103) return 2;
   if (ch === 84 || ch === 116) return 3;
   throw new Error(`Invalid DNA base character code: ${ch}`);
-}
+};
 
 /** Losslessly encodes a DNA string into 2-bit packed bytes (4 bases/byte = exact 4.00x reduction). */
-export function encodeDna2Bit(seq: string): Uint8Array {
+export const encodeDna2Bit = (seq: string): Uint8Array => {
   const byteLen = Math.ceil(seq.length / 4);
   const out = new Uint8Array(byteLen);
 
@@ -37,10 +37,10 @@ export function encodeDna2Bit(seq: string): Uint8Array {
   }
 
   return out;
-}
+};
 
 /** Losslessly decodes 2-bit packed bytes back into a canonical uppercase DNA string of exact `length`. */
-export function decodeDna2Bit(bytes: Uint8Array, length: number): string {
+export const decodeDna2Bit = (bytes: Uint8Array, length: number): string => {
   const chars = new Array<string>(length);
 
   for (let i = 0; i < length; i += 1) {
@@ -50,25 +50,25 @@ export function decodeDna2Bit(bytes: Uint8Array, length: number): string {
   }
 
   return chars.join('');
-}
+};
 
 /** Computes an unsigned IEEE 802.3 CRC-32 integrity checksum over packed binary bytes. */
-export function crc32(bytes: Uint8Array): number {
+export const crc32 = (bytes: Uint8Array): number => {
   let crc = 0xffffffff;
   for (let i = 0; i < bytes.length; i += 1) {
     const idx = (crc ^ (bytes[i] ?? 0)) & 0xff;
     crc = (CRC32_TABLE[idx] ?? 0) ^ (crc >>> 8);
   }
   return (crc ^ 0xffffffff) >>> 0;
-}
+};
 
 /** Transcribes a DNA coding strand into messenger RNA (`T` -> `U`). */
-export function transcribeToMrna(dna: string): string {
+export const transcribeToMrna = (dna: string): string => {
   return dna.toUpperCase().replace(/T/g, 'U');
-}
+};
 
 /** Translates an mRNA sequence into codon-by-codon amino acid records using all 64 codons. */
-export function translateMrna(mrna: string): ReadonlyArray<CodonTranslation> {
+export const translateMrna = (mrna: string): ReadonlyArray<CodonTranslation> => {
   const clean = mrna.toUpperCase();
   const count = Math.floor(clean.length / 3);
   const out: CodonTranslation[] = [];
@@ -84,14 +84,14 @@ export function translateMrna(mrna: string): ReadonlyArray<CodonTranslation> {
   }
 
   return out;
-}
+};
 
 /** Applies a single-base point mutation and classifies it as None, Silent, Missense, or Nonsense. */
-export function applyPointMutation(
+export const applyPointMutation = (
   referenceDna: string,
   baseIndex: number,
   nextBase: DnaBase,
-): PointMutationReport {
+): PointMutationReport => {
   const safeIdx = Math.max(0, Math.min(referenceDna.length - 1, baseIndex));
   const originalBase = normalizeDnaBase(referenceDna[safeIdx]);
   const mutatedDna = `${referenceDna.slice(0, safeIdx)}${nextBase}${referenceDna.slice(safeIdx + 1)}`;
@@ -124,4 +124,4 @@ export function applyPointMutation(
     baseIndex: safeIdx, codonIndex, originalBase, mutatedBase: nextBase,
     referenceDna, mutatedDna, originalCodon, mutatedCodon, kind, explanation, packedBytes, crc32Hex,
   };
-}
+};

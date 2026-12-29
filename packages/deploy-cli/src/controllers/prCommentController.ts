@@ -2,9 +2,9 @@ import { createFailedResponse, createSuccessfulResponse } from '../constants/res
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getRequiredFlag } from './flagUtils.ts';
 
-export async function prCommentController(
+export const prCommentController = async (
   event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   const previewUrl = getRequiredFlag(event.flags, 'preview-url');
   const manifestUrl = getRequiredFlag(event.flags, 'manifest-url');
   const commitSha = getRequiredFlag(event.flags, 'sha');
@@ -32,4 +32,4 @@ export async function prCommentController(
     ...createSuccessfulResponse('PR preview comment rendered', markdown, 200),
     rawText: markdown,
   };
-}
+};

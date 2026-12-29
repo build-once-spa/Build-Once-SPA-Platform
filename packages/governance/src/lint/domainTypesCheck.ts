@@ -8,7 +8,7 @@ const LEAF_TYPE_FILE_RE = /(?:^|\/)(?:types\.ts|types\/[^/]+\.ts)$/;
 const AD_HOC_TYPES_RE = /^[A-Za-z0-9_-]+Types\.ts$/;
 const TYPE_BARREL_EXPORT_RE = /from\s+['"]\.\/types(?:\/index)?(?:\.[jt]s)?['"]/;
 
-function isTypeOnlyImport(ts: typeof TsModule, stmt: TsModule.ImportDeclaration): boolean {
+const isTypeOnlyImport = (ts: typeof TsModule, stmt: TsModule.ImportDeclaration): boolean => {
   const clause = stmt.importClause;
   if (!clause) return false;
   if (clause.isTypeOnly) return true;
@@ -18,17 +18,17 @@ function isTypeOnlyImport(ts: typeof TsModule, stmt: TsModule.ImportDeclaration)
   }
 
   return clause.namedBindings.elements.every((el) => el.isTypeOnly);
-}
+};
 
-function isTypeOnlyExport(ts: typeof TsModule, stmt: TsModule.ExportDeclaration, isTypesIndex: boolean): boolean {
+const isTypeOnlyExport = (ts: typeof TsModule, stmt: TsModule.ExportDeclaration, isTypesIndex: boolean): boolean => {
   if (stmt.isTypeOnly) return true;
   if (isTypesIndex && !stmt.exportClause) return true;
   if (!stmt.exportClause || !ts.isNamedExports(stmt.exportClause)) return false;
 
   return stmt.exportClause.elements.every((el) => el.isTypeOnly);
-}
+};
 
-function isAllowedLeafStatement(ts: typeof TsModule, stmt: TsModule.Statement, isTypesIndex: boolean): boolean {
+const isAllowedLeafStatement = (ts: typeof TsModule, stmt: TsModule.Statement, isTypesIndex: boolean): boolean => {
   if (ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt) || ts.isEmptyStatement(stmt)) {
     return true;
   }
@@ -37,15 +37,15 @@ function isAllowedLeafStatement(ts: typeof TsModule, stmt: TsModule.Statement, i
   if (ts.isExportDeclaration(stmt)) return isTypeOnlyExport(ts, stmt, isTypesIndex);
 
   return false;
-}
+};
 
 /** Validates leaf-only purity, empty boilerplate, and ad-hoc `*Types.ts` names for one file. */
-export function checkDomainTypeModuleFile(
+export const checkDomainTypeModuleFile = (
   ts: typeof TsModule,
   sf: TsModule.SourceFile,
   relPath: string,
   policy: ResolvedLintStructureConfig,
-): string[] {
+): string[] => {
   const norm = relPath.replace(/\\/g, '/');
   if (norm.endsWith('.d.ts')) return [];
 
@@ -78,16 +78,16 @@ export function checkDomainTypeModuleFile(
   }
 
   return hits;
-}
+};
 
 /** Ensures source directories with `types.ts` or `types/index.ts` re-export them from `index.ts`. */
-export function checkTypeBarrelReExports(
+export const checkTypeBarrelReExports = (
   rootDir: string,
   skipDirs: ReadonlySet<string>,
   allowedDirs: ReadonlySet<string>,
   allowedFiles: ReadonlySet<string>,
   policy: ResolvedLintStructureConfig,
-): string[] {
+): string[] => {
   const banInternalBarrels = policy.granularImports.mode !== 'off' && policy.granularImports.checkNoUndeclaredBarrelFile;
   if (!policy.requireTypeBarrelReExport || banInternalBarrels) return [];
 
@@ -111,4 +111,4 @@ export function checkTypeBarrelReExports(
   }
 
   return hits;
-}
+};

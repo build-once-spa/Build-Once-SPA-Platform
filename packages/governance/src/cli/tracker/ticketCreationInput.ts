@@ -14,7 +14,7 @@ const readOptionalNumber = (obj: Record<string, unknown>, key: string): number |
   typeof obj[key] === 'number' && Number.isFinite(obj[key]) ? obj[key] : undefined;
 
 /** Loads and normalizes a `TicketCreationInput` payload from a JSON file path. */
-export function loadTicketInputFromFile(filePath: string): TicketCreationInput | string {
+export const loadTicketInputFromFile = (filePath: string): TicketCreationInput | string => {
   if (!fs.existsSync(filePath)) return `Ticket input file not found: ${filePath}`;
   let parsed: unknown;
   try { parsed = JSON.parse(fs.readFileSync(filePath, 'utf8')); }
@@ -57,10 +57,10 @@ export function loadTicketInputFromFile(filePath: string): TicketCreationInput |
       },
     } : {}),
   };
-}
+};
 
 /** Builds a `TicketCreationInput` from inline CLI flags. */
-export function buildTicketInputFromFlags(flags: GovernanceCliFlags, cwd: string, repo: string): TicketCreationInput {
+export const buildTicketInputFromFlags = (flags: GovernanceCliFlags, cwd: string, repo: string): TicketCreationInput => {
   const bodyFile = getOptionalFlag(flags, 'body-file');
   const body = bodyFile ? fs.readFileSync(path.resolve(cwd, bodyFile), 'utf8') : (getOptionalFlag(flags, 'body') ?? '');
   const assignees = getCsvFlag(flags, 'assignees');
@@ -100,4 +100,4 @@ export function buildTicketInputFromFlags(flags: GovernanceCliFlags, cwd: string
       },
     } : {}),
   };
-}
+};

@@ -6,16 +6,16 @@ import { createFailedResponse, createSuccessfulResponse } from '../constants/res
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
 
-function parseCsvList(raw: string | undefined): string[] {
+const parseCsvList = (raw: string | undefined): string[] => {
   if (!raw) return [];
   return raw.split(',').map((item) => item.trim()).filter(Boolean);
-}
+};
 
-async function readJsonInput(
+const readJsonInput = async (
   cwd: string,
   fileFlag: string | undefined,
   jsonFlag: string | undefined,
-): Promise<unknown> {
+): Promise<unknown> => {
   if (jsonFlag !== undefined) {
     return JSON.parse(jsonFlag);
   }
@@ -24,9 +24,9 @@ async function readJsonInput(
     return JSON.parse(raw);
   }
   throw new Error('Requires --file <path> or --json <payload>.');
-}
+};
 
-function toStringEnvMap(raw: unknown): Record<string, string | undefined> {
+const toStringEnvMap = (raw: unknown): Record<string, string | undefined> => {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     throw new Error('Environment file must contain a JSON object.');
   }
@@ -36,9 +36,9 @@ function toStringEnvMap(raw: unknown): Record<string, string | undefined> {
     out[k] = String(v);
   }
   return out;
-}
+};
 
-async function handleValidate(event: CliCommandEventWithDeps): Promise<CliResponseEnvelope> {
+const handleValidate = async (event: CliCommandEventWithDeps): Promise<CliResponseEnvelope> => {
   const fileFlag = getOptionalFlag(event.flags, 'file');
   const jsonFlag = getOptionalFlag(event.flags, 'json');
   const allowedKeys = parseCsvList(getOptionalFlag(event.flags, 'allowlist'));
@@ -54,9 +54,9 @@ async function handleValidate(event: CliCommandEventWithDeps): Promise<CliRespon
     return createFailedResponse('ConfigValidationError', result.errors.join('; '), 400);
   }
   return createSuccessfulResponse('Validated runtime config payload', result);
-}
+};
 
-async function handleResolve(event: CliCommandEventWithDeps): Promise<CliResponseEnvelope> {
+const handleResolve = async (event: CliCommandEventWithDeps): Promise<CliResponseEnvelope> => {
   const allowlist = parseCsvList(getOptionalFlag(event.flags, 'allowlist'));
   if (allowlist.length === 0) {
     return createFailedResponse('ValidationError', 'config resolve requires --allowlist <k1,k2>.', 400);
@@ -84,9 +84,9 @@ async function handleResolve(event: CliCommandEventWithDeps): Promise<CliRespons
   }
 
   return createSuccessfulResponse('Resolved allowlisted runtime config', resolved);
-}
+};
 
-function parseDefaultsRecord(jsonStr: string): Record<string, string> {
+const parseDefaultsRecord = (jsonStr: string): Record<string, string> => {
   const parsed: unknown = JSON.parse(jsonStr);
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
     throw new Error('--defaults must be a flat JSON object.');
@@ -96,14 +96,14 @@ function parseDefaultsRecord(jsonStr: string): Record<string, string> {
     out[k] = String(v);
   }
   return out;
-}
+};
 
 /**
  * CLI controller for `build-once-spa config <validate|resolve> [options]`.
  */
-export async function configController(
+export const configController = async (
   event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   const action = getOptionalFlag(event.flags, 'action');
 
   try {
@@ -119,4 +119,4 @@ export async function configController(
     const message = err instanceof Error ? err.message : String(err);
     return createFailedResponse('ConfigError', message, 400);
   }
-}
+};

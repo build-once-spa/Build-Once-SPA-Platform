@@ -5,11 +5,11 @@ import type { StagedManifestHandle } from './types.ts';
 /** Condition key stripped from `exports` / `imports` when staging packages for npm publish. */
 export const SOURCE_CONDITION_KEY = '@openclient/source';
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
+const isPlainRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function stripConditionRecursive(value: unknown, conditionKey: string): { next: unknown; changed: boolean } {
+const stripConditionRecursive = (value: unknown, conditionKey: string): { next: unknown; changed: boolean } => {
   if (Array.isArray(value)) {
     let changed = false;
     const next = value.map((item) => {
@@ -36,10 +36,10 @@ function stripConditionRecursive(value: unknown, conditionKey: string): { next: 
     out[key] = res.next;
   }
   return { next: out, changed };
-}
+};
 
 /** Removes `@openclient/source` condition entries from `exports` and `imports` of a raw JSON manifest string. */
-export function stripSourceConditionFromManifest(rawJson: string): { strippedJson: string; changed: boolean } {
+export const stripSourceConditionFromManifest = (rawJson: string): { strippedJson: string; changed: boolean } => {
   const parsed: unknown = JSON.parse(rawJson);
   if (!isPlainRecord(parsed)) return { strippedJson: rawJson, changed: false };
 
@@ -59,13 +59,13 @@ export function stripSourceConditionFromManifest(rawJson: string): { strippedJso
   if (!changed) return { strippedJson: rawJson, changed: false };
   const trailingNewline = rawJson.endsWith('\n') ? '\n' : '';
   return { strippedJson: `${JSON.stringify(nextManifest, null, 2)}${trailingNewline}`, changed: true };
-}
+};
 
 /**
  * Strips `@openclient/source` from `<pkgDir>/package.json` during publish staging and returns a handle
  * whose `restore()` writes back the exact original file bytes in `finally`.
  */
-export async function stageManifestWithoutSourceCondition(pkgDir: string): Promise<StagedManifestHandle> {
+export const stageManifestWithoutSourceCondition = async (pkgDir: string): Promise<StagedManifestHandle> => {
   const manifestPath = path.join(pkgDir, 'package.json');
   let originalBytes: Buffer;
   try {
@@ -91,4 +91,4 @@ export async function stageManifestWithoutSourceCondition(pkgDir: string): Promi
       await fs.writeFile(manifestPath, originalBytes);
     },
   };
-}
+};

@@ -6,21 +6,21 @@ import type {
   TelemetryTokenEvidence,
 } from './types.ts';
 
-function getField(map: ReadonlyMap<string, unknown>, key: string): unknown {
+const getField = (map: ReadonlyMap<string, unknown>, key: string): unknown => {
   return map.get(key);
-}
+};
 
-function getStr(map: ReadonlyMap<string, unknown>, key: string): string | undefined {
+const getStr = (map: ReadonlyMap<string, unknown>, key: string): string | undefined => {
   const val = getField(map, key);
   return typeof val === 'string' ? val : undefined;
-}
+};
 
-function getNum(map: ReadonlyMap<string, unknown>, key: string): number | undefined {
+const getNum = (map: ReadonlyMap<string, unknown>, key: string): number | undefined => {
   const val = getField(map, key);
   return typeof val === 'number' ? val : undefined;
-}
+};
 
-function parseGateOutcomes(raw: unknown): Readonly<Record<string, TelemetryGateStatus>> {
+const parseGateOutcomes = (raw: unknown): Readonly<Record<string, TelemetryGateStatus>> => {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {};
   const out: Record<string, TelemetryGateStatus> = {};
   for (const [key, val] of Object.entries(raw)) {
@@ -31,16 +31,16 @@ function parseGateOutcomes(raw: unknown): Readonly<Record<string, TelemetryGateS
     }
   }
   return out;
-}
+};
 
-function parseTokenEvidence(raw: unknown): TelemetryTokenEvidence | undefined {
+const parseTokenEvidence = (raw: unknown): TelemetryTokenEvidence | undefined => {
   if (raw === undefined) return undefined;
   if (raw === 'measured' || raw === 'estimated') return raw;
   throw new TelemetryValidationError('INVALID_TELEMETRY_FIELD', `Invalid tokenEvidence "${String(raw)}".`);
-}
+};
 
 /** Parses and narrows a raw JSON telemetry line into `SessionTelemetryInput` without unsafe casts. */
-export function parseSessionTelemetryInput(rawJsonLine: string): SessionTelemetryInput {
+export const parseSessionTelemetryInput = (rawJsonLine: string): SessionTelemetryInput => {
   const parsed: unknown = JSON.parse(rawJsonLine);
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
     throw new TelemetryValidationError('INVALID_TELEMETRY_FIELD', 'Telemetry ledger entry must be a JSON object.');
@@ -93,4 +93,4 @@ export function parseSessionTelemetryInput(rawJsonLine: string): SessionTelemetr
     ...(estimatedUsd === undefined ? {} : { estimatedUsd }),
     ...(durationMs === undefined ? {} : { durationMs }),
   };
-}
+};

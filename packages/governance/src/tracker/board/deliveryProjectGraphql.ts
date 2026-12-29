@@ -35,12 +35,12 @@ export interface SyncIssueProjectV2StatusResult {
 }
 
 /** Attempts to sync an issue's ProjectV2 cards using a single candidate token. */
-export async function syncIssueCardsWithToken(
+export const syncIssueCardsWithToken = async (
   options: SyncIssueProjectV2StatusOptions,
   token: string | undefined,
   targetColumn: string,
   syncedProjectIds: Set<string>,
-): Promise<{ readonly synced: number; readonly updated: number; readonly skippedReason?: string }> {
+): Promise<{ readonly synced: number; readonly updated: number; readonly skippedReason?: string }> => {
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const graphqlUrl = options.graphqlUrl ?? deriveProjectGraphqlUrl(options.apiBaseUrl);
   const timeoutMs = options.timeoutMs ?? 10000;
@@ -98,4 +98,4 @@ export async function syncIssueCardsWithToken(
   }
 
   return { synced, updated };
-}
+};

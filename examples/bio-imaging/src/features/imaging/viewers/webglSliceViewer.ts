@@ -16,11 +16,11 @@ export interface SliceViewerHandle {
 }
 
 /** Mounts the GLSL 16-bit Shepp-Logan shader viewer or falls back seamlessly to Canvas 2D software rendering. */
-export function mountMedicalSliceViewer(
+export const mountMedicalSliceViewer = (
   canvas: HTMLCanvasElement | null,
   initialPhantom: Uint16Array,
   initialSettings: SliceViewerSettings,
-): SliceViewerHandle {
+): SliceViewerHandle => {
   if (!canvas) {
     return { backend: 'canvas-2d', update: () => {}, dispose: () => {} };
   }
@@ -108,4 +108,4 @@ export function mountMedicalSliceViewer(
       gl.deleteShader(fs);
     },
   };
-}
+};

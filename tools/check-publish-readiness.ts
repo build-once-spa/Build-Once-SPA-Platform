@@ -3,25 +3,25 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-function isJsonObject(value: unknown): value is object {
+const isJsonObject = (value: unknown): value is object => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function getField(obj: unknown, key: string): unknown {
+const getField = (obj: unknown, key: string): unknown => {
   if (!isJsonObject(obj)) return undefined;
   const hit = Object.entries(obj).find(([k]) => k === key);
   return hit ? hit[1] : undefined;
-}
+};
 
-function getStringField(obj: unknown, key: string): string | undefined {
+const getStringField = (obj: unknown, key: string): string | undefined => {
   const val = getField(obj, key);
   return typeof val === 'string' ? val : undefined;
-}
+};
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-async function main(): Promise<void> {
+const main = async (): Promise<void> => {
   const errors: string[] = [];
 
   const changesetConfigPath = path.join(REPO_ROOT, '.changeset', 'config.json');
@@ -108,7 +108,7 @@ async function main(): Promise<void> {
       2,
     ),
   );
-}
+};
 
 main().catch((err: unknown) => {
   console.error(err instanceof Error ? err.message : String(err));

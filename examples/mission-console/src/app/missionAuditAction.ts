@@ -31,7 +31,7 @@ export interface MissionAuditActionOptions {
 }
 
 /** Runs the 4-enclave audit, re-renders with a fresh settled stamp, scrolls, and restores focus. */
-export function runMissionEnclaveAudit(options: MissionAuditActionOptions): Promise<ActionRunResult<void>> {
+export const runMissionEnclaveAudit = (options: MissionAuditActionOptions): Promise<ActionRunResult<void>> => {
   const { rootEl, state, render, triggerId, scrollSelector } = options;
   const compute = options.compute ?? runAllEnclaveBoundaryAudit;
   const idleFor = (id: string): (() => string) => () =>
@@ -76,4 +76,4 @@ export function runMissionEnclaveAudit(options: MissionAuditActionOptions): Prom
   };
 
   return runActionWithFeedback<void>(runOptions);
-}
+};

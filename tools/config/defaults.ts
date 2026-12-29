@@ -19,9 +19,9 @@ const SYSTEM_CHROME_CANDIDATES: ReadonlyArray<string> = [
 ];
 
 /** Resolves ordered Chrome/Chromium executable candidates from environment and system defaults. */
-export function resolveChromeCandidates(
+export const resolveChromeCandidates = (
   env: Readonly<Record<string, string | undefined>> = process.env,
-): ReadonlyArray<string> {
+): ReadonlyArray<string> => {
   const override = env['CHROME_PATH']?.trim();
   return override ? [override, ...SYSTEM_CHROME_CANDIDATES] : SYSTEM_CHROME_CANDIDATES;
-}
+};

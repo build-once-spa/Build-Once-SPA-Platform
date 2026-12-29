@@ -10,11 +10,11 @@ export interface ValidatePackageOptions {
   readonly boundaryLint?: boolean | BoundaryLintOptions;
 }
 
-async function checkEntryExists(
+const checkEntryExists = async (
   dir: string,
   relPath: string,
   fieldLabel: 'main' | 'types',
-): Promise<string | null> {
+): Promise<string | null> => {
   const fullPath = path.resolve(dir, relPath);
   try {
     await fs.access(fullPath);
@@ -22,16 +22,16 @@ async function checkEntryExists(
   } catch {
     return `Declared ${fieldLabel} entry does not exist: ${relPath}`;
   }
-}
+};
 
 /**
  * Validates required manifest metadata (name, semver, license, entrypoints),
  * verifies build outputs exist on disk, and enforces boundary/tarball hygiene when enabled.
  */
-export async function validatePackageForPublish(
+export const validatePackageForPublish = async (
   pkg: DiscoveredPackage,
   options: ValidatePackageOptions = {},
-): Promise<string[]> {
+): Promise<string[]> => {
   const errors: string[] = [];
 
   if (!pkg.name) errors.push('Missing package "name".');
@@ -74,4 +74,4 @@ export async function validatePackageForPublish(
   }
 
   return errors;
-}
+};

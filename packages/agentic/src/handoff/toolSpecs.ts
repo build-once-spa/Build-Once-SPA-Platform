@@ -27,6 +27,6 @@ export const HANDOFF_TOOL_SPECS: Readonly<Record<HandoffToolAlias, HandoffToolDe
 };
 
 /** Type guard checking whether a CLI string is a supported destination tool alias. */
-export function isHandoffToolAlias(value: string): value is HandoffToolAlias {
+export const isHandoffToolAlias = (value: string): value is HandoffToolAlias => {
   return HANDOFF_TOOL_ALIASES.some((alias) => alias === value);
-}
+};

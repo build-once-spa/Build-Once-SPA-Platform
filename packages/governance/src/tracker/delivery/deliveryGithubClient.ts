@@ -5,19 +5,19 @@ import type { ParentSyncResult, TrackerFetchLike } from '../types/tracker.ts';
 import { DELIVERY_LABEL_SPECS } from './deliveryConstants.ts';
 import type { LedgerCommentEntry } from './ledgerSync.ts';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
 /** Performs an authenticated GitHub REST call and parses JSON as `unknown`. */
-export async function githubRequest(
+export const githubRequest = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   method: string,
   token: string | undefined,
   timeoutMs: number,
   body?: unknown,
-): Promise<{ status: number; json: unknown }> {
+): Promise<{ status: number; json: unknown }> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'build-once-spa-governance',
@@ -35,10 +35,10 @@ export async function githubRequest(
   const json: unknown = text ? JSON.parse(text) : {};
 
   return { status: res.status, json };
-}
+};
 
 /** Parses issue state and label names from an untrusted GitHub issue response. */
-export function parseGithubIssueMeta(raw: unknown): { readonly state?: string; readonly labelNames: readonly string[] } {
+export const parseGithubIssueMeta = (raw: unknown): { readonly state?: string; readonly labelNames: readonly string[] } => {
   if (!isRecord(raw)) return { labelNames: [] };
   const state = typeof raw['state'] === 'string' ? raw['state'] : undefined;
   const rawLabels = Array.isArray(raw['labels']) ? raw['labels'] : [];
@@ -48,10 +48,10 @@ export function parseGithubIssueMeta(raw: unknown): { readonly state?: string; r
     return '';
   });
   return { ...(state === undefined ? {} : { state }), labelNames };
-}
+};
 
 /** Parses comment `(id, body)` tuples from an untrusted GitHub comments array. */
-export function parseGithubComments(raw: unknown): readonly LedgerCommentEntry[] {
+export const parseGithubComments = (raw: unknown): readonly LedgerCommentEntry[] => {
   if (!Array.isArray(raw)) return [];
   return raw
     .filter(isRecord)
@@ -59,31 +59,31 @@ export function parseGithubComments(raw: unknown): readonly LedgerCommentEntry[]
       id: typeof c['id'] === 'number' || typeof c['id'] === 'string' ? String(c['id']) : '',
       body: typeof c['body'] === 'string' ? c['body'] : '',
     }));
-}
+};
 
 /** Ensures a `delivery:*` label exists on the repository before applying it. */
-export async function ensureDeliveryLabel(
+export const ensureDeliveryLabel = async (
   fetchImpl: TrackerFetchLike,
   base: string,
   token: string | undefined,
   timeoutMs: number,
   labelName: DeliveryTransitionPlan['labelToAdd'],
-): Promise<void> {
+): Promise<void> => {
   const spec = DELIVERY_LABEL_SPECS[labelName];
   const res = await githubRequest(fetchImpl, `${base}/labels`, 'POST', token, timeoutMs, spec);
   if (res.status !== 201 && res.status !== 422) {
     throw new Error(`Failed to ensure label "${labelName}" (HTTP ${res.status}).`);
   }
-}
+};
 
 /** Cascades parent Epic rollups across affected issues without duplicating parent syncs. */
-export async function cascadeParentRollupsForIssues(
+export const cascadeParentRollupsForIssues = async (
   options: ApplyDeliveryTransitionOptions,
   issueNumbers: readonly number[],
   apiBase: string,
   timeoutMs: number,
   fetchImpl: TrackerFetchLike,
-): Promise<ParentSyncResult[]> {
+): Promise<ParentSyncResult[]> => {
   const adapter = createGitHubTrackerAdapter({
     ...(options.token === undefined ? {} : { token: options.token }),
     ...(options.getToken === undefined ? {} : { getToken: options.getToken }),
@@ -121,4 +121,4 @@ export async function cascadeParentRollupsForIssues(
   }
 
   return syncedParents;
-}
+};

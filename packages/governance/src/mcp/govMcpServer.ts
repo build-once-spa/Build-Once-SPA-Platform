@@ -28,12 +28,12 @@ export type GovMcpDispatcher = (
   options?: { cwd?: string },
 ) => Promise<GovernanceCliResponse>;
 
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
 /** Processes one JSON-RPC 2.0 MCP message and returns a response (or `null` for notifications). */
-export async function handleGovMcpMessage(
+export const handleGovMcpMessage = async (
   request: JsonRpcRequest,
   options: {
     readonly taskClass: GovMcpTaskClass;
@@ -41,7 +41,7 @@ export async function handleGovMcpMessage(
     readonly dispatch: GovMcpDispatcher;
     readonly resolveEnv?: (key: string) => string | undefined;
   },
-): Promise<JsonRpcResponse | null> {
+): Promise<JsonRpcResponse | null> => {
   const id = request.id ?? null;
   if (request.method === 'notifications/initialized') return null;
 
@@ -102,4 +102,4 @@ export async function handleGovMcpMessage(
       content: [{ type: 'text', text }],
     },
   };
-}
+};

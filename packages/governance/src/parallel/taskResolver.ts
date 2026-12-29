@@ -5,7 +5,7 @@ import type { ResolvedParallelTask } from './types.ts';
 const NODE_EXTENSIONS = new Set(['.ts', '.mts', '.js', '.mjs', '.cjs']);
 const UNSAFE_WIN_CMD_CHARS = /[\r\n"&|<>^%]/;
 
-function readPackageScripts(cwd: string): { readonly scripts: Record<string, string>; readonly error?: string } {
+const readPackageScripts = (cwd: string): { readonly scripts: Record<string, string>; readonly error?: string } => {
   const pkgPath = path.join(cwd, 'package.json');
   if (!fs.existsSync(pkgPath)) return { scripts: {} };
 
@@ -32,9 +32,9 @@ function readPackageScripts(cwd: string): { readonly scripts: Record<string, str
       error: `Failed to parse package.json at ${pkgPath}: ${err instanceof Error ? err.message : String(err)}`,
     };
   }
-}
+};
 
-function buildNpmInvocation(scriptName: string): { readonly command: string; readonly args: readonly string[] } {
+const buildNpmInvocation = (scriptName: string): { readonly command: string; readonly args: readonly string[] } => {
   if (process.platform === 'win32') {
     if (UNSAFE_WIN_CMD_CHARS.test(scriptName)) {
       throw new Error(`Refusing unsafe npm script name on Windows: "${scriptName}".`);
@@ -42,13 +42,13 @@ function buildNpmInvocation(scriptName: string): { readonly command: string; rea
     return { command: 'cmd.exe', args: ['/d', '/s', '/c', 'npm', 'run', scriptName] };
   }
   return { command: 'npm', args: ['run', scriptName] };
-}
+};
 
-function isRegularFile(absPath: string): boolean {
+const isRegularFile = (absPath: string): boolean => {
   return fs.existsSync(absPath) && fs.statSync(absPath).isFile();
-}
+};
 
-function assertExecutable(absPath: string, rawTarget: string): string | null {
+const assertExecutable = (absPath: string, rawTarget: string): string | null => {
   if (!isRegularFile(absPath)) return `Executable target "${rawTarget}" does not exist as a file in ${path.dirname(absPath)}.`;
   if (process.platform !== 'win32') {
     try {
@@ -58,14 +58,14 @@ function assertExecutable(absPath: string, rawTarget: string): string | null {
     }
   }
   return null;
-}
+};
 
-function resolveSingleTarget(
+const resolveSingleTarget = (
   rawTarget: string,
   index: number,
   cwd: string,
   scripts: Readonly<Record<string, string>>,
-): { readonly task?: ResolvedParallelTask; readonly error?: string } {
+): { readonly task?: ResolvedParallelTask; readonly error?: string } => {
   if (rawTarget.startsWith('npm:')) {
     const scriptName = rawTarget.slice(4);
     if (!scriptName || !(scriptName in scripts)) return { error: `Unknown npm script "${scriptName}" in ${cwd}/package.json.` };
@@ -98,13 +98,13 @@ function resolveSingleTarget(
   }
 
   return { error: `Target "${rawTarget}" not found as a package.json script, Node script, or executable file in ${cwd}.` };
-}
+};
 
 /** Validates and resolves dynamic CLI task targets before spawning child processes. */
-export function resolveParallelTasks(
+export const resolveParallelTasks = (
   targets: readonly string[],
   cwd: string,
-): { readonly tasks: readonly ResolvedParallelTask[]; readonly errors: readonly string[] } {
+): { readonly tasks: readonly ResolvedParallelTask[]; readonly errors: readonly string[] } => {
   const cleaned = targets.map((t) => t.trim()).filter(Boolean);
   if (cleaned.length === 0) return { tasks: [], errors: ['Provide at least one npm script, .ts/.js/.mjs file, or executable path.'] };
 
@@ -119,4 +119,4 @@ export function resolveParallelTasks(
     else if (resolved.task) tasks.push(resolved.task);
   }
   return { tasks, errors };
-}
+};

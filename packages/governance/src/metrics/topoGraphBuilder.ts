@@ -8,7 +8,7 @@ import type { ExtractedTopoGraphs } from './types.ts';
 
 const BARREL_NAMES = new Set(['index.ts', 'index.mts']);
 
-function collectFiles(dir: string, rootDir: string, skipDirs: ReadonlySet<string>, includeTests: boolean, out: string[]): void {
+const collectFiles = (dir: string, rootDir: string, skipDirs: ReadonlySet<string>, includeTests: boolean, out: string[]): void => {
   if (!fs.existsSync(dir)) return;
 
   for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -23,16 +23,16 @@ function collectFiles(dir: string, rootDir: string, skipDirs: ReadonlySet<string
       out.push(path.relative(rootDir, full).replace(/\\/g, '/'));
     }
   }
-}
+};
 
 /** Extracts runtime/full module graphs, undeclared internal barrels, and phantom-edge counts. */
-export function extractModuleTopoGraphs(
+export const extractModuleTopoGraphs = (
   ts: typeof TsModule,
   rootDir: string,
   targetSubdir = 'packages',
   skipDirs: readonly string[] = DEFAULT_LINT_CONFIG.skipDirs,
   includeTests = false,
-): ExtractedTopoGraphs {
+): ExtractedTopoGraphs => {
   const resolvedRoot = path.resolve(rootDir);
   const scanRoot = path.resolve(resolvedRoot, targetSubdir);
   const nodes: string[] = [];
@@ -101,4 +101,4 @@ export function extractModuleTopoGraphs(
     barrelImportCount,
     phantomEdgeCount,
   };
-}
+};

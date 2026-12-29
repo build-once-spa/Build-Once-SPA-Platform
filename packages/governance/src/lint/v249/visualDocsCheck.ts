@@ -33,16 +33,16 @@ const IMAGE_LINK_RE = /!\[[^\]]*\]\(([^)]+)\)/g;
 const EXTERNAL_IMAGE_RE = /^(?:https?:|data:|file:)/i;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 
-function collectMarkdownFiles(dir: string, rootDir: string, skipDirs: ReadonlySet<string>, out: string[]): void {
+const collectMarkdownFiles = (dir: string, rootDir: string, skipDirs: ReadonlySet<string>, out: string[]): void => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (skipDirs.has(entry.name)) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) collectMarkdownFiles(full, rootDir, skipDirs, out);
     else if (entry.name.endsWith('.md')) out.push(path.relative(rootDir, full).replace(/\\/g, '/'));
   }
-}
+};
 
-function scanDocImages(rootDir: string, rel: string, hits: string[]): void {
+const scanDocImages = (rootDir: string, rel: string, hits: string[]): void => {
   const fullPath = path.resolve(rootDir, rel);
   const docDir = path.dirname(fullPath);
   const lines = fs.readFileSync(fullPath, 'utf8').split('\n');
@@ -68,16 +68,16 @@ function scanDocImages(rootDir: string, rel: string, hits: string[]): void {
       }
     }
   }
-}
+};
 
-function extractEntries(parsed: unknown): readonly unknown[] | null {
+const extractEntries = (parsed: unknown): readonly unknown[] | null => {
   if (Array.isArray(parsed)) return parsed;
   if (typeof parsed !== 'object' || parsed === null) return null;
   const nested = Reflect.get(parsed, 'entries');
   return Array.isArray(nested) ? nested : null;
-}
+};
 
-function validateManifestEntry(rootDir: string, manifestDir: string, rel: string, index: number, entry: unknown, options: VisualDocsCheckOptions, hits: string[]): void {
+const validateManifestEntry = (rootDir: string, manifestDir: string, rel: string, index: number, entry: unknown, options: VisualDocsCheckOptions, hits: string[]): void => {
   if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
     hits.push(`${rel}:1: entry[${index}] must be a JSON object (RFC-005-LIVING-VISUAL-DOCS)`);
     return;
@@ -107,9 +107,9 @@ function validateManifestEntry(rootDir: string, manifestDir: string, rel: string
     const ageDays = ((options.now ?? new Date()).getTime() - millis) / MS_PER_DAY;
     if (ageDays > options.maxAgeDays) hits.push(`${rel}:1: entry[${index}] capturedAt "${capturedAt}" is stale (${ageDays.toFixed(1)}d > ${options.maxAgeDays}d) (RFC-005-LIVING-VISUAL-DOCS)`);
   }
-}
+};
 
-function validateManifestFile(rootDir: string, rel: string, options: VisualDocsCheckOptions, hits: string[]): void {
+const validateManifestFile = (rootDir: string, rel: string, options: VisualDocsCheckOptions, hits: string[]): void => {
   const fullPath = path.resolve(rootDir, rel);
   if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) return;
   let parsed: unknown;
@@ -124,10 +124,10 @@ function validateManifestFile(rootDir: string, rel: string, options: VisualDocsC
   if (!entries) { hits.push(`${rel}:1: visual manifest must be an array or { entries: [...] } (RFC-005-LIVING-VISUAL-DOCS)`); return; }
   const manifestDir = path.dirname(fullPath);
   for (let i = 0; i < entries.length; i += 1) validateManifestEntry(rootDir, manifestDir, rel, i, entries[i], options, hits);
-}
+};
 
 /** Verifies active markdown image targets exist on disk and validates optional `visual-manifest.json` inventories. */
-export function checkLivingVisualDocs(rootDir: string, options: VisualDocsCheckOptions = {}): string[] {
+export const checkLivingVisualDocs = (rootDir: string, options: VisualDocsCheckOptions = {}): string[] => {
   const hits: string[] = [];
   const docGlobs = options.docGlobs ?? DEFAULT_DOC_GLOBS;
   const mdFiles: string[] = [];
@@ -138,4 +138,4 @@ export function checkLivingVisualDocs(rootDir: string, options: VisualDocsCheckO
   }
   for (const rel of options.manifestPaths ?? DEFAULT_MANIFEST_PATHS) validateManifestFile(rootDir, rel, options, hits);
   return hits;
-}
+};

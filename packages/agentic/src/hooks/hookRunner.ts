@@ -21,22 +21,22 @@ const SECRET_RE = /(?:gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{16,}|s
 const WORKSTATION_PATH_RE = /(?:^|[\s"'(=])\/(?:Users|home)\/[A-Za-z0-9._-]+/;
 
 /** Type guard verifying whether a string is a supported `AgenticHookKind`. */
-export function isAgenticHookKind(value: string): value is AgenticHookKind {
+export const isAgenticHookKind = (value: string): value is AgenticHookKind => {
   return AGENTIC_HOOK_KINDS.some((kind) => kind === value);
-}
+};
 
-function scanPrivacy(content: string, sourcePath: string | undefined, findings: HookFinding[]): void {
+const scanPrivacy = (content: string, sourcePath: string | undefined, findings: HookFinding[]): void => {
   const pathOpt = sourcePath === undefined ? {} : { path: sourcePath };
   if (SECRET_RE.test(content)) findings.push({ code: 'SECRET_TOKEN_DETECTED', severity: 'error', message: 'Detected potential secret token or private key material.', ...pathOpt });
   if (WORKSTATION_PATH_RE.test(content)) findings.push({ code: 'WORKSTATION_PATH_DETECTED', severity: 'error', message: 'Detected absolute workstation home path.', ...pathOpt });
-}
+};
 
-function makeDim(dimension: HookDimensionId, findings: HookFinding[], okSummary: string, skipped = false): HookDimensionResult {
+const makeDim = (dimension: HookDimensionId, findings: HookFinding[], okSummary: string, skipped = false): HookDimensionResult => {
   const ok = findings.length === 0;
   return { dimension, ok, exitCode: ok ? 0 : 1, ...(skipped ? { skipped: true } : {}), summary: ok ? okSummary : `${dimension} found ${findings.length} issue(s).`, findings };
-}
+};
 
-function defaultSecretPrivacyScan(ctx: HookScanContext): HookDimensionResult {
+const defaultSecretPrivacyScan = (ctx: HookScanContext): HookDimensionResult => {
   const findings: HookFinding[] = [];
   if (ctx.diffText) scanPrivacy(ctx.diffText, 'diff', findings);
   for (const rel of ctx.stagedFiles) {
@@ -44,9 +44,9 @@ function defaultSecretPrivacyScan(ctx: HookScanContext): HookDimensionResult {
     if (fs.existsSync(abs) && fs.statSync(abs).isFile()) scanPrivacy(fs.readFileSync(abs, 'utf8'), rel, findings);
   }
   return makeDim('privacy-scan', findings, 'Privacy/secret scan clean.');
-}
+};
 
-function defaultStagedLintCheck(ctx: HookScanContext): HookDimensionResult {
+const defaultStagedLintCheck = (ctx: HookScanContext): HookDimensionResult => {
   if (ctx.stagedFiles.length === 0) return makeDim('staged-lint', [], 'No staged files supplied; staged-lint skipped.', true);
   const rootResolved = path.resolve(ctx.rootDir);
   const findings: HookFinding[] = [];
@@ -57,9 +57,9 @@ function defaultStagedLintCheck(ctx: HookScanContext): HookDimensionResult {
     }
   }
   return makeDim('staged-lint', findings, `Staged lint verified ${ctx.stagedFiles.length} file(s).`);
-}
+};
 
-function defaultAttributionCheck(ctx: HookScanContext): HookDimensionResult {
+const defaultAttributionCheck = (ctx: HookScanContext): HookDimensionResult => {
   if (ctx.commitMessage === undefined) return makeDim('attribution', [], 'No commit message supplied; attribution skipped.', true);
   const findings: HookFinding[] = [];
   if (ctx.commitMessage.trim().length === 0) {
@@ -68,9 +68,9 @@ function defaultAttributionCheck(ctx: HookScanContext): HookDimensionResult {
     scanPrivacy(ctx.commitMessage, 'commit-message', findings);
   }
   return makeDim('attribution', findings, 'Attribution check passed.');
-}
+};
 
-function runCircuitBreakerDimension(input: RunAgenticHookInput): { dimension: HookDimensionResult; result: CircuitBreakerResult } {
+const runCircuitBreakerDimension = (input: RunAgenticHookInput): { dimension: HookDimensionResult; result: CircuitBreakerResult } => {
   const statePath = resolveBudgetStatePath(input.rootDir, input.statePath);
   const state = fs.existsSync(statePath) ? loadBudgetState(statePath) : undefined;
   const counters: EfficiencyCounters = input.counters ?? (state ? {
@@ -102,10 +102,10 @@ function runCircuitBreakerDimension(input: RunAgenticHookInput): { dimension: Ho
     findings,
   };
   return { result, dimension };
-}
+};
 
 /** Composes dimension-specific checks for `pre-commit`, `pre-push`, `pre-tool`, or `pr-check`. */
-export async function runAgenticHook(input: RunAgenticHookInput): Promise<AgenticHookReport> {
+export const runAgenticHook = async (input: RunAgenticHookInput): Promise<AgenticHookReport> => {
   const ctx: HookScanContext = {
     kind: input.kind,
     rootDir: input.rootDir,
@@ -135,4 +135,4 @@ export async function runAgenticHook(input: RunAgenticHookInput): Promise<Agenti
   const exitCode: 0 | 1 | 2 = dimensions.some((d) => d.exitCode === 2) ? 2 : dimensions.some((d) => !d.ok || d.exitCode === 1) ? 1 : 0;
 
   return { schemaVersion: '1.0', kind: input.kind, ok: exitCode === 0, exitCode, dimensions, findings, ...(circuitBreaker ? { circuitBreaker } : {}) };
-}
+};

@@ -27,11 +27,11 @@ export interface ParentRollupMutationAuth {
 }
 
 /** Renders the idempotent parent Epic rollup progress comment (`<!-- bos-parent-issue-sync -->`). */
-export function renderParentRollupComment(
+export const renderParentRollupComment = (
   marker: string,
   subIssues: readonly SubIssueNode[],
   decision: ParentRollupDecision,
-): string {
+): string => {
   const header =
     decision.deliveryState === 'delivery:live-verified'
       ? `### ✅ All ${decision.completedCount}/${decision.totalCount} Sub-Issues Complete (${decision.boardColumn})`
@@ -45,16 +45,16 @@ export function renderParentRollupComment(
   });
 
   return [marker, header, '', ...rows].join('\n');
-}
+};
 
-async function ghReq(
+const ghReq = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   method: string,
   token: string | undefined,
   timeoutMs: number,
   body?: unknown,
-): Promise<number> {
+): Promise<number> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'build-once-spa-governance',
@@ -68,14 +68,14 @@ async function ghReq(
     signal: AbortSignal.timeout(timeoutMs),
   });
   return res.status;
-}
+};
 
 /** Syncs a GitHub parent Epic's mutually exclusive `delivery:*` label and linked Projects v2 Status columns. */
-export async function applyGitHubParentDeliveryMutation(
+export const applyGitHubParentDeliveryMutation = async (
   parent: SubIssueNode,
   decision: ParentRollupDecision,
   auth: ParentRollupMutationAuth,
-): Promise<{ readonly syncedProjects: number }> {
+): Promise<{ readonly syncedProjects: number }> => {
   const fetchImpl: TrackerFetchLike = auth.fetchImpl ?? ((u, init) => fetch(u, init));
   const apiBase = (auth.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
   const timeoutMs = auth.timeoutMs ?? 10_000;
@@ -115,4 +115,4 @@ export async function applyGitHubParentDeliveryMutation(
   });
 
   return { syncedProjects: proj.syncedProjects };
-}
+};

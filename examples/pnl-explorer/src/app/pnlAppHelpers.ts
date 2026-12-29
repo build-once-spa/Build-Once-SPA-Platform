@@ -7,7 +7,7 @@ import { runPnlNetworkProbe, type PnlNetworkProof } from '../shared/api/pnlNetwo
 import type { PnlFilterState } from '../shared/types.ts';
 
 /** Creates the initial unfiltered PnL Explorer grid query state. */
-export function createInitialPnlFilter(): PnlFilterState {
+export const createInitialPnlFilter = (): PnlFilterState => {
   return {
     region: 'ALL',
     assetClass: 'ALL',
@@ -16,10 +16,10 @@ export function createInitialPnlFilter(): PnlFilterState {
     sortKey: 'tickId',
     sortDir: 'asc',
   };
-}
+};
 
 /** Creates the initial pending fetch() + SHA-256 verification state for `/finance/`. */
-export function createInitialPnlProof(realBasePath: string): PnlNetworkProof {
+export const createInitialPnlProof = (realBasePath: string): PnlNetworkProof => {
   return {
     brokenUrl: '/assets/pnl-explorer.js',
     brokenHttpStatus: 'probing...',
@@ -28,7 +28,7 @@ export function createInitialPnlProof(realBasePath: string): PnlNetworkProof {
     liveBytes: 0,
     liveSha256: 'computing...',
   };
-}
+};
 
 /** Minimal DOM root contract for in-place PnL proof/version updates. */
 export interface PnlProofDomRoot {
@@ -36,28 +36,28 @@ export interface PnlProofDomRoot {
 }
 
 /** Updates the live network proof card lines in place without a full root render. */
-export function applyPnlNetworkProofDom(rootEl: PnlProofDomRoot, proof: PnlNetworkProof): void {
+export const applyPnlNetworkProofDom = (rootEl: PnlProofDomRoot, proof: PnlNetworkProof): void => {
   const broken = rootEl.querySelector('#pnl-proof-broken');
   if (broken) broken.textContent = `fetch("${proof.brokenUrl}") → ${proof.brokenHttpStatus}`;
   const live = rootEl.querySelector('#pnl-proof-live');
   if (live) {
     live.textContent = `fetch(resolvedBundle) → ${proof.liveHttpStatus} · ${(proof.liveBytes / 1024).toFixed(1)} KB · SHA-256: ${proof.liveSha256}`;
   }
-}
+};
 
 /** Updates the stamped version SHA label in place without a full root render. */
-export function applyPnlVersionShaDom(rootEl: PnlProofDomRoot, sha: string): void {
+export const applyPnlVersionShaDom = (rootEl: PnlProofDomRoot, sha: string): void => {
   const el = rootEl.querySelector('#pnl-version-sha');
   if (el) el.textContent = sha;
-}
+};
 
 /** Loads the live network proof and version SHA, updating the rendered proof in place. */
-export function loadPnlLiveProof(
+export const loadPnlLiveProof = (
   rootEl: PnlProofDomRoot,
   realBasePath: string,
   onProof: (proof: PnlNetworkProof) => void,
   onVersionSha: (sha: string) => void,
-): void {
+): void => {
   void runPnlNetworkProbe(realBasePath).then((proof) => {
     onProof(proof);
     applyPnlNetworkProofDom(rootEl, proof);
@@ -66,10 +66,10 @@ export function loadPnlLiveProof(
     onVersionSha(sha);
     applyPnlVersionShaDom(rootEl, sha);
   });
-}
+};
 
 /** Fetches the stamped `version.json` commit summary for the active `/finance/` mount. */
-export function fetchPnlVersionSha(realBasePath: string, onResolved: (sha: string) => void): void {
+export const fetchPnlVersionSha = (realBasePath: string, onResolved: (sha: string) => void): void => {
   void fetchVersionManifest({ basePath: realBasePath })
     .then((manifest) => onResolved(formatVersionSummary(manifest, 'local-finance-sha')));
-}
+};

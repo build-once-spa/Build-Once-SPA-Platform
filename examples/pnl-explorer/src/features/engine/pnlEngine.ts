@@ -17,7 +17,7 @@ import { ASSET_CLASS_LIST, REGION_LIST, TRADING_DAY_MINUTES } from './pnlDataset
 const EPS = 1e-7;
 
 /** Columnar TypedArray (kdb+/pandas-style) sequential scan with integer mask predicates and zero heap allocation. */
-export function aggregateColumnarStore(store: ColumnarPnlStore, filter?: Partial<PnlFilterState>): PnlAggregationResult {
+export const aggregateColumnarStore = (store: ColumnarPnlStore, filter?: Partial<PnlFilterState>): PnlAggregationResult => {
   const regCode = filter?.region && filter.region !== 'ALL' ? REGION_LIST.indexOf(filter.region) : -1;
   const assetCode = filter?.assetClass && filter.assetClass !== 'ALL' ? ASSET_CLASS_LIST.indexOf(filter.assetClass) : -1;
   const deskCode = filter?.desk && filter.desk !== 'ALL' ? store.desks.findIndex((d) => d.name === filter.desk) : -1;
@@ -88,13 +88,13 @@ export function aggregateColumnarStore(store: ColumnarPnlStore, filter?: Partial
   }
 
   return finalizePnlAggregation(matchedRows, totalPnlUsd, totalNotionalM, regionSums, bucketRegionPnl, binCounts, binPredSum, binRealSum, brierSum, logLossSum);
-}
+};
 
 /** Convenience wrapper executing the live timed naive vs. columnar benchmark over the generated dataset. */
-export function runLivePnlBenchmark(
+export const runLivePnlBenchmark = (
   rows: ReadonlyArray<PnlTickRow>,
   store: ColumnarPnlStore,
   iterations: number = 8,
-): BenchmarkComparison {
+): BenchmarkComparison => {
   return runMeasuredBenchmark(rows, store, aggregateNaiveRows, aggregateColumnarStore, iterations);
-}
+};

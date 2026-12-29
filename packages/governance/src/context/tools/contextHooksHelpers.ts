@@ -22,32 +22,32 @@ export const resolveHookPath = (rootDir: string, configured: string): string =>
 export const isHookRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function defaultGitHooksPath(rootDir: string): string | null {
+const defaultGitHooksPath = (rootDir: string): string | null => {
   try {
     const value = execFileSync('git', ['config', '--get', 'core.hooksPath'], { cwd: rootDir, encoding: 'utf8' }).trim();
     return value.length === 0 ? null : value;
   } catch {
     return null;
   }
-}
+};
 
 /** Extracts the first `.ts`/`.js`/`.sh`/`.py` script path token from a hook command string. */
-export function extractHookScriptToken(command: string): string | null {
+export const extractHookScriptToken = (command: string): string | null => {
   const tokens = command.match(/"[^"]+"|'[^']+'|\S+/g) ?? [];
   for (const raw of tokens) {
     const token = raw.replace(/^['"]|['"]$/g, '');
     if (/\.(?:[cm]?[jt]sx?|sh|py)$/.test(token)) return token;
   }
   return null;
-}
+};
 
 /** Validates configured git hooksPath and executable permissions for hook files. */
-export function validateGitHooks(
+export const validateGitHooks = (
   rootDir: string,
   git: NonNullable<ContextHooksSettings['git']>,
   sink: HookProblemSink,
   options: ContextHooksOptions,
-): void {
+): void => {
   const actual = (options.readGitHooksPath ?? defaultGitHooksPath)(rootDir);
   sink.checked += 1;
   if (actual !== git.hooksPath) {
@@ -68,4 +68,4 @@ export function validateGitHooks(
       sink.problems.push(`NOT EXECUTABLE git hook ${file}`);
     }
   }
-}
+};

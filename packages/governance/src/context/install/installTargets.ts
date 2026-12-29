@@ -18,10 +18,10 @@ export const CONTEXT_REGISTRY_INSTALL_TARGET = {
 } as const;
 
 /** Resolves one harness target to an absolute path + optional-dir policy for the given roots. */
-export function resolveHarnessInstallTarget(
+export const resolveHarnessInstallTarget = (
   harness: ContextHarnessInstallTarget['harness'],
   roots: ContextInstallRoots,
-): { readonly path: string; readonly optionalDir?: string; readonly scope: 'global' | 'workspace' } {
+): { readonly path: string; readonly optionalDir?: string; readonly scope: 'global' | 'workspace' } => {
   const target = CONTEXT_HARNESS_INSTALL_TARGETS.find((item) => item.harness === harness);
   if (target === undefined) throw new Error(`Unknown context harness "${harness}".`);
 
@@ -30,9 +30,9 @@ export function resolveHarnessInstallTarget(
   if (target.optionalDir === undefined) return { path, scope: target.scope };
 
   return { path, optionalDir: resolve(roots.homeDir, target.optionalDir), scope: target.scope };
-}
+};
 
 /** Resolves the portable registry install path under the supplied home directory. */
-export function resolveRegistryInstallPath(roots: ContextInstallRoots): string {
+export const resolveRegistryInstallPath = (roots: ContextInstallRoots): string => {
   return resolve(roots.homeDir, CONTEXT_REGISTRY_INSTALL_TARGET.path);
-}
+};

@@ -18,27 +18,27 @@ const ALIAS_LEVELS: Readonly<Record<TypingStrictnessAlias, number>> = {
   strict: 1,
 };
 
-function clamp01(value: number): number {
+const clamp01 = (value: number): number => {
   if (!Number.isFinite(value)) return 1;
   return Math.min(1, Math.max(0, Math.round(value * 1000) / 1000));
-}
+};
 
-function scoreZoneSpecificity(glob: string): number {
+const scoreZoneSpecificity = (glob: string): number => {
   const segments = glob.split('/').filter((s) => s.length > 0 && s !== '**').length;
   const literals = glob.replace(/[*?]/g, '').length;
   return segments * 100 + literals;
-}
+};
 
 /** Normalizes a numeric, alias (`permissive`|`gradual`|`strict`), or topology strictness input to `[0, 1]`. */
-export function normalizeTypingLevel(input?: TypingStrictnessInput): number {
+export const normalizeTypingLevel = (input?: TypingStrictnessInput): number => {
   if (input === undefined) return 1;
   if (typeof input === 'number') return clamp01(input);
   if (typeof input === 'string') return ALIAS_LEVELS[input] ?? 1;
   return clamp01(input.default);
-}
+};
 
 /** Parses a CLI `--typing-strictness` string (alias or decimal in `[0, 1]`) into a validated input. */
-export function parseTypingStrictnessFlag(raw?: string): TypingStrictnessInput | undefined {
+export const parseTypingStrictnessFlag = (raw?: string): TypingStrictnessInput | undefined => {
   if (!raw) return undefined;
 
   const trimmed = raw.trim().toLowerCase();
@@ -52,14 +52,14 @@ export function parseTypingStrictnessFlag(raw?: string): TypingStrictnessInput |
   }
 
   return clamp01(parsed);
-}
+};
 
 /** Resolves effective strictness, preview lookahead horizon, and matched zone for a single file. */
-export function resolveFileTypingStrictness(
+export const resolveFileTypingStrictness = (
   relPath: string,
   input?: TypingStrictnessInput,
   isChangedFile = false,
-): ResolvedFileTypingStrictness {
+): ResolvedFileTypingStrictness => {
   const baseLevel = normalizeTypingLevel(input);
   if (input === undefined || typeof input === 'number' || typeof input === 'string') {
     return { effectiveLevel: baseLevel, previewHorizon: 0, matchedZone: null };
@@ -84,15 +84,15 @@ export function resolveFileTypingStrictness(
   const previewHorizon = clamp01(input.previewHorizon ?? 0);
 
   return { effectiveLevel, previewHorizon, matchedZone: bestZone ? bestZone.match : null };
-}
+};
 
 /** Evaluates polyglot monotone rules over `[0, 1]` strictness, emitting blocking and lookahead findings. */
-export function evaluatePolyglotTyping(
+export const evaluatePolyglotTyping = (
   files: readonly PolyglotFileInput[],
   targetInput?: TargetSpec,
   strictness?: TypingStrictnessInput,
   warnOnly = false,
-): PolyglotEvaluationResult {
+): PolyglotEvaluationResult => {
   const target = resolveTargetSpec(targetInput);
   const activeRules = POLYGLOT_TYPING_RULES.filter((r) => r.languages.includes(target.language));
   const blockingFindings: RfcScoreFinding[] = [];
@@ -141,4 +141,4 @@ export function evaluatePolyglotTyping(
   }
 
   return { target, blockingFindings, lookaheadWarnings, findings: [...blockingFindings, ...lookaheadWarnings] };
-}
+};

@@ -22,22 +22,22 @@ const DOGFOOD_SCALE_NOTCH_WIDTHS: ReadonlyArray<number> = Object.freeze([
   DISPLAY_SCALE_MAX_WIDTH,
 ]);
 
-function renderDogfoodScaleNotches(): string {
+const renderDogfoodScaleNotches = (): string => {
   return DOGFOOD_SCALE_NOTCH_WIDTHS.map((width, index) => {
     const scale = containerWidthToScale(width);
     const isEndpoint = index === 0 || index === DOGFOOD_SCALE_NOTCH_WIDTHS.length - 1;
     const label = isEndpoint ? `${scale.toFixed(2)} (${width}px)` : scale.toFixed(2);
     return `<span style="left:${(scale * 100).toFixed(1)}%">${label}</span>`;
   }).join('');
-}
+};
 
 /** Renders the subtle monochrome topbar button that toggles the progressively disclosed Layout Dogfooding Drawer (`Shift+D`). */
-export function renderDogfoodTriggerButton(isOpen: boolean): string {
+export const renderDogfoodTriggerButton = (isOpen: boolean): string => {
   return `<button type="button" class="dogfood-trigger" id="btn-layout-dogfood" aria-expanded="${isOpen}" aria-controls="layout-dogfood-drawer" title="Inspect Display Matrix & Layout Containment (Shift+D)">${SLIDERS_ICON}<span>Inspect Layout</span></button>`;
-}
+};
 
 /** Renders the progressively disclosed 4-Control Layout & Device Dogfooding Drawer (hidden until Shift+D or click). */
-export function renderLayoutDogfoodDrawer(layout: ResolvedDisplayLayout, state: DogfoodDrawerState): string {
+export const renderLayoutDogfoodDrawer = (layout: ResolvedDisplayLayout, state: DogfoodDrawerState): string => {
   const sweep = state.sweepResult;
   const sweepClass = sweep ? (sweep.passed ? 'dogfood-sweep-status pass' : 'dogfood-sweep-status fail') : 'dogfood-sweep-status';
   const sweepText = sweep ? sweep.summary : 'Click Run 0->1 Sweep to verify 0 overflows across 320px..1920px.';
@@ -96,4 +96,4 @@ export function renderLayoutDogfoodDrawer(layout: ResolvedDisplayLayout, state: 
         </div>
       </div>
     </aside>`;
-}
+};

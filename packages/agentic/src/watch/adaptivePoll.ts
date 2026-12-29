@@ -17,7 +17,7 @@ export const DEFAULT_ADAPTIVE_POLL_CONFIG: AdaptivePollConfig = {
 };
 
 /** Resolves partial caller poll overrides cleanly onto `DEFAULT_ADAPTIVE_POLL_CONFIG`. */
-export function resolveAdaptivePollConfig(overrides?: Partial<AdaptivePollConfig>): AdaptivePollConfig {
+export const resolveAdaptivePollConfig = (overrides?: Partial<AdaptivePollConfig>): AdaptivePollConfig => {
   return {
     initialDelayMs: clampPositive(overrides?.initialDelayMs, DEFAULT_ADAPTIVE_POLL_CONFIG.initialDelayMs),
     fastDelayMs: clampPositive(overrides?.fastDelayMs, DEFAULT_ADAPTIVE_POLL_CONFIG.fastDelayMs),
@@ -28,31 +28,31 @@ export function resolveAdaptivePollConfig(overrides?: Partial<AdaptivePollConfig
     ),
     maxPolls: clampPositive(overrides?.maxPolls, DEFAULT_ADAPTIVE_POLL_CONFIG.maxPolls),
   };
-}
+};
 
-function clampPositive(value: number | undefined, fallback: number): number {
+const clampPositive = (value: number | undefined, fallback: number): number => {
   return typeof value === 'number' && Number.isFinite(value) && value >= 1 ? Math.floor(value) : fallback;
-}
+};
 
 /** Computes the next PR check poll delay (`initialDelayMs` early, tightening to `fastDelayMs` near finish). */
-export function computeAdaptivePollDelayMs(
+export const computeAdaptivePollDelayMs = (
   elapsedMs: number,
   pendingCount: number,
   overrides?: Partial<AdaptivePollConfig>,
-): number {
+): number => {
   const cfg = resolveAdaptivePollConfig(overrides);
   const tailPending = pendingCount > 0 && pendingCount <= cfg.tightenPendingThreshold;
   return elapsedMs >= cfg.tightenAfterMs || tailPending ? cfg.fastDelayMs : cfg.initialDelayMs;
-}
+};
 
 /** Returns true when a normalized `gh pr checks` bucket represents an active/pending check run. */
-export function isPendingCheckBucket(bucket: string): boolean {
+export const isPendingCheckBucket = (bucket: string): boolean => {
   const normalized = bucket.trim().toLowerCase();
   return normalized === 'pending' || normalized === 'in_progress' || normalized === 'queued';
-}
+};
 
 /** Returns true when a normalized `gh pr checks` bucket represents a failing or cancelled check run. */
-export function isFailedCheckBucket(bucket: string): boolean {
+export const isFailedCheckBucket = (bucket: string): boolean => {
   const normalized = bucket.trim().toLowerCase();
   return normalized === 'fail' || normalized === 'cancel';
-}
+};

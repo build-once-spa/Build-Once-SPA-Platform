@@ -16,11 +16,11 @@ export interface SiblingPathViolation {
 
 const SCANNED_EXTENSIONS = new Set(['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs', '.py', '.sh', '.yml', '.yaml', '.json']);
 
-function escapeRegex(value: string): string {
+const escapeRegex = (value: string): string => {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+};
 
-function collectCandidateFiles(dir: string, skipDirs: ReadonlySet<string>, out: string[] = []): string[] {
+const collectCandidateFiles = (dir: string, skipDirs: ReadonlySet<string>, out: string[] = []): string[] => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (skipDirs.has(entry.name)) continue;
 
@@ -30,19 +30,19 @@ function collectCandidateFiles(dir: string, skipDirs: ReadonlySet<string>, out: 
   }
 
   return out;
-}
+};
 
-function isAllowedFile(relPath: string, allowed: ReadonlySet<string>): boolean {
+const isAllowedFile = (relPath: string, allowed: ReadonlySet<string>): boolean => {
   const norm = relPath.replace(/\\/g, '/');
   return allowed.has(norm) || allowed.has(path.basename(norm));
-}
+};
 
-function scanFileLines(
+const scanFileLines = (
   rel: string,
   fullPath: string,
   relPattern: RegExp,
   absPattern: RegExp,
-): SiblingPathViolation[] {
+): SiblingPathViolation[] => {
   const findings: SiblingPathViolation[] = [];
   const lines = fs.readFileSync(fullPath, 'utf8').split('\n');
 
@@ -53,14 +53,14 @@ function scanFileLines(
   }
 
   return findings;
-}
+};
 
 /** Scans authored scripts, configs, workflows, and source for hardcoded sibling-repository paths. */
-export function checkSiblingRepoPaths(
+export const checkSiblingRepoPaths = (
   rootDir: string,
   config: ResolvedLintSiblingPathsConfig = DEFAULT_SIBLING_PATHS_CONFIG,
   skipDirs: ReadonlySet<string> = new Set(['node_modules', '.git', 'dist', 'coverage']),
-): SiblingPathViolation[] {
+): SiblingPathViolation[] => {
   if (!config.enabled || config.siblingRepos.length === 0) return [];
 
   const repoGroup = config.siblingRepos.map(escapeRegex).join('|');
@@ -77,4 +77,4 @@ export function checkSiblingRepoPaths(
   }
 
   return violations;
-}
+};

@@ -12,17 +12,17 @@ import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliFlags, GovernanceCliResponse } from '../core/types.ts';
 import { buildTicketInputFromFlags, loadTicketInputFromFile } from './ticketCreationInput.ts';
 
-function parseFloor(raw: string | undefined): TicketCreationFloor | null {
+const parseFloor = (raw: string | undefined): TicketCreationFloor | null => {
   if (!raw) return 'all';
   return raw === 'all' || raw === 'standard' || raw === 'minimal' || raw === 'off' ? raw : null;
-}
+};
 
-function parseSoftCapMode(raw: string | undefined): TaskSoftCapMode | undefined | null {
+const parseSoftCapMode = (raw: string | undefined): TaskSoftCapMode | undefined | null => {
   if (!raw) return undefined;
   return raw === 'off' || raw === 'warn' || raw === 'enforce' ? raw : null;
-}
+};
 
-function parseSoftCapPolicy(flags: GovernanceCliFlags): TaskSoftCapPolicy | null {
+const parseSoftCapPolicy = (flags: GovernanceCliFlags): TaskSoftCapPolicy | null => {
   const mode = parseSoftCapMode(getOptionalFlag(flags, 'soft-cap-mode'));
   if (mode === null) return null;
 
@@ -38,10 +38,10 @@ function parseSoftCapPolicy(flags: GovernanceCliFlags): TaskSoftCapPolicy | null
     ...(epicThresholdPoints === undefined ? {} : { epicThresholdPoints }),
     ...(epicThresholdRepos === undefined ? {} : { epicThresholdRepos }),
   };
-}
+};
 
 /** Handles `build-once-gov ticket-create-validate` validating ticket creation fields, ProjectV2 memberships, and task soft caps. */
-export async function handleTicketCreateValidate(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleTicketCreateValidate = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const floor = parseFloor(getOptionalFlag(event.flags, 'floor'));
   if (!floor) return createGovFailure('Invalid Flag Value', '--floor must be all, standard, minimal, or off.', 400);
   const softCap = parseSoftCapPolicy(event.flags);
@@ -68,4 +68,4 @@ export async function handleTicketCreateValidate(event: GovernanceCliEvent): Pro
   const report = validateTicketCreation(input, policy);
   if (!report.ok) return createGovFailure('Ticket Creation Policy Violation', `Ticket failed ${report.findings.length} creation floor check(s).`, 422, report);
   return createGovSuccess(`Ticket creation checks passed (floor=${report.floor})`, report);
-}
+};

@@ -6,7 +6,7 @@ const RULE_ID = 'RFC-001-NO-UNNECESSARY-JS-FILES';
 const JS_EXT_RE = /\.(?:js|mjs|cjs)$/;
 const IGNORED_DIRS = new Set(['node_modules', 'dist', 'coverage', 'cdk.out', '.git', 'build']);
 
-function matchesAllowlistPattern(relPath: string, patterns: readonly string[]): boolean {
+const matchesAllowlistPattern = (relPath: string, patterns: readonly string[]): boolean => {
   for (const pat of patterns) {
     if (pat === relPath) return true;
     if (pat.endsWith('/**') && relPath.startsWith(pat.slice(0, -2))) return true;
@@ -19,14 +19,14 @@ function matchesAllowlistPattern(relPath: string, patterns: readonly string[]): 
     if (new RegExp(`^${escaped}$`).test(relPath)) return true;
   }
   return false;
-}
+};
 
-function scanJsFiles(
+const scanJsFiles = (
   dir: string,
   rootDir: string,
   skipDirs: ReadonlySet<string>,
   out: string[],
-): void {
+): void => {
   if (!fs.existsSync(dir)) return;
   for (const ent of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (IGNORED_DIRS.has(ent.name) || ent.name.startsWith('dist-') || skipDirs.has(ent.name)) continue;
@@ -37,15 +37,15 @@ function scanJsFiles(
       out.push(path.relative(rootDir, full).replace(/\\/g, '/'));
     }
   }
-}
+};
 
 /** Flags tracked/non-generated `.js`/`.mjs`/`.cjs` files outside the explicit allowlist (`#157`). */
-export function checkNoUnnecessaryJsFiles(
+export const checkNoUnnecessaryJsFiles = (
   rootDir: string,
   skipDirs: ReadonlySet<string>,
   allowedFiles: ReadonlySet<string>,
   jsFileAllowlist: readonly string[],
-): string[] {
+): string[] => {
   const resolvedRoot = path.resolve(rootDir);
   const found: string[] = [];
   scanJsFiles(resolvedRoot, resolvedRoot, skipDirs, found);
@@ -58,4 +58,4 @@ export function checkNoUnnecessaryJsFiles(
     );
   }
   return hits;
-}
+};

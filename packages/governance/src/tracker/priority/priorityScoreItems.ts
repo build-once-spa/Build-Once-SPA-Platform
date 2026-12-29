@@ -25,23 +25,23 @@ export interface ItemState {
   valuesCleared: number;
 }
 
-async function clearScoreField(
+const clearScoreField = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   board: BoardSnapshot,
   item: BoardItem,
   fieldId: string,
   state: ItemState,
-): Promise<boolean> {
+): Promise<boolean> => {
   const cleared = await graphQl(fetchImpl, url, board.token, state.timeoutMs, CLEAR_FIELD_MUTATION, {
     projectId: board.projectId, itemId: item.itemId, fieldId,
   });
   const ok = cleared.status >= 200 && cleared.status < 300 && !hasErrors(cleared.payload);
   if (ok) state.valuesCleared += 1;
   return ok;
-}
+};
 
-export async function reconcileBoardItems(
+export const reconcileBoardItems = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   board: BoardSnapshot,
@@ -49,7 +49,7 @@ export async function reconcileBoardItems(
   metrics: ReadonlyMap<string, MetricRecord>,
   policy: ResolvedPriorityScorePolicy,
   state: ItemState,
-): Promise<void> {
+): Promise<void> => {
   for (const item of board.items) {
     const key = `${item.repo}#${item.issueNumber}`;
     const current = item.numbers.get(policy.fieldName)
@@ -112,5 +112,5 @@ export async function reconcileBoardItems(
       });
     }
   }
-}
+};
 

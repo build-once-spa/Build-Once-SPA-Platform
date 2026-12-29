@@ -25,25 +25,25 @@ import type {
 } from './types.ts';
 
 /** Maps a continuous [0..1] dogfooding scale value to a deterministic container width in pixels via `@openwebclient/ui-chrome`. */
-export function scaleToContainerWidth(
+export const scaleToContainerWidth = (
   scale01: number,
   minWidth: number = DISPLAY_SCALE_MIN_WIDTH,
   maxWidth: number = DISPLAY_SCALE_MAX_WIDTH,
-): number {
+): number => {
   return uiChromeScaleToWidth(scale01, { minWidth, maxWidth });
-}
+};
 
 /** Projects a container width in pixels onto the normalized [0..1] dogfooding scale via `@openwebclient/ui-chrome`. */
-export function containerWidthToScale(
+export const containerWidthToScale = (
   width: number,
   minWidth: number = DISPLAY_SCALE_MIN_WIDTH,
   maxWidth: number = DISPLAY_SCALE_MAX_WIDTH,
-): number {
+): number => {
   return Math.round(uiChromeWidthToScale(width, { minWidth, maxWidth }) * 1000) / 1000;
-}
+};
 
 /** Parses `?layout=<mode|auto>`, `?layoutScale=<0..1>`, and `?strictLayout=<true|false>` query parameters. */
-export function parseLayoutQueryParams(search: string): ParsedLayoutQuery {
+export const parseLayoutQueryParams = (search: string): ParsedLayoutQuery => {
   if (!search) return { mode: null, scale01: null, strictFlag: null, requestedAuto: false };
 
   const rawLayout = parseLayoutQueryOverride(search);
@@ -57,27 +57,27 @@ export function parseLayoutQueryParams(search: string): ParsedLayoutQuery {
   const strictFlag = rawStrict === 'false' ? false : rawStrict === 'true' ? true : null;
 
   return { mode, scale01, strictFlag, requestedAuto };
-}
+};
 
-function normalizeOptions(
+const normalizeOptions = (
   overrideOrOptions?: DisplayLayoutMode | null | ResolveDisplayLayoutOptions,
-): ResolveDisplayLayoutOptions {
+): ResolveDisplayLayoutOptions => {
   if (overrideOrOptions === undefined || overrideOrOptions === null) return {};
   if (typeof overrideOrOptions === 'string') return { strictBinding: false, overrideMode: overrideOrOptions };
   return overrideOrOptions;
-}
+};
 
-function normalizeDemoMode(mode: UiChromeLayoutMode, width: number): DisplayLayoutMode {
+const normalizeDemoMode = (mode: UiChromeLayoutMode, width: number): DisplayLayoutMode => {
   if (mode === 'mobile-landscape') return width < 640 ? 'mobile-compact' : 'tablet-split';
   return mode;
-}
+};
 
 /** Resolves the deterministic display layout for `(DeviceContext, ContainerDimensions)` via `@openwebclient/ui-chrome`. */
-export function resolveDisplayLayout(
+export const resolveDisplayLayout = (
   deviceContext: DisplayDeviceContext,
   dimensions: ContainerDimensions,
   overrideOrOptions?: DisplayLayoutMode | null | ResolveDisplayLayoutOptions,
-): ResolvedDisplayLayout {
+): ResolvedDisplayLayout => {
   const opts = normalizeOptions(overrideOrOptions);
   const query = parseLayoutQueryParams(opts.querySearch ?? '');
   const measuredWidth = Number.isFinite(dimensions.width) && dimensions.width > 0 ? dimensions.width : 1280;
@@ -121,14 +121,14 @@ export function resolveDisplayLayout(
     effectiveWidthPx: resolved.containerWidth,
     scale01: Math.round(resolved.scale01 * 1000) / 1000,
   };
-}
+};
 
 /** Infers a declarative DisplayDeviceContext from pointer media capabilities without reading navigator.userAgent. */
-export function detectDisplayDeviceContext(): DisplayDeviceContext {
+export const detectDisplayDeviceContext = (): DisplayDeviceContext => {
   if (hasCoarsePointer()) {
     const width = typeof window !== 'undefined' ? window.innerWidth : 390;
     return { clientClass: width >= 640 ? 'tablet' : 'mobile', inputMode: 'touch' };
   }
 
   return { clientClass: 'desktop', inputMode: 'pointer' };
-}
+};

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /** Recursively collects non-declaration `.ts` files under `dir` while skipping `skipDirs`. */
-export function collectTsFiles(dir: string, skipDirs: ReadonlySet<string>, out: string[] = []): string[] {
+export const collectTsFiles = (dir: string, skipDirs: ReadonlySet<string>, out: string[] = []): string[] => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (skipDirs.has(entry.name)) continue;
 
@@ -12,35 +12,35 @@ export function collectTsFiles(dir: string, skipDirs: ReadonlySet<string>, out: 
   }
 
   return out;
-}
+};
 
 /** Returns true when a normalized relative path resides inside one of the named folders. */
-export function matchesAnyFolder(relPath: string, folders: readonly string[]): boolean {
+export const matchesAnyFolder = (relPath: string, folders: readonly string[]): boolean => {
   return folders.some((folder) => relPath.includes(`/${folder}/`) || relPath.startsWith(`${folder}/`));
-}
+};
 
 /** Returns true when a normalized relative path matches any allowlisted filename or trailing path segment. */
-export function isAllowedLintFile(relPath: string, allowedSet: ReadonlySet<string>): boolean {
+export const isAllowedLintFile = (relPath: string, allowedSet: ReadonlySet<string>): boolean => {
   const norm = relPath.replace(/\\/g, '/');
   const base = path.basename(norm);
   const tailTwo = norm.split('/').slice(-2).join('/');
 
   return allowedSet.has(base) || allowedSet.has(norm) || allowedSet.has(tailTwo);
-}
+};
 
 /** Returns true when a filename represents a `.test.*` or `.spec.*` test file. */
-export function isTestFileName(name: string): boolean {
+export const isTestFileName = (name: string): boolean => {
   return name.includes('.test.') || name.includes('.spec.');
-}
+};
 
-function collectSourceSubdirs(
+const collectSourceSubdirs = (
   dir: string,
   rootDir: string,
   isRoot: boolean,
   skipDirs: ReadonlySet<string>,
   allowedDirs: ReadonlySet<string>,
   out: Array<{ dir: string; relDir: string; isRoot: boolean }>,
-): void {
+): void => {
   const relDir = path.relative(rootDir, dir).replace(/\\/g, '/');
   if (allowedDirs.has(relDir)) return;
 
@@ -49,15 +49,15 @@ function collectSourceSubdirs(
     if (!entry.isDirectory() || skipDirs.has(entry.name) || entry.name.startsWith('__')) continue;
     collectSourceSubdirs(path.join(dir, entry.name), rootDir, false, skipDirs, allowedDirs, out);
   }
-}
+};
 
 /** Discovers non-test source directories under configured `sourceRoots` (`src`, `packages/<pkg>/src`). */
-export function findSourceDirectories(
+export const findSourceDirectories = (
   rootDir: string,
   sourceRoots: readonly string[],
   skipDirs: ReadonlySet<string>,
   allowedDirs: ReadonlySet<string>,
-): Array<{ dir: string; relDir: string; isRoot: boolean }> {
+): Array<{ dir: string; relDir: string; isRoot: boolean }> => {
   const dirs: Array<{ dir: string; relDir: string; isRoot: boolean }> = [];
 
   for (const rootName of sourceRoots) {
@@ -79,4 +79,4 @@ export function findSourceDirectories(
   }
 
   return dirs;
-}
+};

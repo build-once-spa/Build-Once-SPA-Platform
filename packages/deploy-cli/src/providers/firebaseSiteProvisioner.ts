@@ -19,23 +19,23 @@ export interface EnsureFirebaseSiteResult {
   readonly defaultUrl: string;
 }
 
-function readDefaultUrl(bodyText: string, siteId: string): string {
+const readDefaultUrl = (bodyText: string, siteId: string): string => {
   if (!bodyText) return `https://${siteId}.web.app`;
   const parsed: unknown = JSON.parse(bodyText);
   if (typeof parsed === 'object' && parsed !== null && 'defaultUrl' in parsed && typeof parsed.defaultUrl === 'string') {
     return parsed.defaultUrl;
   }
   return `https://${siteId}.web.app`;
-}
+};
 
 /**
  * Idempotently ensures a Firebase Hosting site exists in `projectId` via REST v1beta1 (`GET` -> on
  * `404`, `POST /v1beta1/projects/{projectId}/sites?siteId={siteId}`), enabling zero-click site
  * auto-provisioning in CI with `roles/firebasehosting.admin`.
  */
-export async function ensureFirebaseHostingSite(
+export const ensureFirebaseHostingSite = async (
   options: EnsureFirebaseSiteOptions,
-): Promise<EnsureFirebaseSiteResult> {
+): Promise<EnsureFirebaseSiteResult> => {
   const projectId = options.projectId.trim();
   const siteId = options.siteId.trim();
   if (!projectId || !siteId) {
@@ -79,4 +79,4 @@ export async function ensureFirebaseHostingSite(
   }
 
   return { projectId, siteId, created: true, defaultUrl: readDefaultUrl(createText, siteId) };
-}
+};

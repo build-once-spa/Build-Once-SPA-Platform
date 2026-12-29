@@ -45,32 +45,32 @@ export type {
 };
 
 /** Type guard for valid `VerificationTier` strings. */
-export function isVerificationTier(value: string): value is VerificationTier {
+export const isVerificationTier = (value: string): value is VerificationTier => {
   return VERIFICATION_TIERS.some((t) => t === value);
-}
+};
 
 /** Type guard for valid `VerificationFloor` strings. */
-export function isVerificationFloor(value: string): value is VerificationFloor {
+export const isVerificationFloor = (value: string): value is VerificationFloor => {
   return VERIFICATION_FLOORS.some((f) => f === value);
-}
+};
 
 /** Type guard for valid `VerificationStage` strings. */
-export function isVerificationStage(value: string): value is VerificationStage {
+export const isVerificationStage = (value: string): value is VerificationStage => {
   return VERIFICATION_STAGES.some((s) => s === value);
-}
+};
 
 /** Returns the ordered required verification tiers for a configured floor policy. */
-export function requiredTiersForFloor(floor: VerificationFloor): readonly VerificationTier[] {
+export const requiredTiersForFloor = (floor: VerificationFloor): readonly VerificationTier[] => {
   if (floor === 'agentic') return ['agentic'];
   if (floor === 'dev') return ['agentic', 'dev'];
   return ['agentic', 'dev', 'qa'];
-}
+};
 
 /** Idempotently upserts a verification record keyed by `(commitSha, stage, tier)`. */
-export function upsertVerificationRecord(
+export const upsertVerificationRecord = (
   ledger: VerificationLedger,
   record: VerificationRecord,
-): VerificationLedger {
+): VerificationLedger => {
   const filtered = ledger.entries.filter(
     (e) => !(e.commitSha === record.commitSha && e.stage === record.stage && e.tier === record.tier),
   );
@@ -80,13 +80,13 @@ export function upsertVerificationRecord(
     VERIFICATION_TIER_RANK[a.tier] - VERIFICATION_TIER_RANK[b.tier],
   );
   return { entries };
-}
+};
 
 /** Evaluates a SHA-bound verification ledger against a floor using `QA > dev > agentic` trust dominance. */
-export function evaluateVerificationFloor(
+export const evaluateVerificationFloor = (
   ledger: VerificationLedger,
   options: { readonly stage: VerificationStage; readonly commitSha: string; readonly floor?: VerificationFloor },
-): VerificationFloorEvaluation {
+): VerificationFloorEvaluation => {
   const floor = options.floor ?? 'agentic';
   const requiredTiers = requiredTiersForFloor(floor);
   const scoped = ledger.entries.filter((e) => e.stage === options.stage && e.commitSha === options.commitSha);
@@ -110,4 +110,4 @@ export function evaluateVerificationFloor(
     stage: options.stage, commitSha: options.commitSha, floor, requiredTiers,
     passedTiers, missingTiers, failedTiers, satisfied: failedTiers.length === 0 && missingTiers.length === 0,
   };
-}
+};

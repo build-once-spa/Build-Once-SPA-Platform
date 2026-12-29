@@ -7,7 +7,7 @@ export interface LocalEdgeCliArgs {
   canaryRelease: string;
 }
 
-export function parseCliArgs(argv: readonly string[]): LocalEdgeCliArgs {
+export const parseCliArgs = (argv: readonly string[]): LocalEdgeCliArgs => {
   const args: LocalEdgeCliArgs = {
     port: 4173,
     canaryRelease: '/releases/v2.5.0-rc1',
@@ -34,9 +34,9 @@ export function parseCliArgs(argv: readonly string[]): LocalEdgeCliArgs {
     }
   }
   return args;
-}
+};
 
-export function printStartupBanner(cli: LocalEdgeCliArgs): void {
+export const printStartupBanner = (cli: LocalEdgeCliArgs): void => {
   console.log(`Build-Once Local CloudFront/S3 Simulator running on http://127.0.0.1:${cli.port}`);
   console.log(`  Root mount:       http://127.0.0.1:${cli.port}/`);
   console.log(`  Deep link test:   http://127.0.0.1:${cli.port}/items/99`);
@@ -52,4 +52,4 @@ export function printStartupBanner(cli: LocalEdgeCliArgs): void {
       `  Canary routing:   ENABLED (${cli.canaryPct}% -> ${cli.canaryRelease}, override via ?release=canary|stable)`,
     );
   }
-}
+};

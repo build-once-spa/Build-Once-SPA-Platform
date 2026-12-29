@@ -7,7 +7,7 @@ import {
   type SubpathLookupCache,
 } from './subpathLookup.ts';
 
-function extractBarePackageRoot(specifier: string): string | null {
+const extractBarePackageRoot = (specifier: string): string | null => {
   if (
     specifier.startsWith('./') || specifier.startsWith('../')
     || specifier.startsWith('#') || specifier.startsWith('/')
@@ -20,10 +20,10 @@ function extractBarePackageRoot(specifier: string): string | null {
     ? specifier.split('/').slice(0, 2).join('/')
     : (specifier.split('/')[0] ?? '');
   return specifier === pkgName && pkgName.length > 0 ? pkgName : null;
-}
+};
 
 /** Flags root-barrel package imports whose symbols are uniquely exposed by narrower `exports` subpaths. */
-export function checkPreferSubpathInFile(
+export const checkPreferSubpathInFile = (
   ts: typeof TsModule,
   sf: TsModule.SourceFile,
   relPath: string,
@@ -31,7 +31,7 @@ export function checkPreferSubpathInFile(
   rootDir: string,
   workspacePkgs: ReadonlyMap<string, WorkspacePackageEntry>,
   cache: SubpathLookupCache,
-): string[] {
+): string[] => {
   const hits: string[] = [];
   const lineOf = (n: TsModule.Node): number => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
 
@@ -58,4 +58,4 @@ export function checkPreferSubpathInFile(
   }
 
   return hits;
-}
+};

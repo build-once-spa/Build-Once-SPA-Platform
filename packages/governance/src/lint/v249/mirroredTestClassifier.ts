@@ -8,25 +8,25 @@ export interface LocalBindingSummary {
   readonly runtime: ReadonlySet<string>;
 }
 
-function hasExportKeyword(ts: typeof TsModule, node: TsModule.Node): boolean {
+const hasExportKeyword = (ts: typeof TsModule, node: TsModule.Node): boolean => {
   return ts.canHaveModifiers(node) && Boolean(ts.getModifiers(node)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
-}
+};
 
-function unwrapExpr(ts: typeof TsModule, expr: TsModule.Expression): TsModule.Expression {
+const unwrapExpr = (ts: typeof TsModule, expr: TsModule.Expression): TsModule.Expression => {
   let cur = expr;
   while (ts.isAsExpression(cur) || ts.isSatisfiesExpression(cur) || ts.isParenthesizedExpression(cur) || ts.isTypeAssertionExpression(cur)) {
     cur = cur.expression;
   }
   return cur;
-}
+};
 
-function isFnOrClassExpr(ts: typeof TsModule, expr: TsModule.Expression | undefined): boolean {
+const isFnOrClassExpr = (ts: typeof TsModule, expr: TsModule.Expression | undefined): boolean => {
   if (!expr) return false;
   const inner = unwrapExpr(ts, expr);
   return ts.isArrowFunction(inner) || ts.isFunctionExpression(inner) || ts.isClassExpression(inner);
-}
+};
 
-function isPureStaticExpr(ts: typeof TsModule, expr: TsModule.Expression): boolean {
+const isPureStaticExpr = (ts: typeof TsModule, expr: TsModule.Expression): boolean => {
   const inner = unwrapExpr(ts, expr);
   const { SyntaxKind: SK } = ts;
   if (
@@ -54,10 +54,10 @@ function isPureStaticExpr(ts: typeof TsModule, expr: TsModule.Expression): boole
   ) return isPureStaticExpr(ts, inner.arguments[0]);
 
   return false;
-}
+};
 
 /** Collects local function/class and runtime-computed variable bindings for export inspection. */
-export function collectLocalBindings(ts: typeof TsModule, sf: TsModule.SourceFile): LocalBindingSummary {
+export const collectLocalBindings = (ts: typeof TsModule, sf: TsModule.SourceFile): LocalBindingSummary => {
   const fnOrClass = new Set<string>();
   const runtime = new Set<string>();
 
@@ -73,15 +73,15 @@ export function collectLocalBindings(ts: typeof TsModule, sf: TsModule.SourceFil
   }
 
   return { fnOrClass, runtime };
-}
+};
 
 /** Returns true when a top-level statement exports executable or runtime-evaluated behavior. */
-export function isBehavioralStatement(
+export const isBehavioralStatement = (
   ts: typeof TsModule,
   stmt: TsModule.Statement,
   isCatalog: boolean,
   locals: LocalBindingSummary,
-): boolean {
+): boolean => {
   if ((ts.isFunctionDeclaration(stmt) || ts.isClassDeclaration(stmt)) && hasExportKeyword(ts, stmt)) return true;
 
   if (ts.isVariableStatement(stmt) && hasExportKeyword(ts, stmt)) {
@@ -104,10 +104,10 @@ export function isBehavioralStatement(
     });
   }
   return false;
-}
+};
 
 /** Returns true when a SourceFile exports any non-type runtime symbol (constants, enums, values). */
-export function hasRuntimeValueExport(ts: typeof TsModule, sf: TsModule.SourceFile): boolean {
+export const hasRuntimeValueExport = (ts: typeof TsModule, sf: TsModule.SourceFile): boolean => {
   for (const stmt of sf.statements) {
     if (ts.isEnumDeclaration(stmt) && hasExportKeyword(ts, stmt)) return true;
     if (ts.isVariableStatement(stmt) && hasExportKeyword(ts, stmt)) return true;
@@ -118,4 +118,4 @@ export function hasRuntimeValueExport(ts: typeof TsModule, sf: TsModule.SourceFi
     }
   }
   return false;
-}
+};

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parsePackageManifest } from './manifestParser.ts';
 import type { DiscoveredPackage, PackageManifestLike } from './types.ts';
 
-async function readManifestIfPresent(dir: string): Promise<PackageManifestLike | null> {
+const readManifestIfPresent = async (dir: string): Promise<PackageManifestLike | null> => {
   const manifestPath = path.join(dir, 'package.json');
   try {
     const raw = await fs.readFile(manifestPath, 'utf8');
@@ -11,15 +11,15 @@ async function readManifestIfPresent(dir: string): Promise<PackageManifestLike |
   } catch {
     return null;
   }
-}
+};
 
 /**
  * Discovers publishable (non-private) packages either from a single package
  * directory or from every immediate child directory of `packagesDir`.
  */
-export async function discoverPublishablePackages(
+export const discoverPublishablePackages = async (
   rootOrPackagesDir: string,
-): Promise<DiscoveredPackage[]> {
+): Promise<DiscoveredPackage[]> => {
   const resolved = path.resolve(rootOrPackagesDir);
   const candidates: Array<{ dir: string; manifest: PackageManifestLike }> = [];
 
@@ -61,15 +61,15 @@ export async function discoverPublishablePackages(
       });
     })
     .sort((a, b) => a.name.localeCompare(b.name));
-}
+};
 
 /**
  * Topologically sorts packages so internal dependencies always publish
  * before their dependents; throws a clear error on dependency cycles.
  */
-export function topologicalSortPackages(
+export const topologicalSortPackages = (
   packages: ReadonlyArray<DiscoveredPackage>,
-): DiscoveredPackage[] {
+): DiscoveredPackage[] => {
   const byName = new Map(packages.map((p) => [p.name, p]));
   const inDegree = new Map<string, number>();
   const dependents = new Map<string, string[]>();
@@ -116,4 +116,4 @@ export function topologicalSortPackages(
   }
 
   return sorted;
-}
+};

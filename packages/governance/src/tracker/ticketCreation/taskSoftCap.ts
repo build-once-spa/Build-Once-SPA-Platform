@@ -30,10 +30,10 @@ const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 const OVERSIZED_PR_LOC = 750;
 
 /** Evaluates ticket complexity against Story/Epic soft caps (`#435`), honoring `## Indivisible Rationale` escapes. */
-export function evaluateTaskSoftCap(
+export const evaluateTaskSoftCap = (
   input: TicketCreationInput,
   policy: TaskSoftCapPolicy = {},
-): readonly TicketCreationFinding[] {
+): readonly TicketCreationFinding[] => {
   const cfg: ResolvedTaskSoftCapPolicy = { ...DEFAULT_TASK_SOFT_CAP_POLICY, ...policy };
   if (cfg.mode === 'off') return [];
 
@@ -65,14 +65,14 @@ export function evaluateTaskSoftCap(
   }
 
   return [];
-}
+};
 
 /** Audits rolling 30-day `type:task` PR sizing drift against `maxRate` (`> 750` LOC or `chore:large-diff-approved`). */
-export function evaluateTaskSizingCalibration(
+export const evaluateTaskSizingCalibration = (
   samples: readonly TaskSizingCalibrationSample[],
   maxRate = DEFAULT_TASK_SOFT_CAP_POLICY.calibrationOversizedRateMax,
   referenceDate?: Date | string,
-): TaskSizingCalibrationReport {
+): TaskSizingCalibrationReport => {
   const refMs = referenceDate === undefined ? Date.now() : new Date(referenceDate).getTime();
   const cutoffMs = refMs - THIRTY_DAYS_MS;
 
@@ -102,4 +102,4 @@ export function evaluateTaskSizingCalibration(
   }];
 
   return { ok, oversizedCount, totalCount, rate, maxRate, findings };
-}
+};

@@ -81,7 +81,7 @@ export const CLOUD_SPA_ADAPTER_MAP: Readonly<Record<CloudProviderId, CloudSpaAda
  * Resolves free-tier-aware retention, prefix normalization, and teardown policy
  * from a vendor-neutral `SpaHostingSpec` (consumed by AWS CDK and future cloud adapters).
  */
-export function resolveSpaHostPolicy(spec: SpaHostingSpec): ResolvedSpaHostPolicy {
+export const resolveSpaHostPolicy = (spec: SpaHostingSpec): ResolvedSpaHostPolicy => {
   const isProduction = ['prd', 'prod', 'production'].includes(
     spec.environment.toLowerCase(),
   );
@@ -102,4 +102,4 @@ export function resolveSpaHostPolicy(spec: SpaHostingSpec): ResolvedSpaHostPolic
     enforcePreviewNoIndex: spec.enforcePreviewNoIndex ?? true,
     retainOnDestroy: spec.retainOnDestroy ?? isProduction,
   });
-}
+};

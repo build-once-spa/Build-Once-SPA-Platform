@@ -15,10 +15,10 @@ export const PNL_ICONS: Readonly<Record<string, string>> = Object.freeze({
 });
 
 /** Binds roving ArrowLeft/ArrowRight/Home/End keyboard navigation across PnL Explorer tablists. */
-export function bindPnlRovingTablists(
+export const bindPnlRovingTablists = (
   rootEl: HTMLElement,
   onFocusRestoreSelector: (selector: string) => void,
-): void {
+): void => {
   rootEl.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((tablist) => {
     const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     if (tabs.length < 2) return;
@@ -58,10 +58,10 @@ export function bindPnlRovingTablists(
       target.click();
     });
   });
-}
+};
 
 /** Wires the mobile navigation drawer with Escape close and deterministic trigger focus restoration. */
-export function bindPnlMobileDrawer(rootEl: HTMLElement): () => void {
+export const bindPnlMobileDrawer = (rootEl: HTMLElement): () => void => {
   const openBtn = rootEl.querySelector<HTMLButtonElement>('#btn-mobile-nav');
   const closeBtn = rootEl.querySelector<HTMLButtonElement>('#btn-close-drawer');
   const drawer = rootEl.querySelector<HTMLElement>('#mobile-nav-drawer');
@@ -92,4 +92,4 @@ export function bindPnlMobileDrawer(rootEl: HTMLElement): () => void {
   return () => {
     window.removeEventListener('keydown', onKeyDown);
   };
-}
+};

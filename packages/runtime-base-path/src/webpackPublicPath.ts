@@ -19,9 +19,9 @@ declare let __webpack_public_path__: string;
  * IMPORTANT: Call this as the very first statement in your Webpack entry file
  * (`src/index.ts`), then dynamically `import('./bootstrap')`.
  */
-export function setWebpackPublicPath(
+export const setWebpackPublicPath = (
   options: WebpackPublicPathOptions = {},
-): string {
+): string => {
   const packagedApp = isPackagedAppRuntime(options);
   const basePath =
     options.basePath !== undefined
@@ -46,4 +46,4 @@ export function setWebpackPublicPath(
   }
 
   return publicPath;
-}
+};

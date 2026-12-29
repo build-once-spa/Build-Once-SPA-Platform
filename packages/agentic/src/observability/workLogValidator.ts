@@ -39,20 +39,20 @@ const CHECKPOINT_FIELDS = [
   ['**Next:**', /^\*\*Next:\*\*\s+\S/],
 ] as const;
 
-function pushViolation(out: WorkLogViolation[], code: WorkLogViolationCode, message: string, line?: number): void {
+const pushViolation = (out: WorkLogViolation[], code: WorkLogViolationCode, message: string, line?: number): void => {
   out.push({ code, message, ...(line === undefined ? {} : { line }) });
-}
+};
 
-function scanContainerLine(text: string, lineNo: number, box: string, out: WorkLogViolation[], shellFence: boolean): void {
+const scanContainerLine = (text: string, lineNo: number, box: string, out: WorkLogViolation[], shellFence: boolean): void => {
   if (URL_RE.test(text)) pushViolation(out, 'URL_IN_CONTAINER', `Raw URL inside ${box}; place links flush-left instead.`, lineNo);
   if (TOKEN_RE.test(text)) pushViolation(out, 'TOKEN_IN_CONTAINER', `Secret or auth token detected inside ${box}.`, lineNo);
   const segs = box === 'table' ? text.split('|').map((s) => s.trim().replace(/^`+|`+$/g, '')).filter(Boolean) : [text.trim().replace(/^`+|`+$/g, '')];
   if (segs.some((s) => SHELL_CMD_RE.test(s)) || (shellFence && text.trim().length > 0 && !text.trim().startsWith('#'))) {
     pushViolation(out, 'COMMAND_IN_CONTAINER', `Shell command inside ${box}; keep commands out of tables/quotes/boxes.`, lineNo);
   }
-}
+};
 
-function classifyAndScanContainers(lines: readonly string[], out: WorkLogViolation[]): readonly boolean[] {
+const classifyAndScanContainers = (lines: readonly string[], out: WorkLogViolation[]): readonly boolean[] => {
   const isContainer = new Array<boolean>(lines.length).fill(false);
   let fenceChar = '';
   let shellFence = false;
@@ -74,9 +74,9 @@ function classifyAndScanContainers(lines: readonly string[], out: WorkLogViolati
   }
 
   return isContainer;
-}
+};
 
-function validateCheckpoints(lines: readonly string[], isContainer: readonly boolean[], required: boolean, out: WorkLogViolation[]): void {
+const validateCheckpoints = (lines: readonly string[], isContainer: readonly boolean[], required: boolean, out: WorkLogViolation[]): void => {
   const headings = lines.flatMap((line, i) => (!isContainer[i] && /^###\s+Checkpoint\b/i.test(line.trim()) ? [i] : []));
   if (required && headings.length === 0) {
     pushViolation(out, 'MISSING_CHECKPOINT', 'Visible output must include at least one ### Checkpoint #N block.');
@@ -108,9 +108,9 @@ function validateCheckpoints(lines: readonly string[], isContainer: readonly boo
       pushViolation(out, 'BROKEN_CHECKPOINT_FORMAT', `Checkpoint block is missing required field(s): ${missing.join(', ')}.`, lineNo);
     }
   }
-}
+};
 
-function validatePreludeAndPrUrls(lines: readonly string[], isContainer: readonly boolean[], options: WorkLogValidationOptions, out: WorkLogViolation[]): void {
+const validatePreludeAndPrUrls = (lines: readonly string[], isContainer: readonly boolean[], options: WorkLogValidationOptions, out: WorkLogViolation[]): void => {
   if (options.requireRunningPrelude) {
     const findLine = (re: RegExp): number => lines.findIndex((l, i) => !isContainer[i] && re.test(l.trim()));
     const [r, w, n] = [findLine(/^\*\*Running:\*\*\s+\S/), findLine(/^\*\*Why:\*\*\s+\S/), findLine(/^\*\*Next:\*\*\s+\S/)];
@@ -131,14 +131,14 @@ function validatePreludeAndPrUrls(lines: readonly string[], isContainer: readonl
       else pushViolation(out, 'PR_URL_NOT_FLUSH_LEFT', `Expected PR URL "${url}" must appear flush-left outside containers/lists.`, foundIdx + 1);
     }
   }
-}
+};
 
 /** Validates visible agent work-log markdown against `#176` and `#282` formatting invariants. */
-export function validateVisibleWorkLog(markdown: string, options: WorkLogValidationOptions = {}): WorkLogValidationResult {
+export const validateVisibleWorkLog = (markdown: string, options: WorkLogValidationOptions = {}): WorkLogValidationResult => {
   const lines = markdown.split(/\r?\n/);
   const violations: WorkLogViolation[] = [];
   const isContainer = classifyAndScanContainers(lines, violations);
   validatePreludeAndPrUrls(lines, isContainer, options, violations);
   validateCheckpoints(lines, isContainer, options.requireCheckpoint === true, violations);
   return { schemaVersion: '1.0', ok: violations.length === 0, violations };
-}
+};

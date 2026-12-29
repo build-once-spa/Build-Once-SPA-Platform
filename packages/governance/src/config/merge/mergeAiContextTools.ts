@@ -9,10 +9,10 @@ import type {
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
 /** Merges optional `aiContext.install` configuration overrides onto resolved defaults. */
-export function mergeContextInstallConfig(
+export const mergeContextInstallConfig = (
   base: ResolvedAiContextInstallConfig | null,
   override?: AiContextInstallConfig,
-): ResolvedAiContextInstallConfig | null {
+): ResolvedAiContextInstallConfig | null => {
   if (!override) return base;
   const homeDir = override.homeDir ?? base?.homeDir;
   const workspaceDir = override.workspaceDir ?? base?.workspaceDir;
@@ -26,13 +26,13 @@ export function mergeContextInstallConfig(
     pointers: (override.pointers ?? base?.pointers ?? []).map((entry) => ({ ...entry })),
     cleanupPaths: [...(override.cleanupPaths ?? base?.cleanupPaths ?? [])],
   };
-}
+};
 
 /** Merges optional `bundle` settings; omitted fields use base values or documented defaults. */
-export function mergeBundle(
+export const mergeBundle = (
   base: ResolvedGovernanceConfig['aiContext']['bundle'],
   override?: AiContextBundleConfig,
-): ResolvedGovernanceConfig['aiContext']['bundle'] {
+): ResolvedGovernanceConfig['aiContext']['bundle'] => {
   if (!override) return base;
   const sections = override.sections ?? base?.sections ?? [];
 
@@ -45,13 +45,13 @@ export function mergeBundle(
       ...(section.extensions === undefined ? {} : { extensions: [...section.extensions] }),
     })),
   };
-}
+};
 
 /** Merges optional `duplicates` settings; omitted fields use base values or documented defaults. */
-export function mergeDuplicates(
+export const mergeDuplicates = (
   base: ResolvedGovernanceConfig['aiContext']['duplicates'],
   override?: AiContextDuplicatesConfig,
-): ResolvedGovernanceConfig['aiContext']['duplicates'] {
+): ResolvedGovernanceConfig['aiContext']['duplicates'] => {
   if (!override) return base;
   const roots = override.roots ?? base?.roots ?? [];
 
@@ -66,13 +66,13 @@ export function mergeDuplicates(
     })),
     followSymlinks: override.followSymlinks ?? base?.followSymlinks ?? DEFAULT_CONTEXT_DUPLICATES_CONFIG.followSymlinks,
   };
-}
+};
 
 /** Merges optional coverage settings; omitted fields use base values or documented defaults. */
-export function mergeCoverage(
+export const mergeCoverage = (
   base: ResolvedGovernanceConfig['aiContext']['coverage'],
   override?: AiContextCoverageConfig,
-): ResolvedGovernanceConfig['aiContext']['coverage'] {
+): ResolvedGovernanceConfig['aiContext']['coverage'] => {
   if (!override) return base;
   const equivalencePath = override.equivalencePath ?? base?.equivalencePath;
   const tasks = override.tasks ?? base?.tasks;
@@ -95,13 +95,13 @@ export function mergeCoverage(
           },
         }),
   };
-}
+};
 
 /** Merges optional hook validation settings; omitted fields use base values. */
-export function mergeHooks(
+export const mergeHooks = (
   base: ResolvedGovernanceConfig['aiContext']['hooks'],
   override?: AiContextHooksConfig,
-): ResolvedGovernanceConfig['aiContext']['hooks'] {
+): ResolvedGovernanceConfig['aiContext']['hooks'] => {
   if (!override) return base;
   const git = override.git === undefined ? base?.git ?? null : { hooksPath: override.git.hooksPath, files: [...override.git.files] };
   const agents = override.agents === undefined ? base?.agents ?? [] : override.agents.map((agent) => ({
@@ -115,4 +115,4 @@ export function mergeHooks(
   }));
 
   return { git, agents };
-}
+};

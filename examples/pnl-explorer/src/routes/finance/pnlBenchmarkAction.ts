@@ -37,7 +37,7 @@ export interface PnlBenchmarkController {
 }
 
 /** Creates the shared busy/settled controller for `btn-run-benchmark` and `btn-hero-benchmark`. */
-export function createPnlBenchmarkController(options: PnlBenchmarkControllerOptions): PnlBenchmarkController {
+export const createPnlBenchmarkController = (options: PnlBenchmarkControllerOptions): PnlBenchmarkController => {
   let succeeded = false;
   const proofButton = () => options.rootEl.querySelector('#btn-run-benchmark');
   const heroButton = () => options.rootEl.querySelector('#btn-hero-benchmark');
@@ -81,4 +81,4 @@ export function createPnlBenchmarkController(options: PnlBenchmarkControllerOpti
   };
 
   return { run };
-}
+};

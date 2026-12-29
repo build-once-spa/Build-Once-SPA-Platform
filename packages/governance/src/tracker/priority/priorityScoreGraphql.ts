@@ -19,17 +19,17 @@ export const UPDATE_NUMBER_MUTATION =
 export const CLEAR_FIELD_MUTATION =
   'mutation($projectId:ID!,$itemId:ID!,$fieldId:ID!){clearProjectV2ItemFieldValue(input:{projectId:$projectId,itemId:$itemId,fieldId:$fieldId}){projectV2Item{id}}}';
 
-export function resolveGraphqlUrl(options: ReconcilePriorityScoreOptions): string {
+export const resolveGraphqlUrl = (options: ReconcilePriorityScoreOptions): string => {
   if (options.graphqlUrl) return options.graphqlUrl;
   const base = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
   return base.endsWith('/api/v3') ? `${base.slice(0, -3)}/graphql` : `${base}/graphql`;
-}
+};
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function parsePriorityPayload(raw: unknown): PriorityGraphQlPayload {
+const parsePriorityPayload = (raw: unknown): PriorityGraphQlPayload => {
   if (!isRecord(raw)) return {};
 
   const dataObj = isRecord(raw['data']) ? raw['data'] : undefined;
@@ -44,16 +44,16 @@ function parsePriorityPayload(raw: unknown): PriorityGraphQlPayload {
     ...(dataObj ? { data: dataObj satisfies NonNullable<PriorityGraphQlPayload['data']> } : {}),
     ...(errors !== undefined ? { errors } : {}),
   };
-}
+};
 
-export async function graphQl(
+export const graphQl = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   token: string | undefined,
   timeoutMs: number,
   query: string,
   variables: Record<string, unknown>,
-): Promise<{ readonly status: number; readonly payload: PriorityGraphQlPayload }> {
+): Promise<{ readonly status: number; readonly payload: PriorityGraphQlPayload }> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'Content-Type': 'application/json',
@@ -68,13 +68,13 @@ export async function graphQl(
   const text = await res.text();
   const parsed: unknown = text ? JSON.parse(text) : {};
   return { status: res.status, payload: parsePriorityPayload(parsed) };
-}
+};
 
-export function hasErrors(payload: PriorityGraphQlPayload): boolean {
+export const hasErrors = (payload: PriorityGraphQlPayload): boolean => {
   return (payload.errors?.length ?? 0) > 0;
-}
+};
 
-function parseBoardItems(projectId: string, nodes: readonly ProjectItemNode[]): readonly BoardItem[] {
+const parseBoardItems = (projectId: string, nodes: readonly ProjectItemNode[]): readonly BoardItem[] => {
   const items: BoardItem[] = [];
 
   for (const item of nodes) {
@@ -94,15 +94,15 @@ function parseBoardItems(projectId: string, nodes: readonly ProjectItemNode[]): 
     });
   }
   return items;
-}
+};
 
-export async function scanBoard(
+export const scanBoard = async (
   options: ReconcilePriorityScoreOptions,
   fetchImpl: TrackerFetchLike,
   url: string,
   tokens: readonly string[],
   projectId: string,
-): Promise<{ readonly board?: BoardSnapshot; readonly itemsScanned: number }> {
+): Promise<{ readonly board?: BoardSnapshot; readonly itemsScanned: number }> => {
   const timeoutMs = options.timeoutMs ?? 10_000;
 
   for (const token of tokens.length > 0 ? tokens : [undefined]) {
@@ -134,4 +134,4 @@ export async function scanBoard(
     return { board: { projectId, ...(token === undefined ? {} : { token }), fields, items }, itemsScanned: scanned };
   }
   return { itemsScanned: 0 };
-}
+};

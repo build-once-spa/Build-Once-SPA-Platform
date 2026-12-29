@@ -46,7 +46,7 @@ export interface PortalSuiteRunOptions {
 }
 
 /** Runs the 7-probe suite once, re-renders settled state, scrolls, and restores button focus. */
-export function runPortalBoundarySuite(options: PortalSuiteRunOptions): Promise<ActionRunResult<void>> {
+export const runPortalBoundarySuite = (options: PortalSuiteRunOptions): Promise<ActionRunResult<void>> => {
   const { rootEl, state, render, triggerId, scrollSelector } = options;
   const button = (id: string) => (): SuiteElementLike | null => rootEl.querySelector(`#${id}`);
   const idleFor = (id: string): (() => string) => () =>
@@ -88,4 +88,4 @@ export function runPortalBoundarySuite(options: PortalSuiteRunOptions): Promise<
   };
 
   return runActionWithFeedback<void>(runOptions);
-}
+};

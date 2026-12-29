@@ -27,12 +27,12 @@ const row = (layer: string, bytes: number, loaded: ContextLayerRow['loaded']): C
 });
 
 /** Builds the per-layer report from sources and the rendered L0 body size. */
-export function buildContextReport(
+export const buildContextReport = (
   rootDir: string,
   settings: AiContextSettings,
   sources: ContextSources,
   l0Bytes: number,
-): ContextReport {
+): ContextReport => {
   const coreBytes = bytesOf(sources.core);
   const moduleBytes = sources.modules.reduce((sum, m) => sum + bytesOf(m.body), 0);
   const envBytes = sources.environment.reduce((sum, f) => sum + bytesOf(f.text), 0);
@@ -51,10 +51,10 @@ export function buildContextReport(
       row('L4 handoff ledger', handoffBytes, 'never-in-L0'),
     ],
   };
-}
+};
 
 /** Renders the report as aligned plain text. */
-export function formatContextReport(report: ContextReport): string {
+export const formatContextReport = (report: ContextReport): string => {
   const lines = report.rows.map(
     (r) => `  ${r.layer.padEnd(40)} ${String(r.bytes).padStart(7)} B  ~${String(r.estTokens).padStart(5)} tok (estimate)  [${r.loaded}]`,
   );
@@ -65,4 +65,4 @@ export function formatContextReport(report: ContextReport): string {
     ...lines,
     `  Always-loaded L0 total: ${report.l0Bytes} B of ${report.budgetBytes} B budget (${pct}%)`,
   ].join('\n');
-}
+};

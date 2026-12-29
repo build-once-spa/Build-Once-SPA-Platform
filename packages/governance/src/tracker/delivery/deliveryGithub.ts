@@ -21,9 +21,9 @@ import { isTieredLedgerActive, resolveVerificationLedgerUpdate } from './ledgerS
 export type { ApplyDeliveryTransitionOptions, ApplyDeliveryTransitionReport, DeliveryIssueActionResult };
 
 /** Applies a deterministic 5-state delivery lifecycle transition across linked GitHub issues. */
-export async function applyDeliveryTransitionToGithub(
+export const applyDeliveryTransitionToGithub = async (
   options: ApplyDeliveryTransitionOptions,
-): Promise<ApplyDeliveryTransitionReport> {
+): Promise<ApplyDeliveryTransitionReport> => {
   const issueSet = new Set<number>(options.issues ?? []);
   if (options.sourceText) {
     for (const num of extractDeliveryIssueNumbers(options.sourceText)) issueSet.add(num);
@@ -133,4 +133,4 @@ export async function applyDeliveryTransitionToGithub(
     ...(parentRollups && parentRollups.length > 0 ? { parentRollups } : {}),
     ...(boardSync ? { boardSync } : {}),
   };
-}
+};

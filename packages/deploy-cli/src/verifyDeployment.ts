@@ -37,9 +37,9 @@ export interface VerificationReport {
   checks: VerificationCheckResult[];
 }
 
-export async function verifyLiveDeployment(
+export const verifyLiveDeployment = async (
   options: VerifyDeploymentOptions,
-): Promise<VerificationReport> {
+): Promise<VerificationReport> => {
   const parsed = new URL(options.url);
   const normalizedPath = parsed.pathname.endsWith('/')
     ? parsed.pathname
@@ -109,4 +109,4 @@ export async function verifyLiveDeployment(
     ...(manifestOutcome.manifest !== undefined ? { manifest: manifestOutcome.manifest } : {}),
     checks,
   };
-}
+};

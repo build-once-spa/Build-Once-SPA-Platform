@@ -1,7 +1,7 @@
 import type { RouterWindowLike } from './types.ts';
 
 /** Creates a window-like adapter around the browser `window`, preserving live location/history reads. */
-export function createDefaultWindow(): RouterWindowLike | null {
+export const createDefaultWindow = (): RouterWindowLike | null => {
   if (typeof window === 'undefined') return null;
 
   const win = window;
@@ -31,4 +31,4 @@ export function createDefaultWindow(): RouterWindowLike | null {
     addEventListener: (type: string, listener: () => void) => { win.addEventListener(type, listener); },
     removeEventListener: (type: string, listener: () => void) => { win.removeEventListener(type, listener); },
   };
-}
+};

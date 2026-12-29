@@ -7,24 +7,24 @@ import type {
 import { parseRuleRecord } from './contextRuleMerge.ts';
 
 /** Creates an error-severity context finding. */
-export function errorFinding(code: ContextFinding['code'], path: string, message: string): ContextFinding {
+export const errorFinding = (code: ContextFinding['code'], path: string, message: string): ContextFinding => {
   return { code, severity: 'error', path, message };
-}
+};
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function isNonEmptyString(value: unknown): value is string {
+const isNonEmptyString = (value: unknown): value is string => {
   return typeof value === 'string' && value.trim().length > 0;
-}
+};
 
 /** Checks that rule aliases do not collide with rule IDs or each other. */
-export function checkRuleAliases(
+export const checkRuleAliases = (
   records: readonly ContextRuleRecord[],
   path: string,
   findings: ContextFinding[],
-): void {
+): void => {
   const ids = new Set(records.map((record) => record.id));
   const aliasOwners = new Map<string, string>();
   for (const record of records) {
@@ -36,15 +36,15 @@ export function checkRuleAliases(
       aliasOwners.set(alias, record.id);
     }
   }
-}
+};
 
 /** Checks that every registered rule references an existing module and `<!-- rule:... -->` anchor. */
-export function checkRuleAnchors(
+export const checkRuleAnchors = (
   records: readonly ContextRuleRecord[],
   sources: ContextSources,
   path: string,
   findings: ContextFinding[],
-): void {
+): void => {
   for (const record of records) {
     const mod = sources.modules.find((item) => item.name === record.module || `${item.name}.md` === record.module);
     if (!mod) {
@@ -55,15 +55,15 @@ export function checkRuleAnchors(
       findings.push(errorFinding('rule-anchor-missing', path, `Rule "${record.id}" anchor "${record.anchor}" is missing from module "${mod.name}".`));
     }
   }
-}
+};
 
 /** Parses one rule registry JSON source and merges its records into `ruleMap`. */
-export function mergeRegistrySource(
+export const mergeRegistrySource = (
   source: ContextRuleRegistrySource,
   ruleMap: Map<string, ContextRuleRecord>,
   findings: ContextFinding[],
   allowOverride: boolean,
-): { readonly schemaVersion?: string; readonly version?: string } {
+): { readonly schemaVersion?: string; readonly version?: string } => {
   if (source.missing || source.raw === undefined) {
     findings.push(errorFinding('rules-registry-missing', source.path, `Rule registry not found at ${source.path}.`));
     return {};
@@ -99,4 +99,4 @@ export function mergeRegistrySource(
     schemaVersion: isNonEmptyString(parsed['schemaVersion']) ? parsed['schemaVersion'] : '1.0',
     ...(version === undefined ? {} : { version }),
   };
-}
+};

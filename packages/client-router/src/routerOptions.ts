@@ -7,9 +7,9 @@ import type {
 } from './types.ts';
 
 /** Resolves an explicit runtime global or synthesizes a location from SSR base-resolution options. */
-export function resolveEffectiveGlobal<TView extends string>(
+export const resolveEffectiveGlobal = <TView extends string>(
   options: CreateClientRouterOptions<TView>,
-): RouterRuntimeGlobalLike | undefined {
+): RouterRuntimeGlobalLike | undefined => {
   if (options.runtimeGlobal !== undefined) return options.runtimeGlobal;
   if (options.pathname === undefined && options.protocol === undefined) return undefined;
 
@@ -19,13 +19,13 @@ export function resolveEffectiveGlobal<TView extends string>(
       ...(options.protocol !== undefined ? { protocol: options.protocol } : {}),
     },
   };
-}
+};
 
 /** Builds `runtime-base-path` resolution options from router options without leaking undefined keys. */
-export function buildBasePathOptions<TView extends string>(
+export const buildBasePathOptions = <TView extends string>(
   options: CreateClientRouterOptions<TView>,
   runtimeGlobal: RouterRuntimeGlobalLike | undefined,
-): ResolveBasePathOptions {
+): ResolveBasePathOptions => {
   return {
     ...(options.override !== undefined ? { override: options.override } : {}),
     ...(options.mountPatterns !== undefined ? { mountPatterns: options.mountPatterns } : {}),
@@ -35,14 +35,14 @@ export function buildBasePathOptions<TView extends string>(
     ...(options.pathname !== undefined ? { pathname: options.pathname } : {}),
     ...(runtimeGlobal !== undefined ? { runtimeGlobal } : {}),
   };
-}
+};
 
 /** Resolves effective history mode, defaulting packaged protocols to hash routing. */
-export function resolveHistoryMode(
+export const resolveHistoryMode = (
   option: HistoryModeOption | undefined,
   packaged: boolean,
-): HistoryMode {
+): HistoryMode => {
   if (option === 'hash') return 'hash';
   if (option === 'history') return 'history';
   return packaged ? 'hash' : 'history';
-}
+};

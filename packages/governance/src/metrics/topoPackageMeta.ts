@@ -8,11 +8,11 @@ export interface PackageManifestMeta {
   readonly importsMap: Readonly<Record<string, unknown>>;
 }
 
-function isPlainObj(value: unknown): value is Record<string, unknown> {
+const isPlainObj = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function collectExportTargets(value: unknown, out: Set<string>): void {
+const collectExportTargets = (value: unknown, out: Set<string>): void => {
   if (typeof value === 'string') {
     const clean = value.replace(/^\.\//, '');
     out.add(clean);
@@ -26,9 +26,9 @@ function collectExportTargets(value: unknown, out: Set<string>): void {
   if (isPlainObj(value)) {
     for (const child of Object.values(value)) collectExportTargets(child, out);
   }
-}
+};
 
-function readPackageMeta(pkgDir: string): PackageManifestMeta | null {
+const readPackageMeta = (pkgDir: string): PackageManifestMeta | null => {
   const pkgPath = path.join(pkgDir, 'package.json');
   if (!fs.existsSync(pkgPath)) return null;
 
@@ -45,14 +45,14 @@ function readPackageMeta(pkgDir: string): PackageManifestMeta | null {
   } catch {
     return null;
   }
-}
+};
 
 /** Finds and caches nearest owning `package.json` metadata for `absFile`. */
-export function findNearestPackageMeta(
+export const findNearestPackageMeta = (
   absFile: string,
   rootDir: string,
   cache: Map<string, PackageManifestMeta | null>,
-): PackageManifestMeta | null {
+): PackageManifestMeta | null => {
   let cur = path.dirname(absFile);
   const resolvedRoot = path.resolve(rootDir);
 
@@ -69,16 +69,16 @@ export function findNearestPackageMeta(
     cur = path.dirname(cur);
   }
   return null;
-}
+};
 
 /** Resolves relative and `#alias` import specifiers against known repository `.ts` modules. */
-export function resolveTopoImportSpecifier(
+export const resolveTopoImportSpecifier = (
   fromRel: string,
   spec: string,
   rootDir: string,
   knownSet: ReadonlySet<string>,
   pkgMeta: PackageManifestMeta | null,
-): string | null {
+): string | null => {
   let candidateBase: string | null = null;
 
   if (spec.startsWith('.')) {
@@ -108,4 +108,4 @@ export function resolveTopoImportSpecifier(
   const stem = candidateBase.replace(/\.(?:[cm]?js|[cm]?ts)$/, '');
   const hits = [candidateBase, `${stem}.ts`, `${stem}.mts`, `${stem}/index.ts`, `${stem}/index.mts`];
   return hits.find((c) => knownSet.has(c)) ?? null;
-}
+};

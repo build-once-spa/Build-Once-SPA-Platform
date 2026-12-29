@@ -2,7 +2,7 @@ import type * as TsModule from 'typescript';
 import type { ResolvedLintGranularImportsConfig } from '#config/types/encapsulationPolicy.ts';
 import { GRANULAR_CHECK_TAGS, GRANULAR_RULE_ID } from './constants.ts';
 
-function matchesAllowPattern(specifier: string, allowlist: readonly string[]): boolean {
+const matchesAllowPattern = (specifier: string, allowlist: readonly string[]): boolean => {
   for (const pattern of allowlist) {
     if (pattern === specifier) return true;
     const star = pattern.indexOf('*');
@@ -13,15 +13,15 @@ function matchesAllowPattern(specifier: string, allowlist: readonly string[]): b
     if (specifier.startsWith(prefix) && specifier.endsWith(suffix)) return true;
   }
   return false;
-}
+};
 
 /** Flags banned `import * as ns from '<pkg>'` namespace imports and wildcard `export *` / `export type *` re-exports. */
-export function checkNamespaceAndReexportInFile(
+export const checkNamespaceAndReexportInFile = (
   ts: typeof TsModule,
   sf: TsModule.SourceFile,
   relPath: string,
   policy: ResolvedLintGranularImportsConfig,
-): string[] {
+): string[] => {
   const hits: string[] = [];
   const lineOf = (n: TsModule.Node): number => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
 
@@ -68,4 +68,4 @@ export function checkNamespaceAndReexportInFile(
   }
 
   return hits;
-}
+};

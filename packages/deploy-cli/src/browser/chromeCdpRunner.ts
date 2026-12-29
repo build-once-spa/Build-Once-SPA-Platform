@@ -17,13 +17,13 @@ const SYSTEM_CHROME_CANDIDATES = [
 ];
 const MIN_CHROME_STARTUP_TIMEOUT_MS = 30_000;
 
-function getProp(obj: unknown, key: string): unknown {
+const getProp = (obj: unknown, key: string): unknown => {
   if (typeof obj !== 'object' || obj === null) return undefined;
   const hit = Object.entries(obj).find(([k]) => k === key);
   return hit ? hit[1] : undefined;
-}
+};
 
-function findDebuggablePageWsUrl(targetsRaw: unknown): string | undefined {
+const findDebuggablePageWsUrl = (targetsRaw: unknown): string | undefined => {
   if (!Array.isArray(targetsRaw)) return undefined;
   for (const target of targetsRaw) {
     const type = getProp(target, 'type');
@@ -33,14 +33,14 @@ function findDebuggablePageWsUrl(targetsRaw: unknown): string | undefined {
     }
   }
   return undefined;
-}
+};
 
-function extractSmokeEvalValue(evalRes: Record<string, unknown>, fallbackUrl: string): {
+const extractSmokeEvalValue = (evalRes: Record<string, unknown>, fallbackUrl: string): {
   finalUrl: string;
   title: string;
   bodyText: string;
   selectorFound: boolean;
-} {
+} => {
   const val = getProp(evalRes['result'], 'value');
   const finalUrl = getProp(val, 'finalUrl');
   const title = getProp(val, 'title');
@@ -52,19 +52,19 @@ function extractSmokeEvalValue(evalRes: Record<string, unknown>, fallbackUrl: st
     bodyText: typeof bodyText === 'string' ? bodyText : '',
     selectorFound: selectorFound !== false,
   };
-}
+};
 
-export function findSystemChromeExecutable(): string | undefined {
+export const findSystemChromeExecutable = (): string | undefined => {
   const envPath = resolveChromePathEnv();
   if (envPath && fs.existsSync(envPath)) return envPath;
   return SYSTEM_CHROME_CANDIDATES.find((candidate) => fs.existsSync(candidate));
-}
+};
 
 /** Navigates, waits for load + settle, and polls `expectSelector` over an active CDP session. */
-export async function collectCdpSmokeObservation(
+export const collectCdpSmokeObservation = async (
   session: CdpSession,
   input: ResolvedBrowserSmokeInput,
-): Promise<BrowserSmokeObservation> {
+): Promise<BrowserSmokeObservation> => {
   await session.send('Page.enable');
   await session.send('Runtime.enable');
   await session.send('Network.enable');
@@ -110,11 +110,11 @@ export async function collectCdpSmokeObservation(
     pageErrors: session.pageErrors,
     failedResponses: session.failedResponses,
   };
-}
+};
 
-export async function runWithSystemChromeCdp(
+export const runWithSystemChromeCdp = async (
   input: ResolvedBrowserSmokeInput,
-): Promise<BrowserSmokeObservation | undefined> {
+): Promise<BrowserSmokeObservation | undefined> => {
   const chromeBin = findSystemChromeExecutable();
   if (!chromeBin) return undefined;
 
@@ -141,4 +141,4 @@ export async function runWithSystemChromeCdp(
     proc.kill('SIGKILL');
     await fsp.rm(userDataDir, { recursive: true, force: true }).catch(() => undefined);
   }
-}
+};

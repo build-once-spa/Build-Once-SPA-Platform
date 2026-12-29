@@ -21,7 +21,7 @@ export interface ContextHooksReport {
 
 type AgentTarget = ContextHooksSettings['agents'][number];
 
-function validateAgentHook(rootDir: string, target: AgentTarget, name: string, value: unknown, sink: HookProblemSink): void {
+const validateAgentHook = (rootDir: string, target: AgentTarget, name: string, value: unknown, sink: HookProblemSink): void => {
   const label = `${target.harness}/${name}`;
   if (!isHookRecord(value)) {
     sink.checked += 1;
@@ -89,9 +89,9 @@ function validateAgentHook(rootDir: string, target: AgentTarget, name: string, v
       }
     }
   }
-}
+};
 
-function validateAgentTarget(rootDir: string, target: AgentTarget, sink: HookProblemSink): void {
+const validateAgentTarget = (rootDir: string, target: AgentTarget, sink: HookProblemSink): void => {
   const specFull = resolveHookPath(rootDir, target.specFile);
   sink.checked += 1;
   if (!fs.existsSync(specFull) || !fs.statSync(specFull).isFile()) {
@@ -116,17 +116,17 @@ function validateAgentTarget(rootDir: string, target: AgentTarget, sink: HookPro
     if (!(name in parsed)) sink.problems.push(`MISSING agent hook ${target.harness}/${name}`);
   }
   for (const [name, value] of Object.entries(parsed)) validateAgentHook(rootDir, target, name, value, sink);
-}
+};
 
 /** Validates configured git hooks and agent hook specs/scripts without mutating files. */
-export function validateContextHooks(rootDir: string, settings: ContextHooksSettings, options: ContextHooksOptions = {}): ContextHooksReport {
+export const validateContextHooks = (rootDir: string, settings: ContextHooksSettings, options: ContextHooksOptions = {}): ContextHooksReport => {
   const sink: HookProblemSink = { checked: 0, problems: [] };
   if (settings.git !== null) validateGitHooks(rootDir, settings.git, sink, options);
   for (const target of settings.agents) validateAgentTarget(rootDir, target, sink);
   return { ok: sink.problems.length === 0, checked: sink.checked, problems: sink.problems };
-}
+};
 
 /** Formats a hook validation report deterministically (problems then summary). */
-export function formatContextHooksReport(report: ContextHooksReport): string {
+export const formatContextHooksReport = (report: ContextHooksReport): string => {
   return [...report.problems, `hooks: ${report.checked} checks, problems=${report.problems.length}`].join('\n');
-}
+};

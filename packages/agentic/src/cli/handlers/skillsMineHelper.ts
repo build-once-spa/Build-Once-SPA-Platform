@@ -3,26 +3,26 @@ import path from 'node:path';
 import { formatSkillMiningMarkdown, mineConversationSkills } from '#agentic/skills/miner/skillMiner';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
-function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
-function usageErr(message: string): AgenticCliResponse {
+const usageErr = (message: string): AgenticCliResponse => {
   return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
-}
+};
 
-function parseMinOccurrences(raw?: string): number | undefined {
+const parseMinOccurrences = (raw?: string): number | undefined => {
   if (raw === undefined) return undefined;
   const parsed = Number(raw);
   if (!Number.isInteger(parsed) || parsed < 1) {
     throw new Error(`Invalid --min-occurrences value "${raw}". Expected a positive integer.`);
   }
   return parsed;
-}
+};
 
 /** Handles `build-once-agentic skills mine` over local agy and OpenCode session directories. */
-export function handleSkillsMineSubcommand(event: AgenticCliEvent): AgenticCliResponse {
+export const handleSkillsMineSubcommand = (event: AgenticCliEvent): AgenticCliResponse => {
   const agyDirArg = getFlag(event.flags, 'agy-dir');
   const openCodeDirArg = getFlag(event.flags, 'opencode-dir');
   const overlayDirArg = getFlag(event.flags, 'overlay-skills-dir');
@@ -69,4 +69,4 @@ export function handleSkillsMineSubcommand(event: AgenticCliEvent): AgenticCliRe
   } catch (err: unknown) {
     return usageErr(err instanceof Error ? err.message : String(err));
   }
-}
+};

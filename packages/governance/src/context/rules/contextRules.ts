@@ -16,10 +16,10 @@ import {
 import { applyRulePatches } from './contextRuleMerge.ts';
 
 /** Evaluates base + local rule registries and consumer patches against context sources. */
-export function evaluateRuleRegistry(
+export const evaluateRuleRegistry = (
   sources: ContextSources,
   rules?: AiContextSettings['rules'],
-): ContextRuleRegistryEvaluation {
+): ContextRuleRegistryEvaluation => {
   if (rules === undefined) return { registry: null, findings: [] };
   const extendedList = rules.extends ?? [];
   const patchList = rules.patches ?? [];
@@ -55,14 +55,14 @@ export function evaluateRuleRegistry(
   const registry: ContextRuleRegistry = { schemaVersion, ...(meta.version === undefined ? {} : { version: meta.version }), rules: records };
   const failed = findings.some((finding) => finding.severity === 'error');
   return { registry: failed ? null : registry, findings };
-}
+};
 
-function tierRank(tier: ContextRuleTier): number {
+const tierRank = (tier: ContextRuleTier): number => {
   return tier === 'MUST' ? 0 : 1;
-}
+};
 
 /** Renders the deterministic L0 rule digest (symbols + cues + contract) for the configured scope. */
-export function renderRuleDigest(sources: ContextSources, rules?: AiContextSettings['rules']): string {
+export const renderRuleDigest = (sources: ContextSources, rules?: AiContextSettings['rules']): string => {
   if (rules === undefined || !rules.digest.enabled) return '';
   if (rules.registryPath === undefined && (rules.extends?.length ?? 0) === 0 && (rules.patches?.length ?? 0) === 0) return '';
   const { registry } = evaluateRuleRegistry(sources, rules);
@@ -85,4 +85,4 @@ export function renderRuleDigest(sources: ContextSources, rules?: AiContextSetti
     '',
   ];
   return lines.join('\n');
-}
+};

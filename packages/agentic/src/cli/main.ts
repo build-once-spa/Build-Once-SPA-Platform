@@ -2,7 +2,7 @@ import { dispatchAgenticCli } from './router.ts';
 import type { AgenticCliResponse } from './types.ts';
 
 /** Executes `build-once-agentic`, prints output to stdout/stderr, and sets `process.exitCode`. */
-export async function runAgenticCli(argv: readonly string[], cwd = process.cwd()): Promise<AgenticCliResponse> {
+export const runAgenticCli = async (argv: readonly string[], cwd = process.cwd()): Promise<AgenticCliResponse> => {
   const response = await dispatchAgenticCli(argv, { cwd });
 
   if (typeof response.rawText === 'string') {
@@ -24,4 +24,4 @@ export async function runAgenticCli(argv: readonly string[], cwd = process.cwd()
   }
 
   return response;
-}
+};

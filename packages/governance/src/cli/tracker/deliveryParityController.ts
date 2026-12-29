@@ -10,25 +10,25 @@ import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
-function resolveProjectIds(event: GovernanceCliEvent, policy: ResolvedBoardSyncPolicy): readonly string[] {
+const resolveProjectIds = (event: GovernanceCliEvent, policy: ResolvedBoardSyncPolicy): readonly string[] => {
   const fromFlag = getCsvFlag(event.flags, 'project-ids');
   if (fromFlag && fromFlag.length > 0) return fromFlag;
   const fromEnv = (event.services.resolveEnv('GOV_PROJECT_IDS') ?? '')
     .split(',').map((s) => s.trim()).filter(Boolean);
   if (fromEnv.length > 0) return fromEnv;
   return policy.projectIds;
-}
+};
 
-function resolveOwners(event: GovernanceCliEvent, policy: ResolvedBoardSyncPolicy): readonly string[] {
+const resolveOwners = (event: GovernanceCliEvent, policy: ResolvedBoardSyncPolicy): readonly string[] => {
   const fromFlag = getCsvFlag(event.flags, 'owners');
   if (fromFlag && fromFlag.length > 0) return fromFlag;
   const fromEnv = (event.services.resolveEnv('GOV_PROJECT_OWNERS') ?? '')
     .split(',').map((s) => s.trim()).filter(Boolean);
   return fromEnv.length > 0 ? fromEnv : policy.ownerLogins;
-}
+};
 
 /** Handles `build-once-gov reconcile-ticket-status` across configured ProjectV2 boards. */
-export async function handleReconcileTicketStatus(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleReconcileTicketStatus = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const blocked = checkGovernanceKillSwitch(event, 'reconcile-ticket-status');
   if (blocked) return blocked;
 
@@ -95,4 +95,4 @@ export async function handleReconcileTicketStatus(event: GovernanceCliEvent): Pr
     ? `Delivery parity clean across ${report.boardsScanned} board(s) and ${report.issuesScanned} issue(s)`
     : `Delivery parity ${dryRun ? 'dry-run' : 'reconcile'} detected ${report.changesDetected} change(s), applied ${report.changesApplied}`;
   return createGovSuccess(summary, report, 200, rawText);
-}
+};

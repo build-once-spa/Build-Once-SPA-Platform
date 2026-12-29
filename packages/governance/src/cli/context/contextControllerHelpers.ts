@@ -27,11 +27,11 @@ export const withContextExit = (
   exitCode: number,
 ): GovernanceCliResponse => ({ ...response, exitCode });
 
-export async function buildContextStatusReport(
+export const buildContextStatusReport = async (
   event: GovernanceCliEvent,
   rootDir: string,
   loaded: Awaited<ReturnType<GovernanceCliEvent['services']['loadGovernanceConfig']>>,
-): Promise<ContextReport | null> {
+): Promise<ContextReport | null> => {
   const settings = loaded.config.aiContext;
   const sources = loadContextSources(rootDir, settings);
   if (!sources) return null;
@@ -40,23 +40,23 @@ export async function buildContextStatusReport(
   const l0 = Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin, settings.rules)), 'utf8');
 
   return buildContextReport(rootDir, settings, sources, l0);
-}
+};
 
-export function formatContextFindings(
+export const formatContextFindings = (
   findings: readonly { severity: string; code: string; path: string; message: string }[],
-): string {
+): string => {
   if (findings.length === 0) return 'context check: 0 findings, 0 drift.';
 
   return findings.map((f) => `${f.severity.toUpperCase()} ${f.code} ${f.path}: ${f.message}`).join('\n');
-}
+};
 
 /** Handles `build-once-gov context rule resolve <ID>`. */
-export async function handleContextRuleSubcommand(
+export const handleContextRuleSubcommand = async (
   event: GovernanceCliEvent,
   rootDir: string,
   loaded: Awaited<ReturnType<GovernanceCliEvent['services']['loadGovernanceConfig']>>,
   json: boolean,
-): Promise<GovernanceCliResponse> {
+): Promise<GovernanceCliResponse> => {
   const action = event.args?.[1];
   const requestedId = event.args?.[2] ?? getOptionalFlag(event.flags, 'id');
   if (action !== 'resolve' || !requestedId) {
@@ -78,16 +78,16 @@ export async function handleContextRuleSubcommand(
 
   const failed = createGovFailure('Rule Resolve Failed', outcome.message, outcome.statusCode, outcome.data);
   return withContextExit({ ...failed, ...(raw === undefined ? {} : { rawText: raw }), ...DEPRECATION_META }, outcome.exitCode);
-}
+};
 
 /** Handles `build-once-gov context handoff`. */
-export async function handleContextHandoffSubcommand(
+export const handleContextHandoffSubcommand = async (
   event: GovernanceCliEvent,
   rootDir: string,
   loaded: Awaited<ReturnType<GovernanceCliEvent['services']['loadGovernanceConfig']>>,
   dryRun: boolean,
   json: boolean,
-): Promise<GovernanceCliResponse> {
+): Promise<GovernanceCliResponse> => {
   const settings = loaded.config.aiContext;
   const notesFlag = getOptionalFlag(event.flags, 'notes');
   const notesPath = notesFlag ? path.resolve(rootDir, notesFlag) : undefined;
@@ -111,4 +111,4 @@ export async function handleContextHandoffSubcommand(
     200,
     rawText,
   );
-}
+};

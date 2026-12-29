@@ -41,12 +41,12 @@ export interface PreviewHttpResult {
   readonly text: string;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
 /** Finds an existing comment/note ID containing the given sticky marker. */
-export function findMarkedCommentId(rawJson: string, marker: string): number | undefined {
+export const findMarkedCommentId = (rawJson: string, marker: string): number | undefined => {
   const parsed: unknown = JSON.parse(rawJson);
   if (!Array.isArray(parsed)) return undefined;
 
@@ -59,25 +59,25 @@ export function findMarkedCommentId(rawJson: string, marker: string): number | u
     }
   }
   return undefined;
-}
+};
 
 /** Reads a top-level string field from a JSON object payload, returning `''` when absent. */
-export function readStringField(rawJson: string, field: string): string {
+export const readStringField = (rawJson: string, field: string): string => {
   const parsed: unknown = JSON.parse(rawJson);
   if (!isRecord(parsed)) return '';
   const val = parsed[field];
   return typeof val === 'string' ? val : '';
-}
+};
 
 /** Sends a timed HTTP JSON request via injected or global `fetch`. */
-export async function sendPreviewRequest(
+export const sendPreviewRequest = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   method: 'GET' | 'POST' | 'PATCH' | 'PUT',
   headers: Record<string, string>,
   timeoutMs: number,
   body?: unknown,
-): Promise<PreviewHttpResult> {
+): Promise<PreviewHttpResult> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -92,13 +92,13 @@ export async function sendPreviewRequest(
   } finally {
     clearTimeout(timer);
   }
-}
+};
 
 /** Builds GitHub REST headers for preview sync requests. */
-export function buildGithubPreviewHeaders(token?: string): Record<string, string> {
+export const buildGithubPreviewHeaders = (token?: string): Record<string, string> => {
   return {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'build-once-spa-governance',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
-}
+};

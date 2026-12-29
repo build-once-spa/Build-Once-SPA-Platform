@@ -4,9 +4,9 @@ import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
 /** CLI controller provisioning validated GitHub App secrets across orgs and repos. */
-export async function handleSetupAppSecrets(
+export const handleSetupAppSecrets = async (
   event: GovernanceCliEvent,
-): Promise<GovernanceCliResponse> {
+): Promise<GovernanceCliResponse> => {
   const blocked = checkGovernanceKillSwitch(event, 'setup-app-secrets');
   if (blocked) return blocked;
 
@@ -54,4 +54,4 @@ export async function handleSetupAppSecrets(
     const msg = err instanceof Error ? err.message : String(err);
     return createGovFailure('Setup Failed', msg, 400);
   }
-}
+};

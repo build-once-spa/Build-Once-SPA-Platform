@@ -26,7 +26,7 @@ const normalize = (text: string): string => text.toLowerCase().replace(/[*`_#>|]
 const relativePath = (rootDir: string, fullPath: string): string => path.relative(rootDir, fullPath).replace(/\\/g, '/');
 const resolvePath = (rootDir: string, configured: string): string => (path.isAbsolute(configured) ? configured : path.resolve(rootDir, configured));
 
-function walk(rootDir: string, dir: string, extensions: readonly string[], followSymlinks: boolean, visited: Set<string>, files: string[]): void {
+const walk = (rootDir: string, dir: string, extensions: readonly string[], followSymlinks: boolean, visited: Set<string>, files: string[]): void => {
   if (!fs.existsSync(dir)) return;
   const stat = fs.lstatSync(dir);
   if (stat.isSymbolicLink()) {
@@ -43,9 +43,9 @@ function walk(rootDir: string, dir: string, extensions: readonly string[], follo
     if (info.isDirectory()) walk(rootDir, full, extensions, followSymlinks, visited, files);
     else if (info.isFile() && extensions.some((ext) => entry.name.endsWith(ext))) files.push(relativePath(rootDir, full));
   }
-}
+};
 
-function extractItems(file: string, content: string, minWords: number): Item[] {
+const extractItems = (file: string, content: string, minWords: number): Item[] => {
   const items: Item[] = [];
   let inFrontMatter = false;
   let inFence = false;
@@ -69,28 +69,28 @@ function extractItems(file: string, content: string, minWords: number): Item[] {
     if (words.length >= minWords) items.push({ file, line: index + 1, text, tokens: new Set(words), key });
   });
   return items;
-}
+};
 
-function jaccard(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
+const jaccard = (a: ReadonlySet<string>, b: ReadonlySet<string>): number => {
   let shared = 0;
   for (const token of a) if (b.has(token)) shared += 1;
   const union = a.size + b.size - shared;
   return union === 0 ? 0 : shared / union;
-}
+};
 
-function normalizePair(rootDir: string, a: string, b: string): string {
+const normalizePair = (rootDir: string, a: string, b: string): string => {
   return [relativePath(rootDir, resolvePath(rootDir, a)), relativePath(rootDir, resolvePath(rootDir, b))].sort().join('<->');
-}
+};
 
-function validateSettings(settings: ContextDuplicatesSettings): void {
+const validateSettings = (settings: ContextDuplicatesSettings): void => {
   if (!Number.isInteger(settings.minWords) || settings.minWords < 1) throw new RangeError('aiContext.duplicates.minWords must be an integer >= 1.');
   if (!Number.isFinite(settings.jaccardThreshold) || settings.jaccardThreshold < 0 || settings.jaccardThreshold > 1) {
     throw new RangeError('aiContext.duplicates.jaccardThreshold must be between 0 and 1.');
   }
-}
+};
 
 /** Analyzes configured roots for exact and near duplicate content lines without mutating files. */
-export function analyzeContextDuplicates(rootDir: string, settings: ContextDuplicatesSettings): ContextDuplicateReport {
+export const analyzeContextDuplicates = (rootDir: string, settings: ContextDuplicatesSettings): ContextDuplicateReport => {
   validateSettings(settings);
   const files: string[] = [];
   const visited = new Set<string>();
@@ -130,10 +130,10 @@ export function analyzeContextDuplicates(rootDir: string, settings: ContextDupli
     }
   }
   return { ok: activeExact + activeNear === 0, scannedFiles: uniqueFiles.length, items: items.length, exact: activeExact, near: activeNear, ignored, jaccardThreshold: settings.jaccardThreshold, pairs };
-}
+};
 
 /** Formats a duplicate-content report as deterministic plain text (`--verbose` lists pairs). */
-export function formatContextDuplicateReport(report: ContextDuplicateReport, options: { readonly verbose?: boolean } = {}): string {
+export const formatContextDuplicateReport = (report: ContextDuplicateReport, options: { readonly verbose?: boolean } = {}): string => {
   const lines = [`duplicates: files=${report.scannedFiles} items=${report.items} exact=${report.exact} near(>=${report.jaccardThreshold})=${report.near} ignored=${report.ignored}`];
   if (!options.verbose) return lines[0] ?? '';
   for (const pair of report.pairs) {
@@ -144,4 +144,4 @@ export function formatContextDuplicateReport(report: ContextDuplicateReport, opt
     );
   }
   return lines.join('\n');
-}
+};

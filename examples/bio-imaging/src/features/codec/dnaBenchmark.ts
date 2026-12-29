@@ -7,7 +7,7 @@ const ALPHABET = ['A', 'C', 'G', 'T'] as const;
 export const DEFAULT_BENCHMARK_BASES = 100_000;
 
 /** Deterministically generates a clean-room synthetic DNA string of exact `length` using a seeded LCG. */
-export function generateSyntheticGenome(length = DEFAULT_BENCHMARK_BASES, seed = 20260417): string {
+export const generateSyntheticGenome = (length = DEFAULT_BENCHMARK_BASES, seed = 20260417): string => {
   const chars = new Array<string>(length);
   let state = seed >>> 0;
 
@@ -17,9 +17,9 @@ export function generateSyntheticGenome(length = DEFAULT_BENCHMARK_BASES, seed =
   }
 
   return chars.join('');
-}
+};
 
-function countMotifAscii(seq: string, motif: string): number {
+const countMotifAscii = (seq: string, motif: string): number => {
   let count = 0;
   const limit = seq.length - motif.length;
   const m0 = motif.charCodeAt(0);
@@ -37,18 +37,18 @@ function countMotifAscii(seq: string, motif: string): number {
   }
 
   return count;
-}
+};
 
-function encodeMotifBits(motif: string): { readonly pattern: number; readonly mask: number } {
+const encodeMotifBits = (motif: string): { readonly pattern: number; readonly mask: number } => {
   let pattern = 0;
   for (let i = 0; i < motif.length; i += 1) {
     pattern = ((pattern << 2) | baseToTwoBits(motif.charCodeAt(i))) >>> 0;
   }
   const mask = ((1 << (motif.length * 2)) - 1) >>> 0;
   return { pattern, mask };
-}
+};
 
-function countMotifPacked2Bit(bytes: Uint8Array, length: number, motif: string): number {
+const countMotifPacked2Bit = (bytes: Uint8Array, length: number, motif: string): number => {
   const { pattern, mask } = encodeMotifBits(motif);
   const minReadyIndex = motif.length - 1;
   let rolling = 0;
@@ -84,14 +84,14 @@ function countMotifPacked2Bit(bytes: Uint8Array, length: number, motif: string):
   }
 
   return matches;
-}
+};
 
 /** Races naive ASCII string encoding + scan vs. 2-bit packed Uint8Array bitwise scan over 100,000 bases. */
-export function runDna2BitBenchmark(
+export const runDna2BitBenchmark = (
   baseCount = DEFAULT_BENCHMARK_BASES,
   motif = 'GATTACA',
   iterations = 6,
-): Dna2BitBenchmarkResult {
+): Dna2BitBenchmarkResult => {
   const genome = generateSyntheticGenome(baseCount);
   const encoder = new TextEncoder();
   const asciiBytesArr = encoder.encode(genome);
@@ -129,4 +129,4 @@ export function runDna2BitBenchmark(
     roundtripExact,
     crc32Hex,
   };
-}
+};

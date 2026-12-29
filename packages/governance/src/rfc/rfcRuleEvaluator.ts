@@ -16,12 +16,12 @@ export {
 };
 
 /** Evaluates one `file-metric` or `pattern` manifest rule against a single file's contents. */
-export function evaluateNonAstRuleOnFile(
+export const evaluateNonAstRuleOnFile = (
   rule: RfcRuleSpec,
   relPath: string,
   content: string,
   warnOnly: boolean,
-): RfcScoreFinding[] {
+): RfcScoreFinding[] => {
   if (!matchesGlobPatterns(relPath, rule.appliesTo, rule.exclude)) return [];
 
   if (rule.engine === 'file-metric' && rule.metric === 'max-loc' && rule.threshold) {
@@ -102,4 +102,4 @@ export function evaluateNonAstRuleOnFile(
   }
 
   return [];
-}
+};

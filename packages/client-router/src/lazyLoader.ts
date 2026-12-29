@@ -16,10 +16,10 @@ export interface CreateLazyLoaderOptions<TKey extends string> {
  * Creates a cache-backed dynamic module loader keyed by route, view, or feature ID.
  * Deduplicates concurrent `load(key)` calls and clears failed attempts so callers can retry.
  */
-export function createLazyLoader<TKey extends string, TValue>(
+export const createLazyLoader = <TKey extends string, TValue>(
   loaders: Readonly<Record<TKey, () => Promise<TValue>>>,
   options: CreateLazyLoaderOptions<TKey> = {},
-): LazyModuleLoader<TKey, TValue> {
+): LazyModuleLoader<TKey, TValue> => {
   const resolved = new Map<TKey, TValue>();
   const pending = new Map<TKey, Promise<TValue>>();
 
@@ -67,4 +67,4 @@ export function createLazyLoader<TKey extends string, TValue>(
       pending.clear();
     },
   };
-}
+};

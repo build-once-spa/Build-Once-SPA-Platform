@@ -2,7 +2,7 @@ import type { HelixSegment } from './helixGeometry.ts';
 import { FRAG_HELIX, VERT_HELIX } from './helixGeometry.ts';
 
 /** Creates and links the WebGL shader program + vertex buffer for the 3D B-DNA helix. */
-export function createHelixProgram(gl: WebGLRenderingContext): { program: WebGLProgram; vbo: WebGLBuffer } | null {
+export const createHelixProgram = (gl: WebGLRenderingContext): { program: WebGLProgram; vbo: WebGLBuffer } | null => {
   const vs = gl.createShader(gl.VERTEX_SHADER);
   const fs = gl.createShader(gl.FRAGMENT_SHADER);
   if (!vs || !fs) return null;
@@ -25,10 +25,10 @@ export function createHelixProgram(gl: WebGLRenderingContext): { program: WebGLP
   }
 
   return { program, vbo };
-}
+};
 
 /** Uploads helix segment vertices and renders the 3D double helix via WebGL. */
-export function drawHelixWebgl(
+export const drawHelixWebgl = (
   gl: WebGLRenderingContext,
   program: WebGLProgram,
   vbo: WebGLBuffer,
@@ -36,7 +36,7 @@ export function drawHelixWebgl(
   segs: readonly HelixSegment[],
   yaw: number,
   pitch: number,
-): void {
+): void => {
   const verts = new Float32Array(segs.length * 12);
   for (const [i, s] of segs.entries()) {
     const o = i * 12;
@@ -63,4 +63,4 @@ export function drawHelixWebgl(
   gl.uniform1f(gl.getUniformLocation(program, 'u_aspect'), canvas.width / canvas.height);
   gl.drawArrays(gl.LINES, 0, segs.length * 2);
   gl.drawArrays(gl.POINTS, 0, segs.length * 2);
-}
+};

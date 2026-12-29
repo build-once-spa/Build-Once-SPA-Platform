@@ -11,16 +11,16 @@ export interface RawAdvisoryItem {
   readonly fixSuggestion?: string;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
 /** Builds a compact prompt with semantic rubrics and bounded file snippets. */
-export function buildCompactAdvisoryPrompt(
+export const buildCompactAdvisoryPrompt = (
   rules: readonly RfcRuleSpec[],
   rootDir: string,
   files: readonly string[],
-): string {
+): string => {
   const ruleLines = rules.map(
     (r) => `- ${r.id} (${r.rfc} ${r.section}): ${r.rubric ?? r.title}`,
   );
@@ -40,10 +40,10 @@ export function buildCompactAdvisoryPrompt(
     'FILES:',
     ...snippets,
   ].join('\n');
-}
+};
 
 /** Extracts validated advisory finding items from a chat-completion JSON payload. */
-export function extractAdvisoryItems(rawResponse: string): readonly RawAdvisoryItem[] {
+export const extractAdvisoryItems = (rawResponse: string): readonly RawAdvisoryItem[] => {
   const outer: unknown = JSON.parse(rawResponse);
   if (!isRecord(outer) || !Array.isArray(outer['choices'])) return [];
 
@@ -74,4 +74,4 @@ export function extractAdvisoryItems(rawResponse: string): readonly RawAdvisoryI
       ...(fixSuggestion === undefined ? {} : { fixSuggestion }),
     };
   });
-}
+};

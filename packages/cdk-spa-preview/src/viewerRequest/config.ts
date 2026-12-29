@@ -1,27 +1,27 @@
 import type { ViewerRequestFunctionOptions } from './types.ts';
 
-function sanitizeSegment(raw: string, fallback: string): string {
+const sanitizeSegment = (raw: string, fallback: string): string => {
   const cleaned = raw.trim().replace(/^\/+|\/+$/g, '');
   return /^[a-zA-Z0-9_-]+$/.test(cleaned) ? cleaned : fallback;
-}
+};
 
-function normalizeReleasePath(raw: string): string {
+const normalizeReleasePath = (raw: string): string => {
   const cleaned = raw.trim().replace(/^\/+|\/+$/g, '');
   return cleaned ? `/${cleaned}` : '';
-}
+};
 
-function isSubpathList(
+const isSubpathList = (
   value: readonly string[] | ViewerRequestFunctionOptions,
-): value is readonly string[] {
+): value is readonly string[] => {
   return Array.isArray(value);
-}
+};
 
-export function normalizeViewerRequestConfig(
+export const normalizeViewerRequestConfig = (
   input: readonly string[] | ViewerRequestFunctionOptions = [
     'previews',
     'releases',
   ],
-) {
+) => {
   const options: ViewerRequestFunctionOptions = isSubpathList(input)
     ? { subpathRoots: input }
     : input;
@@ -71,4 +71,4 @@ export function normalizeViewerRequestConfig(
       : { enabled: false };
 
   return { roots, accessConfig, canaryConfig };
-}
+};

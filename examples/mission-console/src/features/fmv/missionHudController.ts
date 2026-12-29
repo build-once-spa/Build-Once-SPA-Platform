@@ -17,22 +17,22 @@ export interface MissionHudActions {
   readonly loadFile: (file: File | undefined) => void;
 }
 
-function isEditableEventTarget(target: EventTarget | null): boolean {
+const isEditableEventTarget = (target: EventTarget | null): boolean => {
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName;
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
-}
+};
 
-function isTablistFocus(target: EventTarget | null): boolean {
+const isTablistFocus = (target: EventTarget | null): boolean => {
   return target instanceof HTMLElement && Boolean(target.closest('[role="tablist"]'));
-}
+};
 
 /** Wires auto-hiding HUD (3s idle), fullscreen + double-click, viewport drag-drop, and guarded shortcuts. */
-export function bindMissionHudController(
+export const bindMissionHudController = (
   rootEl: HTMLElement,
   state: MissionConsoleState,
   actions: MissionHudActions,
-): () => void {
+): () => void => {
   const viewport = rootEl.querySelector<HTMLElement>('#fmv-viewport');
   const hud = rootEl.querySelector<HTMLElement>('.fmv-hud');
   const fsBtn = rootEl.querySelector<HTMLButtonElement>('#btn-fs');
@@ -142,4 +142,4 @@ export function bindMissionHudController(
     document.removeEventListener('fullscreenchange', syncFsButton);
     window.removeEventListener('keydown', onKeyDown);
   };
-}
+};

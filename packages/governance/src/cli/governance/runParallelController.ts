@@ -18,7 +18,7 @@ interface MutableParseState {
 
 const VALUE_FLAGS = new Set(['--cwd', '--root', '--concurrency', '--tasks']);
 
-function applyValueFlag(flag: string, val: string, baseCwd: string, state: MutableParseState): string | null {
+const applyValueFlag = (flag: string, val: string, baseCwd: string, state: MutableParseState): string | null => {
   if (flag === '--cwd' || flag === '--root') {
     state.cwd = path.resolve(baseCwd, val);
     return null;
@@ -34,9 +34,9 @@ function applyValueFlag(flag: string, val: string, baseCwd: string, state: Mutab
 
   state.concurrency = n;
   return null;
-}
+};
 
-function applyBooleanFlag(flag: string, state: MutableParseState): string | null {
+const applyBooleanFlag = (flag: string, state: MutableParseState): string | null => {
   if (flag === '--fail-fast') state.failFast = true;
   else if (flag === '--settle') state.failFast = false;
   else if (flag === '--stream') state.stream = true;
@@ -46,9 +46,9 @@ function applyBooleanFlag(flag: string, state: MutableParseState): string | null
   else return `Unknown flag "${flag}" for run-parallel.`;
 
   return null;
-}
+};
 
-function parseParallelArgs(argv: readonly string[], baseCwd: string): MutableParseState & { readonly error?: string } {
+const parseParallelArgs = (argv: readonly string[], baseCwd: string): MutableParseState & { readonly error?: string } => {
   const state: MutableParseState = {
     targets: [],
     cwd: baseCwd,
@@ -87,10 +87,10 @@ function parseParallelArgs(argv: readonly string[], baseCwd: string): MutablePar
   }
 
   return state;
-}
+};
 
 /** Handles `build-once-gov run-parallel <targets...>` with bounded cross-platform concurrency. */
-export async function handleRunParallel(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleRunParallel = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const parsed = parseParallelArgs(event.rawArgs ?? event.args ?? [], event.cwd);
   if (parsed.error) return { ...createGovFailure('Usage Error', parsed.error, 400), exitCode: 2 };
 
@@ -117,4 +117,4 @@ export async function handleRunParallel(event: GovernanceCliEvent): Promise<Gove
     ...createGovFailure('Parallel Tasks Failed', `${report.failed} failed, ${report.cancelled} cancelled.`, 422, report, rawText),
     exitCode: 1,
   };
-}
+};

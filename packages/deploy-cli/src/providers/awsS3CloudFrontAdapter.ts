@@ -9,18 +9,18 @@ import type {
   ProviderCommandStep,
 } from './types.ts';
 
-function cleanSegment(raw: string | undefined, fallback: string): string {
+const cleanSegment = (raw: string | undefined, fallback: string): string => {
   return (raw ?? fallback).trim().replace(/^\/+|\/+$/g, '') || fallback;
-}
+};
 
-function requireBucket(bucketName: string | undefined): string {
+const requireBucket = (bucketName: string | undefined): string => {
   const trimmed = bucketName?.trim();
   if (!trimmed) throw new Error('AWS S3/CloudFront adapter requires a non-empty bucketName.');
   return trimmed;
-}
+};
 
 /** Creates the AWS S3 + CloudFront reference implementation of `HostingProviderAdapter`. */
-export function createAwsS3CloudFrontAdapter(): HostingProviderAdapter {
+export const createAwsS3CloudFrontAdapter = (): HostingProviderAdapter => {
   return {
     provider: 'aws-s3-cloudfront',
 
@@ -103,4 +103,4 @@ export function createAwsS3CloudFrontAdapter(): HostingProviderAdapter {
       };
     },
   };
-}
+};

@@ -18,10 +18,10 @@ const DEFAULT_SECTION_PROMPTS: Readonly<Record<string, string>> = {
 };
 
 /** Renders `.github/PULL_REQUEST_TEMPLATE.md` directly from `changesetPolicy.requiredTemplateSections`. */
-export function renderPrTemplate(
+export const renderPrTemplate = (
   changesetPolicy: ResolvedGovernanceConfig['changesetPolicy'],
   cfg: RepoPrTemplateScaffoldConfig,
-): string {
+): string => {
   const sections = changesetPolicy.requiredTemplateSections;
   const blocks: string[] = [TEMPLATE_HEADER, ''];
 
@@ -43,4 +43,4 @@ export function renderPrTemplate(
   }
 
   return `${blocks.join('\n').trimEnd()}\n`;
-}
+};

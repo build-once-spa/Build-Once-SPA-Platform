@@ -23,7 +23,7 @@ export type {
 };
 
 /** Extracts deduplicated, ascending GitHub issue numbers from `Closes/Fixes/Resolves/Refs #N` text. */
-export function extractDeliveryIssueNumbers(text: string): number[] {
+export const extractDeliveryIssueNumbers = (text: string): number[] => {
   const matches = new Set<number>();
   const regex = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s+#(\d+)\b/gi;
 
@@ -33,19 +33,19 @@ export function extractDeliveryIssueNumbers(text: string): number[] {
   }
 
   return [...matches].sort((a, b) => a - b);
-}
+};
 
 /** Resolves the active `DeliveryState` label from an issue's label list, if any. */
-export function resolveCurrentDeliveryState(
+export const resolveCurrentDeliveryState = (
   labels: readonly string[],
-): DeliveryState | undefined {
+): DeliveryState | undefined => {
   return DELIVERY_STATES.find((state) => labels.includes(state));
-}
+};
 
 /** Pure deterministic 5-state FSM transition planner enforcing single-state label exclusion and tiered floors. */
-export function computeDeliveryTransition(
+export const computeDeliveryTransition = (
   input: DeliveryTransitionInput,
-): DeliveryTransitionPlan {
+): DeliveryTransitionPlan => {
   let verification = input.verificationEvaluation;
   let nextState: DeliveryState;
   let commentBody: string | undefined;
@@ -99,4 +99,4 @@ export function computeDeliveryTransition(
     ...(commentBody === undefined ? {} : { commentBody }),
     ...(verification === undefined ? {} : { verification }),
   };
-}
+};

@@ -3,7 +3,7 @@ import path from 'node:path';
 import type * as TsModule from 'typescript';
 import { pickTargetString, readJsonMap, resolveFileCandidate, toObjectMap } from '#lint/encapsulation/specifierHelpers.ts';
 
-function resolveAnyEntryFile(pkgDir: string, rawTarget: string): string | null {
+const resolveAnyEntryFile = (pkgDir: string, rawTarget: string): string | null => {
   const tsCandidate = resolveFileCandidate(pkgDir, rawTarget);
   if (tsCandidate) return tsCandidate;
 
@@ -13,9 +13,9 @@ function resolveAnyEntryFile(pkgDir: string, rawTarget: string): string | null {
     if (fs.existsSync(guess) && fs.statSync(guess).isFile()) return path.resolve(guess);
   }
   return null;
-}
+};
 
-function resolveLocalReexport(pkgDir: string, fromFile: string, specifier: string): string | null {
+const resolveLocalReexport = (pkgDir: string, fromFile: string, specifier: string): string | null => {
   if (specifier.startsWith('./') || specifier.startsWith('../')) {
     return resolveAnyEntryFile(path.dirname(fromFile), specifier);
   }
@@ -45,9 +45,9 @@ function resolveLocalReexport(pkgDir: string, fromFile: string, specifier: strin
     }
   }
   return null;
-}
+};
 
-function collectDirectStatementExports(ts: typeof TsModule, st: TsModule.Statement, out: Set<string>): void {
+const collectDirectStatementExports = (ts: typeof TsModule, st: TsModule.Statement, out: Set<string>): void => {
   if (ts.isExportAssignment(st)) { out.add('default'); return; }
   if (ts.isExportDeclaration(st) && !st.moduleSpecifier && st.exportClause && ts.isNamedExports(st.exportClause)) {
     for (const el of st.exportClause.elements) out.add(el.name.text);
@@ -66,15 +66,15 @@ function collectDirectStatementExports(ts: typeof TsModule, st: TsModule.Stateme
   ) {
     out.add(st.name.text);
   }
-}
+};
 
-function traverseModuleExports(
+const traverseModuleExports = (
   ts: typeof TsModule,
   pkgDir: string,
   filePath: string,
   visited: Set<string>,
   out: Set<string>,
-): void {
+): void => {
   const canonical = path.resolve(filePath);
   if (visited.has(canonical) || !fs.existsSync(canonical)) return;
   visited.add(canonical);
@@ -95,17 +95,17 @@ function traverseModuleExports(
     const target = resolveLocalReexport(pkgDir, canonical, st.moduleSpecifier.text);
     if (target) traverseModuleExports(ts, pkgDir, target, visited, out);
   }
-}
+};
 
 /** Collects exported runtime and type symbol names exposed by a package entry file (resolving local re-exports). */
-export function collectExportedSymbolsFromEntry(
+export const collectExportedSymbolsFromEntry = (
   ts: typeof TsModule,
   pkgDir: string,
   rawTarget: string,
-): ReadonlySet<string> {
+): ReadonlySet<string> => {
   const entry = resolveAnyEntryFile(pkgDir, rawTarget);
   const symbols = new Set<string>();
   if (!entry) return symbols;
   traverseModuleExports(ts, pkgDir, entry, new Set(), symbols);
   return symbols;
-}
+};

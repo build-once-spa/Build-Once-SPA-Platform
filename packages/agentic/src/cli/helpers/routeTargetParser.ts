@@ -6,7 +6,7 @@ import {
   toObjEntries,
 } from './routeInputParsers.ts';
 
-function parseCostClass(val: unknown): CostClass | undefined {
+const parseCostClass = (val: unknown): CostClass | undefined => {
   switch (val) {
     case 'C0_LOCAL_FREE':
     case 'C1_HOSTED_FREE':
@@ -16,14 +16,14 @@ function parseCostClass(val: unknown): CostClass | undefined {
     default:
       return undefined;
   }
-}
+};
 
-export function parseStringList(val: unknown): string[] | undefined {
+export const parseStringList = (val: unknown): string[] | undefined => {
   if (!Array.isArray(val)) return undefined;
   return val.filter((item): item is string => typeof item === 'string');
-}
+};
 
-export function parseTargetSpec(raw: unknown): AgentTargetSpec | null {
+export const parseTargetSpec = (raw: unknown): AgentTargetSpec | null => {
   const m = toObjEntries(raw);
   if (!m) return null;
 
@@ -68,4 +68,4 @@ export function parseTargetSpec(raw: unknown): AgentTargetSpec | null {
     adOrTrainingFunded, offlineCapable, maxContextBytes, capabilityScore, marginalUsdPerMtok, cliHint,
     ...(blockedRegions ? { blockedRegions } : {}),
   };
-}
+};

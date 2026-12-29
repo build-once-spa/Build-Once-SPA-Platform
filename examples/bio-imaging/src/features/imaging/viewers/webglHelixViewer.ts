@@ -10,11 +10,11 @@ export interface HelixViewerHandle {
 }
 
 /** Mounts an interactive 3D B-DNA double helix (drag-to-orbit, reduced-motion aware, WebGL + 2D fallback). */
-export function mountDnaHelixViewer(
+export const mountDnaHelixViewer = (
   canvas: HTMLCanvasElement | null,
   initialDna: string,
   initialCodonIndex: number,
-): HelixViewerHandle {
+): HelixViewerHandle => {
   if (!canvas) {
     return { backend: 'canvas-2d', setSequence: () => {}, dispose: () => {} };
   }
@@ -90,4 +90,4 @@ export function mountDnaHelixViewer(
       }
     },
   };
-}
+};

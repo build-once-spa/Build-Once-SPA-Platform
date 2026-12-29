@@ -1,12 +1,12 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import type { ParallelRunnerOptions, ParallelTaskResult, ResolvedParallelTask } from './types.ts';
 
-function defaultStreamWriter(label: string, stream: 'stdout' | 'stderr', line: string): void {
+const defaultStreamWriter = (label: string, stream: 'stdout' | 'stderr', line: string): void => {
   const target = stream === 'stderr' ? process.stderr : process.stdout;
   target.write(`[${label}] ${line}\n`);
-}
+};
 
-function flushLines(pending: string, chunk: Buffer, onLine?: (line: string) => void): string {
+const flushLines = (pending: string, chunk: Buffer, onLine?: (line: string) => void): string => {
   const combined = pending + chunk.toString('utf8');
   if (!onLine) return combined;
 
@@ -15,10 +15,10 @@ function flushLines(pending: string, chunk: Buffer, onLine?: (line: string) => v
   for (const part of parts) onLine(part);
 
   return remainder;
-}
+};
 
 /** Terminates an active child process cleanly with SIGTERM followed by SIGKILL fallback. */
-export function terminateChild(child: ChildProcess): void {
+export const terminateChild = (child: ChildProcess): void => {
   if (child.exitCode !== null || child.killed) return;
 
   try {
@@ -38,15 +38,15 @@ export function terminateChild(child: ChildProcess): void {
   }, 250);
 
   timer.unref();
-}
+};
 
-function attachTaskListeners(
+const attachTaskListeners = (
   task: ResolvedParallelTask,
   child: ChildProcess,
   activeChildren: Set<ChildProcess>,
   options: ParallelRunnerOptions,
   resolve: (result: ParallelTaskResult) => void,
-): void {
+): void => {
   const startedAt = Date.now();
   const writer = options.stream ? (options.onStreamLine ?? defaultStreamWriter) : undefined;
   let stdout = '';
@@ -77,17 +77,17 @@ function attachTaskListeners(
 
   child.once('error', (err) => finalize(null, null, err));
   child.once('close', (code, sig) => finalize(code, sig));
-}
+};
 
 /** Spawns a single parallel task with shell=false and captures its output and lifecycle result. */
-export function runOneTask(
+export const runOneTask = (
   task: ResolvedParallelTask,
   activeChildren: Set<ChildProcess>,
   options: ParallelRunnerOptions,
-): Promise<ParallelTaskResult> {
+): Promise<ParallelTaskResult> => {
   return new Promise((resolve) => {
     const child = spawn(task.command, [...task.args], { cwd: task.cwd, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
     activeChildren.add(child);
     attachTaskListeners(task, child, activeChildren, options, resolve);
   });
-}
+};

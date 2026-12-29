@@ -11,10 +11,10 @@ import type {
 export const escapePnlHtml = escapeHtml;
 
 /** Formats signed USD amounts with tabular-nums precision. */
-export function formatUsd(val: number): string {
+export const formatUsd = (val: number): string => {
   const sign = val >= 0 ? '+' : '-';
   return `${sign}$${Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
+};
 
 const GRID_COLUMNS: ReadonlyArray<{ readonly key: PnlSortKey; readonly label: string }> = [
   { key: 'tickId', label: 'Tick' },
@@ -29,10 +29,10 @@ const GRID_COLUMNS: ReadonlyArray<{ readonly key: PnlSortKey; readonly label: st
 ];
 
 /** Renders the Desk-level hierarchy cards filtered by active Region & Asset Class. */
-export function renderDeskPivotCards(
+export const renderDeskPivotCards = (
   desks: ReadonlyArray<HierarchyDeskSummary>,
   filter: PnlFilterState,
-): string {
+): string => {
   const visible = desks.filter(
     (d) =>
       (filter.region === 'ALL' || d.desk.region === filter.region) &&
@@ -54,10 +54,10 @@ export function renderDeskPivotCards(
           </button>`;
       }).join('')}
     </div>`;
-}
+};
 
 /** Renders the sticky sortable header + empty virtualized scroll container hydrated by pnlVirtualGrid.ts. */
-export function renderVirtualGridShell(filter: PnlFilterState): string {
+export const renderVirtualGridShell = (filter: PnlFilterState): string => {
   return `
     <div class="vgrid-shell" role="grid" aria-label="Virtualized 50,000-Row Multi-Region PnL Grid">
       <div class="vgrid-inner">
@@ -75,10 +75,10 @@ export function renderVirtualGridShell(filter: PnlFilterState): string {
         </div>
       </div>
     </div>`;
-}
+};
 
 /** Renders the Synchronized Intraday Cumulative PnL & Probabilistic Forecast Calibration section. */
-export function renderChartsSection(agg: PnlAggregationResult, chartMode: ChartViewMode): string {
+export const renderChartsSection = (agg: PnlAggregationResult, chartMode: ChartViewMode): string => {
   const showPnl = chartMode === 'split' || chartMode === 'pnl';
   const showCal = chartMode === 'split' || chartMode === 'calibration';
 
@@ -123,4 +123,4 @@ export function renderChartsSection(agg: PnlAggregationResult, chartMode: ChartV
           </div>` : ''}
       </div>
     </section>`;
-}
+};

@@ -23,7 +23,7 @@ export type { LocalEdgeServerOptions };
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_FIXTURE_ROOT = path.join(__dirname, 'fixture');
 
-export function createLocalEdgeServer(options: LocalEdgeServerOptions = {}): http.Server {
+export const createLocalEdgeServer = (options: LocalEdgeServerOptions = {}): http.Server => {
   const stableRoot = path.resolve(
     options.stableRoot ?? path.join(DEFAULT_FIXTURE_ROOT, 'stable'),
   );
@@ -112,9 +112,9 @@ export function createLocalEdgeServer(options: LocalEdgeServerOptions = {}): htt
       res.end(`Internal Error: ${err instanceof Error ? err.message : String(err)}`);
     }
   });
-}
+};
 
-export function startLocalEdgeCli(argv: readonly string[] = process.argv.slice(2)): void {
+export const startLocalEdgeCli = (argv: readonly string[] = process.argv.slice(2)): void => {
   const cli = parseCliArgs(argv);
   const serverOptions: LocalEdgeServerOptions = {
     ...(cli.dist ? { stableRoot: cli.dist, previewRoot: cli.dist } : {}),
@@ -129,7 +129,7 @@ export function startLocalEdgeCli(argv: readonly string[] = process.argv.slice(2
   createLocalEdgeServer(serverOptions).listen(cli.port, '127.0.0.1', () => {
     printStartupBanner(cli);
   });
-}
+};
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   startLocalEdgeCli();

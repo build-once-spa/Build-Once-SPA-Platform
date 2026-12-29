@@ -3,7 +3,7 @@ import type * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import type * as s3 from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
 
-export function createSpaCfnOutputs(
+export const createSpaCfnOutputs = (
   scope: Construct,
   {
     bucket,
@@ -14,7 +14,7 @@ export function createSpaCfnOutputs(
     distribution: cloudfront.Distribution;
     siteUrl: string;
   },
-): void {
+): void => {
   new cdk.CfnOutput(scope, 'BucketName', {
     value: bucket.bucketName,
     description: 'Private S3 bucket hosting build-once SPA artifacts and PR previews',
@@ -34,4 +34,4 @@ export function createSpaCfnOutputs(
     value: siteUrl,
     description: 'Primary HTTPS endpoint for the SPA distribution',
   });
-}
+};

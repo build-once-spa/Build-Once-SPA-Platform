@@ -6,13 +6,13 @@ import {
 } from './routeInputParsers.ts';
 import { parseStringList, parseTargetSpec } from './routeTargetParser.ts';
 
-function parseFreedomInput(val: unknown): FreedomInput | undefined {
+const parseFreedomInput = (val: unknown): FreedomInput | undefined => {
   if (typeof val === 'number') return val;
   if (typeof val === 'string') return parseFreedomTier(val) ?? undefined;
   return undefined;
-}
+};
 
-function parseOverride(raw: unknown): RoutingPolicyOverride | null {
+const parseOverride = (raw: unknown): RoutingPolicyOverride | null => {
   const m = toObjEntries(raw);
   const matchMap = toObjEntries(m?.get('match'));
   if (!m || !matchMap) return null;
@@ -47,9 +47,9 @@ function parseOverride(raw: unknown): RoutingPolicyOverride | null {
     ...(disabledTargetIds ? { disabledTargetIds } : {}),
     ...(typeof allowCopilotPrivateRepo === 'boolean' ? { allowCopilotPrivateRepo } : {}),
   };
-}
+};
 
-export function parseRoutingPolicy(raw: unknown): RoutingPolicy | undefined {
+export const parseRoutingPolicy = (raw: unknown): RoutingPolicy | undefined => {
   const m = toObjEntries(raw);
   if (!m) return undefined;
 
@@ -82,4 +82,4 @@ export function parseRoutingPolicy(raw: unknown): RoutingPolicy | undefined {
     ...(typeof allowCopilotPrivateRepo === 'boolean' ? { allowCopilotPrivateRepo } : {}),
     ...(overrides ? { overrides } : {}),
   };
-}
+};

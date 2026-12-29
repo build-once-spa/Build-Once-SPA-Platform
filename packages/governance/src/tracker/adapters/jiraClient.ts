@@ -13,16 +13,16 @@ export interface RawJiraIssue {
   readonly subtasks: readonly RawJiraIssue[];
 }
 
-export function assertJiraRef(ref: WorkItemRef): KeyedWorkItemRef {
+export const assertJiraRef = (ref: WorkItemRef): KeyedWorkItemRef => {
   if (ref.provider !== 'jira') throw new Error(`Jira adapter expects provider "jira", received "${ref.provider}".`);
   return ref;
-}
+};
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function parseJiraStatus(raw: unknown): JiraStatusShape | undefined {
+const parseJiraStatus = (raw: unknown): JiraStatusShape | undefined => {
   if (!isRecord(raw)) return undefined;
   const cat = isRecord(raw['statusCategory']) ? raw['statusCategory'] : undefined;
   const catKey = cat && typeof cat['key'] === 'string' ? cat['key'] : undefined;
@@ -31,10 +31,10 @@ function parseJiraStatus(raw: unknown): JiraStatusShape | undefined {
     ...(name === undefined ? {} : { name }),
     ...(catKey === undefined ? {} : { statusCategory: { key: catKey } }),
   };
-}
+};
 
 /** Parses an untrusted Jira issue JSON object into a normalized `RawJiraIssue`. */
-export function parseRawJiraIssue(raw: unknown): RawJiraIssue | null {
+export const parseRawJiraIssue = (raw: unknown): RawJiraIssue | null => {
   if (!isRecord(raw) || typeof raw['key'] !== 'string') return null;
 
   const fields = isRecord(raw['fields']) ? raw['fields'] : {};
@@ -59,10 +59,10 @@ export function parseRawJiraIssue(raw: unknown): RawJiraIssue | null {
     ...(parentKey === undefined ? {} : { parentKey }),
     subtasks,
   };
-}
+};
 
 /** Converts a normalized `RawJiraIssue` into a `WorkItemNode`. */
-export function toJiraNode(raw: RawJiraIssue, baseUrl: string): WorkItemNode {
+export const toJiraNode = (raw: RawJiraIssue, baseUrl: string): WorkItemNode => {
   const deliveryState = resolveCurrentDeliveryState(raw.labels);
   return {
     ref: { provider: 'jira', key: raw.key, projectKey: raw.key.split('-')[0] ?? raw.key },
@@ -72,18 +72,18 @@ export function toJiraNode(raw: RawJiraIssue, baseUrl: string): WorkItemNode {
     ...(deliveryState === undefined ? {} : { deliveryState }),
     url: `${baseUrl}/browse/${raw.key}`,
   };
-}
+};
 
 /** Extracts comment entries `(id, body)` from a Jira comment list response. */
-export function parseJiraComments(raw: unknown): readonly { readonly id: string; readonly body: string }[] {
+export const parseJiraComments = (raw: unknown): readonly { readonly id: string; readonly body: string }[] => {
   if (!isRecord(raw) || !Array.isArray(raw['comments'])) return [];
   return raw['comments']
     .filter((c): c is Record<string, unknown> => isRecord(c) && typeof c['id'] === 'string')
     .map((c) => ({ id: String(c['id']), body: adfToText(c['body']) }));
-}
+};
 
 /** Extracts Jira transition descriptors from a `/transitions` response. */
-export function parseJiraTransitions(raw: unknown): readonly { readonly id: string; readonly to?: JiraStatusShape }[] {
+export const parseJiraTransitions = (raw: unknown): readonly { readonly id: string; readonly to?: JiraStatusShape }[] => {
   if (!isRecord(raw) || !Array.isArray(raw['transitions'])) return [];
   return raw['transitions']
     .filter((t): t is Record<string, unknown> => isRecord(t) && typeof t['id'] === 'string')
@@ -91,21 +91,21 @@ export function parseJiraTransitions(raw: unknown): readonly { readonly id: stri
       const to = parseJiraStatus(t['to']);
       return { id: String(t['id']), ...(to === undefined ? {} : { to }) };
     });
-}
+};
 
 /** Extracts issue items from a Jira `/search/jql` response. */
-export function parseJiraSearchIssues(raw: unknown): readonly RawJiraIssue[] {
+export const parseJiraSearchIssues = (raw: unknown): readonly RawJiraIssue[] => {
   if (!isRecord(raw) || !Array.isArray(raw['issues'])) return [];
   return raw['issues'].map(parseRawJiraIssue).filter((i): i is RawJiraIssue => i !== null);
-}
+};
 
 /** Creates an authenticated Jira Cloud REST v3 request helper. */
-export function createJiraRequester(
+export const createJiraRequester = (
   baseUrl: string,
   authHeader: string | undefined,
   timeoutMs: number,
   fetchImpl: TrackerFetchLike,
-): (method: string, endpointPath: string, body?: Record<string, unknown>) => Promise<unknown> {
+): (method: string, endpointPath: string, body?: Record<string, unknown>) => Promise<unknown> => {
   return async (method, endpointPath, body) => {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (authHeader) headers['Authorization'] = authHeader;
@@ -123,4 +123,4 @@ export function createJiraRequester(
     const parsed: unknown = text ? JSON.parse(text) : null;
     return parsed;
   };
-}
+};

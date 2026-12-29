@@ -6,7 +6,7 @@ import type { SarifIngestOptions } from './types.ts';
 
 const DEFAULT_SARIF_DOC_URL = 'https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html';
 
-function normalizeArtifactUri(rawUri: string | undefined, rootDir?: string): string {
+const normalizeArtifactUri = (rawUri: string | undefined, rootDir?: string): string => {
   if (!rawUri) return 'unknown';
 
   const cleaned = rawUri.replace(/^file:\/\//i, '').replace(/\\/g, '/');
@@ -15,13 +15,13 @@ function normalizeArtifactUri(rawUri: string | undefined, rootDir?: string): str
   }
 
   return path.relative(rootDir, cleaned).replace(/\\/g, '/');
-}
+};
 
-function classifySarifLevel(
+const classifySarifLevel = (
   level: string | undefined,
   defaultWeight: number,
   warnOnly: boolean,
-): { readonly tier: RfcRuleTier; readonly blocking: boolean; readonly penalty: number } {
+): { readonly tier: RfcRuleTier; readonly blocking: boolean; readonly penalty: number } => {
   const norm = (level ?? 'warning').toLowerCase();
   if (norm === 'error') {
     return { tier: 'MUST', blocking: !warnOnly, penalty: defaultWeight };
@@ -32,13 +32,13 @@ function classifySarifLevel(
   }
 
   return { tier: 'SHOULD', blocking: false, penalty: Math.min(defaultWeight, 4) };
-}
+};
 
 /** Parses standard SARIF 2.1.0 JSON output from mypy, pyright, ruff, roslyn, clang-tidy, cppcheck, or eslint. */
-export function parseExternalSarif(
+export const parseExternalSarif = (
   sarifJson: string | Record<string, unknown>,
   options: SarifIngestOptions = {},
-): readonly RfcScoreFinding[] {
+): readonly RfcScoreFinding[] => {
   const parsed: unknown = typeof sarifJson === 'string' ? JSON.parse(sarifJson) : sarifJson;
   const runs = parseSarifRuns(parsed);
 
@@ -85,14 +85,14 @@ export function parseExternalSarif(
   }
 
   return findings;
-}
+};
 
 /** Reads and parses one or more external SARIF 2.1.0 files relative to `rootDir`. */
-export function loadExternalSarifFiles(
+export const loadExternalSarifFiles = (
   rootDir: string,
   sarifPaths: readonly string[],
   options: Omit<SarifIngestOptions, 'rootDir'> = {},
-): readonly RfcScoreFinding[] {
+): readonly RfcScoreFinding[] => {
   const findings: RfcScoreFinding[] = [];
 
   for (const rawPath of sarifPaths) {
@@ -106,4 +106,4 @@ export function loadExternalSarifFiles(
   }
 
   return findings;
-}
+};

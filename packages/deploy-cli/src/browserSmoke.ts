@@ -13,10 +13,10 @@ export type {
   BrowserSmokeReport, BrowserSmokeRunner, ResolvedBrowserSmokeInput,
 };
 
-function evaluateBrowserChecks(
+const evaluateBrowserChecks = (
   observation: BrowserSmokeObservation,
   options: BrowserSmokeOptions,
-): VerificationCheckResult[] {
+): VerificationCheckResult[] => {
   const ignoreFavicon404 = options.ignoreFavicon404 !== false;
   const ignorePatterns = (options.ignoreUrlPatterns ?? [])
     .map((pattern) => pattern.trim())
@@ -76,7 +76,7 @@ function evaluateBrowserChecks(
       detail: domDetail,
     },
   ];
-}
+};
 
 /**
  * Executes a headless Chromium smoke check against a deployed SPA view (or local edge
@@ -86,9 +86,9 @@ function evaluateBrowserChecks(
  * Uses Playwright when installed (`playwright` / `playwright-core`) and automatically
  * falls back to system Chrome/Chromium over Chrome DevTools Protocol (zero npm deps).
  */
-export async function verifyBrowserSmoke(
+export const verifyBrowserSmoke = async (
   options: BrowserSmokeOptions,
-): Promise<BrowserSmokeReport> {
+): Promise<BrowserSmokeReport> => {
   const parsed = new URL(options.url);
   if (options.previewToken && !parsed.searchParams.has('preview_token')) {
     parsed.searchParams.set('preview_token', options.previewToken);
@@ -138,4 +138,4 @@ export async function verifyBrowserSmoke(
     finalUrl: observation.finalUrl,
     checks,
   };
-}
+};

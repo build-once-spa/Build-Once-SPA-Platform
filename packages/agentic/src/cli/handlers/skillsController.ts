@@ -8,26 +8,26 @@ import { handleSkillsMineSubcommand } from './skillsMineHelper.ts';
 
 const SUBCOMMANDS = ['list', 'doctor', 'sync', 'bootstrap', 'expose', 'mine', 'install', 'check'] as const;
 
-function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
-function usageErr(message: string): AgenticCliResponse {
+const usageErr = (message: string): AgenticCliResponse => {
   return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
-}
+};
 
-function parseSkillsCsv(raw?: string): readonly string[] | undefined {
+const parseSkillsCsv = (raw?: string): readonly string[] | undefined => {
   if (raw === undefined) return undefined;
   const items = raw.split(',').map((s) => s.trim()).filter(Boolean);
   return items.length > 0 ? items : undefined;
-}
+};
 
 const formatExposeReport = (r: SkillExposeReport, compact: boolean): string =>
   r.targets.map((t) => `${t.harness} (${t.scope}/${t.mode}): ok=${t.ok} exposed=${t.exposed.length} upToDate=${t.upToDate.length} drifted=${t.drifted.length} pruned=${t.pruned.length} skipped=${t.skipped.length}`).join(compact ? ' | ' : '\n');
 
 /** Handles `build-once-agentic skills <list|doctor|sync|bootstrap|expose|mine> [flags]`. */
-export async function handleAgenticSkills(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+export const handleAgenticSkills = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const sub = event.args?.[0];
   if (!sub || !SUBCOMMANDS.some((item) => item === sub)) return usageErr('Usage: build-once-agentic skills <list|doctor|sync|bootstrap|expose|mine> [flags]');
   if (sub === 'mine') return handleSkillsMineSubcommand(event);
@@ -63,4 +63,4 @@ export async function handleAgenticSkills(event: AgenticCliEvent): Promise<Agent
     if (err instanceof ProtectedHarnessSettingsError) return { statusCode: 403, ok: false, exitCode: 3, body: { code: 403, type: 'PROTECTED_HARNESS_SETTINGS', message: err.message } };
     return usageErr(err instanceof Error ? err.message : String(err));
   }
-}
+};

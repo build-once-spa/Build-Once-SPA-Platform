@@ -37,7 +37,7 @@ import {
 } from '../features/imaging/index.ts';
 
 /** Boots the clean-room WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench at `/bio/`. */
-export function mountBioWorkbench(rootEl: HTMLElement | null): void {
+export const mountBioWorkbench = (rootEl: HTMLElement | null): void => {
   if (!rootEl) return;
 
   ensureHeadStylesheet('bio-imaging-styles', BIO_IMAGING_STYLES);
@@ -143,4 +143,4 @@ export function mountBioWorkbench(rootEl: HTMLElement | null): void {
 
   render();
   loadBioLiveProof(rootEl, realBasePath, (proof) => { networkProof = proof; }, (sha) => { versionSha = sha; });
-}
+};

@@ -9,12 +9,12 @@ export interface ExemptionUse {
 }
 
 /** Audits one merged pull request for ticket references and exemption justification. */
-export function auditMergedPrForDrift(
+export const auditMergedPrForDrift = (
   slug: string,
   pr: PullRequestRecord,
   ticketPolicy: ResolvedGovernanceConfig['prPolicy']['ticketPolicy'],
   exemptions: ExemptionUse[],
-): DriftAnomaly | null {
+): DriftAnomaly | null => {
   const refs = [
     ...pr.linkedIssueRefs,
     ...extractClosingTicketRefs(pr.body, ticketPolicy.closingKeywords, ticketPolicy.allowCrossRepo),
@@ -48,14 +48,14 @@ export function auditMergedPrForDrift(
     url: pr.url,
     detail: `Merged PR carries exemption label(s) ${exemptionLabels.join(', ')} without a Refs #<N> reference or explicit justification.`,
   };
-}
+};
 
 /** Emits a `REPEATED_TICKET_EXEMPTION` anomaly when exemption count hits threshold. */
-export function buildRepeatedExemptionAnomaly(
+export const buildRepeatedExemptionAnomaly = (
   slug: string,
   exemptions: readonly ExemptionUse[],
   driftPolicy: ResolvedGovernanceConfig['ticketSync']['driftAudit'],
-): DriftAnomaly | null {
+): DriftAnomaly | null => {
   const threshold = driftPolicy.repeatExemptionThreshold;
   if (threshold <= 0 || exemptions.length < threshold) return null;
 
@@ -72,10 +72,10 @@ export function buildRepeatedExemptionAnomaly(
     url: first.record.url,
     detail: `${exemptions.length} merged PRs used ticket-exemption labels (${labels}) within ${driftPolicy.lookbackDays}d (threshold ${threshold}): ${prNumbers}.`,
   };
-}
+};
 
 /** Formats a `DriftAuditReport` as concise Markdown suitable for CI summaries or weekly digests. */
-export function formatDriftAuditMarkdown(report: DriftAuditReport): string {
+export const formatDriftAuditMarkdown = (report: DriftAuditReport): string => {
   const icon = report.ok ? '✅' : '⚠️';
   const lines = [
     `## ${icon} Ticket Drift Audit (${report.anomalies.length} anomalies across ${report.reposAudited.length} repos)`,
@@ -95,4 +95,4 @@ export function formatDriftAuditMarkdown(report: DriftAuditReport): string {
   }
 
   return lines.join('\n');
-}
+};

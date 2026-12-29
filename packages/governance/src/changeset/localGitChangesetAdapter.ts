@@ -17,7 +17,7 @@ export interface LocalGitChangesetAdapterOptions {
 const defaultGitRunner: GitRunner = (args, cwd) =>
   execFileSync('git', [...args], { cwd, encoding: 'utf8' });
 
-function parseDiffPatchesByFile(rawDiff: string): Map<string, string> {
+const parseDiffPatchesByFile = (rawDiff: string): Map<string, string> => {
   const patches = new Map<string, string>();
   const sections = rawDiff.split(/^diff --git /m).slice(1);
 
@@ -28,12 +28,12 @@ function parseDiffPatchesByFile(rawDiff: string): Map<string, string> {
   }
 
   return patches;
-}
+};
 
 /** Creates a `ChangesetProviderAdapter` backed by local `git diff` between two refs. */
-export function createLocalGitChangesetAdapter(
+export const createLocalGitChangesetAdapter = (
   options: LocalGitChangesetAdapterOptions,
-): ChangesetProviderAdapter {
+): ChangesetProviderAdapter => {
   const runGit = options.runGit ?? defaultGitRunner;
 
   return {
@@ -77,4 +77,4 @@ export function createLocalGitChangesetAdapter(
       };
     },
   };
-}
+};

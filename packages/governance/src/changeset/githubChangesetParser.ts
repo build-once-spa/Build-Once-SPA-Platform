@@ -17,22 +17,22 @@ export interface RawGitHubFile {
   readonly patch?: string;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function strField(obj: Record<string, unknown>, key: string): string | undefined {
+const strField = (obj: Record<string, unknown>, key: string): string | undefined => {
   return typeof obj[key] === 'string' ? obj[key] : undefined;
-}
+};
 
-function parseRefField(raw: unknown): { readonly ref?: string } | undefined {
+const parseRefField = (raw: unknown): { readonly ref?: string } | undefined => {
   if (!isRecord(raw)) return undefined;
   const ref = strField(raw, 'ref');
   return ref === undefined ? {} : { ref };
-}
+};
 
 /** Parses an untrusted GitHub pull request JSON payload into `RawGitHubPr`. */
-export function parseGitHubPr(raw: unknown): RawGitHubPr {
+export const parseGitHubPr = (raw: unknown): RawGitHubPr => {
   if (!isRecord(raw)) return {};
 
   const title = strField(raw, 'title');
@@ -58,10 +58,10 @@ export function parseGitHubPr(raw: unknown): RawGitHubPr {
     ...(baseObj === undefined ? {} : { base: baseObj }),
     ...(labels === undefined ? {} : { labels }),
   };
-}
+};
 
 /** Parses an untrusted GitHub PR files JSON array into `RawGitHubFile[]`. */
-export function parseGitHubFiles(raw: unknown): readonly RawGitHubFile[] {
+export const parseGitHubFiles = (raw: unknown): readonly RawGitHubFile[] => {
   if (!Array.isArray(raw)) return [];
   return raw.filter(isRecord).map((f) => {
     const filename = strField(f, 'filename');
@@ -76,4 +76,4 @@ export function parseGitHubFiles(raw: unknown): readonly RawGitHubFile[] {
       ...(patch === undefined ? {} : { patch }),
     };
   });
-}
+};

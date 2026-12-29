@@ -21,7 +21,7 @@ export interface PublishCliResponse {
   readonly rawText?: string;
 }
 
-function parseFlags(argv: ReadonlyArray<string>): Record<string, string | boolean> {
+const parseFlags = (argv: ReadonlyArray<string>): Record<string, string | boolean> => {
   const flags: Record<string, string | boolean> = {};
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i] ?? '';
@@ -36,17 +36,17 @@ function parseFlags(argv: ReadonlyArray<string>): Record<string, string | boolea
     }
   }
   return flags;
-}
+};
 
-function getStringFlag(flags: Record<string, string | boolean>, key: string): string | undefined {
+const getStringFlag = (flags: Record<string, string | boolean>, key: string): string | undefined => {
   const val = flags[key];
   return typeof val === 'string' ? val : undefined;
-}
+};
 
-export async function dispatchPublishCliCommand(
+export const dispatchPublishCliCommand = async (
   argv: ReadonlyArray<string>,
   context: { cwd?: string; fetchImpl?: FetchLike; runner?: CommandRunner } = {},
-): Promise<PublishCliResponse> {
+): Promise<PublishCliResponse> => {
   const command = argv[0] || 'help';
   const flags = parseFlags(argv.slice(1));
   const cwd = context.cwd ?? process.cwd();
@@ -142,4 +142,4 @@ export async function dispatchPublishCliCommand(
     rawText: helpText,
     body: { code: isHelp ? 200 : 400, type: isHelp ? 'CLI_HELP' : 'UNKNOWN_COMMAND', message: isHelp ? 'CLI usage' : `Unknown command: ${command}` },
   };
-}
+};

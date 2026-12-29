@@ -1,26 +1,26 @@
 import crypto from 'node:crypto';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 
-function toBase64Url(input: Buffer | string): string {
+const toBase64Url = (input: Buffer | string): string => {
   return Buffer.from(input).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-}
+};
 
 /** Normalizes literal `\n` escape sequences into real PEM newlines when loaded from env vars. */
-export function normalizePrivateKeyPem(raw: string): string {
+export const normalizePrivateKeyPem = (raw: string): string => {
   const trimmed = raw.trim();
   if (trimmed.includes('\\n') && !trimmed.includes('\n')) {
     return trimmed.replace(/\\n/g, '\n').trim();
   }
 
   return trimmed;
-}
+};
 
 /** Signs a short-lived RS256 GitHub App JWT (`<= 9 min`) using Node's built-in `node:crypto`. */
-export function createGitHubAppJwt(
+export const createGitHubAppJwt = (
   appId: string,
   privateKeyPem: string,
   nowSec = Math.floor(Date.now() / 1000),
-): string {
+): string => {
   const trimmedId = appId.trim();
   const pem = normalizePrivateKeyPem(privateKeyPem);
   if (!trimmedId) throw new Error('GitHub App ID (or Client ID) is required.');
@@ -39,17 +39,17 @@ export function createGitHubAppJwt(
   const signature = crypto.createSign('RSA-SHA256').update(signingInput).end().sign(pem);
 
   return `${signingInput}.${toBase64Url(signature)}`;
-}
+};
 
 /** Sends a signed GitHub App API request and returns parsed JSON as `unknown`. */
-export async function requestAppJson(
+export const requestAppJson = async (
   fetchImpl: TrackerFetchLike,
   baseUrl: string,
   timeoutMs: number,
   method: string,
   endpointPath: string,
   jwt: string,
-): Promise<unknown> {
+): Promise<unknown> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -73,4 +73,4 @@ export async function requestAppJson(
   } finally {
     clearTimeout(timer);
   }
-}
+};

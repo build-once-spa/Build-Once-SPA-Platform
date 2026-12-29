@@ -2,7 +2,7 @@ import { findLayoutInspectorPreset } from '@openwebclient/ui-chrome/inspector';
 import type { DisplayDeviceContext, DisplayLayoutMode } from '../display-matrix/index.ts';
 import type { DevicePresetSpec, DogfoodDrawerState, RolePerspectiveId } from './types.ts';
 
-function buildDogfoodPreset(
+const buildDogfoodPreset = (
   id: string,
   inspectorId: string,
   label: string,
@@ -10,7 +10,7 @@ function buildDogfoodPreset(
   fallbackHeight: number,
   deviceContext: DisplayDeviceContext,
   expectedMode: DisplayLayoutMode,
-): DevicePresetSpec {
+): DevicePresetSpec => {
   const inspector = findLayoutInspectorPreset(inspectorId);
   return Object.freeze({
     id,
@@ -20,7 +20,7 @@ function buildDogfoodPreset(
     deviceContext: Object.freeze(deviceContext),
     expectedMode,
   });
-}
+};
 
 /** Canonical DeviceContext presets backed by `@openwebclient/ui-chrome` inspector dimensions across mobile, tablet, desktop, wide, and Smart TV. */
 export const DOGFOOD_DEVICE_PRESETS: ReadonlyArray<DevicePresetSpec> = Object.freeze([
@@ -32,7 +32,7 @@ export const DOGFOOD_DEVICE_PRESETS: ReadonlyArray<DevicePresetSpec> = Object.fr
 ]);
 
 /** Creates a calm closed-by-default initial state for the 4-Control Layout Dogfooding Drawer. */
-export function createInitialDogfoodState(): DogfoodDrawerState {
+export const createInitialDogfoodState = (): DogfoodDrawerState => {
   return {
     isOpen: false,
     activePresetId: null,
@@ -40,10 +40,10 @@ export function createInitialDogfoodState(): DogfoodDrawerState {
     simHeight: 720,
     sweepResult: null,
   };
-}
+};
 
 /** Validates an untrusted role tab identifier into a canonical `RolePerspectiveId`. */
-export function parseRolePerspectiveId(raw: string | undefined): RolePerspectiveId | null {
+export const parseRolePerspectiveId = (raw: string | undefined): RolePerspectiveId | null => {
   switch (raw) {
     case 'designer':
     case 'staff':
@@ -55,4 +55,4 @@ export function parseRolePerspectiveId(raw: string | undefined): RolePerspective
     default:
       return null;
   }
-}
+};

@@ -8,11 +8,11 @@ export interface ReleasePlanResult {
   manifestUrl?: string;
 }
 
-function buildEntrypointCopySteps(
+const buildEntrypointCopySteps = (
   distDir: string,
   s3Target: string,
   label: string,
-): AwsCommandStep[] {
+): AwsCommandStep[] => {
   return [
     {
       description: `${label} index.html to ${s3Target}/index.html (300s cache)`,
@@ -43,9 +43,9 @@ function buildEntrypointCopySteps(
       ],
     },
   ];
-}
+};
 
-export function buildReleaseSteps({
+export const buildReleaseSteps = ({
   distDir,
   bucket,
   releasePrefix,
@@ -57,7 +57,7 @@ export function buildReleaseSteps({
   releasePrefix: string;
   releaseId?: string;
   cleanSiteUrl?: string;
-}): ReleasePlanResult {
+}): ReleasePlanResult => {
   const cleanReleaseId = releaseId?.trim();
   if (!cleanReleaseId) {
     throw new Error('Release mode requires a non-empty releaseId.');
@@ -108,4 +108,4 @@ export function buildReleaseSteps({
     invalidationPaths: ['/index.html', '/version.json'],
     ...(cleanSiteUrl ? { targetUrl: `${cleanSiteUrl}/`, manifestUrl: `${cleanSiteUrl}/version.json` } : {}),
   };
-}
+};

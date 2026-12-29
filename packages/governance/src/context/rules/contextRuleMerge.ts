@@ -6,27 +6,27 @@ import type {
   ContextRuleTier,
 } from '../types.ts';
 
-function errorFinding(code: ContextFinding['code'], path: string, message: string): ContextFinding {
+const errorFinding = (code: ContextFinding['code'], path: string, message: string): ContextFinding => {
   return { code, severity: 'error', path, message };
-}
+};
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function isNonEmptyString(value: unknown): value is string {
+const isNonEmptyString = (value: unknown): value is string => {
   return typeof value === 'string' && value.trim().length > 0;
-}
+};
 
-function isRuleScope(value: unknown): value is ContextRuleScope {
+const isRuleScope = (value: unknown): value is ContextRuleScope => {
   return value === 'global' || value === 'workspace' || value === 'org';
-}
+};
 
-function isRuleTier(value: unknown): value is ContextRuleTier {
+const isRuleTier = (value: unknown): value is ContextRuleTier => {
   return value === 'MUST' || value === 'SHOULD';
-}
+};
 
-function readStringArray(value: unknown): readonly string[] | null {
+const readStringArray = (value: unknown): readonly string[] | null => {
   if (!Array.isArray(value)) return null;
   const out: string[] = [];
   for (const item of value) {
@@ -34,10 +34,10 @@ function readStringArray(value: unknown): readonly string[] | null {
     out.push(item);
   }
   return out;
-}
+};
 
 /** Validates and normalizes a single raw rule object into a `ContextRuleRecord`. */
-export function parseRuleRecord(value: unknown, path: string, findings: ContextFinding[]): ContextRuleRecord | null {
+export const parseRuleRecord = (value: unknown, path: string, findings: ContextFinding[]): ContextRuleRecord | null => {
   if (!isRecord(value)) {
     findings.push(errorFinding('rule-invalid-field', path, 'Registry rule entry must be an object.'));
     return null;
@@ -57,14 +57,14 @@ export function parseRuleRecord(value: unknown, path: string, findings: ContextF
   }
 
   return { id, scope, tier, title, cues: cueList, module: moduleName, anchor, ...(aliasList.length === 0 ? {} : { aliases: aliasList }) };
-}
+};
 
 /** Applies consumer-injectable `add`, `override`, and `disable` patches over a merged rule map. */
-export function applyRulePatches(
+export const applyRulePatches = (
   ruleMap: Map<string, ContextRuleRecord>,
   patches: readonly ContextRulePatch[],
   findings: ContextFinding[],
-): void {
+): void => {
   const patchPath = 'aiContext.rules.patches';
 
   for (const patch of patches) {
@@ -93,4 +93,4 @@ export function applyRulePatches(
     const updated = parseRuleRecord({ ...existing, ...patch.changes, id: existing.id }, patchPath, findings);
     if (updated !== null) ruleMap.set(existing.id, updated);
   }
-}
+};

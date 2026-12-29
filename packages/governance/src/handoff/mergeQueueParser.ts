@@ -23,7 +23,7 @@ const LINK = /\[[^\]]+\]\((https?:\/\/[^)\s]+)\)/;
 const TARGET_URL = /\/(?:pull|issues)\/\d+(?:$|[?#])/;
 
 /** Extracts the `Merge Queue` section heading and body up to the next peer/higher heading. */
-export function extractQueueBlock(markdown: string): QueueBlock | null {
+export const extractQueueBlock = (markdown: string): QueueBlock | null => {
   const lines = markdown.split('\n');
   const startIndex = lines.findIndex((line) => MERGE_QUEUE_HEADING.test(line));
   if (startIndex < 0) return null;
@@ -38,10 +38,10 @@ export function extractQueueBlock(markdown: string): QueueBlock | null {
   }
 
   return { heading: lines[startIndex] ?? '', body: body.join('\n') };
-}
+};
 
 /** Parses numbered queue items and extracts linked PR/issue URLs. */
-export function parseQueueItems(body: string): QueueItem[] {
+export const parseQueueItems = (body: string): QueueItem[] => {
   const raw: MutableQueueItem[] = [];
   let current: MutableQueueItem | null = null;
 
@@ -67,4 +67,4 @@ export function parseQueueItems(body: string): QueueItem[] {
       ...(url !== undefined && TARGET_URL.test(url) ? { linkedTarget: url } : {}),
     };
   });
-}
+};

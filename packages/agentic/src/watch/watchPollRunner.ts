@@ -20,7 +20,7 @@ export interface WatchOutcome {
   readonly pollCount?: number;
 }
 
-export async function runAdaptivePollLoop(options: WatchChecksOptions): Promise<WatchOutcome> {
+export const runAdaptivePollLoop = async (options: WatchChecksOptions): Promise<WatchOutcome> => {
   const { repo, pr, failFast, runner } = options;
   const cfg = resolveAdaptivePollConfig(options.pollConfig);
   const now = options.now ?? (() => Date.now());
@@ -51,9 +51,9 @@ export async function runAdaptivePollLoop(options: WatchChecksOptions): Promise<
 
     await sleep(computeAdaptivePollDelayMs(Math.max(0, now() - startedAt), pendingCount, cfg));
   }
-}
+};
 
-export async function runBlockingWatch(options: WatchChecksOptions): Promise<WatchOutcome> {
+export const runBlockingWatch = async (options: WatchChecksOptions): Promise<WatchOutcome> => {
   const { repo, pr, failFast, runner } = options;
   const watchArgs = ['pr', 'checks', String(pr), '-R', repo, '--watch'];
   if (failFast) watchArgs.push('--fail-fast');
@@ -71,4 +71,4 @@ export async function runBlockingWatch(options: WatchChecksOptions): Promise<Wat
     stderr: watchRes.stderr,
     exitCode: watchRes.exitCode,
   };
-}
+};

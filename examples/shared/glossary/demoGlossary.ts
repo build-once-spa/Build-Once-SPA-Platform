@@ -17,9 +17,9 @@ export interface DemoGlossaryInput {
 }
 
 /** Converts a readonly array of plain-English glossary items into an `@openwebclient/ui-chrome` dictionary. */
-export function buildGlossaryDictionary(
+export const buildGlossaryDictionary = (
   items: ReadonlyArray<DemoGlossaryInput>,
-): GlossaryDictionary {
+): GlossaryDictionary => {
   const dict: Record<string, GlossaryEntry> = {};
   for (const item of items) {
     const key = normalizeGlossaryKey(item.term);
@@ -32,7 +32,7 @@ export function buildGlossaryDictionary(
     });
   }
   return Object.freeze(dict);
-}
+};
 
 /** Clinical Portal glossary covering Build-Once SPA, Row-Prefix ABAC, and private cloud residency terms. */
 export const CLINICAL_GLOSSARY: GlossaryDictionary = buildGlossaryDictionary([
@@ -65,19 +65,19 @@ export const BIO_GLOSSARY: GlossaryDictionary = buildGlossaryDictionary([
 ]);
 
 /** Registers the `<sbc-glossary-term>` custom element once in browser environments. */
-export function ensureGlossaryElementsRegistered(): void {
+export const ensureGlossaryElementsRegistered = (): void => {
   if (typeof customElements === 'undefined') return;
   if (!customElements.get('sbc-glossary-term')) {
     customElements.define('sbc-glossary-term', SbcGlossaryTerm);
   }
-}
+};
 
 /** Renders a collapsed-by-default bottom expandable glossary panel (`RFC-005 §4.2`). */
-export function renderDemoGlossaryPanel(
+export const renderDemoGlossaryPanel = (
   dict: GlossaryDictionary,
   title: string,
   subtitle: string,
-): string {
+): string => {
   const entries = Object.values(dict);
   return `
     <details class="panel glossary-panel" id="demo-glossary" data-glossary-skip="true" aria-label="${escapeHtml(title)}">
@@ -108,10 +108,10 @@ export function renderDemoGlossaryPanel(
           .join('')}
       </div>
     </details>`;
-}
+};
 
 /** Auto-annotates prose with anti-jitter `<sbc-glossary-term>` tooltips after every render (`RFC-005 §4.2`). */
-export function attachDemoGlossary(rootEl: HTMLElement, dict: GlossaryDictionary): number {
+export const attachDemoGlossary = (rootEl: HTMLElement, dict: GlossaryDictionary): number => {
   ensureGlossaryElementsRegistered();
   const mainEl = rootEl.querySelector<HTMLElement>('main') ?? rootEl;
   return bindGlossaryTooltips(mainEl, dict, {
@@ -120,4 +120,4 @@ export function attachDemoGlossary(rootEl: HTMLElement, dict: GlossaryDictionary
     hoverCloseDelayMs: 140,
     excludeSelector: '.diff-code, .kv-val, code, pre, [role="status"], [aria-live]',
   });
-}
+};

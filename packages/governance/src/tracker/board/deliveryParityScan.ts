@@ -3,12 +3,12 @@ import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts'
 import { graphQl, PARITY_QUERY } from './deliveryParityGraphql.ts';
 
 /** Builds deduplicated token candidates from explicit/fallback tokens and per-owner App installation tokens. */
-export async function resolveProjectBoardTokens(options: {
+export const resolveProjectBoardTokens = async (options: {
   readonly token?: string;
   readonly fallbackToken?: string;
   readonly getToken?: GitHubTokenProvider;
   readonly ownerLogins?: readonly string[];
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const tokens: string[] = [];
   if (options.fallbackToken) tokens.push(options.fallbackToken);
 
@@ -23,9 +23,9 @@ export async function resolveProjectBoardTokens(options: {
   }
   if (options.token) tokens.push(options.token);
   return [...new Set(tokens)];
-}
+};
 
-function collectItems(records: Map<string, IssueRecord>, projectId: string, node: ProjectParityNode, token?: string): number {
+const collectItems = (records: Map<string, IssueRecord>, projectId: string, node: ProjectParityNode, token?: string): number => {
   const field = node.field;
   if (!field?.id) return 0;
   const options = new Map<string, string>();
@@ -61,17 +61,17 @@ function collectItems(records: Map<string, IssueRecord>, projectId: string, node
     records.set(key, record);
   }
   return scanned;
-}
+};
 
 /** Scans configured ProjectV2 boards via GraphQL and aggregates issues + card references. */
-export async function scanProjects(
+export const scanProjects = async (
   options: ReconcileDeliveryParityOptions,
   fetchImpl: TrackerFetchLike,
   url: string,
   tokens: readonly string[],
   projectIds: readonly string[],
   targetProjects: readonly string[],
-): Promise<{ readonly records: Map<string, IssueRecord>; readonly boardsScanned: number; readonly itemsScanned: number; readonly denied: readonly string[] }> {
+): Promise<{ readonly records: Map<string, IssueRecord>; readonly boardsScanned: number; readonly itemsScanned: number; readonly denied: readonly string[] }> => {
   const timeoutMs = options.timeoutMs ?? 10_000;
   const records = new Map<string, IssueRecord>();
   const denied: string[] = [];
@@ -108,4 +108,4 @@ export async function scanProjects(
     if (!done) denied.push(projectId);
   }
   return { records, boardsScanned, itemsScanned, denied };
-}
+};

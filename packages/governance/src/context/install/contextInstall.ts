@@ -8,7 +8,7 @@ import type {
   ContextInstallReport,
 } from './types.ts';
 
-function listFiles(dir: string, base = dir): readonly string[] {
+const listFiles = (dir: string, base = dir): readonly string[] => {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .flatMap((entry) => {
@@ -16,15 +16,15 @@ function listFiles(dir: string, base = dir): readonly string[] {
       return statSync(full).isDirectory() ? listFiles(full, base) : [relative(base, full)];
     })
     .sort();
-}
+};
 
-function compareFile(
+const compareFile = (
   from: string,
   to: string,
   drift: ContextInstallDrift[],
   missingKind: ContextInstallDriftKind,
   staleKind: ContextInstallDriftKind,
-): number {
+): number => {
   if (!existsSync(from)) {
     drift.push({ kind: 'canonical-source-missing', path: from });
     return 1;
@@ -38,10 +38,10 @@ function compareFile(
   }
 
   return 1;
-}
+};
 
 /** Computes deterministic installed-state drift for files, directories, and pointers without mutations. */
-export function computeContextInstallDrift(plan: ContextInstallPlan): ContextInstallReport {
+export const computeContextInstallDrift = (plan: ContextInstallPlan): ContextInstallReport => {
   const drift: ContextInstallDrift[] = [];
   let checked = 0;
 
@@ -69,13 +69,13 @@ export function computeContextInstallDrift(plan: ContextInstallPlan): ContextIns
   }
 
   return { ok: drift.length === 0, checked, drift };
-}
+};
 
 /** Applies an install plan (or reports actions only when `dryRun`); skips unchanged file copies. */
-export function applyContextInstallPlan(
+export const applyContextInstallPlan = (
   plan: ContextInstallPlan,
   options: { readonly dryRun?: boolean; readonly log?: (action: string) => void } = {},
-): ContextInstallApplyResult {
+): ContextInstallApplyResult => {
   const actions: string[] = [];
   let written = 0;
   let skipped = 0;
@@ -132,4 +132,4 @@ export function applyContextInstallPlan(
   }
 
   return { actions, written, skipped };
-}
+};

@@ -2,7 +2,7 @@
  * Extracts `modulepreload` link hrefs and relative `./*.js` entry module script
  * sources from Vite-emitted HTML so `transformAppShellHtml` can emit preloads.
  */
-export function extractModulePreloadHrefs(html: string): string[] {
+export const extractModulePreloadHrefs = (html: string): string[] => {
   const hrefs: string[] = [];
 
   for (const match of html.matchAll(/<link\b[^>]*\brel=["']modulepreload["'][^>]*\bhref=["']([^"']+)["'][^>]*>/gi)) {
@@ -13,13 +13,13 @@ export function extractModulePreloadHrefs(html: string): string[] {
   }
 
   return hrefs;
-}
+};
 
 /**
  * Rewrites static `./*.js` module scripts, `./*.css` stylesheets, and `./*.js`
  * `modulepreload` links to resolve dynamically via `window.<resolverName>(relPath)`.
  */
-export function rewriteStaticPreloadTags(html: string, resolverName: string): string {
+export const rewriteStaticPreloadTags = (html: string, resolverName: string): string => {
   const withScripts = html.replace(
     /<script\b[^>]*\btype=["']module["'][^>]*\bsrc=["']\.\/([^"']+\.js)["'][^>]*><\/script>/gi,
     (_match, relPath: string) =>
@@ -37,4 +37,4 @@ export function rewriteStaticPreloadTags(html: string, resolverName: string): st
     (_match, relPath: string) =>
       `<script>(function(){var l=document.createElement('link');l.rel='modulepreload';l.href=window.${resolverName}(${JSON.stringify(relPath)});document.head.appendChild(l);})();</script>`,
   );
-}
+};

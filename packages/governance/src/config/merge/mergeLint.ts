@@ -16,15 +16,15 @@ import {
   mergeSpaSrcTopologyConfig,
 } from './mergeStructurePolicies.ts';
 
-function dedupeStrings(base: readonly string[], override?: readonly string[]): readonly string[] {
+const dedupeStrings = (base: readonly string[], override?: readonly string[]): readonly string[] => {
   if (!override) return base;
   return [...new Set([...base, ...override])];
-}
+};
 
-function mergeStructureConfig(
+const mergeStructureConfig = (
   base: ResolvedGovernanceConfig['lint']['structure'],
   override?: LintStructureConfig,
-): ResolvedGovernanceConfig['lint']['structure'] {
+): ResolvedGovernanceConfig['lint']['structure'] => {
   if (!override) return base;
 
   return {
@@ -84,13 +84,13 @@ function mergeStructureConfig(
     allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
     allowedDirs: dedupeStrings(base.allowedDirs, override.allowedDirs),
   };
-}
+};
 
 /** Merges parameterized AST lint and sibling-path hygiene configuration blocks. */
-export function mergeLintConfig(
+export const mergeLintConfig = (
   base: ResolvedGovernanceConfig['lint'],
   override?: GovernanceConfig['lint'],
-): ResolvedGovernanceConfig['lint'] {
+): ResolvedGovernanceConfig['lint'] => {
   if (!override) return base;
 
   return {
@@ -115,4 +115,4 @@ export function mergeLintConfig(
     placement: mergePlacementConfig(base.placement, override.placement),
     structure: mergeStructureConfig(base.structure, override.structure),
   };
-}
+};

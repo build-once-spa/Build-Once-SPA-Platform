@@ -14,12 +14,12 @@ import type {
 
 const DEFAULT_CONTEXT_BYTES_REQUIRED = 16_384;
 
-function scoreCandidate(
+const scoreCandidate = (
   candidate: AgentTargetSpec,
   task: TaskProfile,
   pool: PoolQuotaStatus | undefined,
   effective: EffectiveRoutingPolicy,
-): number {
+): number => {
   const remainingPct = pool?.remainingPct ?? 100;
   let costUtility: number;
 
@@ -37,14 +37,14 @@ function scoreCandidate(
     effective.freedomWeight * candidate.freedomScore +
     preferredBonus
   );
-}
+};
 
-function buildOptimizationAdvisory(
+const buildOptimizationAdvisory = (
   selected: AgentTargetSpec,
   task: TaskProfile,
   poolState: QuotaPoolSnapshot,
   effective: EffectiveRoutingPolicy,
-): OptimizationAdvisory | null {
+): OptimizationAdvisory | null => {
   if (!task.currentTargetId || task.currentTargetId === selected.id) return null;
   const current = effective.targets.find((t) => t.id === task.currentTargetId);
   if (!current) return null;
@@ -69,7 +69,7 @@ function buildOptimizationAdvisory(
   }
 
   return null;
-}
+};
 
 /**
  * Pure deterministic multi-tool agent router (`#61`).
@@ -78,11 +78,11 @@ function buildOptimizationAdvisory(
  * open-source harnesses, and local open-weight runtimes—it never authorizes bypassing
  * sandbox, authentication, CAPTCHA, or `RFC-004 §3.2` privacy/legal rules.
  */
-export function resolveAgentTarget(
+export const resolveAgentTarget = (
   task: TaskProfile,
   poolState: QuotaPoolSnapshot = { pools: {} },
   policy?: RoutingPolicy,
-): ResolvedAgentRoute {
+): ResolvedAgentRoute => {
   const effective = resolveEffectivePolicy(policy, task);
   const nowMs = toTimestampMs(poolState.now) ?? Date.now();
   const rejected: RejectedCandidateReason[] = [];
@@ -132,4 +132,4 @@ export function resolveAgentTarget(
     optimizationAdvisory,
     rejected,
   };
-}
+};

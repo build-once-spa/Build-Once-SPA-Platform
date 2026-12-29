@@ -17,7 +17,7 @@ const API_SECTION_RE = /^#{1,6}\s+.*(?:api|exports?|reference|public\s+symbols?|
 const shouldSkipDir = (name: string, skipDirs: ReadonlySet<string>): boolean =>
   skipDirs.has(name) || name === 'node_modules' || name === 'dist' || name.startsWith('dist-');
 
-function collectMarkdownUnderDir(dir: string, skipDirs: ReadonlySet<string>, out: string[] = []): string[] {
+const collectMarkdownUnderDir = (dir: string, skipDirs: ReadonlySet<string>, out: string[] = []): string[] => {
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return out;
 
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -27,9 +27,9 @@ function collectMarkdownUnderDir(dir: string, skipDirs: ReadonlySet<string>, out
     else if (entry.name.endsWith('.md')) out.push(full);
   }
   return out;
-}
+};
 
-function collectPackageRoots(rootDir: string, skipDirs: ReadonlySet<string>): string[] {
+const collectPackageRoots = (rootDir: string, skipDirs: ReadonlySet<string>): string[] => {
   const hasPkgFiles = (d: string): boolean => fs.existsSync(path.join(d, 'package.json')) && fs.existsSync(path.join(d, 'README.md'));
   const roots = hasPkgFiles(rootDir) ? [rootDir] : [];
   const pkgsDir = path.join(rootDir, 'packages');
@@ -40,9 +40,9 @@ function collectPackageRoots(rootDir: string, skipDirs: ReadonlySet<string>): st
     if (entry.isDirectory() && !shouldSkipDir(entry.name, skipDirs) && hasPkgFiles(pkgDir)) roots.push(pkgDir);
   }
   return roots;
-}
+};
 
-function resolveDocTarget(docDir: string, rawInner: string): { target: string; resolved: string } | null {
+const resolveDocTarget = (docDir: string, rawInner: string): { target: string; resolved: string } | null => {
   const trimmed = rawInner.trim();
   const target = (trimmed.startsWith('<') && trimmed.indexOf('>') > 1)
     ? trimmed.slice(1, trimmed.indexOf('>')).trim()
@@ -54,9 +54,9 @@ function resolveDocTarget(docDir: string, rawInner: string): { target: string; r
 
   try { return { target, resolved: path.resolve(docDir, decodeURIComponent(filePart)) }; }
   catch { return { target, resolved: path.resolve(docDir, filePart) }; }
-}
+};
 
-function checkMarkdownRelativeLinks(rootDir: string, docPath: string, allowedFiles: ReadonlySet<string>): string[] {
+const checkMarkdownRelativeLinks = (rootDir: string, docPath: string, allowedFiles: ReadonlySet<string>): string[] => {
   const relDoc = path.relative(rootDir, docPath).replace(/\\/g, '/');
   if (isAllowedLintFile(relDoc, allowedFiles)) return [];
 
@@ -75,9 +75,9 @@ function checkMarkdownRelativeLinks(rootDir: string, docPath: string, allowedFil
     }
   }
   return hits;
-}
+};
 
-function readPackageMeta(pkgDir: string): { name: string; isPrivate: boolean; subpaths: string[] } | null {
+const readPackageMeta = (pkgDir: string): { name: string; isPrivate: boolean; subpaths: string[] } | null => {
   try {
     const parsed: unknown = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));
     if (typeof parsed !== 'object' || parsed === null) return null;
@@ -90,9 +90,9 @@ function readPackageMeta(pkgDir: string): { name: string; isPrivate: boolean; su
     // Unparseable package.json fails install/build checks elsewhere; avoid masking link diagnostics.
     return null;
   }
-}
+};
 
-function extractNamedIndexExports(indexPath: string): { runtime: string[]; types: string[] } {
+const extractNamedIndexExports = (indexPath: string): { runtime: string[]; types: string[] } => {
   if (!fs.existsSync(indexPath)) return { runtime: [], types: [] };
 
   const source = fs.readFileSync(indexPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -109,9 +109,9 @@ function extractNamedIndexExports(indexPath: string): { runtime: string[]; types
     }
   }
   return { runtime: [...runtime], types: [...types] };
-}
+};
 
-function checkExportCoverage(rootDir: string, pkgDir: string, allowedFiles: ReadonlySet<string>, requireCoverage: boolean): string[] {
+const checkExportCoverage = (rootDir: string, pkgDir: string, allowedFiles: ReadonlySet<string>, requireCoverage: boolean): string[] => {
   const readmePath = path.join(pkgDir, 'README.md');
   const relReadme = path.relative(rootDir, readmePath).replace(/\\/g, '/');
   if (isAllowedLintFile(relReadme, allowedFiles)) return [];
@@ -132,10 +132,10 @@ function checkExportCoverage(rootDir: string, pkgDir: string, allowedFiles: Read
 
   const expected = [...meta.subpaths, ...(runtime.length > 0 ? runtime : types)].slice(0, 4).join(', ');
   return [`${relReadme}:1: package README.md does not document public exports or subpaths (${expected}) (${RULE_ID})`];
-}
+};
 
 /** Verifies root and workspace package README/docs relative links exist and public API exports are documented. */
-export function checkLivingPackageDocsSync(rootDir: string, options?: LivingDocsSyncOptions): string[] {
+export const checkLivingPackageDocsSync = (rootDir: string, options?: LivingDocsSyncOptions): string[] => {
   const skipDirs = options?.skipDirs ?? DEFAULT_SKIP_DIRS;
   const allowedFiles = options?.allowedFiles ?? new Set<string>();
   const hits: string[] = [];
@@ -146,4 +146,4 @@ export function checkLivingPackageDocsSync(rootDir: string, options?: LivingDocs
     hits.push(...checkExportCoverage(rootDir, pkgDir, allowedFiles, options?.requireExportCoverage ?? false));
   }
   return hits;
-}
+};

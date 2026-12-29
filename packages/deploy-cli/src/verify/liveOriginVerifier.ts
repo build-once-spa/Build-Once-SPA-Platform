@@ -24,25 +24,25 @@ export interface LiveOriginVerificationReport {
   readonly checks: readonly VerificationCheckResult[];
 }
 
-function normalizeOriginUrl(rawUrl: string): string {
+const normalizeOriginUrl = (rawUrl: string): string => {
   const parsed = new URL(rawUrl);
   const pathWithSlash = parsed.pathname.endsWith('/') ? parsed.pathname : `${parsed.pathname}/`;
   return `${parsed.origin}${pathWithSlash}`;
-}
+};
 
-function parseMaxAgeSeconds(cacheControl: string): number | undefined {
+const parseMaxAgeSeconds = (cacheControl: string): number | undefined => {
   const match = /(?:^|,)\s*max-age=(\d+)/i.exec(cacheControl);
   if (!match?.[1]) return undefined;
   const parsed = Number(match[1]);
   return Number.isFinite(parsed) ? parsed : undefined;
-}
+};
 
-async function probeManifest(
+const probeManifest = async (
   fetchImpl: typeof fetch,
   manifestUrl: string,
   expectedSha: string | undefined,
   headers: Readonly<Record<string, string>>,
-): Promise<{ readonly check: VerificationCheckResult; readonly manifest?: VersionManifest }> {
+): Promise<{ readonly check: VerificationCheckResult; readonly manifest?: VersionManifest }> => {
   const res = await fetchImpl(manifestUrl, { headers });
   if (res.status !== 200) {
     return { check: { name: 'live-origin-version-manifest', ok: false, detail: `Expected 200 from ${manifestUrl}, got ${res.status}` } };
@@ -69,12 +69,12 @@ async function probeManifest(
       check: { name: 'live-origin-version-manifest', ok: false, detail: err instanceof Error ? err.message : String(err) },
     };
   }
-}
+};
 
 /** Verifies a live deployed SPA origin for `version.json` SHA parity and non-stale HTML freshness headers. */
-export async function verifyLiveOrigin(
+export const verifyLiveOrigin = async (
   options: LiveOriginVerifyOptions,
-): Promise<LiveOriginVerificationReport> {
+): Promise<LiveOriginVerificationReport> => {
   const fetchImpl = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const originUrl = normalizeOriginUrl(options.originUrl);
   const manifestUrl = `${originUrl}version.json`;
@@ -120,4 +120,4 @@ export async function verifyLiveOrigin(
     cacheControl,
     checks,
   };
-}
+};

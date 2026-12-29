@@ -15,7 +15,7 @@ export interface WorkspacePackageEntry {
   readonly pkgMap: JsonMap;
 }
 
-function matchSubpathPattern(mapObj: JsonMap, key: string): string | null {
+const matchSubpathPattern = (mapObj: JsonMap, key: string): string | null => {
   if (mapObj.has(key)) return pickTargetString(mapObj.get(key));
 
   for (const [pattern, target] of mapObj.entries()) {
@@ -31,10 +31,10 @@ function matchSubpathPattern(mapObj: JsonMap, key: string): string | null {
   }
 
   return null;
-}
+};
 
 /** Discovers root and workspace packages under `packages/*` and `apps/*`. */
-export function buildWorkspacePackageMap(rootDir: string): ReadonlyMap<string, WorkspacePackageEntry> {
+export const buildWorkspacePackageMap = (rootDir: string): ReadonlyMap<string, WorkspacePackageEntry> => {
   const resolvedRoot = path.resolve(rootDir);
   const map = new Map<string, WorkspacePackageEntry>();
   const dirs = [resolvedRoot];
@@ -54,10 +54,10 @@ export function buildWorkspacePackageMap(rootDir: string): ReadonlyMap<string, W
   }
 
   return map;
-}
+};
 
 /** Collects canonical TypeScript source files exposed as `main`, `bin`, or `exports` entrypoints. */
-export function collectPackageEntrypoints(workspacePkgs: ReadonlyMap<string, WorkspacePackageEntry>): ReadonlySet<string> {
+export const collectPackageEntrypoints = (workspacePkgs: ReadonlyMap<string, WorkspacePackageEntry>): ReadonlySet<string> => {
   const entrypoints = new Set<string>();
   const addTarget = (pkgDir: string, val: unknown): void => {
     const target = pickTargetString(val);
@@ -79,15 +79,15 @@ export function collectPackageEntrypoints(workspacePkgs: ReadonlyMap<string, Wor
   }
 
   return entrypoints;
-}
+};
 
 /** Resolves relative, `#` subpath, and workspace package specifiers to a canonical `.ts` path when local. */
-export function resolveImportSpecifier(
+export const resolveImportSpecifier = (
   specifier: string,
   fromAbsFile: string,
   rootDir: string,
   workspacePkgs: ReadonlyMap<string, WorkspacePackageEntry>,
-): string | null {
+): string | null => {
   if (specifier.startsWith('./') || specifier.startsWith('../')) return resolveFileCandidate(path.dirname(fromAbsFile), specifier);
 
   if (specifier.startsWith('#')) {
@@ -113,4 +113,4 @@ export function resolveImportSpecifier(
   const expMap = toObjectMap(entry.pkgMap.get('exports'));
   const target = expMap ? matchSubpathPattern(expMap, subpath) : (subpath === '.' ? pickTargetString(entry.pkgMap.get('main')) : null);
   return target ? resolveFileCandidate(entry.pkgDir, target) : null;
-}
+};

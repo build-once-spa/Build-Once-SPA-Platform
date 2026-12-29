@@ -2,7 +2,7 @@ import type { ColumnarPnlStore, HierarchyDeskSummary, PnlFilterState } from '#pn
 import { ASSET_CLASS_LIST, REGION_LIST } from './pnlDataset.ts';
 
 /** Aggregates Region -> Asset Class -> Desk pivot rollup metrics directly from the columnar TypedArray store. */
-export function buildHierarchyPivot(store: ColumnarPnlStore): ReadonlyArray<HierarchyDeskSummary> {
+export const buildHierarchyPivot = (store: ColumnarPnlStore): ReadonlyArray<HierarchyDeskSummary> => {
   const deskCount = store.desks.length;
   const counts = new Int32Array(deskCount);
   const pnlSums = new Float64Array(deskCount);
@@ -30,10 +30,10 @@ export function buildHierarchyPivot(store: ColumnarPnlStore): ReadonlyArray<Hier
       brierScore: count > 0 ? (brierSums[desk.code] ?? 0) / count : 0,
     };
   });
-}
+};
 
 /** Filters and sorts row indices into a compact Int32Array without allocating 50,000 JS row objects. */
-export function buildFilteredSortedIndices(store: ColumnarPnlStore, filter: PnlFilterState): Int32Array {
+export const buildFilteredSortedIndices = (store: ColumnarPnlStore, filter: PnlFilterState): Int32Array => {
   const regCode = filter.region !== 'ALL' ? REGION_LIST.indexOf(filter.region) : -1;
   const assetCode = filter.assetClass !== 'ALL' ? ASSET_CLASS_LIST.indexOf(filter.assetClass) : -1;
   const deskCode = filter.desk !== 'ALL' ? store.desks.findIndex((d) => d.name === filter.desk) : -1;
@@ -100,4 +100,4 @@ export function buildFilteredSortedIndices(store: ColumnarPnlStore, filter: PnlF
   });
 
   return copy;
-}
+};

@@ -36,15 +36,15 @@ export interface ContextCheckResult {
   readonly pin: RfcPin | null;
 }
 
-function checkPins(target: RenderedTarget, actual: string, pin: RfcPin): ContextFinding[] {
+const checkPins = (target: RenderedTarget, actual: string, pin: RfcPin): ContextFinding[] => {
   const match = PIN_COMMENT.exec(actual);
   if (!match) return [{ code: 'pin-missing', severity: 'error', path: target.configuredPath, message: 'Adapter has no generated RFC pin; run `context sync`.' }];
   if (match[1] === pin.manifestVersion) return [];
 
   return [{ code: 'pin-stale', severity: 'error', path: target.configuredPath, message: `Adapter pins manifest ${match[1]} but current is ${pin.manifestVersion}; run \`context sync\`.` }];
-}
+};
 
-function checkTarget(target: RenderedTarget, pin: RfcPin, budget: number): ContextFinding[] {
+const checkTarget = (target: RenderedTarget, pin: RfcPin, budget: number): ContextFinding[] => {
   const label = target.configuredPath;
   if (!fs.existsSync(target.path)) {
     return [{ code: 'adapter-missing', severity: 'error', path: label, message: 'Generated adapter is missing; run `context sync`.' }];
@@ -61,9 +61,9 @@ function checkTarget(target: RenderedTarget, pin: RfcPin, budget: number): Conte
   findings.push(...scanSecrets(label, actual));
 
   return findings;
-}
+};
 
-function checkSources(sources: ContextSources, settings: AiContextSettings, now: Date): ContextFinding[] {
+const checkSources = (sources: ContextSources, settings: AiContextSettings, now: Date): ContextFinding[] => {
   const label = settings.sourceDir;
   const text = sourceTexts(sources);
   const hasRepoTarget = settings.targets.some((t) => !/^(?:\/|[A-Za-z]:\\)/.test(t.path));
@@ -74,10 +74,10 @@ function checkSources(sources: ContextSources, settings: AiContextSettings, now:
     ...scanHandTypedPins(label, text),
     ...scanStaleEnvFacts(label, sources, settings.handoff.staleEnvDays, now),
   ];
-}
+};
 
 /** Runs every deterministic context check: drift, budget, pins, paths, secrets, stale env facts. */
-export async function checkContext(input: ContextCheckInput): Promise<ContextCheckResult> {
+export const checkContext = async (input: ContextCheckInput): Promise<ContextCheckResult> => {
   const { rootDir, settings } = input;
   const loaded = loadExtendedContextSources(rootDir, settings);
   const sources = loaded.sources;
@@ -100,4 +100,4 @@ export async function checkContext(input: ContextCheckInput): Promise<ContextChe
   const l0Bytes = Buffer.byteLength(renderForKind('agents-md', renderContextBody(sources, pin, settings.rules)), 'utf8');
 
   return { ok: findings.every((f) => f.severity !== 'error'), findings, l0Bytes, budgetBytes: budget, pin };
-}
+};

@@ -39,12 +39,12 @@ export type {
  * Creates a Vite `experimental.renderBuiltUrl` handler pairing build-once
  * static assets with runtime base-path resolution.
  */
-export function createRenderBuiltUrl(
+export const createRenderBuiltUrl = (
   options: BuildOnceVitePluginOptions = {},
 ): (
   filename: string,
   context: ViteRenderBuiltUrlContext,
-) => ViteRenderBuiltUrlResult {
+) => ViteRenderBuiltUrlResult => {
   const resolverName = assertSafeIdentifier(
     options.resolverGlobalName ?? DEFAULT_RESOLVER_GLOBAL,
   );
@@ -57,15 +57,15 @@ export function createRenderBuiltUrl(
       runtime: `(typeof window!=="undefined"&&typeof window.${resolverName}==="function"?window.${resolverName}(${JSON.stringify(filename)}):${JSON.stringify(`./${filename.replace(/^\/+/, '')}`)})`,
     };
   };
-}
+};
 
 /**
  * Drop-in Vite plugin enabling build-once runtime base-path resolution for
  * SPAs deployed to S3/CloudFront subpaths or packaged Smart TV containers.
  */
-export function buildOnceSpaVitePlugin(
+export const buildOnceSpaVitePlugin = (
   options: BuildOnceVitePluginOptions = {},
-): VitePluginLike {
+): VitePluginLike => {
   const resolverName = assertSafeIdentifier(
     options.resolverGlobalName ?? DEFAULT_RESOLVER_GLOBAL,
   );
@@ -99,14 +99,14 @@ export function buildOnceSpaVitePlugin(
       };
     },
   };
-}
+};
 
 /**
  * Installs the Vite asset resolver on the current runtime global.
  */
-export function installViteAssetResolver(
+export const installViteAssetResolver = (
   options: InstallViteAssetResolverOptions = {},
-): (filename: string) => string {
+): (filename: string) => string => {
   const resolverName = assertSafeIdentifier(
     options.resolverGlobalName ?? DEFAULT_RESOLVER_GLOBAL,
   );
@@ -125,4 +125,4 @@ export function installViteAssetResolver(
   runtimeGlobal.__BUILD_ONCE_BASE_PATH__ = basePath;
   Object.assign(runtimeGlobal, { [resolverName]: resolver });
   return resolver;
-}
+};

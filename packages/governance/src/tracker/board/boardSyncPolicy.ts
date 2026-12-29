@@ -14,12 +14,12 @@ export const DEFAULT_DELIVERY_STATUS_MAPPING: Readonly<Record<DeliveryState, str
   'delivery:live-verified': 'Live Verified',
 };
 
-function dedupe(values: readonly (string | undefined)[]): readonly string[] {
+const dedupe = (values: readonly (string | undefined)[]): readonly string[] => {
   return [...new Set(values.map((value) => value?.trim() ?? '').filter(Boolean))];
-}
+};
 
 /** Resolves `ticketSync.projectBoard` options with canonical defaults and legacy `projectId` compatibility. */
-export function resolveBoardSyncPolicy(projectBoard?: ProjectBoardSyncConfig): ResolvedBoardSyncPolicy {
+export const resolveBoardSyncPolicy = (projectBoard?: ProjectBoardSyncConfig): ResolvedBoardSyncPolicy => {
   const projectIds = dedupe([
     ...(projectBoard?.projectIds ?? []),
     projectBoard?.projectId,
@@ -34,13 +34,13 @@ export function resolveBoardSyncPolicy(projectBoard?: ProjectBoardSyncConfig): R
     enforceIssueState: projectBoard?.enforceIssueState ?? true,
     parityMode: projectBoard?.parityMode ?? 'enforce',
   };
-}
+};
 
 /** Deterministic planner inputs: issue state, labels, and optional merged-PR closing reference. */
-export function planDeliveryParity(
+export const planDeliveryParity = (
   input: { readonly state: string; readonly labels: readonly string[]; readonly closedByMergedPr?: boolean },
   policy: ResolvedBoardSyncPolicy,
-): DeliveryParityPlan {
+): DeliveryParityPlan => {
   const labels = new Set(input.labels);
   const deliveryLabels = DELIVERY_STATES.filter((state) => labels.has(state));
   const issueState = input.state.toUpperCase() === 'CLOSED' ? 'closed' : 'open';
@@ -105,4 +105,4 @@ export function planDeliveryParity(
     issueStateDrift: false,
     targetColumn: policy.backlogStatus,
   };
-}
+};

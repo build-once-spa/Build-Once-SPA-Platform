@@ -16,16 +16,16 @@ export interface PackageSubpathIndex {
 export type SubpathLookupCache = Map<string, PackageSubpathIndex | null>;
 
 /** Creates an empty per-run symbol-to-subpath lookup cache. */
-export function createSubpathLookupCache(): SubpathLookupCache {
+export const createSubpathLookupCache = (): SubpathLookupCache => {
   return new Map();
-}
+};
 
-function locatePackageDir(
+const locatePackageDir = (
   pkgName: string,
   fromAbsFile: string,
   rootDir: string,
   workspacePkgs: ReadonlyMap<string, WorkspacePackageEntry>,
-): string | null {
+): string | null => {
   const ws = workspacePkgs.get(pkgName);
   if (ws) return ws.pkgDir;
 
@@ -42,17 +42,17 @@ function locatePackageDir(
 
   const rootFallback = path.join(stop, 'node_modules', ...pkgParts);
   return fs.existsSync(path.join(rootFallback, 'package.json')) ? rootFallback : null;
-}
+};
 
 /** Builds or returns a cached `PackageSubpathIndex` for `pkgName` from workspace or `node_modules`. */
-export function getPackageSubpathIndex(
+export const getPackageSubpathIndex = (
   ts: typeof TsModule,
   pkgName: string,
   fromAbsFile: string,
   rootDir: string,
   workspacePkgs: ReadonlyMap<string, WorkspacePackageEntry>,
   cache: SubpathLookupCache,
-): PackageSubpathIndex | null {
+): PackageSubpathIndex | null => {
   const rawDir = locatePackageDir(pkgName, fromAbsFile, rootDir, workspacePkgs);
   if (!rawDir) return null;
 
@@ -86,12 +86,12 @@ export function getPackageSubpathIndex(
   const index: PackageSubpathIndex = { pkgName, pkgDir, symbolToSubpaths: frozen };
   cache.set(pkgDir, index);
   return index;
-}
+};
 
 /** Returns the exact narrower package subpath (`@scope/pkg/sub`) when `symbolName` is uniquely exposed there. */
-export function lookupUniqueSubpathForSymbol(index: PackageSubpathIndex, symbolName: string): string | null {
+export const lookupUniqueSubpathForSymbol = (index: PackageSubpathIndex, symbolName: string): string | null => {
   const matches = index.symbolToSubpaths.get(symbolName);
   if (!matches || matches.length !== 1) return null;
   const subKey = matches[0];
   return subKey && subKey.startsWith('./') ? `${index.pkgName}/${subKey.slice(2)}` : null;
-}
+};

@@ -1,7 +1,7 @@
 import type { ReconcilePriorityScoreReport } from '../types/priorityScore.ts';
 
 /** Formats a Priority Score reconciliation report as concise Markdown for CI summaries. */
-export function formatPriorityScoreMarkdown(report: ReconcilePriorityScoreReport): string {
+export const formatPriorityScoreMarkdown = (report: ReconcilePriorityScoreReport): string => {
   const icon = report.ok ? '✅' : '⚠️';
   const lines = [
     `## ${icon} Priority Score Reconcile (${report.dryRun ? 'dry-run' : 'applied'})`,
@@ -27,4 +27,4 @@ export function formatPriorityScoreMarkdown(report: ReconcilePriorityScoreReport
     if (report.rankAdvisories.length > 10) lines.push(`- … and ${report.rankAdvisories.length - 10} more advisory row(s)`);
   }
   return lines.join('\n');
-}
+};

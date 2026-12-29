@@ -4,7 +4,7 @@ import type { ContainmentSweepResult, DogfoodRootLike } from './types.ts';
 
 const SWEEP_SCALES: ReadonlyArray<number> = sampleContinuousScaleSteps(5).map((step) => step.scale);
 
-function countDomBoxViolations(rootEl: Pick<DogfoodRootLike, 'querySelectorAll'>): number {
+const countDomBoxViolations = (rootEl: Pick<DogfoodRootLike, 'querySelectorAll'>): number => {
   let violations = 0;
 
   Array.from(rootEl.querySelectorAll<HTMLElement>('.panel, .kv-box, .diff-card, .role-card, .role-metric, button')).forEach((el) => {
@@ -19,13 +19,13 @@ function countDomBoxViolations(rootEl: Pick<DogfoodRootLike, 'querySelectorAll'>
   });
 
   return violations;
-}
+};
 
 /** Runs an interactive 5-breakpoint 0 -> 1 containment sweep against the live DOM and restores prior strictBinding state. */
-export function runLiveContainmentSweep(
+export const runLiveContainmentSweep = (
   rootEl: Pick<DogfoodRootLike, 'querySelectorAll'>,
   controller: DisplayMatrixController,
-): ContainmentSweepResult {
+): ContainmentSweepResult => {
   const prevLayout = controller.getLayout();
   const prevDevice = controller.getDeviceContext();
   const samples: Array<{
@@ -55,4 +55,4 @@ export function runLiveContainmentSweep(
     : `FAIL: ${violationCount} containment leak(s) detected across ${samples.length} breakpoints`;
 
   return { samplesTested: samples.length, violationCount, passed, summary, samples };
-}
+};

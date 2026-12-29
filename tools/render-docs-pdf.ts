@@ -3,7 +3,7 @@ import path from 'node:path';
 import { findChromeExecutable, renderMarkdownToPdf } from '@build-once-spa/docs-tooling/pdf';
 import { DEFAULT_PDF_LIMITS, resolveChromeCandidates } from './config/defaults.ts';
 
-function resolveInputFiles(rootDir: string, rawArgs: readonly string[]): string[] {
+const resolveInputFiles = (rootDir: string, rawArgs: readonly string[]): string[] => {
   const explicit = rawArgs.filter((arg) => !arg.startsWith('--'));
   if (explicit.length > 0) {
     return explicit.map((rel) => path.resolve(rootDir, rel)).filter((p) => fs.existsSync(p));
@@ -12,9 +12,9 @@ function resolveInputFiles(rootDir: string, rawArgs: readonly string[]): string[
   return ['README.md', 'DEMO.md', 'CODEBASE_TOUR.md']
     .map((rel) => path.join(rootDir, rel))
     .filter((p) => fs.existsSync(p));
-}
+};
 
-function runCli(argv: readonly string[]): number {
+const runCli = (argv: readonly string[]): number => {
   const rootDir = process.cwd();
   const outDir = path.join(rootDir, 'dist-docs');
   const inputs = resolveInputFiles(rootDir, argv);
@@ -54,6 +54,6 @@ function runCli(argv: readonly string[]): number {
   }
 
   return 0;
-}
+};
 
 process.exitCode = runCli(process.argv.slice(2));

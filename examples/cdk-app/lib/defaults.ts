@@ -5,13 +5,13 @@ export interface CdkEnvConfig {
 }
 
 /** Reads default AWS account and region from process environment for CDK stack synthesis. */
-export function resolveCdkDefaultEnv(
+export const resolveCdkDefaultEnv = (
   env: Readonly<Record<string, string | undefined>> = process.env,
-): CdkEnvConfig {
+): CdkEnvConfig => {
   const account = env['CDK_DEFAULT_ACCOUNT']?.trim();
   const region = env['CDK_DEFAULT_REGION']?.trim() || 'us-east-1';
   return {
     ...(account ? { account } : {}),
     region,
   };
-}
+};

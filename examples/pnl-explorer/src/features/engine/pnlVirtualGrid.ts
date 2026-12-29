@@ -15,20 +15,20 @@ export interface VirtualWindowStats {
   readonly totalCount: number;
 }
 
-function formatUsdSigned(val: number): string {
+const formatUsdSigned = (val: number): string => {
   const sign = val >= 0 ? '+' : '-';
   return `${sign}$${Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
+};
 
 /** Renders the visible slice of a 50,000-row dataset into the virtualized viewport without full-DOM bloat. */
-export function paintVirtualGridSlice(
+export const paintVirtualGridSlice = (
   viewportEl: HTMLElement,
   spacerEl: HTMLElement,
   rowsLayerEl: HTMLElement,
   store: ColumnarPnlStore,
   indices: Int32Array,
   statusEl: HTMLElement | null,
-): VirtualWindowStats {
+): VirtualWindowStats => {
   const totalCount = indices.length;
   const totalHeight = Math.max(VIRTUAL_ROW_HEIGHT_PX, totalCount * VIRTUAL_ROW_HEIGHT_PX);
   spacerEl.style.height = `${totalHeight}px`;
@@ -81,17 +81,17 @@ export function paintVirtualGridSlice(
   }
 
   return { startIndex, endIndex, mountedCount, totalCount };
-}
+};
 
 /** Binds 60fps rAF-throttled scroll rendering to the virtualized 50,000-row PnL grid viewport. */
-export function bindVirtualGridScroll(
+export const bindVirtualGridScroll = (
   viewportEl: HTMLElement | null,
   spacerEl: HTMLElement | null,
   rowsLayerEl: HTMLElement | null,
   statusEl: HTMLElement | null,
   store: ColumnarPnlStore,
   getIndices: () => Int32Array,
-): { repaint: () => VirtualWindowStats; dispose: () => void } {
+): { repaint: () => VirtualWindowStats; dispose: () => void } => {
   if (!viewportEl || !spacerEl || !rowsLayerEl) {
     return {
       repaint: () => ({ startIndex: 0, endIndex: 0, mountedCount: 0, totalCount: 0 }),
@@ -125,4 +125,4 @@ export function bindVirtualGridScroll(
       viewportEl.removeEventListener('scroll', onScroll);
     },
   };
-}
+};

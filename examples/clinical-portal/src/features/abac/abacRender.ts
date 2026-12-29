@@ -5,7 +5,7 @@ import { renderIsolatedRoleView, renderSkyHighView } from './abacViews.ts';
 import type { AbacSectionViewModel } from './types.ts';
 
 /** Renders the 4-stage Overview-to-Isolation ABAC Simulator (Sky-High Admin -> Isolated Role -> Active Probes -> Blast-Radius Contrast). */
-export function renderAbacSimulatorSection(vm: AbacSectionViewModel): string {
+export const renderAbacSimulatorSection = (vm: AbacSectionViewModel): string => {
   const isSkyHigh = vm.viewMode === 'sky-high-admin';
   const suiteStatus = actionStatusView(vm.suiteRunStamp);
 
@@ -36,4 +36,4 @@ export function renderAbacSimulatorSection(vm: AbacSectionViewModel): string {
       </div>
     </section>
   `;
-}
+};

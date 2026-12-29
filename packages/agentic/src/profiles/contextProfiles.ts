@@ -10,19 +10,19 @@ import type {
 
 export { DEFAULT_CONTEXT_PROFILES };
 
-function utf8Bytes(text: string): number {
+const utf8Bytes = (text: string): number => {
   return Buffer.byteLength(text, 'utf8');
-}
+};
 
-function moduleMatchesProfile(mod: ContextModule, globs: readonly string[]): boolean {
+const moduleMatchesProfile = (mod: ContextModule, globs: readonly string[]): boolean => {
   return globs.some((pattern) => matchesSimpleGlob(mod.name, pattern));
-}
+};
 
 /** Merges built-in defaults with optional per-task-class overrides. */
-export function resolveContextProfileSpec(
+export const resolveContextProfileSpec = (
   taskClass: AgenticTaskClass,
   overrides?: ContextProfileOverrides,
-): ContextProfileSpec {
+): ContextProfileSpec => {
   const base = DEFAULT_CONTEXT_PROFILES[taskClass];
   const overlay = overrides?.[taskClass];
   if (!overlay) return base;
@@ -34,15 +34,15 @@ export function resolveContextProfileSpec(
     includeEnvironment: overlay.includeEnvironment ?? base.includeEnvironment,
     maxActiveBytes: overlay.maxActiveBytes ?? base.maxActiveBytes,
   };
-}
+};
 
 /** Selects task-relevant modules and computes exact byte and estimated-token metrics (`bytes/4`). */
-export function evaluateContextProfile(
+export const evaluateContextProfile = (
   taskClass: AgenticTaskClass,
   sources: ContextSources,
   l0Bytes: number,
   overrides?: ContextProfileOverrides,
-): EvaluatedContextProfile {
+): EvaluatedContextProfile => {
   const spec = resolveContextProfileSpec(taskClass, overrides);
   const selectedModules: string[] = [];
   const omittedModules: string[] = [];
@@ -81,21 +81,21 @@ export function evaluateContextProfile(
     maxActiveBytes: spec.maxActiveBytes,
     withinBudget: totalActiveBytes <= spec.maxActiveBytes,
   };
-}
+};
 
 /** Evaluates all six canonical RFC-007 §2 focused context profiles against the current `.ai/` sources. */
-export function evaluateAllContextProfiles(
+export const evaluateAllContextProfiles = (
   sources: ContextSources,
   l0Bytes: number,
   overrides?: ContextProfileOverrides,
-): readonly EvaluatedContextProfile[] {
+): readonly EvaluatedContextProfile[] => {
   return CANONICAL_TASK_CLASSES.map((taskClass) =>
     evaluateContextProfile(taskClass, sources, l0Bytes, overrides),
   );
-}
+};
 
 /** Formats evaluated focused context profiles as an aligned plain-text report. */
-export function formatContextProfilesReport(profiles: readonly EvaluatedContextProfile[]): string {
+export const formatContextProfilesReport = (profiles: readonly EvaluatedContextProfile[]): string => {
   const header = 'Focused context profiles (RFC-007 §2; tokens are an estimate: bytes/4)';
   const rows = profiles.map((p) => {
     const totalMods = p.selectedModules.length + p.omittedModules.length;
@@ -106,4 +106,4 @@ export function formatContextProfilesReport(profiles: readonly EvaluatedContextP
   });
 
   return [header, ...rows].join('\n');
-}
+};

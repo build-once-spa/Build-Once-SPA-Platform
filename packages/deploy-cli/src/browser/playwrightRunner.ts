@@ -25,7 +25,7 @@ export interface PlaywrightRunnerDeps {
   readonly loadPlaywright?: () => Promise<PlaywrightModuleLike | undefined>;
 }
 
-async function tryLoadPlaywright(): Promise<PlaywrightModuleLike | undefined> {
+const tryLoadPlaywright = async (): Promise<PlaywrightModuleLike | undefined> => {
   for (const pkg of ['playwright', 'playwright-core']) {
     try {
       const mod = (await import(pkg)) as Record<string, unknown>;
@@ -42,13 +42,13 @@ async function tryLoadPlaywright(): Promise<PlaywrightModuleLike | undefined> {
     }
   }
   return undefined;
-}
+};
 
 /** Runs headless smoke verification using Playwright when installed (or injected deps). */
-export async function runWithPlaywright(
+export const runWithPlaywright = async (
   input: ResolvedBrowserSmokeInput,
   deps?: PlaywrightRunnerDeps,
-): Promise<BrowserSmokeObservation | undefined> {
+): Promise<BrowserSmokeObservation | undefined> => {
   const pw = await (deps?.loadPlaywright ? deps.loadPlaywright() : tryLoadPlaywright());
   if (!pw) return undefined;
 
@@ -118,4 +118,4 @@ export async function runWithPlaywright(
   } finally {
     await browser.close();
   }
-}
+};

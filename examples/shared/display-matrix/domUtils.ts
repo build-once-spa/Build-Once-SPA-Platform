@@ -53,7 +53,7 @@ export interface DisplayMatrixController {
 }
 
 /** Measures the container element's width and viewport height with safe DOM fallbacks. */
-export function measureContainer(containerEl: DisplayMatrixTargetElement): ContainerDimensions {
+export const measureContainer = (containerEl: DisplayMatrixTargetElement): ContainerDimensions => {
   const rect = typeof containerEl.getBoundingClientRect === 'function' ? containerEl.getBoundingClientRect() : null;
   const winWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const winHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
@@ -62,10 +62,10 @@ export function measureContainer(containerEl: DisplayMatrixTargetElement): Conta
   const height = winHeight > 0 ? winHeight : rect && rect.height > 0 ? rect.height : containerEl.clientHeight;
 
   return { width, height };
-}
+};
 
 /** Stamps Display Matrix `data-*` attributes and `--layout-*` CSS custom properties onto a target element. */
-export function stampElementAttributes(el: DisplayMatrixTargetElement, layout: ResolvedDisplayLayout): void {
+export const stampElementAttributes = (el: DisplayMatrixTargetElement, layout: ResolvedDisplayLayout): void => {
   el.setAttribute('data-layout-mode', layout.mode);
   el.setAttribute('data-nav-chrome', layout.navChrome);
   el.setAttribute('data-density', layout.density);
@@ -77,15 +77,15 @@ export function stampElementAttributes(el: DisplayMatrixTargetElement, layout: R
   el.style.setProperty('--layout-grid-cols', String(layout.gridColumns));
   el.style.setProperty('--layout-min-hit-px', `${layout.minHitTargetPx}px`);
   el.style.setProperty('--layout-effective-width', `${layout.effectiveWidthPx}px`);
-}
+};
 
 /** Resolves initial `strictBinding` state from explicit options or URL query overrides. */
-export function resolveInitialStrictFlag(
+export const resolveInitialStrictFlag = (
   options: DisplayMatrixBindOptions,
   query: ReturnType<typeof parseLayoutQueryParams>,
-): boolean {
+): boolean => {
   if (options.strictBinding !== undefined) return options.strictBinding;
   if (query.requestedAuto) return true;
   if (query.strictFlag !== null) return query.strictFlag;
   return query.mode === null && query.scale01 === null;
-}
+};

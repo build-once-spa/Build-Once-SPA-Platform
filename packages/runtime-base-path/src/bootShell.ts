@@ -16,7 +16,7 @@ const SAFE_VAR_COLOR = /^var\(--[a-zA-Z0-9_-]{1,64}\)$/;
 const SAFE_FN_COLOR = /^(?:rgba?|hsla?)\([0-9.,%\s/+-]{1,64}\)$/;
 
 /** Clamps a boot shell delay in milliseconds to `[0, 10000]`, falling back to `180ms` for non-finite inputs. */
-export function clampBootDelayMs(delayMs?: number): number {
+export const clampBootDelayMs = (delayMs?: number): number => {
   if (delayMs === undefined || !Number.isFinite(delayMs)) {
     return DEFAULT_BOOT_SHELL_DELAY_MS;
   }
@@ -24,18 +24,18 @@ export function clampBootDelayMs(delayMs?: number): number {
     MAX_BOOT_SHELL_DELAY_MS,
     Math.max(MIN_BOOT_SHELL_DELAY_MS, Math.round(delayMs)),
   );
-}
+};
 
-function escapeHtml(raw: string): string {
+const escapeHtml = (raw: string): string => {
   return raw
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
+};
 
-function sanitizeCssAccentColor(raw?: string): string {
+const sanitizeCssAccentColor = (raw?: string): string => {
   if (!raw) {
     return DEFAULT_ACCENT_COLOR;
   }
@@ -52,7 +52,7 @@ function sanitizeCssAccentColor(raw?: string): string {
   }
 
   return DEFAULT_ACCENT_COLOR;
-}
+};
 
 /**
  * Generates pre-JS critical CSS for `[data-boot-shell]` that keeps the indicator
@@ -60,9 +60,9 @@ function sanitizeCssAccentColor(raw?: string): string {
  * honors `prefers-reduced-motion: reduce` by snapping cleanly at `delayMs` without motion,
  * and hides un-upgraded Web Components via `:not(:defined)`.
  */
-export function buildBootShellStyleCss(
+export const buildBootShellStyleCss = (
   delayMs: number = DEFAULT_BOOT_SHELL_DELAY_MS,
-): string {
+): string => {
   const safeDelayMs = clampBootDelayMs(delayMs);
   return [
     ':not(:defined) { visibility: hidden; }',
@@ -74,17 +74,17 @@ export function buildBootShellStyleCss(
     `.build-once-boot-shell__dot { width: 8px; height: 8px; border-radius: 999px; background: var(--boot-shell-accent, ${DEFAULT_ACCENT_COLOR}); animation: buildOnceBootPulse 1.2s ease-in-out infinite; }`,
     `@media (prefers-reduced-motion: reduce) { [data-boot-shell] { animation-duration: 0.01ms; animation-delay: ${safeDelayMs}ms; animation-fill-mode: forwards; } .build-once-boot-shell__dot { animation: none; } }`,
   ].join('\n');
-}
+};
 
 /**
  * Renders XSS-escaped HTML markup for a minimal branded boot indicator held at
  * `opacity: 0` until `delayMs` elapses, avoiding raw `0ms` `"Loading..."` flashes.
  */
-export function renderZeroFlashBootShell(
+export const renderZeroFlashBootShell = (
   options: ZeroFlashBootShellOptions,
-): string {
+): string => {
   const safeDelayMs = clampBootDelayMs(options.delayMs);
   const safeAccent = sanitizeCssAccentColor(options.accentColor);
   const safeLabel = escapeHtml(options.label.trim());
   return `<div class="build-once-boot-shell" data-boot-shell role="status" aria-live="polite" style="animation-delay:${safeDelayMs}ms;--boot-shell-accent:${safeAccent};"><span class="build-once-boot-shell__dot" aria-hidden="true"></span><span class="build-once-boot-shell__label">${safeLabel}</span></div>`;
-}
+};

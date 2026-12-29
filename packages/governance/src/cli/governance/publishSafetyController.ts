@@ -3,7 +3,7 @@ import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
-function formatPublishSafetyMarkdown(report: PublishSafetyAuditReport): string {
+const formatPublishSafetyMarkdown = (report: PublishSafetyAuditReport): string => {
   const lines = [
     `## Publish Safety Audit (${report.strict ? 'strict' : 'standard'})`,
     `- **Files scanned:** ${report.filesScanned}`,
@@ -14,10 +14,10 @@ function formatPublishSafetyMarkdown(report: PublishSafetyAuditReport): string {
     lines.push(`- [${f.severity}] ${f.file}${f.line ? `:${f.line}` : ''}: ${f.message}`);
   }
   return lines.join('\n');
-}
+};
 
 /** Handles `build-once-gov audit-publish-safety` checking tracked files for secrets, paths, and forbidden files. */
-export async function handleAuditPublishSafety(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleAuditPublishSafety = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const strict = Boolean(event.flags['strict']);
   const explicitTerms = getCsvFlag(event.flags, 'forbidden-terms');
@@ -65,4 +65,4 @@ export async function handleAuditPublishSafety(event: GovernanceCliEvent): Promi
   } catch (err) {
     return createGovFailure('Publish Safety Audit Error', err instanceof Error ? err.message : String(err), 400);
   }
-}
+};

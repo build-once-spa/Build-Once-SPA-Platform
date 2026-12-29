@@ -1,6 +1,6 @@
 import type { WorkspaceDependencyDepthReport } from '../dependencyDepthCheck.ts';
 
-function renderFindingsLines(report: WorkspaceDependencyDepthReport, markdown: boolean): string[] {
+const renderFindingsLines = (report: WorkspaceDependencyDepthReport, markdown: boolean): string[] => {
   const lines: string[] = [];
 
   if (report.cycles.length > 0) {
@@ -19,10 +19,10 @@ function renderFindingsLines(report: WorkspaceDependencyDepthReport, markdown: b
   }
 
   return lines;
-}
+};
 
 /** Formats workspace dependency-depth metrics as a Markdown summary and table. */
-export function formatDependencyDepthMarkdown(report: WorkspaceDependencyDepthReport): string {
+export const formatDependencyDepthMarkdown = (report: WorkspaceDependencyDepthReport): string => {
   const critical = report.criticalPath.length > 0 ? report.criticalPath.join(' -> ') : '(none)';
   const lines = [
     '## Workspace Dependency-Depth Metrics',
@@ -43,10 +43,10 @@ export function formatDependencyDepthMarkdown(report: WorkspaceDependencyDepthRe
   const findings = renderFindingsLines(report, true);
   if (findings.length > 0) lines.push('', ...findings);
   return lines.join('\n');
-}
+};
 
 /** Formats workspace dependency-depth metrics as a fixed-width terminal table. */
-export function formatDependencyDepthTable(report: WorkspaceDependencyDepthReport): string {
+export const formatDependencyDepthTable = (report: WorkspaceDependencyDepthReport): string => {
   const critical = report.criticalPath.length > 0 ? report.criticalPath.join(' -> ') : '(none)';
   const nameWidth = Math.max(7, ...report.packages.map((p) => p.name.length));
   const pad = (s: string, w: number): string => s.padEnd(w, ' ');
@@ -68,4 +68,4 @@ export function formatDependencyDepthTable(report: WorkspaceDependencyDepthRepor
   const findings = renderFindingsLines(report, false);
   if (findings.length > 0) lines.push('', ...findings);
   return lines.join('\n');
-}
+};

@@ -23,7 +23,7 @@ export interface ContextCoverageReport {
 }
 
 /** Evaluates lossless archive coverage, TASKS headings, and provenance rows offline. */
-export function evaluateContextCoverage(rootDir: string, settings: ContextCoverageSettings): ContextCoverageReport {
+export const evaluateContextCoverage = (rootDir: string, settings: ContextCoverageSettings): ContextCoverageReport => {
   const problems: string[] = [];
   let checked = 0;
   const corpus = normalizeCoverageText(
@@ -106,9 +106,9 @@ export function evaluateContextCoverage(rootDir: string, settings: ContextCovera
   }
 
   return { ok: problems.length === 0, checked, missing: problems.length, problems };
-}
+};
 
 /** Formats a coverage report deterministically (problems then summary). */
-export function formatContextCoverageReport(report: ContextCoverageReport): string {
+export const formatContextCoverageReport = (report: ContextCoverageReport): string => {
   return [...report.problems, `coverage: ${report.checked} items checked, missing=${report.missing}`].join('\n');
-}
+};

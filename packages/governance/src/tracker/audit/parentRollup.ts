@@ -17,9 +17,9 @@ export interface ChildDeliverySummary {
 }
 
 /** Computes the deterministic aggregate parent Epic state from its child work items. */
-export function computeParentDeliveryRollup(
+export const computeParentDeliveryRollup = (
   children: readonly ChildDeliverySummary[],
-): ParentRollupDecision {
+): ParentRollupDecision => {
   const totalCount = children.length;
   const completedCount = children.filter(
     (c) => c.state === 'CLOSED' || c.deliveryState === 'delivery:live-verified',
@@ -55,13 +55,13 @@ export function computeParentDeliveryRollup(
   }
 
   return { deliveryState: undefined, boardColumn: 'Backlog', issueState: 'open', completedCount, activeCount, totalCount };
-}
+};
 
 /** Maps a rolled-up `DeliveryState` to the canonical `DeliveryEvent` for provider-agnostic adapters. */
-export function rollupDeliveryStateToEvent(state: DeliveryState): DeliveryEvent {
+export const rollupDeliveryStateToEvent = (state: DeliveryState): DeliveryEvent => {
   if (state === 'delivery:live-verified') return 'live-verified';
   if (state === 'delivery:merged-pending-prod') return 'pr-merged';
   if (state === 'delivery:verification-failed') return 'verification-failed';
   if (state === 'delivery:remediating') return 'fix-pr-opened';
   return 'pr-opened';
-}
+};

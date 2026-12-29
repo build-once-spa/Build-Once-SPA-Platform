@@ -10,19 +10,19 @@ import type { LiveNetworkProof } from '../shared/api/liveNetworkProof.ts';
 import { INSTITUTION_MOUNTS, SYNTHETIC_INTAKE_CASES, type InstitutionMountProfile } from '../shared/data/portalData.ts';
 
 /** Returns the default hospital mount profile safely. */
-export function getDefaultMount(): InstitutionMountProfile {
+export const getDefaultMount = (): InstitutionMountProfile => {
   const first = INSTITUTION_MOUNTS[0];
   if (!first) throw new Error('INSTITUTION_MOUNTS must contain at least one mount profile');
   return first;
-}
+};
 
 /** Resolves the initial institutional mount matching the current browser pathname. */
-export function detectInitialMount(pathname: string): InstitutionMountProfile {
+export const detectInitialMount = (pathname: string): InstitutionMountProfile => {
   return INSTITUTION_MOUNTS.find((m) => pathname.includes(m.mountPrefix)) ?? getDefaultMount();
-}
+};
 
 /** Creates the initial pending live fetch() + SHA-256 verification state. */
-export function createInitialPortalProof(realBasePath: string): LiveNetworkProof {
+export const createInitialPortalProof = (realBasePath: string): LiveNetworkProof => {
   return {
     status: 'running',
     brokenUrl: '/assets/clinical-portal.js',
@@ -32,10 +32,10 @@ export function createInitialPortalProof(realBasePath: string): LiveNetworkProof
     liveBytes: 0,
     liveSha256: 'computing...',
   };
-}
+};
 
 /** Creates the initial interactive portal controller state including shared suite run feedback. */
-export function createInitialPortalState(activeMount: InstitutionMountProfile): PortalControllerState {
+export const createInitialPortalState = (activeMount: InstitutionMountProfile): PortalControllerState => {
   return {
     activeMount,
     previewUnlocked: false,
@@ -47,10 +47,10 @@ export function createInitialPortalState(activeMount: InstitutionMountProfile): 
     suiteRunState: createActionRunState(),
     suiteRunStamp: null,
   };
-}
+};
 
 /** Fetches the stamped `version.json` commit SHA for the Clinical Portal mount. */
-export function fetchPortalVersionSha(realBasePath: string, onResolved: (sha: string) => void): void {
+export const fetchPortalVersionSha = (realBasePath: string, onResolved: (sha: string) => void): void => {
   void fetchVersionManifest({ basePath: realBasePath })
     .then((manifest) => onResolved(formatVersionSummary(manifest, 'local-build-once-sha')));
-}
+};

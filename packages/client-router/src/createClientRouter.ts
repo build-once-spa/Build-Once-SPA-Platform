@@ -28,9 +28,9 @@ const ROUTER_CHANGE_EVENT = 'router:change';
  * Creates a base-path- and packaged-runtime-aware SPA router managing route resolution,
  * history mutation, subscriptions, and popstate/hashchange listeners.
  */
-export function createClientRouter<TView extends string = string>(
+export const createClientRouter = <TView extends string = string>(
   options: CreateClientRouterOptions<TView> = {},
-): ClientRouter<TView> {
+): ClientRouter<TView> => {
   const routes = options.routes ?? [];
   const eventBus = options.eventBus ?? null;
   const runtimeGlobal = resolveEffectiveGlobal(options);
@@ -143,4 +143,4 @@ export function createClientRouter<TView extends string = string>(
     resolveHref,
     resolveAsset,
   });
-}
+};

@@ -3,15 +3,15 @@ import path from 'node:path';
 import type * as TsModule from 'typescript';
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 
-function isPlainRecord(val: unknown): val is Record<string, unknown> {
+const isPlainRecord = (val: unknown): val is Record<string, unknown> => {
   return typeof val === 'object' && val !== null && !Array.isArray(val);
-}
+};
 
-function readResolvedCompilerOptions(
+const readResolvedCompilerOptions = (
   ts: typeof TsModule,
   configPath: string,
   seen: Set<string>,
-): { readonly ok: boolean; readonly error?: string; readonly options: Record<string, unknown> } {
+): { readonly ok: boolean; readonly error?: string; readonly options: Record<string, unknown> } => {
   const canonical = path.resolve(configPath);
   if (seen.has(canonical)) return { ok: true, options: {} };
   seen.add(canonical);
@@ -38,14 +38,14 @@ function readResolvedCompilerOptions(
   const own = parsed.config['compilerOptions'];
   if (isPlainRecord(own)) merged = { ...merged, ...own };
   return { ok: true, options: merged };
-}
+};
 
 /** Validates `tsconfig.json` (or `tsconfig.base.json`) strict compiler flags across local `extends` chains. */
-export function checkStrictTsConfig(
+export const checkStrictTsConfig = (
   ts: typeof TsModule,
   rootDir: string,
   policy: ResolvedLintStructureConfig,
-): string[] {
+): string[] => {
   if (!policy.strictTsConfig) return [];
 
   const primary = fs.existsSync(path.join(rootDir, 'tsconfig.json'))
@@ -71,4 +71,4 @@ export function checkStrictTsConfig(
   }
 
   return hits;
-}
+};

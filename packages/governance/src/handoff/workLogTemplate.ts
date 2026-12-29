@@ -2,7 +2,7 @@ import { DEFAULT_WORK_LOG_CONFIG } from '../config/defaults/governanceDefaults.t
 import type { ResolvedWorkLogConfig } from '../config/types/resolvedPolicies.ts';
 
 /** Renders the canonical handoff/completion template for resolved workLog settings. */
-export function renderHandoffArtifactTemplate(settings: Partial<ResolvedWorkLogConfig> = {}): string {
+export const renderHandoffArtifactTemplate = (settings: Partial<ResolvedWorkLogConfig> = {}): string => {
   const config: ResolvedWorkLogConfig = { ...DEFAULT_WORK_LOG_CONFIG, ...settings };
 
   const lines: string[] = [
@@ -41,4 +41,4 @@ export function renderHandoffArtifactTemplate(settings: Partial<ResolvedWorkLogC
   lines.push('- Start each checkpoint with `Checkpoint # - title` in the same heading style; separate completed checkpoints with a clear `' + (config.delimiter.length > 0 ? config.delimiter.replace(/`/g, '\\`') : '---') + '` delineator.');
   lines.push('- Immediately publish clickable links to candidate PRs once created, before waiting on checks, and repeat the links in subsequent status updates while waiting, so the human can follow along.');
   return lines.join('\n') + '\n';
-}
+};

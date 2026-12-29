@@ -2,9 +2,9 @@ import { createFailedResponse, createSuccessfulResponse } from '../constants/res
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag, getRequiredFlag } from './flagUtils.ts';
 
-export async function stampController(
+export const stampController = async (
   event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   const distDir = getRequiredFlag(event.flags, 'dist');
   const commitSha = getRequiredFlag(event.flags, 'sha');
   const ref = getRequiredFlag(event.flags, 'ref');
@@ -26,4 +26,4 @@ export async function stampController(
   });
 
   return createSuccessfulResponse('Version manifest stamped', result, 201);
-}
+};

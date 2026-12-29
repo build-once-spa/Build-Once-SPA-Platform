@@ -21,19 +21,19 @@ export const MODEL_TIER_USD_PER_MILLION_TOKENS: Readonly<Record<string, number>>
   opus: 15.0,
 };
 
-function assertNonNegativeFinite(label: string, value: number): number {
+const assertNonNegativeFinite = (label: string, value: number): number => {
   if (!Number.isFinite(value) || value < 0) {
     throw new Error(`Invalid ${label}: expected a non-negative finite number, received ${String(value)}.`);
   }
 
   return value;
-}
+};
 
 /** Resolves the USD-per-1M-token rate from an explicit override or model-tier table. */
-export function resolveModelTierRate(
+export const resolveModelTierRate = (
   modelTier?: string,
   perMillionTokens?: number,
-): { readonly modelTier: string; readonly perMillionTokens: number } {
+): { readonly modelTier: string; readonly perMillionTokens: number } => {
   const normalizedTier = modelTier?.trim() || DEFAULT_MODEL_TIER;
   if (perMillionTokens !== undefined) {
     return {
@@ -47,9 +47,9 @@ export function resolveModelTierRate(
     ?? 3.0;
 
   return { modelTier: normalizedTier, perMillionTokens: rate };
-}
+};
 
-function resolveTelemetryTokens(input: TranscriptUsageInput): number | undefined {
+const resolveTelemetryTokens = (input: TranscriptUsageInput): number | undefined => {
   if (input.totalTokens !== undefined) return assertNonNegativeFinite('totalTokens', input.totalTokens);
   if (input.tokens !== undefined) return assertNonNegativeFinite('tokens', input.tokens);
   if (input.inputTokens !== undefined || input.outputTokens !== undefined) {
@@ -59,13 +59,13 @@ function resolveTelemetryTokens(input: TranscriptUsageInput): number | undefined
   }
 
   return undefined;
-}
+};
 
 /**
  * Computes exact token/USD usage when telemetry is provided, falling back deterministically
  * to `Math.ceil(transcriptBytes / 4)` tokens and model-tier `perMillionTokens` rate when absent.
  */
-export function estimateTranscriptUsage(input: TranscriptUsageInput = {}): TranscriptUsageEstimate {
+export const estimateTranscriptUsage = (input: TranscriptUsageInput = {}): TranscriptUsageEstimate => {
   const { modelTier, perMillionTokens } = resolveModelTierRate(input.modelTier, input.perMillionTokens);
   const telemetryTokens = resolveTelemetryTokens(input);
 
@@ -89,4 +89,4 @@ export function estimateTranscriptUsage(input: TranscriptUsageInput = {}): Trans
     modelTier,
     perMillionTokens,
   };
-}
+};

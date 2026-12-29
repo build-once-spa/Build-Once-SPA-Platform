@@ -1,18 +1,18 @@
 import type { ParallelRunReport, ParallelTaskResult } from './types.ts';
 
-function formatOutputBlock(result: ParallelTaskResult): string {
+const formatOutputBlock = (result: ParallelTaskResult): string => {
   const chunks: string[] = [];
   if (result.stdout.trim()) chunks.push(result.stdout.trimEnd());
   if (result.stderr.trim()) chunks.push(result.stderr.trimEnd());
   if (chunks.length === 0) return '';
   return `--- output (${result.label}) ---\n${chunks.join('\n')}`;
-}
+};
 
 /** Formats a deterministic human-readable or compact CI summary for `run-parallel`. */
-export function formatParallelReport(
+export const formatParallelReport = (
   report: ParallelRunReport,
   options: { readonly compact?: boolean; readonly verbose?: boolean } = {},
-): string {
+): string => {
   const failedTasks = report.results.filter((r) => r.status === 'fail');
 
   if (options.compact) {
@@ -35,4 +35,4 @@ export function formatParallelReport(
   const details = detailResults.map(formatOutputBlock).filter(Boolean);
 
   return [totalLine, ...lines, ...details].join('\n');
-}
+};

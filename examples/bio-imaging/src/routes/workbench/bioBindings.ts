@@ -2,7 +2,7 @@ import { SLICE_DEPTH_RANGE, WINDOW_LEVEL_RANGE, WINDOW_WIDTH_RANGE } from '#bio/
 import { MUTATION_PRESETS } from '#bio/features/codec/index';
 import type { ColormapLut, SliceViewerSettings } from '#bio/shared/types';
 
-function parseColormapLut(raw: string | undefined): ColormapLut | null {
+const parseColormapLut = (raw: string | undefined): ColormapLut | null => {
   switch (raw) {
     case 'grayscale':
     case 'viridis':
@@ -12,11 +12,11 @@ function parseColormapLut(raw: string | undefined): ColormapLut | null {
     default:
       return null;
   }
-}
+};
 
-function clampToRange(value: number, range: { readonly min: number; readonly max: number; readonly fallback: number }): number {
+const clampToRange = (value: number, range: { readonly min: number; readonly max: number; readonly fallback: number }): number => {
   return Number.isFinite(value) ? Math.min(range.max, Math.max(range.min, value)) : range.fallback;
-}
+};
 
 /** Callbacks coordinating slice shader controls, mutation presets, and 100K-base race triggers. */
 export interface BioControlCallbacks {
@@ -27,11 +27,11 @@ export interface BioControlCallbacks {
 }
 
 /** Wires WW/WL/Z sliders, colormap LUT tabs, Mutate 1 DNA Letter buttons, and Speed Race actions. */
-export function bindBioControls(
+export const bindBioControls = (
   rootEl: HTMLElement,
   settings: SliceViewerSettings,
   cb: BioControlCallbacks,
-): void {
+): void => {
   const wwSlider = rootEl.querySelector<HTMLInputElement>('#slider-ww');
   const wlSlider = rootEl.querySelector<HTMLInputElement>('#slider-wl');
   const zSlider = rootEl.querySelector<HTMLInputElement>('#slider-z');
@@ -86,4 +86,4 @@ export function bindBioControls(
 
   rootEl.querySelector('#btn-run-dna-race')?.addEventListener('click', () => cb.onRunBenchmark(false, 'btn-run-dna-race'));
   rootEl.querySelector('#btn-hero-race')?.addEventListener('click', () => cb.onRunBenchmark(true, 'btn-hero-race'));
-}
+};

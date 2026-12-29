@@ -32,11 +32,11 @@ interface GitHubRepoPayload {
   readonly description: string | null;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function parseRepoPayload(raw: unknown): GitHubRepoPayload {
+const parseRepoPayload = (raw: unknown): GitHubRepoPayload => {
   if (!isRecord(raw)) {
     return { private: false, default_branch: 'main', delete_branch_on_merge: false, homepage: null, description: null };
   }
@@ -47,17 +47,17 @@ function parseRepoPayload(raw: unknown): GitHubRepoPayload {
     homepage: typeof raw['homepage'] === 'string' ? raw['homepage'] : null,
     description: typeof raw['description'] === 'string' ? raw['description'] : null,
   };
-}
+};
 
-function normalizeHomepage(value: string | null | undefined): string {
+const normalizeHomepage = (value: string | null | undefined): string => {
   return (value ?? '').trim().replace(/\/+$/, '').toLowerCase();
-}
+};
 
-function auditAboutMetadata(
+const auditAboutMetadata = (
   repo: string,
   meta: GitHubRepoPayload,
   options: AuditRepoHygieneOptions,
-): readonly string[] {
+): readonly string[] => {
   const findings: string[] = [];
   const expectedHomepage = options.expectedHomepages?.[repo] ?? options.expectedHomepage;
   if (expectedHomepage !== undefined && normalizeHomepage(meta.homepage) !== normalizeHomepage(expectedHomepage)) {
@@ -74,22 +74,22 @@ function auditAboutMetadata(
     findings.push(`FORBIDDEN_DESCRIPTION_TERM: ${repo} description contains stale/provider-specific term(s): ${matchedTerms.map((term) => `"${term}"`).join(', ')}.`);
   }
   return findings;
-}
+};
 
-async function resolveHeaders(repo: string, options: AuditRepoHygieneOptions): Promise<Record<string, string>> {
+const resolveHeaders = async (repo: string, options: AuditRepoHygieneOptions): Promise<Record<string, string>> => {
   const token = options.getToken ? await options.getToken(repo) : options.token;
   const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': 'build-once-spa-governance' };
   if (token?.trim()) headers['Authorization'] = `Bearer ${token.trim()}`;
   return headers;
-}
+};
 
 /** Fetches and audits one GitHub repository's merge, ruleset, and About metadata hygiene. */
-export async function auditSingleRepoHygiene(
+export const auditSingleRepoHygiene = async (
   repo: string,
   apiBase: string,
   options: AuditRepoHygieneOptions,
   fetchFn: TrackerFetchLike,
-): Promise<RepoHygieneRecord> {
+): Promise<RepoHygieneRecord> => {
   const headers = await resolveHeaders(repo, options);
   const repoRes = await fetchFn(`${apiBase}/repos/${repo}`, { method: 'GET', headers });
   if (!repoRes.ok) {
@@ -140,4 +140,4 @@ export async function auditSingleRepoHygiene(
     description: meta.description,
     findings,
   };
-}
+};

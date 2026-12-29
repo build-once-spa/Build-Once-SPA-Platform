@@ -5,9 +5,9 @@ import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
 /** Handles `build-once-gov repo <sync|check>` for generated CI workflows and PR templates. */
-export async function handleRepoCommand(
+export const handleRepoCommand = async (
   event: GovernanceCliEvent,
-): Promise<GovernanceCliResponse> {
+): Promise<GovernanceCliResponse> => {
   const sub = event.args?.[0];
   if (sub !== 'sync' && sub !== 'check') {
     return createGovFailure('Invalid Usage', 'Usage: build-once-gov repo <sync|check> [--root <dir>] [--config <path>] [--dry-run] [--compact]', 400);
@@ -48,12 +48,12 @@ export async function handleRepoCommand(
   }
 
   return createGovSuccess('Repository scaffolds verified', report, 200, rawText);
-}
+};
 
 /** Handles `build-once-gov check-doc-budget` against Markdown word limits. */
-export async function handleCheckDocBudget(
+export const handleCheckDocBudget = async (
   event: GovernanceCliEvent,
-): Promise<GovernanceCliResponse> {
+): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(
     rootDir,
@@ -74,4 +74,4 @@ export async function handleCheckDocBudget(
   }
 
   return createGovSuccess('Markdown doc budget verified', report, 200, rawText);
-}
+};

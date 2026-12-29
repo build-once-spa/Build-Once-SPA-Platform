@@ -11,17 +11,17 @@ const EXTERNAL_URL_PATTERN = /^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|\/\/)/;
  * Returns true if the URL is scheme-qualified (`https://`, `data:`, `blob:`, etc.)
  * or protocol-relative (`//cdn.example.com/...`) and therefore must not be prefixed.
  */
-export function isExternalUrl(url: string): boolean {
+export const isExternalUrl = (url: string): boolean => {
   return EXTERNAL_URL_PATTERN.test(url.trim());
-}
+};
 
-function splitPathSuffix(raw: string): { pathPart: string; suffix: string } {
+const splitPathSuffix = (raw: string): { pathPart: string; suffix: string } => {
   const match = /^([^?#]*)([?#].*)?$/.exec(raw);
   return {
     pathPart: match && match[1] ? match[1] : '',
     suffix: match && match[2] ? match[2] : '',
   };
-}
+};
 
 /**
  * Resolves an unbundled static asset path (files in `public/`, favicons, runtime
@@ -33,10 +33,10 @@ function splitPathSuffix(raw: string): { pathPart: string; suffix: string } {
  * - Idempotent: will not double-prefix a path that already starts with `basePath`.
  * - Preserves query strings and fragments (`?v=1`, `#icon`).
  */
-export function resolveStaticAssetUrl(
+export const resolveStaticAssetUrl = (
   assetPath: string,
   options: StaticAssetOptions = {},
-): string {
+): string => {
   const trimmed = assetPath.trim();
   const packagedApp = isPackagedAppRuntime(options);
 
@@ -83,7 +83,7 @@ export function resolveStaticAssetUrl(
   }
 
   return `${basePath}${normalizedAsset}${suffix}`;
-}
+};
 
 /**
  * Builds a safe application redirect URL (for full-page navigations such as
@@ -92,10 +92,10 @@ export function resolveStaticAssetUrl(
  * On packaged Smart TV apps (`file:` / `app:`), generates a hash route (`#/...`)
  * unless an explicit external `origin` is provided.
  */
-export function resolveAppRedirectUrl(
+export const resolveAppRedirectUrl = (
   routePath: string,
   options: AppRedirectOptions = {},
-): string {
+): string => {
   const trimmed = routePath.trim();
   if (isExternalUrl(trimmed)) {
     return trimmed;
@@ -119,4 +119,4 @@ export function resolveAppRedirectUrl(
   }
 
   return resolvedPath;
-}
+};

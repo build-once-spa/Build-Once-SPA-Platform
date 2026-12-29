@@ -4,14 +4,14 @@ import { isPlainJsonRecord } from './jsonDotPath.ts';
 import type { VerbosityLevel } from './types.ts';
 
 /** Type guard validating whether `value` is a supported `VerbosityLevel`. */
-export function isVerbosityLevel(value: unknown): value is VerbosityLevel {
+export const isVerbosityLevel = (value: unknown): value is VerbosityLevel => {
   return value === 'low' || value === 'medium' || value === 'high';
-}
+};
 
 /** Reads and parses a JSON config file, distinguishing missing files from invalid JSON objects. */
-export function readJsonConfigObject(
+export const readJsonConfigObject = (
   configPath: string,
-): { readonly status: 'ok'; readonly data: Record<string, unknown> } | { readonly status: 'missing' } | { readonly status: 'invalid-json'; readonly error: string } {
+): { readonly status: 'ok'; readonly data: Record<string, unknown> } | { readonly status: 'missing' } | { readonly status: 'invalid-json'; readonly error: string } => {
   if (!fs.existsSync(configPath)) {
     return { status: 'missing' };
   }
@@ -26,10 +26,10 @@ export function readJsonConfigObject(
   } catch (err: unknown) {
     return { status: 'invalid-json', error: err instanceof Error ? err.message : String(err) };
   }
-}
+};
 
 /** Atomically writes a JSON config object via a same-directory temp file and rename. */
-export function writeJsonConfigAtomic(configPath: string, data: Readonly<Record<string, unknown>>): void {
+export const writeJsonConfigAtomic = (configPath: string, data: Readonly<Record<string, unknown>>): void => {
   const dir = path.dirname(configPath);
   fs.mkdirSync(dir, { recursive: true });
   const tmpPath = path.join(dir, `.tmp-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.json`);
@@ -41,4 +41,4 @@ export function writeJsonConfigAtomic(configPath: string, data: Readonly<Record<
     if (fs.existsSync(tmpPath)) fs.rmSync(tmpPath, { force: true });
     throw err;
   }
-}
+};

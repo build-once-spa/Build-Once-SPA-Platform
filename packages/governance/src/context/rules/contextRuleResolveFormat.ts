@@ -19,16 +19,16 @@ export interface ContextRuleResolveOutcome {
 }
 
 /** Builds a failed `ContextRuleResolveOutcome` with explicit HTTP/exit codes. */
-export function buildRuleResolveFailure(
+export const buildRuleResolveFailure = (
   statusCode: number,
   exitCode: 1 | 2,
   message: string,
-): ContextRuleResolveOutcome {
+): ContextRuleResolveOutcome => {
   return { ok: false, statusCode, exitCode, message };
-}
+};
 
 /** Builds a formatted `ContextRuleResolveOutcome` for a resolved registry or manifest rule. */
-export function buildRuleResolveSuccess(
+export const buildRuleResolveSuccess = (
   requestedId: string,
   canonicalId: string,
   source: 'registry' | 'manifest',
@@ -37,7 +37,7 @@ export function buildRuleResolveSuccess(
   text: string,
   warning: string | undefined,
   compact: boolean,
-): ContextRuleResolveOutcome {
+): ContextRuleResolveOutcome => {
   const alias = requestedId === canonicalId ? '' : ` -> ${canonicalId}`;
   const rawText = compact
     ? `RESOLVED ${requestedId}${alias} (${source}; ${location}) — ${rule.title}`
@@ -51,10 +51,10 @@ export function buildRuleResolveSuccess(
     rawText,
     data: { requestedId, canonicalId, source, rule, text, ...(warning === undefined ? {} : { warning }) },
   };
-}
+};
 
 /** Extracts text following `<!-- rule:<anchor> -->` until the next anchor marker or EOF. */
-export function extractAnchoredRuleText(moduleBody: string, anchor: string): string | null {
+export const extractAnchoredRuleText = (moduleBody: string, anchor: string): string | null => {
   const marker = `<!-- rule:${anchor} -->`;
   const start = moduleBody.indexOf(marker);
   if (start < 0) return null;
@@ -63,4 +63,4 @@ export function extractAnchoredRuleText(moduleBody: string, anchor: string): str
   const next = after.search(/<!--\s*rule:/);
   const text = (next === -1 ? after : after.slice(0, next)).trim();
   return text.length === 0 ? null : text;
-}
+};

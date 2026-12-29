@@ -23,24 +23,24 @@ interface FocusBinding {
   readonly focusTarget?: ActionFocusTarget;
 }
 
-function resolveButton(spec: ActionButtonSpec): ActionButtonLike | null {
+const resolveButton = (spec: ActionButtonSpec): ActionButtonLike | null => {
   return typeof spec.button === 'function' ? spec.button() : spec.button;
-}
+};
 
-function resolveStatus(target: ActionStatusTarget | undefined): ActionStatusLike | null {
+const resolveStatus = (target: ActionStatusTarget | undefined): ActionStatusLike | null => {
   if (typeof target === 'function') return target();
   return target ?? null;
-}
+};
 
-function resolveLabel(spec: ActionButtonSpec): string {
+const resolveLabel = (spec: ActionButtonSpec): string => {
   return typeof spec.idleLabel === 'function' ? spec.idleLabel() : spec.idleLabel;
-}
+};
 
-function labelHost(button: ActionButtonLike): ActionLabelLike {
+const labelHost = (button: ActionButtonLike): ActionLabelLike => {
   return button.querySelector?.('[data-action-label]') ?? button;
-}
+};
 
-function applyButtonState(button: ActionButtonLike | null, state: ActionUiState, label: string): void {
+const applyButtonState = (button: ActionButtonLike | null, state: ActionUiState, label: string): void => {
   if (!button) return;
 
   labelHost(button).textContent = label;
@@ -48,9 +48,9 @@ function applyButtonState(button: ActionButtonLike | null, state: ActionUiState,
   button.setAttribute('aria-busy', state === 'busy' ? 'true' : 'false');
   if (state === 'busy') button.setAttribute('aria-disabled', 'true');
   else button.removeAttribute('aria-disabled');
-}
+};
 
-function defaultScheduleAfterPaint(task: () => void): void {
+const defaultScheduleAfterPaint = (task: () => void): void => {
   void yieldToNextPaint().then(() => {
     if (typeof setTimeout === 'function') {
       setTimeout(task, 0);
@@ -58,32 +58,32 @@ function defaultScheduleAfterPaint(task: () => void): void {
     }
     task();
   });
-}
+};
 
-function resolveFocus(binding: FocusBinding): ActionButtonLike | null {
+const resolveFocus = (binding: FocusBinding): ActionButtonLike | null => {
   const target = binding.focusTarget;
   if (target === null) return null;
   if (typeof target === 'function') return target();
   if (target !== undefined) return target;
   const first = binding.buttons[0];
   return first ? resolveButton(first) : null;
-}
+};
 
-function finalizeFeedback(
+const finalizeFeedback = (
   bindings: FeedbackBindings,
   stamp: ActionRunStamp,
   state: 'settled' | 'error',
-): void {
+): void => {
   bindings.buttons.forEach((spec) => {
     const current = resolveButton(spec);
     if (!current) return;
     applyButtonState(current, state, resolveLabel(spec));
   });
   setActionStatus(resolveStatus(bindings.status), formatActionStamp(stamp), state);
-}
+};
 
 /** Runs an action with immediate busy feedback, paint-deferred work, settled stamp, and focus retention. */
-export async function runActionWithFeedback<T>(options: RunActionOptions<T>): Promise<ActionRunResult<T>> {
+export const runActionWithFeedback = async <T>(options: RunActionOptions<T>): Promise<ActionRunResult<T>> => {
   const state = options.state;
   if (state.busy) return { kind: 'skipped', runCount: state.runCount };
 
@@ -123,4 +123,4 @@ export async function runActionWithFeedback<T>(options: RunActionOptions<T>): Pr
   } finally {
     state.busy = false;
   }
-}
+};

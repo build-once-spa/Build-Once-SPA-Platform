@@ -8,16 +8,16 @@ import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../ty
 
 const SUBCOMMANDS = ['adapters', 'mine', 'get', 'set', 'ensure-verbosity'] as const;
 
-function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
-function usageErr(message: string): AgenticCliResponse {
+const usageErr = (message: string): AgenticCliResponse => {
   return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
-}
+};
 
-function resolveActor(flags: AgenticCliFlags): HarnessConfigActor {
+const resolveActor = (flags: AgenticCliFlags): HarnessConfigActor => {
   const rawActor = getFlag(flags, 'actor');
   const interactive = Boolean(flags['user-interactive']);
   if (rawActor !== undefined && rawActor !== 'agent' && rawActor !== 'user') {
@@ -27,9 +27,9 @@ function resolveActor(flags: AgenticCliFlags): HarnessConfigActor {
     throw new Error('Conflicting flags: --user-interactive cannot be combined with --actor agent.');
   }
   return interactive || rawActor === 'user' ? 'user' : 'agent';
-}
+};
 
-function buildOptions(event: AgenticCliEvent, actor: HarnessConfigActor): HarnessConfigOptions {
+const buildOptions = (event: AgenticCliEvent, actor: HarnessConfigActor): HarnessConfigOptions => {
   const homeArg = getFlag(event.flags, 'home');
   const configArg = getFlag(event.flags, 'config-path');
   const harnessArg = getFlag(event.flags, 'harness');
@@ -41,24 +41,24 @@ function buildOptions(event: AgenticCliEvent, actor: HarnessConfigActor): Harnes
     ...(harnesses === undefined ? {} : { harnesses }),
     dryRun: Boolean(event.flags['dry-run']),
   };
-}
+};
 
-function formatMined(items: readonly MinedHarnessSetting[], compact: boolean): string {
+const formatMined = (items: readonly MinedHarnessSetting[], compact: boolean): string => {
   const lines = items.map((i) => `${i.harness}: status=${i.status} verbosity=${i.verbosity ?? 'unset'} keys=${i.keys.length} skills=${i.skillsPresent}`);
   return compact ? lines.join(' | ') : lines.join('\n');
-}
+};
 
-function formatEnsure(items: readonly EnsureVerbosityResult[], compact: boolean): string {
+const formatEnsure = (items: readonly EnsureVerbosityResult[], compact: boolean): string => {
   const lines = items.map((i) => (i.status === 'suggest-user' ? `${i.harness}: suggest-user (${i.userHint ?? ''})` : `${i.harness}: ${i.status} (${i.verbosityKey}=${i.targetVerbosity})`));
   return compact ? lines.join(' | ') : lines.join('\n');
-}
+};
 
-function okResponse<T>(message: string, data: T, json: boolean, rawText: string): AgenticCliResponse<T> {
+const okResponse = <T>(message: string, data: T, json: boolean, rawText: string): AgenticCliResponse<T> => {
   return { statusCode: 200, ok: true, exitCode: 0, ...(json ? {} : { rawText }), body: { code: 200, type: 'OK', message, data } };
-}
+};
 
 /** Handles `build-once-agentic config <adapters|mine|get|set|ensure-verbosity> [flags]`. */
-export async function handleAgenticConfig(event: AgenticCliEvent): Promise<AgenticCliResponse> {
+export const handleAgenticConfig = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const sub = event.args?.[0];
   if (!sub || !SUBCOMMANDS.some((item) => item === sub)) {
     return usageErr(`Usage: build-once-agentic config <${SUBCOMMANDS.join('|')}> [flags]`);
@@ -130,4 +130,4 @@ export async function handleAgenticConfig(event: AgenticCliEvent): Promise<Agent
   } catch (err: unknown) {
     return usageErr(err instanceof Error ? err.message : String(err));
   }
-}
+};

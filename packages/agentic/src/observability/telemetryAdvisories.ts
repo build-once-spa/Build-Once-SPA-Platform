@@ -15,10 +15,10 @@ export interface TelemetryAdvisoryOptions {
 }
 
 /** Evaluates recorded session telemetry and live quota signals to produce grounded `C0`/`C1` offload advisories. */
-export function evaluateTelemetryAdvisories(
+export const evaluateTelemetryAdvisories = (
   records: readonly SessionTelemetryRecord[],
   options: TelemetryAdvisoryOptions = {},
-): readonly TelemetryAdvisory[] {
+): readonly TelemetryAdvisory[] => {
   const advisories: TelemetryAdvisory[] = [];
   const lowThreshold = options.lowQuotaThresholdPct ?? 40;
 
@@ -61,4 +61,4 @@ export function evaluateTelemetryAdvisories(
   }
 
   return advisories;
-}
+};

@@ -10,7 +10,7 @@ export const DEFAULT_NPM_PACK_CACHE_DIR = '/tmp/npm-cache-audit';
 const SECRET_OR_LOG_RE = /^(?:.*\/)?(?:\.env(?:\..*)?|\.npmrc|[^/]+\.(?:pem|key|log)|[^/]+\.local\.[^/]+)$/i;
 const HANDOFF_DOC_RE = /(?:^|\/)HANDOFF[^/]*$/;
 
-function classifyPackedFileLeak(filePath: string, allowSourceMaps: boolean): string | null {
+const classifyPackedFileLeak = (filePath: string, allowSourceMaps: boolean): string | null => {
   const norm = filePath.replace(/\\/g, '/').replace(/^\.\//, '');
   if (norm.startsWith('src/')) return 'raw src/ file leaked into npm tarball';
   if (/(?:^|\/)__(?:tests|fixtures)__\//.test(norm)) return 'test or fixture directory leaked into npm tarball';
@@ -23,9 +23,9 @@ function classifyPackedFileLeak(filePath: string, allowSourceMaps: boolean): str
     return 'sensitive config, key, handoff, or log file leaked into npm tarball';
   }
   return null;
-}
+};
 
-function parseNpmPackJson(rawStdout: string): { files: string[]; unpackedBytes: number } {
+const parseNpmPackJson = (rawStdout: string): { files: string[]; unpackedBytes: number } => {
   const parsed: unknown = JSON.parse(rawStdout);
   const first = Array.isArray(parsed) ? parsed[0] : parsed;
   if (typeof first !== 'object' || first === null || Array.isArray(first)) {
@@ -46,13 +46,13 @@ function parseNpmPackJson(rawStdout: string): { files: string[]; unpackedBytes: 
   }
 
   return { files, unpackedBytes: typeof unpackedSize === 'number' ? unpackedSize : 0 };
-}
+};
 
 /** Validates fail-closed `"files"` allowlists and audits `npm pack --dry-run --json` output for tarball leaks. */
-export async function auditPackageTarball(
+export const auditPackageTarball = async (
   pkg: DiscoveredPackage,
   options: TarballAuditOptions = {},
-): Promise<TarballAuditResult> {
+): Promise<TarballAuditResult> => {
   const errors: string[] = [];
   const leaks: TarballLeak[] = [];
   const filesField = pkg.manifest.files;
@@ -102,4 +102,4 @@ export async function auditPackageTarball(
     leaks,
     errors,
   };
-}
+};

@@ -13,22 +13,22 @@ export interface DiscoverDeliveryIssuesOptions {
   readonly fetchImpl?: TrackerFetchLike;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+};
 
-function extractCommitMessage(raw: unknown): string {
+const extractCommitMessage = (raw: unknown): string => {
   if (!isRecord(raw) || !isRecord(raw['commit'])) return '';
   const msg = raw['commit']['message'];
   return typeof msg === 'string' ? msg : '';
-}
+};
 
-async function fetchGithubJson(
+const fetchGithubJson = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   token: string | undefined,
   timeoutMs: number,
-): Promise<{ readonly status: number; readonly json: unknown }> {
+): Promise<{ readonly status: number; readonly json: unknown }> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'build-once-spa-governance',
@@ -39,12 +39,12 @@ async function fetchGithubJson(
   const text = await res.text();
   const json: unknown = text ? JSON.parse(text) : {};
   return { status: res.status, json };
-}
+};
 
 /** Auto-discovers linked delivery issue numbers from a merged commit, its PRs, and/or `delivery:merged-pending-prod`. */
-export async function discoverDeliveryIssuesForGithub(
+export const discoverDeliveryIssuesForGithub = async (
   options: DiscoverDeliveryIssuesOptions,
-): Promise<number[]> {
+): Promise<number[]> => {
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const apiBase = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
   const repoBase = `${apiBase}/repos/${options.owner}/${options.repo}`;
@@ -90,4 +90,4 @@ export async function discoverDeliveryIssuesForGithub(
   }
 
   return [...discovered].sort((a, b) => a - b);
-}
+};

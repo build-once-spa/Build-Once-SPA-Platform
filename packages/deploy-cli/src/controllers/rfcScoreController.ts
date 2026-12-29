@@ -3,15 +3,15 @@ import { createFailedResponse, createSuccessfulResponse } from '../constants/res
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
 
-function parseOptionalNumber(raw: string | undefined): number | undefined {
+const parseOptionalNumber = (raw: string | undefined): number | undefined => {
   if (raw === undefined) return undefined;
   const parsed = Number(raw);
   return Number.isFinite(parsed) ? parsed : undefined;
-}
+};
 
-export async function rfcScoreController(
+export const rfcScoreController = async (
   event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const format = getOptionalFlag(event.flags, 'format') ?? 'json';
 
@@ -75,4 +75,4 @@ export async function rfcScoreController(
     const msg = err instanceof Error ? err.message : String(err);
     return createFailedResponse('RFC Score Configuration Error', msg, 400);
   }
-}
+};

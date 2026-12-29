@@ -18,7 +18,7 @@ const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 const VERIFIED_AT = /\(verifiedAt:\s*(\d{4}-\d{2}-\d{2})\)/;
 
 /** Extracts the one-line `description:` value from optional YAML-style front matter. */
-export function parseModuleDescription(raw: string): { description: string; body: string } {
+export const parseModuleDescription = (raw: string): { description: string; body: string } => {
   const match = FRONT_MATTER.exec(raw);
   if (!match) return { description: '', body: raw };
 
@@ -26,10 +26,10 @@ export function parseModuleDescription(raw: string): { description: string; body
   const description = line ? line.slice('description:'.length).trim() : '';
 
   return { description, body: raw.slice(match[0].length) };
-}
+};
 
 /** Parses `- fact text (verifiedAt: YYYY-MM-DD)` bullet lines into environment facts. */
-export function parseEnvironmentFacts(body: string): EnvironmentFact[] {
+export const parseEnvironmentFacts = (body: string): EnvironmentFact[] => {
   return body
     .split('\n')
     .filter((line) => /^\s*[-*]\s+/.test(line))
@@ -39,12 +39,12 @@ export function parseEnvironmentFacts(body: string): EnvironmentFact[] {
 
       return { text, verifiedAt: stamp?.[1] ?? null };
     });
-}
+};
 
 /** Resolves the absolute path of the source directory. */
-export function resolveSourceDir(rootDir: string, settings: AiContextSettings): string {
+export const resolveSourceDir = (rootDir: string, settings: AiContextSettings): string => {
   return path.resolve(rootDir, settings.sourceDir);
-}
+};
 
 /** Outcome of loading composed context sources, including deterministic extends findings. */
 export interface LoadedContextSources {
@@ -52,7 +52,7 @@ export interface LoadedContextSources {
   readonly findings: readonly ContextFinding[];
 }
 
-function readModules(modulesDir: string, environmentPath: string): ContextModule[] {
+const readModules = (modulesDir: string, environmentPath: string): ContextModule[] => {
   if (!fs.existsSync(modulesDir)) return [];
 
   return fs
@@ -66,9 +66,9 @@ function readModules(modulesDir: string, environmentPath: string): ContextModule
 
       return { name: file.replace(/\.md$/, ''), description: parsed.description, body: parsed.body };
     });
-}
+};
 
-function readPackFromDir(dir: string, settings: AiContextSettings): ContextPack | null {
+const readPackFromDir = (dir: string, settings: AiContextSettings): ContextPack | null => {
   const corePath = path.join(dir, settings.coreFile);
   if (!fs.existsSync(corePath)) return null;
 
@@ -83,27 +83,27 @@ function readPackFromDir(dir: string, settings: AiContextSettings): ContextPack 
     modules: readModules(path.join(dir, settings.modulesDir), envPath),
     environment,
   };
-}
+};
 
-function readRegistryEntry(rootDir: string, entryPath: string): ContextRuleRegistrySource {
+const readRegistryEntry = (rootDir: string, entryPath: string): ContextRuleRegistrySource => {
   const resolved = path.isAbsolute(entryPath) ? entryPath : path.resolve(rootDir, entryPath);
   if (!fs.existsSync(resolved)) return { path: entryPath, missing: true };
 
   return { path: entryPath, raw: fs.readFileSync(resolved, 'utf8') };
-}
+};
 
-function readRuleRegistrySource(rootDir: string, settings: AiContextSettings): ContextRuleRegistrySource | undefined {
+const readRuleRegistrySource = (rootDir: string, settings: AiContextSettings): ContextRuleRegistrySource | undefined => {
   const registryPath = settings.rules.registryPath;
   if (registryPath === undefined) return undefined;
   return readRegistryEntry(rootDir, registryPath);
-}
+};
 
-function readExtendedRuleRegistries(rootDir: string, settings: AiContextSettings): readonly ContextRuleRegistrySource[] {
+const readExtendedRuleRegistries = (rootDir: string, settings: AiContextSettings): readonly ContextRuleRegistrySource[] => {
   return (settings.rules.extends ?? []).map((entryPath) => readRegistryEntry(rootDir, entryPath));
-}
+};
 
 /** Loads `.ai/` sources composed with ordered `aiContext.extends` base packs; reports extends findings deterministically. */
-export function loadExtendedContextSources(rootDir: string, settings: AiContextSettings): LoadedContextSources {
+export const loadExtendedContextSources = (rootDir: string, settings: AiContextSettings): LoadedContextSources => {
   const local = readPackFromDir(resolveSourceDir(rootDir, settings), settings);
   if (!local) return { sources: null, findings: [] };
 
@@ -128,9 +128,9 @@ export function loadExtendedContextSources(rootDir: string, settings: AiContextS
     sources: composeContextSources(extended.packs, local, ruleRegistry, extendedRuleRegistries),
     findings: extended.findings,
   };
-}
+};
 
 /** Reads `.ai/` sources (including composed extends packs); returns `null` when the local core file does not exist yet. */
-export function loadContextSources(rootDir: string, settings: AiContextSettings): ContextSources | null {
+export const loadContextSources = (rootDir: string, settings: AiContextSettings): ContextSources | null => {
   return loadExtendedContextSources(rootDir, settings).sources;
-}
+};

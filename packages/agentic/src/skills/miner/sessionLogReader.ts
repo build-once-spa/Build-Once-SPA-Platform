@@ -7,19 +7,19 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const optString = (obj: Record<string, unknown>, key: string): string | undefined =>
   typeof obj[key] === 'string' && obj[key].trim() !== '' ? obj[key] : undefined;
 
-function toIsoTimestamp(raw: unknown): string {
+const toIsoTimestamp = (raw: unknown): string => {
   if (typeof raw === 'number' && Number.isFinite(raw)) return new Date(raw).toISOString();
   if (typeof raw === 'string' && raw.trim() !== '') return raw.trim();
   return '1970-01-01T00:00:00.000Z';
-}
+};
 
-function normalizeRole(raw: unknown): MinedLogEntry['role'] {
+const normalizeRole = (raw: unknown): MinedLogEntry['role'] => {
   if (raw === 'assistant' || raw === 'model') return 'assistant';
   if (raw === 'tool' || raw === 'function') return 'tool';
   return 'user';
-}
+};
 
-function extractEntry(obj: Record<string, unknown>, source: SessionSourceKind, sessionId: string): MinedLogEntry | null {
+const extractEntry = (obj: Record<string, unknown>, source: SessionSourceKind, sessionId: string): MinedLogEntry | null => {
   const text = optString(obj, 'display') ?? optString(obj, 'text') ?? optString(obj, 'content') ?? optString(obj, 'prompt');
   if (!text) return null;
 
@@ -30,9 +30,9 @@ function extractEntry(obj: Record<string, unknown>, source: SessionSourceKind, s
     role: normalizeRole(obj['role']),
     text,
   };
-}
+};
 
-function parseJsonLines(raw: string, source: SessionSourceKind, sessionId: string): MinedLogEntry[] {
+const parseJsonLines = (raw: string, source: SessionSourceKind, sessionId: string): MinedLogEntry[] => {
   const out: MinedLogEntry[] = [];
 
   for (const line of raw.split('\n')) {
@@ -48,15 +48,15 @@ function parseJsonLines(raw: string, source: SessionSourceKind, sessionId: strin
   }
 
   return out;
-}
+};
 
-function safeReadFile(filePath: string): { readonly content: string | null; readonly protectedSkipped: boolean } {
+const safeReadFile = (filePath: string): { readonly content: string | null; readonly protectedSkipped: boolean } => {
   if (isProtectedSettingsPath(filePath)) return { content: null, protectedSkipped: true };
   if (!existsSync(filePath)) return { content: null, protectedSkipped: false };
   return { content: readFileSync(filePath, 'utf8'), protectedSkipped: false };
-}
+};
 
-function walkProtectedGuard(dir: string, exts: readonly string[]): { readonly files: string[]; readonly skippedProtectedFiles: number } {
+const walkProtectedGuard = (dir: string, exts: readonly string[]): { readonly files: string[]; readonly skippedProtectedFiles: number } => {
   if (!existsSync(dir)) return { files: [], skippedProtectedFiles: 0 };
 
   const files: string[] = [];
@@ -76,10 +76,10 @@ function walkProtectedGuard(dir: string, exts: readonly string[]): { readonly fi
   }
 
   return { files, skippedProtectedFiles };
-}
+};
 
 /** Reads local Antigravity (`agy`) history and brain transcripts strictly read-only, skipping protected settings. */
-export function readAgySessionEntries(agyDir: string): SessionReadResult {
+export const readAgySessionEntries = (agyDir: string): SessionReadResult => {
   const scan = walkProtectedGuard(agyDir, ['.jsonl']);
   const entries: MinedLogEntry[] = [];
   let skippedProtectedFiles = scan.skippedProtectedFiles;
@@ -92,10 +92,10 @@ export function readAgySessionEntries(agyDir: string): SessionReadResult {
   }
 
   return { entries, skippedProtectedFiles };
-}
+};
 
 /** Reads local OpenCode session logs (`*.jsonl` / `*.json`) strictly read-only, skipping protected settings. */
-export function readOpenCodeSessionEntries(openCodeDir: string): SessionReadResult {
+export const readOpenCodeSessionEntries = (openCodeDir: string): SessionReadResult => {
   const scan = walkProtectedGuard(openCodeDir, ['.jsonl', '.json']);
   const entries: MinedLogEntry[] = [];
   let skippedProtectedFiles = scan.skippedProtectedFiles;
@@ -124,4 +124,4 @@ export function readOpenCodeSessionEntries(openCodeDir: string): SessionReadResu
   }
 
   return { entries, skippedProtectedFiles };
-}
+};

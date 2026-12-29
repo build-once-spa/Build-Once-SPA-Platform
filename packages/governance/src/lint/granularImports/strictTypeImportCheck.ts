@@ -7,7 +7,7 @@ interface ValueSyntaxBinding {
   readonly line: number;
 }
 
-function collectValueSyntaxBindings(ts: typeof TsModule, sf: TsModule.SourceFile): ValueSyntaxBinding[] {
+const collectValueSyntaxBindings = (ts: typeof TsModule, sf: TsModule.SourceFile): ValueSyntaxBinding[] => {
   const out: ValueSyntaxBinding[] = [];
   const lineOf = (n: TsModule.Node): number => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
 
@@ -31,9 +31,9 @@ function collectValueSyntaxBindings(ts: typeof TsModule, sf: TsModule.SourceFile
   }
 
   return out;
-}
+};
 
-function isNonReferenceIdentifier(ts: typeof TsModule, id: TsModule.Identifier): boolean {
+const isNonReferenceIdentifier = (ts: typeof TsModule, id: TsModule.Identifier): boolean => {
   const p = id.parent;
   if (!p) return false;
 
@@ -52,9 +52,9 @@ function isNonReferenceIdentifier(ts: typeof TsModule, id: TsModule.Identifier):
   }
 
   return ts.isImportSpecifier(p) || ts.isNamespaceImport(p) || ts.isImportClause(p);
-}
+};
 
-function isTypeOnlyAstPosition(ts: typeof TsModule, id: TsModule.Identifier): boolean {
+const isTypeOnlyAstPosition = (ts: typeof TsModule, id: TsModule.Identifier): boolean => {
   let prev: TsModule.Node = id;
   let cur: TsModule.Node | undefined = id.parent;
 
@@ -80,14 +80,14 @@ function isTypeOnlyAstPosition(ts: typeof TsModule, id: TsModule.Identifier): bo
   }
 
   return false;
-}
+};
 
 /** Flags value-syntax imports whose identifiers are referenced solely in TypeScript type positions. */
-export function checkStrictTypeOnlyImportsInFile(
+export const checkStrictTypeOnlyImportsInFile = (
   ts: typeof TsModule,
   sf: TsModule.SourceFile,
   relPath: string,
-): string[] {
+): string[] => {
   const bindings = collectValueSyntaxBindings(ts, sf);
   if (bindings.length === 0) return [];
 
@@ -115,4 +115,4 @@ export function checkStrictTypeOnlyImportsInFile(
     }
   }
   return hits;
-}
+};

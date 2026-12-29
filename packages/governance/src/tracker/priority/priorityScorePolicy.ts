@@ -24,23 +24,23 @@ export const DEFAULT_PRIORITY_SCORE_POLICY: ResolvedPriorityScorePolicy = {
   reportRankAdvisory: true,
 };
 
-function normalizeString(value: string | undefined, fallback: string): string {
+const normalizeString = (value: string | undefined, fallback: string): string => {
   const trimmed = value?.trim();
   return trimmed && trimmed.length > 0 ? trimmed : fallback;
-}
+};
 
-function normalizeDecimals(value: number | undefined): number {
+const normalizeDecimals = (value: number | undefined): number => {
   if (value === undefined || !Number.isFinite(value)) return DEFAULT_PRIORITY_SCORE_POLICY.decimals;
   return Math.min(6, Math.max(0, Math.trunc(value)));
-}
+};
 
-function normalizeLegacyNames(names: readonly string[] | undefined): readonly string[] {
+const normalizeLegacyNames = (names: readonly string[] | undefined): readonly string[] => {
   const source = names ?? DEFAULT_PRIORITY_SCORE_POLICY.legacyFieldNames;
   return [...new Set(source.map((name) => name.trim()).filter(Boolean))];
-}
+};
 
 /** Resolves `ticketSync.priorityScore` options with canonical defaults and field-name normalization. */
-export function resolvePriorityScorePolicy(config?: PriorityScoreConfig): ResolvedPriorityScorePolicy {
+export const resolvePriorityScorePolicy = (config?: PriorityScoreConfig): ResolvedPriorityScorePolicy => {
   const mode = config?.mode ?? DEFAULT_PRIORITY_SCORE_POLICY.mode;
   return {
     mode,
@@ -51,14 +51,14 @@ export function resolvePriorityScorePolicy(config?: PriorityScoreConfig): Resolv
     decimals: normalizeDecimals(config?.decimals),
     reportRankAdvisory: config?.reportRankAdvisory ?? DEFAULT_PRIORITY_SCORE_POLICY.reportRankAdvisory,
   };
-}
+};
 
 /** Computes `round(ROI / effortDays, decimals)` without fabricating missing or invalid inputs. */
-export function computePriorityScore(
+export const computePriorityScore = (
   roi: number | undefined,
   effortDays: number | undefined,
   decimals = 2,
-): PriorityScoreComputation {
+): PriorityScoreComputation => {
   if (roi === undefined) return { ok: false, reason: 'missing-roi' };
   if (!Number.isFinite(roi)) return { ok: false, reason: 'invalid-roi' };
   if (effortDays === undefined) return { ok: false, reason: 'missing-effort' };
@@ -66,17 +66,17 @@ export function computePriorityScore(
 
   const factor = 10 ** normalizeDecimals(decimals);
   return { ok: true, score: Math.round((roi / effortDays) * factor) / factor };
-}
+};
 
-function compareCandidates(left: PriorityScoreOrderCandidate, right: PriorityScoreOrderCandidate): number {
+const compareCandidates = (left: PriorityScoreOrderCandidate, right: PriorityScoreOrderCandidate): number => {
   if (right.score !== left.score) return right.score - left.score;
   if (right.roi !== left.roi) return right.roi - left.roi;
   if (left.effortDays !== right.effortDays) return left.effortDays - right.effortDays;
   if (left.repo !== right.repo) return left.repo.localeCompare(right.repo);
   return left.issueNumber - right.issueNumber;
-}
+};
 
 /** Orders candidates by default Priority Score descending with deterministic tie-breakers. */
-export function orderByPriorityScore<T extends PriorityScoreOrderCandidate>(candidates: readonly T[]): readonly T[] {
+export const orderByPriorityScore = <T extends PriorityScoreOrderCandidate>(candidates: readonly T[]): readonly T[] => {
   return [...candidates].sort(compareCandidates);
-}
+};

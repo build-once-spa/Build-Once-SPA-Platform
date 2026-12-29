@@ -14,7 +14,7 @@ import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } fro
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
-function readInlineMetadata(event: GovernanceCliEvent, rootDir: string): ChangesetInput {
+const readInlineMetadata = (event: GovernanceCliEvent, rootDir: string): ChangesetInput => {
   const bodyFile = getOptionalFlag(event.flags, 'body-file');
   const body = bodyFile
     ? fs.readFileSync(path.resolve(rootDir, bodyFile), 'utf8')
@@ -47,10 +47,10 @@ function readInlineMetadata(event: GovernanceCliEvent, rootDir: string): Changes
     ...(headBranch === undefined ? {} : { headBranch }),
     labels: getCsvFlag(event.flags, 'labels') ?? [],
   };
-}
+};
 
 /** Handles canonical `build-once-gov check-changeset` across GitHub PRs, GitLab MRs, and local git diffs. */
-export async function handleCheckChangeset(event: GovernanceCliEvent): Promise<GovernanceCliResponse> {
+export const handleCheckChangeset = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
   const policy = loaded.config.changesetPolicy;
@@ -125,4 +125,4 @@ export async function handleCheckChangeset(event: GovernanceCliEvent): Promise<G
   }
 
   return createGovSuccess('Changeset governance gate passed', report, 200, rawText);
-}
+};

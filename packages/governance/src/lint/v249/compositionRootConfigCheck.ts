@@ -29,7 +29,7 @@ const DEFAULT_FORBIDDEN_REPO_PATTERNS: readonly string[] = [
   'build-once-spa/Build-Once-SPA-Platform',
 ];
 
-function isTestPath(relPath: string): boolean {
+const isTestPath = (relPath: string): boolean => {
   const base = path.basename(relPath);
 
   return (
@@ -39,9 +39,9 @@ function isTestPath(relPath: string): boolean {
     relPath.startsWith('tests/') ||
     relPath.includes('/tests/')
   );
-}
+};
 
-function isProcessEnvAccess(ts: typeof TsModule, node: TsModule.Node): boolean {
+const isProcessEnvAccess = (ts: typeof TsModule, node: TsModule.Node): boolean => {
   if (
     ts.isPropertyAccessExpression(node) &&
     ts.isIdentifier(node.expression) &&
@@ -58,9 +58,9 @@ function isProcessEnvAccess(ts: typeof TsModule, node: TsModule.Node): boolean {
     ts.isStringLiteral(node.argumentExpression) &&
     node.argumentExpression.text === 'env'
   );
-}
+};
 
-function isTextLiteralNode(ts: typeof TsModule, node: TsModule.Node): boolean {
+const isTextLiteralNode = (ts: typeof TsModule, node: TsModule.Node): boolean => {
   return (
     ts.isStringLiteral(node) ||
     ts.isNoSubstitutionTemplateLiteral(node) ||
@@ -68,9 +68,9 @@ function isTextLiteralNode(ts: typeof TsModule, node: TsModule.Node): boolean {
     ts.isTemplateMiddle(node) ||
     ts.isTemplateTail(node)
   );
-}
+};
 
-function scanCompositionFile(
+const scanCompositionFile = (
   ts: typeof TsModule,
   filePath: string,
   relPath: string,
@@ -78,12 +78,12 @@ function scanCompositionFile(
   checkRepoPatterns: boolean,
   forbiddenPatterns: readonly string[],
   hits: string[],
-): void {
+): void => {
   const text = fs.readFileSync(filePath, 'utf8');
   const lines = text.split('\n');
   const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
 
-  function visit(node: TsModule.Node): void {
+  const visit = (node: TsModule.Node): void => {
     const baseLine = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
     const prevLine = baseLine > 1 ? lines[baseLine - 2] : undefined;
 
@@ -110,18 +110,18 @@ function scanCompositionFile(
     }
 
     ts.forEachChild(node, visit);
-  }
+  };
 
   visit(sf);
-}
+};
 
 /** Checks non-test `.ts` modules for direct `process.env` reads and hardcoded repo defaults outside composition roots. */
-export function checkCompositionRootDefaults(
+export const checkCompositionRootDefaults = (
   ts: typeof TsModule,
   rootDir: string,
   tsFiles: readonly string[],
   options?: CompositionRootCheckOptions,
-): string[] {
+): string[] => {
   const envAllowedGlobs = options?.envAllowedGlobs ?? DEFAULT_ENV_ALLOWED_GLOBS;
   const compositionRootGlobs = options?.compositionRootGlobs ?? DEFAULT_COMPOSITION_ROOT_GLOBS;
   const forbiddenPatterns = options?.forbiddenRepoPatterns ?? DEFAULT_FORBIDDEN_REPO_PATTERNS;
@@ -143,4 +143,4 @@ export function checkCompositionRootDefaults(
   }
 
   return hits;
-}
+};

@@ -6,9 +6,9 @@ import { parseIssueNumbers, resolveDeliveryGithubContext } from './deliveryAuthH
 import { handleWorkItemDelivery, validateDeliveryFlags } from './deliveryWorkItemHandler.ts';
 
 /** Handles `build-once-gov ticket-delivery` for deterministic 5-state issue lifecycle transitions. */
-export async function handleTicketDelivery(
+export const handleTicketDelivery = async (
   event: GovernanceCliEvent,
-): Promise<GovernanceCliResponse> {
+): Promise<GovernanceCliResponse> => {
   const blocked = checkGovernanceKillSwitch(event, 'ticket-delivery');
   if (blocked) return blocked;
 
@@ -110,4 +110,4 @@ export async function handleTicketDelivery(
   });
 
   return createGovSuccess(`Applied "${flags.eventFlag}" transition to ${report.results.length} issue(s) in ${report.repo}`, report);
-}
+};

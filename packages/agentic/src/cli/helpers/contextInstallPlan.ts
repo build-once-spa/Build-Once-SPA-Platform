@@ -8,18 +8,18 @@ import type {
 } from '#agentic/context/types';
 import { isProtectedHarnessSettingsPath } from '#agentic/harnessConfig/protectedBoundary';
 
-export function expandInstallTargetPath(rawPath: string, roots: ContextInstallRoots, defaultBase: string): string {
+export const expandInstallTargetPath = (rawPath: string, roots: ContextInstallRoots, defaultBase: string): string => {
   if (rawPath === '~' || rawPath.startsWith('~/')) {
     return path.resolve(roots.homeDir, rawPath.slice(2));
   }
   return path.isAbsolute(rawPath) ? path.resolve(rawPath) : path.resolve(defaultBase, rawPath);
-}
+};
 
-export function buildContextInstallPlan(
+export const buildContextInstallPlan = (
   rootDir: string,
   installCfg: ResolvedAiContextInstallConfig,
   roots: ContextInstallRoots,
-): { readonly plan?: ContextInstallPlan; readonly error?: string } {
+): { readonly plan?: ContextInstallPlan; readonly error?: string } => {
   const files: ContextInstallFileSpec[] = [];
 
   for (const spec of installCfg.files) {
@@ -69,4 +69,4 @@ export function buildContextInstallPlan(
   }
 
   return { plan: { files, directories, pointers } };
-}
+};

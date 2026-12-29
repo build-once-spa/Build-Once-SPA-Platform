@@ -10,15 +10,15 @@ import type {
 const DEFAULT_HTML_ASSET_PATTERN = /\.html$/i;
 const BOOTSTRAP_MARKER_ATTR = 'data-build-once-bootstrap="true"';
 
-function readAssetSourceText(asset: WebpackAssetSourceLike): string {
+const readAssetSourceText = (asset: WebpackAssetSourceLike): string => {
   const raw = asset.source();
   return typeof raw === 'string' ? raw : Buffer.from(raw).toString('utf8');
-}
+};
 
-function createTextAssetSource(
+const createTextAssetSource = (
   html: string,
   compiler?: WebpackCompilerLike,
-): WebpackAssetSourceLike {
+): WebpackAssetSourceLike => {
   const RawSourceCtor = compiler?.webpack?.sources?.RawSource;
   if (typeof RawSourceCtor === 'function') {
     return new RawSourceCtor(html);
@@ -27,9 +27,9 @@ function createTextAssetSource(
     source: () => html,
     size: () => Buffer.byteLength(html, 'utf8'),
   };
-}
+};
 
-function extractWebpackScriptPreloads(html: string): string[] {
+const extractWebpackScriptPreloads = (html: string): string[] => {
   const hrefs: string[] = [];
 
   for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+\.js)["'][^>]*>/gi)) {
@@ -39,9 +39,9 @@ function extractWebpackScriptPreloads(html: string): string[] {
   }
 
   return hrefs;
-}
+};
 
-function injectBootstrapScriptTag(html: string, scriptCode: string): string {
+const injectBootstrapScriptTag = (html: string, scriptCode: string): string => {
   if (html.includes(BOOTSTRAP_MARKER_ATTR)) return html;
 
   const tag = `<script ${BOOTSTRAP_MARKER_ATTR}>${scriptCode}</script>`;
@@ -52,16 +52,16 @@ function injectBootstrapScriptTag(html: string, scriptCode: string): string {
     return html.replace(/<\/head>/i, `${tag}\n</head>`);
   }
   return `${tag}\n${html}`;
-}
+};
 
 /**
  * Applies `transformAppShellHtml` (when configured) and injects the synchronous
  * runtime base-path + `__webpack_public_path__` bootstrap script into an HTML string.
  */
-export function transformWebpackHtmlDocument(
+export const transformWebpackHtmlDocument = (
   html: string,
   options: BuildOnceSpaWebpackPluginOptions = {},
-): string {
+): string => {
   let nextHtml = html;
 
   if (options.appShell) {
@@ -79,17 +79,17 @@ export function transformWebpackHtmlDocument(
   }
 
   return nextHtml;
-}
+};
 
 /**
  * Processes emitted `.html` assets inside a Webpack `compilation.hooks.processAssets`
  * pass, supporting both `HtmlWebpackPlugin` output and standalone HTML assets.
  */
-export function transformWebpackHtmlAssets(
+export const transformWebpackHtmlAssets = (
   compilation: WebpackCompilationLike,
   options: BuildOnceSpaWebpackPluginOptions = {},
   compiler?: WebpackCompilerLike,
-): string[] {
+): string[] => {
   const pattern = options.htmlAssetPattern ?? DEFAULT_HTML_ASSET_PATTERN;
   const transformedFiles: string[] = [];
 
@@ -109,4 +109,4 @@ export function transformWebpackHtmlAssets(
   }
 
   return transformedFiles;
-}
+};

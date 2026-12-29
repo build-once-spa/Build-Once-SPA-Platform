@@ -2,17 +2,17 @@ import path from 'node:path';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 
-function readStringFlag(flags: CliCommandEventWithDeps['flags'], key: string): string | undefined {
+const readStringFlag = (flags: CliCommandEventWithDeps['flags'], key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
 /**
  * CLI controller for `build-once-spa stamp-static --dist <dir> --platform <id> [--base-path <path>]`.
  */
-export async function stampStaticController(
+export const stampStaticController = async (
   event: CliCommandEventWithDeps,
-): Promise<CliResponseEnvelope> {
+): Promise<CliResponseEnvelope> => {
   const distFlag = readStringFlag(event.flags, 'dist');
   if (!distFlag) {
     return createFailedResponse('ValidationError', 'stamp-static requires --dist <dir>.', 400);
@@ -38,4 +38,4 @@ export async function stampStaticController(
     const message = err instanceof Error ? err.message : String(err);
     return createFailedResponse('StampStaticError', message, 400);
   }
-}
+};

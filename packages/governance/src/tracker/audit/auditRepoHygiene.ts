@@ -17,9 +17,9 @@ export interface RepoHygieneAuditReport {
 }
 
 /** Audits every listed GitHub repository for `delete_branch_on_merge=true` and active `Protect main` rulesets. */
-export async function auditRepoHygiene(
+export const auditRepoHygiene = async (
   options: AuditRepoHygieneOptions,
-): Promise<RepoHygieneAuditReport> {
+): Promise<RepoHygieneAuditReport> => {
   const apiBase = (options.apiBaseUrl ?? DEFAULT_TICKET_SYNC_POLICY.apiBaseUrl).replace(/\/+$/, '');
   const fetchFn: TrackerFetchLike = options.fetchImpl ?? ((url, init) => fetch(url, init));
   const results: RepoHygieneRecord[] = [];
@@ -32,13 +32,13 @@ export async function auditRepoHygiene(
 
   const findingCount = results.reduce((sum, item) => sum + item.findings.length, 0);
   return { ok: findingCount === 0, reposChecked: results.length, findingCount, results };
-}
+};
 
 /** Formats a `RepoHygieneAuditReport` as a concise Markdown summary table. */
-export function formatRepoHygieneMarkdown(report: RepoHygieneAuditReport): string {
+export const formatRepoHygieneMarkdown = (report: RepoHygieneAuditReport): string => {
   const header = `## Repo Hygiene Audit (${report.ok ? 'PASS' : 'FAIL'} — ${report.reposChecked} repos, ${report.findingCount} findings)\n`;
   const rows = report.results.map(
     (r) => `- ${r.repo}: delete_branch_on_merge=${String(r.deleteBranchOnMerge)} | ruleset=${r.rulesetStatus}${r.findings.length > 0 ? ` | findings=${r.findings.join('; ')}` : ''}`,
   );
   return `${header}\n${rows.join('\n')}\n`;
-}
+};

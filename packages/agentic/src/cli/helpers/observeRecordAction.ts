@@ -4,12 +4,12 @@ import type { TelemetryGateStatus, TelemetryTokenEvidence } from '#agentic/obser
 import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '#agentic/profiles/constants';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
-function getFlag(flags: AgenticCliFlags, key: string): string | undefined {
+const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-}
+};
 
-export function parseOptionalNonNegNumber(flags: AgenticCliFlags, key: string): number | undefined {
+export const parseOptionalNonNegNumber = (flags: AgenticCliFlags, key: string): number | undefined => {
   const raw = getFlag(flags, key);
   if (raw === undefined) return undefined;
 
@@ -19,9 +19,9 @@ export function parseOptionalNonNegNumber(flags: AgenticCliFlags, key: string): 
   }
 
   return num;
-}
+};
 
-function parseGatesFlag(raw: string | undefined): Readonly<Record<string, TelemetryGateStatus>> {
+const parseGatesFlag = (raw: string | undefined): Readonly<Record<string, TelemetryGateStatus>> => {
   if (!raw) return {};
 
   const outcomes: Record<string, TelemetryGateStatus> = {};
@@ -35,13 +35,13 @@ function parseGatesFlag(raw: string | undefined): Readonly<Record<string, Teleme
   }
 
   return outcomes;
-}
+};
 
-export function handleObserveRecordSubcommand(
+export const handleObserveRecordSubcommand = (
   event: AgenticCliEvent,
   ledgerPath: string,
   json: boolean,
-): AgenticCliResponse {
+): AgenticCliResponse => {
   const repo = getFlag(event.flags, 'repo');
   const taskClass = getFlag(event.flags, 'task-class');
   const toolId = getFlag(event.flags, 'tool');
@@ -119,4 +119,4 @@ export function handleObserveRecordSubcommand(
 
   const rawText = json ? undefined : `Recorded session ${result.record.sessionId} (${result.record.costClass}) -> ${result.ledgerPath}`;
   return { statusCode: 200, ok: true, ...(rawText === undefined ? {} : { rawText }), body: { code: 200, type: 'OK', message: 'Session recorded', data: result } };
-}
+};

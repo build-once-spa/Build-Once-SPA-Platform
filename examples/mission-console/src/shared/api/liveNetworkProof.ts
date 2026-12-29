@@ -9,17 +9,17 @@ export interface MissionNetworkProof {
   liveSha256: string;
 }
 
-async function sha256Hex(buffer: ArrayBuffer): Promise<string> {
+const sha256Hex = async (buffer: ArrayBuffer): Promise<string> => {
   if (typeof crypto === 'undefined' || !crypto.subtle) return 'subtle-crypto-unavailable';
 
   const digest = await crypto.subtle.digest('SHA-256', buffer);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
-}
+};
 
 /** Runs real browser fetch() probes comparing an unprefixed hardcoded path vs build-once resolution. */
-export async function runMissionNetworkProbe(realBasePath: string): Promise<MissionNetworkProof> {
+export const runMissionNetworkProbe = async (realBasePath: string): Promise<MissionNetworkProof> => {
   const brokenUrl = '/assets/mission-console.js';
   const mod = typeof document !== 'undefined'
     ? document.querySelector<HTMLScriptElement>('script[type="module"][src*="assets/"]')
@@ -50,4 +50,4 @@ export async function runMissionNetworkProbe(realBasePath: string): Promise<Miss
   }
 
   return { brokenUrl, brokenHttpStatus, liveHttpStatus, liveBytes, liveSha256 };
-}
+};

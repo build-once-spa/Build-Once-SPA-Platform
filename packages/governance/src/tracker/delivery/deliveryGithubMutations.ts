@@ -7,7 +7,7 @@ import type { ResolvedLedgerUpdate } from './ledgerSync.ts';
 import { formatVerificationBoardOption } from './verificationLedger.ts';
 
 /** Applies GitHub labels, issue state, ledger/status comment, and ProjectV2 card updates for one issue. */
-export async function applySingleIssueGithubMutations(params: {
+export const applySingleIssueGithubMutations = async (params: {
   readonly fetchImpl: TrackerFetchLike;
   readonly repoBase: string;
   readonly apiBase: string;
@@ -21,7 +21,7 @@ export async function applySingleIssueGithubMutations(params: {
   readonly options: ApplyDeliveryTransitionOptions;
   readonly boardPolicy: ResolvedBoardSyncPolicy;
   readonly boardTokens: readonly string[];
-}): Promise<number | undefined> {
+}): Promise<number | undefined> => {
   const {
     fetchImpl, repoBase, apiBase, token, timeoutMs, issueNumber,
     labelNames, plan, ensuredLabels, ledgerUpdate, options, boardPolicy, boardTokens,
@@ -74,4 +74,4 @@ export async function applySingleIssueGithubMutations(params: {
     fetchImpl,
   });
   return proj.syncedProjects;
-}
+};

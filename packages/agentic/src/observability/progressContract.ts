@@ -26,7 +26,7 @@ export class ProgressContractError extends Error {
 
 const MARKDOWN_LINK_RE = /^\[[^\]]+\]\((?:https?:\/\/|file:\/\/\/|\.{0,2}\/|\/)[^)\s]+\)$/;
 
-function assertProgressField(field: string, value: string): string {
+const assertProgressField = (field: string, value: string): string => {
   const trimmed = value.trim();
   if (trimmed.length === 0) {
     throw new ProgressContractError(`Progress field "${field}" must be a non-empty string.`);
@@ -35,9 +35,9 @@ function assertProgressField(field: string, value: string): string {
     throw new ProgressContractError(`Progress field "${field}" must be single-line text.`);
   }
   return trimmed;
-}
+};
 
-function assertFlushLeftLink(index: number, raw: string): string {
+const assertFlushLeftLink = (index: number, raw: string): string => {
   const trimmed = raw.trim();
   if (trimmed.length === 0 || /[\r\n]/.test(trimmed)) {
     throw new ProgressContractError(`Checkpoint link[${index}] must be a non-empty single-line link.`);
@@ -49,18 +49,18 @@ function assertFlushLeftLink(index: number, raw: string): string {
     throw new ProgressContractError(`Checkpoint link[${index}] must be an https:// URL or clickable markdown link.`);
   }
   return trimmed;
-}
+};
 
 /** Formats an `RFC-004` pre-execution progress prelude (`**Running:**` / `**Why:**` / `**Next:**`). */
-export function formatRunningPrelude(input: ProgressPreludeInput): string {
+export const formatRunningPrelude = (input: ProgressPreludeInput): string => {
   const running = assertProgressField('running', input.running);
   const why = assertProgressField('why', input.why);
   const next = assertProgressField('next', input.next);
   return [`**Running:** ${running}`, `**Why:** ${why}`, `**Next:** ${next}`].join('\n');
-}
+};
 
 /** Formats a `---`-delimited `### Checkpoint #N` milestone block with optional flush-left links. */
-export function formatCheckpointBlock(entry: ProgressCheckpointEntry): string {
+export const formatCheckpointBlock = (entry: ProgressCheckpointEntry): string => {
   if (entry.schemaVersion !== '1.0') {
     throw new ProgressContractError(`Unsupported schemaVersion "${String(entry.schemaVersion)}". Expected "1.0".`);
   }
@@ -84,4 +84,4 @@ export function formatCheckpointBlock(entry: ProgressCheckpointEntry): string {
     ...links,
     '---',
   ].join('\n');
-}
+};

@@ -28,7 +28,7 @@ const ACTIVE_DELIVERY_LABELS: ReadonlySet<string> = new Set([
 const EMPTY_YAML_VALUES: ReadonlySet<string> = new Set(['[]', '""', "''", 'null', '~']);
 const ASSIGNEES_KEY_RE = /^([ \t]*)assignees\s*:\s*(.*)$/;
 
-function hasYamlListItems(lines: readonly string[], startIndex: number, baseIndent: number): boolean {
+const hasYamlListItems = (lines: readonly string[], startIndex: number, baseIndent: number): boolean => {
   for (let i = startIndex + 1; i < lines.length; i += 1) {
     const raw = lines[i] ?? '';
     const trimmed = raw.trim();
@@ -41,9 +41,9 @@ function hasYamlListItems(lines: readonly string[], startIndex: number, baseInde
   }
 
   return false;
-}
+};
 
-function extractYamlLines(content: string, isMarkdown: boolean): readonly { readonly line: string; readonly lineNo: number }[] {
+const extractYamlLines = (content: string, isMarkdown: boolean): readonly { readonly line: string; readonly lineNo: number }[] => {
   const lines = content.split('\n');
   if (!isMarkdown) return lines.map((line, idx) => ({ line, lineNo: idx + 1 }));
 
@@ -52,9 +52,9 @@ function extractYamlLines(content: string, isMarkdown: boolean): readonly { read
   if (endIdx < 0) return [];
 
   return lines.slice(1, endIdx).map((line, idx) => ({ line, lineNo: idx + 2 }));
-}
+};
 
-function scanTemplateFile(fullPath: string, relPath: string): string[] {
+const scanTemplateFile = (fullPath: string, relPath: string): string[] => {
   const content = fs.readFileSync(fullPath, 'utf8');
   const isMarkdown = relPath.toLowerCase().endsWith('.md');
   const entries = extractYamlLines(content, isMarkdown);
@@ -83,10 +83,10 @@ function scanTemplateFile(fullPath: string, relPath: string): string[] {
   }
 
   return hits;
-}
+};
 
 /** Checks `.github/ISSUE_TEMPLATE/*.{yml,yaml,md}` and `config.yml` for hardcoded `assignees:` auto-assignment. */
-export function checkAssignAtStartTemplates(rootDir: string): string[] {
+export const checkAssignAtStartTemplates = (rootDir: string): string[] => {
   const templateDir = path.join(rootDir, '.github', 'ISSUE_TEMPLATE');
   if (!fs.existsSync(templateDir) || !fs.statSync(templateDir).isDirectory()) return [];
 
@@ -99,16 +99,16 @@ export function checkAssignAtStartTemplates(rootDir: string): string[] {
   }
 
   return hits;
-}
+};
 
-function isActiveAssignedIssue(issue: AssignedIssueRecord): boolean {
+const isActiveAssignedIssue = (issue: AssignedIssueRecord): boolean => {
   if (issue.hasOpenPr === true) return true;
 
   return issue.labels.some((label) => ACTIVE_DELIVERY_LABELS.has(label.trim().toLowerCase()));
-}
+};
 
 /** Classifies open assigned issues into active in-flight work vs unstarted backlog candidates for human review. */
-export function auditUnstartedAutoAssignedIssues(issues: readonly AssignedIssueRecord[]): AssignmentDriftReport {
+export const auditUnstartedAutoAssignedIssues = (issues: readonly AssignedIssueRecord[]): AssignmentDriftReport => {
   const active: AssignedIssueRecord[] = [];
   const unstartedCandidates: AssignedIssueRecord[] = [];
   const findings: string[] = [];
@@ -135,4 +135,4 @@ export function auditUnstartedAutoAssignedIssues(issues: readonly AssignedIssueR
     totalAssigned: active.length + unstartedCandidates.length,
     findings,
   };
-}
+};

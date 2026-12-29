@@ -20,7 +20,7 @@ export type {
 };
 
 /** Reconciles delivery label <-> issue state <-> ProjectV2 Status parity across configured boards. */
-export async function reconcileDeliveryParity(options: ReconcileDeliveryParityOptions): Promise<ReconcileDeliveryParityReport> {
+export const reconcileDeliveryParity = async (options: ReconcileDeliveryParityOptions): Promise<ReconcileDeliveryParityReport> => {
   const policy = options.policy ?? resolveBoardSyncPolicy();
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const url = resolveGraphqlUrl(options);
@@ -89,4 +89,4 @@ export async function reconcileDeliveryParity(options: ReconcileDeliveryParityOp
     boardItemsUpdated: counters.boardItemsUpdated,
     drift,
   };
-}
+};

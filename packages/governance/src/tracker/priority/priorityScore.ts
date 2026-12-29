@@ -15,12 +15,12 @@ import { reconcileBoardItems, type ItemState } from './priorityScoreItems.ts';
 import { collectRankAdvisories } from './priorityScoreOrder.ts';
 import { resolvePriorityScorePolicy } from './priorityScorePolicy.ts';
 
-function recordMetric(
+const recordMetric = (
   metrics: Map<string, MetricRecord>,
   key: string,
   roi: number | undefined,
   effort: number | undefined,
-): void {
+): void => {
   const record = metrics.get(key) ?? { conflict: false };
 
   if (roi !== undefined) {
@@ -32,9 +32,9 @@ function recordMetric(
     else record.effort = effort;
   }
   metrics.set(key, record);
-}
+};
 
-function collectMetrics(boards: readonly BoardSnapshot[], policy: ResolvedPriorityScorePolicy): Map<string, MetricRecord> {
+const collectMetrics = (boards: readonly BoardSnapshot[], policy: ResolvedPriorityScorePolicy): Map<string, MetricRecord> => {
   const metrics = new Map<string, MetricRecord>();
 
   for (const board of boards) {
@@ -44,12 +44,12 @@ function collectMetrics(boards: readonly BoardSnapshot[], policy: ResolvedPriori
     }
   }
   return metrics;
-}
+};
 
 /** Reconciles the computed Priority Score field, values, and advisory default order across configured boards. */
-export async function reconcilePriorityScore(
+export const reconcilePriorityScore = async (
   options: ReconcilePriorityScoreOptions,
-): Promise<ReconcilePriorityScoreReport> {
+): Promise<ReconcilePriorityScoreReport> => {
   const policy = options.policy ?? resolvePriorityScorePolicy();
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const url = resolveGraphqlUrl(options);
@@ -116,4 +116,4 @@ export async function reconcilePriorityScore(
     rankAdvisories,
     drift,
   };
-}
+};

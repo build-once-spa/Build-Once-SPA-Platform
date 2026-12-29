@@ -22,16 +22,16 @@ export const CLINICAL_PM_SCORECARD_COPY: Readonly<{
     'Every green "ATTACK BLOCKED (PROTECTED)" card below is a passing security test proving the infrastructure policy layer stopped a simulated breach automatically.',
 });
 
-function siteNameFor(institutionId: string): string {
+const siteNameFor = (institutionId: string): string => {
   return SITE_DISPLAY_NAMES[institutionId] ?? institutionId;
-}
+};
 
 /** Formats a non-technical plain-English description of the access scenario being tested. */
-export function describeAbacScenario(
+export const describeAbacScenario = (
   principal: AbacPrincipalProfile,
   targetCase: Pick<SyntheticIntakeCase, 'caseId' | 'institutionId'>,
   action: AbacPolicyDecision['action'],
-): string {
+): string => {
   const targetSite = siteNameFor(targetCase.institutionId);
 
   if (principal.role === 'unauthenticated-viewer') {
@@ -51,15 +51,15 @@ export function describeAbacScenario(
   }
 
   return `${principal.label} opens an authorized patient record at ${targetSite}`;
-}
+};
 
 /** Formats a plain-English explanation of what the infrastructure policy enforced and why it matters to the business. */
-export function describeAbacBusinessImpact(
+export const describeAbacBusinessImpact = (
   code: AbacPolicyDecision['code'],
   principal: AbacPrincipalProfile,
   targetCase: Pick<SyntheticIntakeCase, 'caseId' | 'institutionId'>,
   action: AbacPolicyDecision['action'],
-): string {
+): string => {
   const targetSite = siteNameFor(targetCase.institutionId);
 
   if (code === 'EDGE_PREVIEW_403') {
@@ -79,4 +79,4 @@ export function describeAbacBusinessImpact(
   }
 
   return `${principal.label} completed an authorized ${action === 'UpdateStatus' ? 'approval' : action === 'PutItem' ? 'record creation' : 'record read'} strictly inside ${targetSite}'s isolated partition.`;
-}
+};

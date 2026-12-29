@@ -11,11 +11,11 @@ export interface RfcAiAdvisoryResult {
 }
 
 /** Runs optional AI semantic advisory review; failures degrade non-blockingly per FM-2. */
-export async function runRfcAiAdvisory(
+export const runRfcAiAdvisory = async (
   rules: readonly RfcRuleSpec[],
   files: readonly string[],
   options: RfcScoreOptions,
-): Promise<RfcAiAdvisoryResult> {
+): Promise<RfcAiAdvisoryResult> => {
   const semanticRules = rules.filter((r) => r.engine === 'semantic');
   if (!options.aiAdvisory || semanticRules.length === 0) return { findings: [] };
 
@@ -99,4 +99,4 @@ export async function runRfcAiAdvisory(
   } finally {
     clearTimeout(timer);
   }
-}
+};

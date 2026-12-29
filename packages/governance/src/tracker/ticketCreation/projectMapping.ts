@@ -17,7 +17,7 @@ export interface ResolveProjectMembershipOptions {
   readonly allowUnmappedRepo?: boolean;
 }
 
-function matchRepoRule(repoSlug: string, rules: readonly RepoProjectRule[]): readonly string[] | null {
+const matchRepoRule = (repoSlug: string, rules: readonly RepoProjectRule[]): readonly string[] | null => {
   const normalized = repoSlug.trim().toLowerCase();
   if (!normalized.includes('/')) return null;
 
@@ -29,12 +29,12 @@ function matchRepoRule(repoSlug: string, rules: readonly RepoProjectRule[]): rea
   }
 
   return null;
-}
+};
 
 /** Resolves required ProjectV2 memberships for a repo + cross-project touches, honoring explicit overrides. */
-export function resolveRequiredProjectMemberships(
+export const resolveRequiredProjectMemberships = (
   options: ResolveProjectMembershipOptions,
-): ResolvedProjectMembership {
+): ResolvedProjectMembership => {
   const rules = options.repoProjectRules ?? DEFAULT_REPO_PROJECT_RULES;
   const actualSet = new Set((options.actualProjectIds ?? []).map((id) => id.trim()).filter(Boolean));
   const overrideIds = (options.projectMembershipOverride ?? []).map((id) => id.trim()).filter(Boolean);
@@ -76,4 +76,4 @@ export function resolveRequiredProjectMemberships(
     unmappedRepos,
     usedOverride: false,
   };
-}
+};

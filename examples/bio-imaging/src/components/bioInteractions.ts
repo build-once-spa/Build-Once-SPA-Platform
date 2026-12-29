@@ -11,10 +11,10 @@ export const BIO_ICONS: Readonly<Record<string, string>> = Object.freeze({
 });
 
 /** Binds roving ArrowLeft/ArrowRight/Home/End keyboard navigation across all bio workbench tablists. */
-export function bindBioRovingTablists(
+export const bindBioRovingTablists = (
   rootEl: HTMLElement,
   onFocusRestore: (selector: string) => void,
-): void {
+): void => {
   rootEl.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((tablist) => {
     const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     if (tabs.length < 2) return;
@@ -42,10 +42,10 @@ export function bindBioRovingTablists(
       target.click();
     });
   });
-}
+};
 
 /** Binds the mobile navigation drawer with backdrop click and Escape-to-close focus restoration. */
-export function bindBioMobileDrawer(rootEl: HTMLElement): () => void {
+export const bindBioMobileDrawer = (rootEl: HTMLElement): () => void => {
   const openBtn = rootEl.querySelector<HTMLButtonElement>('#btn-mobile-nav');
   const closeBtn = rootEl.querySelector<HTMLButtonElement>('#btn-close-drawer');
   const drawer = rootEl.querySelector<HTMLElement>('#mobile-nav-drawer');
@@ -74,4 +74,4 @@ export function bindBioMobileDrawer(rootEl: HTMLElement): () => void {
 
   window.addEventListener('keydown', onKeyDown);
   return () => window.removeEventListener('keydown', onKeyDown);
-}
+};

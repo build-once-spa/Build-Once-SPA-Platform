@@ -5,13 +5,13 @@ import { ENCAPSULATION_MODES, ENCAPSULATION_RULE_IDS } from './constants.ts';
 import { resolveTargetTsFiles } from './newFilesResolver.ts';
 
 /** Checks upward relative traversal depth (`../` segments) against `policy.maxDepth`. */
-export function checkUpwardImportDepth(
+export const checkUpwardImportDepth = (
   ts: typeof TsModule,
   rootDir: string,
   candidateTsFiles: readonly string[],
   policy: ResolvedLintUpwardImportDepthConfig,
   options?: Pick<SubpathImportsCheckOptions, 'allowedFiles' | 'allowedDirs' | 'skipDirs'>,
-): { readonly warnings: readonly string[]; readonly violations: readonly string[] } {
+): { readonly warnings: readonly string[]; readonly violations: readonly string[] } => {
   if (policy.mode === ENCAPSULATION_MODES.OFF) return { warnings: [], violations: [] };
 
   const targets = resolveTargetTsFiles(rootDir, candidateTsFiles, policy);
@@ -30,4 +30,4 @@ export function checkUpwardImportDepth(
   return policy.mode === ENCAPSULATION_MODES.WARN
     ? { warnings: hits, violations: [] }
     : { warnings: [], violations: hits };
-}
+};

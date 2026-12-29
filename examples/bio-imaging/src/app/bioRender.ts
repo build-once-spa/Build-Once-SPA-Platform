@@ -54,7 +54,7 @@ const BIO_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
   { id: 'switch-role', prompt: 'Inspect a Stakeholder Lens below', why: 'Compare Product Designer, Staff Engineer, EM/PM, CTO, Founder/CEO, and CS Researcher impact.', targetSelector: '#role-perspectives' },
 ]);
 
-function renderTopbar(dogfoodOpen: boolean): string {
+const renderTopbar = (dogfoodOpen: boolean): string => {
   return `
     <a class="skip-link" href="#top">Skip to main content</a>
     <nav class="topbar" aria-label="Primary Bio-Imaging Navigation">
@@ -96,10 +96,10 @@ function renderTopbar(dogfoodOpen: boolean): string {
         <a href="https://build-once-spa-platform.web.app/finance/">Finance PnL Explorer ↗</a>
       </nav>
     </aside>`;
-}
+};
 
 /** Pure HTML renderer for the WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench. */
-export function renderBioWorkbenchHtml(vm: BioWorkbenchViewModel): string {
+export const renderBioWorkbenchHtml = (vm: BioWorkbenchViewModel): string => {
   const tour = vm.tour ?? createGuidedTourState();
   const rerunBenchmark = Boolean(vm.benchmarkRunStamp);
 
@@ -133,4 +133,4 @@ export function renderBioWorkbenchHtml(vm: BioWorkbenchViewModel): string {
     </main>
     ${renderLayoutDogfoodDrawer(vm.layout, vm.dogfood)}
   `;
-}
+};

@@ -29,7 +29,7 @@ export interface JiraTaskTrackerAdapterOptions {
 }
 
 /** Creates a Jira Cloud REST v3 implementation of the 5-operation `TaskTrackerAdapter`. */
-export function createJiraTaskTrackerAdapter(options: JiraTaskTrackerAdapterOptions): TaskTrackerAdapter {
+export const createJiraTaskTrackerAdapter = (options: JiraTaskTrackerAdapterOptions): TaskTrackerAdapter => {
   const baseUrl = options.baseUrl.replace(/\/+$/, '');
   const timeoutMs = options.timeoutMs ?? 10000;
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
@@ -106,4 +106,4 @@ export function createJiraTaskTrackerAdapter(options: JiraTaskTrackerAdapterOpti
       return { scope: safeScope, sinceIso, openItems };
     },
   };
-}
+};

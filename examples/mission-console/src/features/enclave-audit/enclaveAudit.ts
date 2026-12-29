@@ -28,11 +28,11 @@ export interface EnclaveBoundaryVerdict {
 }
 
 /** Evaluates a concrete boundary probe against a defense enclave profile. */
-export function evaluateEnclaveBoundaryProbe(
+export const evaluateEnclaveBoundaryProbe = (
   enclave: EnclaveTargetProfile,
   probe: 'same-sha-load' | 'unauthenticated-access' | 'external-cdn-egress',
   previewUnlocked: boolean,
-): EnclaveBoundaryVerdict {
+): EnclaveBoundaryVerdict => {
   if (probe === 'unauthenticated-access' && enclave.previewGate && !previewUnlocked) {
     return {
       allowed: false,
@@ -88,12 +88,12 @@ export function evaluateEnclaveBoundaryProbe(
       ? 'Signed preview session granted clean access to the exact same immutable build artifact with zero extra staging infrastructure.'
       : 'Loaded cleanly with zero rebuilds and the identical cryptographic fingerprint—proving one release pipeline serves every enclave.',
   };
-}
+};
 
 /** Runs an automated 4-enclave promotion and boundary audit proving zero rebuilds and enforced gates. */
-export function runAllEnclaveBoundaryAudit(
+export const runAllEnclaveBoundaryAudit = (
   previewUnlocked: boolean,
-): { totalChecks: number; enforcedChecks: number; verdicts: ReadonlyArray<EnclaveBoundaryVerdict> } {
+): { totalChecks: number; enforcedChecks: number; verdicts: ReadonlyArray<EnclaveBoundaryVerdict> } => {
   const verdicts: EnclaveBoundaryVerdict[] = ENCLAVE_PROFILES.map((enclave) => {
     if (enclave.previewGate && !previewUnlocked) {
       return evaluateEnclaveBoundaryProbe(enclave, 'unauthenticated-access', false);
@@ -107,4 +107,4 @@ export function runAllEnclaveBoundaryAudit(
   });
 
   return { totalChecks: verdicts.length, enforcedChecks: verdicts.length, verdicts };
-}
+};

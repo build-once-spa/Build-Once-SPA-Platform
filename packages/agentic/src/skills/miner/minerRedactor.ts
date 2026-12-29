@@ -22,22 +22,22 @@ const PATH_PATTERN = new RegExp(`(?:${['/Us', 'ers/'].join('')}[^\\s"'\`]+|${['/
  * Returns `true` when `filePath` targets protected Gemini/Antigravity/OpenCode settings files
  * that MUST never be read or modified (`RFC-004 §3.2`).
  */
-export function isProtectedSettingsPath(filePath: string): boolean {
+export const isProtectedSettingsPath = (filePath: string): boolean => {
   const normalized = filePath.replace(/\\/g, '/').trim();
   return PROTECTED_PATTERNS.some((pattern) => pattern.test(normalized));
-}
+};
 
-function replaceCount(input: string, pattern: RegExp, replacement: string): { readonly next: string; readonly hits: number } {
+const replaceCount = (input: string, pattern: RegExp, replacement: string): { readonly next: string; readonly hits: number } => {
   let hits = 0;
   const next = input.replace(pattern, () => {
     hits += 1;
     return replacement;
   });
   return { next, hits };
-}
+};
 
 /** Redacts credentials/tokens, email addresses, and workstation paths from arbitrary text. */
-export function redactText(raw: string): { readonly text: string; readonly counts: RedactionCounts } {
+export const redactText = (raw: string): { readonly text: string; readonly counts: RedactionCounts } => {
   let text = raw;
   let tokens = 0;
 
@@ -54,13 +54,13 @@ export function redactText(raw: string): { readonly text: string; readonly count
     text: pathRes.next,
     counts: { tokens, emails: emailRes.hits, paths: pathRes.hits },
   };
-}
+};
 
 /** Combines multiple redaction counters into one aggregate summary. */
-export function mergeRedactionCounts(a: RedactionCounts, b: RedactionCounts): RedactionCounts {
+export const mergeRedactionCounts = (a: RedactionCounts, b: RedactionCounts): RedactionCounts => {
   return {
     tokens: a.tokens + b.tokens,
     emails: a.emails + b.emails,
     paths: a.paths + b.paths,
   };
-}
+};

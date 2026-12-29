@@ -17,12 +17,12 @@ export interface CoreAstCheckInput {
 const PLATFORM_NAV_PROPS: ReadonlySet<string> = new Set(['userAgent', 'platform', 'maxTouchPoints']);
 const PLATFORM_VENDOR_GLOBALS: ReadonlySet<string> = new Set(['tizen', 'webOS', 'VIZIO', 'Hisense']);
 
-function matchesForbiddenImport(specifier: string, forbidden: readonly string[]): boolean {
+const matchesForbiddenImport = (specifier: string, forbidden: readonly string[]): boolean => {
   return forbidden.some((pkg) => specifier === pkg || specifier.startsWith(`${pkg}/`));
-}
+};
 
 /** Collects core RFC-001 AST MUST violations (any, ts-ignore, double-cast, leaks, getState, empty catch, controller env, stubs). */
-export function collectCoreAstViolations(input: CoreAstCheckInput): string[] {
+export const collectCoreAstViolations = (input: CoreAstCheckInput): string[] => {
   const { ts, sf, text, relPath, inPlatform, inSelectors, inControllers, isTest, allowCast, forbiddenImports } = input;
   const violations: string[] = [];
 
@@ -38,7 +38,7 @@ export function collectCoreAstViolations(input: CoreAstCheckInput): string[] {
     }
   }
 
-  function visit(node: TsModule.Node): void {
+  const visit = (node: TsModule.Node): void => {
     const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
 
     if (node.kind === ts.SyntaxKind.AnyKeyword) {
@@ -121,8 +121,8 @@ export function collectCoreAstViolations(input: CoreAstCheckInput): string[] {
     }
 
     ts.forEachChild(node, visit);
-  }
+  };
 
   visit(sf);
   return violations;
-}
+};

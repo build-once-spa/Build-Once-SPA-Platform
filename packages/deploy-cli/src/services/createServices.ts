@@ -12,9 +12,9 @@ import type { CliServices } from '../types/dependencies.ts';
 import { verifyLiveDeployment } from '../verifyDeployment.ts';
 
 /** Builds default injectable service implementations for the deploy CLI. */
-export async function createServices(
+export const createServices = async (
   overrides: Partial<CliServices> = {},
-): Promise<CliServices> {
+): Promise<CliServices> => {
   return {
     stampVersionManifest,
     stampStaticHost,
@@ -28,4 +28,4 @@ export async function createServices(
     runRfcScore,
     ...overrides,
   };
-}
+};

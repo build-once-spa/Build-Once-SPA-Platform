@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { EncapsulationCheckScope } from '#config/types/encapsulationPolicy.ts';
 import { ENCAPSULATION_SCOPES } from './constants.ts';
 
-function runGitLines(rootDir: string, args: readonly string[]): readonly string[] {
+const runGitLines = (rootDir: string, args: readonly string[]): readonly string[] => {
   try {
     const out = execFileSync('git', ['-C', rootDir, ...args], {
       encoding: 'utf8',
@@ -13,22 +13,22 @@ function runGitLines(rootDir: string, args: readonly string[]): readonly string[
   } catch {
     return [];
   }
-}
+};
 
-function isInsideGitWorkTree(rootDir: string): boolean {
+const isInsideGitWorkTree = (rootDir: string): boolean => {
   return runGitLines(rootDir, ['rev-parse', '--is-inside-work-tree'])[0] === 'true';
-}
+};
 
-function gitRefExists(rootDir: string, ref: string): boolean {
+const gitRefExists = (rootDir: string, ref: string): boolean => {
   return runGitLines(rootDir, ['rev-parse', '--verify', ref]).length > 0;
-}
+};
 
 /** Resolves newly created TypeScript files (`--diff-filter=A` against `baseRef` plus untracked `*.ts`). */
-export function resolveNewlyAddedTsFiles(
+export const resolveNewlyAddedTsFiles = (
   rootDir: string,
   baseRef: string,
   candidateTsFiles: readonly string[],
-): readonly string[] {
+): readonly string[] => {
   const resolvedRoot = path.resolve(rootDir);
   if (!isInsideGitWorkTree(resolvedRoot)) return [];
 
@@ -45,10 +45,10 @@ export function resolveNewlyAddedTsFiles(
     .map((rel) => path.resolve(resolvedRoot, rel))
     .filter((abs) => candidateSet.has(abs))
     .sort();
-}
+};
 
 /** Selects TypeScript files targeted by a `new-files` or `all` encapsulation guardrail policy. */
-export function resolveTargetTsFiles(
+export const resolveTargetTsFiles = (
   rootDir: string,
   candidateTsFiles: readonly string[],
   policy: {
@@ -56,7 +56,7 @@ export function resolveTargetTsFiles(
     readonly baseRef: string;
     readonly newFiles?: readonly string[];
   },
-): readonly string[] {
+): readonly string[] => {
   const resolvedRoot = path.resolve(rootDir);
   const candidateSet = new Set(candidateTsFiles.map((f) => path.resolve(resolvedRoot, f)));
 
@@ -71,4 +71,4 @@ export function resolveTargetTsFiles(
   }
 
   return resolveNewlyAddedTsFiles(resolvedRoot, policy.baseRef, candidateTsFiles);
-}
+};

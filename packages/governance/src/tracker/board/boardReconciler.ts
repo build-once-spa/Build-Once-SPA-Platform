@@ -35,9 +35,9 @@ export interface ReconcileBoardsReport {
 }
 
 /** Reconciles all parent Epics and leaf ticket labels/states/ProjectV2 columns across `repos`. */
-export async function reconcileRepositoryTicketsAndBoards(
+export const reconcileRepositoryTicketsAndBoards = async (
   options: ReconcileBoardsOptions,
-): Promise<ReconcileBoardsReport> {
+): Promise<ReconcileBoardsReport> => {
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const apiBase = (options.apiBaseUrl ?? DEFAULT_TICKET_SYNC_POLICY.apiBaseUrl).replace(/\/+$/, '');
   const timeoutMs = options.timeoutMs ?? DEFAULT_TICKET_SYNC_POLICY.timeoutMs;
@@ -144,4 +144,4 @@ export async function reconcileRepositoryTicketsAndBoards(
     ok: true, reposScanned, epicsSynced, leafItemsReconciled, driftItems, labelsAdded,
     issuesClosed, issuesReopened, boardItemsUpdated, dryRun,
   };
-}
+};

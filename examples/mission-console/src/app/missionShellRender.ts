@@ -22,7 +22,7 @@ export const MISSION_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
 ]);
 
 /** Renders the Mission Console topbar and mobile navigation drawer. */
-export function renderMissionTopbar(dogfoodOpen: boolean): string {
+export const renderMissionTopbar = (dogfoodOpen: boolean): string => {
   return `
     <a class="skip-link" href="#top">Skip to main content</a>
     <nav class="topbar" aria-label="Primary Console Navigation">
@@ -64,14 +64,14 @@ export function renderMissionTopbar(dogfoodOpen: boolean): string {
         <a href="https://build-once-spa-platform.web.app/bio/">Bio-Imaging &amp; DNA Lab ↗</a>
       </nav>
     </aside>`;
-}
+};
 
 /** Renders Section 1: Air-Gapped Low-to-High Enclave Promotion Matrix & Live fetch() Proof. */
-export function renderEnclavePromotionSection(
+export const renderEnclavePromotionSection = (
   vm: MissionConsoleModel,
   isSkyHigh: boolean,
   gated: boolean,
-): string {
+): string => {
   const auditStatus = actionStatusView(vm.auditRunStamp);
 
   return `
@@ -118,4 +118,4 @@ export function renderEnclavePromotionSection(
           <div class="kv-box"><span class="kv-label">Enclave Security Posture</span><span class="kv-val">${escapeMissionHtml(vm.enclave.classificationTier)}</span></div>
         </div>
       </section>`;
-}
+};

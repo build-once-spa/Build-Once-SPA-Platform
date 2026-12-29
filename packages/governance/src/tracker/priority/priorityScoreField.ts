@@ -10,7 +10,7 @@ export interface EnsureFieldState {
   fieldsRenamed: number;
 }
 
-export async function ensureScoreField(
+export const ensureScoreField = async (
   fetchImpl: TrackerFetchLike,
   url: string,
   board: BoardSnapshot,
@@ -18,7 +18,7 @@ export async function ensureScoreField(
   state: EnsureFieldState,
   dryRun: boolean,
   timeoutMs: number,
-): Promise<string | undefined> {
+): Promise<string | undefined> => {
   const existing = board.fields.find((field) => field.name === policy.fieldName);
 
   if (existing?.id) {
@@ -85,4 +85,4 @@ export async function ensureScoreField(
     actual: `mutation failed (HTTP ${created.status})`,
   });
   return undefined;
-}
+};

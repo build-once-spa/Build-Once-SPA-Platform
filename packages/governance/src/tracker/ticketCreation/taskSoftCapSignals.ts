@@ -7,7 +7,7 @@ const NON_REPO_PREFIXES = new Set([
 ]);
 
 /** Extracts the Markdown body under a `## <heading>` section up to the next `##` heading. */
-export function extractMarkdownSection(body: string, heading: string): string | null {
+export const extractMarkdownSection = (body: string, heading: string): string | null => {
   const lines = body.split('\n');
   const startRe = new RegExp(`^##\\s+${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i');
   const idx = lines.findIndex((line) => startRe.test(line.trim()));
@@ -20,10 +20,10 @@ export function extractMarkdownSection(body: string, heading: string): string | 
     collected.push(line);
   }
   return collected.join('\n');
-}
+};
 
 /** Returns true when `## Indivisible Rationale` contains both a non-empty reason and an owner. */
-export function hasValidIndivisibleRationale(body: string): boolean {
+export const hasValidIndivisibleRationale = (body: string): boolean => {
   const section = extractMarkdownSection(body, 'Indivisible Rationale');
   if (!section) return false;
   const hasOwner = /(?:owner\s*:\s*\S+|@[a-z0-9][a-z0-9-]*)/i.test(section);
@@ -33,18 +33,18 @@ export function hasValidIndivisibleRationale(body: string): boolean {
     .replace(/\breason\s*:/gi, '')
     .replace(/[-*`:\s]/g, '');
   return hasOwner && remainder.length >= 3 && !/^(?:tbd|na|none)$/i.test(remainder);
-}
+};
 
-function parseEffortToken(raw: string | undefined): number | undefined {
+const parseEffortToken = (raw: string | undefined): number | undefined => {
   if (!raw) return undefined;
   const token = raw.trim().toLowerCase();
   if (token in TSHIRT_POINTS) return TSHIRT_POINTS[token];
   const match = /^(\d+(?:\.\d+)?)\s*(?:pts?)?$/.exec(token);
   return match?.[1] ? Number(match[1]) : undefined;
-}
+};
 
 /** Resolves explicit or label-derived effort points from a ticket creation payload. */
-export function resolveEffortPoints(input: TicketCreationInput): number | undefined {
+export const resolveEffortPoints = (input: TicketCreationInput): number | undefined => {
   if (typeof input.boardFields?.effortPoints === 'number' && Number.isFinite(input.boardFields.effortPoints)) {
     return input.boardFields.effortPoints;
   }
@@ -54,10 +54,10 @@ export function resolveEffortPoints(input: TicketCreationInput): number | undefi
     if (parsed !== undefined) return parsed;
   }
   return parseEffortToken(input.boardFields?.effort);
-}
+};
 
 /** Resolves unique repository count across explicit `repoCount`, `touchedRepos`, and Markdown `owner/repo` mentions. */
-export function resolveRepoCount(input: TicketCreationInput): number {
+export const resolveRepoCount = (input: TicketCreationInput): number => {
   if (typeof input.repoCount === 'number' && Number.isFinite(input.repoCount)) return input.repoCount;
 
   const repos = new Set<string>();
@@ -72,23 +72,23 @@ export function resolveRepoCount(input: TicketCreationInput): number {
     if (owner && !NON_REPO_PREFIXES.has(owner) && !/\.(?:ts|js|mjs|md|json|ya?ml)$/i.test(slug)) repos.add(slug);
   }
   return repos.size;
-}
+};
 
 /** Resolves acceptance criteria checkbox count under `## Acceptance Criteria` (or full body when omitted). */
-export function resolveCriteriaCount(input: TicketCreationInput): number {
+export const resolveCriteriaCount = (input: TicketCreationInput): number => {
   if (typeof input.acceptanceCriteriaCount === 'number' && Number.isFinite(input.acceptanceCriteriaCount)) {
     return input.acceptanceCriteriaCount;
   }
   const target = extractMarkdownSection(input.body, 'Acceptance Criteria') ?? input.body;
   return (target.match(/^\s*[-*]\s+\[[ xX]\]/gm) ?? []).length;
-}
+};
 
 /** Resolves distinct multi-phase references (`Phase 1`, `Phase 2`, ...) from explicit counts or Markdown body. */
-export function resolvePhaseCount(input: TicketCreationInput): number {
+export const resolvePhaseCount = (input: TicketCreationInput): number => {
   if (typeof input.phaseCount === 'number' && Number.isFinite(input.phaseCount)) return input.phaseCount;
   const phases = new Set<string>();
   for (const m of input.body.matchAll(/\bphase\s+(\d+|[ivx]+)\b/gi)) {
     if (m[1]) phases.add(m[1].toLowerCase());
   }
   return phases.size;
-}
+};

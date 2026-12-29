@@ -1,12 +1,12 @@
 import { verifyContextEcho } from '#agentic/handoff/multiToolHandoff';
 import type { AgenticCliResponse } from '../types.ts';
 
-export function handleHandoffVerifyEcho(
+export const handleHandoffVerifyEcho = (
   verifyEcho: string,
   expectedDigest: string | undefined,
   json: boolean,
   compact: boolean,
-): AgenticCliResponse {
+): AgenticCliResponse => {
   if (!expectedDigest) {
     return {
       statusCode: 400,
@@ -34,4 +34,4 @@ export function handleHandoffVerifyEcho(
     ...(rawText === undefined ? {} : { rawText }),
     body: { code: 200, type: 'OK', message: check.message, data: check },
   };
-}
+};

@@ -25,7 +25,7 @@ export interface EffectiveRoutingPolicy {
 }
 
 /** Evaluates a simple POSIX-style glob (`**`, `*`, `?`) against a forward-slash file path. */
-export function matchesSimpleGlob(filePath: string, pattern: string): boolean {
+export const matchesSimpleGlob = (filePath: string, pattern: string): boolean => {
   const normalizedPath = filePath.replace(/\\/g, '/').replace(/^\.\//, '');
   const normalizedPattern = pattern.replace(/\\/g, '/').replace(/^\.\//, '');
   const escaped = normalizedPattern
@@ -36,9 +36,9 @@ export function matchesSimpleGlob(filePath: string, pattern: string): boolean {
     .replace(/:::DOUBLE_STAR:::/g, '.*');
 
   return new RegExp(`^${escaped}$`).test(normalizedPath);
-}
+};
 
-function overrideMatchesTask(override: RoutingPolicyOverride, task: TaskProfile): boolean {
+const overrideMatchesTask = (override: RoutingPolicyOverride, task: TaskProfile): boolean => {
   const { match } = override;
   if (match.repo && match.repo.toLowerCase() !== (task.repo ?? '').toLowerCase()) return false;
   if (match.taskClass && match.taskClass.toLowerCase() !== (task.taskClass ?? '').toLowerCase()) return false;
@@ -51,13 +51,13 @@ function overrideMatchesTask(override: RoutingPolicyOverride, task: TaskProfile)
   }
 
   return true;
-}
+};
 
 /** Merges base `RoutingPolicy` defaults with any matching `overrides[]` for a given `TaskProfile`. */
-export function resolveEffectivePolicy(
+export const resolveEffectivePolicy = (
   policy: RoutingPolicy | undefined,
   task: TaskProfile,
-): EffectiveRoutingPolicy {
+): EffectiveRoutingPolicy => {
   let minFreedom = normalizeFreedomFloor(policy?.defaultMinFreedom, normalizeFreedomFloor(DEFAULT_ROUTING_POLICY.defaultMinFreedom));
   let costWeight = policy?.costWeight ?? DEFAULT_ROUTING_POLICY.costWeight;
   let capabilityWeight = policy?.capabilityWeight ?? DEFAULT_ROUTING_POLICY.capabilityWeight;
@@ -95,4 +95,4 @@ export function resolveEffectivePolicy(
     disabledTargetIds,
     allowCopilotPrivateRepo,
   };
-}
+};

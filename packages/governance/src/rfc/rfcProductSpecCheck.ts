@@ -28,7 +28,7 @@ export interface ProductSpecCheckOptions {
 }
 
 /** Validates an opt-in `spec/product-spec.json` contract and its 1:1 test-tag bindings (<50ms; 0ms skip if absent). */
-export function validateProductSpecContract(rootDir: string, options?: ProductSpecCheckOptions): ProductSpecCheckResult {
+export const validateProductSpecContract = (rootDir: string, options?: ProductSpecCheckOptions): ProductSpecCheckResult => {
   const specPath = options?.specPath ?? DEFAULT_SPEC_PATH;
   const absSpec = path.resolve(rootDir, specPath);
   if (!fs.existsSync(absSpec)) {
@@ -66,4 +66,4 @@ export function validateProductSpecContract(rootDir: string, options?: ProductSp
   }
 
   return { present: true, skipped: false, ok: violations.length === 0, specPath, invariantCount: rawInvariants.length, blockingChecked, violations };
-}
+};

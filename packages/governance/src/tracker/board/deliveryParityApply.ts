@@ -16,7 +16,7 @@ export interface ParityCounters {
 }
 
 /** Evaluates and optionally mutates one scanned issue and its linked board cards. */
-export async function reconcileSingleIssueParity(
+export const reconcileSingleIssueParity = async (
   issue: IssueRecord,
   policy: ResolvedBoardSyncPolicy,
   fetchImpl: TrackerFetchLike,
@@ -27,7 +27,7 @@ export async function reconcileSingleIssueParity(
   token: string | undefined,
   drift: DeliveryParityDrift[],
   counters: ParityCounters,
-): Promise<void> {
+): Promise<void> => {
   const closedByMergedPr = issue.referencedByMergedPr === true;
   const plan = planDeliveryParity({ state: issue.state, labels: issue.labels, closedByMergedPr }, policy);
   if (plan.ambiguous) {
@@ -119,4 +119,4 @@ export async function reconcileSingleIssueParity(
       else drift.push({ kind: 'board-status', repo: issue.repo, issueNumber: issue.issueNumber, title: issue.title, projectId: item.projectId, expected, actual: `mutation failed (HTTP ${result.status})` });
     }
   }
-}
+};

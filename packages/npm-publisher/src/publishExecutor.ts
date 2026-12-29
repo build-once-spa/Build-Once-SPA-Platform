@@ -27,10 +27,10 @@ export interface ExecutePublishPlanOptions {
  * Executes a validated `PublishPlan` in topological order against the configured
  * npm registry using an isolated temporary `.npmrc` file that is always cleaned up.
  */
-export async function executePublishPlan(
+export const executePublishPlan = async (
   plan: PublishPlan,
   options: ExecutePublishPlanOptions = {},
-): Promise<PublishReport> {
+): Promise<PublishReport> => {
   const dryRun = Boolean(options.dryRun);
   const runner = options.runner ?? defaultCommandRunner;
   const baseEnv = options.env ?? resolvePublisherProcessEnv();
@@ -139,4 +139,4 @@ export async function executePublishPlan(
     registryUrl: plan.registry.registryUrl,
     results,
   });
-}
+};

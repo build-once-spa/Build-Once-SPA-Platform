@@ -8,7 +8,7 @@ export interface PreviewPlanResult {
   manifestUrl?: string;
 }
 
-export function buildPreviewSteps({
+export const buildPreviewSteps = ({
   distDir,
   bucket,
   previewPrefix,
@@ -20,7 +20,7 @@ export function buildPreviewSteps({
   previewPrefix: string;
   prNumber?: number;
   cleanSiteUrl?: string;
-}): PreviewPlanResult {
+}): PreviewPlanResult => {
   if (!prNumber || !Number.isInteger(prNumber) || prNumber <= 0) {
     throw new Error('Preview mode requires a positive integer prNumber.');
   }
@@ -86,4 +86,4 @@ export function buildPreviewSteps({
     ...(targetUrl !== undefined ? { targetUrl } : {}),
     ...(manifestUrl !== undefined ? { manifestUrl } : {}),
   };
-}
+};

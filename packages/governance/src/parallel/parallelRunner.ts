@@ -4,17 +4,17 @@ import { runOneTask, terminateChild } from './processRunner.ts';
 import { resolveParallelTasks } from './taskResolver.ts';
 import type { ParallelRunReport, ParallelRunnerOptions, ParallelTaskResult, ResolvedParallelTask } from './types.ts';
 
-function cancelledResult(task: ResolvedParallelTask): ParallelTaskResult {
+const cancelledResult = (task: ResolvedParallelTask): ParallelTaskResult => {
   return { id: task.id, label: task.label, rawTarget: task.rawTarget, kind: task.kind, status: 'cancelled', exitCode: null, signal: null, durationMs: 0, stdout: '', stderr: '' };
-}
+};
 
-function buildReport(
+const buildReport = (
   results: readonly ParallelTaskResult[],
   cwd: string,
   concurrency: number,
   failFast: boolean,
   totalDurationMs: number,
-): { readonly report: ParallelRunReport } {
+): { readonly report: ParallelRunReport } => {
   const passed = results.filter((r) => r.status === 'pass').length;
   const failed = results.filter((r) => r.status === 'fail').length;
   const cancelled = results.filter((r) => r.status === 'cancelled').length;
@@ -22,13 +22,13 @@ function buildReport(
   return {
     report: { ok: failed === 0 && cancelled === 0, cwd, concurrency, failFast, totalDurationMs, passed, failed, cancelled, results },
   };
-}
+};
 
 /** Validates targets and executes independent scripts/commands across a bounded worker pool. */
-export async function runParallelTasks(
+export const runParallelTasks = async (
   targets: readonly string[],
   options: ParallelRunnerOptions,
-): Promise<{ readonly report?: ParallelRunReport; readonly errors?: readonly string[] }> {
+): Promise<{ readonly report?: ParallelRunReport; readonly errors?: readonly string[] }> => {
   const { tasks, errors } = resolveParallelTasks(targets, options.cwd);
   if (errors.length > 0) return { errors };
 
@@ -77,4 +77,4 @@ export async function runParallelTasks(
   }
 
   return buildReport(results, options.cwd, concurrency, failFast, Date.now() - startedAt);
-}
+};
