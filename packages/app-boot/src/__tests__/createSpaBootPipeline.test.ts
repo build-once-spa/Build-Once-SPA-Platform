@@ -1,0 +1,179 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { createSpaBootPipeline } from '../index.ts';
+import type { BootTraceEntry, PageHideTargetLike } from '../index.ts';
+
+const createMockPageHideTarget = (): PageHideTargetLike & { triggerPageHide: () => void; listenerCount: () => number } => {
+  const listeners = new Set<() => void>();
+  return {
+    addEventListener: (type, listener) => {
+      if (type === 'pagehide') listeners.add(listener);
+    },
+    removeEventListener: (type, listener) => {
+      if (type === 'pagehide') listeners.delete(listener);
+    },
+    triggerPageHide: () => {
+      for (const listener of [...listeners]) listener();
+    },
+    listenerCount: () => listeners.size,
+  };
+};
+
+describe('app-boot createSpaBootPipeline', () => {
+  it('executes all 7 phases in deterministic order with typed context passing and boot trace', async () => {
+    const order: string[] = [];
+    const hookEntries: BootTraceEntry[] = [];
+    let tick = 0;
+
+    const pipeline = createSpaBootPipeline({
+      now: () => {
+        tick += 5;
+        return tick;
+      },
+      onPhase: (entry) => hookEntries.push(entry),
+      env: ({ onDispose }) => {
+        order.push('env');
+        onDispose(() => { order.push('dispose:env'); });
+        return { apiUrl: 'https://api.example.test' };
+      },
+      prepare: ({ env, onDispose }) => {
+        order.push(`prepare:${env?.apiUrl ?? ''}`);
+        onDispose(() => { order.push('dispose:prepare'); });
+        return { basePath: '/app' };
+      },
+      services: ({ env, prepared, onDispose }) => {
+        order.push(`services:${env?.apiUrl ?? ''}:${prepared?.basePath ?? ''}`);
+        onDispose(() => { order.push('dispose:services'); });
+        return { client: 'ok' };
+      },
+      mount: ({ services, onDispose }) => {
+        order.push(`mount:${services?.client ?? ''}`);
+        onDispose(() => { order.push('dispose:mount'); });
+        return { rootId: 'app-root' };
+      },
+      preloadRoute: ({ mounted }) => {
+        order.push(`preloadRoute:${mounted?.rootId ?? ''}`);
+      },
+      start: ({ mounted }) => {
+        order.push(`start:${mounted?.rootId ?? ''}`);
+      },
+      dispose: ({ mounted }) => {
+        order.push(`dispose:hook:${mounted?.rootId ?? 'none'}`);
+      },
+    });
+
+    const handle = await pipeline.boot();
+    assert.deepEqual(order, [
+      'env',
+      'prepare:https://api.example.test',
+      'services:https://api.example.test:/app',
+      'mount:ok',
+      'preloadRoute:app-root',
+      'start:app-root',
+    ]);
+    assert.equal(handle.isDisposed(), false);
+    assert.equal(handle.getBootTrace().length, 6);
+
+    await handle.dispose();
+    await handle.dispose(); // idempotent
+
+    assert.equal(handle.isDisposed(), true);
+    assert.deepEqual(order.slice(6), [
+      'dispose:hook:app-root',
+      'dispose:mount',
+      'dispose:services',
+      'dispose:prepare',
+      'dispose:env',
+    ]);
+
+    const trace = handle.getBootTrace();
+    assert.deepEqual(
+      trace.map((e) => [e.phase, e.status]),
+      [
+        ['env', 'ok'],
+        ['prepare', 'ok'],
+        ['services', 'ok'],
+        ['mount', 'ok'],
+        ['preloadRoute', 'ok'],
+        ['start', 'ok'],
+        ['dispose', 'ok'],
+      ],
+    );
+    assert.deepEqual(hookEntries, trace);
+  });
+
+  it('propagates phase errors, records error trace, and runs LIFO disposal for completed phases', async () => {
+    const cleaned: string[] = [];
+
+    const pipeline = createSpaBootPipeline({
+      env: ({ onDispose }) => {
+        onDispose(() => { cleaned.push('env'); });
+        return { mode: 'test' };
+      },
+      prepare: ({ onDispose }) => {
+        onDispose(() => { cleaned.push('prepare'); });
+        return { ready: true };
+      },
+      services: () => {
+        throw new Error('service init failed');
+      },
+    });
+
+    await assert.rejects(() => pipeline.boot(), /service init failed/);
+    assert.deepEqual(cleaned, ['prepare', 'env']);
+
+    const trace = pipeline.getBootTrace();
+    assert.deepEqual(
+      trace.map((e) => [e.phase, e.status]),
+      [
+        ['env', 'ok'],
+        ['prepare', 'ok'],
+        ['services', 'error'],
+        ['dispose', 'ok'],
+      ],
+    );
+    assert.equal(trace[2]?.detail, 'service init failed');
+  });
+
+  it('wires pagehide listener in browser-like target and detaches on dispose', async () => {
+    const target = createMockPageHideTarget();
+    let disposedCount = 0;
+
+    const pipeline = createSpaBootPipeline({
+      pageHideTarget: target,
+      env: ({ onDispose }) => {
+        onDispose(() => { disposedCount += 1; });
+        return 'ok';
+      },
+    });
+
+    const handle = await pipeline.boot();
+    assert.equal(target.listenerCount(), 1);
+
+    target.triggerPageHide();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    assert.equal(disposedCount, 1);
+    assert.equal(handle.isDisposed(), true);
+    assert.equal(target.listenerCount(), 0);
+  });
+
+  it('skips omitted phases cleanly in SSR/Node without document', async () => {
+    const pipeline = createSpaBootPipeline();
+    const handle = await pipeline.boot();
+    await handle.dispose();
+
+    assert.deepEqual(
+      handle.getBootTrace().map((e) => [e.phase, e.status]),
+      [
+        ['env', 'skipped'],
+        ['prepare', 'skipped'],
+        ['services', 'skipped'],
+        ['mount', 'skipped'],
+        ['preloadRoute', 'skipped'],
+        ['start', 'skipped'],
+        ['dispose', 'skipped'],
+      ],
+    );
+  });
+});
