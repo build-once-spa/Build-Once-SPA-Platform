@@ -8,9 +8,11 @@ export { handleAgenticAuditTooling } from './cli/handlers/auditAgentToolingContr
 export { handleAgenticContext } from './cli/contextController.ts';
 export { handleAgenticBudget } from './cli/handlers/budgetController.ts';
 export { handleAgenticConfig } from './cli/handlers/configController.ts';
+export { handleAgenticEval } from './cli/handlers/evalController.ts';
 export { handleAgenticHooks } from './cli/handlers/hooksController.ts';
 export { handleAgenticMetrics } from './cli/handlers/metricsController.ts';
 export { handleAgenticSkills } from './cli/handlers/skillsController.ts';
+export { handleAgenticWorklogCheck } from './cli/handlers/worklogCheckController.ts';
 export { handleAgenticHandoff } from './cli/handoffController.ts';
 export { runAgenticCli } from './cli/main.ts';
 export { handleAgenticObserve } from './cli/observeController.ts';
@@ -50,7 +52,7 @@ export { evaluateTelemetryAdvisories, type TelemetryAdvisory, type TelemetryAdvi
 export { DEFAULT_TELEMETRY_LEDGER_REL_PATH, appendSessionTelemetry, readSessionTelemetryLedger, renderSessionPrSummary, resolveTelemetryLedgerPath, summarizeSessionTelemetry } from './observability/telemetryLedger.ts';
 export { TelemetryValidationError, assertSafeTelemetryString, buildSessionTelemetryRecord, normalizeTelemetryCostClass, type TelemetryValidationErrorCode } from './observability/telemetryValidator.ts';
 export type { SessionTelemetryInput, SessionTelemetryRecord, SessionTelemetrySummary, TelemetryCostClass, TelemetryCostClassInput, TelemetryGateStatus, TelemetryTokenEvidence } from './observability/types.ts';
-export { validateVisibleWorkLog, type WorkLogValidationOptions, type WorkLogValidationResult, type WorkLogViolation, type WorkLogViolationCode } from './observability/workLogValidator.ts';
+export { validateVisibleWorkLog, type WorkLogValidationMode, type WorkLogValidationOptions, type WorkLogValidationResult, type WorkLogViolation, type WorkLogViolationCode } from './observability/workLogValidator.ts';
 export { CANONICAL_TASK_CLASSES, DEFAULT_CONTEXT_PROFILES, isAgenticTaskClass } from './profiles/constants.ts';
 export { evaluateAllContextProfiles, evaluateContextProfile, formatContextProfilesReport, resolveContextProfileSpec } from './profiles/contextProfiles.ts';
 export { buildScopedContextAndToolManifest, scopeContextSourcesForProfile, type ScopedContextAndToolManifest, type ScopedContextSourcesResult } from './profiles/profileScoping.ts';
