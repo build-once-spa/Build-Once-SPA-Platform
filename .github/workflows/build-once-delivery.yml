@@ -21,9 +21,39 @@ permissions:
   pages: write
 
 jobs:
-  typecheck-and-lint:
-    name: Typecheck & Lint
+  changes:
+    name: Detect Changes
     if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      docs_only: ${{ steps.filter.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ github.event_name == 'pull_request' }}
+        with:
+          fetch-depth: 0
+      - name: Classify changed paths
+        id: filter
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")
+          if [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -qvE '^(docs/|.*\.md$)'; then
+            echo "code=false" >> "$GITHUB_OUTPUT"
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-packages:
+    name: Build Packages
+    needs: [changes]
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') && (github.event_name != 'pull_request' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,14 +65,46 @@ jobs:
         run: npm ci
       - name: Build workspace packages once
         run: npm run build:packages
+      - name: Upload shared packages dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-dist-${{ github.sha }}
+          path: packages/*/dist
+          retention-days: 1
+
+  typecheck-and-lint:
+    name: Typecheck & Lint
+    needs: [changes, build-packages]
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') && always() && needs.changes.result == 'success' && (needs.build-packages.result == 'success' || (github.event_name == 'pull_request' && needs.changes.outputs.docs_only == 'true')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Download shared packages dist artifact
+        if: ${{ github.event_name != 'pull_request' || needs.changes.outputs.code == 'true' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: packages-dist-${{ github.sha }}
+          path: packages
       - name: Strict TypeScript check
+        if: ${{ github.event_name != 'pull_request' || needs.changes.outputs.code == 'true' }}
         run: npm run typecheck:only
       - name: Run static lint, quality, context, and release checks in parallel
+        if: ${{ github.event_name != 'pull_request' || needs.changes.outputs.code == 'true' }}
         run: node packages/governance/bin/cli.mjs run-parallel lint quality:check context:check release:check --compact
+      - name: Run docs context check (docs-only PR)
+        if: ${{ github.event_name == 'pull_request' && needs.changes.outputs.docs_only == 'true' }}
+        run: npm run context:check
 
   shared-build:
     name: Build
     if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
+    needs: [changes]
     uses: ./.github/workflows/reusable-shared-build.yml
     with:
       artifact-name: platform-demos-dist-${{ github.sha }}
@@ -53,10 +115,12 @@ jobs:
         cp -R examples/pnl-explorer/dist/. examples/clinical-portal/dist/finance/
         cp -R examples/bio-imaging/dist/. examples/clinical-portal/dist/bio/
       retention-days: 1
+      skip: ${{ github.event_name == 'pull_request' && needs.changes.outputs.docs_only == 'true' }}
 
   coverage-and-integration-gate:
     name: Coverage & Integration
-    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') && (github.event_name != 'pull_request' || needs.changes.outputs.code == 'true') }}
+    needs: [changes, build-packages]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -66,15 +130,18 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Build workspace packages once
-        run: npm run build:packages
+      - name: Download shared packages dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: packages-dist-${{ github.sha }}
+          path: packages
       - name: Run coverage gate (includes unit + Node integration suites)
         run: npm run test:coverage:gate
 
   browser-e2e:
     name: Browser E2E
-    needs: [shared-build]
-    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
+    needs: [shared-build, build-packages, changes]
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') && (github.event_name != 'pull_request' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -89,20 +156,24 @@ jobs:
         with:
           name: platform-demos-dist-${{ github.sha }}
           path: examples/clinical-portal/dist
+      - name: Download shared packages dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: packages-dist-${{ github.sha }}
+          path: packages
       - name: Restore subpath demo dist bundles from shared artifact
         run: |
           mkdir -p examples/mission-console/dist examples/pnl-explorer/dist examples/bio-imaging/dist
           cp -R examples/clinical-portal/dist/defense/. examples/mission-console/dist/
           cp -R examples/clinical-portal/dist/finance/. examples/pnl-explorer/dist/
           cp -R examples/clinical-portal/dist/bio/. examples/bio-imaging/dist/
-      - name: Build E2E runtime workspace packages
-        run: npm --workspace=@build-once-spa/runtime-base-path run build && npm --workspace=@build-once-spa/client-router run build
       - name: Run headless browser E2E suite
         run: npm run test:e2e
 
   cdk-synth:
     name: CDK Synth
-    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') && (github.event_name != 'pull_request' || needs.changes.outputs.code == 'true') }}
+    needs: [changes, build-packages]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -112,14 +183,17 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Build workspace packages once
-        run: npm run build:packages
+      - name: Download shared packages dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: packages-dist-${{ github.sha }}
+          path: packages
       - name: Run AWS CDK synthesis assertions
         run: npm run test:cdk
 
   deploy-firebase-preview:
-    needs: [shared-build]
-    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (always() && (needs.shared-build.result == 'success' || github.event.action == 'closed')) }}
+    needs: [shared-build, changes]
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (always() && (github.event.action == 'closed' || (needs.shared-build.result == 'success' && needs.changes.outputs.code == 'true'))) }}
     uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml
     with:
       gcp-project-id: openweb-static-hosting

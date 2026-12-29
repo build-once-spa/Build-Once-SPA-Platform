@@ -53,6 +53,7 @@ export interface ResolvedGovernanceConfig {
     readonly includes: readonly string[];
     readonly excludes: readonly string[];
     readonly tests: readonly string[];
+    readonly isolatedTests: readonly string[];
   };
   readonly rfcScore: {
     readonly rfcRepo: string;

@@ -121,7 +121,7 @@ export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
     minFuncs: DEFAULT_COVERAGE_THRESHOLDS.minFuncs,
     includes: [],
     excludes: ['**/__tests__/**'],
-    tests: [],
+    tests: [], isolatedTests: [],
   },
   rfcScore: {
     rfcRepo: DEFAULT_RFC_SOURCE_CONFIG.repo,

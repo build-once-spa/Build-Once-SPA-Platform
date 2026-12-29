@@ -69,6 +69,7 @@ export const mergeGovernanceConfig = (
       includes: override.coverage?.includes ?? base.coverage.includes,
       excludes: dedupeStrings(base.coverage.excludes, override.coverage?.excludes),
       tests: override.coverage?.tests ?? base.coverage.tests,
+      isolatedTests: dedupeStrings(base.coverage.isolatedTests, override.coverage?.isolatedTests),
     },
     rfcScore: {
       rfcRepo: override.rfcScore?.rfcRepo ?? base.rfcScore.rfcRepo,
