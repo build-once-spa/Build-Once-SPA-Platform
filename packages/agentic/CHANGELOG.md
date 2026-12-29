@@ -1,5 +1,12 @@
 # @build-once-spa/agentic
 
+## 0.25.0
+
+### Minor Changes
+
+- a83ce7c: Harden `#261` evals (`RFC-001..007-*` + arbitrary registered rule IDs, `dedupeInheritedCore`/`cue-index` load-matrix checks, `transcript.jsonl` grading) and `#282` work-log validation (inline heredoc detection, `file://` script provenance links, `adaptive` mode), and wire `build-once-agentic eval` and `build-once-agentic worklog-check`.
+- 215c20a: Add the provider-agnostic `backlog-management` skill (`SKILL.md` + executable `audit-backlog.ts`, `reconcile-priority.ts`, `detect-drift.ts` scripts) and `./backlog` library helpers (`auditBacklog`, `reconcileBacklogPriorityScores`, `detectBacklogDrift`) wired to `@build-once-spa/governance/tracker` priority scoring.
+
 ## 0.24.1
 
 ### Patch Changes
