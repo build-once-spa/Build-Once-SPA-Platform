@@ -143,8 +143,7 @@ jobs:
 
   build:
     name: Build & Verify
-    needs: [static-checks, unit-tests]
-    if: ${{ ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) && (inputs.build-command != '' || inputs.post-build-command != '' || inputs.extra-command != '' || inputs.upload-artifact-name != '') && always() && (needs.static-checks.result == 'success' || needs.static-checks.result == 'skipped') && (needs.unit-tests.result == 'success' || needs.unit-tests.result == 'skipped') }}
+    if: ${{ ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) && (inputs.build-command != '' || inputs.post-build-command != '' || inputs.extra-command != '' || inputs.upload-artifact-name != '') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
