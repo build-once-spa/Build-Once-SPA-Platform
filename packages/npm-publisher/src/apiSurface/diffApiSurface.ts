@@ -1,13 +1,13 @@
 import { diffMembers, diffParameters } from './diffMatchers.ts';
 import { compareAscii } from './dtsParseHelpers.ts';
-import {
-  API_SURFACE_SCHEMA_VERSION,
-  type ApiChangeItem,
-  type ApiExportEntry,
-  type ApiSurfaceDiffReport,
-  type ApiSurfaceSnapshot,
-  type DeprecationNotice,
-  type SemverBump,
+import { API_SURFACE_SCHEMA_VERSION } from './errors.ts';
+import type {
+  ApiChangeItem,
+  ApiExportEntry,
+  ApiSurfaceDiffReport,
+  ApiSurfaceSnapshot,
+  DeprecationNotice,
+  SemverBump,
 } from './types.ts';
 
 const diffMatchedExport = (before: ApiExportEntry, after: ApiExportEntry): ApiChangeItem[] => {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { diffApiSurface, extractApiSurface } from '../../index.ts';
+import { diffApiSurface } from '../diffApiSurface.ts';
+import { extractApiSurface } from '../extractApiSurface.ts';
 
 describe('diffApiSurface', () => {
   it('classifies removed exports, narrowed params, return changes, and removed members as major breaking', () => {

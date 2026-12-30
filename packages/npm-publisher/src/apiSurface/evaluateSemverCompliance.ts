@@ -1,9 +1,8 @@
-import {
-  API_SURFACE_SCHEMA_VERSION,
-  ApiSurfaceError,
-  type SemverBump,
-  type SemverComplianceOptions,
-  type SemverComplianceResult,
+import { API_SURFACE_SCHEMA_VERSION, ApiSurfaceError } from './errors.ts';
+import type {
+  SemverBump,
+  SemverComplianceOptions,
+  SemverComplianceResult,
 } from './types.ts';
 
 interface ParsedSemver {

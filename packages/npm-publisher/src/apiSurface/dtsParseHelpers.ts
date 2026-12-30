@@ -16,14 +16,17 @@ export const splitTopLevel = (input: string, delimiter: string): string[] => {
 
   for (let i = 0; i < input.length; i += 1) {
     const ch = input[i] ?? '';
+
     if (inQuote) {
       if (ch === inQuote && input[i - 1] !== '\\') inQuote = null;
       continue;
     }
+
     if (ch === "'" || ch === '"' || ch === '`') {
       inQuote = ch;
       continue;
     }
+
     if (ch === '(' || ch === '<' || ch === '[' || ch === '{') depth += 1;
     else if (ch === ')' || ch === '>' || ch === ']' || ch === '}') depth = Math.max(0, depth - 1);
     else if (depth === 0 && ch === delimiter) {
@@ -32,8 +35,10 @@ export const splitTopLevel = (input: string, delimiter: string): string[] => {
       start = i + 1;
     }
   }
+
   const tail = input.slice(start).trim();
   if (tail.length > 0) parts.push(tail);
+
   return parts;
 };
 
@@ -41,12 +46,15 @@ export const splitTopLevel = (input: string, delimiter: string): string[] => {
 export const findMatchingDelimiter = (input: string, openIdx: number, open: string, close: string): number => {
   let depth = 0;
   let inQuote: string | null = null;
+
   for (let i = openIdx; i < input.length; i += 1) {
     const ch = input[i] ?? '';
+
     if (inQuote) {
       if (ch === inQuote && input[i - 1] !== '\\') inQuote = null;
       continue;
     }
+
     if (ch === "'" || ch === '"' || ch === '`') inQuote = ch;
     else if (ch === open) depth += 1;
     else if (ch === close) {
@@ -54,12 +62,14 @@ export const findMatchingDelimiter = (input: string, openIdx: number, open: stri
       if (depth === 0) return i;
     }
   }
+
   return -1;
 };
 
 /** Parses a parameter list string (inside `(...)`) into normalized parameter snapshots. */
 export const parseParameters = (rawParams: string): ReadonlyArray<ApiParameterSnapshot> => {
   if (rawParams.trim().length === 0) return [];
+
   return splitTopLevel(rawParams, ',').map((token) => {
     const rest = token.startsWith('...');
     const cleaned = rest ? token.slice(3).trim() : token.trim();
@@ -68,6 +78,7 @@ export const parseParameters = (rawParams: string): ReadonlyArray<ApiParameterSn
     const rawType = colonIdx >= 0 ? cleaned.slice(colonIdx + 1).trim() : 'unknown';
     const optional = rawName.endsWith('?') || rest;
     const name = rawName.endsWith('?') ? rawName.slice(0, -1).trim() : rawName;
+
     return { name, optional, rest, type: normalizeDeclText(rawType) };
   });
 };
@@ -84,26 +95,18 @@ export const parseObjectMembers = (body: string): ReadonlyArray<ApiMemberSnapsho
     const readonly = line.startsWith('readonly ');
     const afterReadonly = readonly ? line.slice('readonly '.length).trim() : line;
     const methodMatch = /^([A-Za-z_$][\w$]*)(\??)\s*(\([^)]*\)\s*:\s*.+)$/.exec(afterReadonly);
+
     if (methodMatch) {
-      members.push({
-        name: methodMatch[1] ?? '',
-        optional: methodMatch[2] === '?',
-        readonly,
-        type: normalizeDeclText(methodMatch[3] ?? 'unknown'),
-      });
+      members.push({ name: methodMatch[1] ?? '', optional: methodMatch[2] === '?', readonly, type: normalizeDeclText(methodMatch[3] ?? 'unknown') });
       continue;
     }
 
     const propMatch = /^([A-Za-z_$][\w$]*)(\??)\s*:\s*(.+)$/.exec(afterReadonly);
     if (propMatch) {
-      members.push({
-        name: propMatch[1] ?? '',
-        optional: propMatch[2] === '?',
-        readonly,
-        type: normalizeDeclText(propMatch[3] ?? 'unknown'),
-      });
+      members.push({ name: propMatch[1] ?? '', optional: propMatch[2] === '?', readonly, type: normalizeDeclText(propMatch[3] ?? 'unknown') });
     }
   }
+
   return members.sort((a, b) => compareAscii(a.name, b.name));
 };
 
@@ -112,12 +115,7 @@ export const parseEnumMembers = (body: string): ReadonlyArray<ApiMemberSnapshot>
   splitTopLevel(body, ',')
     .map((item) => {
       const [rawName, rawVal] = item.split('=').map((s) => s.trim());
-      return {
-        name: rawName ?? item,
-        optional: false,
-        readonly: true,
-        type: rawVal ?? rawName ?? item,
-      };
+      return { name: rawName ?? item, optional: false, readonly: true, type: rawVal ?? rawName ?? item };
     })
     .filter((m) => m.name.length > 0)
     .sort((a, b) => compareAscii(a.name, b.name));

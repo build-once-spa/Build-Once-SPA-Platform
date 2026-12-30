@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ApiSurfaceError, extractApiSurface } from '../../index.ts';
+import { ApiSurfaceError } from '../errors.ts';
+import { extractApiSurface } from '../extractApiSurface.ts';
 
 describe('extractApiSurface', () => {
   it('extracts sorted functions, interfaces, classes, types, constants, enums, and @deprecated tags', () => {

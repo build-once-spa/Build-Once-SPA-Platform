@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  ApiSurfaceError,
-  classifyVersionBump,
-  diffApiSurface,
-  evaluateSemverCompliance,
-  extractApiSurface,
-} from '../../index.ts';
+import { diffApiSurface } from '../diffApiSurface.ts';
+import { ApiSurfaceError } from '../errors.ts';
+import { classifyVersionBump, evaluateSemverCompliance } from '../evaluateSemverCompliance.ts';
+import { extractApiSurface } from '../extractApiSurface.ts';
 
 describe('evaluateSemverCompliance', () => {
   const breakingDiff = diffApiSurface(

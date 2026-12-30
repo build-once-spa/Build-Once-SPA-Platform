@@ -1,6 +1,3 @@
-/** Schema version for all API surface snapshot, diff, and compliance artifacts. */
-export const API_SURFACE_SCHEMA_VERSION = '1.0.0' as const;
-
 /** Supported declaration export kinds extracted from `.d.ts` entrypoints. */
 export type ApiExportKind = 'function' | 'class' | 'interface' | 'type' | 'const' | 'enum';
 
@@ -28,23 +25,6 @@ export type ApiSurfaceErrorCode =
   | 'INVALID_DTS_INPUT'
   | 'INVALID_SEMVER_VERSION'
   | 'SEMVER_COMPLIANCE_FAILED';
-
-/** Typed error thrown on invalid `.d.ts` input or SemVer compliance failures. */
-export class ApiSurfaceError extends Error {
-  public readonly code: ApiSurfaceErrorCode;
-  public readonly details?: Readonly<Record<string, unknown>>;
-
-  public constructor(
-    code: ApiSurfaceErrorCode,
-    message: string,
-    details?: Readonly<Record<string, unknown>>,
-  ) {
-    super(message);
-    this.name = 'ApiSurfaceError';
-    this.code = code;
-    if (details !== undefined) this.details = details;
-  }
-}
 
 /** Normalized parameter signature for an exported function. */
 export interface ApiParameterSnapshot {
@@ -75,7 +55,7 @@ export interface ApiExportEntry {
 
 /** Deterministic snapshot of a package's public `.d.ts` API surface. */
 export interface ApiSurfaceSnapshot {
-  readonly schemaVersion: typeof API_SURFACE_SCHEMA_VERSION;
+  readonly schemaVersion: '1.0.0';
   readonly packageName?: string;
   readonly entryFile: string;
   readonly exports: ReadonlyArray<ApiExportEntry>;
@@ -100,7 +80,7 @@ export interface DeprecationNotice {
 
 /** Deterministic API surface diff report and SemVer bump recommendation. */
 export interface ApiSurfaceDiffReport {
-  readonly schemaVersion: typeof API_SURFACE_SCHEMA_VERSION;
+  readonly schemaVersion: '1.0.0';
   readonly recommendedBump: SemverBump;
   readonly breaking: boolean;
   readonly summary: {
@@ -123,7 +103,7 @@ export interface SemverComplianceOptions {
 
 /** Result of the fail-closed SemVer compliance gate. */
 export interface SemverComplianceResult {
-  readonly schemaVersion: typeof API_SURFACE_SCHEMA_VERSION;
+  readonly schemaVersion: '1.0.0';
   readonly ok: boolean;
   readonly baseVersion: string;
   readonly proposedVersion: string;
@@ -132,4 +112,16 @@ export interface SemverComplianceResult {
   readonly waived: boolean;
   readonly waiverReason: string | null;
   readonly reason: string;
+}
+
+/** CLI response envelope returned by API surface subcommands. */
+export interface ApiSurfaceCliResponse {
+  readonly ok: boolean;
+  readonly body: {
+    readonly code: number;
+    readonly type: string;
+    readonly message: string;
+    readonly data?: unknown;
+  };
+  readonly rawText?: string;
 }

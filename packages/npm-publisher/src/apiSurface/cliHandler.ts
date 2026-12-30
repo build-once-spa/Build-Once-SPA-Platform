@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { PublishCliResponse } from '../cli.ts';
 import { diffApiSurface } from './diffApiSurface.ts';
+import { ApiSurfaceError } from './errors.ts';
 import { evaluateSemverCompliance } from './evaluateSemverCompliance.ts';
 import { extractApiSurface } from './extractApiSurface.ts';
-import { ApiSurfaceError } from './types.ts';
+import type { ApiSurfaceCliResponse } from './types.ts';
 
 const getStr = (flags: Record<string, string | boolean>, key: string): string | undefined => {
   const val = flags[key];
@@ -25,7 +25,7 @@ export const handleApiSurfaceCliCommand = async (
   command: 'api-diff' | 'check-semver',
   flags: Record<string, string | boolean>,
   cwd: string,
-): Promise<PublishCliResponse> => {
+): Promise<ApiSurfaceCliResponse> => {
   const beforePath = getStr(flags, 'before');
   const afterPath = getStr(flags, 'after');
   if (!beforePath || !afterPath) {
