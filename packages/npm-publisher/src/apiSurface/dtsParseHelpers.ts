@@ -76,6 +76,7 @@ export const parseParameters = (rawParams: string): ReadonlyArray<ApiParameterSn
     const colonIdx = cleaned.indexOf(':');
     const rawName = colonIdx >= 0 ? cleaned.slice(0, colonIdx).trim() : cleaned;
     const rawType = colonIdx >= 0 ? cleaned.slice(colonIdx + 1).trim() : 'unknown';
+
     const optional = rawName.endsWith('?') || rest;
     const name = rawName.endsWith('?') ? rawName.slice(0, -1).trim() : rawName;
 
