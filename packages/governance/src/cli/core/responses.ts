@@ -13,6 +13,7 @@ Commands:
   check-quality      [--root <dir>] [--config <path>]
   check-doc-budget   [--root <dir>] [--config <path>] [--max-words 2500]
   repo               <sync|check> [--root <dir>] [--config <path>] [--dry-run]
+  workspace          sync [--check | --apply] [--root <dir>] [--compact]
   run-parallel       <targets...> [--tasks <a,b>] [--cwd <dir>] [--concurrency <n>] [--settle|--fail-fast] [--stream] [--verbose] [--compact] [--json]
   check-changeset    [--provider github-pr|gitlab-mr|local-git] [--project <group/repo> --mr <iid> --gitlab-url <url>] [--repo <owner/repo> --pr <num>] [--base <gitRef>] [--title <str>] [--body <str>] [--body-file <path>] [--labels <a,b>] [--no-ticket-required]
   check-pr           (deprecated alias for check-changeset; sunset 0.2.0) [--root <dir>] [--config <path>] [--title <str>] [--body <str>] [--body-file <path>] [--author <login>] [--head-branch <name>] [--labels <a,b>] [--repo <owner/repo> --pr <num>] [--no-ticket-required]
