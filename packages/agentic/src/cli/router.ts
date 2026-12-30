@@ -9,6 +9,7 @@ import { handleAgenticHandoff } from './handoffController.ts';
 import { handleAgenticHooks } from './handlers/hooksController.ts';
 import { handleAgenticMetrics } from './handlers/metricsController.ts';
 import { handleAgenticSkills } from './handlers/skillsController.ts';
+import { handleAgenticSemanticReview } from './handlers/semanticReviewController.ts';
 import { handleAgenticSubagents } from './handlers/subagentsController.ts';
 import { handleAgenticWorklogCheck } from './handlers/worklogCheckController.ts';
 import { handleAgenticObserve } from './observeController.ts';
@@ -36,6 +37,7 @@ export const AGENTIC_CLI_USAGE = [
   '  watch-checks --repo <owner/repo> --pr <N> [--fail-fast] [--compact] [--json]',
   '  audit-agent-tooling [--root <dir>] [--config <path>] [--format json|markdown] [--compact] [--dry-run] [--severity off|warn|enforce]',
   '  eval [load-matrix|compliance|all] [--home <dir>] [--workspace <dir>] [--require-cue-index] [--require-dedupe-core] [--transcript <file>] [--harness <id>] [--model <id>] [--threshold <0..1>] [--registry <file>] [--compact] [--json]',
+  '  semantic-review [--list-rubrics] [--input <file>] [--target <ref>] [--rubric <id>] [--rubric-version <ver>] [--max-modules <n>] [--max-diff-chars <n>] [--min-gravity <n>] [--select-only] [--out <file>] [--dry-run] [--compact] [--json]',
   '  worklog-check --file <path> [--text <md>] [--mode strict|adaptive] [--require-checkpoint] [--require-prelude] [--expected-pr <csv>] [--compact] [--json]',
   '  metrics <capture [--root <path>] [--repo <path> ...] [--cmd "<script>"] [--dist-dir <path>] [--pack] [--json [<out.json>]] [--md [<out.md>]] | diff --before <before.json> --after <after.json> [--json [<out.json>]] [--md [<out.md>]]>',
   '  version | --version',
@@ -86,7 +88,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   '--version': staticRes(AGENTIC_CLI_VERSION, 'Version', { version: AGENTIC_CLI_VERSION }),
   budget: handleAgenticBudget,
   config: handleAgenticConfig,
-  context: handleAgenticContext,
+  context: (event) => handleAgenticContext(event),
   handoff: handleAgenticHandoff,
   hooks: handleAgenticHooks,
   skills: handleAgenticSkills,
@@ -98,6 +100,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'watch-checks': handleAgenticWatchChecks,
   'audit-agent-tooling': handleAgenticAuditTooling,
   eval: handleAgenticEval,
+  'semantic-review': handleAgenticSemanticReview,
   metrics: handleAgenticMetrics,
   'worklog-check': handleAgenticWorklogCheck,
 };

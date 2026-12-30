@@ -254,6 +254,7 @@ Full contract: [**Agentic Skills & Command Side-Effects Contract →**](../../do
 | `build-once-agentic watch-checks` | `--repo <owner/repo>`, `--pr <N>`, `--fail-fast`, `--adaptive`, `--compact`, `--json` | `0` all checks pass · `1` check failure (classified `metadata-only` or `code-failure` with compact failed-step digest) · `2` usage/runner error |
 | `build-once-agentic audit-agent-tooling` | `--root <dir>`, `--config <path>`, `--format json\|markdown`, `--json`, `--compact`, `--dry-run`, `--severity off\|warn\|enforce` | `0` clean / `off` / `warn` · `1` findings or drift in `enforce` mode · `2` usage/config error |
 | `build-once-agentic eval [load-matrix\|compliance\|all]` | `--home <dir>`, `--workspace <dir>`, `--global-budget <n>`, `--workspace-budget <n>`, `--require-cue-index`, `--require-dedupe-core`, `--transcript <file>`, `--harness <id>`, `--model <id>`, `--threshold <0..1>`, `--registered-rules <csv>`, `--registry <file>`, `--compact`, `--json` | `0` evals pass · `1` load-matrix or threshold failure · `2` usage/input error |
+| `build-once-agentic semantic-review` | `--list-rubrics`, `--input <file>`, `--target <ref>`, `--rubric <id>`, `--rubric-version <ver>`, `--max-modules <n>`, `--max-diff-chars <n>`, `--min-gravity <n>`, `--select-only`, `--out <file>`, `--dry-run`, `--compact`, `--json` | `0` pass · `1` unconfigured reviewer / schema or leak failure · `2` usage/input error |
 | `build-once-agentic worklog-check` | `--file <path>`, `--input <path>`, `--text <md>`, `--jsonl`, `--mode strict\|adaptive`, `--require-checkpoint`, `--require-prelude`, `--expected-pr <csv>`, `--compact`, `--json` | `0` clean · `1` work-log format/heredoc/provenance violation · `2` usage/input error |
 | `build-once-agentic metrics <capture\|diff>` | `capture`: `--root <path>`, `--repo <path>`, `--cmd "<script>"`, `--dist-dir <path>`, `--pack`, `--json [file]`, `--md [file]`; `diff`: `--before <file>`, `--after <file>`, `--json [file]`, `--md [file]` | `0` ok · `2` usage/input error |
 | `build-once-agentic version` / `--version` | — | `0` ok |
@@ -277,5 +278,6 @@ Per `RFC-001 §7.4` (Backwards Compatibility & Planned Sunset):
 
 - Topology & sunset ADR: [`../../docs/adr/0001-agentic-package-and-repo-topology.md`](../../docs/adr/0001-agentic-package-and-repo-topology.md)
 - Portable AI context schema & engine contract: [`../../docs/reference/agentic-context-contract.md`](../../docs/reference/agentic-context-contract.md)
+- Deterministic + semantic review pass contract: [`./docs/semantic-review-pass.md`](./docs/semantic-review-pass.md)
 - Rule-symbol registry, L0 digest & `#261` eval runbook: [`../governance/docs/context-rule-registry.md`](../governance/docs/context-rule-registry.md)
 - Governance CLI & `v2.49` merge gates: [`../governance/README.md`](../governance/README.md)

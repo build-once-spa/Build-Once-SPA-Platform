@@ -13,6 +13,7 @@ export { handleAgenticEval } from './cli/handlers/evalController.ts';
 export { handleAgenticHooks } from './cli/handlers/hooksController.ts';
 export { handleAgenticMetrics } from './cli/handlers/metricsController.ts';
 export { handleAgenticSkills } from './cli/handlers/skillsController.ts';
+export { handleAgenticSemanticReview } from './cli/handlers/semanticReviewController.ts';
 export { handleAgenticSubagents } from './cli/handlers/subagentsController.ts';
 export { handleAgenticWorklogCheck } from './cli/handlers/worklogCheckController.ts';
 export { handleAgenticHandoff } from './cli/handoffController.ts';
@@ -108,3 +109,10 @@ export { compactFailedLog, createGhCommandRunner, watchPullRequestChecks } from 
 export type { AiContextWorkspaceConfig, NormalizedWorkspaceConfig, WorkspaceByteMetrics, WorkspaceCommandEntry, WorkspaceFindingSeverity, WorkspaceGateOverlay, WorkspaceGateStage, WorkspaceGenerateOptions, WorkspaceGeneratedFiles, WorkspaceGenerationResult, WorkspaceRelativeLink, WorkspaceRepoEntry, WorkspaceRepoTier, WorkspaceRuleOverlay, WorkspaceToolchainConfig, WorkspaceValidationCode, WorkspaceValidationFinding } from './workspace/types.ts';
 export { checkWorkspaceDeterminism, generateWorkspaceContext } from './workspace/workspaceGenerator.ts';
 export { DEFAULT_WORKSPACE_L0_MAX_BYTES, DEFAULT_WORKSPACE_MODULE_MAX_BYTES, normalizeWorkspaceConfig, validateWorkspaceConfig } from './workspace/workspaceSchema.ts';
+export { SemanticReviewError, isSemanticReviewError } from './semanticReview/errors.ts';
+export { DEFAULT_EVIDENCE_SELECTION, computeModuleGravityScore, selectDeterministicEvidence } from './semanticReview/evidenceSelector.ts';
+export { SEMANTIC_EVIDENCE_PACKET_JSON_SCHEMA, SEMANTIC_REVIEW_RESULT_JSON_SCHEMA, SEMANTIC_REVIEW_SCHEMA_VERSION } from './semanticReview/jsonSchema.ts';
+export { DEFAULT_RUBRIC_REGISTRY, DEFAULT_SEMANTIC_RUBRICS, DEFAULT_SEMANTIC_RUBRIC_ID, createRubricRegistry } from './semanticReview/rubricRegistry.ts';
+export { runSemanticReviewPass } from './semanticReview/runSemanticReviewPass.ts';
+export { containsSensitiveLeak, validateEvidencePacket, validateReviewerResponse, validateSemanticReviewResult, type SchemaValidationResult } from './semanticReview/schema.ts';
+export type { DeterministicEvidencePacket, DeterministicMetricsSummary, EvidenceModuleMetricInput, EvidenceSelectionOptions, RankedEvidenceModule, RunSemanticReviewOptions, SemanticReviewAuditLog, SemanticReviewErrorCode, SemanticReviewFinding, SemanticReviewPassResult, SemanticReviewSchemaVersion, SemanticReviewSeverity, SemanticReviewerPort, SemanticReviewerRequest, SemanticReviewerResponse, SemanticRubricCriterion, SemanticRubricDefinition, SemanticRubricRegistry } from './semanticReview/types.ts';
