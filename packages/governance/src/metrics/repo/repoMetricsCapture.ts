@@ -6,6 +6,7 @@ import { DEFAULT_LINT_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { collectTsFiles } from '#lint/lintPathUtils.ts';
 import { collectRepoBundleSpace, runTimedCommands } from './repoBundleMetrics.ts';
 import { collectRepoEncapsulationMetrics } from './repoCodeMetrics.ts';
+import { collectRepoExtendedMetrics } from './repoExtendedMetrics.ts';
 import { collectPackageMetadataCompleteness, discoverRepoPackageDirs } from './repoPackageMetaMetrics.ts';
 import { collectRepoTopologyMetrics } from './repoTopologyMetrics.ts';
 import type {
@@ -81,6 +82,10 @@ const captureSingleRepo = async (
   const packageMetadata = collectPackageMetadataCompleteness(pkgDirs);
   const commands = runTimedCommands(absRoot, options.commands ?? [], options.commandRunner);
 
+  const extended = options.extended
+    ? await collectRepoExtendedMetrics(absRoot, allTsFiles, bundleSpace, commands, options.lintRunner)
+    : undefined;
+
   return {
     repoName: resolveRepoName(absRoot),
     rootDir: absRoot,
@@ -90,6 +95,7 @@ const captureSingleRepo = async (
     bundleSpace,
     packageMetadata,
     commands,
+    ...(extended !== undefined ? { extended } : {}),
   };
 };
 

@@ -44,6 +44,19 @@ const extractFlatNumericMetrics = (snap: RepoMetricsSnapshot): Readonly<Record<s
   for (const cmd of snap.commands) {
     flat[`commands.${cmd.command}.durationMs`] = cmd.durationMs;
   }
+  if (snap.extended) {
+    flat['extended.lint.violationCount'] = snap.extended.lint.violationCount;
+    flat['extended.lint.warningCount'] = snap.extended.lint.warningCount;
+    flat['extended.lint.likeInterfaceCount'] = snap.extended.lint.likeInterfaceCount;
+
+    flat['extended.dxLatency.totalDurationMs'] = snap.extended.dxLatency.totalDurationMs;
+    flat['extended.testHealth.testFileCount'] = snap.extended.testHealth.testFileCount;
+    flat['extended.aiContext.agentsMdBytes'] = snap.extended.aiContext.agentsMdBytes;
+
+    if (snap.extended.runtimeBudgets.distLibGzipKb !== null) {
+      flat['extended.runtimeBudgets.distLibGzipKb'] = snap.extended.runtimeBudgets.distLibGzipKb;
+    }
+  }
   return flat;
 };
 

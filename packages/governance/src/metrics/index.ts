@@ -2,6 +2,7 @@ export { classifyArchitectureLayers } from './layerClassifier.ts';
 export { evaluateInvariantRatchet, type RatchetSnapshot } from './ratchet.ts';
 export { collectRepoBundleSpace, runTimedCommands } from './repo/repoBundleMetrics.ts';
 export { collectRepoEncapsulationMetrics } from './repo/repoCodeMetrics.ts';
+export { collectRepoExtendedMetrics } from './repo/repoExtendedMetrics.ts';
 export { captureRepoMetrics } from './repo/repoMetricsCapture.ts';
 export { executeMetricsCli, parseMetricsCliArgs } from './repo/repoMetricsCli.ts';
 export { diffRepoMetrics } from './repo/repoMetricsDiff.ts';
@@ -24,14 +25,20 @@ export type {
   MetricNumericDelta,
   PackTarballMetric,
   PackageJsonFieldCoverage,
+  RepoAiContextExtendedMetrics,
   RepoBundleSpaceMetrics,
+  RepoDxLatencyExtendedMetrics,
   RepoEncapsulationMetrics,
+  RepoExtendedMetrics,
   RepoGraphTopologyMetrics,
+  RepoLintExtendedMetrics,
   RepoManifestCompletenessMetrics,
   RepoMetricsCaptureReport,
   RepoMetricsDiffEntry,
   RepoMetricsDiffReport,
   RepoMetricsSnapshot,
   RepoPlacementHits,
+  RepoRuntimeBudgetsExtendedMetrics,
+  RepoTestHealthExtendedMetrics,
   TimedCommandResult,
 } from './repo/repoMetricsModel.ts';
