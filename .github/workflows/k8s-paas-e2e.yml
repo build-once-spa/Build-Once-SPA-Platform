@@ -68,12 +68,29 @@ jobs:
           helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.2.4 -n envoy-gateway-system --create-namespace --wait
           kubectl create namespace gateway-system --dry-run=client -o yaml | kubectl apply -f -
           cat <<'EOF' | kubectl apply --server-side -f -
+          apiVersion: gateway.envoyproxy.io/v1alpha1
+          kind: EnvoyProxy
+          metadata:
+            name: kind-clusterip-proxy
+            namespace: envoy-gateway-system
+          spec:
+            provider:
+              type: Kubernetes
+              kubernetes:
+                envoyService:
+                  type: ClusterIP
+          ---
           apiVersion: gateway.networking.k8s.io/v1
           kind: GatewayClass
           metadata:
             name: envoy-gateway
           spec:
             controllerName: gateway.envoyproxy.io/gatewayclass-controller
+            parametersRef:
+              group: gateway.envoyproxy.io
+              kind: EnvoyProxy
+              name: kind-clusterip-proxy
+              namespace: envoy-gateway-system
           ---
           apiVersion: gateway.networking.k8s.io/v1
           kind: Gateway
@@ -103,7 +120,10 @@ jobs:
           kubectl get deployment,pods,httproute -n pr-561-ci-e2e
           kubectl wait --for=jsonpath='{.status.parents[0].conditions[?(@.type=="Accepted")].status}'=True \
             httproute/ci-smoke-web -n pr-561-ci-e2e --timeout=90s
+          kubectl wait --for=condition=Available deployment -n envoy-gateway-system \
+            -l gateway.envoyproxy.io/owning-gateway-name=shared-gateway --timeout=90s
           GATEWAY_SVC=$(kubectl get svc -n envoy-gateway-system -l gateway.envoyproxy.io/owning-gateway-name=shared-gateway -o jsonpath='{.items[0].metadata.name}')
+          test -n "${GATEWAY_SVC}"
           kubectl port-forward -n envoy-gateway-system "svc/${GATEWAY_SVC}" 18080:80 &
           PF_PID=$!
           trap "kill ${PF_PID} 2>/dev/null || true" EXIT
