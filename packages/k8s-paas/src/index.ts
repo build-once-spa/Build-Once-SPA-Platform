@@ -107,3 +107,34 @@ export {
   type ReaperOptions,
   type ReaperReport,
 } from './reaper/types.ts';
+
+export {
+  createCiSmokeWorkloadSpec,
+  emitCiManifestFixtures,
+  writeCiManifestFixtures,
+} from './ci/fixtureEmitter.ts';
+export {
+  buildKubeconformArgs,
+  createNodeCommandRunner,
+  DEFAULT_GATEWAY_API_SCHEMA_LOCATION,
+  DEFAULT_KUBERNETES_VERSION,
+  runKubeconform,
+} from './ci/kubeconformRunner.ts';
+export {
+  collectK8sFailureDiagnostics,
+  formatK8sDiagnosticsReport,
+} from './ci/diagnostics.ts';
+export { parseCiCliArgs, runCiCli, type ParsedCiCliCommand } from './ci/cli.ts';
+export type {
+  CiCommandRequest,
+  CiCommandResult,
+  CiCommandRunner,
+  DiagnosticCollectionOptions,
+  DiagnosticSection,
+  EmittedFixtureBundle,
+  FixtureWorkloadOptions,
+  K8sFailureDiagnostics,
+  KubeconformRunnerOptions,
+  KubeconformValidationResult,
+  WrittenFixtureFiles,
+} from './ci/types.ts';

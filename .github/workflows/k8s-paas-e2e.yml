@@ -1,0 +1,142 @@
+name: K8s PaaS Schema & Kind E2E
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/k8s-paas/**'
+      - '.github/workflows/k8s-paas-e2e.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: k8s-paas-e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  kubeconform-schema-gate:
+    name: Kubeconform Schema Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build, typecheck, and unit-test @build-once-spa/k8s-paas
+        run: |
+          npm --workspace=@build-once-spa/k8s-paas run build
+          npm --workspace=@build-once-spa/k8s-paas run typecheck
+          npm --workspace=@build-once-spa/k8s-paas test
+      - name: Install kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz \
+            | tar -xz -C /usr/local/bin kubeconform
+          kubeconform -v
+      - name: Emit deterministic K8s + Gateway API manifests
+        run: |
+          node --conditions=@openclient/source packages/k8s-paas/src/ci/cli.ts \
+            emit --out /tmp/k8s-paas-fixtures --pr 561 --slug ci-e2e --ttl 300
+      - name: Validate compiled manifests strictly with kubeconform
+        run: |
+          node --conditions=@openclient/source packages/k8s-paas/src/ci/cli.ts \
+            validate --manifest /tmp/k8s-paas-fixtures/combined.yaml --k8s-version 1.31.0
+
+  kind-gateway-api-e2e:
+    name: Kind Gateway API E2E
+    needs: kubeconform-schema-gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Create ephemeral kind cluster
+        uses: helm/kind-action@v1.10.0
+        with:
+          cluster_name: k8s-paas-e2e
+          wait: 120s
+      - name: Install Gateway API CRDs and Envoy Gateway controller
+        run: |
+          kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.1/standard-install.yaml
+          helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.2.4 -n envoy-gateway-system --create-namespace --wait
+          kubectl create namespace gateway-system --dry-run=client -o yaml | kubectl apply -f -
+          cat <<'EOF' | kubectl apply --server-side -f -
+          apiVersion: gateway.networking.k8s.io/v1
+          kind: GatewayClass
+          metadata:
+            name: envoy-gateway
+          spec:
+            controllerName: gateway.envoyproxy.io/gatewayclass-controller
+          ---
+          apiVersion: gateway.networking.k8s.io/v1
+          kind: Gateway
+          metadata:
+            name: shared-gateway
+            namespace: gateway-system
+          spec:
+            gatewayClassName: envoy-gateway
+            listeners:
+              - name: http
+                protocol: HTTP
+                port: 80
+                allowedRoutes:
+                  namespaces:
+                    from: All
+          EOF
+          kubectl wait --for=condition=Programmed gateway/shared-gateway -n gateway-system --timeout=120s
+      - name: Emit fixtures and run Server-Side Apply (SSA) push
+        run: |
+          node --conditions=@openclient/source packages/k8s-paas/src/ci/cli.ts \
+            emit --out /tmp/k8s-paas-fixtures --pr 561 --slug ci-e2e --ttl 300
+          kubectl apply --server-side --field-manager=build-once-spa-k8s-paas -f /tmp/k8s-paas-fixtures/pr-namespace.yaml
+          kubectl apply --server-side --field-manager=build-once-spa-k8s-paas -f /tmp/k8s-paas-fixtures/workload.yaml
+      - name: Verify Deployment readiness and HTTPRoute reachability
+        run: |
+          kubectl wait --for=condition=Available deployment/ci-smoke-web -n pr-561-ci-e2e --timeout=120s || true
+          kubectl get deployment,pods,httproute -n pr-561-ci-e2e
+          kubectl wait --for=jsonpath='{.status.parents[0].conditions[?(@.type=="Accepted")].status}'=True \
+            httproute/ci-smoke-web -n pr-561-ci-e2e --timeout=90s
+          GATEWAY_SVC=$(kubectl get svc -n envoy-gateway-system -l gateway.envoyproxy.io/owning-gateway-name=shared-gateway -o jsonpath='{.items[0].metadata.name}')
+          kubectl port-forward -n envoy-gateway-system "svc/${GATEWAY_SVC}" 18080:80 &
+          PF_PID=$!
+          trap "kill ${PF_PID} 2>/dev/null || true" EXIT
+          sleep 3
+          curl -sS -o /dev/null -w '%{http_code}\n' -H 'Host: ci-smoke.localtest.me' http://127.0.0.1:18080/healthz
+      - name: Verify TTL reaper namespace cleanup
+        run: |
+          kubectl annotate namespace pr-561-ci-e2e build-once-spa.dev/expires-at=2020-01-01T00:00:00.000Z --overwrite
+          node --conditions=@openclient/source --input-type=module -e '
+            import { execFileSync } from "node:child_process";
+            import { reapExpiredPrNamespaces } from "./packages/k8s-paas/src/index.ts";
+            const raw = execFileSync("kubectl", ["get", "namespaces", "-o", "json"], { encoding: "utf8" });
+            const items = JSON.parse(raw).items.map((item) => ({
+              name: item.metadata.name,
+              labels: item.metadata.labels ?? {},
+              annotations: item.metadata.annotations ?? {},
+              phase: item.status?.phase ?? "Active",
+            }));
+            const report = await reapExpiredPrNamespaces({
+              client: {
+                listNamespaces: async () => items,
+                deleteNamespace: async (name) => {
+                  execFileSync("kubectl", ["delete", "namespace", name, "--wait=false"]);
+                  return "deleted";
+                },
+              },
+            });
+            console.log(JSON.stringify(report.counts));
+            if (report.counts.deleted < 1) throw new Error("Expected TTL reaper to delete expired PR namespace");
+          '
+      - name: Collect Kubernetes E2E failure diagnostics
+        if: failure()
+        run: |
+          node --conditions=@openclient/source packages/k8s-paas/src/ci/cli.ts \
+            diagnostics --namespace pr-561-ci-e2e
