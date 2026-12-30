@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { renderBuildOnceDeliveryWorkflow } from './buildOnceDeliveryWorkflow.ts';
+import { renderPrFastGatesWorkflow } from './prFastGatesWorkflow.ts';
 import { renderPrPolicyWorkflow } from './prPolicyWorkflow.ts';
 import { renderPrePushHook } from './prePushHook.ts';
 import { renderPrTemplate } from './prTemplate.ts';
@@ -48,8 +49,14 @@ export const planRepoScaffolds = (config: ResolvedGovernanceConfig): PlannedScaf
     add('merge-gate', wf.mergeGate.path ?? '.github/workflows/pr-merge-gate.yml', renderMergeGateWorkflow(wf.mergeGate));
   }
 
+  const hasFastGates = Boolean(wf?.prFastGates && wf.prFastGates.enabled !== false);
+  if (wf?.prFastGates && wf.prFastGates.enabled !== false) {
+    add('pr-fast-gates', wf.prFastGates.path ?? '.github/workflows/pr-fast-gates.yml', renderPrFastGatesWorkflow(wf.prFastGates));
+  }
+
   const shouldEmitPrPolicy =
-    wf?.prPolicy?.enabled !== false
+    !hasFastGates
+    && wf?.prPolicy?.enabled !== false
     && (Boolean(wf?.prPolicy)
       || (wf?.buildOnceDelivery !== undefined && wf.buildOnceDelivery.enabled !== false)
       || (wf?.mergeGate !== undefined && wf.mergeGate.enabled !== false && wf.mergeGate.runPrGate !== false));
@@ -66,7 +73,9 @@ export const planRepoScaffolds = (config: ResolvedGovernanceConfig): PlannedScaf
       : '.github/workflows/spa-preview.yml';
     add('preview-cleanup', wf.previewCleanup.path ?? defaultPath, renderPreviewCleanupWorkflow(wf.previewCleanup));
   }
-  if (wf?.rfcCompliance && wf.rfcCompliance.enabled !== false) add('rfc-compliance', wf.rfcCompliance.path ?? '.github/workflows/rfc-compliance.yml', renderRfcComplianceWorkflow(wf.rfcCompliance));
+  if (!hasFastGates && wf?.rfcCompliance && wf.rfcCompliance.enabled !== false) {
+    add('rfc-compliance', wf.rfcCompliance.path ?? '.github/workflows/rfc-compliance.yml', renderRfcComplianceWorkflow(wf.rfcCompliance));
+  }
   if (wf?.npmPublish && wf.npmPublish.enabled !== false) add('npm-publish', wf.npmPublish.path ?? '.github/workflows/publish-packages.yml', renderNpmPublishWorkflow(wf.npmPublish));
 
   if (wf?.buildOnceDelivery && wf.buildOnceDelivery.enabled !== false) add('build-once-delivery', wf.buildOnceDelivery.path ?? '.github/workflows/build-once-delivery.yml', renderBuildOnceDeliveryWorkflow(wf.buildOnceDelivery));

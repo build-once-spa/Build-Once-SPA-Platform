@@ -104,23 +104,23 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(verifyLiveBlock.includes('GITHUB_STEP_SUMMARY'));
   });
 
-  it('reusable-ticket-sync exposes resolve-closing-prs and delegates safely from ticket-sync.yml and pr-ticket-delivery.yml', () => {
+  it('reusable-ticket-sync exposes resolve-closing-prs and delegates safely from ticket-sync.yml and pr-fast-gates.yml', () => {
     const reusable = readWorkflow('reusable-ticket-sync.yml');
     const caller = readWorkflow('ticket-sync.yml');
-    const prCaller = readWorkflow('pr-ticket-delivery.yml');
+    const prCaller = readWorkflow('pr-fast-gates.yml');
 
     assert.match(reusable, /^\s+resolve-closing-prs:/m);
     assert.ok(reusable.includes('--resolve-closing-prs'));
     assert.ok(caller.includes('uses: ./.github/workflows/reusable-ticket-sync.yml'));
     assert.doesNotMatch(caller, /^\s*pull_request:/m);
     assert.match(prCaller, /^\s*pull_request:/m);
-    assert.ok(prCaller.includes('pr-delivery-fsm:'));
-    assert.ok(prCaller.includes('uses: ./.github/workflows/reusable-ticket-sync.yml'));
+    assert.ok(prCaller.includes('pr-fast-gates:'));
+    assert.ok(prCaller.includes('ticket-delivery'));
   });
 
-  it('build-once-delivery consolidates parallel t=0 verification and fail-closed deployment while pr-policy handles PR metadata (#459, #497)', () => {
+  it('build-once-delivery consolidates parallel t=0 verification and fail-closed deployment while pr-fast-gates handles PR metadata, tickets, and RFC Gate (#459, #497, #618)', () => {
     const dag = readWorkflow('build-once-delivery.yml');
-    const prPolicy = readWorkflow('pr-policy.yml');
+    const fastGates = readWorkflow('pr-fast-gates.yml');
 
     assert.match(dag, /types:\s*\[opened,\s*synchronize,\s*reopened,\s*ready_for_review,\s*closed\]/);
     assert.match(dag, /^name: CI$/m);
@@ -135,9 +135,9 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.match(dag, /deploy-firebase-preview:/);
     assert.match(dag, /needs: \[shared-build, typecheck-and-lint, coverage-and-integration-gate, browser-e2e, cdk-synth\]/);
     assert.equal(dag.includes('pr-quality-and-security-gate:'), false);
-    assert.match(prPolicy, /^name: PR Policy$/m);
-    assert.match(prPolicy, /types:\s*\[opened,\s*synchronize,\s*reopened,\s*ready_for_review,\s*edited,\s*labeled,\s*unlabeled\]/);
-    assert.match(prPolicy, /pr-quality-and-security-gate:\n\s+name: Checks/);
+    assert.match(fastGates, /^name: PR Fast Gates$/m);
+    assert.match(fastGates, /types:\s*\[opened,\s*synchronize,\s*reopened,\s*ready_for_review,\s*edited,\s*labeled,\s*unlabeled,\s*closed\]/);
+    assert.match(fastGates, /pr-fast-gates:\n\s+name: PR Fast Gates/);
   });
 
   it('reusable-npm-publish parameterizes topological publishing and parallel verification cleanly', () => {

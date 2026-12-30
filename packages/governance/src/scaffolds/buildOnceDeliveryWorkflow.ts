@@ -2,6 +2,7 @@ import {
   buildFirebaseDeployJobLines,
   buildPagesDeployJobsLines,
 } from './buildOnceDeliveryTargets.ts';
+import { buildDetectChangesJobLines, buildDocsFastPathJobLines } from './buildOnceDocsFastPath.ts';
 import { DEFAULT_SCAFFOLD_CLI, DEFAULT_SCAFFOLD_REFS } from './defaults.ts';
 import type { RepoBuildOnceDeliveryScaffoldConfig } from './types/delivery.ts';
 
@@ -42,6 +43,7 @@ export const renderBuildOnceDeliveryWorkflow = (cfg: RepoBuildOnceDeliveryScaffo
   const artifactName = `${prefix}-\${{ github.sha }}`;
   const mergeRef = cfg.mergeGateRef ?? DEFAULT_SCAFFOLD_REFS.mergeGate;
   const govCli = cfg.govCli ?? DEFAULT_SCAFFOLD_CLI.localGovCli;
+  const docsFastPath = cfg.docsFastPath !== false;
 
   const permissions = [
     'permissions:',
@@ -52,10 +54,16 @@ export const renderBuildOnceDeliveryWorkflow = (cfg: RepoBuildOnceDeliveryScaffo
   ];
   if (cfg.pages) permissions.push('  pages: write');
 
+  const buildVerifyIf = docsFastPath
+    ? "    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') && (github.event_name != 'pull_request' || needs.changes.outputs.code == 'true') }}"
+    : "    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}";
+
   const jobs: string[] = [
+    ...(docsFastPath ? [...buildDetectChangesJobLines(), ''] : []),
     '  build-and-verify:',
     '    name: Checks',
-    "    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}",
+    ...(docsFastPath ? ['    needs: [changes]'] : []),
+    buildVerifyIf,
     `    uses: ${mergeRef}`,
     '    with:',
     ...buildOptionalGateWithLines(cfg),
@@ -64,6 +72,10 @@ export const renderBuildOnceDeliveryWorkflow = (cfg: RepoBuildOnceDeliveryScaffo
     '      run-pr-gate: false',
     `      gov-cli: ${govCli}`,
   ];
+
+  if (docsFastPath) {
+    jobs.push('', ...buildDocsFastPathJobLines(cfg, govCli));
+  }
 
   if (cfg.firebase) {
     jobs.push('', ...buildFirebaseDeployJobLines(cfg.firebase, artifactName, distDir));

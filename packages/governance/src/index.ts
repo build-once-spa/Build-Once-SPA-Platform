@@ -100,15 +100,14 @@ export type { RfcBreakdownEntry, RfcFetchLike, RfcManifest, RfcManifestThreshold
 export { renderBuildOnceDeliveryWorkflow } from './scaffolds/buildOnceDeliveryWorkflow.ts';
 export { countMarkdownWords, evaluateDocBudget } from './scaffolds/docBudget.ts';
 export { renderPreviewCleanupWorkflow, validatePreviewCleanupConcurrency } from './scaffolds/previewCleanupWorkflow.ts';
+export { renderPrFastGatesWorkflow } from './scaffolds/prFastGatesWorkflow.ts';
 export { renderPrPolicyWorkflow } from './scaffolds/prPolicyWorkflow.ts';
 export { renderPrTemplate } from './scaffolds/prTemplate.ts';
 export { renderPrePushHook } from './scaffolds/prePushHook.ts';
 export { checkRepoScaffolds, planRepoScaffolds, syncRepoScaffolds } from './scaffolds/repoSync.ts';
 export { renderNpmPublishWorkflow, renderRfcComplianceWorkflow } from './scaffolds/rfcAndPublishWorkflows.ts';
-export type { RepoBuildOnceDeliveryScaffoldConfig, RepoBuildOnceFirebaseTarget, RepoBuildOncePagesTarget, RepoNpmPublishScaffoldConfig, RepoPrPolicyScaffoldConfig, RepoRfcComplianceScaffoldConfig } from './scaffolds/types/delivery.ts';
-export type {
-  DocBudgetReport, DocBudgetViolation, PlannedScaffoldFile, RepoMergeGateScaffoldConfig, RepoPrePushHookScaffoldConfig, RepoPreviewCleanupScaffoldConfig, RepoPrTemplateScaffoldConfig, RepoScaffoldCheckReport, RepoScaffoldSyncReport, RepoTicketSyncScaffoldConfig, RepoVerifyWorkflowScaffoldConfig, RepoWorkflowsScaffoldConfig, ScaffoldDriftItem,
-} from './scaffolds/types/scaffold.ts';
+export type { RepoBuildOnceDeliveryScaffoldConfig, RepoBuildOnceFirebaseTarget, RepoBuildOncePagesTarget, RepoNpmPublishScaffoldConfig, RepoPrFastGatesScaffoldConfig, RepoPrPolicyScaffoldConfig, RepoRfcComplianceScaffoldConfig } from './scaffolds/types/delivery.ts';
+export type { DocBudgetReport, DocBudgetViolation, PlannedScaffoldFile, RepoMergeGateScaffoldConfig, RepoPrePushHookScaffoldConfig, RepoPreviewCleanupScaffoldConfig, RepoPrTemplateScaffoldConfig, RepoScaffoldCheckReport, RepoScaffoldSyncReport, RepoTicketSyncScaffoldConfig, RepoVerifyWorkflowScaffoldConfig, RepoWorkflowsScaffoldConfig, ScaffoldDriftItem } from './scaffolds/types/scaffold.ts';
 export { renderVerifyWorkflow } from './scaffolds/verifyWorkflow.ts';
 export { renderMergeGateWorkflow, renderTicketSyncWorkflow } from './scaffolds/workflows.ts';
 export {

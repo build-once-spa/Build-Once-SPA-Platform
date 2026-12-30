@@ -1,0 +1,87 @@
+name: PR Fast Gates
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed]
+  workflow_dispatch:
+
+concurrency:
+  group: pr-fast-gates-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  security-events: write
+  models: read
+
+jobs:
+  pr-fast-gates:
+    name: PR Fast Gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: PR Policy — Enforce PR sections, conventional title, and ticket linkage
+        if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          LABEL_ARG=""
+          if [ -n "$PR_LABELS" ]; then LABEL_ARG="--labels $PR_LABELS"; fi
+          node --conditions=@openclient/source packages/governance/bin/cli.mjs check-changeset --root . --provider github-pr --repo "$GITHUB_REPOSITORY" --pr "${{ github.event.pull_request.number }}" $LABEL_ARG
+      - name: PR Tickets — Transition ticket delivery lifecycle state
+        if: ${{ github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'reopened' || (github.event.action == 'closed' && github.event.pull_request.merged == true)) }}
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          DELIVERY_EVENT: ${{ github.event.action == 'closed' && 'pr-merged' || 'pr-opened' }}
+          SOURCE_TEXT: ${{ format('{0}\n{1}', github.event.pull_request.title, github.event.pull_request.body) }}
+          COMMIT_SHA: ${{ github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node --conditions=@openclient/source packages/governance/bin/cli.mjs ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --sha "$COMMIT_SHA" --run-url "$RUN_URL" --text "$SOURCE_TEXT"
+      - name: RFC Gate — Run build-once-gov rfc-score
+        id: rfc
+        if: ${{ github.event_name != 'pull_request' || (github.event.action != 'closed' && github.event.action != 'labeled' && github.event.action != 'unlabeled') }}
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node --conditions=@openclient/source packages/governance/bin/cli.mjs rfc-score --root . --rfc-repo "bbcawodu/engineering-rfcs" --ref "v2.49" --base "origin/${{ github.base_ref || 'main' }}" --fail-under "85" --warn-under "95" --markdown-out rfc-scorecard.md --sarif-out rfc-scorecard.sarif --ai-advisory
+      - name: RFC Gate — Publish PR Scorecard Comment
+        if: ${{ github.event_name == 'pull_request' && (github.event.action != 'closed' && github.event.action != 'labeled' && github.event.action != 'unlabeled') && always() && hashFiles('rfc-scorecard.md') != '' }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const body = fs.readFileSync('rfc-scorecard.md', 'utf8');
+            const marker = '<!-- rfc-compliance-scorecard -->';
+            const { data: comments } = await github.rest.issues.listComments({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) await github.rest.issues.updateComment({ owner: context.repo.owner, repo: context.repo.repo, comment_id: existing.id, body });
+            else await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body });
+      - name: RFC Gate — Upload SARIF Inline Annotations
+        if: ${{ (github.event_name != 'pull_request' || (github.event.action != 'closed' && github.event.action != 'labeled' && github.event.action != 'unlabeled')) && always() && hashFiles('rfc-scorecard.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@v3
+        continue-on-error: true
+        with:
+          sarif_file: rfc-scorecard.sarif
+      - name: RFC Gate — Enforce Deterministic Outcome
+        if: ${{ (github.event_name != 'pull_request' || (github.event.action != 'closed' && github.event.action != 'labeled' && github.event.action != 'unlabeled')) && steps.rfc.outcome != 'success' }}
+        run: exit 1
