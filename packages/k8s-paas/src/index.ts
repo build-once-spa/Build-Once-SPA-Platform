@@ -54,3 +54,17 @@ export {
   type WorkloadOverlayLayer,
   type WorkloadOverlaySource,
 } from './channelOverlay.ts';
+export {
+  canonicalizeValue,
+  serializeManifestBundleYaml,
+  toCanonicalJson,
+  toCanonicalYaml,
+} from './compiler/canonicalSerialize.ts';
+export type {
+  CompileK8sManifestsOptions,
+  CompiledK8sManifests,
+  K8sCompileContext,
+  K8sManifestObject,
+  K8sResourceMetadata,
+} from './compiler/types.ts';
+export { compileK8sManifests } from './compiler/compileManifests.ts';

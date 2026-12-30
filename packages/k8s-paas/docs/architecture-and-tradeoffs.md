@@ -31,3 +31,13 @@ Reject mutable image tags (`:latest`, `:main`, semver tags) in all non-local cha
 
 ### Trade-Off Accepted
 CI pipelines must run an explicit digest-resolution step (e.g., `crane digest` or `docker buildx imagetools inspect` after pushing) before stamping channel overlays. Local developer loops (`channel: "local"`) retain mutable tag ergonomics by default.
+
+## 3. Deterministic Manifest Compiler (`compileK8sManifests`)
+
+For L3 Kubernetes targets, `compileK8sManifests` compiles a validated `WorkloadSpec` (or `ResolvedWorkloadOverlay`) into sorted, byte-identical `Namespace`, `Deployment`, `Service`, Gateway API `HTTPRoute`, `HorizontalPodAutoscaler`, `PodDisruptionBudget`, and default-deny `NetworkPolicy` manifests.
+
+- **Pure-TS Compiler vs. Helm / Kustomize / CDK8s:** Zero Go/Helm binary footprint, full strict-TypeScript type safety, and byte-identical sorted-key YAML/JSON output without Turing-complete template spaghetti.
+- **Gateway API `HTTPRoute` vs. Legacy `Ingress`:** Role-oriented `Gateway`/`HTTPRoute` separation and native `backendRefs[].weight` canary splitting instead of vendor annotation sprawl, trading off the Gateway API CRD prerequisite.
+- **Restricted `PodSecurity` & Default-Deny `NetworkPolicy`:** Defense-in-depth defaults (`restricted` PodSecurity, `readOnlyRootFilesystem: true`, `capabilities.drop: ['ALL']`, default-deny ingress/egress) trading off onboarding friction for legacy root/mutable-filesystem containers.
+
+See [Deterministic Manifest Compiler](./manifest-compiler.md) for the full comparison matrix and resource invariants.
