@@ -1,4 +1,9 @@
 import {
+  createClientRouter,
+  type ClientRouter,
+  type CreateClientRouterOptions,
+} from '@build-once-spa/client-router';
+import {
   fetchVersionManifest,
   formatVersionSummary,
   resolveStaticAssetUrl,
@@ -53,4 +58,33 @@ export const createInitialPortalState = (activeMount: InstitutionMountProfile): 
 export const fetchPortalVersionSha = (realBasePath: string, onResolved: (sha: string) => void): void => {
   void fetchVersionManifest({ basePath: realBasePath })
     .then((manifest) => onResolved(formatVersionSummary(manifest, 'local-build-once-sha')));
+};
+
+/** Creates the clinical portal router with a declarative `beforeNavigate` mount guard. */
+export const createPortalRouter = (
+  runtimeGlobal?: CreateClientRouterOptions<InstitutionMountProfile['id']>['runtimeGlobal'],
+): ClientRouter<InstitutionMountProfile['id']> => {
+  return createClientRouter({
+    routes: INSTITUTION_MOUNTS.map((mount) => ({ path: `${mount.mountPrefix}/cases`, view: mount.id })),
+    historyMode: 'history',
+    ...(runtimeGlobal !== undefined ? { runtimeGlobal } : {}),
+    beforeNavigate: ({ to }) => {
+      const targetMount = detectInitialMount(to.path);
+      return to.path.includes(targetMount.mountPrefix) ? undefined : `${targetMount.mountPrefix}/cases`;
+    },
+  });
+};
+
+/** Resolves simulated base-path and asset URL for the selected institutional mount card. */
+export const resolveSimulatedMountUrls = (
+  mountPrefix: string,
+): { readonly resolvedBasePath: string; readonly assetUrl: string } => {
+  const simulatedRouter = createClientRouter({
+    runtimeGlobal: { location: { protocol: 'https:', pathname: `${mountPrefix}/cases` } },
+    mountPatterns: [/^\/(?:hospital-north|clinic-west|enclave\/mission-ops|previews\/pr-\d+)/],
+  });
+  return {
+    resolvedBasePath: simulatedRouter.basePath,
+    assetUrl: simulatedRouter.resolveAsset('assets/clinical-portal.js'),
+  };
 };
