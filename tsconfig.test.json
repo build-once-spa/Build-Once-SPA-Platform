@@ -23,6 +23,7 @@
     "packages/create-app/**",
     "packages/deploy-cli/**",
     "packages/governance/**",
+    "packages/k8s-paas/**",
     "packages/math/**",
     "packages/npm-publisher/**",
     "packages/runtime-base-path/**",

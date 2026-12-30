@@ -1,0 +1,33 @@
+# Architecture & Trade-Offs: `@build-once-spa/k8s-paas`
+
+This document consolidates the normative design decisions and trade-offs for `WorkloadSpec`, `#390` channel overlays, and immutable OCI digest enforcement (`#558`, `engineering-rfcs#151`).
+
+## 1. Design Decisions & Trade-Offs: `score.dev` Alignment
+
+### Decision
+Adopt a `score.dev/v1b1`-aligned TypeScript `WorkloadSpec` implementing `ContainerWorkloadPort` rather than authoring a bespoke YAML schema, adopting OAM (`KubeVela`), or exposing raw Helm `values.yaml`.
+
+### Alternatives Evaluated
+
+| Option | Portability | Cognitive Load | Upstream Ecosystem | Diffability |
+| :--- | :--- | :--- | :--- | :--- |
+| **`score.dev`-aligned `WorkloadSpec` (Chosen)** | High — workload-centric spec compiles to Kubernetes, Cloud Run, ECS, or Docker Compose | Low — ~40–60 lines per service (`containers`, `service`, `resources`, `route`) | Active CNCF Sandbox specification with Score CLI & platformizer ecosystem | High — canonical JSON/TS objects with sorted-key overlay provenance |
+| **Bespoke YAML Schema** | Medium — locked to internal tooling | Medium — requires custom onboarding & docs | None — zero external community or editor schemas | High |
+| **OAM (`KubeVela`)** | Medium-High — Kubernetes-coupled | High — `Component`, `Trait`, `Policy`, `Workflow` CRDs | Heavy Kubernetes control-plane dependency | Low — verbose CRD nesting |
+| **Raw Helm `values.yaml`** | Low — tightly coupled to chart template internals | High — template conditionals (`{{- if }}`) leak K8s `PodSpec` | Large, but chart-specific and non-portable | Poor — whitespace/template drift |
+
+### Trade-Off Accepted
+`score.dev` intentionally models the portable L4 contract (~90% of web/API workloads). Workloads needing L3 Kubernetes primitives (`DaemonSet`, GPU scheduling, custom `NetworkPolicy` tuning) drop cleanly to isolated `adapters/` modules rather than polluting `WorkloadSpec` with Kubernetes `PodSpec` escape hatches.
+
+## 2. OCI Digest Trade-Offs: Mandatory `image@sha256:...`
+
+### Decision
+Reject mutable image tags (`:latest`, `:main`, semver tags) in all non-local channels (`dev`, `staging`, `prod`, `pr-<n>`) and require immutable `image@sha256:<64-hex>` references.
+
+### Why Mandatory Digests Beat Mutable Tags
+- **Reproducible Rollbacks:** Rolling back to a previous `WorkloadSpec` or channel manifest guarantees byte-identical container layers, whereas `:v1.2.3` or `:latest` can be overwritten in a registry.
+- **Supply-Chain Integrity:** Digests bind the deployed artifact to its exact SLSA provenance / SBOM attestation at build time.
+- **Cache Determinism:** Kubernetes `imagePullPolicy: IfNotPresent` and node image caches behave deterministically only when keyed by `@sha256:...`.
+
+### Trade-Off Accepted
+CI pipelines must run an explicit digest-resolution step (e.g., `crane digest` or `docker buildx imagetools inspect` after pushing) before stamping channel overlays. Local developer loops (`channel: "local"`) retain mutable tag ergonomics by default.
