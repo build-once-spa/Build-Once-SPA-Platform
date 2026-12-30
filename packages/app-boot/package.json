@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/app-boot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency, SSR-safe deterministic 7-phase SPA boot pipeline with typed context passing, LIFO disposal, and structured boot tracing.",
   "type": "module",
   "sideEffects": false,
