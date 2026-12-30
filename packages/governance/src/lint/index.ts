@@ -75,6 +75,8 @@ export type {
   ResolvedLintEmptyDirsConfig,
 } from './emptyDirCheck.ts';
 export { checkSemanticReadability } from './readability/readabilityChecks.ts';
+export { checkSingleLifecycleOwner } from './lifecycle/lifecycleOwnerCheck.ts';
+export { checkPairedGlobalListeners } from './lifecycle/pairedGlobalListenersCheck.ts';
 export { checkRuntimeVersionFloor, checkWorkflowHygiene, checkWorkflowHygieneWarnings } from './repoStaticChecks.ts';
 export { runRfcLint } from './rfcLint.ts';
 export type { RfcLintOptions, RfcLintReport } from './rfcLint.ts';
