@@ -1,4 +1,20 @@
 import type { MetricsSchemaVersion } from '../types.ts';
+import type { RepoExtendedMetrics, TimedCommandResult } from './repoExtendedMetricsModel.ts';
+
+export type {
+  RepoAiContextExtendedMetrics,
+  RepoDxLatencyExtendedMetrics,
+  RepoExtendedMetrics,
+  RepoLintExtendedMetrics,
+  RepoRuntimeBudgetsExtendedMetrics,
+  RepoTestHealthExtendedMetrics,
+  TimedCommandResult,
+} from './repoExtendedMetricsModel.ts';
+export type {
+  MetricNumericDelta,
+  RepoMetricsDiffEntry,
+  RepoMetricsDiffReport,
+} from './repoMetricsDiffModel.ts';
 
 /** Breakdown of `lint.placement` findings across lifecycle, island, and gravity checks. */
 export interface RepoPlacementHits {
@@ -81,71 +97,6 @@ export interface RepoManifestCompletenessMetrics {
   readonly fieldHits: PackageJsonFieldCoverage;
 }
 
-/** Timing and exit status recorded for one verification command execution. */
-export interface TimedCommandResult {
-  readonly command: string;
-  readonly ok: boolean;
-  readonly exitCode: number | null;
-  readonly durationMs: number;
-}
-
-/** Detected DX verification scripts and timed command totals for one repository. */
-export interface RepoDxLatencyExtendedMetrics {
-  readonly availableScripts: {
-    readonly typecheck: string | null;
-    readonly build: string | null;
-    readonly test: string | null;
-  };
-  readonly timedCommandCount: number;
-  readonly totalDurationMs: number;
-}
-
-/** Lint violation/warning rule counts and `*Like` interface escape-hatch totals. */
-export interface RepoLintExtendedMetrics {
-  readonly lintOk: boolean;
-  readonly violationCount: number;
-  readonly warningCount: number;
-  readonly violationsByRule: Readonly<Record<string, number>>;
-  readonly warningsByRule: Readonly<Record<string, number>>;
-  readonly likeInterfaceCount: number;
-}
-
-/** Runtime and Smart TV bundle budget indicators for one repository. */
-export interface RepoRuntimeBudgetsExtendedMetrics {
-  readonly hasBenchTvScript: boolean;
-  readonly hasBenchContainerScript: boolean;
-  readonly distLibGzipKb: number | null;
-  readonly smartTvCapKb: number;
-  readonly distLibUnderSmartTvCap: boolean | null;
-  readonly containerEagerGzipKb: number | null;
-  readonly containerEagerCapKb: number;
-}
-
-/** Test file count and optional coverage summary percentages for one repository. */
-export interface RepoTestHealthExtendedMetrics {
-  readonly testFileCount: number;
-  readonly coverageLinesPct: number | null;
-  readonly coverageBranchesPct: number | null;
-  readonly coverageFuncsPct: number | null;
-}
-
-/** AI context file presence and L0 token estimate metrics for one repository. */
-export interface RepoAiContextExtendedMetrics {
-  readonly hasAiDir: boolean;
-  readonly agentsMdBytes: number;
-  readonly geminiMdBytes: number;
-  readonly agentsEstTokens: number;
-}
-
-/** Additive extended metrics payload captured when `--extended` is enabled. */
-export interface RepoExtendedMetrics {
-  readonly dxLatency: RepoDxLatencyExtendedMetrics;
-  readonly lint: RepoLintExtendedMetrics;
-  readonly runtimeBudgets: RepoRuntimeBudgetsExtendedMetrics;
-  readonly testHealth: RepoTestHealthExtendedMetrics;
-  readonly aiContext: RepoAiContextExtendedMetrics;
-}
-
 /** Complete point-in-time metrics snapshot captured for one repository root. */
 export interface RepoMetricsSnapshot {
   readonly repoName: string;
@@ -181,28 +132,4 @@ export interface CaptureRepoMetricsOptions {
   readonly commandRunner?: (cmd: string, cwd: string) => TimedCommandResult;
   readonly packRunner?: (pkgDir: string) => PackTarballMetric | null;
   readonly lintRunner?: (rootDir: string) => Promise<{ readonly ok: boolean; readonly violations: readonly string[]; readonly warnings?: readonly string[] }>;
-}
-
-/** Numeric Before vs. After delta for a single metric key. */
-export interface MetricNumericDelta {
-  readonly before: number;
-  readonly after: number;
-  readonly delta: number;
-  readonly deltaPct: number | null;
-}
-
-/** Before vs. After comparison entry for a single repository key. */
-export interface RepoMetricsDiffEntry {
-  readonly repoKey: string;
-  readonly status: 'matched' | 'added' | 'removed';
-  readonly before?: RepoMetricsSnapshot;
-  readonly after?: RepoMetricsSnapshot;
-  readonly metrics: Readonly<Record<string, MetricNumericDelta>>;
-}
-
-/** Schema-validated Before vs. After diff report across captured repositories. */
-export interface RepoMetricsDiffReport {
-  readonly schemaVersion: MetricsSchemaVersion;
-  readonly comparedAt: string;
-  readonly entries: readonly RepoMetricsDiffEntry[];
 }
