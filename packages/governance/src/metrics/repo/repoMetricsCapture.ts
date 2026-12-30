@@ -1,5 +1,7 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DEFAULT_LINT_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { collectTsFiles } from '#lint/lintPathUtils.ts';
 import { collectRepoBundleSpace, runTimedCommands } from './repoBundleMetrics.ts';
@@ -11,6 +13,33 @@ import type {
   RepoMetricsCaptureReport,
   RepoMetricsSnapshot,
 } from './repoMetricsModel.ts';
+
+const resolveToolVersion = (): string => {
+  try {
+    const pkgPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../package.json');
+    const parsed: unknown = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+      const version = Reflect.get(parsed, 'version');
+      if (typeof version === 'string' && version.trim().length > 0) return version.trim();
+    }
+  } catch {
+    return '0.0.0';
+  }
+  return '0.0.0';
+};
+
+const resolveGitCommitSha = (rootDir: string): string | null => {
+  try {
+    const sha = execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: rootDir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return sha.length > 0 ? sha : null;
+  } catch {
+    return null;
+  }
+};
 
 const resolveRepoName = (rootDir: string): string => {
   const pkgPath = path.join(rootDir, 'package.json');
@@ -55,6 +84,7 @@ const captureSingleRepo = async (
   return {
     repoName: resolveRepoName(absRoot),
     rootDir: absRoot,
+    repoCommitSha: resolveGitCommitSha(absRoot),
     topology,
     encapsulation,
     bundleSpace,
@@ -77,8 +107,10 @@ export const captureRepoMetrics = async (
 
   const now = options.now ? options.now() : new Date();
   return {
-    schemaVersion: '1.0',
+    schemaVersion: '1.1',
     capturedAt: now.toISOString(),
+    toolVersion: resolveToolVersion(),
+    captureCommand: options.captureCommand ?? 'captureRepoMetrics',
     repos,
   };
 };

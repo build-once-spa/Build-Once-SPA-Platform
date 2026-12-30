@@ -33,6 +33,16 @@ describe('repoMetricsCli', () => {
       assert.equal(fs.existsSync(path.join(dir, 'diff.json')), true);
       assert.equal(fs.existsSync(path.join(dir, 'diff.md')), true);
 
+      const legacyBaseline = JSON.parse(fs.readFileSync(path.join(dir, 'before.json'), 'utf8')) as {
+        schemaVersion: string;
+        capturedAt: string;
+        repos: unknown[];
+      };
+      legacyBaseline.schemaVersion = '1.0';
+      fs.writeFileSync(path.join(dir, 'legacy-v10.json'), JSON.stringify(legacyBaseline));
+      const compatDiff = await executeMetricsCli(['diff', '--before', 'legacy-v10.json', '--after', 'before.json'], dir);
+      assert.equal(compatDiff.ok, true);
+
       const badDiff = await executeMetricsCli(['diff', '--before', 'missing.json', '--after', 'before.json'], dir);
       assert.equal(badDiff.ok, false);
       assert.equal(badDiff.exitCode, 2);

@@ -12,7 +12,6 @@
   },
   "imports": {
     "#shared": "@build-once-spa/example-shared",
-    "#shared/*": "@build-once-spa/example-shared/*",
     "#pnl/*": "./src/*.ts"
   },
   "description": "Clean-room synthetic Global Financial PnL & Forecast Time-Series Explorer build-once SPA demo.",

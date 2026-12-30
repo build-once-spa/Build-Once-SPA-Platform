@@ -44,13 +44,6 @@
     },
     "./package.json": "./package.json"
   },
-  "imports": {
-    "#contracts/*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "default": "./dist/*.js"
-    }
-  },
   "files": [
     "dist",
     "README.md",

@@ -46,6 +46,7 @@ All dimensions fall back gracefully when optional structures (such as `packages/
 
 | Dimension | Fields | Source Scanner Reused |
 | :--- | :--- | :--- |
+| **Report Provenance (`1.1`)** | `schemaVersion` (`"1.1"`), `capturedAt`, `toolVersion`, `captureCommand`, `repos[].repoCommitSha` (`git rev-parse HEAD` or `null` if non-git) | `@build-once-spa/governance/package.json` + `git rev-parse HEAD` (`diffRepoMetrics` remains backwards-compatible with `"1.0"` baselines) |
 | **Graph Topology** | `workspacePackageCount`, `maxWaveDepth`, `avgWaveDepth`, `dependencyEdges`, `cycleCount` (`workspaceCycleCount` + `moduleCycleCount`), `internalBarrelCount`, `placement.{total,lifecycle,islands,gravity}` | `analyzeWorkspaceDependencyDepth`, `analyzeRepoTopology`, `runPlacementChecks` |
 | **Encapsulation & Purity** | `filesScanned`, `maxExportsPerFile`, `meanExportsPerFile`, `maxUpwardRelativeImportDepth`, `nonArrowFunctionCount`, `arrowFunctionCount`, `arrowFirstPct` | `countModuleExports`, `collectSpecifiers` + `countParentDepth`, `checkPreferArrowFunctions` (`strictness=1`) |
 | **Bundle / Dist Space** | `distDirs[].{path,fileCount,rawBytes,gzipBytes}`, `totalRawBytes`, `totalGzipBytes`, `totalDistFiles`, `tarballs[]`, `totalTarballBytes`, `totalTarballEntries` | Auto-detected `dist`/`dist-*`/`build`/`out` + `--dist-dir` + optional `npm pack --dry-run --json` |

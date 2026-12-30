@@ -93,6 +93,7 @@ export interface TimedCommandResult {
 export interface RepoMetricsSnapshot {
   readonly repoName: string;
   readonly rootDir: string;
+  readonly repoCommitSha?: string | null;
   readonly topology: RepoGraphTopologyMetrics;
   readonly encapsulation: RepoEncapsulationMetrics;
   readonly bundleSpace: RepoBundleSpaceMetrics;
@@ -104,6 +105,8 @@ export interface RepoMetricsSnapshot {
 export interface RepoMetricsCaptureReport {
   readonly schemaVersion: MetricsSchemaVersion;
   readonly capturedAt: string;
+  readonly toolVersion?: string;
+  readonly captureCommand?: string;
   readonly repos: readonly RepoMetricsSnapshot[];
 }
 
@@ -114,6 +117,7 @@ export interface CaptureRepoMetricsOptions {
   readonly distDirs?: readonly string[];
   readonly pack?: boolean;
   readonly skipDirs?: readonly string[];
+  readonly captureCommand?: string;
   readonly now?: () => Date;
   readonly commandRunner?: (cmd: string, cwd: string) => TimedCommandResult;
   readonly packRunner?: (pkgDir: string) => PackTarballMetric | null;

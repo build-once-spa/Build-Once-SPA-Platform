@@ -28,6 +28,9 @@ const renderSnapshotSection = (snap: RepoMetricsSnapshot): string[] => {
     '',
     '| Category | Metric | Value |',
     '| :--- | :--- | ---: |',
+    ...(snap.repoCommitSha !== undefined
+      ? [`| Provenance | Commit SHA | \`${snap.repoCommitSha ?? 'non-git'}\` |`]
+      : []),
     `| Topology | Workspace Packages | ${t.workspacePackageCount} |`,
     `| Topology | Wave Depth (max / avg) | ${t.maxWaveDepth} / ${t.avgWaveDepth} |`,
     `| Topology | Edges / Cycles / Undeclared Barrels | ${t.dependencyEdges} / ${t.cycleCount} / ${t.internalBarrelCount} |`,
@@ -52,11 +55,15 @@ const renderSnapshotSection = (snap: RepoMetricsSnapshot): string[] => {
 
 /** Formats a captured multi-repo metrics snapshot report as GitHub-Flavored Markdown. */
 export const formatCaptureReportMarkdown = (report: RepoMetricsCaptureReport): string => {
+  const toolMeta = report.toolVersion ? ` · **Tool:** \`v${report.toolVersion}\`` : '';
   const lines = [
     '# Repository Metrics Capture Report',
     '',
-    `- **Schema:** \`${report.schemaVersion}\` · **Captured:** \`${report.capturedAt}\` · **Repos:** ${report.repos.length}`,
+    `- **Schema:** \`${report.schemaVersion}\` · **Captured:** \`${report.capturedAt}\` · **Repos:** ${report.repos.length}${toolMeta}`,
   ];
+  if (report.captureCommand) {
+    lines.push(`- **Command:** \`${report.captureCommand}\``);
+  }
 
   for (const repo of report.repos) {
     lines.push('', ...renderSnapshotSection(repo));
