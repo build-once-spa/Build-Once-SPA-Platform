@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { handleApiSurfaceCliCommand } from './apiSurface/cliHandler.ts';
 import { runWorkspaceBoundaryLint } from './boundaryLint/runBoundaryLint.ts';
 import { PublishPolicyError } from './policy/profile.ts';
 import { parseProvenanceMode } from './provenancePolicy.ts';
@@ -77,6 +78,10 @@ export const dispatchPublishCliCommand = async (
     return { ok: true, rawText: npmrc, body: { code: 200, type: 'NPMRC_RENDERED', message: 'Rendered .npmrc', data: { npmrc } } };
   }
 
+  if (command === 'api-diff' || command === 'check-semver') {
+    return handleApiSurfaceCliCommand(command, flags, cwd);
+  }
+
   if (command === 'boundary-lint') {
     const packagesDir = path.resolve(cwd, getStr(flags, 'packages-dir') || '.');
     const cacheDir = getStr(flags, 'cache');
@@ -89,20 +94,13 @@ export const dispatchPublishCliCommand = async (
 
     return {
       ok: report.ok,
-      body: {
-        code: report.ok ? 200 : 422,
-        type: report.ok ? 'BOUNDARY_LINT_PASSED' : 'BOUNDARY_LINT_FAILED',
-        message: report.ok ? 'Package boundary & tarball audit passed' : 'One or more packages failed boundary/tarball lint',
-        data: report,
-      },
+      body: { code: report.ok ? 200 : 422, type: report.ok ? 'BOUNDARY_LINT_PASSED' : 'BOUNDARY_LINT_FAILED', message: report.ok ? 'Package boundary & tarball audit passed' : 'One or more packages failed boundary/tarball lint', data: report },
     };
   }
 
   if (command === 'plan' || command === 'publish') {
-    const packagesDir = path.resolve(cwd, getStr(flags, 'packages-dir') || '.');
-    const cacheDir = getStr(flags, 'cache');
+    const [packagesDir, cacheDir, dryRun] = [path.resolve(cwd, getStr(flags, 'packages-dir') || '.'), getStr(flags, 'cache'), Boolean(flags['dry-run'])];
     const [profile, channel, prereleaseId] = [getStr(flags, 'profile'), getStr(flags, 'channel'), getStr(flags, 'prerelease-id')];
-    const dryRun = Boolean(flags['dry-run']);
 
     try {
       const plan = await buildPublishPlan({
@@ -137,8 +135,8 @@ export const dispatchPublishCliCommand = async (
 
   const isHelp = command === 'help' || command === '--help';
   const helpText = [
-    'Usage: build-once-spa-publish <plan|publish|boundary-lint|render-npmrc> [options]',
-    'Options: --packages-dir <dir> --registry <url> --scope <@scope> --tag <tag> --profile <release|prerelease> --channel <dev|stg|prd> --prerelease-id <id> --force-latest --require-signature --access <public|restricted> --auth-token-env <ENV> --provenance [auto|true|false] --no-provenance --dry-run --skip-registry-check --boundary-lint --cache <dir>',
+    'Usage: build-once-spa-publish <plan|publish|boundary-lint|render-npmrc|api-diff|check-semver> [options]',
+    'Options: --packages-dir <dir> --registry <url> --scope <@scope> --tag <tag> --profile <release|prerelease> --channel <dev|stg|prd> --prerelease-id <id> --force-latest --require-signature --access <public|restricted> --auth-token-env <ENV> --provenance [auto|true|false] --no-provenance --dry-run --skip-registry-check --boundary-lint --cache <dir> --before <dts> --after <dts> --base-version <semver> --proposed-version <semver> --waiver <reason> --fail-on-breaking',
   ].join('\n');
 
   return {

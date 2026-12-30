@@ -87,3 +87,32 @@ export {
   evaluateLatestTagProtection,
   validateEntryAgainstPolicy,
 } from './policy/evaluator.ts';
+export {
+  API_SURFACE_SCHEMA_VERSION,
+  ApiSurfaceError,
+} from './apiSurface/errors.ts';
+export type {
+  ApiChangeItem,
+  ApiChangeKind,
+  ApiExportEntry,
+  ApiExportKind,
+  ApiMemberSnapshot,
+  ApiParameterSnapshot,
+  ApiSurfaceCliResponse,
+  ApiSurfaceDiffReport,
+  ApiSurfaceErrorCode,
+  ApiSurfaceSnapshot,
+  DeprecationNotice,
+  SemverBump,
+  SemverComplianceOptions,
+  SemverComplianceResult,
+} from './apiSurface/types.ts';
+export {
+  extractApiSurface,
+  type ExtractApiSurfaceOptions,
+} from './apiSurface/extractApiSurface.ts';
+export { diffApiSurface } from './apiSurface/diffApiSurface.ts';
+export {
+  classifyVersionBump,
+  evaluateSemverCompliance,
+} from './apiSurface/evaluateSemverCompliance.ts';
