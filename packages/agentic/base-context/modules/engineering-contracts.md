@@ -99,6 +99,11 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 - **Why:** Limiting cross-repo propagation strictly to breaking API changes lets UX shifts, new capabilities, packaging boundaries, governance rules, and recurring error classes silently drift across docs, demos, portfolio, and downstream consumers.
 - **Fix:** Classify the changeset against the 6 Propagating Changeset Classes (RFC-001 Section 10.11) and propagate updates across affected docs, demos, portfolio cards, RFCs, CI workflows, or downstream consumers.
 
+<!-- rule:RFC-001-EXHAUSTIVE-TYPED-REGISTRIES -->
+## RFC-001-EXHAUSTIVE-TYPED-REGISTRIES (MUST) — Require exhaustive typed registries and as-const frozen constant maps for finite domain identifiers
+- **Why:** Loose Partial<Record<UnionId, ...>> or Record<string, ...> registries and unfrozen event/tag/storage maps allow missing view handlers and typoed magic strings to pass tsc silently.
+- **Fix:** Use exhaustive Record<UnionId, ...> or satisfies Record<UnionId, ...> on finite domain registries and freeze *_EVENTS, *_TAGS, *_ROUTES, and STORAGE_KEYS maps with as const.
+
 <!-- rule:RFC-001-EXPLICIT-DATA-CONTRACTS -->
 ## RFC-001-EXPLICIT-DATA-CONTRACTS (SHOULD) — Explicit Configuration & Data Contracts for Configurable Packages and CLIs (Advisory)
 - **Why:** Shipping configurable abstractions with only a single usage snippet hides defaults, merge behavior, and failure modes, forcing consumers and AI agents to inspect internal source files and causing silent misconfiguration.
@@ -159,6 +164,11 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 - **Why:** Double-casting bypasses structural type compatibility checks and hides schema mismatches at runtime.
 - **Fix:** Introduce a runtime validator/type guard function returning `value is TargetType` instead of `as unknown as TargetType`.
 
+<!-- rule:RFC-001-NO-DUCK-TYPE-CLONES -->
+## RFC-001-NO-DUCK-TYPE-CLONES (MUST) — Forbid hand-copied *Like duck-type interfaces that duplicate reachable workspace domain types
+- **Why:** Local *Like structural clones silently drift from canonical upstream interfaces, compiling cleanly in isolation while breaking downstream bundles at runtime.
+- **Fix:** Replace hand-copied *Like clones with direct import type references from the owning workspace package, or mark genuine OEM dependency-inversion ports with @port inside ports/ or platform/.
+
 <!-- rule:RFC-001-NO-EMPTY-CATCH -->
 ## RFC-001-NO-EMPTY-CATCH (MUST) — Forbid silent uncommented empty catch blocks
 - **Why:** Empty `catch {}` blocks silently swallow outages, invalid tokens, and parse failures without telemetry or fallback visibility.
@@ -184,6 +194,11 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 - **Why:** Declaring hard upper bounds (`<23`, `<=22`, `22.x`, `^22`) in `engines.node` on pure-JS/TS packages breaks downstream installs whenever consumers upgrade to newer Node LTS releases.
 - **Fix:** Use open lower-bound semver ranges (`>=20.0.0`, `>=22.18.0`) in `engines.node` for pure-JS/TS packages, reserving hard upper bounds strictly for packages with native C++/ABI `gypfile` addons (`binding.gyp`).
 
+<!-- rule:RFC-001-NO-REFLECT-ANY-ESCAPE -->
+## RFC-001-NO-REFLECT-ANY-ESCAPE (MUST) — Forbid Reflect.get/set/construct and object-typed widening wrappers used to bypass DOM/WebIDL type checks
+- **Why:** Using Reflect.get({ ... }) or const holder: object = el to launder DOM/WebIDL types disables TypeScript property and brand checks, masking runtime TypeErrors until browser execution.
+- **Fix:** Declare HTMLElementTagNameMap entries for custom elements and narrow dynamic inputs using instanceof or quarantined domGuards helpers.
+
 <!-- rule:RFC-001-NO-SIBLING-REPO-PATHS -->
 ## RFC-001-NO-SIBLING-REPO-PATHS (MUST) — Forbid hardcoded relative or workstation sibling-repository paths in authored scripts, configs, and workflows
 - **Why:** Hardcoded sibling-repo paths work only on one developer checkout and fail immediately in CI runners or other machines while bypassing published package contracts.
@@ -193,6 +208,11 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 ## RFC-001-NO-SIBLING-SHIMS (MUST) — Forbid duplicate sibling shims (foo.ts alongside foo/)
 - **Why:** Keeping both `foo.ts` and `foo/index.ts` splits module ownership and confuses TypeScript resolution.
 - **Fix:** Consolidate `foo.ts` exports into `foo/index.ts` and delete the sibling shim.
+
+<!-- rule:RFC-001-NO-SYNONYM-ALIASES -->
+## RFC-001-NO-SYNONYM-ALIASES (SHOULD) — Discourage pure identity type synonyms and 1:1 pass-through wrapper functions in downstream layers
+- **Why:** Pure identity type synonyms and 1:1 pass-through wrappers inflate export surfaces, obscure canonical contracts, and add indirection without adaptation.
+- **Fix:** Import and use the canonical shared type or function directly instead of re-exporting a renamed synonym or 1:1 pass-through wrapper.
 
 <!-- rule:RFC-001-NO-UNNECESSARY-JS-FILES -->
 ## RFC-001-NO-UNNECESSARY-JS-FILES (MUST) — Forbid unnecessary untyped .js/.mjs/.cjs files in strict TypeScript repositories
@@ -248,6 +268,11 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 ## RFC-001-QUANTITATIVE-ADOPTION-CASE (SHOULD) — Quantitative Cost, Engineering-Time & Deep Structural Impact Metrics (Advisory)
 - **Why:** Qualitative technical arguments and surface commit/LOC vanity metrics obscure real engineering leverage; assumption-stated cost, engineering-time, and deep structural metrics make adoption and impact evaluations immediately defensible.
 - **Fix:** Add a concise Before-vs-After comparative table with stated baseline assumptions (team size, blended hourly rate, cloud tier), deep structural impact metrics (relegating raw commits/LOC to secondary footnotes), conservative dollar/hour deltas, and a 'Where Not to Adopt' trade-off note.
+
+<!-- rule:RFC-001-REAL-API-TEST-FIDELITY -->
+## RFC-001-REAL-API-TEST-FIDELITY (MUST) — Require real-browser WebIDL smoke verification whenever unit tests stub native DOM/WebIDL host objects
+- **Why:** Plain-JS mocks of WebIDL properties like ShadowRoot.adoptedStyleSheets pass unit tests while throwing TypeError in real Chromium when CSSStyleSheet instances are required.
+- **Fix:** Pair unit tests touching WebIDL host objects with a headless Chromium smoke gate asserting zero pageerror/console.error events and genuine CSSStyleSheet instances.
 
 <!-- rule:RFC-001-RUNTIME-ENGINE-HYGIENE -->
 ## RFC-001-RUNTIME-ENGINE-HYGIENE (MUST) — Enforce 3-Class Build & Runtime Engine Selection Policy across engines, devEngines, .nvmrc, CI floor tests, and browser/edge target hygiene
@@ -323,6 +348,11 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 ## RFC-001-WORKFLOW-STAGE-DAG (MUST) — Require dependency-ordered fail-closed workflow stage DAGs across providers, stages, and automation
 - **Why:** Multi-step workflows relying on convention, UI ordering, or provider defaults let expensive or side-effecting stages run before prerequisite correctness gates pass and deploy/preview/publish/mutate after failures (evidence: parallel PR gate jobs, deploy workflows bypassing typecheck/lint/test, preview/deploy races, post-deploy continue-on-error).
 - **Fix:** Express stage dependencies with native needs/stages/requires/depends_on or fail-fast awaited orchestration; gate build/test/deploy/post-deploy/downstream edges in order; remove continue-on-error/if: always()/allow_failure advancement from correctness paths (keep only labeled cleanup/rollback/report branches that still fail the run); combine or chain preview/deploy workflows behind successful gates; preserve parallel independent checks and artifact reuse; scope fast paths and approvals explicitly.
+
+<!-- rule:RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE -->
+## RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE (MUST) — Forbid undeclared workspace package imports and package.json-less ghost package directories
+- **Why:** Undeclared workspace imports succeed only via monorepo hoisting and break isolated package installs, while package.json-less ghost directories pollute workspace globs and governance scans.
+- **Fix:** Declare every imported @scope/pkg in the package's package.json (dependencies/peerDependencies for src, devDependencies for tests) and remove stale package.json-less directories under packages/.
 
 <!-- rule:RFC-001-ZERO-PLATFORM-LEAK -->
 ## RFC-001-ZERO-PLATFORM-LEAK (MUST) — Isolate navigator.userAgent strictly inside platform/ modules
