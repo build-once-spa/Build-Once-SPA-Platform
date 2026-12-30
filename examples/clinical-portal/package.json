@@ -24,8 +24,7 @@
   "dependencies": {
     "@build-once-spa/app-boot": "0.2.0",
     "@build-once-spa/client-router": "0.3.0",
-    "@build-once-spa/runtime-base-path": "0.2.1",
-    "@openwebclient/ui-kit": "^0.1.14"
+    "@build-once-spa/runtime-base-path": "0.2.1"
   },
   "devDependencies": {
     "@build-once-spa/deploy-cli": "^0.7.0",

@@ -1,4 +1,4 @@
-import { loadRfcManifest } from '@build-once-spa/governance';
+import { loadRfcManifest } from '@build-once-spa/governance/rfc';
 import { evaluateRuleRegistry, resolveContextRule, type AiContextSettings } from '@build-once-spa/governance/context';
 import type { ContextSources } from '../context/types.ts';
 import type {

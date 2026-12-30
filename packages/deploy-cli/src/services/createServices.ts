@@ -1,10 +1,10 @@
+import { runCoverageGate } from '@build-once-spa/governance/coverage-gate';
+import { runRfcLint } from '@build-once-spa/governance/lint';
 import {
   checkRepoQualityContract,
   renderPrPreviewComment,
-  runCoverageGate,
-  runRfcScore,
-} from '@build-once-spa/governance';
-import { runRfcLint } from '@build-once-spa/governance/lint';
+} from '@build-once-spa/governance/pr';
+import { runRfcScore } from '@build-once-spa/governance/rfc';
 import { buildDeployPlan, executeDeployPlan } from '../deployPlan.ts';
 import { stampVersionManifest } from '../manifest.ts';
 import { stampStaticHost } from '../staticHostStamp.ts';

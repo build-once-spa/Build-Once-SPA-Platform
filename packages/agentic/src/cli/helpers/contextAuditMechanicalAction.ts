@@ -4,13 +4,13 @@ import {
   auditMechanicalRuleCoverage,
   formatMechanicalCoverageReport,
   loadRfcManifest,
-} from '@build-once-spa/governance';
+} from '@build-once-spa/governance/rfc';
 import {
   auditSpecVsReferenceBudgets,
   DEFAULT_SPEC_MAX_BYTES,
   DEFAULT_SPEC_MAX_LINES,
   formatSpecBudgetReport,
-} from '#agentic/index';
+} from '#agentic/context/specBudgetAudit';
 import { createErr, createOk, getOptionalFlag } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 

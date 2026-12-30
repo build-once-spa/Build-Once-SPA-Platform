@@ -1,10 +1,10 @@
+import type { runCoverageGate } from '@build-once-spa/governance/coverage-gate';
+import type { runRfcLint } from '@build-once-spa/governance/lint';
 import type {
   checkRepoQualityContract,
   renderPrPreviewComment,
-  runCoverageGate,
-  runRfcScore,
-} from '@build-once-spa/governance';
-import type { runRfcLint } from '@build-once-spa/governance/lint';
+} from '@build-once-spa/governance/pr';
+import type { runRfcScore } from '@build-once-spa/governance/rfc';
 import type { K8sNamespaceReaperClient, K8sSsaClient } from '@build-once-spa/k8s-paas';
 import type { buildDeployPlan, executeDeployPlan } from '../deployPlan.ts';
 import type { stampVersionManifest } from '../manifest.ts';
