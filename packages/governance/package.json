@@ -173,11 +173,6 @@
       "types": "./dist/tracker/*.d.ts",
       "default": "./dist/tracker/*.js"
     },
-    "#ui-gate/*.ts": {
-      "@openclient/source": "./src/ui-gate/*.ts",
-      "types": "./dist/ui-gate/*.d.ts",
-      "default": "./dist/ui-gate/*.js"
-    },
     "#validators/*.ts": {
       "@openclient/source": "./src/validators/*.ts",
       "types": "./dist/validators/*.d.ts",

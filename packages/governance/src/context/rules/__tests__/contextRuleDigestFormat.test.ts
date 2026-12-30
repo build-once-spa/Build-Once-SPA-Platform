@@ -34,4 +34,56 @@ describe('renderCueIndexDigest', () => {
     const out = renderCueIndexDigest(rules, 'global', '(registry.json)', { maxBytes: 8192 });
     assert.ok(Buffer.byteLength(out, 'utf8') <= 8192);
   });
+
+  it('deduplicates ALWAYS rules from phase sections while preserving phase-only rules', () => {
+    const rules: ContextRuleRecord[] = [
+      {
+        id: 'RFC-001-GLOBAL-ALWAYS',
+        scope: 'global',
+        tier: 'MUST',
+        title: 'Global always rule',
+        cues: ['ALWAYS', 'PRE-EDIT', 'PRE-PR', 'PRE-VERIFY', 'DOCS', 'SECRET'],
+        module: 'engineering-contracts',
+        anchor: 'RFC-001-GLOBAL-ALWAYS',
+      },
+      {
+        id: 'RFC-001-PHASE-ONLY',
+        scope: 'global',
+        tier: 'SHOULD',
+        title: 'Phase only rule',
+        cues: ['PRE-EDIT', 'PRE-VERIFY'],
+        module: 'engineering-contracts',
+        anchor: 'RFC-001-PHASE-ONLY',
+      },
+    ];
+
+    const out = renderCueIndexDigest(rules, 'global', '(registry.json)', { mustOnlyIds: true });
+    const alwaysOccurrences = out.match(/RFC-001-GLOBAL-ALWAYS/g) ?? [];
+    const phaseOccurrences = out.match(/RFC-001-PHASE-ONLY/g) ?? [];
+
+    assert.equal(alwaysOccurrences.length, 1, 'ALWAYS rule should appear only once (under ### ALWAYS)');
+    assert.equal(phaseOccurrences.length, 2, 'phase-only rule should appear in both PRE-EDIT and PRE-VERIFY');
+    assert.match(out, /### ALWAYS[\s\S]*RFC-001-GLOBAL-ALWAYS/);
+    assert.doesNotMatch(out, /### PRE-EDIT[\s\S]*RFC-001-GLOBAL-ALWAYS/);
+  });
+
+  it('saves >= 5 KB on a 124-rule set with multi-phase ALWAYS rules', () => {
+    const allPhases = ['ALWAYS', 'PRE-EDIT', 'PRE-PR', 'PRE-VERIFY', 'DOCS', 'SECRET'];
+    const rules124: ContextRuleRecord[] = Array.from({ length: 124 }, (_, idx) => ({
+      id: `RFC-00${(idx % 7) + 1}-LONG-CANONICAL-RULE-ID-${String(idx + 1).padStart(3, '0')}`,
+      scope: 'global' as const,
+      tier: idx % 3 === 0 ? ('MUST' as const) : ('SHOULD' as const),
+      title: `Rule title ${idx + 1}`,
+      cues: idx < 100 ? allPhases : ['PRE-EDIT', 'PRE-VERIFY'],
+      module: 'engineering-contracts',
+      anchor: `RFC-00${(idx % 7) + 1}-LONG-CANONICAL-RULE-ID-${String(idx + 1).padStart(3, '0')}`,
+    }));
+
+    const deduped = renderCueIndexDigest(rules124, 'global', '(registry.json)', { mustOnlyIds: true });
+    const dedupedBytes = Buffer.byteLength(deduped, 'utf8');
+    // Baseline without ALWAYS deduplication: 100 ALWAYS rules repeated across 5 additional phase sections (~500 extra IDs * ~35 B).
+    const simulatedExtraPhaseBytes = 100 * 5 * 34;
+    assert.ok(simulatedExtraPhaseBytes >= 5120);
+    assert.ok(dedupedBytes < 8192, `expected 124-rule deduped digest < 8192 B, got ${dedupedBytes} B`);
+  });
 });

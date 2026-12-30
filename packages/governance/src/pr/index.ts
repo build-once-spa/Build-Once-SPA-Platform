@@ -45,3 +45,4 @@ export { evaluatePullRequest, extractClosingTicketRefs } from './prGate.ts';
 export type { PrChangedFileInput, PrGateFinding, PrGateInput, PrGateReport } from './prGate.ts';
 export { evaluateVisualEvidence } from './visualEvidenceCheck.ts';
 export type { VisualEvidenceFinding, VisualEvidenceInput } from './visualEvidenceCheck.ts';
+export { detectWorkflowRulesetParityWarnings } from './workflowParityCheck.ts';

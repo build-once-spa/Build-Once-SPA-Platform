@@ -12,6 +12,7 @@ import { checkChangedFiles, checkConventionalTitle } from './prDiffChecks.ts';
 import { evaluatePreviewTesting } from './previewTestingCheck.ts';
 import { extractClosingTicketRefs, resolveTicketExemption } from './ticketPolicy.ts';
 import { evaluateVisualEvidence } from './visualEvidenceCheck.ts';
+import { detectWorkflowRulesetParityWarnings } from './workflowParityCheck.ts';
 
 export { extractClosingTicketRefs };
 
@@ -86,6 +87,7 @@ export const evaluateChangeset = (
   findings.push(...evaluateVisualEvidence({ body: input.body, ...(input.labels === undefined ? {} : { labels: input.labels }), changedPaths, changedFiles }, policy.visualEvidence));
   findings.push(...evaluatePreviewTesting({ body: input.body, ...(input.author === undefined ? {} : { author: input.author }), ...(input.labels === undefined ? {} : { labels: input.labels }), changedPaths }, policy.previewTesting));
   findings.push(...validateOperationalChecklist(input.body, changedPaths, policy.operationalChecklist).findings);
+  findings.push(...detectWorkflowRulesetParityWarnings(changedFiles));
 
   const ok = !findings.some((f) => f.severity === 'error');
 

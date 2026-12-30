@@ -17,7 +17,11 @@ const sortCues = (cues: Iterable<string>): string[] => {
 const groupByCue = (rules: readonly ContextRuleRecord[], primaryOnly: boolean): Map<string, ContextRuleRecord[]> => {
   const grouped = new Map<string, ContextRuleRecord[]>();
   for (const rule of rules) {
-    const cues = primaryOnly ? [rule.cues[0] ?? 'ALWAYS'] : (rule.cues.length > 0 ? rule.cues : ['ALWAYS']);
+    const effectiveCues = rule.cues.length > 0 ? rule.cues : ['ALWAYS'];
+    // Rules listed under ALWAYS apply unconditionally, so omit them from phase sections to avoid ~50% digest bloat.
+    const cues = effectiveCues.includes('ALWAYS')
+      ? ['ALWAYS']
+      : (primaryOnly ? [effectiveCues[0] ?? 'ALWAYS'] : effectiveCues);
     for (const cue of cues) {
       const list = grouped.get(cue);
       if (list) list.push(rule);
