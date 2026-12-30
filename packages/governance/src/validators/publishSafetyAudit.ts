@@ -61,7 +61,7 @@ const scanFileContent = (
     const lower = line.toLowerCase();
     for (const term of forbiddenTerms) {
       if (term && lower.includes(term.toLowerCase())) {
-        findings.push({ file: relPath, line: i + 1, category: 'forbidden-term', severity: 'error', message: `Forbidden proprietary/brand term "${term}" detected.` });
+        findings.push({ file: relPath, line: i + 1, category: 'forbidden-term', severity: 'error', message: `Configured forbidden term "${term}" detected.` });
       }
     }
   }
