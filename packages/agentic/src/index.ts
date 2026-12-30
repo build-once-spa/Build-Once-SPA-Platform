@@ -49,6 +49,36 @@ export { PROTECTED_HARNESS_SETTINGS_SUFFIXES, ProtectedHarnessSettingsError, ass
 export type { EnsureVerbosityResult, HarnessConfigActor, HarnessConfigAdapter, HarnessConfigOptions, HarnessConfigReadResult, HarnessConfigRegistry, HarnessConfigWriteResult, HarnessDescriptor, HarnessId, HarnessSettingPath, MinedHarnessSetting, VerbosityLevel } from './harnessConfig/types.ts';
 export { CHECKPOINT_GATE_MARKERS, evaluateCheckpointGate, evaluateCheckpointGatePayload, hasCheckpointMarkerTriplet, type CheckpointGateCode, type CheckpointGateDecision, type CheckpointGateInput, type CheckpointGateResult, type CheckpointMarkerLabel } from './hooks/checkpointGate.ts';
 export { AGENTIC_HOOK_KINDS, isAgenticHookKind, runAgenticHook } from './hooks/hookRunner.ts';
+export {
+  DEFAULT_PRE_TOOL_USE_REGISTRY,
+  createPreToolUseHarnessAdapter,
+  createPreToolUseHarnessRegistry,
+} from './hooks/preToolUse/adapters.ts';
+export { evaluatePreToolUse } from './hooks/preToolUse/engine.ts';
+export {
+  DEFAULT_PRE_TOOL_USE_RULES,
+  checkpointGateRule,
+  protectedPathRule,
+} from './hooks/preToolUse/guardRules.ts';
+export {
+  HUMAN_ONLY_LABELS,
+  humanOnlyLabelsRule,
+  prepushAndPrGateRule,
+  zone1ApprovalGateRule,
+} from './hooks/preToolUse/policyRules.ts';
+export type {
+  PreToolUseDecision,
+  PreToolUseDecisionStatus,
+  PreToolUseHarnessAdapter,
+  PreToolUseHarnessRegistry,
+  PreToolUseHookProtocol,
+  PreToolUseRequest,
+  PreToolUseRule,
+  PreToolUseRuleOutcome,
+  ToolCallEvent,
+  ToolCallEventKind,
+  VerifiedTreeState,
+} from './hooks/preToolUse/types.ts';
 export type { AgenticHookKind, AgenticHookReport, HookDimensionId, HookDimensionResult, HookDimensionRunner, HookFinding, HookFindingSeverity, HookRunners, HookScanContext, RunAgenticHookInput, TaggedHookFinding } from './hooks/types.ts';
 export { ProgressContractError, formatCheckpointBlock, formatRunningPrelude, type ProgressCheckpointEntry, type ProgressPreludeInput } from './observability/progressContract.ts';
 export { evaluateTelemetryAdvisories, type TelemetryAdvisory, type TelemetryAdvisoryOptions } from './observability/telemetryAdvisories.ts';
