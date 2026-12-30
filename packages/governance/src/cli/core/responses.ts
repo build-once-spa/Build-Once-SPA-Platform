@@ -3,6 +3,7 @@ import type { GovernanceCliResponse } from './types.ts';
 export const GOVERNANCE_CLI_USAGE = `build-once-gov <command> [options]
 
 Commands:
+  init               [--root <dir>] [--force] [--dry-run] [--json]
   lint               [--root <dir>] [--config <path>] [--no-frameworks]
   check-bundles      [--root <dir>] [--dist <dir>] [--entry <path>] [--manifest <path>] [--max-eager-gzip-kb <n>] [--forbid-eager <a,b>] [--require-preload <a,b>] [--mode <off|warn|error>] [--json] [--compact]
   check-deps         [--root <dir>] [--config <path>] [--packages-dir <dir>] [--scope <@scope/>] [--warn-depth <n>] [--max-depth <n>] [--mode <off|warn|error>] [--exclude <a,b>] [--json] [--markdown]

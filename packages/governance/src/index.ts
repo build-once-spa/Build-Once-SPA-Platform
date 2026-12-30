@@ -135,5 +135,7 @@ export { assertLightDarkShadowContrast, buildCdpPointerDragSequence, buildMediaE
 export type {
   UiVerificationSchemaVersion, UiVerificationTier, UiGateErrorCode, CdpMouseEventStep, CdpEmulatedMediaParams, Tier1HappyPathCheck, Tier2BoundarySpec, Tier3TransitionStep, Tier4PointerDragCheck, Tier4ContrastSample, FourTierUiGateSpec, TierExecutionOutcome, FourTierUiGateRunner, ContrastCheckResult, UiGateFinding, FourTierUiGateReport,
 } from './ui-gate/index.ts';
+export { detectExternalRepoProfile, renderPortableGovernanceConfig, runInitQuickstart } from './initQuickstart.ts';
+export type { DetectedRepoProfile, InitQuickstartOptions, InitQuickstartResult } from './initQuickstart.ts';
 export { runPublishSafetyAudit, DETERMINISTIC_VALIDATORS_INVENTORY, listDeterministicValidators } from './validators/index.ts';
 export type { DeterministicValidatorCategory, DeterministicValidatorEntry, PublishSafetyAuditOptions, PublishSafetyAuditReport, PublishSafetyFinding } from './validators/index.ts';

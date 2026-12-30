@@ -68,6 +68,11 @@
     "./package.json": "./package.json"
   },
   "imports": {
+    "#initQuickstart.ts": {
+      "@openclient/source": "./src/initQuickstart.ts",
+      "types": "./dist/initQuickstart.d.ts",
+      "default": "./dist/initQuickstart.js"
+    },
     "#changeset/*.ts": {
       "@openclient/source": "./src/changeset/*.ts",
       "types": "./dist/changeset/*.d.ts",
