@@ -155,8 +155,8 @@ describe('bundled base context pack', () => {
     assert.ok(sources);
     const evaluation = evaluateRuleRegistry(sources, rules);
     assert.equal(evaluation.findings.length, 0);
-    assert.equal(evaluation.registry?.version, 'v2.61');
-    assert.equal(evaluation.registry?.rules.length, 115);
+    assert.equal(evaluation.registry?.version, 'v2.62');
+    assert.equal(evaluation.registry?.rules.length, 124);
     assert.equal(
       evaluation.registry?.rules.some((r) => r.id === 'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY' && r.tier === 'MUST'),
       true,
@@ -167,7 +167,7 @@ describe('bundled base context pack', () => {
     );
   });
 
-  it('renders all adapter kinds for the 115-rule v2.61 pack under 16,384 B with cue-index and dedupeInheritedCore', async () => {
+  it('renders all adapter kinds for the 124-rule v2.62 pack under 16,384 B with cue-index and dedupeInheritedCore', async () => {
     const dir = resolveAgenticBaseContextDir();
     const registryPath = resolveAgenticBaseRulesRegistryPath();
     const loaded = await loadGovernanceConfig(dir);
@@ -185,7 +185,7 @@ describe('bundled base context pack', () => {
     });
     assert.deepEqual(extended.findings, []);
     assert.ok(extended.sources);
-    const body = renderContextBody(extended.sources, { manifestVersion: 'v2.61', rfcs: [] }, rules);
+    const body = renderContextBody(extended.sources, { manifestVersion: 'v2.62', rfcs: [] }, rules);
     for (const kind of [
       'agents-md',
       'claude-md',

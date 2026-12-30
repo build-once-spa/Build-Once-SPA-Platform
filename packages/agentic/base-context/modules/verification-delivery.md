@@ -9,6 +9,11 @@ description: Evidence-first verification, behavioral tests, fail-closed workflow
 - **Why:** Coupling application and CLI contracts directly to one cloud vendor turns account restrictions or quota blocks into hard delivery outages.
 - **Fix:** Route static hosting, preview channels, object storage, DNS/TLS, and keyless OIDC identity through portable capability interfaces backed by thin native provider adapters.
 
+<!-- rule:RFC-002-CONTAINER-WORKLOAD-PORT -->
+## RFC-002-CONTAINER-WORKLOAD-PORT (MUST) — Abstract L4 container workloads behind ContainerWorkloadPort and compile to L4-over-L3 Kubernetes conformance primitives
+- **Why:** Leaking Kubernetes CRDs or cloud-vendor container APIs into application manifests couples workloads to one orchestrator and prevents compile-time port conformance checks.
+- **Fix:** Target ContainerWorkloadPort in application workload specs and isolate Kubernetes L3 primitives (Deployment, Service, HTTPRoute, HPA, PDB, NetworkPolicy) or cloud-vendor APIs inside thin adapters.
+
 <!-- rule:RFC-002-NO-FILE-LINK-DEPS -->
 ## RFC-002-NO-FILE-LINK-DEPS (SHOULD) — Avoid cross-repo `file:../` dependency links in package.json
 - **Why:** Relative `file:../` links break standalone clean-checkout CI builds and mask tarball packaging bugs.

@@ -38,3 +38,8 @@ description: Privacy boundary, secrets hygiene, verified walkthroughs, and safet
 ## RFC-003-PROVIDER-AGNOSTIC-SECURITY-PORTS (SHOULD) — Isolate security-plane persistence, KMS, secrets, HTTPS compute, and WSS behind portable ports with thin native IaC (Advisory)
 - **Why:** Hardcoding cloud SDK calls inside security domain logic blocks cloud portability and makes deterministic offline wire testing impossible.
 - **Fix:** Inject DocumentAndTtlKvStorePort, CryptographicKmsPort, SecretAndConfigVaultPort, and RealtimeWssPort into domain services and isolate cloud SDKs in thin native adapters.
+
+<!-- rule:RFC-003-STATEFUL-RESOURCE-CLAIM-PORT -->
+## RFC-003-STATEFUL-RESOURCE-CLAIM-PORT (MUST) — Request managed stateful dependencies via StatefulResourceClaimPort with explicit ownership, backup/PITR, and workload-identity binding
+- **Why:** Direct Crossplane XRD or cloud-vendor database/secret schemas in application manifests risk accidental production data deletion, static credential leaks, and wildcard IAM drift.
+- **Fix:** Declare stateful dependencies through StatefulResourceClaimPort with explicit ownership, Retain deletionPolicy in production, backup/PITR bounds, and keyless workload-identity bindings.

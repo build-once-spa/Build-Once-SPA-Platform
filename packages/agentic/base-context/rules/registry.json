@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "version": "v2.61",
+  "version": "v2.62",
   "rules": [
     {
       "id": "RFC-001-ASSIGN-AT-WORK-START",
@@ -237,6 +237,19 @@
       "anchor": "RFC-001-ECOSYSTEM-PROPAGATION-MATRIX"
     },
     {
+      "id": "RFC-001-EXHAUSTIVE-TYPED-REGISTRIES",
+      "scope": "global",
+      "tier": "MUST",
+      "title": "Require exhaustive typed registries and as-const frozen constant maps for finite domain identifiers",
+      "cues": [
+        "ALWAYS",
+        "PRE-EDIT",
+        "PRE-VERIFY"
+      ],
+      "module": "engineering-contracts",
+      "anchor": "RFC-001-EXHAUSTIVE-TYPED-REGISTRIES"
+    },
+    {
       "id": "RFC-001-EXPLICIT-DATA-CONTRACTS",
       "scope": "global",
       "tier": "SHOULD",
@@ -389,6 +402,19 @@
       "anchor": "RFC-001-NO-DOUBLE-CAST"
     },
     {
+      "id": "RFC-001-NO-DUCK-TYPE-CLONES",
+      "scope": "global",
+      "tier": "MUST",
+      "title": "Forbid hand-copied *Like duck-type interfaces that duplicate reachable workspace domain types",
+      "cues": [
+        "ALWAYS",
+        "PRE-EDIT",
+        "PRE-VERIFY"
+      ],
+      "module": "engineering-contracts",
+      "anchor": "RFC-001-NO-DUCK-TYPE-CLONES"
+    },
+    {
       "id": "RFC-001-NO-EMPTY-CATCH",
       "scope": "global",
       "tier": "MUST",
@@ -453,6 +479,19 @@
       "anchor": "RFC-001-NO-PURE-JS-ENGINE-UPPER-BOUND"
     },
     {
+      "id": "RFC-001-NO-REFLECT-ANY-ESCAPE",
+      "scope": "global",
+      "tier": "MUST",
+      "title": "Forbid Reflect.get/set/construct and object-typed widening wrappers used to bypass DOM/WebIDL type checks",
+      "cues": [
+        "ALWAYS",
+        "PRE-EDIT",
+        "PRE-VERIFY"
+      ],
+      "module": "engineering-contracts",
+      "anchor": "RFC-001-NO-REFLECT-ANY-ESCAPE"
+    },
+    {
       "id": "RFC-001-NO-SIBLING-REPO-PATHS",
       "scope": "global",
       "tier": "MUST",
@@ -477,6 +516,18 @@
       ],
       "module": "engineering-contracts",
       "anchor": "RFC-001-NO-SIBLING-SHIMS"
+    },
+    {
+      "id": "RFC-001-NO-SYNONYM-ALIASES",
+      "scope": "global",
+      "tier": "SHOULD",
+      "title": "Discourage pure identity type synonyms and 1:1 pass-through wrapper functions in downstream layers",
+      "cues": [
+        "PRE-EDIT",
+        "PRE-VERIFY"
+      ],
+      "module": "engineering-contracts",
+      "anchor": "RFC-001-NO-SYNONYM-ALIASES"
     },
     {
       "id": "RFC-001-NO-UNNECESSARY-JS-FILES",
@@ -612,6 +663,19 @@
       ],
       "module": "engineering-contracts",
       "anchor": "RFC-001-QUANTITATIVE-ADOPTION-CASE"
+    },
+    {
+      "id": "RFC-001-REAL-API-TEST-FIDELITY",
+      "scope": "global",
+      "tier": "MUST",
+      "title": "Require real-browser WebIDL smoke verification whenever unit tests stub native DOM/WebIDL host objects",
+      "cues": [
+        "ALWAYS",
+        "PRE-EDIT",
+        "PRE-VERIFY"
+      ],
+      "module": "engineering-contracts",
+      "anchor": "RFC-001-REAL-API-TEST-FIDELITY"
     },
     {
       "id": "RFC-001-RUNTIME-ENGINE-HYGIENE",
@@ -801,6 +865,19 @@
       "anchor": "RFC-001-WORKFLOW-STAGE-DAG"
     },
     {
+      "id": "RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE",
+      "scope": "global",
+      "tier": "MUST",
+      "title": "Forbid undeclared workspace package imports and package.json-less ghost package directories",
+      "cues": [
+        "ALWAYS",
+        "PRE-EDIT",
+        "PRE-VERIFY"
+      ],
+      "module": "engineering-contracts",
+      "anchor": "RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE"
+    },
+    {
       "id": "RFC-001-ZERO-PLATFORM-LEAK",
       "scope": "global",
       "tier": "MUST",
@@ -824,6 +901,19 @@
       ],
       "module": "verification-delivery",
       "anchor": "RFC-002-CLOUD-AGNOSTIC-BOUNDARY"
+    },
+    {
+      "id": "RFC-002-CONTAINER-WORKLOAD-PORT",
+      "scope": "global",
+      "tier": "MUST",
+      "title": "Abstract L4 container workloads behind ContainerWorkloadPort and compile to L4-over-L3 Kubernetes conformance primitives",
+      "cues": [
+        "ALWAYS",
+        "PRE-PR",
+        "PRE-VERIFY"
+      ],
+      "module": "verification-delivery",
+      "anchor": "RFC-002-CONTAINER-WORKLOAD-PORT"
     },
     {
       "id": "RFC-002-NO-FILE-LINK-DEPS",
@@ -924,6 +1014,19 @@
       ],
       "module": "security-privacy-hygiene",
       "anchor": "RFC-003-PROVIDER-AGNOSTIC-SECURITY-PORTS"
+    },
+    {
+      "id": "RFC-003-STATEFUL-RESOURCE-CLAIM-PORT",
+      "scope": "global",
+      "tier": "MUST",
+      "title": "Request managed stateful dependencies via StatefulResourceClaimPort with explicit ownership, backup/PITR, and workload-identity binding",
+      "cues": [
+        "ALWAYS",
+        "PRE-VERIFY",
+        "SECRET"
+      ],
+      "module": "security-privacy-hygiene",
+      "anchor": "RFC-003-STATEFUL-RESOURCE-CLAIM-PORT"
     },
     {
       "id": "RFC-004-AI-ACCOUNTABILITY-AND-VERIFICATION",
@@ -1164,6 +1267,19 @@
       ],
       "module": "docs-tooling",
       "anchor": "RFC-005-BOX-CONTAINMENT"
+    },
+    {
+      "id": "RFC-005-CONSTRUCTABLE-STYLES-AND-PATCHABLE-ELEMENTS",
+      "scope": "global",
+      "tier": "MUST",
+      "title": "Require PatchableElement non-destructive updates, constructable stylesheets, and SBC_TOKEN_SCHEMA conformance",
+      "cues": [
+        "ALWAYS",
+        "DOCS",
+        "PRE-VERIFY"
+      ],
+      "module": "docs-tooling",
+      "anchor": "RFC-005-CONSTRUCTABLE-STYLES-AND-PATCHABLE-ELEMENTS"
     },
     {
       "id": "RFC-005-DISPLAY-MATRIX",
