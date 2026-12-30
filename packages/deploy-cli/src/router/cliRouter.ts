@@ -5,6 +5,7 @@ import { configController } from '../controllers/configController.ts';
 import { coverageGateController } from '../controllers/coverageGateController.ts';
 import { helpController } from '../controllers/helpController.ts';
 import { previewCleanupController, rollbackController } from '../controllers/hostingOpsControllers.ts';
+import { k8sController } from '../controllers/k8sController.ts';
 import { lintController } from '../controllers/lintController.ts';
 import { planOrDeployController } from '../controllers/planOrDeployController.ts';
 import { prCommentController } from '../controllers/prCommentController.ts';
@@ -59,6 +60,11 @@ const COMMAND_CONTROLLERS: Record<string, CliController> = {
   'rfc-score': rfcScoreController,
   'release-channels': releaseChannelsController,
   config: configController,
+  k8s: k8sController,
+  'k8s-plan': k8sController,
+  'k8s-apply': k8sController,
+  'k8s-preview': k8sController,
+  'k8s-reap': k8sController,
 };
 
 /** Executes a middleware pipeline before invoking the target CLI controller. */
@@ -107,7 +113,7 @@ export const dispatchCliCommand = async (
 
   const handler = applyCliMiddleware([injectDependencies(() => createServices(options.serviceOverrides))], controller);
   const flags =
-    command === 'config' && rest[0] && !rest[0].startsWith('--')
+    (command === 'config' || command === 'k8s') && rest[0] && !rest[0].startsWith('--')
       ? { action: rest[0], ...parseCliFlags(rest.slice(1)) }
       : parseCliFlags(rest);
 

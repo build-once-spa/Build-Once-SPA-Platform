@@ -98,6 +98,12 @@ export {
   computeLockfileFingerprintFromContent, computeLockfileFingerprintFromFile, emitChannelManifests,
   resolveReleaseChannelOverlay, validateReleaseChannelConfig,
 } from './releaseChannels.ts';
+export {
+  applyK8sPreviewEnvironment, buildK8sPreviewEnvironmentPlan, reapK8sPreviewEnvironments,
+  type ApplyK8sPreviewEnvironmentOptions, type ApplyK8sPreviewEnvironmentResult,
+  type K8sPreviewEnvironmentPlan, type K8sPreviewEnvironmentPlanOptions,
+  type ReapK8sPreviewEnvironmentsOptions,
+} from './deploy/previewEnvironments.ts';
 export type {
   BuiltInReleaseChannel, EmitChannelManifestsOptions, EmitChannelManifestsResult, OverlayLayerSource,
   OverlayPrimitive, OverlayRecord, OverlayValue, ReleaseChannelErrorCode, ReleaseChannelManifest,

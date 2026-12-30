@@ -5,6 +5,7 @@ import type {
   runRfcScore,
 } from '@build-once-spa/governance';
 import type { runRfcLint } from '@build-once-spa/governance/lint';
+import type { K8sNamespaceReaperClient, K8sSsaClient } from '@build-once-spa/k8s-paas';
 import type { buildDeployPlan, executeDeployPlan } from '../deployPlan.ts';
 import type { stampVersionManifest } from '../manifest.ts';
 import type { stampStaticHost } from '../staticHostStamp.ts';
@@ -24,6 +25,8 @@ export interface CliServices {
   runRfcLint: typeof runRfcLint;
   runCoverageGate: typeof runCoverageGate;
   runRfcScore: typeof runRfcScore;
+  k8sSsaClient?: K8sSsaClient;
+  k8sReaperClient?: K8sNamespaceReaperClient;
 }
 
 export type CliDependencies = CliServices;

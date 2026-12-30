@@ -44,7 +44,8 @@
     "test": "node --test src/__tests__/*.test.ts"
   },
   "dependencies": {
-    "@build-once-spa/governance": "^0.39.0"
+    "@build-once-spa/governance": "^0.39.0",
+    "@build-once-spa/k8s-paas": "^0.1.0"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"
