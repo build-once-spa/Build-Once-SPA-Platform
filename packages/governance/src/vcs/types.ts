@@ -8,5 +8,6 @@ export interface VcsPort {
   resolveTreeSha(rootDir: string, ref?: string): string | null;
   resolveBranch(rootDir: string): string | null;
   isWorkingTreeClean(rootDir: string): boolean;
+  isProtectedRef(rootDir: string, ref?: string, protectedRefs?: readonly string[]): boolean;
   listChangedFiles(rootDir: string, baseRef?: string): readonly string[];
 }

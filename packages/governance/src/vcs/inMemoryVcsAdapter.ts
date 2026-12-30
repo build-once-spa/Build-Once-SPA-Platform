@@ -1,3 +1,4 @@
+import { isProtectedVcsRef } from './protectedRef.ts';
 import type { VcsPort } from './types.ts';
 
 /** Mutable snapshot state used by `createInMemoryVcsAdapter`. */
@@ -26,6 +27,7 @@ export const createInMemoryVcsAdapter = (
     resolveTreeSha: () => state.treeSha,
     resolveBranch: () => state.branch,
     isWorkingTreeClean: () => state.clean,
+    isProtectedRef: (_rootDir, ref, protectedRefs) => isProtectedVcsRef(ref ?? state.branch, protectedRefs),
     listChangedFiles: () => state.changedFiles,
     setState: (next) => {
       state = { ...state, ...next };
