@@ -96,17 +96,17 @@ export interface DocBudgetConfig {
   readonly excludeGlobs?: readonly string[];
 }
 
+/** Pre-push VCS hook scaffold settings (`.githooks/pre-push`). */
+export interface RepoPrePushHookScaffoldConfig { readonly enabled?: boolean; readonly path?: string; }
+
 /** Repository workflow and PR-template generation settings (`build-once-gov repo sync|check`). */
-export interface RepoScaffoldsConfig {
-  readonly workflows?: RepoWorkflowsScaffoldConfig;
-  readonly prTemplate?: RepoPrTemplateScaffoldConfig;
-}
+export interface RepoScaffoldsConfig { readonly workflows?: RepoWorkflowsScaffoldConfig; readonly prTemplate?: RepoPrTemplateScaffoldConfig; readonly prePushHook?: RepoPrePushHookScaffoldConfig; }
 
 /** One planned generated repository scaffold file. */
 export interface PlannedScaffoldFile {
   readonly kind:
     | 'merge-gate' | 'pr-policy' | 'ticket-sync' | 'verify' | 'preview-cleanup'
-    | 'rfc-compliance' | 'npm-publish' | 'build-once-delivery' | 'pr-template';
+    | 'rfc-compliance' | 'npm-publish' | 'build-once-delivery' | 'pr-template' | 'pre-push-hook';
   readonly path: string;
   readonly content: string;
 }

@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { renderBuildOnceDeliveryWorkflow } from './buildOnceDeliveryWorkflow.ts';
 import { renderPrPolicyWorkflow } from './prPolicyWorkflow.ts';
+import { renderPrePushHook } from './prePushHook.ts';
 import { renderPrTemplate } from './prTemplate.ts';
 import { renderPreviewCleanupWorkflow } from './previewCleanupWorkflow.ts';
 import { renderNpmPublishWorkflow, renderRfcComplianceWorkflow } from './rfcAndPublishWorkflows.ts';
@@ -21,20 +22,16 @@ const resolvePrPolicyConfig = (wf: RepoWorkflowsScaffoldConfig | undefined): Rep
   const source = wf?.buildOnceDelivery?.enabled !== false ? wf?.buildOnceDelivery : wf?.mergeGate;
   const reusableRef = wf?.prPolicy?.reusableRef ?? wf?.buildOnceDelivery?.mergeGateRef ?? wf?.mergeGate?.reusableRef;
   const configPath = wf?.prPolicy?.configPath ?? source?.configPath;
-
   const nodeVersionFile = wf?.prPolicy?.nodeVersionFile ?? source?.nodeVersionFile;
   const nodeVersion = wf?.prPolicy?.nodeVersion ?? source?.nodeVersion;
+
   const runInstall = wf?.prPolicy?.runInstall ?? source?.runInstall;
   const requireTicket = wf?.prPolicy?.requireTicket ?? source?.requireTicket;
   const govCli = wf?.prPolicy?.govCli ?? source?.govCli;
-
   return {
-    ...(reusableRef !== undefined ? { reusableRef } : {}),
-    ...(configPath !== undefined ? { configPath } : {}),
-    ...(nodeVersionFile !== undefined ? { nodeVersionFile } : {}),
-    ...(nodeVersion !== undefined ? { nodeVersion } : {}),
-    ...(runInstall !== undefined ? { runInstall } : {}),
-    ...(requireTicket !== undefined ? { requireTicket } : {}),
+    ...(reusableRef !== undefined ? { reusableRef } : {}), ...(configPath !== undefined ? { configPath } : {}),
+    ...(nodeVersionFile !== undefined ? { nodeVersionFile } : {}), ...(nodeVersion !== undefined ? { nodeVersion } : {}),
+    ...(runInstall !== undefined ? { runInstall } : {}), ...(requireTicket !== undefined ? { requireTicket } : {}),
     ...(govCli !== undefined ? { govCli } : {}),
   };
 };
@@ -60,12 +57,8 @@ export const planRepoScaffolds = (config: ResolvedGovernanceConfig): PlannedScaf
     add('pr-policy', wf?.prPolicy?.path ?? '.github/workflows/pr-policy.yml', renderPrPolicyWorkflow(resolvePrPolicyConfig(wf)));
   }
 
-  if (wf?.ticketSync && wf.ticketSync.enabled !== false) {
-    add('ticket-sync', wf.ticketSync.path ?? '.github/workflows/ticket-sync.yml', renderTicketSyncWorkflow(wf.ticketSync));
-  }
-  if (wf?.verify && wf.verify.enabled !== false) {
-    add('verify', wf.verify.path ?? '.github/workflows/verify.yml', renderVerifyWorkflow(wf.verify));
-  }
+  if (wf?.ticketSync && wf.ticketSync.enabled !== false) add('ticket-sync', wf.ticketSync.path ?? '.github/workflows/ticket-sync.yml', renderTicketSyncWorkflow(wf.ticketSync));
+  if (wf?.verify && wf.verify.enabled !== false) add('verify', wf.verify.path ?? '.github/workflows/verify.yml', renderVerifyWorkflow(wf.verify));
 
   if (wf?.previewCleanup && wf.previewCleanup.enabled !== false) {
     const defaultPath = wf.previewCleanup.provider === 'firebase-hosting'
@@ -73,20 +66,19 @@ export const planRepoScaffolds = (config: ResolvedGovernanceConfig): PlannedScaf
       : '.github/workflows/spa-preview.yml';
     add('preview-cleanup', wf.previewCleanup.path ?? defaultPath, renderPreviewCleanupWorkflow(wf.previewCleanup));
   }
-  if (wf?.rfcCompliance && wf.rfcCompliance.enabled !== false) {
-    add('rfc-compliance', wf.rfcCompliance.path ?? '.github/workflows/rfc-compliance.yml', renderRfcComplianceWorkflow(wf.rfcCompliance));
-  }
+  if (wf?.rfcCompliance && wf.rfcCompliance.enabled !== false) add('rfc-compliance', wf.rfcCompliance.path ?? '.github/workflows/rfc-compliance.yml', renderRfcComplianceWorkflow(wf.rfcCompliance));
+  if (wf?.npmPublish && wf.npmPublish.enabled !== false) add('npm-publish', wf.npmPublish.path ?? '.github/workflows/publish-packages.yml', renderNpmPublishWorkflow(wf.npmPublish));
 
-  if (wf?.npmPublish && wf.npmPublish.enabled !== false) {
-    add('npm-publish', wf.npmPublish.path ?? '.github/workflows/publish-packages.yml', renderNpmPublishWorkflow(wf.npmPublish));
-  }
-  if (wf?.buildOnceDelivery && wf.buildOnceDelivery.enabled !== false) {
-    add('build-once-delivery', wf.buildOnceDelivery.path ?? '.github/workflows/build-once-delivery.yml', renderBuildOnceDeliveryWorkflow(wf.buildOnceDelivery));
-  }
+  if (wf?.buildOnceDelivery && wf.buildOnceDelivery.enabled !== false) add('build-once-delivery', wf.buildOnceDelivery.path ?? '.github/workflows/build-once-delivery.yml', renderBuildOnceDeliveryWorkflow(wf.buildOnceDelivery));
 
   const prTpl = config.repoScaffolds?.prTemplate;
   if (prTpl && prTpl.enabled !== false) {
     add('pr-template', prTpl.path ?? '.github/PULL_REQUEST_TEMPLATE.md', renderPrTemplate(config.changesetPolicy, prTpl));
+  }
+
+  const prePushHook = config.repoScaffolds?.prePushHook;
+  if (prePushHook && prePushHook.enabled === true) {
+    add('pre-push-hook', prePushHook.path ?? '.githooks/pre-push', renderPrePushHook());
   }
 
   return planned;
@@ -139,6 +131,7 @@ export const syncRepoScaffolds = (
     if (!dryRun) {
       fs.mkdirSync(path.dirname(fullPath), { recursive: true });
       fs.writeFileSync(fullPath, item.content, 'utf8');
+      if (item.kind === 'pre-push-hook') fs.chmodSync(fullPath, 0o755);
     }
     written.push(item.path);
   }

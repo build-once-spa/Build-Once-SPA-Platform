@@ -1,5 +1,5 @@
-export { CHANGESET_COMMENT_MARKER, renderChangesetPreviewComment, evaluateChangeset, createGitHubChangesetAdapter, createGitLabChangesetAdapter, createLocalGitChangesetAdapter } from './changeset/index.ts';
-export type { RenderChangesetCommentInput, ChangesetFileDiff, ChangesetFinding, ChangesetFindingCode, ChangesetInput, ChangesetProviderAdapter, ChangesetProviderKind, ChangesetRef, ChangesetReport, GitHubChangesetAdapterOptions, GitLabChangesetAdapterOptions, GitRunner, LocalGitChangesetAdapterOptions } from './changeset/index.ts';
+export { CHANGESET_COMMENT_MARKER, renderChangesetPreviewComment, evaluateChangeset, createGitHubChangesetAdapter, createGitLabChangesetAdapter, createLocalGitChangesetAdapter, createChangeSubmissionPort } from './changeset/index.ts';
+export type { RenderChangesetCommentInput, ChangesetFileDiff, ChangesetFinding, ChangesetFindingCode, ChangesetInput, ChangesetProviderAdapter, ChangesetProviderKind, ChangesetRef, ChangesetReport, GitHubChangesetAdapterOptions, GitLabChangesetAdapterOptions, GitRunner, LocalGitChangesetAdapterOptions, ChangeSubmissionInput, ChangeSubmissionPort, ChangeSubmissionValidationResult } from './changeset/index.ts';
 export { GOVERNANCE_CLI_USAGE, createGovFailure, createGovSuccess } from './cli/core/responses.ts';
 export { createGovernanceServices, dispatchGovernanceCli, parseGovernanceFlags } from './cli/core/router.ts';
 export type { GovernanceCliEvent, GovernanceCliFlags, GovernanceCliResponse, GovernanceCliResponseBody, GovernanceCliServices } from './cli/core/types.ts';
@@ -102,11 +102,12 @@ export { countMarkdownWords, evaluateDocBudget } from './scaffolds/docBudget.ts'
 export { renderPreviewCleanupWorkflow, validatePreviewCleanupConcurrency } from './scaffolds/previewCleanupWorkflow.ts';
 export { renderPrPolicyWorkflow } from './scaffolds/prPolicyWorkflow.ts';
 export { renderPrTemplate } from './scaffolds/prTemplate.ts';
+export { renderPrePushHook } from './scaffolds/prePushHook.ts';
 export { checkRepoScaffolds, planRepoScaffolds, syncRepoScaffolds } from './scaffolds/repoSync.ts';
 export { renderNpmPublishWorkflow, renderRfcComplianceWorkflow } from './scaffolds/rfcAndPublishWorkflows.ts';
 export type { RepoBuildOnceDeliveryScaffoldConfig, RepoBuildOnceFirebaseTarget, RepoBuildOncePagesTarget, RepoNpmPublishScaffoldConfig, RepoPrPolicyScaffoldConfig, RepoRfcComplianceScaffoldConfig } from './scaffolds/types/delivery.ts';
 export type {
-  DocBudgetReport, DocBudgetViolation, PlannedScaffoldFile, RepoMergeGateScaffoldConfig, RepoPreviewCleanupScaffoldConfig, RepoPrTemplateScaffoldConfig, RepoScaffoldCheckReport, RepoScaffoldSyncReport, RepoTicketSyncScaffoldConfig, RepoVerifyWorkflowScaffoldConfig, RepoWorkflowsScaffoldConfig, ScaffoldDriftItem,
+  DocBudgetReport, DocBudgetViolation, PlannedScaffoldFile, RepoMergeGateScaffoldConfig, RepoPrePushHookScaffoldConfig, RepoPreviewCleanupScaffoldConfig, RepoPrTemplateScaffoldConfig, RepoScaffoldCheckReport, RepoScaffoldSyncReport, RepoTicketSyncScaffoldConfig, RepoVerifyWorkflowScaffoldConfig, RepoWorkflowsScaffoldConfig, ScaffoldDriftItem,
 } from './scaffolds/types/scaffold.ts';
 export { renderVerifyWorkflow } from './scaffolds/verifyWorkflow.ts';
 export { renderMergeGateWorkflow, renderTicketSyncWorkflow } from './scaffolds/workflows.ts';
@@ -139,8 +140,10 @@ export { runPublishSafetyAudit, DETERMINISTIC_VALIDATORS_INVENTORY, listDetermin
 export type { DeterministicValidatorCategory, DeterministicValidatorEntry, PublishSafetyAuditOptions, PublishSafetyAuditReport, PublishSafetyFinding } from './validators/index.ts';
 export { createGitVcsAdapter, type GitVcsRunner } from './vcs/gitVcsAdapter.ts';
 export { createInMemoryVcsAdapter, type InMemoryVcsState } from './vcs/inMemoryVcsAdapter.ts';
+export { DEFAULT_PROTECTED_REFS, isProtectedVcsRef } from './vcs/protectedRef.ts';
 export type { VcsKind, VcsPort } from './vcs/types.ts';
 export { checkOfflineLockfileParity } from './pipeline/lockfileParity.ts';
 export { computePipelineHash, createDefaultPipelineSpec } from './pipeline/pipelineSpec.ts';
+export { runVerifyPipeline, type PipelineStepRunner, type RunVerifyPipelineOptions, type RunVerifyPipelineResult } from './pipeline/runVerifyPipeline.ts';
 export { VERIFIED_TREE_STAMP_REL_PATH, readVerifiedTreeStamp, verifyTreeStamp, writeVerifiedTreeStamp } from './pipeline/verifiedTreeStamp.ts';
 export type { LockfileParityFinding, LockfileParityReport, PipelineSpec, PipelineStageKind, PipelineStepSpec, VerifiedTreeCheckResult, VerifiedTreeStamp } from './pipeline/types.ts';

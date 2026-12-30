@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { isProtectedVcsRef } from './protectedRef.ts';
 import type { VcsPort } from './types.ts';
 
 /** Command runner signature for executing git subcommands in a repository root. */
@@ -33,6 +34,13 @@ export const createGitVcsAdapter = (runner: GitVcsRunner = defaultGitRunner): Vc
   isWorkingTreeClean: (rootDir) => {
     const out = runner(['status', '--porcelain'], rootDir);
     return out !== null && out.length === 0;
+  },
+  isProtectedRef: (rootDir, ref, protectedRefs) => {
+    const branch = ref ?? (() => {
+      const out = runner(['rev-parse', '--abbrev-ref', 'HEAD'], rootDir);
+      return out && out.length > 0 ? out : null;
+    })();
+    return isProtectedVcsRef(branch, protectedRefs);
   },
   listChangedFiles: (rootDir, baseRef) => {
     const args = baseRef ? ['diff', '--name-only', `${baseRef}...HEAD`] : ['diff', '--name-only', 'HEAD'];

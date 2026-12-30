@@ -16,6 +16,7 @@ import { handleCheckDocBudget, handleRepoCommand } from '../governance/repoContr
 import { handleRfcRules } from '../governance/rfcRulesController.ts';
 import { handleRfcScore } from '../governance/rfcScoreController.ts';
 import { handleRunParallel } from '../governance/runParallelController.ts';
+import { createVerifyAndGateHandlers } from '../governance/gate/verifyAndGateController.ts';
 import { handleWorkspaceCommand } from '../governance/workspace/workspaceController.ts';
 import { handleSetupAppSecrets } from '../tracker/appSecretsController.ts';
 import { handleBoardUpsert } from '../tracker/boardUpsertController.ts';
@@ -68,6 +69,7 @@ export const buildGovernanceCommandHandlers = (
     context: handleContext,
     metrics: handleMetricsCommand,
     mcp: createMcpCommandHandler(dispatch),
+    ...createVerifyAndGateHandlers(),
     ...buildMetricsAndGatesHandlers(),
   };
 };
