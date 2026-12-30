@@ -7,7 +7,9 @@ import type { ResolvedLintFunctionsConfig, ResolvedLintStrictHygieneConfig } fro
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { collectCoreAstViolations } from './astRuleChecks.ts';
 import { checkDomainTypeModuleFile } from './domainTypesCheck.ts';
+import { checkSingleLifecycleOwner } from './lifecycle/lifecycleOwnerCheck.ts';
 import { isAllowedLintFile, matchesAnyFolder } from './lintPathUtils.ts';
+import { checkPairedGlobalListeners } from './lifecycle/pairedGlobalListenersCheck.ts';
 import { checkSemanticReadability } from './readability/readabilityChecks.ts';
 import { checkStrictHygiene } from './strictHygieneChecks.ts';
 import { countExportedClasses, type FileStructureMetric } from './structureCheck.ts';
@@ -57,6 +59,9 @@ export const lintSingleFile = (
 
   if (!isTest) {
     violations.push(...checkSemanticReadability(ts, sf, text, rel, rules.readability));
+    violations.push(...checkSingleLifecycleOwner(ts, sf, rel, isTest));
+    violations.push(...checkPairedGlobalListeners(ts, sf, rel, isTest));
+
     if (rules.strictHygiene && rules.strictHygiene.mode !== 'off') {
       const strictHits = checkStrictHygiene({
         ts, sf, text, lines: text.split('\n'), relPath: rel, inPlatform, allowCast, policy: rules.strictHygiene,
