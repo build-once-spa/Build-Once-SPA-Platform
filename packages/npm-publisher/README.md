@@ -134,13 +134,31 @@ All TypeScript interfaces (including `DiscoveredPackage` and `topologicalSortPac
 
 ---
 
+## Publish Policy Profiles & Prerelease Channels (`schemaVersion: 1.0.0`)
+
+`resolvePublishPolicyProfile(input, env)` and `buildPublishPlan({ profile, channel, ... })` provide deterministic, schema-validated release channels without breaking legacy callers (when `--profile` / `--channel` are omitted, legacy behavior is unchanged).
+
+| Channel (`--channel`) | Prerelease Suffix (`--profile prerelease`) | Default Dist-Tag (`release` / `prerelease`) | Default Provenance | Signature Policy |
+| :--- | :--- | :--- | :--- | :--- |
+| `dev` | `-alpha.<id>` (default `0`) | `dev` / `dev` | `never` | `none` |
+| `stg` | `-beta.<id>` (default `0`) | `stg` / `stg` | `auto` | `optional` |
+| `prd` | `-rc.<id>` (default `0`) | `latest` / `rc` | `always` | `required` (non-dry-run) |
+
+- **Precedence:** Explicit CLI flags / `options` > environment (`NPM_PUBLISH_PROFILE`, `NPM_PUBLISH_CHANNEL`, `NPM_PUBLISH_PRERELEASE_ID`, `NPM_PUBLISH_FORCE_LATEST`, `NPM_PUBLISH_SIGNATURE_KEY`) > channel defaults.
+- **Latest-Tag Protection:** Prereleases targeting `--tag latest` and releases that would overwrite/downgrade an existing `dist-tags.latest` are blocked (`422` / `LATEST_TAG_PROTECTED`) unless `--force-latest` is passed.
+- **Examples & Rollback:**
+  - Dry-run staging prerelease: `build-once-spa-publish publish --packages-dir packages --profile prerelease --channel stg --prerelease-id 12 --dry-run`
+  - Rollback / opt-out: omit `--profile` and `--channel` (or unset `NPM_PUBLISH_PROFILE` / `NPM_PUBLISH_CHANNEL`) to use legacy `createRegistryConfig` behavior.
+
+---
+
 ## CLI Commands, Flags & Exit Codes
 
 Binary: `build-once-spa-publish <command> [flags]`. Process exits `0` when `response.ok === true`, or `1` when `response.ok === false` or an uncaught error occurs.
 
 | Command | Accepted Flags | Envelope Codes (`body.code` / `body.type`) |
 | :--- | :--- | :--- |
-| `plan` | `--packages-dir <dir>` *(default `.`)*, `--registry <url>`, `--scope <@scope>`, `--tag <dist-tag>`, `--access <public\|restricted>`, `--auth-token-env <NAME>`, `--provenance`, `--skip-registry-check` | `200` (`PUBLISH_PLAN_READY`), `422` (`PUBLISH_PLAN_INVALID`) |
+| `plan` | `--packages-dir <dir>` *(default `.`)*, `--registry <url>`, `--scope <@scope>`, `--tag <dist-tag>`, `--profile <release\|prerelease>`, `--channel <dev\|stg\|prd>`, `--prerelease-id <id>`, `--force-latest`, `--require-signature`, `--access <public\|restricted>`, `--auth-token-env <NAME>`, `--provenance`, `--skip-registry-check` | `200` (`PUBLISH_PLAN_READY`), `422` (`PUBLISH_PLAN_INVALID` / policy error code) |
 | `publish` | Same flags as `plan`, plus `--dry-run` | `200` (`PUBLISH_COMPLETED`), `500` (`PUBLISH_FAILED`) |
 | `render-npmrc` | `--registry <url>`, `--scope <@scope>`, `--auth-token-env <NAME>` | `200` (`NPMRC_RENDERED`, outputs raw `.npmrc` text) |
 | `help` / `--help` | *(none)* | `200` (`CLI_HELP`, outputs usage text); unknown command → `400` (`UNKNOWN_COMMAND`, exit `1`) |

@@ -96,7 +96,7 @@ export const checkPackageVersionExists = async (options: {
   registry: NpmRegistryConfig;
   fetchImpl?: FetchLike;
   authToken?: string | null;
-}): Promise<{ exists: boolean; status: number }> => {
+}): Promise<{ exists: boolean; status: number; latestTagVersion?: string | null }> => {
   const { name, version, registry, authToken } = options;
   const fetchFn: FetchLike =
     options.fetchImpl ?? ((u, init) => globalThis.fetch(u, init));
@@ -124,8 +124,19 @@ export const checkPackageVersionExists = async (options: {
     typeof body === 'object' && body !== null && 'versions' in body
       ? body.versions
       : undefined;
+
+  const distTags =
+    typeof body === 'object' && body !== null && 'dist-tags' in body
+      ? body['dist-tags']
+      : undefined;
+  const rawLatest =
+    typeof distTags === 'object' && distTags !== null && 'latest' in distTags
+      ? distTags.latest
+      : undefined;
+
+  const latestTagVersion = typeof rawLatest === 'string' && rawLatest.trim() ? rawLatest.trim() : null;
   const exists = Boolean(
     typeof versions === 'object' && versions !== null && version in versions,
   );
-  return { exists, status: res.status };
+  return { exists, status: res.status, ...(latestTagVersion ? { latestTagVersion } : {}) };
 };

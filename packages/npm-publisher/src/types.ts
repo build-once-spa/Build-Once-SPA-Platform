@@ -1,3 +1,5 @@
+import type { ResolvedPublishPolicyProfile, SignaturePolicyMode } from './policy/types.ts';
+
 /** Provenance resolution strategy: `'auto'` enables for public npmjs OIDC CI, `'always'` forces on, `'never'` forces off. */
 export type ProvenanceMode = 'auto' | 'always' | 'never';
 
@@ -60,12 +62,16 @@ export interface PublishPlanEntry {
   readonly internalDependencies: ReadonlyArray<string>;
   readonly validationErrors: ReadonlyArray<string>;
   readonly provenance?: boolean;
+  readonly effectiveVersion?: string;
+  readonly distTag?: string;
+  readonly signaturePolicy?: SignaturePolicyMode;
 }
 
 /** Complete validated, topologically ordered publish plan targeting a configured npm registry. */
 export interface PublishPlan {
   readonly ok: boolean;
   readonly registry: NpmRegistryConfig;
+  readonly policy?: ResolvedPublishPolicyProfile;
   readonly entries: ReadonlyArray<PublishPlanEntry>;
   readonly counts: {
     readonly total: number;

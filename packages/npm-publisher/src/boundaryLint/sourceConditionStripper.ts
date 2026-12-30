@@ -62,10 +62,14 @@ export const stripSourceConditionFromManifest = (rawJson: string): { strippedJso
 };
 
 /**
- * Strips `@openclient/source` from `<pkgDir>/package.json` during publish staging and returns a handle
+ * Strips `@openclient/source` from `<pkgDir>/package.json` during publish staging (and optionally
+ * overrides `version` with `effectiveVersion` for prerelease channels), returning a handle
  * whose `restore()` writes back the exact original file bytes in `finally`.
  */
-export const stageManifestWithoutSourceCondition = async (pkgDir: string): Promise<StagedManifestHandle> => {
+export const stageManifestWithoutSourceCondition = async (
+  pkgDir: string,
+  effectiveVersion?: string,
+): Promise<StagedManifestHandle> => {
   const manifestPath = path.join(pkgDir, 'package.json');
   let originalBytes: Buffer;
   try {
@@ -76,11 +80,23 @@ export const stageManifestWithoutSourceCondition = async (pkgDir: string): Promi
 
   const rawText = originalBytes.toString('utf8');
   const { strippedJson, changed } = stripSourceConditionFromManifest(rawText);
-  if (!changed) {
+  let nextJson = strippedJson;
+  let versionChanged = false;
+
+  if (effectiveVersion) {
+    const parsed: unknown = JSON.parse(nextJson);
+    if (isPlainRecord(parsed) && parsed['version'] !== effectiveVersion) {
+      const trailingNewline = rawText.endsWith('\n') ? '\n' : '';
+      nextJson = `${JSON.stringify({ ...parsed, version: effectiveVersion }, null, 2)}${trailingNewline}`;
+      versionChanged = true;
+    }
+  }
+
+  if (!changed && !versionChanged) {
     return { manifestPath, modified: false, restore: async () => undefined };
   }
 
-  await fs.writeFile(manifestPath, strippedJson, 'utf8');
+  await fs.writeFile(manifestPath, nextJson, 'utf8');
   let restored = false;
   return {
     manifestPath,
