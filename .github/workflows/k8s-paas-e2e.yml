@@ -151,8 +151,8 @@ jobs:
                 },
               },
             });
-            console.log(JSON.stringify(report.counts));
-            if (report.counts.deleted < 1) throw new Error("Expected TTL reaper to delete expired PR namespace");
+            console.log(JSON.stringify({ scannedCount: report.scannedCount, expiredCount: report.expiredCount, deletedCount: report.deletedCount, reclaimedNamespaces: report.reclaimedNamespaces }));
+            if (report.deletedCount < 1 || !report.reclaimedNamespaces.includes("pr-561-ci-e2e")) throw new Error("Expected TTL reaper to delete expired PR namespace");
           '
       - name: Collect Kubernetes E2E failure diagnostics
         if: failure()
