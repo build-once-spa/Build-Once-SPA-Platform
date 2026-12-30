@@ -41,4 +41,5 @@ const staged = mergeWorkloadChannelOverlay(
 ## Documentation
 
 - [WorkloadSpec & OCI Digest Policy](./docs/workload-spec-and-digests.md)
+- [Deterministic Manifest Compiler](./docs/manifest-compiler.md)
 - [Architecture & Trade-Offs](./docs/architecture-and-tradeoffs.md)
