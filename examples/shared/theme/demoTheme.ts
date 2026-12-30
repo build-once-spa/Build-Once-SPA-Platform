@@ -1,3 +1,4 @@
+import { ensureHeadStylesheet as bootEnsureHeadStylesheet } from '@build-once-spa/app-boot/styles';
 import {
   applyDisplayTheme,
   resolveInitialTheme,
@@ -93,13 +94,5 @@ export const bindDemoThemeToggle = (
 
 /** Mounts a demo stylesheet once into `document.head` so re-renders never tear down or re-parse CSS. */
 export const ensureHeadStylesheet = (styleId: string, cssText: string): void => {
-  if (typeof document === 'undefined' || !document.head) return;
-
-  const existing = document.getElementById(styleId);
-  if (existing) return;
-
-  const styleEl = document.createElement('style');
-  styleEl.id = styleId;
-  styleEl.textContent = cssText;
-  document.head.appendChild(styleEl);
+  bootEnsureHeadStylesheet(styleId, cssText);
 };

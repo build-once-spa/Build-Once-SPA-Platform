@@ -12,6 +12,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./styles": {
+      "@openclient/source": "./src/styles/index.ts",
+      "types": "./dist/styles/index.d.ts",
+      "import": "./dist/styles/index.js"
+    },
     "./package.json": "./package.json"
   },
   "imports": {
@@ -34,7 +39,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "build": "tsc",
-    "test": "node --test src/__tests__/*.test.ts"
+    "test": "node --test src/__tests__/*.test.ts src/styles/__tests__/*.test.ts"
   },
   "keywords": [
     "spa",
