@@ -44,6 +44,15 @@ const renderSnapshotSection = (snap: RepoMetricsSnapshot): string[] => {
     `| Metadata | \`package.json\` Completeness | ${m.passedChecks}/${m.totalChecks} (${(m.completenessRatio * 100).toFixed(1)}%) |`,
   ];
 
+  if (snap.extended) {
+    const ext = snap.extended;
+    lines.push(
+      `| Extended Lint | Violations / Warnings / \`*Like\` | ${ext.lint.violationCount} / ${ext.lint.warningCount} / ${ext.lint.likeInterfaceCount} |`,
+      `| Extended Tests | Test Files / Coverage Lines | ${ext.testHealth.testFileCount} / ${ext.testHealth.coverageLinesPct ?? 'n/a'}% |`,
+      `| Extended AI Context | \`AGENTS.md\` Bytes (~Tokens) | ${ext.aiContext.agentsMdBytes} B (~${ext.aiContext.agentsEstTokens}) |`,
+    );
+  }
+
   if (snap.commands.length > 0) {
     lines.push('', '| Command | Status | Duration |', '| :--- | :---: | ---: |');
     for (const cmd of snap.commands) {
