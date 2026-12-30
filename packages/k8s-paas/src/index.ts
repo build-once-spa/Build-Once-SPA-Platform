@@ -68,3 +68,42 @@ export type {
   K8sResourceMetadata,
 } from './compiler/types.ts';
 export { compileK8sManifests } from './compiler/compileManifests.ts';
+
+export { createInMemorySsaClient } from './ssa/memorySsaClient.ts';
+export { executeSsaApply, formatSsaConflictSummary, K8S_SSA_FIELD_MANAGER } from './ssa/ssaExecutor.ts';
+export {
+  type K8sSsaApplyOutcome,
+  type K8sSsaApplyRequest,
+  type K8sSsaClient,
+  type K8sSsaConflict,
+  type SsaExecutionReport,
+  type SsaExecutorOptions,
+  type SsaResourceReport,
+} from './ssa/types.ts';
+
+export {
+  buildEphemeralPrNamespaceBundle,
+  formatPrNamespaceName,
+  PR_NAMESPACE_METADATA,
+  provisionEphemeralPrNamespace,
+} from './preview/prNamespace.ts';
+export {
+  type EphemeralPrNamespaceBundle,
+  type EphemeralPrNamespaceOptions,
+  type PrNamespaceLimitRangeSpec,
+  type PrNamespaceQuotaSpec,
+  type ProvisionEphemeralPrNamespaceOptions,
+  type ProvisionEphemeralPrNamespaceResult,
+} from './preview/types.ts';
+
+export { PROTECTED_SYSTEM_NAMESPACES, reapExpiredPrNamespaces } from './reaper/ttlReaper.ts';
+export {
+  type K8sNamespaceRecord,
+  type K8sNamespaceReaperClient,
+  type NamespaceResourceUsage,
+  type ReclaimedResourcesSummary,
+  type ReaperDecisionAction,
+  type ReaperNamespaceDecision,
+  type ReaperOptions,
+  type ReaperReport,
+} from './reaper/types.ts';

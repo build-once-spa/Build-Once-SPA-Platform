@@ -41,3 +41,10 @@ For L3 Kubernetes targets, `compileK8sManifests` compiles a validated `WorkloadS
 - **Restricted `PodSecurity` & Default-Deny `NetworkPolicy`:** Defense-in-depth defaults (`restricted` PodSecurity, `readOnlyRootFilesystem: true`, `capabilities.drop: ['ALL']`, default-deny ingress/egress) trading off onboarding friction for legacy root/mutable-filesystem containers.
 
 See [Deterministic Manifest Compiler](./manifest-compiler.md) for the full comparison matrix and resource invariants.
+
+## 4. Server-Side Apply (SSA) & Ephemeral PR Namespaces (`#560`, `#391`)
+
+- **SSA vs. Client-Side Apply / Custom Operator:** `executeSsaApply` uses Kubernetes Server-Side Apply with `fieldManager: 'build-once-spa-k8s-paas'`, dry-run preflight, and an injectable `K8sSsaClient` port. This gives field-level ownership and deterministic conflict reporting without deploying a stateful in-cluster custom operator (Anti-Reinventing-K8s).
+- **Namespace-per-PR + `ResourceQuota` + TTL Reaper vs. Shared Namespaces:** `buildEphemeralPrNamespaceBundle` provisions isolated `pr-<number>-<slug>` namespaces stamped with `pod-security.kubernetes.io/enforce: restricted`, `ResourceQuota`, `LimitRange`, and `build-once-spa.dev/expires-at` TTL annotations. `reapExpiredPrNamespaces` idempotently deletes expired PR namespaces while failing closed on protected, non-PR, or missing-TTL namespaces.
+
+See [SSA & Ephemeral PR Namespaces](./ssa-and-ephemeral-namespaces.md) for the full trade-off matrices and safety invariants.
