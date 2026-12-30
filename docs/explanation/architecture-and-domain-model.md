@@ -85,6 +85,17 @@ All four regulated/streaming vertical demos compile **once** via `@build-once-sp
 
 ---
 
+## CS, Algorithmic & Systems-Design Foundations
+
+Each plane in `Build-Once-SPA-Platform` operationalizes a concrete CS and systems-design invariant:
+
+- **DAG Cycle Detection & Topological Sort (`packages/governance/src/metrics/topoTarjan.ts`, `topoAnalyzer.ts`, `@build-once-spa/npm-publisher`):** Runs Tarjan's strongly connected components (`O(V + E)`) to reject cyclic workspace dependencies before release, and Kahn's topological ordering in `npm-publisher` so upstream packages always publish before dependents.
+- **Parallel Critical-Path Execution (`run-workspace-waves`):** Partitions the workspace dependency DAG into zero-dependency execution waves bounded by the critical-path span (`T_∞`), saturating CPU cores across sibling packages while preserving deterministic build order.
+- **Monotonic Quality Ratchet (`packages/governance/src/metrics/ratchet.ts`):** Enforces a monotonic non-regression invariant (`score_t >= score_{t-1}` / `violations_t <= violations_{t-1}`) against `.governance-baseline.json` so technical debt cannot silently creep upward across PRs.
+- **PipelineSpec DAG IR (`#603`):** Planned typed intermediate representation compiling multi-stage verification and release steps into a single directed acyclic graph shared by CI, local preflight, and MCP runners.
+
+---
+
 ## Where to Go Next
 
 - **Status:** You now have the complete 4-plane domain map linking all 9 packages and 4 live deployments.
