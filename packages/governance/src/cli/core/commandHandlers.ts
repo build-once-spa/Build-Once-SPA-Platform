@@ -16,6 +16,7 @@ import { handleCheckDocBudget, handleRepoCommand } from '../governance/repoContr
 import { handleRfcRules } from '../governance/rfcRulesController.ts';
 import { handleRfcScore } from '../governance/rfcScoreController.ts';
 import { handleRunParallel } from '../governance/runParallelController.ts';
+import { handleWorkspaceCommand } from '../governance/workspace/workspaceController.ts';
 import { handleSetupAppSecrets } from '../tracker/appSecretsController.ts';
 import { handleBoardUpsert } from '../tracker/boardUpsertController.ts';
 import { handleTicketDelivery } from '../tracker/deliveryController.ts';
@@ -47,6 +48,7 @@ export const buildGovernanceCommandHandlers = (
     'check-quality': handleCheckQuality,
     'check-doc-budget': handleCheckDocBudget,
     repo: handleRepoCommand,
+    workspace: handleWorkspaceCommand,
     'run-parallel': handleRunParallel,
     'check-changeset': handleCheckChangeset,
     'check-pr': handleCheckPr,

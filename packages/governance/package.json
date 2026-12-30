@@ -177,6 +177,11 @@
       "@openclient/source": "./src/validators/*.ts",
       "types": "./dist/validators/*.d.ts",
       "default": "./dist/validators/*.js"
+    },
+    "#workspace/*.ts": {
+      "@openclient/source": "./src/workspace/*.ts",
+      "types": "./dist/workspace/*.d.ts",
+      "default": "./dist/workspace/*.js"
     }
   },
   "files": [
