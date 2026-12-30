@@ -1,3 +1,25 @@
+/** Configuration for generating `.github/workflows/pr-fast-gates.yml` (coalesced PR Policy, PR Tickets, and RFC Gate). */
+export interface RepoPrFastGatesScaffoldConfig {
+  readonly enabled?: boolean;
+  readonly path?: string;
+  readonly name?: string;
+  readonly configPath?: string;
+  readonly nodeVersionFile?: string;
+  readonly nodeVersion?: string;
+  readonly runInstall?: boolean;
+  readonly requireTicket?: boolean;
+  readonly includePrPolicy?: boolean;
+  readonly includePrDelivery?: boolean;
+  readonly includeRfcGate?: boolean;
+  readonly rfcRepo?: string;
+  readonly rfcRef?: string;
+  readonly failUnder?: number;
+  readonly warnUnder?: number;
+  readonly aiAdvisory?: boolean;
+  readonly allFiles?: boolean;
+  readonly govCli?: string;
+}
+
 /** Configuration for generating `.github/workflows/pr-policy.yml`. */
 export interface RepoPrPolicyScaffoldConfig {
   readonly enabled?: boolean;
@@ -96,6 +118,7 @@ export interface RepoBuildOnceDeliveryScaffoldConfig {
   readonly runQualityCheck?: boolean;
   readonly requireTicket?: boolean;
   readonly govCli?: string;
+  readonly docsFastPath?: boolean;
   readonly firebase?: RepoBuildOnceFirebaseTarget;
   readonly pages?: RepoBuildOncePagesTarget;
 }

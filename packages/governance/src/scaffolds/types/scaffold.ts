@@ -1,6 +1,7 @@
 import type {
   RepoBuildOnceDeliveryScaffoldConfig,
   RepoNpmPublishScaffoldConfig,
+  RepoPrFastGatesScaffoldConfig,
   RepoPrPolicyScaffoldConfig,
   RepoRfcComplianceScaffoldConfig,
 } from './delivery.ts';
@@ -72,6 +73,7 @@ export interface RepoPreviewCleanupScaffoldConfig {
 /** Workflow scaffold specifications configured under `repoScaffolds.workflows`. */
 export interface RepoWorkflowsScaffoldConfig {
   readonly mergeGate?: RepoMergeGateScaffoldConfig;
+  readonly prFastGates?: RepoPrFastGatesScaffoldConfig;
   readonly prPolicy?: RepoPrPolicyScaffoldConfig;
   readonly ticketSync?: RepoTicketSyncScaffoldConfig;
   readonly verify?: RepoVerifyWorkflowScaffoldConfig;
@@ -90,11 +92,7 @@ export interface RepoPrTemplateScaffoldConfig {
 }
 
 /** Markdown word-budget verification settings (`build-once-gov check-doc-budget`). */
-export interface DocBudgetConfig {
-  readonly maxWords?: number;
-  readonly includeGlobs?: readonly string[];
-  readonly excludeGlobs?: readonly string[];
-}
+export interface DocBudgetConfig { readonly maxWords?: number; readonly includeGlobs?: readonly string[]; readonly excludeGlobs?: readonly string[]; }
 
 /** Pre-push VCS hook scaffold settings (`.githooks/pre-push`). */
 export interface RepoPrePushHookScaffoldConfig { readonly enabled?: boolean; readonly path?: string; }
@@ -105,7 +103,7 @@ export interface RepoScaffoldsConfig { readonly workflows?: RepoWorkflowsScaffol
 /** One planned generated repository scaffold file. */
 export interface PlannedScaffoldFile {
   readonly kind:
-    | 'merge-gate' | 'pr-policy' | 'ticket-sync' | 'verify' | 'preview-cleanup'
+    | 'merge-gate' | 'pr-fast-gates' | 'pr-policy' | 'ticket-sync' | 'verify' | 'preview-cleanup'
     | 'rfc-compliance' | 'npm-publish' | 'build-once-delivery' | 'pr-template' | 'pre-push-hook';
   readonly path: string;
   readonly content: string;

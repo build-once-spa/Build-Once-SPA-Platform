@@ -52,9 +52,12 @@ describe('shared build job artifacts contract & pilot workflow (#219)', () => {
       (yaml.match(/needs:\s*\[shared-build,\s*typecheck-and-lint,\s*coverage-and-integration-gate,\s*browser-e2e,\s*cdk-synth\]/g) ?? []).length,
       2,
     );
-    const prPolicyYaml = fs.readFileSync(path.join(ROOT_DIR, '.github/workflows/pr-policy.yml'), 'utf8');
-    assert.match(prPolicyYaml, /^name:\s*PR Policy$/m);
-    assert.match(prPolicyYaml, /pr-quality-and-security-gate:\s*\n\s*name:\s*Checks/);
+    const fastGatesYaml = fs.readFileSync(path.join(ROOT_DIR, '.github/workflows/pr-fast-gates.yml'), 'utf8');
+    assert.match(fastGatesYaml, /^name:\s*PR Fast Gates$/m);
+    assert.match(fastGatesYaml, /pr-fast-gates:\s*\n\s*name:\s*PR Fast Gates/);
+    assert.match(fastGatesYaml, /check-changeset/);
+    assert.match(fastGatesYaml, /ticket-delivery/);
+    assert.match(fastGatesYaml, /rfc-score/);
   });
 
   it('documents duplication inventory, guardrails, fork-PR isolation, and rollback in docs/reference/shared-build-artifact-contract.md', () => {

@@ -24,5 +24,13 @@ describe('renderBuildOnceDeliveryWorkflow', () => {
     const yaml = renderBuildOnceDeliveryWorkflow({});
     assert.match(yaml, /contents: read/);
     assert.doesNotMatch(yaml, /deploy-firebase:/);
+    assert.match(yaml, /changes:\n    name: Detect Changes/);
+    assert.match(yaml, /docs-fast-path:\n    name: Docs Fast Path/);
+  });
+
+  it('omits docs fast path when docsFastPath is false', () => {
+    const yaml = renderBuildOnceDeliveryWorkflow({ docsFastPath: false });
+    assert.doesNotMatch(yaml, /docs-fast-path:/);
+    assert.doesNotMatch(yaml, /Detect Changes/);
   });
 });
