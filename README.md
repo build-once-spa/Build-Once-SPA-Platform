@@ -189,6 +189,8 @@ npm run dev:edge
 
 Open the local simulator endpoints in Chrome to test live subpath deep links and `version.json`: [Local Root Mount (127.0.0.1:4173)](http://127.0.0.1:4173/), [Bare Prefix Redirect (`302 -> /previews/pr-142/`)](http://127.0.0.1:4173/previews/pr-142), and [Subpath Deep Link (`/previews/pr-142/items/99`)](http://127.0.0.1:4173/previews/pr-142/items/99).
 
+> **VS Code / IDE TypeScript References:** Run `npm install` and `npm run build` to emit `packages/*/dist/*.d.ts`, then run **TypeScript: Restart TS Server** (`Cmd+Shift+P`) if the editor was opened beforehand.
+
 <details>
 <summary><b>More Local Commands: Preview Gating, Canary, Example Apps, CDK Synth & Publishing</b></summary>
 
