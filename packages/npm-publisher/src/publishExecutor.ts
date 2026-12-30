@@ -74,7 +74,7 @@ export const executePublishPlan = async (
         '--registry',
         plan.registry.registryUrl,
         '--tag',
-        plan.registry.tag,
+        entry.distTag ?? plan.registry.tag,
         '--access',
         plan.registry.access,
       ];
@@ -84,7 +84,7 @@ export const executePublishPlan = async (
       if (emitProvenance) args.push('--provenance');
       if (dryRun) args.push('--dry-run');
 
-      const staged = await stageManifestWithoutSourceCondition(entry.dir);
+      const staged = await stageManifestWithoutSourceCondition(entry.dir, entry.effectiveVersion);
       let execRes: CommandRunnerResult;
 
       try {

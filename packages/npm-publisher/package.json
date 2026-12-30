@@ -46,7 +46,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "build": "tsc",
-    "test": "node --test src/__tests__/*.test.ts"
+    "test": "node --test src/__tests__/*.test.ts src/**/__tests__/*.test.ts"
   },
   "engines": {
     "node": ">=22.18.0"

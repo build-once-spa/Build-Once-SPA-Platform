@@ -67,3 +67,23 @@ export {
   dispatchPublishCliCommand,
   type PublishCliResponse,
 } from './cli.ts';
+export type {
+  PrereleaseChannelSuffix,
+  PublishChannel,
+  PublishPolicyErrorCode,
+  PublishPolicyProfileInput,
+  PublishProfileMode,
+  ResolvedPublishPolicyProfile,
+  SignaturePolicyMode,
+} from './policy/types.ts';
+export {
+  PUBLISH_POLICY_SCHEMA_VERSION,
+  PublishPolicyError,
+  formatChannelVersion,
+  resolvePublishPolicyProfile,
+} from './policy/profile.ts';
+export {
+  compareSemver,
+  evaluateLatestTagProtection,
+  validateEntryAgainstPolicy,
+} from './policy/evaluator.ts';
