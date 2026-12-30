@@ -1,24 +1,57 @@
+export { dispatchGovernanceCli } from '@build-once-spa/governance/cli';
 export {
-  FALLBACK_RFC_MANIFEST,
+  expandSimpleGlob,
+  parseCoverageTotals,
+  runCoverageGate,
+} from '@build-once-spa/governance/coverage-gate';
+export type {
+  CoverageGateOptions,
+  CoverageGateReport,
+  ParsedCoverageTotals,
+} from '@build-once-spa/governance/coverage-gate';
+export {
   PR_COMMENT_MARKER,
   REQUIRED_PR_TEMPLATE_SECTIONS,
-  RFC_SCORE_COMMENT_MARKER,
   checkRepoQualityContract,
-  detectDependencyCycles,
-  dispatchGovernanceCli,
   evaluatePullRequest,
-  expandSimpleGlob,
   extractClosingTicketRefs,
+  renderPrPreviewComment,
+  validatePrTemplateContent,
+} from '@build-once-spa/governance/pr';
+export type {
+  PrChangedFileInput,
+  PrGateFinding,
+  PrGateInput,
+  PrGateReport,
+  PrTemplateValidationResult,
+  RenderPrCommentInput,
+  RepoQualityContractOptions,
+  RepoQualityContractResult,
+} from '@build-once-spa/governance/pr';
+export {
+  FALLBACK_RFC_MANIFEST,
+  RFC_SCORE_COMMENT_MARKER,
+  detectDependencyCycles,
   formatRfcScoreMarkdown,
   formatRfcScoreSarif,
   isFloatingGitRef,
   loadRfcManifest,
-  parseCoverageTotals,
-  renderPrPreviewComment,
-  runCoverageGate,
   runRfcScore,
-  validatePrTemplateContent,
-} from '@build-once-spa/governance';
+} from '@build-once-spa/governance/rfc';
+export type {
+  LoadedRfcManifest,
+  RfcBreakdownEntry,
+  RfcFetchLike,
+  RfcManifest,
+  RfcManifestThresholds,
+  RfcRuleEngine,
+  RfcRuleSpec,
+  RfcRuleTier,
+  RfcScoreFinding,
+  RfcScoreOptions,
+  RfcScoreReport,
+  RfcScoreStatus,
+} from '@build-once-spa/governance/rfc';
 export {
   CONFIG_FILE_CANDIDATES,
   DEFAULT_COVERAGE_THRESHOLDS,
@@ -49,32 +82,6 @@ export {
   resolveCurrentDeliveryState,
   syncParentIssue,
 } from '@build-once-spa/governance/tracker';
-export type {
-  CoverageGateOptions,
-  CoverageGateReport,
-  LoadedRfcManifest,
-  ParsedCoverageTotals,
-  PrChangedFileInput,
-  PrGateFinding,
-  PrGateInput,
-  PrGateReport,
-  PrTemplateValidationResult,
-  PullRequestRecord,
-  RenderPrCommentInput,
-  RepoQualityContractOptions,
-  RepoQualityContractResult,
-  RfcBreakdownEntry,
-  RfcFetchLike,
-  RfcManifest,
-  RfcManifestThresholds,
-  RfcRuleEngine,
-  RfcRuleSpec,
-  RfcRuleTier,
-  RfcScoreFinding,
-  RfcScoreOptions,
-  RfcScoreReport,
-  RfcScoreStatus,
-} from '@build-once-spa/governance';
 export type {
   ConventionalTitleConfig,
   CoverageConfig,
@@ -114,6 +121,7 @@ export type {
   IssueTrackerAdapter,
   OpenIssueRecord,
   ParentSyncResult,
+  PullRequestRecord,
   SubIssueNode,
   TrackerFetchLike,
 } from '@build-once-spa/governance/tracker';

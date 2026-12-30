@@ -1,4 +1,4 @@
-import { dispatchGovernanceCli } from '@build-once-spa/governance';
+import { dispatchGovernanceCli } from '@build-once-spa/governance/cli';
 import { createFailedResponse } from '../constants/responses.ts';
 import { checkQualityController } from '../controllers/checkQualityController.ts';
 import { configController } from '../controllers/configController.ts';

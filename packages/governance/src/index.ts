@@ -52,8 +52,6 @@ export type {
 } from './lint/index.ts';
 export { handleGovMcpMessage } from './mcp/govMcpServer.ts';
 export type { GovMcpDispatcher, JsonRpcRequest, JsonRpcResponse } from './mcp/govMcpServer.ts';
-export { createContinuousQuantizer, createUniformQuantizer } from '@build-once-spa/math/quantize';
-export type { ContinuousBand, ContinuousQuantizer, ContinuousQuantizerSpec } from '@build-once-spa/math/quantize';
 export { GOV_MCP_TASK_CLASSES, GOV_MCP_TOOLS, isGovMcpTaskClass, listGovMcpToolsForTaskClass, measureGovMcpSchemaBudget } from './mcp/govMcpTools.ts';
 export type { GovMcpTaskClass, GovMcpToolSchema } from './mcp/govMcpTools.ts';
 export { formatParallelReport, runParallelTasks, resolveParallelTasks } from './parallel/index.ts';

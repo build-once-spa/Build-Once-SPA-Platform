@@ -65,6 +65,26 @@
       "types": "./dist/metrics/index.d.ts",
       "import": "./dist/metrics/index.js"
     },
+    "./cli": {
+      "@openclient/source": "./src/cli/index.ts",
+      "types": "./dist/cli/index.d.ts",
+      "import": "./dist/cli/index.js"
+    },
+    "./coverage-gate": {
+      "@openclient/source": "./src/coverage-gate/index.ts",
+      "types": "./dist/coverage-gate/index.d.ts",
+      "import": "./dist/coverage-gate/index.js"
+    },
+    "./pr": {
+      "@openclient/source": "./src/pr/index.ts",
+      "types": "./dist/pr/index.d.ts",
+      "import": "./dist/pr/index.js"
+    },
+    "./rfc": {
+      "@openclient/source": "./src/rfc/index.ts",
+      "types": "./dist/rfc/index.d.ts",
+      "import": "./dist/rfc/index.js"
+    },
     "./package.json": "./package.json"
   },
   "imports": {

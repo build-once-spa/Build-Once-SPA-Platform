@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   compileBaseContextFromManifest,
-  resolveAgenticBaseContextDir,
   type RfcManifestInput,
-} from '#agentic/index';
+} from '@build-once-spa/governance/context';
+import { resolveAgenticBaseContextDir } from '#agentic/context/baseContext';
 import { createErr, createOk, getOptionalFlag } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 

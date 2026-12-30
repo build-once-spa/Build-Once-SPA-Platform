@@ -3,7 +3,7 @@ import {
   loadContextSources,
   type AiContextSettings,
   type ContextRuleTier,
-} from '#agentic/index';
+} from '@build-once-spa/governance/context';
 import { createErr, createOk, getOptionalFlag } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 
