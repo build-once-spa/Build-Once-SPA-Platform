@@ -7,11 +7,14 @@ import type { RepoMetricsCaptureReport } from '../repoMetricsModel.ts';
 describe('repoMetricsFormatter', () => {
   it('renders readable markdown tables for capture and diff reports', () => {
     const capture: RepoMetricsCaptureReport = {
-      schemaVersion: '1.0',
+      schemaVersion: '1.1',
       capturedAt: '2026-01-01T00:00:00.000Z',
+      toolVersion: '0.39.0',
+      captureCommand: 'metrics capture --root .',
       repos: [{
         repoName: 'demo-repo',
         rootDir: '/tmp/demo-repo',
+        repoCommitSha: 'deadbeef1234',
         topology: {
           workspacePackageCount: 1, maxWaveDepth: 1, avgWaveDepth: 1, dependencyEdges: 0,
           cycleCount: 0, workspaceCycleCount: 0, moduleCycleCount: 0, internalBarrelCount: 0,
@@ -36,6 +39,9 @@ describe('repoMetricsFormatter', () => {
 
     const capMd = formatCaptureReportMarkdown(capture);
     assert.match(capMd, /# Repository Metrics Capture Report/);
+    assert.match(capMd, /Tool:.*`v0\.39\.0`/);
+    assert.match(capMd, /Command:.*`metrics capture --root \.`/);
+    assert.match(capMd, /Commit SHA \| `deadbeef1234`/);
     assert.match(capMd, /demo-repo/);
     assert.match(capMd, /2\.0 KB \/ 1\.0 KB/);
     assert.match(capMd, /npm test/);

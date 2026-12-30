@@ -81,13 +81,15 @@ const writeOutFile = (cwd: string, relOrAbs: string, content: string): void => {
   fs.writeFileSync(full, content, 'utf8');
 };
 
-const isCaptureReport = (val: unknown): val is RepoMetricsCaptureReport =>
-  typeof val === 'object' &&
-  val !== null &&
-  !Array.isArray(val) &&
-  Reflect.get(val, 'schemaVersion') === '1.0' &&
-  typeof Reflect.get(val, 'capturedAt') === 'string' &&
-  Array.isArray(Reflect.get(val, 'repos'));
+const isCaptureReport = (val: unknown): val is RepoMetricsCaptureReport => {
+  if (typeof val !== 'object' || val === null || Array.isArray(val)) return false;
+  const schemaVersion = Reflect.get(val, 'schemaVersion');
+  return (
+    (schemaVersion === '1.0' || schemaVersion === '1.1') &&
+    typeof Reflect.get(val, 'capturedAt') === 'string' &&
+    Array.isArray(Reflect.get(val, 'repos'))
+  );
+};
 
 const readCaptureJson = (cwd: string, fileArg: string): RepoMetricsCaptureReport => {
   const full = path.resolve(cwd, fileArg);
@@ -119,7 +121,9 @@ export const executeMetricsCli = async (
       commands: parsed.commands,
       distDirs: parsed.distDirs,
       pack: parsed.pack,
+      captureCommand: `metrics ${rawArgs.join(' ')}`.trim(),
     });
+
     const md = formatCaptureReportMarkdown(report);
     if (parsed.jsonOut) writeOutFile(cwd, parsed.jsonOut, `${JSON.stringify(report, null, 2)}\n`);
     if (parsed.mdOut) writeOutFile(cwd, parsed.mdOut, `${md}\n`);

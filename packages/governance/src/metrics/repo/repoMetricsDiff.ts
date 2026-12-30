@@ -87,7 +87,7 @@ export const diffRepoMetrics = (
   });
 
   return {
-    schemaVersion: '1.0',
+    schemaVersion: '1.1',
     comparedAt: now().toISOString(),
     entries,
   };

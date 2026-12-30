@@ -53,12 +53,18 @@ describe('repoMetricsDiff', () => {
       repos: [makeSnap('alpha', 1000, 80, 500), makeSnap('legacy', 200, 50, 100)],
     };
     const after: RepoMetricsCaptureReport = {
-      schemaVersion: '1.0',
+      schemaVersion: '1.1',
       capturedAt: '2026-01-02T00:00:00.000Z',
-      repos: [makeSnap('alpha', 800, 100, 400), makeSnap('beta', 300, 100, 200)],
+      toolVersion: '0.39.0',
+      captureCommand: 'metrics capture',
+      repos: [
+        { ...makeSnap('alpha', 800, 100, 400), repoCommitSha: 'abc1234' },
+        { ...makeSnap('beta', 300, 100, 200), repoCommitSha: null },
+      ],
     };
 
     const diff = diffRepoMetrics(before, after, () => new Date('2026-01-02T01:00:00.000Z'));
+    assert.equal(diff.schemaVersion, '1.1');
     assert.equal(diff.comparedAt, '2026-01-02T01:00:00.000Z');
     assert.equal(diff.entries.length, 3);
 

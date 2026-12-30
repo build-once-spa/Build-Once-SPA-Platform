@@ -1,5 +1,5 @@
 /** Supported output schema version for deterministic governance metrics reports. */
-export type MetricsSchemaVersion = '1.0';
+export type MetricsSchemaVersion = '1.0' | '1.1';
 
 /** Options controlling topological graph extraction and SCC analysis. */
 export interface AnalyzeTopologyOptions {
