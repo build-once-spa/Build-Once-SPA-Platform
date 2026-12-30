@@ -4,6 +4,9 @@
   "description": "Score.dev-aligned WorkloadSpec schema, strict validator, #390 release-channel overlay merger, and immutable OCI digest policy implementing ContainerWorkloadPort.",
   "type": "module",
   "sideEffects": false,
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

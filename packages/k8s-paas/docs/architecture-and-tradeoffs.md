@@ -48,3 +48,12 @@ See [Deterministic Manifest Compiler](./manifest-compiler.md) for the full compa
 - **Namespace-per-PR + `ResourceQuota` + TTL Reaper vs. Shared Namespaces:** `buildEphemeralPrNamespaceBundle` provisions isolated `pr-<number>-<slug>` namespaces stamped with `pod-security.kubernetes.io/enforce: restricted`, `ResourceQuota`, `LimitRange`, and `build-once-spa.dev/expires-at` TTL annotations. `reapExpiredPrNamespaces` idempotently deletes expired PR namespaces while failing closed on protected, non-PR, or missing-TTL namespaces.
 
 See [SSA & Ephemeral PR Namespaces](./ssa-and-ephemeral-namespaces.md) for the full trade-off matrices and safety invariants.
+
+## 5. CI Verification Strategy: `kubeconform` + Ephemeral `kind` (`#561`)
+
+- **`kubeconform` + Ephemeral `kind` vs. Mock-Only vs. Live Cloud Cluster CI:** Mock-only unit tests run in ~1s but miss real `kube-apiserver` admission (`PodSecurity: restricted`, `ResourceQuota`, OpenAPI validation) and Gateway API controller reconciliation. Live cloud cluster CI (EKS/GKE) introduces cloud IAM/LB flakiness, cost, and orphaned-resource risk.
+- **Two-Stage Gate (Chosen):**
+  1. **Fast Schema Gate:** `kubeconform -strict -ignore-missing-schemas=false` validates compiled core K8s + Gateway API `HTTPRoute` manifests in ~30s.
+  2. **Ephemeral `kind` + Gateway API E2E:** Spins up a disposable `kind` cluster with Gateway API CRDs + Envoy Gateway, executes SSA push, verifies `HTTPRoute` acceptance and `reapExpiredPrNamespaces` cleanup, and dumps `pods`/`events`/`httproute` diagnostics on failure.
+
+See [CI Verification Strategy](./ci-verification-strategy.md) for the full pipeline diagram and comparison matrix.
