@@ -31,6 +31,7 @@ describe('tools/workspace-wave-planner', () => {
         '@build-once-spa/contracts',
         '@build-once-spa/create-app',
         '@build-once-spa/docs-tooling',
+        '@build-once-spa/k8s-paas',
         '@build-once-spa/math',
         '@build-once-spa/npm-publisher',
         '@build-once-spa/runtime-base-path',
@@ -48,7 +49,7 @@ describe('tools/workspace-wave-planner', () => {
 
     const typecheckWaves = planWorkspaceWaves(rootDir, 'typecheck:only');
     assert.equal(typecheckWaves.length, 1);
-    assert.equal(typecheckWaves[0]?.length, 25);
+    assert.equal(typecheckWaves[0]?.length, 26);
   });
 
   it('throws on circular workspace dependencies', () => {
