@@ -1,5 +1,6 @@
 import type { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import type { HandoffProbe, ManifestLoader } from '@build-once-spa/governance/context';
+import type { SemanticReviewerPort } from '../semanticReview/types.ts';
 import type { GhCommandRunner } from '../watch/types.ts';
 
 /** Parsed CLI flags map mapping `--flag` names to string values or boolean presence. */
@@ -12,6 +13,7 @@ export interface AgenticCliServices {
   readonly handoffProbe?: HandoffProbe;
   readonly now?: () => Date;
   readonly ghRunner?: GhCommandRunner;
+  readonly semanticReviewer?: SemanticReviewerPort;
 }
 
 /** Structured JSON payload emitted inside every agentic CLI response envelope. */
