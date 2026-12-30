@@ -5,6 +5,7 @@ import { handleCheckBundles } from '../governance/checkBundlesController.ts';
 import { handleCheckDeps } from '../governance/checkDepsController.ts';
 import { handleRenderChecklist } from '../governance/checklistController.ts';
 import { handleCheckQuality, handleCoverageGate, handleLint } from '../governance/governanceControllers.ts';
+import { handleInit } from '../governance/init/initController.ts';
 import { createMcpCommandHandler } from '../governance/mcpController.ts';
 import { buildMetricsAndGatesHandlers } from '../governance/metricsAndGatesController.ts';
 import { handleMetricsCommand } from '../governance/metricsController.ts';
@@ -36,6 +37,7 @@ export const buildGovernanceCommandHandlers = (
   return {
     help: async () => createGovSuccess('Usage', { usage: GOVERNANCE_CLI_USAGE }, 200, GOVERNANCE_CLI_USAGE),
     '--help': async () => createGovSuccess('Usage', { usage: GOVERNANCE_CLI_USAGE }, 200, GOVERNANCE_CLI_USAGE),
+    init: handleInit,
     lint: handleLint,
     'check-bundles': handleCheckBundles,
     'check-deps': handleCheckDeps,

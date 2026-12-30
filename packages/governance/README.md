@@ -2,168 +2,106 @@
 
 # `@build-once-spa/governance`
 
-**CI-agnostic engineering governance CLI & programmatic API: parameterized `.ts`/`.mjs`/`.json`/`package.json` config, composable presets, `v2.49` (`98` rules / `43` static mechanical) AST & structural linting, coverage scope floors, executable RFC scoring, provider-agnostic Changeset & TaskTracker ports, and tiered Delivery FSM v2.**
+**Deterministic Guardrails for AI-Assisted TypeScript Codebases**
+
+Zero-config drop-in CLI that catches structural rot—circular dependencies, wildcard barrel bloat, unguarded `any` casts, `function`-vs-arrow `this` bugs, and stale architecture docs—in under 60 seconds.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../../LICENSE)
 [![Node >= 22.18](https://img.shields.io/badge/Node-%3E%3D22.18-brightgreen.svg)](../../.nvmrc)
 
-**Jump to:** [**Quickstart →**](#quickstart) · [**Config & Contracts →**](#configuration--subsystem-contracts) · [**CLI Reference →**](#cli-commands-flags--env-vars) · [**Delivery FSM & Ports →**](#deterministic-5-state-ticket-delivery-lifecycle-fsm--provider-ports) · [**Full Config Schema →**](../../docs/reference/governance-config-contract.md) · [**Polyglot & BYO RFCs →**](../../docs/reference/governance-polyglot-and-byo-rfcs.md)
+[**60-Second Quickstart →**](#60-second-quickstart) · [**CLI Commands →**](#cli-commands) · [**8-Repo Empirical Baseline →**](#empirical-8-repo-baseline) · [**Adoption & Benchmarks Brief →**](./docs/oss-adoption-and-benchmarks.md)
 
 </div>
 
 ---
 
-## Problem Solved
+## Why `@build-once-spa/governance`?
 
-Copying 200+ lines of CI YAML, inline PR checks, and hardcoded lint allowlists across every repository creates silent policy drift (`20/21` PRs merging without auto-linked tickets) and high cross-repo maintenance overhead (`~180 eng-hrs/yr` at 30-repo scale).
+AI coding agents accelerate feature delivery, but they also accelerate structural rot:
+- **Circular package dependencies** that break incremental builds and tree-shaking
+- **Wildcard `export *` barrel bloat** that hides dead code and widens bundle graphs
+- **Unguarded `any` casts & non-null assertions** that silently defeat `strict` TypeScript
+- **Legacy `function` declarations** that introduce `this`-binding bugs in callbacks and hooks
+- **Drifting docs & unlinked PRs** that leave teams with no verifiable audit trail
 
-`@build-once-spa/governance` is **authored in maximum-strict TypeScript** with **0 runtime dependencies** (no SPA, browser, or cloud SDK coupling) and governs repositories across a continuous `[0, 1]` typing topology (**TypeScript, JavaScript, Python, C#/ASP.NET, C++**) plus external **SARIF 2.1.0** ingestion, provider-agnostic **GitHub/GitLab/local-git Changesets**, and **GitHub/Jira TaskTrackers**.
+Instead of adopting a heavy all-or-nothing framework, drop `@build-once-spa/governance` into any existing TypeScript repository in under 60 seconds.
 
 ---
 
-## Quickstart
+## 60-Second Quickstart
+
+Run directly via `npx` with zero boilerplate:
+
+```bash
+# 1. Inspect your repo and generate a portable build-once-spa.config.ts
+npx @build-once-spa/governance init
+
+# 2. Run AST & structural lint checks
+npx @build-once-spa/governance lint
+
+# 3. Check workspace package wave depth & dependency cycles
+npx @build-once-spa/governance check-deps
+```
+
+Or install as a dev dependency:
 
 ```bash
 npm install -D @build-once-spa/governance
-npx build-once-gov --help
+npx build-once-gov init
+npx build-once-gov lint --compact
 ```
 
-Create `build-once-spa.config.ts` at your repository root (or `.mjs`, `.json`, or `"buildOnceSpa"` inside `package.json`), or import lightweight subpaths (`@build-once-spa/governance/config`, `/context`, `/handoff`, `/parallel`, `/tracker`, `/lint`, `/changeset`, `/validators`, `/ui-gate`, `/metrics`) without loading the TypeScript AST linter:
-
-```ts
-import { defineGovernanceConfig } from '@build-once-spa/governance';
-
-export default defineGovernanceConfig({
-  presets: ['rfc-001', 'zero-framework'],
-  lint: { allowedCastFiles: ['domUtils.ts'] },
-  changesetPolicy: { conventionalTitle: true, diffSizeBudget: { warnLines: 450 } },
-  delivery: { verification: { floor: 'agentic' } },
-});
-```
+`init` detects your `package.json`, `tsconfig.json`, and workspace layout (`packages/` or `apps/`) and writes a minimal, non-blocking `build-once-spa.config.ts` with zero org-specific assumptions. You can also run `lint` and `check-deps` with no config file at all.
 
 ---
 
-## Configuration & Subsystem Contracts
+## CLI Commands
 
-Resolution precedence: **CLI flags > Env vars > `--config <path>` > root config (`build-once-spa.config.{ts,mjs,json}` / `package.json`) > `presets` > `extends` > `DEFAULT_GOVERNANCE_CONFIG`**.
+Every command accepts `--root <dir>` and `--config <path>`, returning structured JSON (or `--compact` / `--markdown` output) and deterministic exit codes (`0` pass, `1` / `422` policy violation, `2` / `400` usage error).
 
-| Top-Level Section | Default | Full Reference Contract |
+| Command | Purpose | Key Flags |
 | :--- | :--- | :--- |
-| `target` & `typingStrictness` | `typescript` / `browser-modern` / `1.0` | [`docs/reference/governance-polyglot-and-byo-rfcs.md`](../../docs/reference/governance-polyglot-and-byo-rfcs.md) |
-| `lint`, `coverage`, `rfcScore`, `presets`, `aiContext` | `80/75/80`, `bbcawodu/engineering-rfcs`, `['rfc-001']` | [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) |
-| `changesetPolicy` *(alias `prPolicy`, sunset `0.2.0`)* | Universal checklist, `300`/`750`-line cap, `2×N` visual gate | [`docs/reference/changeset-provider-port.md`](../../docs/reference/changeset-provider-port.md) |
-| `ticketSync` & 5-op `TaskTrackerAdapter` | GitHub Issues/Projects v2 & Jira Cloud REST v3 | [`docs/reference/task-tracker-provider-port.md`](../../docs/reference/task-tracker-provider-port.md) |
-| `ticketSync.projectBoard` parity policy | `projectIds`, `ownerLogins`, `statusMapping`, `backlogStatus`, `normalizeLegacyClosedIssues`, `enforceIssueState`, `parityMode: 'enforce'` | [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) |
-| `ticketSync.priorityScore` policy | `fieldName: 'Priority Score'`, `roiFieldName: 'ROI'`, `effortFieldName: 'Effort Points'`, `legacyFieldNames: ['Score']`, `decimals: 2`, `mode: 'enforce'`, `reportRankAdvisory: true` | [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) |
-| `delivery.verification` (`QA > dev > agentic`) | `floor: 'agentic'` (up to `'all'`/`'qa'` Gold Standard) | [`docs/explanation/tiered-verification-delivery-fsm.md`](../../docs/explanation/tiered-verification-delivery-fsm.md) |
-| `lint.placement` *(opt-in module placement)* | **1. Mode:** `'off'` (`'warn' \| 'enforce'`); **2. Metadata:** `lifecycle`, `environment`, `packages`; **3. Exemptions:** `multiUtilityPackages`, `exemptSubdirs`; **4. Checks:** `checkLifecycleBoundaries`, `checkDisconnectedIslands`, `checkDependencyGravity`; **5. Rules:** `RFC-001-DETERMINISTIC-MODULE-PLACEMENT`, `RFC-001-PLACEMENT-COHESION` | [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) |
+| `init` | Detect repo layout and emit portable `build-once-spa.config.ts` | `--root`, `--force`, `--dry-run`, `--json` |
+| `lint` | AST & structural lint (arrow-first ratchet, `any`/cast guards, empty dirs, placement) | `--root`, `--config`, `--strict-all`, `--compact` |
+| `check-deps` | Workspace topological wave depth, fan-in/fan-out, critical path, and cycle detection | `--packages-dir`, `--warn-depth`, `--max-depth`, `--mode`, `--json`, `--markdown` |
+| `metrics` | Capture repo topology, encapsulation, arrow-first purity, dist/tarball bytes, and `diff` | `capture --root <dir> --md`, `diff --before <a> --after <b>` |
+| `coverage-gate` | Enforce line/branch/function coverage floors and scope completeness | `--tests <globs>`, `--min-lines 80`, `--min-branches 75`, `--min-funcs 80` |
+| `rfc-score` | Score changes against executable RFC rules + optional SARIF 2.1.0 ingestion | `--rfc-source`, `--base`, `--sarif-in`, `--fail-under 85` |
+| `check-changeset` | Validate PR/MR/local-git titles, diff size budgets, and closing ticket refs | `--provider github-pr\|gitlab-mr\|local-git`, `--title`, `--body` |
+| `audit-publish-safety` | Scan tracked files for `.env`, keys, tokens, workstation paths, and forbidden terms | `--strict`, `--forbidden-terms`, `--format json\|markdown` |
+| `run-parallel` | Execute independent scripts/test files concurrently with `shell: false` | `--concurrency`, `--settle\|--fail-fast`, `--compact` |
+| `mcp` | Zero-dependency stdio JSON-RPC 2.0 MCP server (`<= 600` schema tokens) | `--task-class`, `--describe`, `--compact` |
 
 ---
 
-## CLI Commands, Flags & Env Vars
+## Empirical 8-Repo Baseline
 
-Every `build-once-gov <command>` accepts `--root <dir>` and `--config <path>`, returning structured JSON (or Markdown with `--format markdown`) and exiting `0` (`200`), or non-zero on `400` (usage/config), `404` (unknown command), or `422` (policy/gate violation).
+Captured with `build-once-gov metrics capture` across 8 TypeScript/JavaScript repositories (`2,211` total files scanned, schema `1.0`, `2026-12-28T22:51:20.302Z`):
 
-| Command | Key Flags | Defaults & Env Fallbacks |
-| :--- | :--- | :--- |
-| `lint` | `--root`, `--config`, `--no-frameworks`, `--strict-placement` | Merges `config.lint` (`siblingPaths`, `emptyDirs`, `strictHygiene`, `placement`, `structure` — incl. `v2.49` mirrored unit tests, `coverageScopeAudit`, `#` subpath imports, composition-root defaults, living docs/visuals sync, `HANDOFF.md` freshness, assign-at-start, clickable links & merge queues, opt-in `spaSrcTopology` SPA src layout/import enforcement, curated landing-README policy, and `dependencyDepth` workspace wave-depth/cycle checks); see [Mechanical vs. Non-Mechanical Boundary](../../docs/reference/governance-mechanical-checks.md). |
-| `check-deps` | `--root`, `--config`, `--packages-dir`, `--scope`, `--warn-depth`, `--max-depth`, `--mode`, `--exclude`, `--json`, `--markdown` | Analyzes workspace package topological wave depth, fan-in/fan-out, critical path, and dependency cycles (`422` / exit `1` on violations; see [Topology & Placement Contracts](../../docs/reference/topology-and-placement-contracts.md)). |
-| `metrics` | `capture [--root] [--repo ...] [--cmd] [--dist-dir] [--pack] [--json [file]] [--md [file]]`, `diff --before <file> --after <file> [--json [file]] [--md [file]]` | Generic arbitrary-repo metrics capture (topology, placement, encapsulation/arrow-first purity, dist raw/gzip & `npm pack` bytes, `package.json` completeness, timed `--cmd`) and Before vs. After Markdown/JSON diffs (`@build-once-spa/governance/metrics`; see [Repo Metrics Reference](../../docs/reference/repo-metrics.md)). |
-| `coverage-gate` | `--tests <csv>`, `--min-lines`, `--min-branches`, `--min-funcs`, `--include`, `--exclude` | Defaults to `config.coverage` (`80`/`75`/`80`); pairs with `lint.structure.coverageScopeAudit` (`coverageIncludes`, `coverageExcludes`, `coverageDocumentedExclusions`). |
-| `rfc-score` | `--rfc-source`, `--rfc-repo`, `--ref`, `--base`, `--all`, `--language`, `--runtime`, `--typing-strictness`, `--sarif-in`, `--fail-under`, `--warn-under`, `--warn-only`, `--ai-advisory`, `--format`, `--markdown-out`, `--sarif-out` | Defaults to `config.rfcScore`, `config.target`, and `config.typingStrictness`. |
-| `rfc-rules` | `<list\|resolve\|diff\|validate\|migration-map>`, `--rfc-source`, `--rfc-repo`, `--ref`, `--id`, `--from`, `--to`, `--check-references`, `--fail-on-references`, `--format json\|markdown` | Lists active/deprecated/aliased rule IDs, resolves legacy IDs, diffs manifest revisions, validates lifecycle/alias graphs and active references, and emits a deterministic migration map. |
-| `check-quality` | `--root`, `--config` | Verifies `changesetPolicy.templatePaths` contain all required template sections (and `repoScaffolds` drift when configured). |
-| `check-doc-budget` | `--root`, `--config`, `--max-words` | Enforces `docBudget` Markdown word ceilings (`2500` default) without custom shell loops. |
-| `repo` | `<sync\|check> [--dry-run] [--compact]` | Generates/verifies `.github/workflows/*.yml` and `.github/PULL_REQUEST_TEMPLATE.md` from `repoScaffolds` + `changesetPolicy`. |
-| `check-changeset` *(alias `check-pr`)* | `--provider github-pr\|gitlab-mr\|local-git`, `--repo`, `--pr`, `--project`, `--mr`, `--gitlab-url`, `--base`, `--title`, `--body`, `--body-file`, `--labels`, `--no-ticket-required` | Env: `PR_TITLE`, `PR_BODY`, `GITLAB_TOKEN`, `GOV_APP_ID`, `GOV_APP_PRIVATE_KEY`, `SYNC_TOKEN`, `GITHUB_TOKEN`. |
-| `render-checklist` | `--files <csv>`, `--base <git-ref>`, `--labels <csv>`, `--format markdown\|json` | Emits triggered context sections (`Merge Queue`, `Commands/Method`, `Progress/Checkpoints` when `changesetPolicy.conditionalPrBodySections` matches changed files/labels) plus the 4-item Universal Floor + triggered Context Extensions checklist. |
-| `sync-preview` | `--repo <o/r> --pr <n>` or `--project <g/r> --mr <iid>`, `--preview-url <url>`, `--sha <sha>`, `--manifest-url <url>`, `--subpaths <csv>`, `--retention-days <n>`, `--retention-mechanism <str>`, `--verified\|--failed`, `--no-update-body`, `--dry-run` | Upserts sticky `<!-- build-once-spa-preview-comment -->` comment and idempotently backfills `**Deployed Ephemeral Preview URL:**` into `## Testing Instructions` (`GOV_APP_ID` / `SYNC_TOKEN` / `GITHUB_TOKEN` / `GITLAB_TOKEN`). |
-| `sync-parent-issue` | `--repo <o/r> --issue <n>`, `--repos <o/r,...> [--reconcile-boards]`, `--project-ids <PVT_...>`, or `--work-item <PROJ-123>`, `--jira-url`, `--dry-run` | Computes deterministic aggregate parent Epic `delivery:*` status + ProjectV2 board sync across sub-items (supports direct Epic or child lookup, multi-repo board reconciliation, and cross-owner ProjectV2 IDs via `--project-ids` / `GOV_PROJECT_IDS`). |
-| `reconcile-ticket-status` | `--project-ids <PVT_...>`, `--owners <login,...>`, `--format json\|markdown`, `--dry-run` | Enforces single-source `delivery:*` label ↔ issue open/closed state ↔ ProjectV2 Status parity across configured boards; reads `ticketSync.projectBoard` policy (mapping, backlog, legacy normalization, issue-state enforcement, parity mode), flags > `GOV_PROJECT_IDS`/`GOV_PROJECT_OWNERS` > config > defaults, dry-run reports drift without mutations, exits `422` on unresolved drift in `enforce` mode. Closed issues referenced by a merged PR (`closedByPullRequestsReferences`) are repaired to `delivery:live-verified`/`Live Verified` and kept closed; closed active-label issues with no merged PR are reopened with an explanatory comment. |
-| `reconcile-priority-score` | `--project-ids <PVT_...>`, `--owners <login,...>`, `--format json\|markdown`, `--dry-run` | Ensures computed `Priority Score` (`ROI / Effort Points`, rounded) NUMBER field on configured boards (renaming legacy `Score` or creating it), backfills values from canonical ROI/Effort fields with cross-board projection, reports missing/invalid inputs without fabrication, and emits advisory default-order Rank drift; reads `ticketSync.priorityScore`, flags/env > config > defaults, exits `422` on unresolved drift in `enforce` mode. |
-| `board-upsert` | `--project-ids <PVT_...>`, `--owners <csv>`, `--repos <csv>`, `--exclude-repos <csv>`, `--include-archived`, `--states OPEN\|OPEN,CLOSED`, `--since <iso>`, `--initial-status <str>`, `--format json\|markdown`, `--dry-run` | Discovers repositories across configured owners (`bbcawodu,build-once-spa,openwebclient` default), scans paginated issues with rate-limit backoff, idempotently calls `addProjectV2ItemById` for missing cards with optional `Status: Backlog`, and emits structured metrics (`upsertIssuesToProjectBoards`). |
-| `ticket-create-validate` | `--input <json>` or `--repo <o/r> --title <str> --body <str> --labels <csv>`, `--floor all\|standard\|minimal\|off`, `--project-ids <csv>`, `--touched-repos <csv>`, `--project-override <csv>`, `--roi <n>`, `--effort-points <n>` | Enforces configurable ticket-creation field + ProjectV2 membership floor (`validateTicketCreation`, `DEFAULT_REPO_PROJECT_RULES`), computed `Priority Score = ROI / Effort Points`, unassigned-by-default (`RFC-001 §10.4`), and cross-project touch rollups. |
-| `audit-publish-safety` | `--root <dir>`, `--strict`, `--forbidden-terms <csv>`, `--allowlist <csv>`, `--format json\|markdown` | Deterministic clean-room publish-safety audit (`runPublishSafetyAudit`, `DETERMINISTIC_VALIDATORS_INVENTORY`) scanning tracked files for `.env`/`.DS_Store`/keys, tokens, workstation paths, and forbidden terms. |
-| `audit-ticket-drift` | `--repos <owner/repo,...>`, `--lookback-days <n>`, `--format json\|markdown` | Exits `422` when any `DriftAnomaly` is detected. |
-| `audit-repo-hygiene` | `--repos <owner/repo,...>`, `--format json\|markdown` | Verifies `delete_branch_on_merge=true`, default-branch `Protect main` rulesets (`PM-004`), and optional `repoHygiene.expectedHomepage(s)` / `forbiddenDescriptionTerms` GitHub About metadata checks. |
-| `ticket-delivery` | `--event <pr-opened\|pr-merged\|verification-failed\|fix-pr-opened\|live-verified>`, `--repo <o/r> (--issues <1,2> \| --from-commit <sha> \| --pending-prod)` or `--work-items <PROJ-123>`, `--resolve-closing-prs` (with `pr-merged` + one `--issues`), `--tier agentic\|dev\|qa`, `--stage pre-prod\|post-prod`, `--floor agentic\|dev\|qa\|all`, `--verifier <actor>`, `--sha`, `--live-url`, `--package`, `--reason`, `--dry-run` | Enforces 1-of-5 `delivery:*` label mutual exclusion, SHA-bound verification ledger, Projects v2 Status + `Verification` sync, and `0`-issue no-op exit `0`. `--resolve-closing-prs` resolves cross-repo `closedByPullRequestsReferences`, skips `not_planned`/unmerged/no-active-label cases, and applies the normal `pr-merged` transition. |
-| `setup-app-secrets` | `--app-id <id>`, `--orgs <csv>`, `--repos <csv>`, `--pem <path>`, `--vault`, `--cleanup-pem`, `--dry-run` | Configures org/repo GitHub App secrets (`GOV_APP_ID`, `GOV_APP_PRIVATE_KEY`); gated by `AGENTIC_KILL_SWITCH=1` (`409`). |
-| `mcp` | `--task-class <read-only-audit\|docs-only\|code-and-unit-test\|ui-surface\|cloud-iam-or-ci\|release-or-incident>`, `--describe`, `--compact` | Zero-dependency stdio JSON-RPC 2.0 MCP server (`<= 600` schema tokens, 2 read-only tools for code/audit classes, +`ticket_delivery` for release/CI classes gated by `AGENTIC_KILL_SWITCH=1`). |
-| `context` *(deprecated)* | `<init\|sync\|check\|handoff\|rule resolve <ID>>` | Deprecated alias for `@build-once-spa/agentic` (sunset `0.2.0`). |
+| Repository | Files Scanned | Workspace Packages (Max Depth) | Cycles | Undeclared Barrels | Arrow-First % |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `build-once-spa-platform` | 807 | 13 (`3`) | 0 | 56 | 52.41% |
+| `shared-browser-client-components` | 804 | 24 (`4`) | 0 | 102 | 55.09% |
+| `best-media-software-system-ever` | 194 | 0 (`0`) | 0 | 61 | 66.88% |
+| `bradley-awodu-portfolio` | 150 | 0 (`0`) | 0 | 47 | 55.81% |
+| `computer-science-guide` | 124 | 0 (`0`) | 0 | 22 | 32.44% |
+| `openclient-security-plane` | 89 | 0 (`0`) | 1 | 20 | 27.57% |
+| `ai-context` | 35 | 0 (`0`) | 0 | 4 | 50.36% |
+| `engineering-rfcs` | 8 | 0 (`0`) | 0 | 2 | 43.48% |
 
-> [!TIP]
-> **Delta-First `--compact` Mode & Uniform Kill Switch (`RFC-007`):** Pass `--compact` to `lint`, `rfc-score`, `check-changeset`, `check-pr`, `check-quality`, or `coverage-gate` for 1-line passing summaries and delta-only failures (`>= 10x` lower token burn). Setting `AGENTIC_KILL_SWITCH=1` returns `409 Kill Switch Active` on non-`--dry-run` `ticket-delivery`, `sync-parent-issue`, `setup-app-secrets`, and mutating MCP calls.
-
-### Handoff Artifact Gate & Portable Context Contracts (Offline, Deterministic)
-
-Pure validators (`validateHandoffArtifacts`, `HANDOFF_ARTIFACT_TEMPLATE`) live in governance; the single CLI surface is `build-once-agentic context handoff --check HANDOFF.md --require all|merge-queue|provenance` / `--template`.
-
-- **Artifact & PR-body gates:** `merge-queue` requires contiguous numbered linked targets, rationale, prerequisites, stop conditions, post-step verification, and release/publish PRs when published packages change (`no ordered merge queue required — <concrete rationale>` applies strictly to trivial single-target work). `provenance` requires `Commands/Method` + `Progress/Checkpoints` (`>= 2`). `changesetPolicy.conditionalPrBodySections` triggers those sections dynamically in `render-checklist` and `check-changeset`.
-- **Configurable `workLog` (`false | true | WorkLogConfig`):** Defaults to `{ enabled: true, verbosity: 'detailed', delimiter: '---', requireScriptLinks: true }`; `false` disables verbose template baseline while core provenance/merge-queue gates and the Pre-Execution Plan Step Summary stay active.
-- **Composable `aiContext` & `run-parallel`:** `aiContext.{extends,rules,bundle,duplicates,coverage,hooks,install}` and `context rule resolve <ID>` contracts live in [**Portable AI Context Contract →**](../../docs/reference/agentic-context-contract.md) and [**Rule-Symbol Registry & Resolver Architecture →**](./docs/context-rule-registry.md). `run-parallel` executes independent scripts/files with `shell: false`, `--concurrency`, `--settle`/`--fail-fast`, and `--compact`/`--json` (`0` pass, `1` task fail, `2` usage error).
+Across all 8 repositories, automated capture surfaced **314 undeclared barrels**, **1 hidden dependency cycle**, and arrow-first purity ranging from **27.57% to 66.88%**, giving teams concrete numbers to ratchet over time.
 
 ---
 
-## RFC Rule Lifecycle & Backwards-Compatible Migrations (`rfc-rules`)
+## Programmatic Subpath Exports
 
-Rule IDs are a public contract. Never reuse or recycle a retired ID. When a rule is merged, renamed, or retired:
+Import only what you need without loading the TypeScript AST parser:
 
-- Keep canonical active rules in `rules[]`; optional `lifecycle: 'deprecated'` rules carry `deprecation: { since, reason, owner, supersededBy?, reviewBy?, expiresAt? }`.
-- Record every retired ID in top-level `ruleAliases[]`: `{ id, canonicalId, since, retiredIn, reason, owner, reviewBy?, expiresAt? }`. Aliases point to one canonical active rule, are excluded from scoring denominators/weights, and never bypass `MUST` enforcement.
-- Keep historical tags, `CHANGELOG.md` entries, post-mortems, and immutable `docUrl` pins untouched. Pinned historical manifests remain self-contained; new alias metadata never rewrites old releases.
-- Preserve obligations when consolidating: a merged rule aggregates every retired obligation and keeps the strongest required tier. One-shot additive rules need no migration metadata.
+- `@build-once-spa/governance/config` — `loadGovernanceConfig`, `defineGovernanceConfig`, `GOVERNANCE_PRESETS`
+- `@build-once-spa/governance/lint` — `runRfcLint`, `analyzeWorkspaceDependencyDepth`
+- `@build-once-spa/governance/metrics` — repo metrics capture and before/after diffing
+- `@build-once-spa/governance/changeset` — GitHub, GitLab, and local-git changeset adapters
+- `@build-once-spa/governance/validators` — publish-safety audit and deterministic validator inventory
+- `@build-once-spa/governance/tracker` — GitHub Issues/Projects v2 and Jira Cloud adapters
 
-```bash
-# Inspect lifecycle state or resolve a retired ID (prints a bounded deprecation warning)
-npx build-once-gov rfc-rules list --rfc-source rules/rfc-manifest.json
-npx build-once-gov rfc-rules resolve --id RFC-001-OLD-RULE --ref v2.49
-
-# Validate alias graph, then warn on stale retired IDs in current docs/config (history is exempt)
-npx build-once-gov rfc-rules validate --rfc-source rules/rfc-manifest.json --check-references
-
-# Deterministic release diff and human-readable compatibility table
-npx build-once-gov rfc-rules diff --rfc-repo bbcawodu/engineering-rfcs --from v2.45 --to v2.49
-npx build-once-gov rfc-rules migration-map --rfc-repo bbcawodu/engineering-rfcs --ref v2.49 --format markdown
-```
-
-**Valid vs invalid:** Valid: old ID `R1` maps to canonical `R2` with owner/reason/expiry; `rfc-score` evaluates `R2` once. Invalid: `R1` remains in `rules[]` beside `R2`, an alias targets another alias or missing rule, a retired ID is reused for a new rule, or metadata lacks an owner/expiry. **Rollout order:** upgrade the governance reader/validator first, then publish a manifest that retires IDs; never mutate existing release tags.
-
----
-
-## Deterministic 5-State Ticket Delivery Lifecycle FSM & Provider Ports
-
-`computeDeliveryTransition` and `TaskTrackerAdapter` enforce **strictly 1 active `delivery:*` label** per work item (`delivery:in-progress` `#1d76db`, `delivery:merged-pending-prod` `#fbca04`, `delivery:verification-failed` `#d93f0b`, `delivery:remediating` `#e99695`, `delivery:live-verified` `#0e8a16`), automatically reopening on failure and closing only when the terminal gate and configured `delivery.verification.postProdFloor` pass.
-
-*Baseline: 10-engineer team, 40 PRs/week, `$125/hr`, conservative 8–15% post-merge/deploy drift rate.*
-
-| Dimension | Before (Close-on-Merge + Manual Kanban) | After (`ticket-delivery` 5-State FSM + Live Verify) | Measurable Delta |
-| :--- | :--- | :--- | :--- |
-| **Drift Detection Latency** | `2–48 hours` *(discovered by QA/users)* | `60–180 seconds` *(post-deploy `verify --browser`)* | **40x–960x faster detection** |
-| **False-"Done" Tickets** | `8–15%` closed while broken/stale | `0%` *(closed strictly on `live-verified` + floor)* | **Eliminates "Hallucinated Done"** |
-| **Manual Board Reconciliation** | `85–210 eng-hrs/yr` | `0` manual Kanban drags | **`$10.6K–$26.2K/yr` reclaimed** |
-
-- **Trade-offs & Where NOT to Adopt:** Adds ~60–180s post-deploy CI runtime and requires `issues: write`; skip for disposable solo prototypes without an automated post-deploy/publish probe.
-- **Multi-Org GitHub App Auth:** Register one GitHub App (`Issues: R/W`, `Pull requests: R`, zero code-write), store `GOV_APP_ID` + `GOV_APP_PRIVATE_KEY` via `setup-app-secrets`, and `createGitHubAppTokenProvider` mints cached 1-hour per-owner installation tokens (`SYNC_TOKEN` / `GITHUB_TOKEN` fallback).
-- **Provider-Agnostic Ports:** See [`docs/reference/changeset-provider-port.md`](../../docs/reference/changeset-provider-port.md) (`ChangesetAdapter`) and [`docs/reference/task-tracker-provider-port.md`](../../docs/reference/task-tracker-provider-port.md) (5-op `TaskTrackerAdapter` for GitHub & Jira Cloud; legacy `IssueTrackerAdapter` deprecated until `0.2.0`).
-
-## v2.62 Distinguished-Engineer Invariant Validators (`lint.invariants`)
-
-`runRfcLint` includes four mechanical AST/workspace validators (defaulting to `'warn'` for safe rollout and supporting `'error'` ratchet via `lint.invariants` or `--strict-invariants`):
-
-- `no-reflect-any-escape` (`RFC-001-NO-REFLECT-ANY-ESCAPE`): Flags `Reflect.get/set/construct` on object literals or DOM receivers, `: object` widening wrappers, and `customElements.define('sbc-*', ...)` missing `HTMLElementTagNameMap` (exempting `domGuards.ts` and `platform/`).
-- `workspace-dep-and-dir-hygiene` (`RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE`): Flags undeclared workspace `@scope/pkg` imports missing from `package.json` and `package.json`-less ghost `packages/<dir>` directories.
-- `no-synonym-aliases` (`RFC-001-NO-SYNONYM-ALIASES`): Flags pure identity `export type AppFoo = SharedFoo` synonyms and 1:1 pass-through wrappers in `apps/*/src/**`.
-- `exhaustive-typed-registries` (`RFC-001-EXHAUSTIVE-TYPED-REGISTRIES`): Flags `Partial<Record<...ViewId, ...>>` / `Record<string, ...>` route/component registries and unfrozen `*_EVENTS` / `*_TAGS` / `*_ROUTES` / `STORAGE_KEYS` maps.
-
----
-
-## Where to Go Next
-
-- [← Platform Monorepo Hub](../../README.md)
-- [`docs/reference/governance-config-contract.md`](../../docs/reference/governance-config-contract.md) — Full `GovernanceConfig` schema (`v2.49` `lint.structure`), `coverageScopeAudit` & preset expansions
-- [`docs/reference/agentic-context-contract.md`](../../docs/reference/agentic-context-contract.md) — Portable `aiContext`, `workLog`, and programmatic context engine contracts
-- [`docs/context-rule-registry.md`](./docs/context-rule-registry.md) — Rule-symbol registry schema, L0 digest rendering, resolver protocol, and `#260`/`#261` test pyramid
-- [`docs/reference/governance-polyglot-and-byo-rfcs.md`](../../docs/reference/governance-polyglot-and-byo-rfcs.md) — Polyglot `[0, 1]` typing topology, SARIF 2.1.0 & BYO RFC manifest contract
-- [`@build-once-spa/governance/ui-gate`](./docs/ui-verification-gate.md) — 4-tier CDP UI verification gate (`320px`/a11y boundaries, cross-feature matrix, CDP pointer drags, Light/Dark WCAG contrast)
-- [`@build-once-spa/deploy-cli`](../deploy-cli/README.md) — Immutable `version.json` stamping, static host adapters & live Chromium smoke verification
-- [`bbcawodu/engineering-rfcs`](https://github.com/bbcawodu/engineering-rfcs) — Executable RFC-001 through RFC-006 specifications
+See [`docs/oss-adoption-and-benchmarks.md`](./docs/oss-adoption-and-benchmarks.md) for the Show HN demo script and full benchmark breakdown.
