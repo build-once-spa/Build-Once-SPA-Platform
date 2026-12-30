@@ -17,7 +17,7 @@ Repo-agnostic baseline (`engineering-rfcs` normative). Modules hold detail.
 - **Parallel (`SHOULD`):** batch independent calls/checks; serialize shared state/Zone 1 (`RFC-006-PARALLEL-INDEPENDENT-EXECUTION`).
 
 ## Safety, gates & checkpoints
-- **Privacy (`MUST`):** no secrets, PII/legal, prior-employer code, `.env`, user paths (`RFC-004-PRIVACY-AND-NO-FABRICATION`).
+- **Privacy (`MUST`):** no secrets, PII, credentials, `.env`, user paths (`RFC-004-PRIVACY-AND-NO-FABRICATION`).
 - **Plan/Zone 1 (`MUST`):** ticket + `Closes` before PR; **ALL multi-step tasks/edits (incl. non-repo/desktop)** → plan + question → END TURN (zero-tool Q&A exempt); assign at start; fresh Zone 1 consent; stop at Zone 2 (`RFC-001-TICKET-FIRST-MANDATORY`, `RFC-004-PLAN-TICKET-GATE`, `RFC-004-EXPLICIT-ZONE1-CONSENT`).
 - **Checkpoints (`MUST`, `CORE-CHECKPOINT-GATE`):** ANY tool-using turn (incl. read-only investigation, audits, tickets; ONLY zero-tool exempt; 1 block/batch) emits `**Running:**` (exact command/script path), `**Why:**` (approach/reasoning), `**Next:**` before acting; milestones emit `---`-delimited `Checkpoint #` (+`**Result/evidence:**` per-command outputs); flush-left links; merge queues (`RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY`, `RFC-004-CHECKPOINT-GATE`).
 - **Docs/L0 (`SHOULD`/`MUST`):** bounded docs/PRs, `<=16,384` B L0, single-source adapters (`RFC-006-CONTEXT-BUDGET`, `RFC-006-SINGLE-SOURCE-ADAPTERS`).
