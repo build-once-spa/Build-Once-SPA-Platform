@@ -160,6 +160,9 @@ Binary: `build-once-spa-publish <command> [flags]`. Process exits `0` when `resp
 | :--- | :--- | :--- |
 | `plan` | `--packages-dir <dir>` *(default `.`)*, `--registry <url>`, `--scope <@scope>`, `--tag <dist-tag>`, `--profile <release\|prerelease>`, `--channel <dev\|stg\|prd>`, `--prerelease-id <id>`, `--force-latest`, `--require-signature`, `--access <public\|restricted>`, `--auth-token-env <NAME>`, `--provenance`, `--skip-registry-check` | `200` (`PUBLISH_PLAN_READY`), `422` (`PUBLISH_PLAN_INVALID` / policy error code) |
 | `publish` | Same flags as `plan`, plus `--dry-run` | `200` (`PUBLISH_COMPLETED`), `500` (`PUBLISH_FAILED`) |
+| `boundary-lint` | `--packages-dir <dir>` *(default `.`)*, `--no-tarball`, `--allow-source-maps`, `--cache <dir>` | `200` (`BOUNDARY_LINT_PASSED`), `422` (`BOUNDARY_LINT_FAILED`) |
+| `api-diff` | `--before <dts>`, `--after <dts>`, `--package-name <name>`, `--fail-on-breaking` | `200` (`API_SURFACE_DIFF`), `422` (`API_SURFACE_BREAKING`), `400` (`INVALID_CLI_ARGS`) |
+| `check-semver` | `--before <dts>`, `--after <dts>`, `--base-version <semver>`, `--proposed-version <semver>`, `--package-dir <dir>`, `--waiver <reason>` | `200` (`SEMVER_COMPLIANCE_PASSED`), `422` (`SEMVER_COMPLIANCE_FAILED`), `400` (`INVALID_CLI_ARGS`) |
 | `render-npmrc` | `--registry <url>`, `--scope <@scope>`, `--auth-token-env <NAME>` | `200` (`NPMRC_RENDERED`, outputs raw `.npmrc` text) |
 | `help` / `--help` | *(none)* | `200` (`CLI_HELP`, outputs usage text); unknown command → `400` (`UNKNOWN_COMMAND`, exit `1`) |
 
@@ -202,6 +205,7 @@ jobs:
 
 ## Where to Go Next
 
+- [API Surface Diffing & SemVer Compliance (`docs/api-surface-diffing.md`) →](./docs/api-surface-diffing.md)
 - [Package Walkthrough (`DEMO.md`) →](./DEMO.md)
 - [`@build-once-spa/cdk-spa-preview`](../cdk-spa-preview/README.md#codeartifactregistryconstructprops) — IaC-managed private AWS CodeArtifact registry construct
 - [`@build-once-spa/governance`](../governance/README.md) — Publish-safety secret scanning & PR policies
