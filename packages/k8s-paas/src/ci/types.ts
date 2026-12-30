@@ -1,3 +1,4 @@
+/** Options for building a deterministic CI smoke `WorkloadSpec` and PR namespace fixture. */
 export type FixtureWorkloadOptions = {
   readonly workloadName?: string;
   readonly namespace?: string;
@@ -11,6 +12,7 @@ export type FixtureWorkloadOptions = {
   readonly host?: string;
 };
 
+/** Compiled YAML strings and metadata emitted for CI schema and `kind` E2E verification. */
 export type EmittedFixtureBundle = {
   readonly workloadManifestsYaml: string;
   readonly prNamespaceYaml: string;
@@ -22,6 +24,7 @@ export type EmittedFixtureBundle = {
   readonly prNamespaceName: string;
 };
 
+/** File paths and bundle metadata produced by writing CI fixtures to disk. */
 export type WrittenFixtureFiles = {
   readonly combinedPath: string;
   readonly workloadPath: string;
@@ -29,6 +32,7 @@ export type WrittenFixtureFiles = {
   readonly bundle: EmittedFixtureBundle;
 };
 
+/** Command invocation descriptor passed to an injectable `CiCommandRunner`. */
 export type CiCommandRequest = {
   readonly command: string;
   readonly args: readonly string[];
@@ -36,14 +40,17 @@ export type CiCommandRequest = {
   readonly cwd?: string;
 };
 
+/** Captured exit code and output streams returned by a `CiCommandRunner`. */
 export type CiCommandResult = {
   readonly exitCode: number;
   readonly stdout: string;
   readonly stderr: string;
 };
 
+/** Injectable command execution port for `kubeconform` and `kubectl` CI runners. */
 export type CiCommandRunner = (request: CiCommandRequest) => Promise<CiCommandResult>;
 
+/** Configuration options for running strict `kubeconform` schema validation. */
 export type KubeconformRunnerOptions = {
   readonly manifestPath: string;
   readonly runner?: CiCommandRunner;
@@ -54,6 +61,7 @@ export type KubeconformRunnerOptions = {
   readonly summary?: boolean;
 };
 
+/** Structured validation outcome returned by `runKubeconform`. */
 export type KubeconformValidationResult = {
   readonly valid: boolean;
   readonly exitCode: number;
@@ -64,6 +72,7 @@ export type KubeconformValidationResult = {
   readonly schemaLocations: readonly string[];
 };
 
+/** Options for collecting `kubectl` failure diagnostics in an E2E namespace. */
 export type DiagnosticCollectionOptions = {
   readonly namespace: string;
   readonly runner?: CiCommandRunner;
@@ -71,6 +80,7 @@ export type DiagnosticCollectionOptions = {
   readonly now?: Date | string;
 };
 
+/** Single `kubectl` diagnostic probe output section. */
 export type DiagnosticSection = {
   readonly title: string;
   readonly command: string;
@@ -78,6 +88,7 @@ export type DiagnosticSection = {
   readonly output: string;
 };
 
+/** Aggregated Kubernetes E2E failure diagnostic report and formatted log output. */
 export type K8sFailureDiagnostics = {
   readonly namespace: string;
   readonly collectedAt: string;

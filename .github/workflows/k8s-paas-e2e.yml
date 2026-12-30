@@ -63,9 +63,8 @@ jobs:
         with:
           cluster_name: k8s-paas-e2e
           wait: 120s
-      - name: Install Gateway API CRDs and Envoy Gateway controller
+      - name: Install Envoy Gateway controller and Gateway API CRDs
         run: |
-          kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.1/standard-install.yaml
           helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.2.4 -n envoy-gateway-system --create-namespace --wait
           kubectl create namespace gateway-system --dry-run=client -o yaml | kubectl apply -f -
           cat <<'EOF' | kubectl apply --server-side -f -

@@ -22,6 +22,7 @@ export const parseCiCliArgs = (argv: readonly string[]): ParsedCiCliCommand => {
   if (subcommand === 'emit') {
     const outDir = readFlag(rest, '--out');
     if (!outDir) throw new Error('Missing required --out <dir> flag for emit subcommand.');
+
     const prRaw = readFlag(rest, '--pr');
     const ttlRaw = readFlag(rest, '--ttl');
     const slug = readFlag(rest, '--slug');
