@@ -85,6 +85,16 @@
       "types": "./dist/rfc/index.d.ts",
       "import": "./dist/rfc/index.js"
     },
+    "./vcs": {
+      "@openclient/source": "./src/vcs/index.ts",
+      "types": "./dist/vcs/index.d.ts",
+      "import": "./dist/vcs/index.js"
+    },
+    "./pipeline": {
+      "@openclient/source": "./src/pipeline/index.ts",
+      "types": "./dist/pipeline/index.d.ts",
+      "import": "./dist/pipeline/index.js"
+    },
     "./package.json": "./package.json"
   },
   "imports": {
@@ -182,6 +192,16 @@
       "@openclient/source": "./src/workspace/*.ts",
       "types": "./dist/workspace/*.d.ts",
       "default": "./dist/workspace/*.js"
+    },
+    "#vcs/*.ts": {
+      "@openclient/source": "./src/vcs/*.ts",
+      "types": "./dist/vcs/*.d.ts",
+      "default": "./dist/vcs/*.js"
+    },
+    "#pipeline/*.ts": {
+      "@openclient/source": "./src/pipeline/*.ts",
+      "types": "./dist/pipeline/*.d.ts",
+      "default": "./dist/pipeline/*.js"
     }
   },
   "files": [

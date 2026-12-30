@@ -137,3 +137,10 @@ export { detectExternalRepoProfile, renderPortableGovernanceConfig, runInitQuick
 export type { DetectedRepoProfile, InitQuickstartOptions, InitQuickstartResult } from './initQuickstart.ts';
 export { runPublishSafetyAudit, DETERMINISTIC_VALIDATORS_INVENTORY, listDeterministicValidators } from './validators/index.ts';
 export type { DeterministicValidatorCategory, DeterministicValidatorEntry, PublishSafetyAuditOptions, PublishSafetyAuditReport, PublishSafetyFinding } from './validators/index.ts';
+export { createGitVcsAdapter, type GitVcsRunner } from './vcs/gitVcsAdapter.ts';
+export { createInMemoryVcsAdapter, type InMemoryVcsState } from './vcs/inMemoryVcsAdapter.ts';
+export type { VcsKind, VcsPort } from './vcs/types.ts';
+export { checkOfflineLockfileParity } from './pipeline/lockfileParity.ts';
+export { computePipelineHash, createDefaultPipelineSpec } from './pipeline/pipelineSpec.ts';
+export { VERIFIED_TREE_STAMP_REL_PATH, readVerifiedTreeStamp, verifyTreeStamp, writeVerifiedTreeStamp } from './pipeline/verifiedTreeStamp.ts';
+export type { LockfileParityFinding, LockfileParityReport, PipelineSpec, PipelineStageKind, PipelineStepSpec, VerifiedTreeCheckResult, VerifiedTreeStamp } from './pipeline/types.ts';
