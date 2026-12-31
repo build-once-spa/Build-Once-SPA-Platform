@@ -1,5 +1,8 @@
+import path from 'node:path';
 import { loadRfcManifest } from '#rfc/rfcManifestLoader.ts';
 import { resolveRfcRuleId } from '#rfc/rfcRuleLifecycle.ts';
+import { resolveRuleExamples } from '#rfc/score/rfcExamplesResolver.ts';
+import type { RfcFetchLike } from '#rfc/types/score.ts';
 import type { ManifestLoader } from '../contextPins.ts';
 import { loadContextSources } from '../contextSource.ts';
 import type { AiContextSettings } from '../types.ts';
@@ -20,10 +23,12 @@ export interface ContextRuleResolveRequest {
   readonly rfcScoreRef: string;
   readonly requestedId: string;
   readonly compact?: boolean;
+  readonly examples?: boolean;
   readonly loadManifest?: ManifestLoader;
+  readonly fetchImpl?: RfcFetchLike;
 }
 
-const resolveRegistryRule = (input: ContextRuleResolveRequest): ContextRuleResolveOutcome => {
+const resolveRegistryRule = async (input: ContextRuleResolveRequest): Promise<ContextRuleResolveOutcome> => {
   const rules = input.settings.rules;
   if (rules.registryPath === undefined && (rules.extends?.length ?? 0) === 0 && (rules.patches?.length ?? 0) === 0) {
     return buildRuleResolveFailure(400, 2, 'No aiContext.rules.registryPath or extends configured; register a rule registry or resolve an RFC-* manifest id.');
@@ -55,6 +60,18 @@ const resolveRegistryRule = (input: ContextRuleResolveRequest): ContextRuleResol
   const warning = byAlias === undefined
     ? undefined
     : `Rule alias "${input.requestedId}" resolves to canonical rule "${record.id}".`;
+  const manifestSource = input.settings.rfc.manifestPath === undefined
+    ? undefined
+    : path.resolve(input.rootDir, input.settings.rfc.manifestPath);
+  const examples = input.examples
+    ? await resolveRuleExamples(record.examplesRef, record.id, {
+        rootDir: input.rootDir,
+        rfcRef: input.settings.rfc.ref ?? input.rfcScoreRef,
+        ...(manifestSource === undefined ? {} : { manifestSource }),
+        ...(input.fetchImpl === undefined ? {} : { fetchImpl: input.fetchImpl }),
+      })
+    : undefined;
+
   return buildRuleResolveSuccess(
     input.requestedId,
     record.id,
@@ -64,6 +81,7 @@ const resolveRegistryRule = (input: ContextRuleResolveRequest): ContextRuleResol
     text,
     warning,
     Boolean(input.compact),
+    examples,
   );
 };
 
@@ -86,6 +104,15 @@ const resolveManifestRule = async (input: ContextRuleResolveRequest): Promise<Co
   if (rule === undefined) return buildRuleResolveFailure(422, 1, `Resolved RFC rule "${resolution.canonicalId}" is missing from the manifest.`);
 
   const text = `${rule.title}\n\n${rule.rubric}\n\nWhy: ${rule.why}\nFix: ${rule.fixSuggestion}`;
+  const examples = input.examples
+    ? await resolveRuleExamples(rule.examplesRef, rule.id, {
+        rootDir: input.rootDir,
+        manifestSource: loaded.source,
+        manifestSourceMode: loaded.sourceMode,
+        rfcRef: input.settings.rfc.ref ?? input.rfcScoreRef,
+        ...(input.fetchImpl === undefined ? {} : { fetchImpl: input.fetchImpl }),
+      })
+    : undefined;
   return buildRuleResolveSuccess(
     input.requestedId,
     rule.id,
@@ -95,6 +122,7 @@ const resolveManifestRule = async (input: ContextRuleResolveRequest): Promise<Co
     text,
     resolution.warning,
     Boolean(input.compact),
+    examples,
   );
 };
 

@@ -31,6 +31,7 @@ export interface RfcRuleSpec {
   readonly rubric?: string;
   readonly why: string;
   readonly fixSuggestion: string;
+  readonly examplesRef?: string;
   readonly lifecycle?: RfcRuleLifecycle;
   readonly deprecation?: RfcRuleDeprecation;
 }
@@ -69,6 +70,7 @@ export interface RfcScoreFinding {
   readonly fixSuggestion: string;
   readonly docUrl: string;
   readonly penalty: number;
+  readonly exampleRemediation?: { readonly examplesRef: string; readonly badSnippet?: string; readonly goodSnippet?: string };
 }
 
 /** Aggregated compliance metrics grouped by RFC identifier (e.g. `RFC-001`). */
@@ -79,8 +81,6 @@ export interface RfcBreakdownEntry {
   readonly shouldFindings: number;
   readonly penalty: number;
 }
-
-/** Minimal HTTP fetch signature injected for remote manifest and advisory calls. */
 export type RfcFetchLike = (
   url: string,
   init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal },

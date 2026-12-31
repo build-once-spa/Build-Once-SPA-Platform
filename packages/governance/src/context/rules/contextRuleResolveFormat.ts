@@ -1,3 +1,4 @@
+import type { ResolvedRuleExamples } from '#rfc/score/rfcExamplesResolver.ts';
 import type { RfcRuleSpec } from '#rfc/types/score.ts';
 import type { ContextRuleRecord } from '../types.ts';
 
@@ -15,6 +16,7 @@ export interface ContextRuleResolveOutcome {
     readonly rule: ContextRuleRecord | RfcRuleSpec;
     readonly text: string;
     readonly warning?: string;
+    readonly examples?: ResolvedRuleExamples;
   };
 }
 
@@ -27,6 +29,19 @@ export const buildRuleResolveFailure = (
   return { ok: false, statusCode, exitCode, message };
 };
 
+const formatExamplesText = (examples: ResolvedRuleExamples, compact: boolean): string => {
+  if (compact) {
+    return examples.ok
+      ? `\nExamples: ${examples.examplesRef} (${examples.source})`
+      : `\nExamples: unavailable (${examples.reason})`;
+  }
+  if (examples.ok) {
+    return `\n\nExamples (${examples.examplesRef}):\n${examples.rawSection}`;
+  }
+  const refLabel = examples.examplesRef ? ` (${examples.examplesRef})` : '';
+  return `\n\nExamples${refLabel}: unavailable — ${examples.message}`;
+};
+
 /** Builds a formatted `ContextRuleResolveOutcome` for a resolved registry or manifest rule. */
 export const buildRuleResolveSuccess = (
   requestedId: string,
@@ -37,11 +52,13 @@ export const buildRuleResolveSuccess = (
   text: string,
   warning: string | undefined,
   compact: boolean,
+  examples?: ResolvedRuleExamples,
 ): ContextRuleResolveOutcome => {
   const alias = requestedId === canonicalId ? '' : ` -> ${canonicalId}`;
-  const rawText = compact
+  const baseText = compact
     ? `RESOLVED ${requestedId}${alias} (${source}; ${location}) — ${rule.title}`
     : `Resolved ${requestedId}${alias} (${source}; ${location})${warning ? `\nWarning: ${warning}` : ''}\n---\n${text}`;
+  const rawText = examples === undefined ? baseText : `${baseText}${formatExamplesText(examples, compact)}`;
 
   return {
     ok: true,
@@ -49,7 +66,15 @@ export const buildRuleResolveSuccess = (
     exitCode: 0,
     message: `Resolved rule "${requestedId}"`,
     rawText,
-    data: { requestedId, canonicalId, source, rule, text, ...(warning === undefined ? {} : { warning }) },
+    data: {
+      requestedId,
+      canonicalId,
+      source,
+      rule,
+      text,
+      ...(warning === undefined ? {} : { warning }),
+      ...(examples === undefined ? {} : { examples }),
+    },
   };
 };
 

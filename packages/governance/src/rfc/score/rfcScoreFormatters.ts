@@ -45,6 +45,12 @@ export const formatRfcScoreMarkdown = (report: RfcScoreReport): string => {
       `  - **Issue:** ${f.message}`,
       `  - **Why:** ${f.why}`,
       `  - **Suggested fix:** ${f.fixSuggestion}`,
+      ...(f.exampleRemediation?.badSnippet
+        ? ['  - **Counter-Example (Bad):**', ...f.exampleRemediation.badSnippet.split('\n').map((l) => `    ${l}`)]
+        : []),
+      ...(f.exampleRemediation?.goodSnippet
+        ? ['  - **Example (Good):**', ...f.exampleRemediation.goodSnippet.split('\n').map((l) => `    ${l}`)]
+        : []),
       `  - **Spec:** ${f.docUrl}`,
     );
   }

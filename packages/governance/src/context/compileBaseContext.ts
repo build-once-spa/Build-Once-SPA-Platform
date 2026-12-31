@@ -21,6 +21,7 @@ export interface RfcManifestRuleInput {
   readonly baseContextModule?: string;
   readonly cues?: readonly string[];
   readonly aliases?: readonly string[];
+  readonly examplesRef?: string;
   readonly deprecated?: boolean;
 }
 
@@ -73,6 +74,7 @@ export const compileBaseContextFromManifest = (options: CompileBaseContextOption
       module: resolveBaseModuleForRule(rule.rfc, rule.baseContextModule),
       anchor: rule.id,
       ...(rule.aliases && rule.aliases.length > 0 ? { aliases: [...rule.aliases] } : {}),
+      ...(rule.examplesRef ? { examplesRef: rule.examplesRef } : {}),
       ...(rule.why ? { why: rule.why } : {}),
       ...(rule.fixSuggestion ? { fixSuggestion: rule.fixSuggestion } : {}),
     }))

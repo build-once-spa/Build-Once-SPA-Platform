@@ -14,6 +14,8 @@ import {
 import { validateRfcRuleLifecycle } from '../rfcRuleLifecycle.ts';
 import type { RfcRuleSpec, RfcScoreFinding, RfcScoreOptions, RfcScoreReport, RfcScoreStatus } from '../types/score.ts';
 import { runRfcAiAdvisory } from './rfcAiAdvisory.ts';
+import { attachExampleRemediations } from './rfcExamplesRemediation.ts';
+import { buildExamplesContext } from './rfcExamplesResolver.ts';
 import {
   buildRfcBreakdown,
   computeDeterministicPenalty,
@@ -97,14 +99,17 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
   const polyglotAndSarif = evaluatePolyglotAndSarifFindings(targetFiles, options, warnOnly);
   findings.push(...polyglotAndSarif.findings);
 
-  const advisory = await runRfcAiAdvisory(manifest.rules, targetFiles, options);
+  const examplesCtx = buildExamplesContext(options, loaded);
+  const advisory = await runRfcAiAdvisory(manifest.rules, targetFiles, options, examplesCtx);
   findings.push(...advisory.findings);
 
   const rulesById = new Map(manifest.rules.map((r) => [r.id, r]));
-  const totalPenalty = computeDeterministicPenalty(findings, rulesById);
+  const enrichedFindings = await attachExampleRemediations(findings, rulesById, examplesCtx);
+  const totalPenalty = computeDeterministicPenalty(enrichedFindings, rulesById);
   const score = Math.max(0, 100 - totalPenalty);
-  const mustFindings = findings.filter((f) => f.tier === 'MUST' && f.engine !== 'semantic').length;
-  const shouldFindings = findings.filter((f) => f.tier !== 'MUST' && f.engine !== 'semantic').length;
+
+  const mustFindings = enrichedFindings.filter((f) => f.tier === 'MUST' && f.engine !== 'semantic').length;
+  const shouldFindings = enrichedFindings.filter((f) => f.tier !== 'MUST' && f.engine !== 'semantic').length;
   const advisoryFindings = advisory.findings.length;
 
   let status: RfcScoreStatus = 'pass';
@@ -130,7 +135,7 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
     filesEvaluated: targetFiles.length, mechanicalRulesTotal, semanticRulesTotal,
     mustFindings, shouldFindings, advisoryFindings,
     ...(advisory.note === undefined ? {} : { advisoryNote: advisory.note }),
-    breakdown: buildRfcBreakdown(manifest.rules, findings), findings,
+    breakdown: buildRfcBreakdown(manifest.rules, enrichedFindings), findings: enrichedFindings,
   };
 
   writeRfcScoreArtifacts(report, options);

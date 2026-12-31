@@ -58,7 +58,7 @@ export const handleAgenticContext = async (event: AgenticCliEvent): Promise<Agen
       }
       const requestedId = event.args?.[2] ?? getOptionalFlag(event.flags, 'id');
       if (action !== 'resolve' || !requestedId) {
-        return createErr('Usage: build-once-agentic context rule <resolve <ID>|list [--cue <CUE>] [--tier <MUST|SHOULD>]> [--root <dir>] [--config <path>] [--compact] [--json]', 400, 2);
+        return createErr('Usage: build-once-agentic context rule <resolve <ID>|list [--cue <CUE>] [--tier <MUST|SHOULD>]> [--root <dir>] [--config <path>] [--examples] [--compact] [--json]', 400, 2);
       }
 
       const outcome = await resolveContextRule({
@@ -67,6 +67,7 @@ export const handleAgenticContext = async (event: AgenticCliEvent): Promise<Agen
         rfcScoreRef: loaded.config.rfcScore.rfcRef,
         requestedId,
         compact: Boolean(event.flags['compact']),
+        examples: Boolean(event.flags['examples']),
         ...(event.services.contextManifestLoader !== undefined
           ? { loadManifest: event.services.contextManifestLoader }
           : {}),
