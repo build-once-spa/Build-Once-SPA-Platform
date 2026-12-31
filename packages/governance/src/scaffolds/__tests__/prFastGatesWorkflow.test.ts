@@ -21,6 +21,10 @@ describe('renderPrFastGatesWorkflow', () => {
     assert.equal((yaml.match(/npm ci/g) ?? []).length, 1);
     assert.match(yaml, /check-changeset/);
     assert.match(yaml, /ticket-delivery/);
+    assert.match(yaml, /id: pr_tickets\n\s+if:[\s\S]*github\.event\.action == 'edited'[\s\S]*continue-on-error: true/);
+    assert.match(yaml, /PR Tickets — Surface non-blocking sync warning\n\s+if: \$\{\{ steps\.pr_tickets\.outcome == 'failure' \}\}/);
+    assert.match(yaml, /::warning title=PR ticket delivery sync failed \(non-blocking\)::/);
+    assert.match(yaml, /GITHUB_STEP_SUMMARY/);
     assert.match(yaml, /rfc-score/);
     assert.match(yaml, /upload-sarif@v3/);
     assert.match(yaml, /--config build-once-spa\.config\.ts/);

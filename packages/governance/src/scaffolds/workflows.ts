@@ -129,7 +129,7 @@ export const renderTicketSyncWorkflow = (cfg: RepoTicketSyncScaffoldConfig): str
     '  issues:',
     '    types: [closed, reopened]',
     '  pull_request:',
-    '    types: [opened, reopened, closed]',
+    '    types: [opened, reopened, edited, closed]',
     '  workflow_dispatch:',
     '    inputs:',
     '      issue_number:',
