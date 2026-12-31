@@ -1,3 +1,4 @@
+export { AUTHOR_RFC_SOURCE_CONFIG, AUTHOR_SIBLING_REPOS, AUTHOR_UI_DEPENDENCY_PATTERNS } from './defaults/authorOrgDefaults.ts';
 export { DEFAULT_CHANGESET_POLICY, DEFAULT_PR_POLICY } from './defaults/changesetDefaults.ts';
 export {
   DEFAULT_GRANULAR_IMPORTS_CONFIG,
@@ -29,14 +30,12 @@ export {
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
   DEFAULT_STRICT_HYGIENE_CONFIG, DEFAULT_STRUCTURE_CONFIG, DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
 } from './defaults/lintDefaults.ts';
-export {
-  CONFIG_FILE_CANDIDATES,
-  defineGovernanceConfig,
-  loadGovernanceConfig,
-} from './loader.ts';
+export { isRuleBasis, RULE_BASIS, RULE_BASIS_PRESET_POLICY } from './defaults/ruleBasis.ts';
+export type { RuleBasis } from './defaults/ruleBasis.ts';
+export { CONFIG_FILE_CANDIDATES, defineGovernanceConfig, loadGovernanceConfig } from './loader.ts';
 export type { LoadedGovernanceConfig } from './loader.ts';
 export { mergeGovernanceConfig } from './merge/mergeConfig.ts';
-export { GOVERNANCE_PRESETS } from './merge/presets.ts';
+export { GOVERNANCE_PRESET_NAMES, GOVERNANCE_PRESETS } from './merge/presets.ts';
 export type {
   ChangesetPolicyConfig,
   ConditionalPrBodySectionConfig,
