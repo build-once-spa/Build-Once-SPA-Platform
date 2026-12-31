@@ -5,19 +5,14 @@ import type {
 import type { ResolvedLintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { ResolvedLintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
 import type { ResolvedLintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
+import type { ResolvedLintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 import { DEFAULT_STRUCTURE_CONFIG } from './structureDefaults.ts';
 
+export { DEFAULT_MODULE_EXPORTS_CONFIG, DEFAULT_UNUSED_SYMBOLS_CONFIG, DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG } from './encapsulationDefaults.ts';
 export {
-  DEFAULT_MODULE_EXPORTS_CONFIG,
-  DEFAULT_UNUSED_SYMBOLS_CONFIG,
-  DEFAULT_UPWARD_IMPORT_DEPTH_CONFIG,
-} from './encapsulationDefaults.ts';
-export {
-  DEFAULT_DEPENDENCY_DEPTH_CONFIG,
-  DEFAULT_DIRECTORY_LANDING_README_EXCLUDE_DIRS,
-  DEFAULT_DIRECTORY_LANDING_README_INCLUDE_DIRS,
-  DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
+  DEFAULT_DEPENDENCY_DEPTH_CONFIG, DEFAULT_DIRECTORY_LANDING_README_EXCLUDE_DIRS,
+  DEFAULT_DIRECTORY_LANDING_README_INCLUDE_DIRS, DEFAULT_DIRECTORY_LANDING_READMES_CONFIG,
   DEFAULT_RUNTIME_ENGINES_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
   DEFAULT_STRUCTURE_CONFIG,
@@ -121,6 +116,9 @@ export const DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG: ResolvedLintZeroDepShared
 /** Default `atomicHydrationAndRouteCommit` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
 export const DEFAULT_ATOMIC_HYDRATION_CONFIG: ResolvedLintAtomicHydrationConfig = { mode: 'warn' };
 
+/** Default `totalCoupledRegistries` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
+export const DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG: ResolvedLintTotalCoupledRegistriesConfig = { mode: 'warn' };
+
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */
 export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   skipDirs: ['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage'],
@@ -146,4 +144,5 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   invariants: DEFAULT_INVARIANTS_V262_CONFIG,
   zeroDepSharedContracts: DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
   atomicHydrationAndRouteCommit: DEFAULT_ATOMIC_HYDRATION_CONFIG,
+  totalCoupledRegistries: DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG,
 };

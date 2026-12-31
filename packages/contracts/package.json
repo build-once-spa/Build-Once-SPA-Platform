@@ -47,6 +47,11 @@
       "types": "./dist/hydration/index.d.ts",
       "import": "./dist/hydration/index.js"
     },
+    "./span": {
+      "@openclient/source": "./src/span/index.ts",
+      "types": "./dist/span/index.d.ts",
+      "import": "./dist/span/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

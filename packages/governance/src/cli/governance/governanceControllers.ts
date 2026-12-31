@@ -25,10 +25,7 @@ const resolveLintMode = <M extends string>(
 /** Handles `build-once-gov lint` against RFC-001 structural and hygiene rules. */
 export const handleLint = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
-  const loaded = await event.services.loadGovernanceConfig(
-    rootDir,
-    getOptionalFlag(event.flags, 'config'),
-  );
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
   const cfg = loaded.config.lint;
   const allFlag = event.flags['strict-all'];
 
@@ -45,6 +42,7 @@ export const handleLint = async (event: GovernanceCliEvent): Promise<GovernanceC
     }),
     zeroDepSharedContracts: { ...cfg.zeroDepSharedContracts, mode: resolveLintMode(cfg.zeroDepSharedContracts.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
     atomicHydrationAndRouteCommit: { ...cfg.atomicHydrationAndRouteCommit, mode: resolveLintMode(cfg.atomicHydrationAndRouteCommit.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
+    totalCoupledRegistries: { ...cfg.totalCoupledRegistries, mode: resolveLintMode(cfg.totalCoupledRegistries.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
   });
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;
@@ -111,10 +109,7 @@ export const handleCoverageGate = async (event: GovernanceCliEvent): Promise<Gov
 /** Handles `build-once-gov check-quality` for repo quality contracts and scaffold drift. */
 export const handleCheckQuality = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
-  const loaded = await event.services.loadGovernanceConfig(
-    rootDir,
-    getOptionalFlag(event.flags, 'config'),
-  );
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
   const result = await event.services.checkRepoQualityContract(rootDir, {
     templatePaths: loaded.config.prPolicy.templatePaths,
     requiredTemplateSections: loaded.config.prPolicy.requiredTemplateSections,

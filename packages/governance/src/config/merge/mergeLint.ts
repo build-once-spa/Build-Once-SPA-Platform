@@ -16,6 +16,7 @@ import {
   mergeStrictHygiene,
   mergeZeroDepSharedContractsConfig,
   mergeAtomicHydrationConfig,
+  mergeTotalCoupledRegistriesConfig,
 } from './mergeLintPolicies.ts';
 import {
   mergeDependencyDepthConfig,
@@ -130,6 +131,10 @@ export const mergeLintConfig = (
     atomicHydrationAndRouteCommit: mergeAtomicHydrationConfig(
       base.atomicHydrationAndRouteCommit,
       override.atomicHydrationAndRouteCommit,
+    ),
+    totalCoupledRegistries: mergeTotalCoupledRegistriesConfig(
+      base.totalCoupledRegistries,
+      override.totalCoupledRegistries,
     ),
   };
 };

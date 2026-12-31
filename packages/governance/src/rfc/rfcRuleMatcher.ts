@@ -76,6 +76,7 @@ const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
   ['RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE', 'workspace-dep-and-dir-hygiene'],
   ['RFC-001-NO-SYNONYM-ALIASES', 'no-synonym-aliases'],
   ['RFC-001-EXHAUSTIVE-TYPED-REGISTRIES', 'exhaustive-typed-registries'],
+  ['RFC-001-TOTAL-COUPLED-REGISTRIES', 'total-coupled-registries'],
 ];
 
 /** Maps a formatted AST violation message to its manifest `astRule` identifier. */

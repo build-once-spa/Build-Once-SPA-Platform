@@ -7,6 +7,7 @@ import type { AiContextBundleConfig, AiContextCoverageConfig, AiContextDuplicate
 import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
 import type { LintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
+import type { LintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
 import type { LintEmptyDirsConfig, LintFunctionsConfig, LintPlacementConfig, LintSiblingPathsConfig, LintStrictHygieneConfig } from './lintPolicy.ts';
 import type { LintStructureConfig } from './structurePolicy.ts';
 import type { RepoHygieneConfig, TicketSyncConfig } from './ticketSync.ts';
@@ -41,6 +42,7 @@ export interface LintConfig {
   readonly invariants?: LintInvariantsV262Config;
   readonly zeroDepSharedContracts?: LintZeroDepSharedContractsConfig;
   readonly atomicHydrationAndRouteCommit?: LintAtomicHydrationConfig;
+  readonly totalCoupledRegistries?: LintTotalCoupledRegistriesConfig;
 }
 
 /** Parameterized coverage floor and glob policy for Node's native coverage runner. */

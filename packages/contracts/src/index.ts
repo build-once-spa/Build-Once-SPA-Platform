@@ -16,3 +16,8 @@ export type {
   RouteTransitionPhase,
   ViewSlotGeometryContract,
 } from './hydration/index.ts';
+export type {
+  CoupledSpan,
+  SpanCoverageMismatch,
+  SpanCoverageResult,
+} from './span/index.ts';

@@ -6,6 +6,7 @@ import type { PriorityScoreConfig, ProjectBoardSyncConfig } from './ticketSync.t
 import type { ResolvedLintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { ResolvedLintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
 import type { ResolvedLintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
+import type { ResolvedLintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
@@ -46,6 +47,7 @@ export interface ResolvedGovernanceConfig {
     readonly invariants: ResolvedLintInvariantsV262Config;
     readonly zeroDepSharedContracts: ResolvedLintZeroDepSharedContractsConfig;
     readonly atomicHydrationAndRouteCommit: ResolvedLintAtomicHydrationConfig;
+    readonly totalCoupledRegistries: ResolvedLintTotalCoupledRegistriesConfig;
   };
   readonly coverage: {
     readonly minLines: number;

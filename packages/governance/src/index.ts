@@ -43,12 +43,13 @@ export {
   checkExplicitMergeQueueArtifacts, checkSubpathAbsoluteImports, runV249StructureChecks, checkLivingVisualDocs, runEncapsulationChecks, checkModuleExports, countModuleExports, resolveNewlyAddedTsFiles, resolveTargetTsFiles, buildWorkspacePackageMap, collectPackageEntrypoints, resolveImportSpecifier, checkUnusedExports, collectDeclaredExports,
   checkUnusedImports, checkUnusedImportsInFile, checkUpwardImportDepth, GRANULAR_CHECK_TAGS, GRANULAR_RULE_ID, runGranularImportsChecks, checkNamespaceAndReexportInFile, checkPreferSubpathInFile, checkSelfBarrelImportsInFile, checkStrictTypeOnlyImportsInFile, collectExportedSymbolsFromEntry, createSubpathLookupCache, getPackageSubpathIndex,
   lookupUniqueSubpathForSymbol, checkWorkflowStageDag, checkPackageMetadataHygiene, checkRuntimeEngines, classifyPackageRuntime, checkPreferArrowFunctions, resolveArrowStrictnessTiers, checkDependencyGravity, checkDisconnectedIslands, checkGenericBuckets, checkLifecycleBoundaries, discoverPlacementPackages, findOwningPlacementPackage,
-  isExemptPlacementPath, runPlacementChecks, checkSkillDomainAffinity,
+  isExemptPlacementPath, runPlacementChecks, checkSkillDomainAffinity, checkTotalCoupledRegistries, checkUncoupledPairedRegistries, checkSilentFallbackResolvers, UnknownRegistryKeyError, assertSpanCoverage, checkSpanCoverage,
 } from './lint/index.ts';
 export type {
   EncapsulationCheckMode, EncapsulationCheckScope, LintFunctionCasesConfig, LintFunctionsConfig, ResolvedLintFunctionCasesConfig, ResolvedLintFunctionsConfig, WorkspaceDependencyDepthCheckResult, WorkspaceDependencyDepthReport, WorkspacePackageDepthMetric, SpaImportBoundaryOptions, EmptyDirectoryViolation, RfcLintOptions, RfcLintReport,
   SiblingPathViolation, StrictHygieneFileInput, FileStructureMetric, SpaTopologyCheckOptions, AssignedIssueRecord, AssignmentDriftReport, CompositionRootCheckOptions, LivingDocsSyncOptions, MirroredTestsConfig, ClickableReferenceOptions, ExplicitMergeQueueOptions, SubpathImportsCheckOptions, VisualDocsCheckOptions, VisualManifestEntry, ModuleExportCounts,
   WorkspacePackageEntry, DeclaredExportSymbol, PackageSubpathIndex, SubpathLookupCache, PackageRuntimeClass, PackageRuntimeClassification, ArrowEnforcementTier, PlacementCheckResult, PlacementPackageContext,
+  LintTotalCoupledRegistriesConfig, ResolvedLintTotalCoupledRegistriesConfig, TotalCoupledRegistriesCheckResult, TotalCoupledRegistriesMode, GovernanceSpanCoverageMismatch, GovernanceSpanCoverageResult,
 } from './lint/index.ts';
 export { handleGovMcpMessage } from './mcp/govMcpServer.ts';
 export type { GovMcpDispatcher, JsonRpcRequest, JsonRpcResponse } from './mcp/govMcpServer.ts';
