@@ -12,6 +12,7 @@ import { handleMetricsCommand } from '../governance/metricsController.ts';
 import { handleSyncPreview } from '../governance/previewSyncController.ts';
 import { handleAuditPublishSafety } from '../governance/publishSafetyController.ts';
 import { handleAuditMechanical } from '../governance/auditMechanicalController.ts';
+import { handleAuditRules } from '../governance/auditRules/auditRulesController.ts';
 import { handleCheckDocBudget, handleRepoCommand } from '../governance/repoController.ts';
 import { handleRfcRules } from '../governance/rfcRulesController.ts';
 import { handleRfcScore } from '../governance/rfcScoreController.ts';
@@ -62,6 +63,7 @@ export const buildGovernanceCommandHandlers = (
     'ticket-create-validate': handleTicketCreateValidate,
     'audit-publish-safety': handleAuditPublishSafety,
     'audit-mechanical': handleAuditMechanical,
+    'audit-rules': handleAuditRules,
     'audit-ticket-drift': handleAuditTicketDrift,
     'audit-repo-hygiene': handleAuditRepoHygiene,
     'ticket-delivery': handleTicketDelivery,

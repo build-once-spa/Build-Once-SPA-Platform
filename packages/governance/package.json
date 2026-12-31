@@ -45,6 +45,11 @@
       "types": "./dist/lint/index.d.ts",
       "import": "./dist/lint/index.js"
     },
+    "./audit-rules": {
+      "@openclient/source": "./src/auditRules/index.ts",
+      "types": "./dist/auditRules/index.d.ts",
+      "import": "./dist/auditRules/index.js"
+    },
     "./changeset": {
       "@openclient/source": "./src/changeset/index.ts",
       "types": "./dist/changeset/index.d.ts",
@@ -102,6 +107,11 @@
       "@openclient/source": "./src/initQuickstart.ts",
       "types": "./dist/initQuickstart.d.ts",
       "default": "./dist/initQuickstart.js"
+    },
+    "#auditRules/*.ts": {
+      "@openclient/source": "./src/auditRules/*.ts",
+      "types": "./dist/auditRules/*.d.ts",
+      "default": "./dist/auditRules/*.js"
     },
     "#changeset/*.ts": {
       "@openclient/source": "./src/changeset/*.ts",
@@ -231,7 +241,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "build": "tsc",
-    "test": "node --conditions=@openclient/source --test src/__tests__/*.test.ts src/*/__tests__/*.test.ts src/*/*/__tests__/*.test.ts"
+    "test": "node --conditions=@openclient/source --test src/__tests__/*.test.ts src/*/__tests__/*.test.ts src/*/*/__tests__/*.test.ts src/*/*/*/__tests__/*.test.ts"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"
