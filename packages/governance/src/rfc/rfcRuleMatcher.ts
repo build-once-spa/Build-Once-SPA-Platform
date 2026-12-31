@@ -1,3 +1,6 @@
+import { ORPHAN_DEFERRED_RULE_ID } from '#config/defaults/orphanDeferredDefaults.ts';
+import { ORPHAN_DEFERRED_AST_RULE_KEY } from '#config/defaults/orphanDeferredRuleDefaults.ts';
+
 const globToRegExp = (glob: string): RegExp => {
   const escaped = glob
     .replace(/[.+^${}()|[\]\\]/g, '\\$&')
@@ -78,6 +81,7 @@ const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
   ['RFC-001-EXHAUSTIVE-TYPED-REGISTRIES', 'exhaustive-typed-registries'],
   ['RFC-001-TOTAL-COUPLED-REGISTRIES', 'total-coupled-registries'],
   ['RFC-001-MAXIMAL-UNIVERSAL-PORT-KERNEL', 'maximal-universal-port-kernel'],
+  [ORPHAN_DEFERRED_RULE_ID, ORPHAN_DEFERRED_AST_RULE_KEY],
 ];
 
 /** Maps a formatted AST violation message to its manifest `astRule` identifier. */

@@ -86,5 +86,12 @@ export const mergePrPolicy = (
       exemptBranches: dedupeStrings(base.ticketPolicy.exemptBranches, override.ticketPolicy?.exemptBranches),
       allowCrossRepo: override.ticketPolicy?.allowCrossRepo ?? base.ticketPolicy.allowCrossRepo,
     },
+    staleBaseBranch: {
+      enabled: override.staleBaseBranch?.enabled ?? base.staleBaseBranch.enabled,
+      mode: override.staleBaseBranch?.mode ?? base.staleBaseBranch.mode,
+      maxCommitsBehind: override.staleBaseBranch?.maxCommitsBehind ?? base.staleBaseBranch.maxCommitsBehind,
+      maxMergeBaseAgeHours: override.staleBaseBranch?.maxMergeBaseAgeHours ?? base.staleBaseBranch.maxMergeBaseAgeHours,
+      failOnConflict: override.staleBaseBranch?.failOnConflict ?? base.staleBaseBranch.failOnConflict,
+    },
   };
 };
