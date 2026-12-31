@@ -6,7 +6,7 @@ import {
   injectPreviewUrlIntoBody,
   PLACEHOLDER_URL_RE,
   type InjectPreviewUrlResult,
-} from './previewBodyInjector.ts';
+} from './preview/previewBodyInjector.ts';
 
 export {
   DEFAULT_PREVIEW_CLIENT_GLOBS,

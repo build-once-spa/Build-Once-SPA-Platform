@@ -6,6 +6,7 @@ export {
 export type { ConditionalBodySectionInput } from './conditionalBodySections.ts';
 export { buildDiffSizeRemediation, formatDiffSizeGuidance } from './diffRemediation.ts';
 export type { DiffRemediationOption, DiffSizeRemediation, DiffSplitPlanHint } from './diffRemediation.ts';
+export { detectEscapedNewlinesInPrBody } from './escapedNewlineCheck.ts';
 export { redactMatchedSecret, scanPatchForbiddenContent } from './forbiddenContentScanner.ts';
 export {
   UNIVERSAL_FLOOR_ITEMS,

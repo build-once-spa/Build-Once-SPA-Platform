@@ -64,7 +64,8 @@ export type ChangesetFindingCode =
   | 'OPERATIONAL_CHECKLIST_ERROR'
   | 'CONDITIONAL_BODY_SECTION_WARN'
   | 'CONDITIONAL_BODY_SECTION_ERROR'
-  | 'WORKFLOW_RULESET_PARITY_WARN';
+  | 'WORKFLOW_RULESET_PARITY_WARN'
+  | 'ESCAPED_NEWLINE_IN_PR_BODY';
 
 /** Individual check violation or warning emitted by `evaluateChangeset`. */
 export interface ChangesetFinding {
