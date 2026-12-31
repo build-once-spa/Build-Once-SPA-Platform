@@ -1,5 +1,13 @@
 # @build-once-spa/governance
 
+## 0.41.0
+
+### Minor Changes
+
+- 437d112: Externalize personal/org governance defaults into `authorOrgDefaults` and add `RULE_BASIS`, `isRuleBasis`, `org-recommended`, and `author-strict` opt-in presets aligned with `engineering-rfcs#229`.
+- 2f2e2a9: Add mechanical `@deprecated` TypeScript AST guard (`checkDeprecationDiscipline`, `DEPRECATION_CHECK_MODE`, `DEPRECATION_VIOLATION_CODE`) enforcing replacement pointers, sunset/tracking bounds, expiration checks, and zero internal self-consumption.
+- 8eb5f6f: Require a `.changeset/*.md` entry in `evaluateChangeset` PR policy when runtime package source (`packages/*/src/**`) changes in repositories configured with Changesets.
+
 ## 0.39.0
 
 ### Minor Changes
