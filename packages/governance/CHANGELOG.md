@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.42.0
+
+### Minor Changes
+
+- 0694efc: Add reactive `build-once-gov watch-ci` CLI subcommand for batched multi-repo GraphQL CI polling, adaptive backoff, merge conflict detection, fail-fast log tail extraction, and optional notifications.
+
 ## 0.41.0
 
 ### Minor Changes
