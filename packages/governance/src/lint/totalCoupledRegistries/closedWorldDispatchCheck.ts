@@ -1,4 +1,5 @@
 import type * as TsModule from 'typescript';
+import { checkEventChannelDispatch } from './eventChannelDispatchCheck.ts';
 
 const DOMAIN_ACTION_LITERAL_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const REDUCER_IDENT_RE = /Reducer/;
@@ -73,5 +74,6 @@ export const checkClosedWorldDispatch = (
   };
 
   visit(sf);
+  violations.push(...checkEventChannelDispatch(ts, sf, relPath));
   return violations;
 };

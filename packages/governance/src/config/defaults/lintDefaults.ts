@@ -113,17 +113,13 @@ export const DEFAULT_INVARIANTS_V262_CONFIG: ResolvedLintInvariantsV262Config = 
   mode: INVARIANT_RATCHET_MODE.WARN, noReflectAnyEscape: INVARIANT_RATCHET_MODE.WARN,
   workspaceDepAndDirHygiene: INVARIANT_RATCHET_MODE.WARN, noSynonymAliases: INVARIANT_RATCHET_MODE.WARN,
   exhaustiveTypedRegistries: INVARIANT_RATCHET_MODE.WARN, soundTypeGuards: INVARIANT_RATCHET_MODE.WARN,
-  lazyNonEntryRoutes: INVARIANT_RATCHET_MODE.WARN, eagerEntryRoutes: ['home'], allowedFiles: [], allowedGhostDirs: [],
+  lazyNonEntryRoutes: INVARIANT_RATCHET_MODE.WARN, noStaticDeferredImport: INVARIANT_RATCHET_MODE.WARN,
+  eagerEntryRoutes: ['home'], allowedFiles: [], allowedGhostDirs: [],
 };
 
-/** Default `strictClosedParams` AST guard policy (`warn` default for safe rollout, `error` ratchet). */
-export const DEFAULT_STRICT_CLOSED_PARAMS_CONFIG: ResolvedLintStrictClosedParamsConfig = { mode: INVARIANT_RATCHET_MODE.WARN };
-
-/** Default `RFC-001-ZERO-DEP-SHARED-CONTRACTS` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
-export const DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG: ResolvedLintZeroDepSharedContractsConfig = { mode: 'warn', contractPackages: [] };
-
-/** Default `atomicHydrationAndRouteCommit` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
-export const DEFAULT_ATOMIC_HYDRATION_CONFIG: ResolvedLintAtomicHydrationConfig = { mode: 'warn' };
+/** Default `strictClosedParams` AST guard policy (`warn` default for safe rollout, `error` ratchet). */ export const DEFAULT_STRICT_CLOSED_PARAMS_CONFIG: ResolvedLintStrictClosedParamsConfig = { mode: INVARIANT_RATCHET_MODE.WARN };
+/** Default `RFC-001-ZERO-DEP-SHARED-CONTRACTS` policy (`warn` default for `warn -> remediate -> enforce` rollout). */ export const DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG: ResolvedLintZeroDepSharedContractsConfig = { mode: 'warn', contractPackages: [] };
+/** Default `atomicHydrationAndRouteCommit` policy (`warn` default for `warn -> remediate -> enforce` rollout). */ export const DEFAULT_ATOMIC_HYDRATION_CONFIG: ResolvedLintAtomicHydrationConfig = { mode: 'warn' };
 
 /** Default `totalCoupledRegistries` policy (`warn` default). */ export const DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG: ResolvedLintTotalCoupledRegistriesConfig = { mode: 'warn' };
 /** Default `closedWorldEnums` policy (`warn` default). */ export const DEFAULT_CLOSED_WORLD_ENUMS_CONFIG: ResolvedLintClosedWorldEnumsConfig = { mode: INVARIANT_RATCHET_MODE.WARN };

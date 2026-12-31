@@ -20,6 +20,7 @@ import { countExportedClasses, type FileStructureMetric } from './structureCheck
 import { checkPreferArrowFunctions } from './v254/preferArrowFunctionsCheck.ts';
 import { checkExhaustiveTypedRegistries } from './v262/exhaustiveRegistryCheck.ts';
 import { checkLazyNonEntryRoutes } from './v262/lazyNonEntryRoutesRule.ts';
+import { checkNoStaticDeferredImport } from './v262/noStaticDeferredImportRule.ts';
 import { checkNoSynonymAliases } from './v262/noSynonymAliasesCheck.ts';
 import { checkReflectAnyEscape } from './v262/reflectEscapeCheck.ts';
 import { checkSoundTypeGuards } from './v262/soundTypeGuardsRule.ts';
@@ -111,6 +112,10 @@ export const lintSingleFile = (
       const lazyRes = checkLazyNonEntryRoutes(ts, sf, rel, isTest, inv.eagerEntryRoutes);
       route(inv.lazyNonEntryRoutes, lazyRes.hits);
       warnings.push(...lazyRes.advisories);
+    }
+
+    if (inv.noStaticDeferredImport !== INVARIANT_RATCHET_MODE.OFF) {
+      route(inv.noStaticDeferredImport, checkNoStaticDeferredImport(ts, sf, rel, isTest));
     }
   }
 

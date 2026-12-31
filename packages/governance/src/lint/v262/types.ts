@@ -9,6 +9,7 @@ export interface LintInvariantsV262Config {
   readonly exhaustiveTypedRegistries?: InvariantRatchetMode;
   readonly soundTypeGuards?: InvariantRatchetMode;
   readonly lazyNonEntryRoutes?: InvariantRatchetMode;
+  readonly noStaticDeferredImport?: InvariantRatchetMode;
   readonly eagerEntryRoutes?: readonly string[];
   readonly allowedFiles?: readonly string[];
   readonly allowedGhostDirs?: readonly string[];
@@ -23,6 +24,7 @@ export interface ResolvedLintInvariantsV262Config {
   readonly exhaustiveTypedRegistries: InvariantRatchetMode;
   readonly soundTypeGuards: InvariantRatchetMode;
   readonly lazyNonEntryRoutes: InvariantRatchetMode;
+  readonly noStaticDeferredImport: InvariantRatchetMode;
   readonly eagerEntryRoutes: readonly string[];
   readonly allowedFiles: readonly string[];
   readonly allowedGhostDirs: readonly string[];

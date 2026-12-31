@@ -101,7 +101,7 @@ export type { DeclaredExportSymbol } from './encapsulation/unusedExportsCheck.ts
 export { GRANULAR_CHECK_TAGS, GRANULAR_RULE_ID } from './granularImports/constants.ts';
 export { runGranularImportsChecks } from './granularImports/granularImportsRunner.ts';
 export { checkExhaustiveTypedRegistries } from './v262/exhaustiveRegistryCheck.ts';
-export { checkLazyNonEntryRoutes } from './v262/lazyNonEntryRoutesRule.ts';
+export { checkLazyNonEntryRoutes } from './v262/lazyNonEntryRoutesRule.ts'; export { NO_STATIC_DEFERRED_IMPORT_RULE, checkNoStaticDeferredImport } from './v262/noStaticDeferredImportRule.ts';
 export type { LazyNonEntryRoutesResult } from './v262/lazyNonEntryRoutesRule.ts';
 export { checkNoSynonymAliases } from './v262/noSynonymAliasesCheck.ts';
 export { checkReflectAnyEscape } from './v262/reflectEscapeCheck.ts';
@@ -125,7 +125,7 @@ export type { LintZeroDepSharedContractsConfig, ResolvedLintZeroDepSharedContrac
 export { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts';
 export { checkPrematureRouteAttributeFlip } from './atomicHydration/routeAttributeCheck.ts'; export { checkUnguardedOverlayHydration } from './atomicHydration/overlayHydrationCheck.ts'; export { checkCssHydrationStability } from './atomicHydration/cssStabilityCheck.ts';
 export type { AtomicHydrationCheckResult, AtomicHydrationMode, LintAtomicHydrationConfig, ResolvedLintAtomicHydrationConfig } from './atomicHydration/types.ts';
-export { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts'; export { checkUncoupledPairedRegistries } from './totalCoupledRegistries/pairedRegistryCheck.ts'; export { checkSilentFallbackResolvers } from './totalCoupledRegistries/silentFallbackCheck.ts'; export { checkClosedWorldDispatch } from './totalCoupledRegistries/closedWorldDispatchCheck.ts';
+export { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts'; export { checkUncoupledPairedRegistries } from './totalCoupledRegistries/pairedRegistryCheck.ts'; export { checkSilentFallbackResolvers } from './totalCoupledRegistries/silentFallbackCheck.ts'; export { checkClosedWorldDispatch } from './totalCoupledRegistries/closedWorldDispatchCheck.ts'; export { checkEventChannelDispatch } from './totalCoupledRegistries/eventChannelDispatchCheck.ts';
 export { UnknownRegistryKeyError, assertSpanCoverage, checkSpanCoverage, type GovernanceSpanCoverageMismatch, type GovernanceSpanCoverageResult } from './totalCoupledRegistries/spanCoverage.ts';
 export type { LintTotalCoupledRegistriesConfig, ResolvedLintTotalCoupledRegistriesConfig, TotalCoupledRegistriesCheckResult, TotalCoupledRegistriesMode } from './totalCoupledRegistries/types.ts';
 export { checkClosedWorldEnums } from './closedWorldEnums/closedWorldEnumsCheck.ts'; export type { ClosedWorldEnumsCheckResult, ClosedWorldEnumsMode, LintClosedWorldEnumsConfig, ResolvedLintClosedWorldEnumsConfig } from './closedWorldEnums/types.ts';
