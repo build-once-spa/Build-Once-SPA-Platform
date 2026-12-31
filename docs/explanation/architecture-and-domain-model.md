@@ -8,7 +8,7 @@
 [![Packages: 9](https://img.shields.io/badge/Packages-9%20%40build--once--spa%2F*-0ea5e9.svg)](#the-4-concentric-system-planes)
 [![Live Demos: 4](https://img.shields.io/badge/Live%20Demos-4%20Subpaths-22c55e.svg)](https://build-once-spa-platform.web.app/)
 
-**Jump to:** &nbsp; [**← Docs Hub**](../README.md) &nbsp;·&nbsp; [**4 System Planes →**](#the-4-concentric-system-planes) &nbsp;·&nbsp; [**Live Deployment Topology →**](#live-deployment-and-demo-topology) &nbsp;·&nbsp; [**Design Trade-Offs →**](#key-design-trade-offs-and-non-goals) &nbsp;·&nbsp; [**Where to Go Next →**](#where-to-go-next)
+**Jump to:** &nbsp; [**← Docs Hub**](../README.md) &nbsp;·&nbsp; [**4 System Planes →**](#the-4-concentric-system-planes) &nbsp;·&nbsp; [**Stratified Layering & Stage-2 →**](#stratified-layering--stage-2-self-hosting) &nbsp;·&nbsp; [**Live Deployment Topology →**](#live-deployment-and-demo-topology) &nbsp;·&nbsp; [**Design Trade-Offs →**](#key-design-trade-offs-and-non-goals) &nbsp;·&nbsp; [**Where to Go Next →**](#where-to-go-next)
 
 </div>
 
@@ -61,6 +61,51 @@ flowchart TD
 
 - **`@build-once-spa/agentic`:** Compiles `.ai/` into byte-synced vendor adapters (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/core.mdc`, `.github/copilot-instructions.md`) under a `16,384 B` L0 cap, computes `RFC-007` focused context profiles (`6/6` under budget), routes across `11` targets (`C0–C3` cost × `F0–F3` freedom), enforces `RFC-004 Section 3.2` privacy egress blocks (`403`), emits Turn-1 `CONTEXT_ECHO` handoffs, and records JSONL observability with quota advisories.
 - **Lean Governance MCP (`build-once-gov mcp`):** Exposes a zero-dependency stdio JSON-RPC 2.0 server strictly under `600` schema tokens (`rfc_score`, `check_changeset`, and kill-switch-gated `ticket_delivery`) so `OpenCode`, `Gemini CLI`, `Claude Code`, and `Cursor` share identical deterministic enforcement.
+
+---
+
+## Stratified Layering & Stage-2 Self-Hosting
+
+To prevent circular dependencies and self-contradicting lint rules, the platform separates shared contracts, governance checks, and consumer apps into three strict layers:
+
+```
+L0: @build-once-spa/contracts   (zero-dependency pure TS types, frozen enum-objects, runtime guards)
+       ▲
+L1: @build-once-spa/governance  (AST linter, policy engine, PR/scaffold generators & validators)
+       ▲
+L2: Consumers & Apps            (deploy-cli, runtime-base-path, examples/*, downstream SPAs)
+```
+
+- **L0 (`@build-once-spa/contracts`):** Holds zero-dependency structural types, frozen `Object.freeze({...} as const)` enum-objects, and `is<Domain>` runtime guards. L0 never imports L1 or L2.
+- **L1 (`@build-once-spa/governance`):** Imports L0 contracts (such as `INVARIANT_RATCHET_MODE` and `EVENT_BUS_METHOD`) to enforce RFC-001 rules across all packages—including on `packages/governance/src` itself.
+- **L2 (Consumers):** Application and tooling packages that consume L0 contracts and are validated by L1.
+
+### Stage-2 Self-Hosting (`npm run lint:stage2`)
+
+Like a self-hosting compiler, a governance linter must pass its own rules after every change (`Check_new(Source_new) = PASS`). Running `npm run lint:stage2` first compiles `@build-once-spa/contracts`, `@build-once-spa/math`, and `@build-once-spa/governance`, then executes the **newly built** `build-once-gov lint` against `packages/governance/src`.
+
+### Real Ouroboros Example (The Checker Checking Itself)
+
+When an AST rule flags bare string-literal dispatch arrays (such as `['emit', 'on', 'once', 'off']` in an event-channel dispatch check) or loose string comparisons (`looseStringDispatchCheck.ts`), the checker's own source code would fail if it hardcoded those raw strings. Moving the canonical definition into L0 (`packages/contracts/src/events/enums.ts`) solves the Ouroboros loop cleanly:
+
+```ts
+// L0: packages/contracts/src/events/enums.ts
+export const EVENT_BUS_METHOD = /*#__PURE__*/ Object.freeze({
+  EMIT: 'emit',
+  ON: 'on',
+  OFF: 'off',
+  ONCE: 'once',
+} as const);
+
+export const isEventBusMethod = (value: unknown): value is EventBusMethod =>
+  typeof value === 'string' &&
+  (value === EVENT_BUS_METHOD.EMIT ||
+    value === EVENT_BUS_METHOD.ON ||
+    value === EVENT_BUS_METHOD.OFF ||
+    value === EVENT_BUS_METHOD.ONCE);
+```
+
+Both L1 governance checks and L2 event buses import `EVENT_BUS_METHOD` from `@build-once-spa/contracts/events`, so `Check_new(Source_new)` passes with zero violations.
 
 ---
 

@@ -7,7 +7,7 @@
 [![RFC-001 §10.10](https://img.shields.io/badge/Contract-lint.structure-22c55e.svg)](#lintstructure-configuration-contract)
 [![Manifest v2.49](https://img.shields.io/badge/v2.49-43%20Static%20%2F%2098%20Total-0ea5e9.svg)](#what-governance-checks-mechanically)
 
-**Jump to:** &nbsp; [**← Governance README**](../../packages/governance/README.md) &nbsp;·&nbsp; [**`lint.structure` Contract →**](#lintstructure-configuration-contract) &nbsp;·&nbsp; [**What Is Checked Mechanically →**](#what-governance-checks-mechanically) &nbsp;·&nbsp; [**What Is NOT Static AST (and Why) →**](#what-cannot-be-statically-checked-and-why) &nbsp;·&nbsp; [**Where to Go Next →**](#where-to-go-next)
+**Jump to:** &nbsp; [**← Governance README**](../../packages/governance/README.md) &nbsp;·&nbsp; [**`lint.structure` Contract →**](#lintstructure-configuration-contract) &nbsp;·&nbsp; [**What Is Checked Mechanically →**](#what-governance-checks-mechanically) &nbsp;·&nbsp; [**Stage-2 & Round-Trip Fixed Points →**](#stage-2-self-check--round-trip-fixed-points) &nbsp;·&nbsp; [**What Is NOT Static AST (and Why) →**](#what-cannot-be-statically-checked-and-why) &nbsp;·&nbsp; [**Where to Go Next →**](#where-to-go-next)
 
 </div>
 
@@ -73,6 +73,31 @@ Configured in `build-once-spa.config.ts` under `lint.structure` (`packages/gover
    - `structureCheck.ts`, `domainTypesCheck.ts`, `repoStaticChecks.ts`, `workflowDagCheck.ts`, `emptyDirCheck.ts`, `siblingPathCheck.ts`, `readabilityChecks.ts`, `spaTopologyCheck.ts`, `lint/v250/*`, and `lint/v249/*`: LOC ceilings, barrels, sibling shims, leaf domain `types`, `.nvmrc`, workflow DAG `needs:`, SPA src topology/import boundaries, landing READMEs, readability spans, and all 10 `v2.49` opt-in checks above.
 2. **`build-once-gov rfc-score`:** Runs `lint` + regex patterns + dependency-cycle DAG checks (`madge`-style graph) + Markdown `max-words` (`3,500`) + `spec/product-spec.json` (`SPEC-*`) across `v2.49` (`98` rules: `33` AST, `3` file-metric, `6` pattern, `1` graph = `43` static mechanical + `55` semantic).
 3. **Sibling Governance Commands:** `check-changeset`, `coverage-gate` (`80/75/80` + `coverageScopeAudit`), `check-doc-budget` (`2,500` default), `ticket-delivery`, `reconcile-ticket-status`, `reconcile-priority-score`, `audit-repo-hygiene`.
+
+---
+
+## Stage-2 Self-Check & Round-Trip Fixed Points
+
+### 1. Stage-2 Self-Hosting (`npm run lint:stage2`)
+
+`npm run lint:stage2` enforces the compiler-bootstrapping invariant `Check_new(Source_new) = PASS`:
+
+1. Compiles L0 `@build-once-spa/contracts`, `@build-once-spa/math`, and L1 `@build-once-spa/governance` (`dist/`).
+2. Runs the freshly built `node packages/governance/bin/cli.mjs lint --root packages/governance/src --compact` against governance's own source tree.
+3. Paired with the colocated unit test `packages/governance/src/lint/__tests__/stage2SelfLint.test.ts` so `test:unit` also verifies zero self-lint violations.
+
+### 2. Ouroboros Example — Frozen L0 Contracts vs. Raw String Arrays
+
+AST guards such as `looseStringDispatchCheck.ts`, `closedWorldDispatchCheck.ts`, and `requireClosedEnumGuard.ts` reject bare string-literal dispatch lists (e.g., `['emit', 'on', 'once', 'off']`) and unguarded string unions. Instead of exempting `packages/governance/src`, the canonical frozen enum-object `EVENT_BUS_METHOD` and guard `isEventBusMethod` live in L0 (`packages/contracts/src/events/enums.ts`), so L1 rules inspect L2 code using the same L0 contract they enforce.
+
+### 3. Round-Trip Drift Example (`Validate(Generate()) = PASS`)
+
+Whenever governance both **generates** an artifact and **validates** it later, maintaining two separate string literals creates silent drift:
+
+- **Generator (`packages/governance/src/scaffolds/prTemplate.ts`):** `renderPrTemplate` emits `.github/PULL_REQUEST_TEMPLATE.md` during `repo sync`, including `- [ ] **Safety & Privacy (RFC-004 §3.2):** ...` under `Operational Readiness Checklist`.
+- **Validator (`packages/governance/src/pr/operationalChecklistRules.ts`):** `UNIVERSAL_FLOOR_ITEMS` checks the `safety` item with `/\b(deterministic gates|publish safety|post-edit|release notes|ai-assisted)\b/i`.
+
+If the generated template phrasing omits the tokens matched by the validator regex, a freshly synced PR template fails `check-changeset` out of the box. Deriving template prompts and validator patterns from a single source—and asserting `Validate(Generate()) = PASS` in unit tests—eliminates generator/validator drift mechanically.
 
 ---
 
