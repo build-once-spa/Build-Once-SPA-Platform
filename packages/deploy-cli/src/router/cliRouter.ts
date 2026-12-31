@@ -9,6 +9,7 @@ import { k8sController } from '../controllers/k8sController.ts';
 import { lintController } from '../controllers/lintController.ts';
 import { planOrDeployController } from '../controllers/planOrDeployController.ts';
 import { prCommentController } from '../controllers/prCommentController.ts';
+import { qualifyController } from '../qualify/qualifyController.ts';
 import { rfcScoreController } from '../controllers/rfcScoreController.ts';
 import { releaseChannelsController } from '../controllers/releaseChannelsController.ts';
 import { stampController } from '../controllers/stampController.ts';
@@ -53,6 +54,7 @@ const COMMAND_CONTROLLERS: Record<string, CliController> = {
   'preview-cleanup': previewCleanupController,
   rollback: rollbackController,
   verify: verifyController,
+  qualify: qualifyController,
   'pr-comment': prCommentController,
   'check-quality': checkQualityController,
   lint: lintController,

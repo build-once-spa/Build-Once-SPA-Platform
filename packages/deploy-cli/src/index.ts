@@ -56,6 +56,17 @@ export type {
 } from './browser/hydrationStabilityProbe.ts';
 
 export { VERIFY_PLATFORMS, verifyLiveDeployment } from './verifyDeployment.ts';
+export { scanDistArtifactPurity } from './qualify/artifactPurityProbe.ts';
+export { runQualify } from './qualify/qualifyRunner.ts';
+export { formatQualifyMarkdown } from './qualify/qualifyScorecard.ts';
+export { DEFAULT_QUALIFY_THRESHOLDS, QUALIFY_VIEWPORTS } from './qualify/qualifyDefaults.ts';
+export { buildUxFloorEvalExpression, evaluateUxFloorMetrics } from './qualify/uxFloorProbe.ts';
+export type {
+  ArtifactPurityFinding, ArtifactPurityResult, QualifyOptions, QualifyReport, QualifyRouteStateProbe,
+  QualifyStateKind, QualifyThresholds, QualifyViewport, QualifyViewportName, RouteQualifyResult,
+  UxFloorMetrics, UxFloorViolation,
+} from './qualify/types.ts';
+export type { EvaluateUxFloorInput, UxFloorDomSnapshot } from './qualify/uxFloorProbe.ts';
 export { verifyLiveOrigin } from './verify/liveOriginVerifier.ts';
 export type { LiveOriginVerificationReport, LiveOriginVerifyOptions } from './verify/liveOriginVerifier.ts';
 export type {
