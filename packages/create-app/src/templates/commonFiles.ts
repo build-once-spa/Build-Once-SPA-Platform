@@ -1,5 +1,6 @@
 import { DEFAULT_REUSABLE_GATE_REF } from '#create-app/config';
 import { buildPackageJson } from '#create-app/templates/packageJsonBuilder';
+import { buildPrTemplate } from '#create-app/templates/prTemplateBuilder';
 import type { PlannedFile, ResolvedScaffoldConfig } from '#create-app/types';
 
 const buildTsConfig = (config: ResolvedScaffoldConfig): string => {
@@ -108,6 +109,7 @@ Build-once, deploy-anywhere **${config.framework}** SPA (${config.bundler}) scaf
 /** Generates shared platform configuration, CI, and metadata files for any preset. */
 export const buildCommonFiles = (config: ResolvedScaffoldConfig): PlannedFile[] => {
   const files: PlannedFile[] = [
+    { path: '.github/PULL_REQUEST_TEMPLATE.md', content: buildPrTemplate() },
     { path: '.github/workflows/ci.yml', content: buildCiWorkflow(config) },
     { path: '.gitignore', content: 'node_modules/\ndist/\ncoverage/\n.DS_Store\n' },
     { path: '.nvmrc', content: '22.18.0\n' },

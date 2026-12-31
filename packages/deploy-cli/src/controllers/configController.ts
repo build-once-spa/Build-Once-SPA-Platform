@@ -117,6 +117,6 @@ export const configController = async (
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return createFailedResponse('ConfigError', message, 400);
+    return createFailedResponse('ConfigError', message, 400, err instanceof Error ? err.cause : undefined);
   }
 };

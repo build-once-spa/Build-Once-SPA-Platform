@@ -36,6 +36,6 @@ export const stampStaticController = async (
     return createSuccessfulResponse(`Stamped ${result.platform} static bundle`, result);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return createFailedResponse('StampStaticError', message, 400);
+    return createFailedResponse('StampStaticError', message, 400, err instanceof Error ? err.cause : undefined);
   }
 };

@@ -127,7 +127,8 @@ export const k8sController = async (event: CliCommandEventWithDeps): Promise<Cli
     if (action === 'reap') return await handleReap(event);
     return createFailedResponse('Invalid Action', 'k8s requires subcommand <plan|apply|preview|reap>.', 400);
   } catch (err) {
-    if (err instanceof WorkloadSpecError) return createFailedResponse(err.code, err.message, 400);
-    return createFailedResponse('K8sError', err instanceof Error ? err.message : String(err), 400);
+    const cause = err instanceof Error ? err.cause : undefined;
+    if (err instanceof WorkloadSpecError) return createFailedResponse(err.code, err.message, 400, cause);
+    return createFailedResponse('K8sError', err instanceof Error ? err.message : String(err), 400, cause);
   }
 };

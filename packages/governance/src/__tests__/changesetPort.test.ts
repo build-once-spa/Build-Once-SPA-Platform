@@ -163,7 +163,7 @@ describe('Provider-agnostic Changeset port (#79)', () => {
       fs.mkdirSync(path.join(dir, '.gitlab', 'merge_request_templates'), { recursive: true });
       fs.writeFileSync(
         path.join(dir, '.gitlab', 'merge_request_templates', 'Default.md'),
-        '## PR Checklist\n## Overview\n## Description\n## Reviewer Roles\n## Testing Instructions\n## Operational Readiness Checklist\n',
+        '## Linked Issue / Ticket\n## Overview\n## Description\n## Reviewer Roles\n## Testing Instructions\n## PR Checklist\n## Operational Readiness Checklist\n',
       );
       const qc = await checkRepoQualityContract(dir);
       assert.equal(qc.ok, true);

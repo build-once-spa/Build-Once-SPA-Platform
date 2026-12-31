@@ -59,6 +59,15 @@ export const createGovSuccess = <T>(
   };
 };
 
+const formatCauseDetail = (cause: unknown): string | undefined => {
+  if (cause === undefined || cause === null) return undefined;
+  if (cause instanceof Error) {
+    const nested = cause.cause !== undefined ? formatCauseDetail(cause.cause) : undefined;
+    return nested ? `${cause.message} (cause: ${nested})` : cause.message;
+  }
+  return String(cause);
+};
+
 /** Creates a standard failure envelope for CLI controllers. */
 export const createGovFailure = <T = undefined>(
   type: string,
@@ -66,7 +75,9 @@ export const createGovFailure = <T = undefined>(
   statusCode = 400,
   data?: T,
   rawText?: string,
+  cause?: unknown,
 ): GovernanceCliResponse<T> => {
+  const causeDetail = formatCauseDetail(cause);
   return {
     statusCode,
     ok: false,
@@ -75,6 +86,7 @@ export const createGovFailure = <T = undefined>(
       code: statusCode,
       type,
       message,
+      ...(causeDetail === undefined ? {} : { cause: causeDetail }),
       ...(data === undefined ? {} : { data }),
     },
   };

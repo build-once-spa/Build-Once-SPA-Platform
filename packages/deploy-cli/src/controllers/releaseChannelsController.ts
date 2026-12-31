@@ -84,10 +84,11 @@ export const releaseChannelsController = async (
     }
     return response;
   } catch (err) {
+    const cause = err instanceof Error ? err.cause : undefined;
     if (err instanceof ReleaseChannelConfigError) {
-      return createFailedResponse(err.code, err.message, 400);
+      return createFailedResponse(err.code, err.message, 400, cause);
     }
     const message = err instanceof Error ? err.message : String(err);
-    return createFailedResponse('ReleaseChannelError', message, 400);
+    return createFailedResponse('ReleaseChannelError', message, 400, cause);
   }
 };

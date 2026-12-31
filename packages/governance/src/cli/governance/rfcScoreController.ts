@@ -128,6 +128,13 @@ export const handleRfcScore = async (event: GovernanceCliEvent): Promise<Governa
     );
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return createGovFailure('RFC Score Configuration Error', msg, 400);
+    return createGovFailure(
+      'RFC Score Configuration Error',
+      msg,
+      400,
+      undefined,
+      undefined,
+      err instanceof Error ? err.cause : undefined,
+    );
   }
 };

@@ -18,5 +18,10 @@ describe('deploy-cli constants responses', () => {
     assert.equal(fail.ok, false);
     assert.equal(fail.statusCode, 400);
     assert.equal(fail.body.type, 'BadRequest');
+    assert.equal(fail.body.cause, undefined);
+
+    const rootCause = new Error('ENOENT: missing config', { cause: new Error('disk offline') });
+    const failWithCause = createFailedResponse('ConfigError', 'Load failed', 400, rootCause);
+    assert.equal(failWithCause.body.cause, 'ENOENT: missing config (cause: disk offline)');
   });
 });
