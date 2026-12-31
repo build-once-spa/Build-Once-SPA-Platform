@@ -93,16 +93,19 @@ export const buildBoxContainmentEvalExpression = (selectors: readonly string[] =
     const nodes = Array.from(document.querySelectorAll(${joined}));
     return {
       viewport: { width: window.innerWidth, height: window.innerHeight, documentScrollWidth: document.documentElement ? document.documentElement.scrollWidth : window.innerWidth },
-      elements: nodes.map((el, idx) => {
+      elements: nodes.flatMap((el, idx) => {
         const r = el.getBoundingClientRect();
+        if (el !== document.activeElement && (el.matches('.skip-link, [data-skip-link], .sr-only') || r.bottom <= 0 || r.right <= 0)) {
+          return [];
+        }
         const p = el.parentElement ? el.parentElement.getBoundingClientRect() : null;
-        return {
+        return [{
           selector: el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + '[' + idx + ']',
           tagName: el.tagName.toLowerCase(),
           rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height },
           containerRect: p ? { left: p.left, top: p.top, right: p.right, bottom: p.bottom, width: p.width, height: p.height } : undefined,
           scrollWidth: el.scrollWidth, clientWidth: el.clientWidth
-        };
+        }];
       })
     };
   })()`;
