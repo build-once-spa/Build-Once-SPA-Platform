@@ -47,6 +47,14 @@ export type {
   BoxElementSnapshot, BoxRect, BoxViewportMetrics, ProbeBoxContainmentRunnerOptions,
 } from './browser/boxContainmentProbe.ts';
 
+export {
+  buildHydrationStabilityEvalExpression, evaluateHydrationStabilityProbe, probeHydrationStability,
+} from './browser/hydrationStabilityProbe.ts';
+export type {
+  HydrationOverlaySnapshot, HydrationStabilityProbeInput, HydrationStabilityProbeOptions,
+  HydrationStabilityReport, HydrationStabilityViolation, ProbeHydrationStabilityOptions,
+} from './browser/hydrationStabilityProbe.ts';
+
 export { VERIFY_PLATFORMS, verifyLiveDeployment } from './verifyDeployment.ts';
 export { verifyLiveOrigin } from './verify/liveOriginVerifier.ts';
 export type { LiveOriginVerificationReport, LiveOriginVerifyOptions } from './verify/liveOriginVerifier.ts';

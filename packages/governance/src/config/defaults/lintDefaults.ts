@@ -4,6 +4,7 @@ import type {
 } from '../types/lintPolicy.ts';
 import type { ResolvedLintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { ResolvedLintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
+import type { ResolvedLintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 import { DEFAULT_STRUCTURE_CONFIG } from './structureDefaults.ts';
 
@@ -117,6 +118,9 @@ export const DEFAULT_INVARIANTS_V262_CONFIG: ResolvedLintInvariantsV262Config = 
 /** Default `RFC-001-ZERO-DEP-SHARED-CONTRACTS` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
 export const DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG: ResolvedLintZeroDepSharedContractsConfig = { mode: 'warn', contractPackages: [] };
 
+/** Default `atomicHydrationAndRouteCommit` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
+export const DEFAULT_ATOMIC_HYDRATION_CONFIG: ResolvedLintAtomicHydrationConfig = { mode: 'warn' };
+
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */
 export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   skipDirs: ['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage'],
@@ -141,4 +145,5 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   structure: DEFAULT_STRUCTURE_CONFIG,
   invariants: DEFAULT_INVARIANTS_V262_CONFIG,
   zeroDepSharedContracts: DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
+  atomicHydrationAndRouteCommit: DEFAULT_ATOMIC_HYDRATION_CONFIG,
 };

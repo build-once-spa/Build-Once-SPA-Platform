@@ -15,6 +15,7 @@ import {
   mergeSiblingPaths,
   mergeStrictHygiene,
   mergeZeroDepSharedContractsConfig,
+  mergeAtomicHydrationConfig,
 } from './mergeLintPolicies.ts';
 import {
   mergeDependencyDepthConfig,
@@ -125,6 +126,10 @@ export const mergeLintConfig = (
     zeroDepSharedContracts: mergeZeroDepSharedContractsConfig(
       base.zeroDepSharedContracts,
       override.zeroDepSharedContracts,
+    ),
+    atomicHydrationAndRouteCommit: mergeAtomicHydrationConfig(
+      base.atomicHydrationAndRouteCommit,
+      override.atomicHydrationAndRouteCommit,
     ),
   };
 };
