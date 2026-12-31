@@ -9,6 +9,7 @@ import type { K8sNamespaceReaperClient, K8sSsaClient } from '@build-once-spa/k8s
 import type { buildDeployPlan, executeDeployPlan } from '../deployPlan.ts';
 import type { stampVersionManifest } from '../manifest.ts';
 import type { stampStaticHost } from '../staticHostStamp.ts';
+import type { runQualify } from '../qualify/qualifyRunner.ts';
 import type { verifyLiveDeployment } from '../verifyDeployment.ts';
 
 export type CliFlags = Record<string, string | boolean>;
@@ -20,6 +21,7 @@ export interface CliServices {
   buildDeployPlan: typeof buildDeployPlan;
   executeDeployPlan: typeof executeDeployPlan;
   verifyLiveDeployment: typeof verifyLiveDeployment;
+  runQualify: typeof runQualify;
   renderPrPreviewComment: typeof renderPrPreviewComment;
   checkRepoQualityContract: typeof checkRepoQualityContract;
   runRfcLint: typeof runRfcLint;
@@ -56,6 +58,7 @@ export interface CliResponseBody<T = unknown> {
 export interface CliResponseEnvelope<T = unknown> {
   statusCode: number;
   ok: boolean;
+  exitCode?: number;
   rawText?: string;
   body: CliResponseBody<T>;
 }

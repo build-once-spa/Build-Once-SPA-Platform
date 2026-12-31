@@ -7,6 +7,7 @@ import {
 import { runRfcScore } from '@build-once-spa/governance/rfc';
 import { buildDeployPlan, executeDeployPlan } from '../deployPlan.ts';
 import { stampVersionManifest } from '../manifest.ts';
+import { runQualify } from '../qualify/qualifyRunner.ts';
 import { stampStaticHost } from '../staticHostStamp.ts';
 import type { CliServices } from '../types/dependencies.ts';
 import { verifyLiveDeployment } from '../verifyDeployment.ts';
@@ -21,6 +22,7 @@ export const createServices = async (
     buildDeployPlan,
     executeDeployPlan,
     verifyLiveDeployment,
+    runQualify,
     renderPrPreviewComment,
     checkRepoQualityContract,
     runRfcLint,

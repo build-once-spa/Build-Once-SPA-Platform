@@ -10,6 +10,7 @@ Commands:
   preview-cleanup --pr <num> [--provider aws-s3-cloudfront|gcp-firebase-hosting] (--bucket <name> | --project <gcpId> --site <siteId>) [--dry-run]
   rollback       (--target-release <id> | --target-sha <sha> | --auto-last-verified --repo <owner/repo> [--failed-sha <sha>]) [--provider aws-s3-cloudfront|gcp-firebase-hosting] (--bucket <name> | --project <gcpId> --site <siteId>) [--execute-rest] [--firebase-api-url <url>] [--open-revert-pr --issues <1,2> --reason <text>] [--api-base-url <url>] [--dry-run]
   verify         --url <url> [--platform <cloudfront|github-pages|cloudflare-pages|netlify|firebase-hosting>] [--expected-sha <sha>] [--deep-link <path>] [--preview-token <token>] [--retry-attempts <1-20>] [--retry-delay-ms <ms>] [--browser] [--browser-engine <auto|playwright|chrome>] [--expect-selector <css>] [--expect-text <text>] [--ignore-url-pattern <csv>]
+  qualify        --url <url> [--routes /,/browse] [--dist-dir <dir>] [--viewports desktop-dark,desktop-light,mobile,tv-10ft] [--expected-sha <sha>] [--allow-mocks <csv>] [--json] [--markdown-out <file>] [--timeout-ms <ms>]
   pr-comment     --preview-url <url> --manifest-url <url> --sha <sha> [--retention-days <n>] [--verified]
   check-quality  [--root <repoDir>]
   lint           [--root <repoDir>] [--no-frameworks]
