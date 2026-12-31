@@ -4,12 +4,10 @@ import type { VerificationFloor } from '#tracker/types/verification.ts';
 import type { GovernancePresetName } from './governance.ts';
 import type { PriorityScoreConfig, ProjectBoardSyncConfig } from './ticketSync.ts';
 import type { ResolvedLintInvariantsV262Config } from '#lint/v262/types.ts';
+import type { ResolvedLintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
 import type {
-  ResolvedLintEmptyDirsConfig,
-  ResolvedLintFunctionsConfig,
-  ResolvedLintPlacementConfig,
-  ResolvedLintSiblingPathsConfig,
-  ResolvedLintStrictHygieneConfig,
+  ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
+  ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
 } from './lintPolicy.ts';
 import type {
   ResolvedAiContextConfig,
@@ -45,6 +43,7 @@ export interface ResolvedGovernanceConfig {
     readonly placement: ResolvedLintPlacementConfig;
     readonly structure: ResolvedLintStructureConfig;
     readonly invariants: ResolvedLintInvariantsV262Config;
+    readonly zeroDepSharedContracts: ResolvedLintZeroDepSharedContractsConfig;
   };
   readonly coverage: {
     readonly minLines: number;

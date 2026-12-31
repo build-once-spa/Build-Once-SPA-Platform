@@ -1,10 +1,8 @@
 import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
+import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
 import type {
-  LintFunctionsConfig,
-  LintPlacementConfig,
-  LintPlacementPackageMetadata,
-  LintSiblingPathsConfig,
-  LintStrictHygieneConfig,
+  LintFunctionsConfig, LintPlacementConfig, LintPlacementPackageMetadata,
+  LintSiblingPathsConfig, LintStrictHygieneConfig,
 } from '../types/lintPolicy.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
@@ -139,3 +137,10 @@ export const mergeInvariantsV262Config = (
     allowedGhostDirs: dedupeStrings(base.allowedGhostDirs, override.allowedGhostDirs),
   };
 };
+
+/** Merges `RFC-001-ZERO-DEP-SHARED-CONTRACTS` overrides (`warn` default, `enforce` ratchet). */
+export const mergeZeroDepSharedContractsConfig = (
+  base: ResolvedGovernanceConfig['lint']['zeroDepSharedContracts'],
+  override?: LintZeroDepSharedContractsConfig,
+): ResolvedGovernanceConfig['lint']['zeroDepSharedContracts'] =>
+  override ? { mode: override.mode ?? base.mode, contractPackages: dedupeStrings(base.contractPackages, override.contractPackages) } : base;

@@ -27,8 +27,7 @@ export {
   DEFAULT_RUNTIME_ENGINES_CONFIG,
   DEFAULT_SIBLING_PATHS_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
-  DEFAULT_STRICT_HYGIENE_CONFIG,
-  DEFAULT_STRUCTURE_CONFIG,
+  DEFAULT_STRICT_HYGIENE_CONFIG, DEFAULT_STRUCTURE_CONFIG, DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
 } from './defaults/lintDefaults.ts';
 export {
   CONFIG_FILE_CANDIDATES,
@@ -112,16 +111,13 @@ export type {
   LintPlacementConfig,
   LintPlacementMode,
   LintPlacementPackageMetadata,
-  LintSiblingPathsConfig,
-  LintStrictHygieneConfig,
-  PackageEnvironmentKind,
-  PackageLifecycleKind,
-  ResolvedLintEmptyDirsConfig,
-  ResolvedLintPlacementConfig,
-  ResolvedLintSiblingPathsConfig,
-  ResolvedLintStrictHygieneConfig,
-  StrictHygieneMode,
+  LintSiblingPathsConfig, LintStrictHygieneConfig, PackageEnvironmentKind, PackageLifecycleKind,
+  ResolvedLintEmptyDirsConfig, ResolvedLintPlacementConfig, ResolvedLintSiblingPathsConfig,
+  ResolvedLintStrictHygieneConfig, StrictHygieneMode,
 } from './types/lintPolicy.ts';
+export type {
+  LintZeroDepSharedContractsConfig, ResolvedLintZeroDepSharedContractsConfig, ZeroDepSharedContractsMode,
+} from '#lint/zeroDepContracts/types.ts';
 export type { ResolvedGovernanceConfig } from './types/resolved.ts';
 export type { ResolvedWorkLogConfig } from './types/resolvedPolicies.ts';
 export type {
