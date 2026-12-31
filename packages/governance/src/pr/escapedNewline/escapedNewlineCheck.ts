@@ -1,4 +1,4 @@
-import type { ChangesetFinding } from '../changeset/types.ts';
+import type { ChangesetFinding } from '#changeset/types.ts';
 
 const FENCE_OPEN_RE = /^ {0,3}(`{3,})/;
 

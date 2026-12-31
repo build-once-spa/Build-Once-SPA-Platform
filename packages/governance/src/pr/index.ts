@@ -1,4 +1,10 @@
 export {
+  CHANGESET_CHECK_CODE,
+  checkChangesetPresence,
+  isChangesetCheckCode,
+} from './changesetPresenceCheck.ts';
+export type { ChangesetCheckCode, ChangesetPresenceInput } from './changesetPresenceCheck.ts';
+export {
   renderConditionalBodySectionsMarkdown,
   resolveConditionalBodySections,
   validateConditionalBodySections,
@@ -6,7 +12,7 @@ export {
 export type { ConditionalBodySectionInput } from './conditionalBodySections.ts';
 export { buildDiffSizeRemediation, formatDiffSizeGuidance } from './diffRemediation.ts';
 export type { DiffRemediationOption, DiffSizeRemediation, DiffSplitPlanHint } from './diffRemediation.ts';
-export { detectEscapedNewlinesInPrBody } from './escapedNewlineCheck.ts';
+export { detectEscapedNewlinesInPrBody } from './escapedNewline/escapedNewlineCheck.ts';
 export { redactMatchedSecret, scanPatchForbiddenContent } from './forbiddenContentScanner.ts';
 export {
   UNIVERSAL_FLOOR_ITEMS,

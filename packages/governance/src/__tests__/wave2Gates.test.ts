@@ -80,6 +80,7 @@ const STRICT_WAVE2_POLICY = {
 describe('atomic PR diff size ceiling and exempt labels', () => {
   it('should pass at 300 lines, warn above 300, fail above 750, and exclude Cargo.lock and dist artifacts', () => {
     const passAt300 = evaluatePullRequest({
+      rootDir: os.tmpdir(),
       title: 'feat(governance): within soft budget',
       body: FLOOR_BODY,
       changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 300, deletions: 0 }],
@@ -88,6 +89,7 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
     assert.equal(passAt300.findings.length, 0);
 
     const warnAt301 = evaluatePullRequest({
+      rootDir: os.tmpdir(),
       title: 'feat(governance): over soft budget',
       body: FLOOR_BODY,
       changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 301, deletions: 0 }],
@@ -120,6 +122,7 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
 
     const at560 = evaluatePullRequest(
       {
+        rootDir: os.tmpdir(),
         title: 'feat(app): within spa-app warn',
         body: FLOOR_BODY,
         changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 560, deletions: 0 }],
@@ -131,6 +134,7 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
 
     const at561 = evaluatePullRequest(
       {
+        rootDir: os.tmpdir(),
         title: 'feat(app): above spa-app warn',
         body: FLOOR_BODY,
         changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 561, deletions: 0 }],
@@ -143,6 +147,7 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
     const overrideCfg = mergeGovernanceConfig(spaCfg, { changesetPolicy: { diffSizeBudget: { maxLines: 900 } } });
     const at800 = evaluatePullRequest(
       {
+        rootDir: os.tmpdir(),
         title: 'feat(app): explicit max override',
         body: FLOOR_BODY,
         changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 800, deletions: 0 }],
@@ -155,6 +160,7 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
 
   it('should downgrade DIFF_SIZE_MAX to DIFF_SIZE_WARN when chore:large-diff-approved label is present', () => {
     const report = evaluatePullRequest({
+      rootDir: os.tmpdir(),
       title: 'feat(governance): large approved migration',
       body: FLOOR_BODY,
       labels: ['chore:large-diff-approved'],
@@ -170,6 +176,7 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
 describe('diff-scoped RFC-005 visual evidence gate', () => {
   it('should pass with zero visual ceremony when PR touches only non-UI files', () => {
     const report = evaluatePullRequest({
+      rootDir: os.tmpdir(),
       title: 'feat(cli): add backend helper',
       body: FLOOR_BODY,
       changedFiles: [
@@ -203,6 +210,7 @@ describe('diff-scoped RFC-005 visual evidence gate', () => {
 <img src="https://example.com/after.webp" alt="After" />
 `;
     const imgReport = evaluatePullRequest({
+      rootDir: os.tmpdir(),
       title: 'feat(ui): polish hero spacing',
       body: withImages,
       changedFiles: [{ path: 'packages/ui-kit/src/button.css', additions: 12, deletions: 4 }],
@@ -210,6 +218,7 @@ describe('diff-scoped RFC-005 visual evidence gate', () => {
     assert.equal(imgReport.ok, true);
 
     const noChangeReport = evaluatePullRequest({
+      rootDir: os.tmpdir(),
       title: 'refactor(ui): rename internal CSS custom prop',
       body: `${FLOOR_BODY}\nNo visual change: internal token rename with identical computed styles.\n`,
       changedFiles: [{ path: 'packages/ui-kit/src/tokens.css', additions: 5, deletions: 5 }],

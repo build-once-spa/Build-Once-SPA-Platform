@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import os from 'node:os';
 import { describe, it } from 'node:test';
 
 import {
@@ -47,6 +48,7 @@ const STRICT_PR_POLICY = {
 describe('evaluatePullRequest', () => {
   it('should pass when sections, conventional title, closing ticket, and files are compliant', () => {
     const report = evaluatePullRequest({
+      rootDir: os.tmpdir(),
       title: 'feat(governance): add parameterized PR policy gate',
       body: VALID_BODY,
       changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 40, deletions: 5 }],

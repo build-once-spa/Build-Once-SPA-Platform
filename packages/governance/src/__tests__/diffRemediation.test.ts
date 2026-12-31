@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import os from 'node:os';
 import { describe, it } from 'node:test';
 import { DEFAULT_PR_POLICY, evaluateChangeset } from '../index.ts';
 
@@ -23,6 +24,7 @@ Run unit tests.
 describe('diff-ceiling split-PR remediation (#279)', () => {
   it('should omit remediation when diff lines stay within warnLines budget', () => {
     const report = evaluateChangeset({
+      rootDir: os.tmpdir(),
       title: 'feat(governance): small atomic slice',
       body: VALID_BODY,
       changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 120, deletions: 10 }],
@@ -57,6 +59,7 @@ describe('diff-ceiling split-PR remediation (#279)', () => {
     assert.match(maxFinding?.message ?? '', /3\) Human-only exemption label/);
 
     const warnReport = evaluateChangeset({
+      rootDir: os.tmpdir(),
       title: 'feat(governance): warn-band change',
       body: VALID_BODY,
       changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 450, deletions: 0 }],
@@ -66,6 +69,7 @@ describe('diff-ceiling split-PR remediation (#279)', () => {
     assert.equal(warnReport.remediation?.triggerCode, 'DIFF_SIZE_WARN');
 
     const exemptReport = evaluateChangeset({
+      rootDir: os.tmpdir(),
       title: 'feat(governance): exempt oversized change',
       body: VALID_BODY,
       labels: ['chore:large-diff-approved'],

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import os from 'node:os';
 import { describe, it } from 'node:test';
 import { detectEscapedNewlinesInPrBody } from '../escapedNewlineCheck.ts';
-import { evaluateChangeset } from '../prGate.ts';
+import { evaluateChangeset } from '#pr/prGate.ts';
 
 const VALID_BODY = [
   'Closes #42',
@@ -47,6 +48,7 @@ describe('detectEscapedNewlinesInPrBody', () => {
     assert.deepEqual(detectEscapedNewlinesInPrBody(body), []);
 
     const report = evaluateChangeset({
+      rootDir: os.tmpdir(),
       title: 'feat(governance): allow code spans with escaped newlines',
       body,
       changedFiles: [{ path: 'packages/governance/src/a.ts', additions: 2, deletions: 0 }],
@@ -63,6 +65,7 @@ describe('detectEscapedNewlinesInPrBody', () => {
     assert.deepEqual(detectEscapedNewlinesInPrBody(VALID_BODY), []);
 
     const report = evaluateChangeset({
+      rootDir: os.tmpdir(),
       title: 'feat(governance): normal multiline markdown',
       body: VALID_BODY,
       changedFiles: [{ path: 'packages/governance/src/a.ts', additions: 2, deletions: 0 }],
