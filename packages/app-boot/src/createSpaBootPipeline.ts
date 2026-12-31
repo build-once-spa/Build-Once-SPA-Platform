@@ -4,6 +4,7 @@ import type {
   BootDisposeContext,
   BootStepHelpers,
   BootTraceEntry,
+  PageHideListener,
   PageHideTargetLike,
   SpaBootHandle,
   SpaBootPipeline,
@@ -15,6 +16,12 @@ const defaultNow = (): number => {
     ? performance.now()
     : Date.now();
 };
+
+const isPersistedPageHideEvent = (event: unknown): boolean =>
+  typeof event === 'object' &&
+  event !== null &&
+  'persisted' in event &&
+  event.persisted === true;
 
 /**
  * Creates a deterministic 7-phase SPA boot pipeline (`env -> prepare -> services -> mount -> preloadRoute -> start -> dispose`)
@@ -41,7 +48,7 @@ export const createSpaBootPipeline = <
   let disposed = false;
   let disposePromise: Promise<void> | undefined;
   let attachedTarget: PageHideTargetLike | undefined;
-  let pageHideListener: (() => void) | undefined;
+  let pageHideListener: PageHideListener | undefined;
 
   const detachPageHide = (): void => {
     if (attachedTarget && pageHideListener) {
@@ -79,7 +86,8 @@ export const createSpaBootPipeline = <
     const target = resolvePageHideTarget(options.pageHideTarget);
     if (!target || disposed) return;
     attachedTarget = target;
-    pageHideListener = () => {
+    pageHideListener = (event?: unknown) => {
+      if (isPersistedPageHideEvent(event)) return;
       void dispose();
     };
     target.addEventListener('pagehide', pageHideListener);

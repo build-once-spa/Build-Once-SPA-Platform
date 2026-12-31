@@ -22,10 +22,13 @@ export interface BootTraceEntry {
 /** Cleanup callback registered via `onDispose` and executed in LIFO order. */
 export type DisposeCallback = () => void | Promise<void>;
 
+/** Listener signature for `pagehide` lifecycle targets, accepting an optional event payload. */
+export type PageHideListener = (event?: unknown) => void;
+
 /** Structural event target contract for SSR-safe `pagehide` listener wiring. */
 export interface PageHideTargetLike {
-  addEventListener(type: string, listener: () => void): void;
-  removeEventListener(type: string, listener: () => void): void;
+  addEventListener(type: string, listener: PageHideListener): void;
+  removeEventListener(type: string, listener: PageHideListener): void;
 }
 
 /** Helpers passed to each boot phase for registering LIFO cleanup callbacks. */

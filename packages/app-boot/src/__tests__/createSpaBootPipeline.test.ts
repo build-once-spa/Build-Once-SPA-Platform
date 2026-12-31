@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createSpaBootPipeline } from '../index.ts';
-import type { BootTraceEntry, PageHideTargetLike } from '../index.ts';
+import type { BootTraceEntry, PageHideListener, PageHideTargetLike } from '../index.ts';
 
-const createMockPageHideTarget = (): PageHideTargetLike & { triggerPageHide: () => void; listenerCount: () => number } => {
-  const listeners = new Set<() => void>();
+const createMockPageHideTarget = (): PageHideTargetLike & {
+  triggerPageHide: (event?: unknown) => void;
+  listenerCount: () => number;
+} => {
+  const listeners = new Set<PageHideListener>();
   return {
     addEventListener: (type, listener) => {
       if (type === 'pagehide') listeners.add(listener);
@@ -12,8 +15,8 @@ const createMockPageHideTarget = (): PageHideTargetLike & { triggerPageHide: () 
     removeEventListener: (type, listener) => {
       if (type === 'pagehide') listeners.delete(listener);
     },
-    triggerPageHide: () => {
-      for (const listener of [...listeners]) listener();
+    triggerPageHide: (event) => {
+      for (const listener of [...listeners]) listener(event);
     },
     listenerCount: () => listeners.size,
   };
@@ -154,6 +157,40 @@ describe('app-boot createSpaBootPipeline', () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
 
     assert.equal(disposedCount, 1);
+    assert.equal(handle.isDisposed(), true);
+    assert.equal(target.listenerCount(), 0);
+  });
+
+  it('skips pagehide dispose when event.persisted is true (bfcache) and disposes in LIFO order when persisted is false', async () => {
+    const target = createMockPageHideTarget();
+    const order: string[] = [];
+
+    const pipeline = createSpaBootPipeline({
+      pageHideTarget: target,
+      env: ({ onDispose }) => {
+        onDispose(() => { order.push('env'); });
+        return 'env';
+      },
+      mount: ({ onDispose }) => {
+        onDispose(() => { order.push('mount'); });
+        return 'mount';
+      },
+    });
+
+    const handle = await pipeline.boot();
+    assert.equal(target.listenerCount(), 1);
+
+    target.triggerPageHide({ persisted: true });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    assert.deepEqual(order, []);
+    assert.equal(handle.isDisposed(), false);
+    assert.equal(target.listenerCount(), 1);
+
+    target.triggerPageHide({ persisted: false });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    assert.deepEqual(order, ['mount', 'env']);
     assert.equal(handle.isDisposed(), true);
     assert.equal(target.listenerCount(), 0);
   });

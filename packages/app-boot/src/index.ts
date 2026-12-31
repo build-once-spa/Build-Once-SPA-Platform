@@ -11,6 +11,7 @@ export type {
   BootTraceEntry,
   BootTraceStatus,
   DisposeCallback,
+  PageHideListener,
   PageHideTargetLike,
   SpaBootHandle,
   SpaBootPipeline,
