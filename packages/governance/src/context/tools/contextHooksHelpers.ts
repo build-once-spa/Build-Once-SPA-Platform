@@ -69,3 +69,78 @@ export const validateGitHooks = (
     }
   }
 };
+
+/** Closed-world Antigravity lifecycle hook events that use flat `{ type?, command, timeout? }` handler arrays. */
+export const ANTIGRAVITY_FLAT_HOOK_EVENTS = /*#__PURE__*/ Object.freeze({
+  SESSION_START: 'SessionStart',
+  PRE_INVOCATION: 'PreInvocation',
+  POST_INVOCATION: 'PostInvocation',
+  STOP: 'Stop',
+} as const);
+
+/** Closed-world Antigravity tool hook events that use grouped `{ matcher, hooks: [...] }` arrays. */
+export const ANTIGRAVITY_GROUPED_HOOK_EVENTS = /*#__PURE__*/ Object.freeze({
+  PRE_TOOL_USE: 'PreToolUse',
+  POST_TOOL_USE: 'PostToolUse',
+} as const);
+
+const FLAT_EVENT_VALUES: ReadonlySet<string> = new Set(Object.values(ANTIGRAVITY_FLAT_HOOK_EVENTS));
+const GROUPED_EVENT_VALUES: ReadonlySet<string> = new Set(Object.values(ANTIGRAVITY_GROUPED_HOOK_EVENTS));
+
+/** Runtime type guard for Antigravity flat lifecycle hook event names. */
+export const isAntigravityFlatHookEvent = (
+  value: unknown,
+): value is (typeof ANTIGRAVITY_FLAT_HOOK_EVENTS)[keyof typeof ANTIGRAVITY_FLAT_HOOK_EVENTS] =>
+  typeof value === 'string' && FLAT_EVENT_VALUES.has(value);
+
+/** Runtime type guard for Antigravity grouped tool hook event names. */
+export const isAntigravityGroupedHookEvent = (
+  value: unknown,
+): value is (typeof ANTIGRAVITY_GROUPED_HOOK_EVENTS)[keyof typeof ANTIGRAVITY_GROUPED_HOOK_EVENTS] =>
+  typeof value === 'string' && GROUPED_EVENT_VALUES.has(value);
+
+/** Validates a single `{ type?, command, timeout? }` agent hook handler entry. */
+export const validateCommandHook = (
+  rootDir: string,
+  target: ContextHooksSettings['agents'][number],
+  name: string,
+  event: string,
+  hook: unknown,
+  sink: HookProblemSink,
+): void => {
+  const label = `${target.harness}/${name}`;
+  sink.checked += 1;
+  if (!isHookRecord(hook)) {
+    sink.problems.push(`INVALID command hook ${label}/${event}`);
+    return;
+  }
+  if (target.requiredType !== undefined && hook['type'] !== target.requiredType) {
+    sink.problems.push(`HOOK type mismatch ${label}: expected "${target.requiredType}"`);
+  }
+
+  const command = typeof hook['command'] === 'string' ? hook['command'] : '';
+  if (command.trim().length === 0) {
+    sink.problems.push(`MISSING hook command ${label}/${event}`);
+    return;
+  }
+  const token = extractHookScriptToken(command);
+  if (token === null) {
+    sink.problems.push(`MISSING hook script reference ${label}/${event}`);
+    return;
+  }
+
+  const resolved = path.isAbsolute(token) ? token : path.resolve(rootDir, target.scriptRoot, token);
+  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+    sink.problems.push(`MISSING hook script ${label}: ${token}`);
+    return;
+  }
+  if (fs.statSync(resolved).size === 0) sink.problems.push(`EMPTY hook script ${label}: ${token}`);
+
+  const expected = target.scriptPaths[name];
+  if (expected !== undefined) {
+    sink.checked += 1;
+    if (resolved !== path.resolve(rootDir, expected)) {
+      sink.problems.push(`STALE hook script ${label}: registered ${token}, expected ${expected}`);
+    }
+  }
+};

@@ -1,11 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { MERMAID_CHECK_MODE, MERMAID_VIOLATION_CODE } from './enums.ts';
-import type {
-  MermaidMobileSafeOptions,
-  MermaidMobileSafeResult,
-  MermaidViolation,
-} from './types.ts';
+import { MERMAID_CHECK_MODE, MERMAID_DIAGRAM_KIND, MERMAID_VIOLATION_CODE } from './enums.ts';
+import { checkSequenceDiagramLine, detectDiagramKind, type MermaidDiagramKind } from './sequenceDiagramCheck.ts';
+import type { MermaidMobileSafeOptions, MermaidMobileSafeResult, MermaidViolation } from './types.ts';
 
 const DEFAULT_SKIP_DIRS: ReadonlySet<string> = new Set([
   'node_modules', '.git', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', 'coverage', 'cdk.out',
@@ -19,7 +16,13 @@ const SUBGRAPH_END_RE = /^\s*end\s*$/i;
 const INNER_DIRECTION_RE = /^\s*direction\s+(?:TB|TD|BT|RL|LR)\b/i;
 const NON_ASCII_OPERATOR_RE = /[→←—≤≥]/;
 
-const checkMermaidLine = (file: string, lineNum: number, raw: string, subgraphDepth: number): MermaidViolation[] => {
+const checkMermaidLine = (
+  file: string,
+  lineNum: number,
+  raw: string,
+  subgraphDepth: number,
+  diagramKind: MermaidDiagramKind,
+): MermaidViolation[] => {
   const trimmed = raw.trim();
   if (!trimmed || trimmed.startsWith('%%')) return [];
   const hits: MermaidViolation[] = [];
@@ -31,11 +34,20 @@ const checkMermaidLine = (file: string, lineNum: number, raw: string, subgraphDe
     hits.push({ file, line: lineNum, code: MERMAID_VIOLATION_CODE.RAW_NEWLINE_ESCAPE, message: `${file}:${lineNum}: raw \\n escape inside Mermaid label breaks mobile rendering` });
   }
 
-  for (const match of trimmed.matchAll(EDGE_LABEL_RE)) {
-    const label = (match[1] ?? '').trim();
-    if (label && !(label.startsWith('"') && label.endsWith('"')) && EDGE_PUNCTUATION_RE.test(label)) {
-      hits.push({ file, line: lineNum, code: MERMAID_VIOLATION_CODE.UNQUOTED_EDGE_PUNCTUATION, message: `${file}:${lineNum}: unquoted special punctuation in Mermaid edge label |${label}|` });
+  if (diagramKind !== MERMAID_DIAGRAM_KIND.SEQUENCE) {
+    for (const match of trimmed.matchAll(EDGE_LABEL_RE)) {
+      const label = (match[1] ?? '').trim();
+      if (!label) continue;
+      const isQuoted = label.startsWith('"') && label.endsWith('"') && label.length >= 2;
+      const inner = isQuoted ? label.slice(1, -1) : label;
+      if (isQuoted && EDGE_PUNCTUATION_RE.test(inner)) {
+        hits.push({ file, line: lineNum, code: MERMAID_VIOLATION_CODE.QUOTED_EDGE_PUNCTUATION, message: `${file}:${lineNum}: quoted edge label |${label}| contains / or special punctuation unsafe on mobile Mermaid` });
+      } else if (!isQuoted && EDGE_PUNCTUATION_RE.test(label)) {
+        hits.push({ file, line: lineNum, code: MERMAID_VIOLATION_CODE.UNQUOTED_EDGE_PUNCTUATION, message: `${file}:${lineNum}: unquoted special punctuation in Mermaid edge label |${label}|` });
+      }
     }
+  } else {
+    hits.push(...checkSequenceDiagramLine(file, lineNum, trimmed));
   }
 
   if (subgraphDepth > 0 && INNER_DIRECTION_RE.test(trimmed)) {
@@ -58,6 +70,7 @@ export const checkMermaidMobileSafeInMarkdown = (
   let inMermaid = false;
   let blocksScanned = 0;
   let subgraphDepth = 0;
+  let diagramKind: MermaidDiagramKind = MERMAID_DIAGRAM_KIND.UNKNOWN;
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? '';
@@ -67,17 +80,22 @@ export const checkMermaidMobileSafeInMarkdown = (
       inMermaid = true;
       blocksScanned += 1;
       subgraphDepth = 0;
+      diagramKind = MERMAID_DIAGRAM_KIND.UNKNOWN;
       continue;
     }
 
     if (inMermaid && /^```/.test(trimmed)) {
       inMermaid = false;
       subgraphDepth = 0;
+      diagramKind = MERMAID_DIAGRAM_KIND.UNKNOWN;
       continue;
     }
 
     if (!inMermaid) continue;
-    violations.push(...checkMermaidLine(filePath, i + 1, line, subgraphDepth));
+    if (trimmed && !trimmed.startsWith('%%')) {
+      diagramKind = detectDiagramKind(trimmed, diagramKind);
+    }
+    violations.push(...checkMermaidLine(filePath, i + 1, line, subgraphDepth, diagramKind));
     if (SUBGRAPH_START_RE.test(trimmed)) subgraphDepth += 1;
     else if (SUBGRAPH_END_RE.test(trimmed) && subgraphDepth > 0) subgraphDepth -= 1;
   }
