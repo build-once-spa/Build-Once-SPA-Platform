@@ -41,13 +41,13 @@ const renderPrTicketsStep = (govCli: string, cfg: RepoPrFastGatesScaffoldConfig)
   return [
     '      - name: PR Tickets — Transition ticket delivery lifecycle state',
     '        id: pr_tickets',
-    "        if: ${{ github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'edited' || (github.event.action == 'closed' && github.event.pull_request.merged == true)) }}",
+    "        if: ${{ github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'synchronize' || github.event.action == 'reopened' || github.event.action == 'edited' || (github.event.action == 'closed' && github.event.pull_request.merged == true)) }}",
     '        continue-on-error: true',
     '        env:',
     '          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}',
     '          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}',
     '          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}',
-    "          DELIVERY_EVENT: ${{ github.event.action == 'closed' && 'pr-merged' || 'pr-opened' }}",
+    "          DELIVERY_EVENT: ${{ github.event.action == 'closed' && 'pr-merged' || (github.event.action == 'synchronize' && 'pr-sync' || 'pr-opened') }}",
     "          SOURCE_TEXT: ${{ format('{0}\n{1}', github.event.pull_request.title, github.event.pull_request.body) }}",
     '          COMMIT_SHA: ${{ github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha }}',
     '          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}',
@@ -103,6 +103,17 @@ const renderRfcGateSteps = (govCli: string, cfg: RepoPrFastGatesScaffoldConfig):
     '      - name: RFC Gate — Enforce Deterministic Outcome',
     `        if: \${{ (${rfcCondition}) && steps.rfc.outcome != 'success' }}`,
     '        run: exit 1',
+    ...(cfg.includePrDelivery !== false ? [
+      '      - name: PR Tickets — Mark Ready for Review after remote CI passes',
+      `        if: \${{ github.event_name == 'pull_request' && (${rfcCondition}) && steps.rfc.outcome == 'success' }}`,
+      '        continue-on-error: true',
+      '        env:', '          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}', '          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}',
+      '          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}',
+      "          SOURCE_TEXT: ${{ format('{0}\\n{1}', github.event.pull_request.title, github.event.pull_request.body) }}",
+      '          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}',
+      '          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}',
+      `        run: ${govCli} ticket-delivery --event ready-for-review --repo "$GITHUB_REPOSITORY" --sha "$COMMIT_SHA" --run-url "$RUN_URL" --text "$SOURCE_TEXT"`,
+    ] : []),
   ];
 };
 

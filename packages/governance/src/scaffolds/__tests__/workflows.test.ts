@@ -20,6 +20,6 @@ describe('scaffolds/workflows', () => {
     assert.match(syncYaml, /^name: Tickets$/m);
     assert.equal(syncYaml.includes('rollup:'), false);
     assert.match(syncYaml, /pr-delivery:\n    name: PR Delivery/);
-    assert.match(syncYaml, /types: \[opened, reopened, edited, closed\]/);
+    assert.match(syncYaml, /types: \[opened, synchronize, reopened, edited, closed\]/);
   });
 });

@@ -129,7 +129,7 @@ describe('Provider-agnostic TaskTracker port (#80)', () => {
       const adapter = createGitHubTaskTrackerAdapter({ apiBaseUrl, graphqlUrl: `${apiBaseUrl}/graphql`, token: 'gh-tok' });
       const ref = { provider: 'github' as const, owner: 'acme', repo: 'web', number: 42 };
       assert.equal((await adapter.getWorkItemHierarchy(ref)).item.title, 'Ship port');
-      assert.equal((await applyWorkItemDeliveryTransitions(adapter, [ref], 'pr-opened')).results[0]?.plan.nextState, 'delivery:in-progress');
+      assert.equal((await applyWorkItemDeliveryTransitions(adapter, [ref], 'pr-opened')).results[0]?.plan.nextState, 'delivery:pr-checks-running');
       assert.equal(graphqlCalls, 1);
       assert.equal((await adapter.listDriftCandidates('acme/web', '2026-12-01T00:00:00Z')).openItems.length, 1);
     } finally { server.close(); }

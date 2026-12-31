@@ -54,5 +54,6 @@ describe('renderPrFastGatesWorkflow', () => {
     const docsAwareYaml = renderPrFastGatesWorkflow({});
     assert.match(docsAwareYaml, /git diff --name-only/);
     assert.match(docsAwareYaml, /--auto-verify-on-merge/);
+    assert.match(docsAwareYaml, /--event ready-for-review/);
   });
 });

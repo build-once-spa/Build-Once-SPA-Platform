@@ -68,7 +68,7 @@ export const applyClosedIssueDeliveryTransition = async (
   if (resolved.state !== 'closed') return { ok: true, skipped: 'issue-not-closed' };
   if (resolved.stateReason?.toUpperCase() === 'NOT_PLANNED') return { ok: true, skipped: 'closed-as-not-planned' };
 
-  const activeLabels = new Set(['delivery:in-progress', 'delivery:merged-pending-prod']);
+  const activeLabels = new Set(['delivery:in-progress', 'delivery:pr-checks-running', 'delivery:ready-for-review', 'delivery:merged-pending-prod']);
   if (!resolved.labels.some((label) => activeLabels.has(label))) return { ok: true, skipped: 'no-active-delivery-label' };
 
   const closingPullRequest = resolved.mergedPullRequests[0];

@@ -5,9 +5,11 @@ import type { BoardParityMode, DeliveryParityPlan, ResolvedBoardSyncPolicy } fro
 
 export type { BoardParityMode, DeliveryParityPlan, ResolvedBoardSyncPolicy };
 
-/** Canonical mapping from the 5 `delivery:*` lifecycle labels to GitHub Projects v2 Status column names. */
+/** Canonical mapping from `delivery:*` lifecycle labels to GitHub Projects v2 Status column names. */
 export const DEFAULT_DELIVERY_STATUS_MAPPING: Readonly<Record<DeliveryState, string>> = {
   'delivery:in-progress': 'In Progress',
+  'delivery:pr-checks-running': 'In Progress',
+  'delivery:ready-for-review': 'In Review',
   'delivery:merged-pending-prod': 'Merged (Pending Prod)',
   'delivery:verification-failed': 'Verification Failed',
   'delivery:remediating': 'Remediating',

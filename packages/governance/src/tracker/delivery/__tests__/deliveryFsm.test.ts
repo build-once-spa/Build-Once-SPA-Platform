@@ -59,4 +59,21 @@ describe('deliveryFsm', () => {
     assert.equal(openMerged.reopenIssue, false);
     assert.equal(openMerged.closeIssue, true);
   });
+
+  it('splits pre-merge states into delivery:pr-checks-running and delivery:ready-for-review with strict mutual exclusion', () => {
+    const syncPlan = computeDeliveryTransition({ currentState: 'delivery:ready-for-review', event: 'pr-sync' });
+    assert.equal(syncPlan.nextState, 'delivery:pr-checks-running');
+    assert.ok(syncPlan.labelsToRemove.includes('delivery:ready-for-review'));
+    assert.ok(syncPlan.labelsToRemove.includes('delivery:in-progress'));
+    assert.equal(syncPlan.labelsToRemove.includes('delivery:pr-checks-running'), false);
+
+    const checksRunningPlan = computeDeliveryTransition({ event: 'pr-checks-running' });
+    assert.equal(checksRunningPlan.nextState, 'delivery:pr-checks-running');
+
+    const readyPlan = computeDeliveryTransition({ currentState: 'delivery:pr-checks-running', event: 'ready-for-review' });
+    assert.equal(readyPlan.nextState, 'delivery:ready-for-review');
+    assert.ok(readyPlan.labelsToRemove.includes('delivery:pr-checks-running'));
+    assert.equal(readyPlan.labelsToRemove.includes('delivery:ready-for-review'), false);
+    assert.equal(readyPlan.closeIssue, false);
+  });
 });

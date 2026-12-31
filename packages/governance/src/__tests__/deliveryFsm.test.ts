@@ -17,15 +17,17 @@ import type { ApplyDeliveryTransitionOptions, TrackerFetchLike } from '../index.
 
 describe('deterministic 5-state ticket delivery lifecycle FSM', () => {
   describe('DELIVERY_STATES and DELIVERY_LABEL_SPECS', () => {
-    it('should define all 5 canonical delivery states with matching GitHub label specs', () => {
+    it('should define all canonical delivery states with matching GitHub label specs', () => {
       assert.deepEqual(DELIVERY_STATES, [
         'delivery:in-progress',
+        'delivery:pr-checks-running',
+        'delivery:ready-for-review',
         'delivery:merged-pending-prod',
         'delivery:verification-failed',
         'delivery:remediating',
         'delivery:live-verified',
       ]);
-      assert.equal(DELIVERY_EVENTS.length, 5);
+      assert.equal(DELIVERY_EVENTS.length, 8);
 
       for (const state of DELIVERY_STATES) {
         const spec = DELIVERY_LABEL_SPECS[state];
@@ -37,13 +39,15 @@ describe('deterministic 5-state ticket delivery lifecycle FSM', () => {
   });
 
   describe('computeDeliveryTransition pure state machine', () => {
-    it('should transition to delivery:in-progress on pr-opened from initial state', () => {
+    it('should transition to delivery:pr-checks-running on pr-opened from initial state', () => {
       const plan = computeDeliveryTransition({ event: 'pr-opened' });
 
-      assert.equal(plan.nextState, 'delivery:in-progress');
-      assert.equal(plan.labelToAdd, 'delivery:in-progress');
-      assert.equal(plan.labelsToRemove.length, 4);
-      assert.equal(plan.labelsToRemove.includes('delivery:in-progress'), false);
+      assert.equal(plan.nextState, 'delivery:pr-checks-running');
+      assert.equal(plan.labelToAdd, 'delivery:pr-checks-running');
+      assert.equal(plan.labelsToRemove.length, 6);
+      assert.equal(plan.labelsToRemove.includes('delivery:pr-checks-running'), false);
+      assert.equal(plan.labelsToRemove.includes('delivery:ready-for-review'), true);
+      assert.equal(plan.labelsToRemove.includes('delivery:in-progress'), true);
       assert.equal(plan.reopenIssue, false);
       assert.equal(plan.closeIssue, false);
       assert.equal(plan.commentBody, undefined);
@@ -128,7 +132,7 @@ describe('deterministic 5-state ticket delivery lifecycle FSM', () => {
       assert.equal(plan.nextState, 'delivery:live-verified');
       assert.equal(plan.closeIssue, true);
       assert.equal(plan.reopenIssue, false);
-      assert.equal(plan.labelsToRemove.length, 4);
+      assert.equal(plan.labelsToRemove.length, 6);
       assert.ok(plan.commentBody);
       assert.match(plan.commentBody, /abcdef123456/);
       assert.match(plan.commentBody, /Build-Once-SPA-Platform/);
@@ -336,9 +340,11 @@ describe('deterministic 5-state ticket delivery lifecycle FSM', () => {
   });
 
   describe('syncIssueProjectV2Status (6-Column GitHub Projects v2 FSM Sync)', () => {
-    it('should map all 5 delivery states to canonical GitHub Projects v2 Status column names', () => {
+    it('should map all delivery states to canonical GitHub Projects v2 Status column names', () => {
       assert.deepEqual(DELIVERY_STATE_TO_PROJECT_STATUS, {
         'delivery:in-progress': 'In Progress',
+        'delivery:pr-checks-running': 'In Progress',
+        'delivery:ready-for-review': 'In Review',
         'delivery:merged-pending-prod': 'Merged (Pending Prod)',
         'delivery:verification-failed': 'Verification Failed',
         'delivery:remediating': 'Remediating',

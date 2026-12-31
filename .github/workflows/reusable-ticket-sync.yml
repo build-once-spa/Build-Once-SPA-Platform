@@ -24,7 +24,7 @@ on:
         type: number
         default: 7
       delivery-event:
-        description: Delivery lifecycle event for ticket-delivery mode (pr-opened|pr-merged|verification-failed|fix-pr-opened|live-verified)
+        description: Delivery lifecycle event for ticket-delivery mode (pr-opened|pr-sync|pr-checks-running|ready-for-review|pr-merged|verification-failed|fix-pr-opened|live-verified)
         type: string
         default: ""
       delivery-issues:

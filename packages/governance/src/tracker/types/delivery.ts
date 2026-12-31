@@ -8,9 +8,11 @@ import type {
   VerificationTier,
 } from './verification.ts';
 
-/** Union type of the 5 deterministic ticket delivery lifecycle labels. */
+/** Union type of the deterministic ticket delivery lifecycle labels. */
 export type DeliveryState =
   | 'delivery:in-progress'
+  | 'delivery:pr-checks-running'
+  | 'delivery:ready-for-review'
   | 'delivery:merged-pending-prod'
   | 'delivery:verification-failed'
   | 'delivery:remediating'
@@ -19,6 +21,9 @@ export type DeliveryState =
 /** Union type of lifecycle events accepted by `computeDeliveryTransition`. */
 export type DeliveryEvent =
   | 'pr-opened'
+  | 'pr-sync'
+  | 'pr-checks-running'
+  | 'ready-for-review'
   | 'pr-merged'
   | 'verification-failed'
   | 'fix-pr-opened'

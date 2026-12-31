@@ -51,11 +51,13 @@ export const computeDeliveryTransition = (
   let nextState: DeliveryState;
   let commentBody: string | undefined;
 
-  if (input.event === 'pr-opened') {
+  if (input.event === 'pr-opened' || input.event === 'pr-sync' || input.event === 'pr-checks-running') {
     nextState =
       input.currentState === 'delivery:verification-failed'
         ? 'delivery:remediating'
-        : 'delivery:in-progress';
+        : 'delivery:pr-checks-running';
+  } else if (input.event === 'ready-for-review') {
+    nextState = 'delivery:ready-for-review';
   } else if (input.event === 'fix-pr-opened') {
     nextState = 'delivery:remediating';
   } else if (input.event === 'pr-merged') {
