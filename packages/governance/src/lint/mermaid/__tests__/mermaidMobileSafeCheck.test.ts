@@ -44,12 +44,12 @@ describe('lint/mermaid/mermaidMobileSafeCheck', () => {
     assert.ok(codes.includes(MERMAID_VIOLATION_CODE.NON_ASCII_OPERATOR));
   });
 
-  it('allows clean ASCII Mermaid diagrams and quoted edge labels', () => {
+  it('allows clean ASCII Mermaid diagrams and clean quoted edge labels', () => {
     const md = [
       '```mermaid',
       'flowchart LR',
       '  subgraph G["Sub"]',
-      '    A["Line1, Line2"] -->|"check (a/b)"| B["clean label"]',
+      '    A["Line1, Line2"] -->|"check a b"| B["clean label"]',
       '    B --> C["x -> y <= 10"]',
       '  end',
       '```',
@@ -58,6 +58,53 @@ describe('lint/mermaid/mermaidMobileSafeCheck', () => {
     const res = checkMermaidMobileSafeInMarkdown(md, 'docs/clean.md');
     assert.equal(res.blocksScanned, 1);
     assert.equal(res.violations.length, 0);
+  });
+
+  it('flags quoted flowchart edge labels containing / or special punctuation', () => {
+    const md = [
+      '```mermaid',
+      'flowchart LR',
+      '  A -->|"a/b"| B',
+      '  B -->|"check (a/b)"| C',
+      '```',
+    ].join('\n');
+
+    const res = checkMermaidMobileSafeInMarkdown(md, 'docs/quoted-edge.md');
+    assert.equal(res.violations.length, 2);
+    assert.ok(res.violations.every((v) => v.code === MERMAID_VIOLATION_CODE.QUOTED_EDGE_PUNCTUATION));
+  });
+
+  it('flags sequenceDiagram semicolons, hashes, quoted aliases, and raw operators in Note/alias text', () => {
+    const bad = [
+      '```mermaid',
+      'sequenceDiagram',
+      '  participant U as "User #1"',
+      '  participant S as Service; Worker',
+      '  Note over U,S: check a -> b and x <= 1; #note',
+      '  U->>S: call #2;',
+      '```',
+    ].join('\n');
+
+    const res = checkMermaidMobileSafeInMarkdown(bad, 'docs/seq-bad.md');
+    const codes = new Set(res.violations.map((v) => v.code));
+    assert.ok(codes.has(MERMAID_VIOLATION_CODE.SEQUENCE_QUOTED_ALIAS));
+    assert.ok(codes.has(MERMAID_VIOLATION_CODE.SEQUENCE_HASH_COLLISION));
+    assert.ok(codes.has(MERMAID_VIOLATION_CODE.SEQUENCE_SEMICOLON));
+    assert.ok(codes.has(MERMAID_VIOLATION_CODE.SEQUENCE_RAW_OPERATOR));
+
+    const clean = [
+      '```mermaid',
+      'sequenceDiagram',
+      '  participant U as User',
+      '  participant S as Service Worker',
+      '  Note over U,S: clean note text',
+      '  U->>S: request token',
+      '  S->U: ack',
+      '```',
+    ].join('\n');
+
+    const cleanRes = checkMermaidMobileSafeInMarkdown(clean, 'docs/seq-clean.md');
+    assert.equal(cleanRes.violations.length, 0);
   });
 
   it('supports directory scan and warn/off modes', () => {

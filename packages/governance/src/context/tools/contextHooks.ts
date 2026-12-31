@@ -1,15 +1,24 @@
 import fs from 'node:fs';
-import path from 'node:path';
 import {
-  extractHookScriptToken,
+  ANTIGRAVITY_FLAT_HOOK_EVENTS,
+  ANTIGRAVITY_GROUPED_HOOK_EVENTS,
+  isAntigravityFlatHookEvent,
+  isAntigravityGroupedHookEvent,
   isHookRecord,
   resolveHookPath,
+  validateCommandHook,
   validateGitHooks,
   type ContextHooksOptions,
   type ContextHooksSettings,
   type HookProblemSink,
 } from './contextHooksHelpers.ts';
 
+export {
+  ANTIGRAVITY_FLAT_HOOK_EVENTS,
+  ANTIGRAVITY_GROUPED_HOOK_EVENTS,
+  isAntigravityFlatHookEvent,
+  isAntigravityGroupedHookEvent,
+};
 export type { ContextHooksOptions, ContextHooksSettings };
 
 /** Deterministic hook/agent-hook validation report. */
@@ -28,13 +37,23 @@ const validateAgentHook = (rootDir: string, target: AgentTarget, name: string, v
     sink.problems.push(`INVALID agent hook definition ${label}`);
     return;
   }
-  for (const [event, groups] of Object.entries(value)) {
+  for (const [event, entries] of Object.entries(value)) {
     sink.checked += 1;
-    if (!Array.isArray(groups)) {
+    if (!Array.isArray(entries)) {
       sink.problems.push(`INVALID agent hook event ${label}/${event}`);
       continue;
     }
-    for (const group of groups) {
+
+    if (isAntigravityFlatHookEvent(event)) {
+      if (entries.length === 0) {
+        sink.problems.push(`MISSING command hook entries ${label}/${event}`);
+        continue;
+      }
+      for (const hook of entries) validateCommandHook(rootDir, target, name, event, hook, sink);
+      continue;
+    }
+
+    for (const group of entries) {
       sink.checked += 1;
       if (!isHookRecord(group)) {
         sink.problems.push(`INVALID agent hook group ${label}/${event}`);
@@ -51,42 +70,7 @@ const validateAgentHook = (rootDir: string, target: AgentTarget, name: string, v
         continue;
       }
 
-      for (const hook of hooks) {
-        sink.checked += 1;
-        if (!isHookRecord(hook)) {
-          sink.problems.push(`INVALID command hook ${label}/${event}`);
-          continue;
-        }
-        if (target.requiredType !== undefined && hook['type'] !== target.requiredType) {
-          sink.problems.push(`HOOK type mismatch ${label}: expected "${target.requiredType}"`);
-        }
-
-        const command = typeof hook['command'] === 'string' ? hook['command'] : '';
-        if (command.trim().length === 0) {
-          sink.problems.push(`MISSING hook command ${label}/${event}`);
-          continue;
-        }
-        const token = extractHookScriptToken(command);
-        if (token === null) {
-          sink.problems.push(`MISSING hook script reference ${label}/${event}`);
-          continue;
-        }
-
-        const resolved = path.isAbsolute(token) ? token : path.resolve(rootDir, target.scriptRoot, token);
-        if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
-          sink.problems.push(`MISSING hook script ${label}: ${token}`);
-          continue;
-        }
-        if (fs.statSync(resolved).size === 0) sink.problems.push(`EMPTY hook script ${label}: ${token}`);
-
-        const expected = target.scriptPaths[name];
-        if (expected !== undefined) {
-          sink.checked += 1;
-          if (resolved !== path.resolve(rootDir, expected)) {
-            sink.problems.push(`STALE hook script ${label}: registered ${token}, expected ${expected}`);
-          }
-        }
-      }
+      for (const hook of hooks) validateCommandHook(rootDir, target, name, event, hook, sink);
     }
   }
 };

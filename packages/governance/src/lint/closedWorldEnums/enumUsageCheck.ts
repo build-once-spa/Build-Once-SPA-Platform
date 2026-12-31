@@ -46,6 +46,11 @@ const isInsideFrozenEnumDecl = (ts: typeof TsModule, node: TsModule.Node, enumOb
   return false;
 };
 
+const isDomainNamespacedValue = (value: string): boolean => {
+  if (value.startsWith('sbc-')) return true;
+  return value.includes(':') && !value.includes('://') && !/\s/.test(value);
+};
+
 const collectRawLiteralUses = (
   ts: typeof TsModule,
   sf: TsModule.SourceFile,
@@ -72,6 +77,16 @@ const collectRawLiteralUses = (
     } else if (ts.isPropertyAssignment(node)) {
       const lit = getLiteralText(ts, node.initializer);
       if (lit !== null) record(node.initializer, lit);
+    } else if (ts.isCallExpression(node)) {
+      for (const arg of node.arguments) {
+        const lit = getLiteralText(ts, arg);
+        if (lit !== null) record(arg, lit);
+      }
+    } else if (ts.isArrayLiteralExpression(node)) {
+      for (const el of node.elements) {
+        const lit = getLiteralText(ts, el);
+        if (lit !== null) record(el, lit);
+      }
     }
 
     ts.forEachChild(node, visit);
@@ -112,12 +127,16 @@ export const checkEnumUsage = (
 
   const enumObjNames = new Set(frozenEnums.map((e) => e.objName));
   for (const e of frozenEnums) {
-    if (e.derivedTypeNames.length === 0) continue;
-    const valSet = new Set(e.values);
+    const allValSet = new Set(e.values);
+    const namespacedValSet = new Set(e.values.filter(isDomainNamespacedValue));
     for (const f of allFiles) {
       const ids = fileIds.get(f.filePath);
-      if (!ids || !e.derivedTypeNames.some((t) => ids.has(t))) continue;
-      const hits = collectRawLiteralUses(ts, f.sf, valSet, enumObjNames);
+      if (!ids) continue;
+      const referencesEnumOrType = ids.has(e.objName) || e.derivedTypeNames.some((t) => ids.has(t));
+      const targetValues = referencesEnumOrType ? allValSet : namespacedValSet;
+      if (targetValues.size === 0) continue;
+
+      const hits = collectRawLiteralUses(ts, f.sf, targetValues, enumObjNames);
       for (const hit of hits) {
         const key = e.keyByValue.get(hit.value) ?? hit.value;
         violations.push(
