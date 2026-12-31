@@ -63,6 +63,10 @@ on:
         description: Sweep repository issues currently labeled delivery:merged-pending-prod
         type: boolean
         default: false
+      auto-verify-on-merge:
+        description: Auto-verify and close tickets on pr-merged (merge-terminal / docs-only mode)
+        type: boolean
+        default: false
       verification-tier:
         description: Optional verification tier (agentic|dev|qa)
         type: string
@@ -282,6 +286,7 @@ jobs:
           if [ -n "${{ inputs.from-commit }}" ]; then ARGS+=(--from-commit "${{ inputs.from-commit }}"); fi
           if [ "${{ inputs.resolve-closing-prs }}" = "true" ]; then ARGS+=(--resolve-closing-prs); fi
           if [ "${{ inputs.pending-prod }}" = "true" ]; then ARGS+=(--pending-prod); fi
+          if [ "${{ inputs.auto-verify-on-merge }}" = "true" ]; then ARGS+=(--auto-verify-on-merge); fi
           if [ -n "${{ inputs.verification-tier }}" ]; then ARGS+=(--tier "${{ inputs.verification-tier }}"); fi
           if [ -n "${{ inputs.verification-floor }}" ]; then ARGS+=(--floor "${{ inputs.verification-floor }}"); fi
           if [ -n "${{ inputs.live-url }}" ]; then ARGS+=(--live-url "${{ inputs.live-url }}"); fi

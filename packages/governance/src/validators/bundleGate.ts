@@ -7,6 +7,7 @@ import {
   parseStaticImports,
   toPosixRel,
 } from './bundleGateManifest.ts';
+import { scanDistPurityViolations } from './bundleGatePurity.ts';
 import type {
   BundleChunkSummary,
   BundleGateOptions,
@@ -91,6 +92,10 @@ export const evaluateBundleGate = async (options: BundleGateOptions): Promise<Bu
     if (needle && !preloadedHrefs.some((href) => href.toLowerCase().includes(needle))) {
       issues.push(`Missing required <link rel="modulepreload"> matching "${req}" in ${distRel}/index.html.`);
     }
+  }
+
+  if (!options.allowMockImports) {
+    issues.push(...(await scanDistPurityViolations(distPath, manifest)));
   }
 
   return {

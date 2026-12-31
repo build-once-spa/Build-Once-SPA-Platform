@@ -36,6 +36,7 @@ export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, Governanc
   },
   'docs-only': {
     coverage: { minLines: 0, minBranches: 0, minFuncs: 0 },
+    delivery: { deliveryMode: 'merge-terminal' },
     prPolicy: {
       conventionalTitle: true,
       ticketPolicy: { required: true },

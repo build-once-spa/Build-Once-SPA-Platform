@@ -35,4 +35,28 @@ describe('deliveryFsm', () => {
     assert.equal(verified.nextState, 'delivery:live-verified');
     assert.equal(verified.closeIssue, true);
   });
+
+  it('auto-verifies and keeps closed issues closed on pr-merged when merge-terminal or autoVerifyOnMerge is set', () => {
+    const closedMerged = computeDeliveryTransition({
+      currentState: 'delivery:in-progress',
+      event: 'pr-merged',
+      issueWasClosed: true,
+      autoVerifyOnMerge: true,
+      commitSha: 'abc123',
+    });
+    assert.equal(closedMerged.nextState, 'delivery:live-verified');
+    assert.equal(closedMerged.reopenIssue, false);
+    assert.equal(closedMerged.closeIssue, false);
+    assert.match(closedMerged.commentBody ?? '', /Merge-Terminal Delivery Verified/);
+
+    const openMerged = computeDeliveryTransition({
+      currentState: 'delivery:in-progress',
+      event: 'pr-merged',
+      issueWasClosed: false,
+      deliveryMode: 'merge-terminal',
+    });
+    assert.equal(openMerged.nextState, 'delivery:live-verified');
+    assert.equal(openMerged.reopenIssue, false);
+    assert.equal(openMerged.closeIssue, true);
+  });
 });

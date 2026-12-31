@@ -57,3 +57,16 @@ export const formatPendingTierComment = (
     'Ticket remains open in `delivery:merged-pending-prod` until all required verification tiers pass.',
   ].join('\n');
 };
+
+/** Renders the confirmation comment posted when a PR merges under `merge-terminal` / `docs-only` auto-verify. */
+export const formatMergeTerminalVerifiedComment = (input: DeliveryTransitionInput): string => {
+  return [
+    '### ✅ Merge-Terminal Delivery Verified (`delivery:live-verified`)',
+    '',
+    `- **Commit:** \`${input.commitSha ?? 'unknown'}\``,
+    ...(input.packageSpec ? [`- **Package:** \`${input.packageSpec}\``] : []),
+    ...(input.runUrl ? [`- **CI Run:** ${input.runUrl}`] : []),
+    '',
+    'Merged under `merge-terminal` / `docs-only` auto-verify policy; transitioning ticket to `delivery:live-verified` and keeping closed.',
+  ].join('\n');
+};

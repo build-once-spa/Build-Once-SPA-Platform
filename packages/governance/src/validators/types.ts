@@ -76,6 +76,7 @@ export interface BundleGateOptions {
   readonly maxEagerGzipKb?: number;
   readonly forbidEager?: readonly string[];
   readonly requirePreload?: readonly string[];
+  readonly allowMockImports?: boolean;
   readonly mode?: BundleGateMode;
 }
 

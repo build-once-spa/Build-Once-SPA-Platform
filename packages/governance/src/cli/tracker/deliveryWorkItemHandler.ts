@@ -12,6 +12,7 @@ import {
 } from '#tracker/index.ts';
 import type {
   DeliveryEvent,
+  DeliveryMode,
   TaskTrackerProvider,
   VerificationFloor,
   VerificationStage,
@@ -32,6 +33,8 @@ export interface ParsedDeliveryFlags {
   readonly floorFlag?: VerificationFloor;
   readonly verifierFlag?: string;
   readonly sourceText?: string;
+  readonly deliveryModeFlag?: DeliveryMode;
+  readonly autoVerifyOnMerge?: boolean;
 }
 
 /** Validates `--event`, `--repo`, `--tier`, `--stage`, and `--floor` CLI flags for `ticket-delivery`. */
@@ -54,22 +57,19 @@ export const validateDeliveryFlags = (
   }
 
   const tierFlag = getOptionalFlag(event.flags, 'tier');
-  if (tierFlag !== undefined && !isVerificationTier(tierFlag)) {
-    return { ok: false, error: createGovFailure('Invalid Verification Tier', `--tier must be one of ${VERIFICATION_TIERS.join('|')}.`, 400) };
-  }
-
+  if (tierFlag !== undefined && !isVerificationTier(tierFlag)) return { ok: false, error: createGovFailure('Invalid Verification Tier', `--tier must be one of ${VERIFICATION_TIERS.join('|')}.`, 400) };
   const stageFlag = getOptionalFlag(event.flags, 'stage');
-  if (stageFlag !== undefined && !isVerificationStage(stageFlag)) {
-    return { ok: false, error: createGovFailure('Invalid Verification Stage', `--stage must be one of ${VERIFICATION_STAGES.join('|')}.`, 400) };
-  }
-
+  if (stageFlag !== undefined && !isVerificationStage(stageFlag)) return { ok: false, error: createGovFailure('Invalid Verification Stage', `--stage must be one of ${VERIFICATION_STAGES.join('|')}.`, 400) };
   const floorFlag = getOptionalFlag(event.flags, 'floor');
-  if (floorFlag !== undefined && !isVerificationFloor(floorFlag)) {
-    return { ok: false, error: createGovFailure('Invalid Verification Floor', `--floor must be one of ${VERIFICATION_FLOORS.join('|')}.`, 400) };
-  }
+  if (floorFlag !== undefined && !isVerificationFloor(floorFlag)) return { ok: false, error: createGovFailure('Invalid Verification Floor', `--floor must be one of ${VERIFICATION_FLOORS.join('|')}.`, 400) };
 
   const verifierFlag = getOptionalFlag(event.flags, 'verifier');
   const sourceText = getOptionalFlag(event.flags, 'text');
+  const rawDeliveryMode = getOptionalFlag(event.flags, 'delivery-mode');
+  if (rawDeliveryMode !== undefined && rawDeliveryMode !== 'live-verified' && rawDeliveryMode !== 'merge-terminal') {
+    return { ok: false, error: createGovFailure('Invalid Delivery Mode', '--delivery-mode must be live-verified or merge-terminal.', 400) };
+  }
+  const autoVerifyOnMerge = Boolean(event.flags['auto-verify-on-merge']);
 
   return {
     ok: true,
@@ -81,6 +81,8 @@ export const validateDeliveryFlags = (
       ...(floorFlag === undefined ? {} : { floorFlag }),
       ...(verifierFlag === undefined ? {} : { verifierFlag }),
       ...(sourceText === undefined ? {} : { sourceText }),
+      ...(rawDeliveryMode === undefined ? {} : { deliveryModeFlag: rawDeliveryMode }),
+      autoVerifyOnMerge,
     },
   };
 };
@@ -116,6 +118,8 @@ export const handleWorkItemDelivery = async (
 
   const cfgFloor = flags.verificationStage === 'pre-prod' ? loaded.config.delivery.verification.preProdFloor : loaded.config.delivery.verification.postProdFloor;
   const verificationFloor = flags.floorFlag ?? (cfgFloor !== 'agentic' ? cfgFloor : undefined);
+  const deliveryMode = flags.deliveryModeFlag ?? loaded.config.delivery.deliveryMode;
+  const autoVerifyOnMerge = Boolean(flags.autoVerifyOnMerge) || deliveryMode === 'merge-terminal';
 
   const commitSha = getOptionalFlag(event.flags, 'sha');
   const runUrl = getOptionalFlag(event.flags, 'run-url');
@@ -133,6 +137,8 @@ export const handleWorkItemDelivery = async (
     ...(flags.verificationStage === undefined ? {} : { verificationStage: flags.verificationStage }),
     ...(flags.verifierFlag === undefined ? {} : { verifier: flags.verifierFlag }),
     ...(verificationFloor === undefined ? {} : { verificationFloor }),
+    deliveryMode,
+    autoVerifyOnMerge,
     ledgerCommentMarker: loaded.config.delivery.verification.ledgerCommentMarker,
     dryRun: Boolean(event.flags['dry-run']),
   });

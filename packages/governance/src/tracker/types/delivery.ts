@@ -1,6 +1,7 @@
 import type { ResolvedBoardSyncPolicy } from './policy.ts';
 import type { GitHubTokenProvider, ParentSyncResult, TrackerFetchLike } from './tracker.ts';
 import type {
+  DeliveryMode,
   VerificationFloor,
   VerificationFloorEvaluation,
   VerificationStage,
@@ -45,6 +46,8 @@ export interface DeliveryTransitionInput {
   readonly verifier?: string;
   readonly verificationFloor?: VerificationFloor;
   readonly verificationEvaluation?: VerificationFloorEvaluation;
+  readonly deliveryMode?: DeliveryMode;
+  readonly autoVerifyOnMerge?: boolean;
 }
 
 /** Deterministic mutation plan produced by `computeDeliveryTransition`. */
@@ -78,6 +81,8 @@ export interface ApplyDeliveryTransitionOptions {
   readonly verifier?: string;
   readonly verificationFloor?: VerificationFloor;
   readonly ledgerCommentMarker?: string;
+  readonly deliveryMode?: DeliveryMode;
+  readonly autoVerifyOnMerge?: boolean;
   readonly dryRun?: boolean;
   readonly syncProjects?: boolean;
   readonly cascadeParentRollup?: boolean;

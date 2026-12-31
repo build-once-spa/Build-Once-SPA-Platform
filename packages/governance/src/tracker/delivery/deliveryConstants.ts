@@ -1,5 +1,5 @@
 import type { DeliveryEvent, DeliveryLabelSpec, DeliveryState } from '../types/delivery.ts';
-import type { VerificationFloor, VerificationStage, VerificationTier } from '../types/verification.ts';
+import type { DeliveryMode, VerificationFloor, VerificationStage, VerificationTier } from '../types/verification.ts';
 
 /** Canonical ordered list of the 5 mutually exclusive ticket delivery lifecycle states. */
 export const DELIVERY_STATES: readonly DeliveryState[] = [
@@ -63,6 +63,9 @@ export const VERIFICATION_FLOORS: readonly VerificationFloor[] = ['agentic', 'de
 
 /** Lifecycle verification stage (`pre-prod` promotion gate vs `post-prod` completion gate). */
 export const VERIFICATION_STAGES: readonly VerificationStage[] = ['pre-prod', 'post-prod'];
+
+/** Supported delivery terminal modes (`live-verified` default vs `merge-terminal`). */
+export const DELIVERY_MODES: readonly DeliveryMode[] = ['live-verified', 'merge-terminal'];
 
 /** Default HTML marker anchoring the idempotent verification ledger comment. */
 export const DEFAULT_VERIFICATION_LEDGER_MARKER = '<!-- bos-verification-ledger -->';

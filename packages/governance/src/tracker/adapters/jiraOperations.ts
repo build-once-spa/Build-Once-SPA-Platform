@@ -44,6 +44,8 @@ export const executeJiraDeliveryTransition = async (
     ...(context.verificationStage === undefined ? {} : { verificationStage: context.verificationStage }),
     ...(context.verifier === undefined ? {} : { verifier: context.verifier }),
     ...(context.verificationFloor === undefined ? {} : { verificationFloor: context.verificationFloor }),
+    ...(context.deliveryMode === undefined ? {} : { deliveryMode: context.deliveryMode }),
+    ...(context.autoVerifyOnMerge === undefined ? {} : { autoVerifyOnMerge: context.autoVerifyOnMerge }),
     ...(ledgerUpdate === undefined ? {} : { verificationEvaluation: ledgerUpdate.evaluation }),
   });
 

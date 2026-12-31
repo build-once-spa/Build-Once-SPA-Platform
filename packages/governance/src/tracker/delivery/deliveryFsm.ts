@@ -7,13 +7,14 @@ import type {
 } from '../types/delivery.ts';
 import {
   formatLiveVerifiedComment,
+  formatMergeTerminalVerifiedComment,
   formatPendingTierComment,
   formatVerificationFailedComment,
 } from './deliveryComments.ts';
-import { DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_STATES } from './deliveryConstants.ts';
+import { DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_MODES, DELIVERY_STATES } from './deliveryConstants.ts';
 import { evaluateVerificationFloor } from './verificationLedger.ts';
 
-export { DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_STATES };
+export { DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_MODES, DELIVERY_STATES };
 export type {
   DeliveryEvent,
   DeliveryLabelSpec,
@@ -58,7 +59,12 @@ export const computeDeliveryTransition = (
   } else if (input.event === 'fix-pr-opened') {
     nextState = 'delivery:remediating';
   } else if (input.event === 'pr-merged') {
-    nextState = 'delivery:merged-pending-prod';
+    if (input.autoVerifyOnMerge || input.deliveryMode === 'merge-terminal') {
+      nextState = 'delivery:live-verified';
+      commentBody = formatMergeTerminalVerifiedComment(input);
+    } else {
+      nextState = 'delivery:merged-pending-prod';
+    }
   } else if (input.event === 'verification-failed') {
     nextState = 'delivery:verification-failed';
     commentBody = formatVerificationFailedComment(input);

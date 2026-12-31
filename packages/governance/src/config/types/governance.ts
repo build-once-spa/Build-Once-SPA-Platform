@@ -7,7 +7,9 @@ import type { AiContextBundleConfig, AiContextCoverageConfig, AiContextDuplicate
 import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
 import type { LintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
+import type { LintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts';
 import type { LintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
+import type { LintUxFloorConfig } from '#lint/uxFloor/types.ts';
 import type { LintEmptyDirsConfig, LintFunctionsConfig, LintPlacementConfig, LintSiblingPathsConfig, LintStrictHygieneConfig } from './lintPolicy.ts';
 import type { LintStructureConfig } from './structurePolicy.ts';
 import type { RepoHygieneConfig, TicketSyncConfig } from './ticketSync.ts';
@@ -43,17 +45,15 @@ export interface LintConfig {
   readonly zeroDepSharedContracts?: LintZeroDepSharedContractsConfig;
   readonly atomicHydrationAndRouteCommit?: LintAtomicHydrationConfig;
   readonly totalCoupledRegistries?: LintTotalCoupledRegistriesConfig;
+  readonly prodBundlePurity?: LintProdBundlePurityConfig;
+  readonly uxFloor?: LintUxFloorConfig;
 }
 
 /** Parameterized coverage floor and glob policy for Node's native coverage runner. */
 export interface CoverageConfig {
-  readonly minLines?: number;
-  readonly minBranches?: number;
-  readonly minFuncs?: number;
-  readonly includes?: readonly string[];
-  readonly excludes?: readonly string[];
-  readonly tests?: readonly string[];
-  readonly isolatedTests?: readonly string[];
+  readonly minLines?: number; readonly minBranches?: number; readonly minFuncs?: number;
+  readonly includes?: readonly string[]; readonly excludes?: readonly string[];
+  readonly tests?: readonly string[]; readonly isolatedTests?: readonly string[];
 }
 
 /** Parameterized executable RFC source and scoring configuration. */

@@ -1,6 +1,7 @@
 import type { ApplyDeliveryTransitionReport } from '../types/delivery.ts';
 import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
 import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
+import type { DeliveryMode } from '../types/verification.ts';
 import {
   resolveClosingPullRequestsForIssue,
   type ClosingPullRequestRef,
@@ -31,6 +32,8 @@ export interface ApplyClosedIssueDeliveryOptions {
   readonly boardPolicy?: ResolvedBoardSyncPolicy;
   readonly extraProjectIds?: readonly string[];
   readonly ledgerCommentMarker?: string;
+  readonly deliveryMode?: DeliveryMode;
+  readonly autoVerifyOnMerge?: boolean;
 }
 
 /** Outcome of the `issues: closed` delivery-FSM trigger. */
@@ -92,6 +95,8 @@ export const applyClosedIssueDeliveryTransition = async (
     ...(options.boardPolicy === undefined ? {} : { boardPolicy: options.boardPolicy }),
     ...(options.extraProjectIds === undefined ? {} : { extraProjectIds: options.extraProjectIds }),
     ...(options.ledgerCommentMarker === undefined ? {} : { ledgerCommentMarker: options.ledgerCommentMarker }),
+    ...(options.deliveryMode === undefined ? {} : { deliveryMode: options.deliveryMode }),
+    ...(options.autoVerifyOnMerge === undefined ? {} : { autoVerifyOnMerge: options.autoVerifyOnMerge }),
   });
 
   return { ok: true, closingPullRequest, report };

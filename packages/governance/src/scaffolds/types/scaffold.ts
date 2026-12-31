@@ -43,6 +43,7 @@ export interface RepoTicketSyncScaffoldConfig {
   readonly govCli?: string;
   readonly includeParentRollup?: boolean;
   readonly includePrDelivery?: boolean;
+  readonly deliveryMode?: 'live-verified' | 'merge-terminal';
 }
 
 /** Configuration for generating a repo-specific `.github/workflows/verify.yml`. */

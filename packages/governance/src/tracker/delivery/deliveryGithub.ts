@@ -89,6 +89,8 @@ export const applyDeliveryTransitionToGithub = async (
       ...(options.verificationStage === undefined ? {} : { verificationStage: options.verificationStage }),
       ...(options.verifier === undefined ? {} : { verifier: options.verifier }),
       ...(options.verificationFloor === undefined ? {} : { verificationFloor: options.verificationFloor }),
+      ...(options.deliveryMode === undefined ? {} : { deliveryMode: options.deliveryMode }),
+      ...(options.autoVerifyOnMerge === undefined ? {} : { autoVerifyOnMerge: options.autoVerifyOnMerge }),
       ...(ledgerUpdate === undefined ? {} : { verificationEvaluation: ledgerUpdate.evaluation }),
     });
 

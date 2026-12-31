@@ -43,6 +43,8 @@ export const handleLint = async (event: GovernanceCliEvent): Promise<GovernanceC
     zeroDepSharedContracts: { ...cfg.zeroDepSharedContracts, mode: resolveLintMode(cfg.zeroDepSharedContracts.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
     atomicHydrationAndRouteCommit: { ...cfg.atomicHydrationAndRouteCommit, mode: resolveLintMode(cfg.atomicHydrationAndRouteCommit.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
     totalCoupledRegistries: { ...cfg.totalCoupledRegistries, mode: resolveLintMode(cfg.totalCoupledRegistries.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
+    prodBundlePurity: { ...cfg.prodBundlePurity, mode: resolveLintMode(cfg.prodBundlePurity.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
+    uxFloor: { ...cfg.uxFloor, mode: resolveLintMode(cfg.uxFloor.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
   });
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;

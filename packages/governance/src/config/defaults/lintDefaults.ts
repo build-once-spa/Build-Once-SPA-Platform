@@ -5,7 +5,9 @@ import type {
 import type { ResolvedLintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { ResolvedLintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
 import type { ResolvedLintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
+import type { ResolvedLintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts';
 import type { ResolvedLintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
+import type { ResolvedLintUxFloorConfig } from '#lint/uxFloor/types.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 import { DEFAULT_STRUCTURE_CONFIG } from './structureDefaults.ts';
 
@@ -119,22 +121,19 @@ export const DEFAULT_ATOMIC_HYDRATION_CONFIG: ResolvedLintAtomicHydrationConfig 
 /** Default `totalCoupledRegistries` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
 export const DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG: ResolvedLintTotalCoupledRegistriesConfig = { mode: 'warn' };
 
+/** Default `prodBundlePurity` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
+export const DEFAULT_PROD_BUNDLE_PURITY_CONFIG: ResolvedLintProdBundlePurityConfig = { mode: 'warn', allowMockImports: [], forbiddenPackages: [] };
+
+/** Default `uxFloor` static CSS/template policy (`warn` default for `warn -> remediate -> enforce` rollout). */
+export const DEFAULT_UX_FLOOR_CONFIG: ResolvedLintUxFloorConfig = { mode: 'warn', minBaseFontSizePx: 16 };
+
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */
 export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   skipDirs: ['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage'],
   allowedCastFiles: [],
   forbiddenImports: [],
-  boundaryDirs: {
-    platform: ['platform'],
-    selectors: ['selectors', 'store'],
-    controllers: ['controllers'],
-  },
-  readability: {
-    maxBlockStatements: 7,
-    minStatementsForSpanCheck: 4,
-    maxBlockLines: 12,
-    requireExportedJsDoc: true,
-  },
+  boundaryDirs: { platform: ['platform'], selectors: ['selectors', 'store'], controllers: ['controllers'] },
+  readability: { maxBlockStatements: 7, minStatementsForSpanCheck: 4, maxBlockLines: 12, requireExportedJsDoc: true },
   emptyDirs: DEFAULT_EMPTY_DIRS_CONFIG,
   siblingPaths: DEFAULT_SIBLING_PATHS_CONFIG,
   strictHygiene: DEFAULT_STRICT_HYGIENE_CONFIG,
@@ -145,4 +144,6 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   zeroDepSharedContracts: DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
   atomicHydrationAndRouteCommit: DEFAULT_ATOMIC_HYDRATION_CONFIG,
   totalCoupledRegistries: DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG,
+  prodBundlePurity: DEFAULT_PROD_BUNDLE_PURITY_CONFIG,
+  uxFloor: DEFAULT_UX_FLOOR_CONFIG,
 };

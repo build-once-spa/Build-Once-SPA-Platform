@@ -1,7 +1,9 @@
 import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
 import type { LintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
+import type { LintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts';
 import type { LintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
+import type { LintUxFloorConfig } from '#lint/uxFloor/types.ts';
 import type { LintFunctionsConfig, LintPlacementConfig, LintPlacementPackageMetadata, LintSiblingPathsConfig, LintStrictHygieneConfig } from '../types/lintPolicy.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
@@ -90,27 +92,18 @@ export const mergePlacementConfig = (
   }
 
   const genericBuckets = typeof override.genericBuckets === 'boolean'
-    ? override.genericBuckets
-    : Array.isArray(override.genericBuckets)
-      ? override.genericBuckets.length > 0
-      : base.genericBuckets;
+    ? override.genericBuckets : Array.isArray(override.genericBuckets) ? override.genericBuckets.length > 0 : base.genericBuckets;
   const genericBucketNames = Array.isArray(override.genericBuckets)
-    ? [...new Set(override.genericBuckets.map((name) => name.trim().toLowerCase()).filter(Boolean))]
-    : base.genericBucketNames;
+    ? [...new Set(override.genericBuckets.map((name) => name.trim().toLowerCase()).filter(Boolean))] : base.genericBucketNames;
 
   return {
-    mode: override.mode ?? base.mode,
-    ...(lifecycle !== undefined ? { lifecycle } : {}),
-    ...(environment !== undefined ? { environment } : {}),
-    packages,
+    mode: override.mode ?? base.mode, ...(lifecycle !== undefined ? { lifecycle } : {}), ...(environment !== undefined ? { environment } : {}), packages,
     multiUtilityPackages: dedupeStrings(base.multiUtilityPackages, override.multiUtilityPackages),
     exemptSubdirs: dedupeStrings(base.exemptSubdirs, override.exemptSubdirs),
     checkDisconnectedIslands: override.checkDisconnectedIslands ?? base.checkDisconnectedIslands,
     checkLifecycleBoundaries: override.checkLifecycleBoundaries ?? base.checkLifecycleBoundaries,
     checkDependencyGravity: override.checkDependencyGravity ?? base.checkDependencyGravity,
-    genericBuckets,
-    genericBucketNames,
-    skillDomainAffinity: override.skillDomainAffinity ?? base.skillDomainAffinity,
+    genericBuckets, genericBucketNames, skillDomainAffinity: override.skillDomainAffinity ?? base.skillDomainAffinity,
   };
 };
 
@@ -146,3 +139,11 @@ export const mergeAtomicHydrationConfig = (base: ResolvedGovernanceConfig['lint'
 
 /** Merges `totalCoupledRegistries` overrides (`warn` default, `enforce` ratchet). */
 export const mergeTotalCoupledRegistriesConfig = (base: ResolvedGovernanceConfig['lint']['totalCoupledRegistries'], override?: LintTotalCoupledRegistriesConfig): ResolvedGovernanceConfig['lint']['totalCoupledRegistries'] => override ? { mode: override.mode ?? base.mode } : base;
+
+/** Merges `prodBundlePurity` overrides (`warn` default, `enforce` ratchet). */
+export const mergeProdBundlePurityConfig = (base: ResolvedGovernanceConfig['lint']['prodBundlePurity'], override?: LintProdBundlePurityConfig): ResolvedGovernanceConfig['lint']['prodBundlePurity'] =>
+  override ? { mode: override.mode ?? base.mode, allowMockImports: dedupeStrings(base.allowMockImports, override.allowMockImports), forbiddenPackages: dedupeStrings(base.forbiddenPackages, override.forbiddenPackages) } : base;
+
+/** Merges `uxFloor` static CSS/template overrides (`warn` default, `enforce` ratchet). */
+export const mergeUxFloorConfig = (base: ResolvedGovernanceConfig['lint']['uxFloor'], override?: LintUxFloorConfig): ResolvedGovernanceConfig['lint']['uxFloor'] =>
+  override ? { mode: override.mode ?? base.mode, minBaseFontSizePx: override.minBaseFontSizePx ?? base.minBaseFontSizePx } : base;

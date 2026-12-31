@@ -70,6 +70,8 @@ export const createGitHubTaskTrackerAdapter = (options: GitHubTrackerAdapterOpti
         ...(ctx.verifier === undefined ? {} : { verifier: ctx.verifier }),
         ...(ctx.verificationFloor === undefined ? {} : { verificationFloor: ctx.verificationFloor }),
         ...(ctx.ledgerCommentMarker === undefined ? {} : { ledgerCommentMarker: ctx.ledgerCommentMarker }),
+        ...(ctx.deliveryMode === undefined ? {} : { deliveryMode: ctx.deliveryMode }),
+        ...(ctx.autoVerifyOnMerge === undefined ? {} : { autoVerifyOnMerge: ctx.autoVerifyOnMerge }),
         ...(ctx.dryRun === undefined ? {} : { dryRun: ctx.dryRun }),
         syncProjects: false,
         ...(options.token === undefined ? {} : { token: options.token }),

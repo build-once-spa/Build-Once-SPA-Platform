@@ -50,6 +50,7 @@ export const handleCheckBundles = async (event: GovernanceCliEvent): Promise<Gov
     ...(budgetOrErr !== undefined ? { maxEagerGzipKb: budgetOrErr } : {}),
     ...(forbidEager !== undefined ? { forbidEager } : {}),
     ...(requirePreload !== undefined ? { requirePreload } : {}),
+    ...(event.flags['allow-mock-imports'] ? { allowMockImports: true } : {}),
     ...(parsedMode.mode !== undefined ? { mode: parsedMode.mode } : {}),
   });
 

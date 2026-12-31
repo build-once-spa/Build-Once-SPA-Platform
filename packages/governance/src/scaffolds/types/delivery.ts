@@ -10,6 +10,7 @@ export interface RepoPrFastGatesScaffoldConfig {
   readonly requireTicket?: boolean;
   readonly includePrPolicy?: boolean;
   readonly includePrDelivery?: boolean;
+  readonly deliveryMode?: 'live-verified' | 'merge-terminal';
   readonly includeRfcGate?: boolean;
   readonly rfcRepo?: string;
   readonly rfcRef?: string;
