@@ -24,6 +24,11 @@
       "entry": "benchmark-calibration/SKILL.md"
     },
     {
+      "name": "codebase-archaeology",
+      "description": "Systematic workflow for mapping unfamiliar or legacy repositories: entrypoints, dependency graph, data and control flow, implicit invariants, git blame/history signals, and dead-code vs. load-bearing boundary identification. Use when onboarding onto an unfamiliar codebase, tracing legacy behavior, or scoping safe refactors.",
+      "entry": "codebase-archaeology/SKILL.md"
+    },
+    {
       "name": "collaboration-uplift",
       "description": "Standardizes high-signal PR authorship, ticket-first scoping, visible checkpoints, explicit merge queues, and approval-gate discipline for multi-repo engineering workflows. Use when preparing PRs, handoffs, or collaborative review queues.",
       "entry": "collaboration-uplift/SKILL.md"
@@ -39,6 +44,11 @@
       "entry": "crdt-realtime-collaboration/SKILL.md"
     },
     {
+      "name": "design-doc-authoring",
+      "description": "Problem-first architecture and design doc workflow covering goals/non-goals, constraints, options considered with a trade-off matrix, chosen design, failure modes, rollout/migration plan, and observability. Use when authoring RFCs, ADRs, or technical design proposals.",
+      "entry": "design-doc-authoring/SKILL.md"
+    },
+    {
       "name": "device-test-matrix",
       "description": "Defines a deterministic multi-device and browser compatibility test matrix spanning evergreen desktop, mobile touch, and legacy ES2017/file:// Smart TV WebViews. Use when validating cross-device rendering, input, or bundle targets.",
       "entry": "device-test-matrix/SKILL.md"
@@ -47,6 +57,11 @@
       "name": "framework-fidelity-review",
       "description": "Audits component fidelity across zero-framework Custom Elements, React/Vue adapters, and SSR shells to guarantee identical props, events, accessibility, and lifecycle teardown. Use when porting UI features or reviewing thin framework wrappers.",
       "entry": "framework-fidelity-review/SKILL.md"
+    },
+    {
+      "name": "incident-triage-and-postmortem",
+      "description": "Rapid incident triage loop (blast radius, timeline, logs/metrics correlation, mitigation/rollback first) followed by a blameless postmortem template (root cause, contributing factors, detection/recovery gaps, concrete action items). Use during live outages, production regressions, or post-incident reviews.",
+      "entry": "incident-triage-and-postmortem/SKILL.md"
     },
     {
       "name": "ingestion-pipeline-ops",
@@ -62,6 +77,11 @@
       "name": "multilang-quality-review",
       "description": "Enforces consistent strictness, modularity, error handling, and clean-room test hygiene across polyglot TypeScript, Python, Shell, and IaC repositories. Use when reviewing multi-language PRs or aligning cross-stack quality gates.",
       "entry": "multilang-quality-review/SKILL.md"
+    },
+    {
+      "name": "pr-review-assist",
+      "description": "Structured diff review checklist covering correctness, edge cases, concurrency/state, backwards compatibility, security/authz, and test coverage, producing concise actionable review comments categorized by severity (blocker, suggestion, nit). Use when reviewing pull requests or auditing local diffs before commit.",
+      "entry": "pr-review-assist/SKILL.md"
     },
     {
       "name": "serverless-service-hardening",

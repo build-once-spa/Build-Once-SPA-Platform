@@ -10,20 +10,24 @@ const EXPECTED_SKILLS = [
   'attribution-aware-review',
   'backlog-management',
   'benchmark-calibration',
+  'codebase-archaeology',
   'collaboration-uplift',
   'component-library-publishing',
   'crdt-realtime-collaboration',
+  'design-doc-authoring',
   'device-test-matrix',
   'framework-fidelity-review',
+  'incident-triage-and-postmortem',
   'ingestion-pipeline-ops',
   'modular-web-components',
   'multilang-quality-review',
+  'pr-review-assist',
   'serverless-service-hardening',
   'smart-tv-ux-and-focus',
   'study-guide-rigor',
 ];
 
-test('bundles all 14 sanitized universal skills cleanly with alphabetical manifest parity', () => {
+test('bundles all 18 sanitized universal skills cleanly with alphabetical manifest parity', () => {
   const manifest = loadBundledSkillsManifest(AGENTIC_SKILLS_DIR);
   const skills = listBundledSkills(AGENTIC_SKILLS_DIR);
 
