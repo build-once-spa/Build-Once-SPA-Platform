@@ -30,7 +30,9 @@ const renderPrPolicyStep = (govCli: string, cfg: RepoPrFastGatesScaffoldConfig):
 
 const renderPrTicketsStep = (govCli: string): string[] => [
   '      - name: PR Tickets — Transition ticket delivery lifecycle state',
-  "        if: ${{ github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'reopened' || (github.event.action == 'closed' && github.event.pull_request.merged == true)) }}",
+  '        id: pr_tickets',
+  "        if: ${{ github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'edited' || (github.event.action == 'closed' && github.event.pull_request.merged == true)) }}",
+  '        continue-on-error: true',
   '        env:',
   '          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}',
   '          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}',
@@ -41,6 +43,12 @@ const renderPrTicketsStep = (govCli: string): string[] => [
   '          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}',
   '        run: |',
   `          ${govCli} ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --sha "$COMMIT_SHA" --run-url "$RUN_URL" --text "$SOURCE_TEXT"`,
+  '      - name: PR Tickets — Surface non-blocking sync warning',
+  "        if: ${{ steps.pr_tickets.outcome == 'failure' }}",
+  '        run: |',
+  '          echo "::warning title=PR ticket delivery sync failed (non-blocking)::Tracker transition failed; PR Policy remains enforced and scheduled reconcile-ticket-status / drift-audit will reconcile board/label parity."',
+  '          echo "### PR Tickets Sync Warning (Non-Blocking)" >> "$GITHUB_STEP_SUMMARY"',
+  '          echo "Tracker transition failed; PR Policy remains enforced and scheduled \\`reconcile-ticket-status\\` / \\`drift-audit\\` will reconcile board/label parity." >> "$GITHUB_STEP_SUMMARY"',
 ];
 
 const renderRfcGateSteps = (govCli: string, cfg: RepoPrFastGatesScaffoldConfig): string[] => {

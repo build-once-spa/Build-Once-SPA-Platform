@@ -116,6 +116,33 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.match(prCaller, /^\s*pull_request:/m);
     assert.ok(prCaller.includes('pr-fast-gates:'));
     assert.ok(prCaller.includes('ticket-delivery'));
+
+    // Non-blocking surfaced warnings for synchronous PR-time tracker mutations
+    assert.match(
+      prCaller,
+      /id: pr_tickets\n\s+if:[\s\S]*github\.event\.action == 'edited'[\s\S]*continue-on-error: true/,
+    );
+    assert.match(prCaller, /PR Tickets — Surface non-blocking sync warning\n\s+if: \$\{\{ steps\.pr_tickets\.outcome == 'failure' \}\}/);
+    assert.match(prCaller, /::warning title=PR ticket delivery sync failed \(non-blocking\)::/);
+    assert.ok(prCaller.includes('GITHUB_STEP_SUMMARY'));
+
+    assert.match(reusable, /id: parent_rollup\n\s+if: inputs\.mode == 'parent-rollup'\n\s+continue-on-error: true/);
+    assert.match(reusable, /if: \$\{\{ steps\.parent_rollup\.outcome == 'failure' \}\}[\s\S]*::warning title=Parent Epic rollup failed \(non-blocking\)::/);
+    assert.match(reusable, /id: ticket_delivery\n\s+if: inputs\.mode == 'ticket-delivery'\n\s+continue-on-error: true/);
+    assert.match(reusable, /if: \$\{\{ steps\.ticket_delivery\.outcome == 'failure' \}\}[\s\S]*::warning title=Ticket delivery sync failed \(non-blocking\)::/);
+
+    // Scheduled reconciliation modes remain fail-closed (no continue-on-error)
+    for (const mode of ['drift-audit', 'delivery-status-sync', 'priority-score-sync', 'board-upsert']) {
+      const idx = reusable.indexOf(`if: inputs.mode == '${mode}'`);
+      assert.ok(idx !== -1, `Expected mode ${mode} in reusable-ticket-sync.yml`);
+      const nextStepIdx = reusable.indexOf('\n      - name:', idx);
+      const stepBlock = reusable.slice(idx, nextStepIdx === -1 ? undefined : nextStepIdx);
+      assert.equal(
+        stepBlock.includes('continue-on-error: true'),
+        false,
+        `Scheduled reconciliation mode ${mode} must remain fail-closed`,
+      );
+    }
   });
 
   it('build-once-delivery consolidates parallel t=0 verification and fail-closed deployment while pr-fast-gates handles PR metadata, tickets, and RFC Gate (#459, #497, #618)', () => {

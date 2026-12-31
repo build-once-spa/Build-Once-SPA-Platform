@@ -168,7 +168,9 @@ jobs:
         if: ${{ inputs.run-install }}
         run: npm ci
       - name: Sync parent Epic on sub-issue state transition
+        id: parent_rollup
         if: inputs.mode == 'parent-rollup'
+        continue-on-error: true
         working-directory: ${{ inputs.run-install && github.workspace || runner.temp }}
         env:
           GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
@@ -186,6 +188,12 @@ jobs:
             fi
             exit 1
           fi
+      - name: Surface non-blocking parent rollup warning
+        if: ${{ steps.parent_rollup.outcome == 'failure' }}
+        run: |
+          echo "::warning title=Parent Epic rollup failed (non-blocking)::Parent Epic rollup failed; scheduled reconcile-ticket-status / drift-audit will reconcile board/label parity."
+          echo "### Parent Epic Rollup Warning (Non-Blocking)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Parent Epic rollup failed; scheduled \`reconcile-ticket-status\` / \`drift-audit\` will reconcile board/label parity." >> "$GITHUB_STEP_SUMMARY"
       - name: Run scheduled or manual ticket drift audit
         if: inputs.mode == 'drift-audit'
         working-directory: ${{ inputs.run-install && github.workspace || runner.temp }}
@@ -252,7 +260,9 @@ jobs:
           if [ "${{ inputs.dry-run }}" = "true" ]; then ARGS+=(--dry-run); fi
           ${{ inputs.gov-cli }} "${ARGS[@]}"
       - name: Transition ticket delivery lifecycle state
+        id: ticket_delivery
         if: inputs.mode == 'ticket-delivery'
+        continue-on-error: true
         working-directory: ${{ inputs.run-install && github.workspace || runner.temp }}
         env:
           GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
@@ -279,3 +289,9 @@ jobs:
           if [ -n "${{ inputs.failure-reason }}" ]; then ARGS+=(--reason "${{ inputs.failure-reason }}"); fi
           if [ "${{ inputs.dry-run }}" = "true" ]; then ARGS+=(--dry-run); fi
           ${{ inputs.gov-cli }} "${ARGS[@]}"
+      - name: Surface non-blocking ticket delivery warning
+        if: ${{ steps.ticket_delivery.outcome == 'failure' }}
+        run: |
+          echo "::warning title=Ticket delivery sync failed (non-blocking)::Tracker transition failed; scheduled reconcile-ticket-status / drift-audit will reconcile board/label parity."
+          echo "### Ticket Delivery Sync Warning (Non-Blocking)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Tracker transition failed; scheduled \`reconcile-ticket-status\` / \`drift-audit\` will reconcile board/label parity." >> "$GITHUB_STEP_SUMMARY"
