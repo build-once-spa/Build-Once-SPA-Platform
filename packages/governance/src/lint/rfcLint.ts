@@ -3,12 +3,11 @@ import path from 'node:path';
 import {
   DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_INVARIANTS_V262_CONFIG, DEFAULT_LINT_CONFIG,
   DEFAULT_SIBLING_PATHS_CONFIG, DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
-  DEFAULT_ATOMIC_HYDRATION_CONFIG,
+  DEFAULT_ATOMIC_HYDRATION_CONFIG, DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG,
 } from '../config/defaults/lintDefaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
-import type { ResolvedLintInvariantsV262Config } from './v262/types.ts';
-import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
-import type { ResolvedLintAtomicHydrationConfig } from './atomicHydration/types.ts';
+import type { ResolvedLintInvariantsV262Config } from './v262/types.ts'; import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
+import type { ResolvedLintAtomicHydrationConfig } from './atomicHydration/types.ts'; import type { ResolvedLintTotalCoupledRegistriesConfig } from './totalCoupledRegistries/types.ts';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
@@ -28,7 +27,7 @@ import { checkRepoStructure } from './structureCheck.ts';
 import { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts';
 import { checkWorkflowHygieneWarnings } from './workflowHygieneCheck.ts';
 import { checkZeroDepSharedContracts } from './zeroDepContracts/zeroDepSharedContractsCheck.ts';
-import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts';
+import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts'; import { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts';
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
   readonly rootDir: string;
@@ -47,6 +46,7 @@ export interface RfcLintOptions {
   readonly invariants?: ResolvedLintInvariantsV262Config;
   readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
   readonly atomicHydrationAndRouteCommit?: ResolvedLintAtomicHydrationConfig;
+  readonly totalCoupledRegistries?: ResolvedLintTotalCoupledRegistriesConfig;
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
@@ -141,5 +141,8 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
   if (zeroDepCfg.mode !== 'off') { const z = checkZeroDepSharedContracts(tsMod, rootDir, zeroDepCfg); warnings.push(...z.warnings); violations.push(...z.violations); }
   const hydrationCfg = options.atomicHydrationAndRouteCommit ?? DEFAULT_ATOMIC_HYDRATION_CONFIG;
   if (hydrationCfg.mode !== 'off') { const h = checkAtomicHydrationAndRouteCommit(tsMod, rootDir, hydrationCfg, skipDirs); warnings.push(...h.warnings); violations.push(...h.violations); }
+  const coupledCfg = options.totalCoupledRegistries ?? DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG;
+  if (coupledCfg.mode !== 'off') { const c = checkTotalCoupledRegistries(tsMod, rootDir, coupledCfg, skipDirs); warnings.push(...c.warnings); violations.push(...c.violations); }
+
   return { ok: violations.length === 0, filesScanned: files.length, violations, ...(warnings.length > 0 ? { warnings } : {}) };
 };

@@ -3,6 +3,15 @@ import { mergeGovernanceConfig } from './mergeConfig.ts';
 
 export { mergeGovernanceConfig };
 
+/** Canonical list of all built-in `GovernancePresetName` keys. */
+export const GOVERNANCE_PRESET_NAMES: readonly GovernancePresetName[] = [
+  'rfc-001',
+  'zero-framework',
+  'spa-app',
+  'backend-service',
+  'docs-only',
+];
+
 /** Built-in composable presets selectable via `presets: [...]` in `build-once-spa.config.ts`. */
 export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, GovernanceConfig>> = {
   'rfc-001': {

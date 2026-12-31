@@ -1,10 +1,8 @@
 import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
 import type { LintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
-import type {
-  LintFunctionsConfig, LintPlacementConfig, LintPlacementPackageMetadata,
-  LintSiblingPathsConfig, LintStrictHygieneConfig,
-} from '../types/lintPolicy.ts';
+import type { LintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
+import type { LintFunctionsConfig, LintPlacementConfig, LintPlacementPackageMetadata, LintSiblingPathsConfig, LintStrictHygieneConfig } from '../types/lintPolicy.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
 const dedupeStrings = (base: readonly string[], override?: readonly string[]): readonly string[] =>
@@ -144,5 +142,7 @@ export const mergeZeroDepSharedContractsConfig = (base: ResolvedGovernanceConfig
   override ? { mode: override.mode ?? base.mode, contractPackages: dedupeStrings(base.contractPackages, override.contractPackages) } : base;
 
 /** Merges `atomicHydrationAndRouteCommit` overrides (`warn` default, `enforce` ratchet). */
-export const mergeAtomicHydrationConfig = (base: ResolvedGovernanceConfig['lint']['atomicHydrationAndRouteCommit'], override?: LintAtomicHydrationConfig): ResolvedGovernanceConfig['lint']['atomicHydrationAndRouteCommit'] =>
-  override ? { mode: override.mode ?? base.mode } : base;
+export const mergeAtomicHydrationConfig = (base: ResolvedGovernanceConfig['lint']['atomicHydrationAndRouteCommit'], override?: LintAtomicHydrationConfig): ResolvedGovernanceConfig['lint']['atomicHydrationAndRouteCommit'] => override ? { mode: override.mode ?? base.mode } : base;
+
+/** Merges `totalCoupledRegistries` overrides (`warn` default, `enforce` ratchet). */
+export const mergeTotalCoupledRegistriesConfig = (base: ResolvedGovernanceConfig['lint']['totalCoupledRegistries'], override?: LintTotalCoupledRegistriesConfig): ResolvedGovernanceConfig['lint']['totalCoupledRegistries'] => override ? { mode: override.mode ?? base.mode } : base;

@@ -27,12 +27,18 @@ Commands:
   board-upsert       --project-ids <PVT_...> [--owners <a,b>] [--repos <o/r,...>] [--exclude-repos <o/r,...>] [--include-archived] [--states OPEN|OPEN,CLOSED] [--since <iso>] [--initial-status Backlog] [--no-initial-status] [--format json|markdown] [--dry-run]
   ticket-create-validate (--input <json> | --repo <o/r> --title <str> --body <str> --labels <a,b>) [--floor all|standard|minimal|off] [--project-ids <PVT_...>] [--touched-repos <o/r,...>] [--project-override <PVT_...>] [--status Backlog] [--priority P1] [--track <str>] [--effort <str>] [--roi <n>] [--effort-points <n>] [--priority-score <n>] [--soft-cap-mode off|warn|enforce] [--story-max-points <n>] [--story-max-repos <n>] [--epic-max-points <n>] [--epic-max-repos <n>] [--allow-unmapped] [--allow-assignees]
   audit-publish-safety [--root <dir>] [--config <path>] [--strict] [--forbidden-terms <a,b>] [--allowlist <files>] [--format json|markdown]
+  audit-mechanical   [--root <dir>] [--config <path>] [--rfc-source <path|url>] [--format json|markdown]
   audit-ticket-drift --repos <owner/repo,...> [--root <dir>] [--config <path>] [--lookback-days 7] [--format json|markdown]
   audit-repo-hygiene --repos <owner/repo,...> [--root <dir>] [--config <path>] [--format json|markdown]
   ticket-delivery    --event <pr-opened|pr-merged|verification-failed|fix-pr-opened|live-verified> (--repo <owner/repo> (--issues <1,2> | --from-commit <sha> | --pending-prod) | --work-items <PROJ-123,...>) [--resolve-closing-prs] [--tracker github|jira] [--jira-url <url>] [--tier agentic|dev|qa] [--stage pre-prod|post-prod] [--floor agentic|dev|qa|all] [--verifier <actor>] [--text <str>] [--sha <sha>] [--run-url <url>] [--live-url <url>] [--package <spec>] [--reason <text>] [--dry-run]
   setup-app-secrets  --app-id <id> [--pem <file>] [--orgs <a,b>] [--repos <o/r,...>] [--visibility all|private|selected] [--vault] [--cleanup-pem] [--dry-run]
   context <init|sync|check|handoff|rule resolve <ID>> [--root <dir>] [--config <path>] [--dry-run] [--report] [--json] [--force] [--notes <file>]
   metrics            <capture [--root <path>] [--repo <path> ...] [--cmd "<script>"] [--dist-dir <path>] [--pack] [--json [<out.json>]] [--md [<out.md>]] | diff --before <before.json> --after <after.json> [--json [<out.json>]] [--md [<out.md>]]>
+  topo-analyze       [--root <dir>] [--scope <dir>]
+  layer-classify     [--root <dir>]
+  arch-gate          [--root <dir>]
+  ratchet            [--root <dir>]
+  changed-type-gate  [--root <dir>]
   mcp                [--task-class <read-only-audit|docs-only|code-and-unit-test|ui-surface|cloud-iam-or-ci|release-or-incident>] [--describe] [--compact]
 
 Global output flag:  --compact (1-line pass / delta-only failure output on lint, rfc-score, check-changeset, check-pr, check-quality, coverage-gate)`;
