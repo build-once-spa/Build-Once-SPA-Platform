@@ -23,8 +23,8 @@ describe('contractAstChecks', () => {
     }
   });
 
-  it('allows property names matching DOM globals and relative imports of local as-const modules', () => {
-    const code = `import { TOKENS } from './tokens.ts';\nexport interface DocRef { readonly document: string; }\nexport const REF = { kind: TOKENS } as const;\n`;
+  it('allows property names matching DOM globals, pure Object.freeze enum objects, and relative imports', () => {
+    const code = `import { TOKENS } from './tokens.ts';\nexport interface DocRef { readonly document: string; }\nexport const REF = { kind: TOKENS } as const;\nexport const TIER = /*#__PURE__*/ Object.freeze({ DEV: 'dev', PROD: 'prod' } as const);\n`;
     const sf = ts.createSourceFile('src/index.ts', code, ts.ScriptTarget.Latest, true);
     assert.deepEqual(checkContractSourceAst(ts, sf, 'packages/c/src/index.ts'), []);
   });

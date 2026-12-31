@@ -9,9 +9,12 @@ import type {
 } from '../index.ts';
 
 describe('@build-once-spa/contracts/hydration', () => {
-  it('exposes zero runtime keys and enforces pure structural hydration & route-commit types', async () => {
+  it('exposes frozen hydration & route-commit enum-objects/guards and enforces structural types', async () => {
     const runtimeModule = await import('../index.ts');
-    assert.deepEqual(Object.keys(runtimeModule), []);
+    assert.deepEqual(
+      Object.keys(runtimeModule).sort(),
+      ['HYDRATION_READINESS_STATE', 'ROUTE_TRANSITION_PHASE', 'isHydrationReadinessState', 'isRouteTransitionPhase'],
+    );
 
     const readiness: HydrationReadinessState = 'ready';
     const gate: HydrationReadinessGate = {

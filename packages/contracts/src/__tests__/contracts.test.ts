@@ -32,7 +32,9 @@ describe('@build-once-spa/contracts package surface', () => {
 
     const exportsMap = Reflect.get(raw, 'exports');
     assert.ok(typeof exportsMap === 'object' && exportsMap !== null);
-    for (const subpath of ['.', './env', './logging', './events', './state', './plugins', './telemetry', './hydration']) {
+    for (const subpath of [
+      '.', './env', './logging', './events', './state', './plugins', './telemetry', './hydration', './governance', './loading',
+    ]) {
       const entry = Reflect.get(exportsMap, subpath);
       assert.ok(typeof entry === 'object' && entry !== null, `Missing export ${subpath}`);
       assert.ok(typeof Reflect.get(entry, 'types') === 'string');
@@ -85,7 +87,8 @@ describe('@build-once-spa/contracts package surface', () => {
     };
 
     const runtimeModule = await import('../index.ts');
-    assert.deepEqual(Object.keys(runtimeModule), []);
+    assert.ok(Object.keys(runtimeModule).includes('ENV_TIER'));
+    assert.ok(Object.keys(runtimeModule).includes('isEnvTier'));
     assert.equal(sig.get(), 1);
     assert.equal(store.getState().count, 1);
     assert.equal(registry.list().length, 0);

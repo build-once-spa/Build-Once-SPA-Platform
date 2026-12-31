@@ -1,5 +1,7 @@
+import type { HYDRATION_READINESS_STATE, ROUTE_TRANSITION_PHASE } from './enums.ts';
+
 /** Lifecycle readiness states for deferred or gated Custom Element overlays and shell panels. */
-export type HydrationReadinessState = 'unhydrated' | 'hydrating' | 'ready' | 'dismissed';
+export type HydrationReadinessState = (typeof HYDRATION_READINESS_STATE)[keyof typeof HYDRATION_READINESS_STATE];
 
 /** Structural readiness gate preventing unhydrated or empty overlay/banner DOM writes. */
 export interface HydrationReadinessGate {
@@ -11,7 +13,7 @@ export interface HydrationReadinessGate {
 }
 
 /** Atomic route-transition lifecycle phases before synchronous DOM attribute commit. */
-export type RouteTransitionPhase = 'idle' | 'prefetching' | 'loading-delayed' | 'committing' | 'error';
+export type RouteTransitionPhase = (typeof ROUTE_TRANSITION_PHASE)[keyof typeof ROUTE_TRANSITION_PHASE];
 
 /** Layout stability and containment geometry invariants for primary SPA view-host slots. */
 export interface ViewSlotGeometryContract {

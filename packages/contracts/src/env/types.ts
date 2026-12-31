@@ -1,5 +1,7 @@
+import type { ENV_TIER } from './enums.ts';
+
 /** Deployment and execution environment tier classification. */
-export type EnvTier = 'development' | 'staging' | 'production' | 'test';
+export type EnvTier = (typeof ENV_TIER)[keyof typeof ENV_TIER];
 
 /** Immutable metadata describing the active runtime environment. */
 export interface EnvDescriptor {

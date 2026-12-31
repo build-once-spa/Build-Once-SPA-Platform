@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { INVARIANT_RATCHET_MODE, type InvariantRatchetMode } from '@build-once-spa/contracts/governance';
+import { DEFAULT_STRICT_CLOSED_PARAMS_CONFIG } from '../config/defaults/lintDefaults.ts';
 import type { ReadabilityConfig } from '../config/types/governance.ts';
 import type { ResolvedLintInvariantsV262Config } from './v262/types.ts';
+import type { ResolvedLintStrictClosedParamsConfig } from './strictClosedParams/types.ts';
 import type { ResolvedLintFunctionsConfig, ResolvedLintStrictHygieneConfig } from '../config/types/lintPolicy.ts';
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { collectCoreAstViolations } from './astRuleChecks.ts';
@@ -12,6 +15,7 @@ import { isAllowedLintFile, matchesAnyFolder } from './lintPathUtils.ts';
 import { checkPairedGlobalListeners } from './lifecycle/pairedGlobalListenersCheck.ts';
 import { checkSemanticReadability } from './readability/readabilityChecks.ts';
 import { checkStrictHygiene } from './strictHygieneChecks.ts';
+import { checkStrictClosedParams } from './strictClosedParams/strictClosedParamsCheck.ts';
 import { countExportedClasses, type FileStructureMetric } from './structureCheck.ts';
 import { checkPreferArrowFunctions } from './v254/preferArrowFunctionsCheck.ts';
 import { checkExhaustiveTypedRegistries } from './v262/exhaustiveRegistryCheck.ts';
@@ -34,6 +38,7 @@ export interface ResolvedLintRules {
   readonly newFunctionFiles?: ReadonlySet<string> | undefined;
   readonly structure: ResolvedLintStructureConfig | undefined;
   readonly invariants?: ResolvedLintInvariantsV262Config | undefined;
+  readonly strictClosedParams?: ResolvedLintStrictClosedParamsConfig | undefined;
 }
 
 /** Runs AST, readability, strict-hygiene, and domain-type checks on one TypeScript source file. */
@@ -80,33 +85,40 @@ export const lintSingleFile = (
   }
 
   const inv = rules.invariants;
-  if (inv && inv.mode !== 'off' && !isAllowedLintFile(rel, new Set(inv.allowedFiles))) {
-    const route = (mode: 'off' | 'warn' | 'error', hits: readonly string[]): void => {
-      if (mode === 'warn') warnings.push(...hits);
-      else if (mode === 'error') violations.push(...hits);
+  if (inv && inv.mode !== INVARIANT_RATCHET_MODE.OFF && !isAllowedLintFile(rel, new Set(inv.allowedFiles))) {
+    const route = (mode: InvariantRatchetMode, hits: readonly string[]): void => {
+      if (mode === INVARIANT_RATCHET_MODE.WARN) warnings.push(...hits);
+      else if (mode === INVARIANT_RATCHET_MODE.ERROR) violations.push(...hits);
     };
 
-    if (inv.noReflectAnyEscape !== 'off') {
+    if (inv.noReflectAnyEscape !== INVARIANT_RATCHET_MODE.OFF) {
       route(inv.noReflectAnyEscape, checkReflectAnyEscape(ts, sf, text, rel, { isTest, inPlatform, allowCast }));
     }
 
-    if (inv.noSynonymAliases !== 'off') {
+    if (inv.noSynonymAliases !== INVARIANT_RATCHET_MODE.OFF) {
       route(inv.noSynonymAliases, checkNoSynonymAliases(ts, sf, text, rel, isTest));
     }
 
-    if (inv.exhaustiveTypedRegistries !== 'off') {
+    if (inv.exhaustiveTypedRegistries !== INVARIANT_RATCHET_MODE.OFF) {
       route(inv.exhaustiveTypedRegistries, checkExhaustiveTypedRegistries(ts, sf, rel, isTest));
     }
 
-    if (inv.soundTypeGuards !== 'off') {
+    if (inv.soundTypeGuards !== INVARIANT_RATCHET_MODE.OFF) {
       route(inv.soundTypeGuards, checkSoundTypeGuards(ts, sf, rel, isTest));
     }
 
-    if (inv.lazyNonEntryRoutes !== 'off') {
+    if (inv.lazyNonEntryRoutes !== INVARIANT_RATCHET_MODE.OFF) {
       const lazyRes = checkLazyNonEntryRoutes(ts, sf, rel, isTest, inv.eagerEntryRoutes);
       route(inv.lazyNonEntryRoutes, lazyRes.hits);
       warnings.push(...lazyRes.advisories);
     }
+  }
+
+  const strictClosedMode = rules.strictClosedParams?.mode ?? DEFAULT_STRICT_CLOSED_PARAMS_CONFIG.mode;
+  if (!isTest && strictClosedMode !== INVARIANT_RATCHET_MODE.OFF) {
+    const closedHits = checkStrictClosedParams(ts, sf, rel, isTest);
+    if (strictClosedMode === INVARIANT_RATCHET_MODE.WARN) warnings.push(...closedHits);
+    else violations.push(...closedHits);
   }
 
   const structureCfg = rules.structure;

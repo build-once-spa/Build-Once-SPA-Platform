@@ -36,9 +36,11 @@ const analyzePredicateBody = (
   ts: typeof TsModule,
   body: TsModule.ConciseBody,
   paramName: string | undefined,
-): { hasInstanceOf: boolean; hasDiscriminantCheck: boolean; checkedProps: ReadonlySet<string> } => {
+): { hasInstanceOf: boolean; hasDiscriminantCheck: boolean; hasStringEnumCheck: boolean; checkedProps: ReadonlySet<string> } => {
   let hasInstanceOf = false;
   let hasDiscriminantCheck = false;
+  let hasStringCheck = false;
+  let hasValueCompare = false;
   const checkedProps = new Set<string>();
 
   const visit = (node: TsModule.Node): void => {
@@ -46,9 +48,12 @@ const analyzePredicateBody = (
       if (node.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword) hasInstanceOf = true;
       else if (node.operatorToken.kind === ts.SyntaxKind.InKeyword && ts.isStringLiteral(node.left)) checkedProps.add(node.left.text);
       else if (
-        (node.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken || node.operatorToken.kind === ts.SyntaxKind.EqualsEqualsToken) &&
-        ts.isPropertyAccessExpression(node.left) && DISCRIMINANT_PROPS.has(node.left.name.text)
-      ) hasDiscriminantCheck = true;
+        (node.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken || node.operatorToken.kind === ts.SyntaxKind.EqualsEqualsToken)
+      ) {
+        if (ts.isPropertyAccessExpression(node.left) && DISCRIMINANT_PROPS.has(node.left.name.text)) hasDiscriminantCheck = true;
+        if (ts.isTypeOfExpression(node.left) && ts.isStringLiteral(node.right) && node.right.text === 'string') hasStringCheck = true;
+        if (paramName && ((ts.isIdentifier(node.left) && node.left.text === paramName) || (ts.isIdentifier(node.right) && node.right.text === paramName))) hasValueCompare = true;
+      }
     } else if (ts.isPropertyAccessExpression(node)) {
       if (!paramName || (ts.isIdentifier(node.expression) && node.expression.text === paramName)) checkedProps.add(node.name.text);
     } else if (
@@ -64,7 +69,7 @@ const analyzePredicateBody = (
   };
 
   visit(body);
-  return { hasInstanceOf, hasDiscriminantCheck, checkedProps };
+  return { hasInstanceOf, hasDiscriminantCheck, hasStringEnumCheck: hasStringCheck && hasValueCompare, checkedProps };
 };
 
 /** Flags partial/trivial `value is T` predicates, `as*` domain coercions, and `*Like` duck-type clones (`RFC-001-SOUND-TYPE-GUARDS`). */
@@ -87,8 +92,8 @@ export const checkSoundTypeGuards = (
     if (BUILTIN_GUARD_TARGETS.has(targetName)) return;
 
     const paramName = ts.isIdentifier(node.type.parameterName) ? node.type.parameterName.text : undefined;
-    const { hasInstanceOf, hasDiscriminantCheck, checkedProps } = analyzePredicateBody(ts, node.body, paramName);
-    if (hasInstanceOf || hasDiscriminantCheck) return;
+    const { hasInstanceOf, hasDiscriminantCheck, hasStringEnumCheck, checkedProps } = analyzePredicateBody(ts, node.body, paramName);
+    if (hasInstanceOf || hasDiscriminantCheck || hasStringEnumCheck) return;
 
     const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
     const required = localProps.get(targetName);

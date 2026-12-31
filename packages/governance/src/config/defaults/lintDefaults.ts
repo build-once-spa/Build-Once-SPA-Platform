@@ -1,8 +1,10 @@
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
 } from '../types/lintPolicy.ts';
 import type { ResolvedLintInvariantsV262Config } from '#lint/v262/types.ts';
+import type { ResolvedLintStrictClosedParamsConfig } from '#lint/strictClosedParams/types.ts';
 import type { ResolvedLintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts'; import type { ResolvedLintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
 import type { ResolvedLintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts';
 import type { ResolvedLintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts'; import type { ResolvedLintClosedWorldEnumsConfig } from '#lint/closedWorldEnums/types.ts';
@@ -106,11 +108,14 @@ export const DEFAULT_PLACEMENT_CONFIG: ResolvedLintPlacementConfig = {
 
 /** Default v2.62 Distinguished-Engineer invariant policy (`warn` default for safe rollout, `error` ratchet). */
 export const DEFAULT_INVARIANTS_V262_CONFIG: ResolvedLintInvariantsV262Config = {
-  mode: 'warn', noReflectAnyEscape: 'warn', workspaceDepAndDirHygiene: 'warn',
-  noSynonymAliases: 'warn', exhaustiveTypedRegistries: 'warn',
-  soundTypeGuards: 'warn', lazyNonEntryRoutes: 'warn', eagerEntryRoutes: ['home'],
-  allowedFiles: [], allowedGhostDirs: [],
+  mode: INVARIANT_RATCHET_MODE.WARN, noReflectAnyEscape: INVARIANT_RATCHET_MODE.WARN,
+  workspaceDepAndDirHygiene: INVARIANT_RATCHET_MODE.WARN, noSynonymAliases: INVARIANT_RATCHET_MODE.WARN,
+  exhaustiveTypedRegistries: INVARIANT_RATCHET_MODE.WARN, soundTypeGuards: INVARIANT_RATCHET_MODE.WARN,
+  lazyNonEntryRoutes: INVARIANT_RATCHET_MODE.WARN, eagerEntryRoutes: ['home'], allowedFiles: [], allowedGhostDirs: [],
 };
+
+/** Default `strictClosedParams` AST guard policy (`warn` default for safe rollout, `error` ratchet). */
+export const DEFAULT_STRICT_CLOSED_PARAMS_CONFIG: ResolvedLintStrictClosedParamsConfig = { mode: INVARIANT_RATCHET_MODE.WARN };
 
 /** Default `RFC-001-ZERO-DEP-SHARED-CONTRACTS` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
 export const DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG: ResolvedLintZeroDepSharedContractsConfig = { mode: 'warn', contractPackages: [] };
@@ -119,7 +124,7 @@ export const DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG: ResolvedLintZeroDepShared
 export const DEFAULT_ATOMIC_HYDRATION_CONFIG: ResolvedLintAtomicHydrationConfig = { mode: 'warn' };
 
 /** Default `totalCoupledRegistries` policy (`warn` default). */ export const DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG: ResolvedLintTotalCoupledRegistriesConfig = { mode: 'warn' };
-/** Default `closedWorldEnums` policy (`warn` default). */ export const DEFAULT_CLOSED_WORLD_ENUMS_CONFIG: ResolvedLintClosedWorldEnumsConfig = { mode: 'warn' };
+/** Default `closedWorldEnums` policy (`warn` default). */ export const DEFAULT_CLOSED_WORLD_ENUMS_CONFIG: ResolvedLintClosedWorldEnumsConfig = { mode: INVARIANT_RATCHET_MODE.WARN };
 /** Default `prodBundlePurity` policy (`warn` default). */ export const DEFAULT_PROD_BUNDLE_PURITY_CONFIG: ResolvedLintProdBundlePurityConfig = { mode: 'warn', allowMockImports: [], forbiddenPackages: [] };
 /** Default `uxFloor` static CSS/template policy (`warn` default). */ export const DEFAULT_UX_FLOOR_CONFIG: ResolvedLintUxFloorConfig = { mode: 'warn', minBaseFontSizePx: 16 };
 /** Default `portKernel` AST policy (`warn` default). */ export const DEFAULT_PORT_KERNEL_CONFIG: ResolvedLintPortKernelConfig = { mode: 'warn' };

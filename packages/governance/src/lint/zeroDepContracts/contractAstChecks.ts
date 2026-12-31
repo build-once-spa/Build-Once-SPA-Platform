@@ -43,15 +43,18 @@ const isTypeOnlyImportClause = (ts: typeof TsModule, clause: TsModule.ImportClau
   return clause.namedBindings.elements.length > 0 && clause.namedBindings.elements.every((el) => el.isTypeOnly);
 };
 
+const isPureObjectFreezeCall = (ts: typeof TsModule, node: TsModule.Node): node is TsModule.CallExpression =>
+  ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+  ts.isIdentifier(node.expression.expression) && node.expression.expression.text === 'Object' &&
+  node.expression.name.text === 'freeze' && node.arguments.length === 1;
+
 const containsCallOrNew = (ts: typeof TsModule, root: TsModule.Node): boolean => {
   let found = false;
   const visit = (node: TsModule.Node): void => {
     if (found) return;
-    if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
-      found = true;
-      return;
-    }
-    ts.forEachChild(node, visit);
+    if (isPureObjectFreezeCall(ts, node)) { if (node.arguments[0]) visit(node.arguments[0]); return; }
+    if (ts.isCallExpression(node) || ts.isNewExpression(node)) found = true;
+    else ts.forEachChild(node, visit);
   };
   visit(root);
   return found;

@@ -1,3 +1,8 @@
+import type { EVENT_BUS_METHOD } from './enums.ts';
+
+/** Canonical `EventBus` dispatch and subscription method names. */
+export type EventBusMethod = (typeof EVENT_BUS_METHOD)[keyof typeof EVENT_BUS_METHOD];
+
 /** Idempotent cleanup callback returned by event subscriptions. */
 export type EventUnsubscribe = () => void;
 
