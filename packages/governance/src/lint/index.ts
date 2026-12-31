@@ -11,6 +11,7 @@ export {
   DEFAULT_PLACEMENT_CONFIG,
   DEFAULT_RUNTIME_ENGINES_CONFIG,
   DEFAULT_SPA_SRC_TOPOLOGY_CONFIG,
+  DEFAULT_STRICT_CLOSED_PARAMS_CONFIG,
   DEFAULT_STRICT_HYGIENE_CONFIG,
   DEFAULT_STRUCTURE_CONFIG,
 } from '../config/defaults/lintDefaults.ts';
@@ -55,15 +56,8 @@ export type {
   RuntimeEnginesPolicyConfig,
   StructureCheckMode,
 } from '../config/types/structurePolicy.ts';
-export {
-  analyzeWorkspaceDependencyDepth,
-  checkWorkspaceDependencyDepth,
-} from './dependencyDepthCheck.ts';
-export type {
-  WorkspaceDependencyDepthCheckResult,
-  WorkspaceDependencyDepthReport,
-  WorkspacePackageDepthMetric,
-} from './dependencyDepthCheck.ts';
+export { analyzeWorkspaceDependencyDepth, checkWorkspaceDependencyDepth } from './dependencyDepthCheck.ts';
+export type { WorkspaceDependencyDepthCheckResult, WorkspaceDependencyDepthReport, WorkspacePackageDepthMetric } from './dependencyDepthCheck.ts';
 export { formatDependencyDepthMarkdown, formatDependencyDepthTable } from './dependencyDepth/dependencyDepthFormat.ts';
 export { checkDomainTypeModuleFile, checkTypeBarrelReExports } from './domainTypesCheck.ts';
 export { checkDirectoryLandingReadmes, resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
@@ -146,3 +140,6 @@ export { checkLifecycleBoundaries } from './placement/lifecycleEnvCheck.ts';
 export { discoverPlacementPackages, findOwningPlacementPackage, isExemptPlacementPath } from './placement/packageDiscovery.ts'; export { runPlacementChecks } from './placement/placementRunner.ts';
 export { checkSkillDomainAffinity } from './placement/skillDomainAffinityCheck.ts'; export type { PlacementCheckResult, PlacementPackageContext } from './placement/types.ts';
 export { checkPortKernel } from './portKernel/portKernelCheck.ts'; export type { LintPortKernelConfig, PortKernelCheckResult, PortKernelMode, ResolvedLintPortKernelConfig } from './portKernel/types.ts';
+export { checkNoUnionStringWidening, NO_UNION_STRING_WIDENING_TAG } from './strictClosedParams/noUnionStringWidening.ts'; export { checkNoUntypedRecordParam, NO_UNTYPED_RECORD_PARAM_TAG } from './strictClosedParams/noUntypedRecordParam.ts';
+export { checkNoWideStateString, NO_WIDE_STATE_STRING_TAG } from './strictClosedParams/noWideStateString.ts'; export { checkRequireClosedEnumGuard, REQUIRE_CLOSED_ENUM_GUARD_TAG } from './strictClosedParams/requireClosedEnumGuard.ts';
+export { checkStrictClosedParams } from './strictClosedParams/strictClosedParamsCheck.ts'; export type { LintStrictClosedParamsConfig, ResolvedLintStrictClosedParamsConfig } from './strictClosedParams/types.ts';

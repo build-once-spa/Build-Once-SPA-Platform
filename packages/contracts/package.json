@@ -52,6 +52,16 @@
       "types": "./dist/span/index.d.ts",
       "import": "./dist/span/index.js"
     },
+    "./governance": {
+      "@openclient/source": "./src/governance/index.ts",
+      "types": "./dist/governance/index.d.ts",
+      "import": "./dist/governance/index.js"
+    },
+    "./loading": {
+      "@openclient/source": "./src/loading/index.ts",
+      "types": "./dist/loading/index.d.ts",
+      "import": "./dist/loading/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

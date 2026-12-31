@@ -1,7 +1,8 @@
 import type { EnvTier } from '../env/index.ts';
+import type { TELEMETRY_SEVERITY } from './enums.ts';
 
 /** Standardized telemetry severity classification. */
-export type TelemetrySeverity = 'debug' | 'info' | 'warn' | 'error' | 'fatal';
+export type TelemetrySeverity = (typeof TELEMETRY_SEVERITY)[keyof typeof TELEMETRY_SEVERITY];
 
 /** Bounded primitive attributes attached to telemetry events. */
 export type TelemetryAttributes = Readonly<Record<string, string | number | boolean | null>>;

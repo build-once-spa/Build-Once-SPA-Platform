@@ -1,5 +1,7 @@
+import type { LOG_LEVEL } from './enums.ts';
+
 /** Standard structured log severity levels. */
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+export type LogLevel = (typeof LOG_LEVEL)[keyof typeof LOG_LEVEL];
 
 /** Read-only structured context fields attached to log records. */
 export type LogFields = Readonly<Record<string, unknown>>;

@@ -7,7 +7,7 @@ import {
   DEFAULT_ATOMIC_HYDRATION_CONFIG, DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG, DEFAULT_CLOSED_WORLD_ENUMS_CONFIG, DEFAULT_PORT_KERNEL_CONFIG,
 } from '../config/defaults/lintDefaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
-import type { ResolvedLintInvariantsV262Config } from './v262/types.ts'; import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
+import type { ResolvedLintInvariantsV262Config } from './v262/types.ts'; import type { ResolvedLintStrictClosedParamsConfig } from './strictClosedParams/types.ts'; import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
 import type { ResolvedLintAtomicHydrationConfig } from './atomicHydration/types.ts'; import type { ResolvedLintTotalCoupledRegistriesConfig } from './totalCoupledRegistries/types.ts'; import type { ResolvedLintClosedWorldEnumsConfig } from './closedWorldEnums/types.ts';
 import type { ResolvedLintProdBundlePurityConfig } from './prodBundlePurity/types.ts'; import type { ResolvedLintUxFloorConfig } from './uxFloor/types.ts'; import type { ResolvedLintPortKernelConfig } from './portKernel/types.ts';
 import type {
@@ -41,7 +41,7 @@ export interface RfcLintOptions {
   readonly emptyDirs?: ResolvedLintEmptyDirsConfig; readonly siblingPaths?: ResolvedLintSiblingPathsConfig;
   readonly strictHygiene?: ResolvedLintStrictHygieneConfig; readonly functions?: ResolvedLintFunctionsConfig;
   readonly placement?: ResolvedLintPlacementConfig; readonly structure?: ResolvedLintStructureConfig;
-  readonly invariants?: ResolvedLintInvariantsV262Config; readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
+  readonly invariants?: ResolvedLintInvariantsV262Config; readonly strictClosedParams?: ResolvedLintStrictClosedParamsConfig; readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
   readonly atomicHydrationAndRouteCommit?: ResolvedLintAtomicHydrationConfig; readonly totalCoupledRegistries?: ResolvedLintTotalCoupledRegistriesConfig; readonly closedWorldEnums?: ResolvedLintClosedWorldEnumsConfig;
   readonly prodBundlePurity?: ResolvedLintProdBundlePurityConfig; readonly uxFloor?: ResolvedLintUxFloorConfig; readonly portKernel?: ResolvedLintPortKernelConfig;
   readonly waiversPath?: string; readonly waiverNow?: Date; readonly skipWaivers?: boolean;
@@ -71,7 +71,7 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
     selectorDirs: options.boundaryDirs?.selectors ?? DEFAULT_LINT_CONFIG.boundaryDirs.selectors,
     controllerDirs: options.boundaryDirs?.controllers ?? DEFAULT_LINT_CONFIG.boundaryDirs.controllers,
     readability: options.readability ?? DEFAULT_LINT_CONFIG.readability,
-    strictHygiene: options.strictHygiene, functions: options.functions, structure: options.structure, invariants,
+    strictHygiene: options.strictHygiene, functions: options.functions, structure: options.structure, invariants, strictClosedParams: options.strictClosedParams,
   };
 
   const tsMod = (await import('typescript')).default;
