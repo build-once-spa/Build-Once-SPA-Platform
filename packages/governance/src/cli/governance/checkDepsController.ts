@@ -1,6 +1,7 @@
 import type { DependencyDepthMode, LintDependencyDepthConfig } from '#config/types/dependencyDepthPolicy.ts';
 import { analyzeWorkspaceDependencyDepth } from '#lint/dependencyDepthCheck.ts';
 import { formatDependencyDepthMarkdown, formatDependencyDepthTable } from '#lint/dependencyDepth/dependencyDepthFormat.ts';
+import { checkWorkspaceSubpathExports } from '#lint/workspaceExports/workspaceSubpathExportsCheck.ts';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
@@ -55,7 +56,22 @@ export const handleCheckDeps = async (event: GovernanceCliEvent): Promise<Govern
   };
 
   const analyzer = event.services.analyzeWorkspaceDependencyDepth ?? analyzeWorkspaceDependencyDepth;
-  const report = analyzer(rootDir, policy);
+  const baseReport = analyzer(rootDir, policy);
+
+  const subpathViolations = policy.mode === 'off'
+    ? []
+    : checkWorkspaceSubpathExports((await import('typescript')).default, rootDir, {
+      skipDirs: new Set(loaded.config.lint.skipDirs),
+    }).violations;
+
+  const report = subpathViolations.length === 0
+    ? baseReport
+    : {
+      ...baseReport,
+      warnings: policy.mode === 'warn' ? [...baseReport.warnings, ...subpathViolations] : baseReport.warnings,
+      violations: policy.mode === 'error' ? [...baseReport.violations, ...subpathViolations] : baseReport.violations,
+    };
+
   const useJson = Boolean(event.flags['json']);
   const useMarkdown = Boolean(event.flags['markdown']);
   const rawText = useJson

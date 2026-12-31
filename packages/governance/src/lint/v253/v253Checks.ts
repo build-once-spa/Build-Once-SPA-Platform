@@ -2,6 +2,7 @@ import path from 'node:path';
 import type * as TsModule from 'typescript';
 import type { ResolvedLintStructureConfig } from '#config/types/structurePolicy.ts';
 import { collectTsFiles } from '#lint/lintPathUtils.ts';
+import { checkWorkspaceSubpathExports } from '#lint/workspaceExports/workspaceSubpathExportsCheck.ts';
 import { checkCleanNpmTarballConfig } from './cleanTarballCheck.ts';
 import { checkNoUnnecessaryJsFiles } from './noUnnecessaryJsCheck.ts';
 import { checkExplicitPackageBoundaries } from './packageBoundariesCheck.ts';
@@ -20,6 +21,7 @@ export const runV253StructureChecks = (
   if (policy.explicitPackageBoundaries) {
     const relTsFiles = collectTsFiles(rootDir, skipDirs).map((abs) => path.relative(rootDir, abs).replace(/\\/g, '/'));
     hits.push(...checkExplicitPackageBoundaries(ts, rootDir, relTsFiles, allowedFiles));
+    hits.push(...checkWorkspaceSubpathExports(ts, rootDir, { skipDirs }).violations);
   }
 
   if (policy.cleanNpmTarball) {

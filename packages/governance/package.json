@@ -262,7 +262,7 @@
     }
   },
   "dependencies": {
-    "@build-once-spa/contracts": "^0.2.1",
+    "@build-once-spa/contracts": "^0.3.0",
     "@build-once-spa/math": "^0.2.1"
   },
   "engines": {
