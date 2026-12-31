@@ -3,7 +3,9 @@ import type { OperationalChecklistDomain, OperationalChecklistPolicyConfig } fro
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import {
   DOMAIN_CHECKLIST_RULES,
+  OPERATIONAL_CHECKLIST_CODE,
   UNIVERSAL_FLOOR_ITEMS,
+  formatOperationalChecklistLines,
   type OperationalChecklistDomainItem,
   type OperationalChecklistFinding,
   type OperationalChecklistItem,
@@ -68,7 +70,7 @@ export const validateOperationalChecklist = (
     .map((item) => item.domain);
 
   const findings: OperationalChecklistFinding[] = [];
-  const code = mode === 'error' ? 'OPERATIONAL_CHECKLIST_ERROR' : 'OPERATIONAL_CHECKLIST_WARN';
+  const code = mode === 'error' ? OPERATIONAL_CHECKLIST_CODE.ERROR : OPERATIONAL_CHECKLIST_CODE.WARN;
 
   if (missingFloorIds.length > 0 || missingDomains.length > 0) {
     const parts: string[] = [];
@@ -100,14 +102,12 @@ export const renderOperationalChecklistMarkdown = (
     '## Operational Readiness Checklist',
     '',
     '### Universal Floor',
-    ...resolved.floorItems.map((item) => `- [ ] **${item.label}:** ${item.prompt}`),
+    ...formatOperationalChecklistLines(resolved.floorItems),
   ];
 
   if (resolved.domainItems.length > 0) {
     lines.push('', '### Context Extensions');
-    for (const item of resolved.domainItems) {
-      lines.push(`- [ ] **${item.label}:** ${item.prompt}`);
-    }
+    lines.push(...formatOperationalChecklistLines(resolved.domainItems));
   }
 
   return `${lines.join('\n')}\n`;

@@ -20,9 +20,31 @@ export interface ResolvedOperationalChecklist {
   readonly domainItems: readonly OperationalChecklistDomainItem[];
 }
 
+/** Closed-world Universal Floor item identifiers. */
+export const OPERATIONAL_CHECKLIST_FLOOR_ID = /*#__PURE__*/ Object.freeze({
+  ROLLBACK: 'rollback',
+  COMPATIBILITY: 'compatibility',
+  MONITORING: 'monitoring',
+  SAFETY: 'safety',
+} as const);
+
+/** Union of closed-world Universal Floor item identifiers. */
+export type OperationalChecklistFloorId =
+  (typeof OPERATIONAL_CHECKLIST_FLOOR_ID)[keyof typeof OPERATIONAL_CHECKLIST_FLOOR_ID];
+
+/** Closed-world finding codes emitted by `validateOperationalChecklist`. */
+export const OPERATIONAL_CHECKLIST_CODE = /*#__PURE__*/ Object.freeze({
+  WARN: 'OPERATIONAL_CHECKLIST_WARN',
+  ERROR: 'OPERATIONAL_CHECKLIST_ERROR',
+} as const);
+
+/** Union of closed-world finding codes emitted by `validateOperationalChecklist`. */
+export type OperationalChecklistCode =
+  (typeof OPERATIONAL_CHECKLIST_CODE)[keyof typeof OPERATIONAL_CHECKLIST_CODE];
+
 /** Finding emitted by `validateOperationalChecklist`. */
 export interface OperationalChecklistFinding {
-  readonly code: 'OPERATIONAL_CHECKLIST_WARN' | 'OPERATIONAL_CHECKLIST_ERROR';
+  readonly code: OperationalChecklistCode;
   readonly severity: 'warn' | 'error';
   readonly message: string;
 }
@@ -39,30 +61,35 @@ export interface OperationalChecklistValidationResult {
 /** Universal 4-item Operational Readiness Floor checked on every PR. */
 export const UNIVERSAL_FLOOR_ITEMS: readonly OperationalChecklistItem[] = [
   {
-    id: 'rollback',
+    id: OPERATIONAL_CHECKLIST_FLOOR_ID.ROLLBACK,
     label: 'Rollback / Revert Path',
     prompt: 'Rollback: revert PR or roll back deployment/version cleanly without data loss',
     pattern: /\b(rollback|revert)\b/i,
   },
   {
-    id: 'compatibility',
+    id: OPERATIONAL_CHECKLIST_FLOOR_ID.COMPATIBILITY,
     label: 'Compatibility & SemVer',
     prompt: 'Backward compatibility: additive evolution, SemVer/changeset, or planned sunset verified',
     pattern: /\b(backwards?\s+compatibility|additive|sunset|semver)\b/i,
   },
   {
-    id: 'monitoring',
+    id: OPERATIONAL_CHECKLIST_FLOOR_ID.MONITORING,
     label: 'Monitoring & Post-Merge Verification',
     prompt: 'Monitoring: post-merge CI, live verification, or smoke checks green after merge',
     pattern: /\b(monitoring|post-merge|live verification|smoke)\b/i,
   },
   {
-    id: 'safety',
+    id: OPERATIONAL_CHECKLIST_FLOOR_ID.SAFETY,
     label: 'Deterministic Gates & Safety',
     prompt: 'Safety: deterministic gates, publish safety, post-edit verification, release notes, and AI-assisted review completed',
-    pattern: /\b(deterministic gates|publish safety|post-edit|release notes|ai-assisted)\b/i,
+    pattern: /\b(deterministic gates|publish safety|post-edit|release notes|ai-assisted|safety\s*&\s*privacy|secrets|rfc-004)\b/i,
   },
 ];
+
+/** Formats operational checklist items as Markdown task-list lines. */
+export const formatOperationalChecklistLines = (
+  items: readonly OperationalChecklistItem[],
+): readonly string[] => items.map((item) => `- [ ] **${item.label}:** ${item.prompt}`);
 
 /** Diff-scoped context domain rule entry. */
 export interface DomainRuleSpec extends OperationalChecklistItem {

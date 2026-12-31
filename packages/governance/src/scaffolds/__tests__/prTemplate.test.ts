@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DEFAULT_CHANGESET_POLICY } from '#config/defaults/changesetDefaults.ts';
+import { validateOperationalChecklist } from '#pr/operationalChecklist.ts';
 import { renderPrTemplate } from '../prTemplate.ts';
 
 describe('renderPrTemplate', () => {
@@ -36,5 +37,18 @@ describe('renderPrTemplate', () => {
     assert.ok(idxChecklist < idxOps);
     assert.match(md, /## Reviewer Roles\n- \*\*Major Reviewer/);
     assert.match(md, /## PR Checklist\n- \[ \] \*\*Overview Added\*\*/);
+  });
+
+  it('passes validateOperationalChecklist in error mode when all generated template boxes are checked', () => {
+    const generated = renderPrTemplate(DEFAULT_CHANGESET_POLICY, {});
+    const checkedBody = generated.replaceAll('- [ ]', '- [x]');
+    const result = validateOperationalChecklist(checkedBody, ['README.md'], {
+      enabled: true,
+      mode: 'error',
+    });
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.missingFloorIds, []);
+    assert.deepEqual(result.findings, []);
   });
 });
