@@ -115,7 +115,9 @@ export const DEFAULT_PLACEMENT_CONFIG: ResolvedLintPlacementConfig = {
 /** Default v2.62 Distinguished-Engineer invariant policy (`warn` default for safe rollout, `error` ratchet). */
 export const DEFAULT_INVARIANTS_V262_CONFIG: ResolvedLintInvariantsV262Config = {
   mode: 'warn', noReflectAnyEscape: 'warn', workspaceDepAndDirHygiene: 'warn',
-  noSynonymAliases: 'warn', exhaustiveTypedRegistries: 'warn', allowedFiles: [], allowedGhostDirs: [],
+  noSynonymAliases: 'warn', exhaustiveTypedRegistries: 'warn',
+  soundTypeGuards: 'warn', lazyNonEntryRoutes: 'warn', eagerEntryRoutes: ['home'],
+  allowedFiles: [], allowedGhostDirs: [],
 };
 
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */

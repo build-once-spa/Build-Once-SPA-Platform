@@ -121,8 +121,11 @@ export type { DeclaredExportSymbol } from './encapsulation/unusedExportsCheck.ts
 export { GRANULAR_CHECK_TAGS, GRANULAR_RULE_ID } from './granularImports/constants.ts';
 export { runGranularImportsChecks } from './granularImports/granularImportsRunner.ts';
 export { checkExhaustiveTypedRegistries } from './v262/exhaustiveRegistryCheck.ts';
+export { checkLazyNonEntryRoutes } from './v262/lazyNonEntryRoutesRule.ts';
+export type { LazyNonEntryRoutesResult } from './v262/lazyNonEntryRoutesRule.ts';
 export { checkNoSynonymAliases } from './v262/noSynonymAliasesCheck.ts';
 export { checkReflectAnyEscape } from './v262/reflectEscapeCheck.ts';
+export { checkSoundTypeGuards } from './v262/soundTypeGuardsRule.ts';
 export { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts';
 export { checkNamespaceAndReexportInFile } from './granularImports/namespaceAndReexportCheck.ts';
 export { checkPreferSubpathInFile } from './granularImports/preferSubpathCheck.ts';

@@ -15,8 +15,10 @@ import { checkStrictHygiene } from './strictHygieneChecks.ts';
 import { countExportedClasses, type FileStructureMetric } from './structureCheck.ts';
 import { checkPreferArrowFunctions } from './v254/preferArrowFunctionsCheck.ts';
 import { checkExhaustiveTypedRegistries } from './v262/exhaustiveRegistryCheck.ts';
+import { checkLazyNonEntryRoutes } from './v262/lazyNonEntryRoutesRule.ts';
 import { checkNoSynonymAliases } from './v262/noSynonymAliasesCheck.ts';
 import { checkReflectAnyEscape } from './v262/reflectEscapeCheck.ts';
+import { checkSoundTypeGuards } from './v262/soundTypeGuardsRule.ts';
 
 /** Normalized rule set passed into `lintSingleFile`. */
 export interface ResolvedLintRules {
@@ -94,6 +96,16 @@ export const lintSingleFile = (
 
     if (inv.exhaustiveTypedRegistries !== 'off') {
       route(inv.exhaustiveTypedRegistries, checkExhaustiveTypedRegistries(ts, sf, rel, isTest));
+    }
+
+    if (inv.soundTypeGuards !== 'off') {
+      route(inv.soundTypeGuards, checkSoundTypeGuards(ts, sf, rel, isTest));
+    }
+
+    if (inv.lazyNonEntryRoutes !== 'off') {
+      const lazyRes = checkLazyNonEntryRoutes(ts, sf, rel, isTest, inv.eagerEntryRoutes);
+      route(inv.lazyNonEntryRoutes, lazyRes.hits);
+      warnings.push(...lazyRes.advisories);
     }
   }
 
