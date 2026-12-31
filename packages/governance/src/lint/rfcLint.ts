@@ -1,13 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_INVARIANTS_V262_CONFIG, DEFAULT_LINT_CONFIG, DEFAULT_SIBLING_PATHS_CONFIG,
+  DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_INVARIANTS_V262_CONFIG, DEFAULT_LINT_CONFIG,
+  DEFAULT_SIBLING_PATHS_CONFIG, DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
 } from '../config/defaults/lintDefaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
 import type { ResolvedLintInvariantsV262Config } from './v262/types.ts';
+import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
 import type {
-  ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig,
-  ResolvedLintPlacementConfig, ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
+  ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
+  ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
 } from '../config/types/lintPolicy.ts';
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
@@ -23,6 +25,7 @@ import { checkSiblingRepoPaths } from './siblingPathCheck.ts';
 import { checkRepoStructure } from './structureCheck.ts';
 import { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts';
 import { checkWorkflowHygieneWarnings } from './workflowHygieneCheck.ts';
+import { checkZeroDepSharedContracts } from './zeroDepContracts/zeroDepSharedContractsCheck.ts';
 
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
@@ -40,6 +43,7 @@ export interface RfcLintOptions {
   readonly placement?: ResolvedLintPlacementConfig;
   readonly structure?: ResolvedLintStructureConfig;
   readonly invariants?: ResolvedLintInvariantsV262Config;
+  readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
@@ -85,13 +89,9 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
   const warnings: string[] = perFile.flatMap((r) => r.warnings);
 
   const emptyDirsCfg = options.emptyDirs ?? DEFAULT_EMPTY_DIRS_CONFIG;
-  const emptyHits = checkEmptyDirectories(rootDir, emptyDirsCfg, rules.skipDirs).map(
-    (hit) => `${hit.dir}: empty directory is forbidden; remove or allowlist via lint.emptyDirs.allowlist`,
-  );
+  const emptyHits = checkEmptyDirectories(rootDir, emptyDirsCfg, rules.skipDirs).map((hit) => `${hit.dir}: empty directory is forbidden; remove or allowlist via lint.emptyDirs.allowlist`);
   const siblingCfg = options.siblingPaths ?? DEFAULT_SIBLING_PATHS_CONFIG;
-  const siblingHits = checkSiblingRepoPaths(rootDir, siblingCfg, rules.skipDirs).map(
-    (hit) => `${hit.file}:${hit.line}: hardcoded sibling-repo path (${hit.snippet}) is forbidden; use package-resolved CLI or config instead (RFC-001 §7.8)`,
-  );
+  const siblingHits = checkSiblingRepoPaths(rootDir, siblingCfg, rules.skipDirs).map((hit) => `${hit.file}:${hit.line}: hardcoded sibling-repo path (${hit.snippet}) is forbidden; use package-resolved CLI or config instead (RFC-001 §7.8)`);
 
   (emptyDirsCfg.mode === 'audit' ? warnings : violations).push(...emptyHits);
   (siblingCfg.mode === 'audit' ? warnings : violations).push(...siblingHits);
@@ -132,18 +132,17 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
 
   if (options.placement && options.placement.mode !== 'off') {
     const placementRes = runPlacementChecks(tsMod, rootDir, files, options.placement);
-    warnings.push(...placementRes.warnings);
-    violations.push(...placementRes.violations);
+    warnings.push(...placementRes.warnings); violations.push(...placementRes.violations);
   }
-
   if (invariants.mode !== 'off' && invariants.workspaceDepAndDirHygiene !== 'off') {
     const wsHits = checkWorkspaceDepAndDirHygiene(tsMod, rootDir, skipDirs, new Set(invariants.allowedGhostDirs));
-    if (invariants.workspaceDepAndDirHygiene === 'warn') warnings.push(...wsHits);
-    else violations.push(...wsHits);
+    if (invariants.workspaceDepAndDirHygiene === 'warn') warnings.push(...wsHits); else violations.push(...wsHits);
   }
+  const zeroDepCfg = options.zeroDepSharedContracts ?? DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG;
 
-  return {
-    ok: violations.length === 0, filesScanned: files.length,
-    violations, ...(warnings.length > 0 ? { warnings } : {}),
-  };
+  if (zeroDepCfg.mode !== 'off') {
+    const zeroDepRes = checkZeroDepSharedContracts(tsMod, rootDir, zeroDepCfg);
+    warnings.push(...zeroDepRes.warnings); violations.push(...zeroDepRes.violations);
+  }
+  return { ok: violations.length === 0, filesScanned: files.length, violations, ...(warnings.length > 0 ? { warnings } : {}) };
 };

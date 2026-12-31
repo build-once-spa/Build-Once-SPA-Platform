@@ -14,6 +14,7 @@ import {
   mergePlacementConfig,
   mergeSiblingPaths,
   mergeStrictHygiene,
+  mergeZeroDepSharedContractsConfig,
 } from './mergeLintPolicies.ts';
 import {
   mergeDependencyDepthConfig,
@@ -121,5 +122,9 @@ export const mergeLintConfig = (
     placement: mergePlacementConfig(base.placement, override.placement),
     structure: mergeStructureConfig(base.structure, override.structure),
     invariants: mergeInvariantsV262Config(base.invariants, override.invariants),
+    zeroDepSharedContracts: mergeZeroDepSharedContractsConfig(
+      base.zeroDepSharedContracts,
+      override.zeroDepSharedContracts,
+    ),
   };
 };

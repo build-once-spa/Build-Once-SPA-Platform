@@ -5,10 +5,8 @@ import type { ChangesetPolicyConfig, PrPolicyConfig } from './changesetPolicy.ts
 import type { AiContextInstallConfig, AiContextRulesConfig } from './contextRulesAndInstall.ts';
 import type { AiContextBundleConfig, AiContextCoverageConfig, AiContextDuplicatesConfig, AiContextHooksConfig } from './contextToolsAndVerify.ts';
 import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
-import type {
-  LintEmptyDirsConfig, LintFunctionsConfig,
-  LintPlacementConfig, LintSiblingPathsConfig, LintStrictHygieneConfig,
-} from './lintPolicy.ts';
+import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
+import type { LintEmptyDirsConfig, LintFunctionsConfig, LintPlacementConfig, LintSiblingPathsConfig, LintStrictHygieneConfig } from './lintPolicy.ts';
 import type { LintStructureConfig } from './structurePolicy.ts';
 import type { RepoHygieneConfig, TicketSyncConfig } from './ticketSync.ts';
 
@@ -44,6 +42,7 @@ export interface LintConfig {
   readonly placement?: LintPlacementConfig;
   readonly structure?: LintStructureConfig;
   readonly invariants?: LintInvariantsV262Config;
+  readonly zeroDepSharedContracts?: LintZeroDepSharedContractsConfig;
 }
 
 /** Parameterized coverage floor and glob policy for Node's native coverage runner. */
