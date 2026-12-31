@@ -1,5 +1,17 @@
 # @build-once-spa/governance
 
+## 0.43.0
+
+### Minor Changes
+
+- 4ad8e52: Add `checkDuplicatedProtocolLiterals` AST rule inside `closedWorldEnums` to flag duplicated `observedAttributes` and custom event protocol literals.
+
+### Patch Changes
+
+- 7836414: Bump `@build-once-spa/contracts` to include subpath exports (`./governance`, `./hydration`, `./span`, `./loading`), update `@build-once-spa/governance` to require `@build-once-spa/contracts@^0.3.0`, and add a mechanical workspace subpath-exports and dependency-range guard in `@build-once-spa/governance`.
+- Updated dependencies [7836414]
+  - @build-once-spa/contracts@0.4.0
+
 ## 0.42.0
 
 ### Minor Changes
