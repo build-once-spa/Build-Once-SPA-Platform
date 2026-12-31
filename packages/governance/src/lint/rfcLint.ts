@@ -4,12 +4,12 @@ import {
   DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_INVARIANTS_V262_CONFIG, DEFAULT_LINT_CONFIG,
   DEFAULT_PROD_BUNDLE_PURITY_CONFIG, DEFAULT_SIBLING_PATHS_CONFIG, DEFAULT_UX_FLOOR_CONFIG,
   DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
-  DEFAULT_ATOMIC_HYDRATION_CONFIG, DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG,
+  DEFAULT_ATOMIC_HYDRATION_CONFIG, DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG, DEFAULT_PORT_KERNEL_CONFIG,
 } from '../config/defaults/lintDefaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
 import type { ResolvedLintInvariantsV262Config } from './v262/types.ts'; import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
 import type { ResolvedLintAtomicHydrationConfig } from './atomicHydration/types.ts'; import type { ResolvedLintTotalCoupledRegistriesConfig } from './totalCoupledRegistries/types.ts';
-import type { ResolvedLintProdBundlePurityConfig } from './prodBundlePurity/types.ts'; import type { ResolvedLintUxFloorConfig } from './uxFloor/types.ts';
+import type { ResolvedLintProdBundlePurityConfig } from './prodBundlePurity/types.ts'; import type { ResolvedLintUxFloorConfig } from './uxFloor/types.ts'; import type { ResolvedLintPortKernelConfig } from './portKernel/types.ts';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
@@ -30,7 +30,7 @@ import { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts'
 import { checkWorkflowHygieneWarnings } from './workflowHygieneCheck.ts';
 import { checkZeroDepSharedContracts } from './zeroDepContracts/zeroDepSharedContractsCheck.ts';
 import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts'; import { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts';
-import { checkProdBundlePurity } from './prodBundlePurity/prodBundlePurityCheck.ts'; import { checkUxFloorStatic } from './uxFloor/uxFloorCheck.ts';
+import { checkProdBundlePurity } from './prodBundlePurity/prodBundlePurityCheck.ts'; import { checkUxFloorStatic } from './uxFloor/uxFloorCheck.ts'; import { checkPortKernel } from './portKernel/portKernelCheck.ts';
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
   readonly rootDir: string; readonly noFrameworks?: boolean; readonly skipDirs?: readonly string[];
@@ -41,7 +41,7 @@ export interface RfcLintOptions {
   readonly placement?: ResolvedLintPlacementConfig; readonly structure?: ResolvedLintStructureConfig;
   readonly invariants?: ResolvedLintInvariantsV262Config; readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
   readonly atomicHydrationAndRouteCommit?: ResolvedLintAtomicHydrationConfig; readonly totalCoupledRegistries?: ResolvedLintTotalCoupledRegistriesConfig;
-  readonly prodBundlePurity?: ResolvedLintProdBundlePurityConfig; readonly uxFloor?: ResolvedLintUxFloorConfig;
+  readonly prodBundlePurity?: ResolvedLintProdBundlePurityConfig; readonly uxFloor?: ResolvedLintUxFloorConfig; readonly portKernel?: ResolvedLintPortKernelConfig;
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
@@ -138,8 +138,11 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
   if (coupledCfg.mode !== 'off') { const c = checkTotalCoupledRegistries(tsMod, rootDir, coupledCfg, skipDirs); warnings.push(...c.warnings); violations.push(...c.violations); }
   const purityCfg = options.prodBundlePurity ?? DEFAULT_PROD_BUNDLE_PURITY_CONFIG;
   if (purityCfg.mode !== 'off') { const p = checkProdBundlePurity(tsMod, rootDir, purityCfg, skipDirs); warnings.push(...p.warnings); violations.push(...p.violations); }
+
   const uxCfg = options.uxFloor ?? DEFAULT_UX_FLOOR_CONFIG;
   if (uxCfg.mode !== 'off') { const u = checkUxFloorStatic(rootDir, uxCfg, skipDirs); warnings.push(...u.warnings); violations.push(...u.violations); }
+  const pkCfg = options.portKernel ?? DEFAULT_PORT_KERNEL_CONFIG;
+  if (pkCfg.mode !== 'off') { const pk = checkPortKernel(tsMod, rootDir, pkCfg, skipDirs); warnings.push(...pk.warnings); violations.push(...pk.violations); }
 
   return { ok: violations.length === 0, filesScanned: files.length, violations, ...(warnings.length > 0 ? { warnings } : {}) };
 };

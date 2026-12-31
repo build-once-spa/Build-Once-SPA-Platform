@@ -19,6 +19,7 @@ import {
   mergeProdBundlePurityConfig,
   mergeTotalCoupledRegistriesConfig,
   mergeUxFloorConfig,
+  mergePortKernelConfig,
 } from './mergeLintPolicies.ts';
 import {
   mergeDependencyDepthConfig,
@@ -137,5 +138,6 @@ export const mergeLintConfig = (
     totalCoupledRegistries: mergeTotalCoupledRegistriesConfig(base.totalCoupledRegistries, override.totalCoupledRegistries),
     prodBundlePurity: mergeProdBundlePurityConfig(base.prodBundlePurity, override.prodBundlePurity),
     uxFloor: mergeUxFloorConfig(base.uxFloor, override.uxFloor),
+    portKernel: mergePortKernelConfig(base.portKernel, override.portKernel),
   };
 };
