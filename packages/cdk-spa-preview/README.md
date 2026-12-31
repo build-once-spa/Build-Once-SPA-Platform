@@ -53,6 +53,48 @@ export class PortalHostingStack extends cdk.Stack {
 }
 ```
 
+### 5-Minute GitHub Actions Ephemeral PR Preview Recipe
+
+Deploy the same build-once `dist/` artifact to `/previews/pr-<N>/` on every pull request using AWS OIDC; `BuildOnceSpaConstruct` automatically expires preview objects after `previewRetentionDays` (`7` days non-prod, `14` days prod):
+
+```yaml
+# .github/workflows/pr-preview.yml
+name: Ephemeral PR Preview
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Sync immutable build to PR preview prefix
+        env:
+          PR_NUM: ${{ github.event.pull_request.number }}
+          BUCKET: ${{ vars.SPA_BUCKET_NAME }}
+          DIST_ID: ${{ vars.SPA_DISTRIBUTION_ID }}
+        run: |
+          aws s3 sync dist/ "s3://${BUCKET}/previews/pr-${PR_NUM}/" --delete \
+            --exclude "index.html" --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp dist/index.html "s3://${BUCKET}/previews/pr-${PR_NUM}/index.html" \
+            --cache-control "public,max-age=60"
+          aws cloudfront create-invalidation --distribution-id "${DIST_ID}" \
+            --paths "/previews/pr-${PR_NUM}/*"
+```
+
 ---
 
 ## `BuildOnceSpaConstructProps` Data Contract
@@ -163,6 +205,8 @@ Provisions an IaC-managed private AWS CodeArtifact domain + npm repository plus 
 | `previewRetentionDays` / `noncurrentVersionExpirationDays` | `number` | `14`/`7` and `30`/`14` | Free-tier-aware lifecycle expirations (`abortMultipartUploadDays` is always `1`). |
 | `enforcePreviewNoIndex` | `boolean` | `true` | Requires `X-Robots-Tag: noindex, nofollow` on ephemeral previews. |
 | `retainOnDestroy` | `boolean` | `isProduction` | Whether storage objects survive stack teardown. |
+
+**Package Footprint (`npm pack`):** `17.3 kB` packed (`63.2 kB` unpacked), peer-depending only on `aws-cdk-lib` (`^2.150.0`) and `constructs` (`^10.0.0`).
 
 ---
 

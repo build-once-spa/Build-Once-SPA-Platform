@@ -1,11 +1,40 @@
 import { clampBootDelayMs } from './bootShell.ts';
-import type {
-  BootShellPhase,
-  BootShellTimerAdapter,
-  BootShellTimerController,
-  BootShellTimerControllerOptions,
-  BootShellTimerSnapshot,
-} from './types.ts';
+
+/** Lifecycle phases for `createBootShellTimerController`. */
+export type BootShellPhase = 'idle' | 'pending' | 'visible' | 'dismissed';
+
+/** Injectable timer functions compatible with native `setTimeout`/`clearTimeout` and `node:test` mock timers. */
+export interface BootShellTimerAdapter {
+  setTimeout(callback: () => void, ms: number): unknown;
+  clearTimeout(handle: unknown): void;
+}
+
+/** Configuration for `createBootShellTimerController`. */
+export interface BootShellTimerControllerOptions {
+  /** Milliseconds to wait before revealing the boot indicator (clamped to `[0, 10000]`, defaults to `180`). */
+  delayMs?: number;
+  /** Invoked exactly once when `delayMs` elapses without prior dismissal. */
+  onReveal?: () => void;
+  /** Invoked once when `dismiss()` transitions the controller out of `'idle' | 'pending' | 'visible'`. */
+  onDismiss?: (info: { readonly wasRevealed: boolean }) => void;
+  /** Optional custom timer adapter; defaults to `globalThis.setTimeout`/`clearTimeout`. */
+  timers?: BootShellTimerAdapter;
+}
+
+/** Immutable snapshot of the boot shell timer state. */
+export interface BootShellTimerSnapshot {
+  readonly phase: BootShellPhase;
+  readonly delayMs: number;
+  readonly revealed: boolean;
+  readonly dismissed: boolean;
+}
+
+/** Deterministic timer controller governing delayed boot-shell reveal and early hydration dismissal. */
+export interface BootShellTimerController {
+  start(): BootShellTimerSnapshot;
+  dismiss(): BootShellTimerSnapshot;
+  getSnapshot(): BootShellTimerSnapshot;
+}
 
 const createDefaultTimerAdapter = (): BootShellTimerAdapter => {
   const active = new Map<symbol, ReturnType<typeof globalThis.setTimeout>>();
