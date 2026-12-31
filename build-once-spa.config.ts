@@ -50,6 +50,7 @@ export default defineGovernanceConfig({
     structure: {
       mode: 'enforce',
       sourceRoots: ['packages', 'examples'],
+      allowedDirs: ['packages/governance/src/lint'],
       allowedFiles: ['examples/shared/main.ts', 'examples/shared/package.json'],
       requireBarrels: false,
       requireTypeBarrelReExport: false,

@@ -5,11 +5,9 @@ import type { ResolvedLintStructureConfig } from '../config/types/structurePolic
 import { checkTypeBarrelReExports } from './domainTypesCheck.ts';
 import { findSourceDirectories, isAllowedLintFile, isTestFileName } from './lintPathUtils.ts';
 import { resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
-import { checkDirectoryLandingReadmes, runRepoStaticChecks } from './repoStaticChecks.ts';
-import { checkSpaSrcTopology } from './spaTopologyCheck.ts';
-import { checkWorkflowStageDag } from './workflowDagCheck.ts';
-import { checkStrictTsConfig } from './tsconfigCheck.ts';
-import { runV249StructureChecks } from './v249/v249Checks.ts';
+import { checkDirectoryLandingReadmes, runRepoStaticChecks } from './repoStaticChecks.ts'; import { checkSpaSrcTopology } from './spaTopologyCheck.ts';
+import { checkWorkflowStageDag } from './workflowDagCheck.ts'; import { runV249StructureChecks } from './v249/v249Checks.ts';
+import { checkStrictTsConfig } from './tsconfigCheck.ts'; import { checkWorkspaceSourceConditions } from './workspaceTsconfigCheck.ts';
 import { runV253StructureChecks } from './v253/v253Checks.ts';
 import { checkRuntimeEngines } from './v257/runtimeEngineCheck.ts';
 
@@ -133,8 +131,9 @@ export const checkRepoStructure = (
     hits.push(...checkDirectoryStructure(rootDir, skipDirs, allowedDirs, policy));
     hits.push(...checkTypeBarrelReExports(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
     if (policy.requireColocatedUnitTests) checkTopLevelTests(path.join(rootDir, 'tests'), rootDir, skipDirs, allowedFiles, hits);
+
     hits.push(
-      ...checkStrictTsConfig(ts, rootDir, policy),
+      ...checkStrictTsConfig(ts, rootDir, policy), ...checkWorkspaceSourceConditions(ts, rootDir, policy),
       ...runRepoStaticChecks(rootDir, allowedFiles, policy),
       ...checkWorkflowStageDag(rootDir, allowedFiles, policy),
       ...runV249StructureChecks(ts, rootDir, skipDirs, allowedFiles, allowedDirs, policy),
