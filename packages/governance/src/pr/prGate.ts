@@ -7,6 +7,7 @@ import type {
 import { DEFAULT_PR_POLICY } from '../config/defaults/changesetDefaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { validateOperationalChecklist } from './operationalChecklist.ts';
+import { detectEscapedNewlinesInPrBody } from './escapedNewlineCheck.ts';
 import { validatePrTemplateContent } from './prContract.ts';
 import { checkChangedFiles, checkConventionalTitle } from './prDiffChecks.ts';
 import { evaluatePreviewTesting } from './previewTestingCheck.ts';
@@ -34,6 +35,7 @@ export const evaluateChangeset = (
   policy: ResolvedGovernanceConfig['prPolicy'] = DEFAULT_PR_POLICY,
 ): ChangesetReport => {
   const findings: ChangesetFinding[] = [];
+  findings.push(...detectEscapedNewlinesInPrBody(input.body));
   const sectionCheck = validatePrTemplateContent(input.body, policy.requiredPrBodySections);
 
   if (!sectionCheck.ok) {
