@@ -109,6 +109,7 @@ export const mergeInvariantsV262Config = (
     exhaustiveTypedRegistries: override.exhaustiveTypedRegistries ?? fallback ?? base.exhaustiveTypedRegistries,
     soundTypeGuards: override.soundTypeGuards ?? fallback ?? base.soundTypeGuards,
     lazyNonEntryRoutes: override.lazyNonEntryRoutes ?? fallback ?? base.lazyNonEntryRoutes,
+    noStaticDeferredImport: override.noStaticDeferredImport ?? fallback ?? base.noStaticDeferredImport,
     eagerEntryRoutes: override.eagerEntryRoutes ?? base.eagerEntryRoutes,
     allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
     allowedGhostDirs: dedupeStrings(base.allowedGhostDirs, override.allowedGhostDirs),

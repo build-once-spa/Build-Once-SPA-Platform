@@ -40,6 +40,7 @@ describe('checkWorkspaceDepAndDirHygiene', () => {
           exhaustiveTypedRegistries: 'error',
           soundTypeGuards: 'error',
           lazyNonEntryRoutes: 'error',
+          noStaticDeferredImport: 'error',
           eagerEntryRoutes: ['home'],
           allowedFiles: [],
           allowedGhostDirs: [],
