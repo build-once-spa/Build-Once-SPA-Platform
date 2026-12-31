@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { checkClosedWorldDispatch } from './closedWorldDispatchCheck.ts';
 import { checkUncoupledPairedRegistries } from './pairedRegistryCheck.ts';
 import { checkSilentFallbackResolvers } from './silentFallbackCheck.ts';
 import type { ResolvedLintTotalCoupledRegistriesConfig, TotalCoupledRegistriesCheckResult } from './types.ts';
@@ -49,6 +50,7 @@ export const checkTotalCoupledRegistries = (
     const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
     hits.push(...checkUncoupledPairedRegistries(ts, sf, relPath));
     hits.push(...checkSilentFallbackResolvers(ts, sf, relPath));
+    hits.push(...checkClosedWorldDispatch(ts, sf, relPath));
   }
 
   return config.mode === 'warn'
