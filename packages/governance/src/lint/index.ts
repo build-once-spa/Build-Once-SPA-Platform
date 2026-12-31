@@ -143,3 +143,6 @@ export { checkMermaidMobileSafe, checkMermaidMobileSafeInMarkdown } from './merm
 export { DEFAULT_CONTENDED_SINGLETONS, detectContendedSingletonOverlaps, isContendedSingletonFile, type BranchDiffFiles, type ContendedSingletonOverlap } from './parallelConflicts/contendedSingletonCheck.ts';
 export { UI_VERSION_SURFACE_MARKER, UI_VERSION_SURFACE_MODE, isUiVersionSurfaceMarker, isUiVersionSurfaceMode } from './uiVersionSurface/enums.ts'; export type { UiVersionSurfaceMarker, UiVersionSurfaceMode, UiVersionSurfaceOptions, UiVersionSurfaceResult } from './uiVersionSurface/types.ts';
 export { UI_VERSION_SURFACE_STATUS, checkUiVersionSurface, isUiVersionSurfaceStatus } from './uiVersionSurface/uiVersionSurfaceCheck.ts'; export type { UiVersionSurfaceStatus } from './uiVersionSurface/uiVersionSurfaceCheck.ts';
+export { DEPRECATION_CHECK_MODE, DEPRECATION_VIOLATION_CODE, isDeprecationCheckMode, isDeprecationViolationCode } from './deprecation/enums.ts';
+export type { DeprecationCheckMode, DeprecationDisciplineOptions, DeprecationDisciplineResult, DeprecationViolation, DeprecationViolationCode } from './deprecation/types.ts';
+export { checkDeprecationDiscipline } from './deprecation/deprecationDisciplineCheck.ts';
