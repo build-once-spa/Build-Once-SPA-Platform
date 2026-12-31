@@ -90,4 +90,32 @@ export type {
   CiCompletenessState,
   ObservedCheckRun,
 } from './ciCompleteness/types.ts';
+export {
+  WATCH_CI_CLI_COMMAND,
+  WATCH_CI_CLI_FLAG,
+  WATCH_CI_DEFAULTS,
+} from '#config/defaults/watchCiCliDefaults.ts';
+export { PR_MERGEABLE_STATE, WATCH_CI_VERDICT, isPrMergeableState, isWatchCiVerdict } from './watchCi/enums.ts';
+export { computeNextPollIntervalMs, evaluateWatchBatch } from './watchCi/evaluateWatchBatch.ts';
+export type { EvaluateWatchBatchInput, EvaluateWatchBatchResult } from './watchCi/evaluateWatchBatch.ts';
+export { formatWatchCiReport } from './watchCi/formatWatchCiReport.ts';
+export {
+  buildBatchedWatchQuery,
+  createGithubWatchCiTransport,
+  parseBatchedWatchResponse,
+} from './watchCi/githubGraphqlTransport.ts';
+export { extractJobIdFromDetailsUrl, fetchFailedJobLogTail } from './watchCi/githubJobLogTransport.ts';
+export { runWatchCiLoop } from './watchCi/watchCiLoop.ts';
+export type { WatchCiLoopOptions } from './watchCi/watchCiLoop.ts';
+export type {
+  FailedJobLogSnippet,
+  PrMergeableState,
+  WatchCiPolicy,
+  WatchCiPrResult,
+  WatchCiReport,
+  WatchCiRepoTarget,
+  WatchCiTransport,
+  WatchCiVerdict,
+  WatchedPrSnapshot,
+} from './watchCi/types.ts';
 export { detectWorkflowRulesetParityWarnings } from './workflowParityCheck.ts';

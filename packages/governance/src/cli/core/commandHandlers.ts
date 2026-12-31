@@ -1,10 +1,12 @@
 import { CI_COMPLETENESS_CLI_COMMAND } from '#config/defaults/ciCompletenessCliDefaults.ts';
 import { STALE_BASE_CLI_COMMAND } from '#config/defaults/staleBaseCliDefaults.ts';
+import { WATCH_CI_CLI_COMMAND } from '#config/defaults/watchCiCliDefaults.ts';
 import type { GovMcpDispatcher } from '#mcp/govMcpServer.ts';
 import { handleContext } from '../context/contextController.ts';
 import { handleCheckChangeset } from '../governance/changesetController.ts';
 import { handleCheckCiCompleteness } from '../governance/gate/ciCompletenessController.ts';
 import { handleCheckStaleBase } from '../governance/gate/staleBaseController.ts';
+import { handleWatchCi } from '../governance/gate/watchCiController.ts';
 import { handleCheckBundles } from '../governance/checkBundlesController.ts';
 import { handleCheckDeps } from '../governance/checkDepsController.ts';
 import { handleRenderChecklist } from '../governance/checklistController.ts';
@@ -61,6 +63,7 @@ export const buildGovernanceCommandHandlers = (
     'check-changeset': handleCheckChangeset,
     [CI_COMPLETENESS_CLI_COMMAND]: handleCheckCiCompleteness,
     [STALE_BASE_CLI_COMMAND]: handleCheckStaleBase,
+    [WATCH_CI_CLI_COMMAND]: handleWatchCi,
     'check-pr': handleCheckPr,
     'render-checklist': handleRenderChecklist,
     'sync-preview': handleSyncPreview,
