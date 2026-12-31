@@ -100,6 +100,11 @@
       "types": "./dist/pipeline/index.d.ts",
       "import": "./dist/pipeline/index.js"
     },
+    "./waivers": {
+      "@openclient/source": "./src/waivers/index.ts",
+      "types": "./dist/waivers/index.d.ts",
+      "import": "./dist/waivers/index.js"
+    },
     "./package.json": "./package.json"
   },
   "imports": {
@@ -212,6 +217,11 @@
       "@openclient/source": "./src/pipeline/*.ts",
       "types": "./dist/pipeline/*.d.ts",
       "default": "./dist/pipeline/*.js"
+    },
+    "#waivers/*.ts": {
+      "@openclient/source": "./src/waivers/*.ts",
+      "types": "./dist/waivers/*.d.ts",
+      "default": "./dist/waivers/*.js"
     }
   },
   "files": [

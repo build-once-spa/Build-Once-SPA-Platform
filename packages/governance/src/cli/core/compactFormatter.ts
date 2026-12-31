@@ -7,15 +7,17 @@ import type { RfcScoreReport } from '#rfc/types/score.ts';
 
 /** Formats `build-once-gov lint --compact` as 1 line on pass or delta-only violations on failure. */
 export const formatCompactLint = (report: RfcLintReport): string => {
+  const wt = report.waiverTelemetry;
+  const waiverSuffix = wt && wt.activeCount > 0 ? `, waivers=${wt.activeCount} (suppressed=${wt.suppressedCount ?? 0})` : '';
   if (report.ok) {
     const warnCount = report.warnings?.length ?? 0;
     const warningSuffix = warnCount > 0 ? `, ${warnCount} warning(s)` : '';
-    return `PASS lint: 0 violations (${report.filesScanned} files${warningSuffix})`;
+    return `PASS lint: 0 violations (${report.filesScanned} files${warningSuffix}${waiverSuffix})`;
   }
 
   const lines = report.violations.slice(0, 20).map((v) => `- ${v}`);
   const tail = report.violations.length > 20 ? `\n... +${report.violations.length - 20} more` : '';
-  return `FAIL lint: ${report.violations.length} violation(s)\n${lines.join('\n')}${tail}`;
+  return `FAIL lint: ${report.violations.length} violation(s)${waiverSuffix}\n${lines.join('\n')}${tail}`;
 };
 
 /** Formats `build-once-gov rfc-score --compact` as 1 line on pass or delta-only findings on failure. */
@@ -24,7 +26,11 @@ export const formatCompactRfcScore = (report: RfcScoreReport): string => {
     report.mechanicalRulesTotal !== undefined
       ? `, mech=${report.mechanicalRulesTotal}/${report.mechanicalRulesTotal + (report.semanticRulesTotal ?? 0)}`
       : '';
-  const header = `${report.ok ? 'PASS' : 'FAIL'} rfc-score: ${report.score}/100 (MUST=${report.mustFindings}, SHOULD=${report.shouldFindings}, files=${report.filesEvaluated}${mech})`;
+  const wt = report.waiverTelemetry;
+  const waiverSuffix = wt && wt.activeCount > 0
+    ? `, waivers=${wt.activeCount} (suppressed=${wt.suppressedCount ?? 0}${wt.nearestExpiry ? `, nearest=${wt.nearestExpiry}` : ''})`
+    : '';
+  const header = `${report.ok ? 'PASS' : 'FAIL'} rfc-score: ${report.score}/100 (MUST=${report.mustFindings}, SHOULD=${report.shouldFindings}, files=${report.filesEvaluated}${mech}${waiverSuffix})`;
   if (report.ok) return header;
 
   const items = report.findings

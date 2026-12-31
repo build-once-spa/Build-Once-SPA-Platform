@@ -31,6 +31,8 @@ import { checkWorkflowHygieneWarnings } from './workflowHygieneCheck.ts';
 import { checkZeroDepSharedContracts } from './zeroDepContracts/zeroDepSharedContractsCheck.ts';
 import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts'; import { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts'; import { checkClosedWorldEnums } from './closedWorldEnums/closedWorldEnumsCheck.ts';
 import { checkProdBundlePurity } from './prodBundlePurity/prodBundlePurityCheck.ts'; import { checkUxFloorStatic } from './uxFloor/uxFloorCheck.ts'; import { checkPortKernel } from './portKernel/portKernelCheck.ts';
+import { applyWaiversToLintViolations } from '#waivers/waiverLintBridge.ts';
+import type { WaiverTelemetry } from '#waivers/types.ts';
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
   readonly rootDir: string; readonly noFrameworks?: boolean; readonly skipDirs?: readonly string[];
@@ -42,10 +44,11 @@ export interface RfcLintOptions {
   readonly invariants?: ResolvedLintInvariantsV262Config; readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
   readonly atomicHydrationAndRouteCommit?: ResolvedLintAtomicHydrationConfig; readonly totalCoupledRegistries?: ResolvedLintTotalCoupledRegistriesConfig; readonly closedWorldEnums?: ResolvedLintClosedWorldEnumsConfig;
   readonly prodBundlePurity?: ResolvedLintProdBundlePurityConfig; readonly uxFloor?: ResolvedLintUxFloorConfig; readonly portKernel?: ResolvedLintPortKernelConfig;
+  readonly waiversPath?: string; readonly waiverNow?: Date; readonly skipWaivers?: boolean;
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
-export interface RfcLintReport { readonly ok: boolean; readonly filesScanned: number; readonly violations: readonly string[]; readonly warnings?: readonly string[]; }
+export interface RfcLintReport { readonly ok: boolean; readonly filesScanned: number; readonly violations: readonly string[]; readonly warnings?: readonly string[]; readonly waiverTelemetry?: WaiverTelemetry; }
 
 const resolveNewFnFiles = (rootDir: string, files: readonly string[], fnCfg?: ResolvedLintFunctionsConfig) =>
   fnCfg && fnCfg.mode !== 'off' && fnCfg.newFilesStrictness !== undefined
@@ -129,20 +132,18 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
     if (invariants.workspaceDepAndDirHygiene === 'warn') warnings.push(...wsHits); else violations.push(...wsHits);
   }
 
-  const zeroDepCfg = options.zeroDepSharedContracts ?? DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG;
-  if (zeroDepCfg.mode !== 'off') { const z = checkZeroDepSharedContracts(tsMod, rootDir, zeroDepCfg); warnings.push(...z.warnings); violations.push(...z.violations); }
-  const hydrationCfg = options.atomicHydrationAndRouteCommit ?? DEFAULT_ATOMIC_HYDRATION_CONFIG;
-  if (hydrationCfg.mode !== 'off') { const h = checkAtomicHydrationAndRouteCommit(tsMod, rootDir, hydrationCfg, skipDirs); warnings.push(...h.warnings); violations.push(...h.violations); }
+  const zeroDepCfg = options.zeroDepSharedContracts ?? DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG; if (zeroDepCfg.mode !== 'off') { const z = checkZeroDepSharedContracts(tsMod, rootDir, zeroDepCfg); warnings.push(...z.warnings); violations.push(...z.violations); }
+  const hydrationCfg = options.atomicHydrationAndRouteCommit ?? DEFAULT_ATOMIC_HYDRATION_CONFIG; if (hydrationCfg.mode !== 'off') { const h = checkAtomicHydrationAndRouteCommit(tsMod, rootDir, hydrationCfg, skipDirs); warnings.push(...h.warnings); violations.push(...h.violations); }
 
-  const coupledCfg = options.totalCoupledRegistries ?? DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG;
-  if (coupledCfg.mode !== 'off') { const c = checkTotalCoupledRegistries(tsMod, rootDir, coupledCfg, skipDirs); warnings.push(...c.warnings); violations.push(...c.violations); }
-  const closedEnumsCfg = options.closedWorldEnums ?? DEFAULT_CLOSED_WORLD_ENUMS_CONFIG;
-  if (closedEnumsCfg.mode !== 'off') { const e = checkClosedWorldEnums(tsMod, rootDir, closedEnumsCfg, skipDirs); warnings.push(...e.warnings); violations.push(...e.violations); }
+  const coupledCfg = options.totalCoupledRegistries ?? DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG; if (coupledCfg.mode !== 'off') { const c = checkTotalCoupledRegistries(tsMod, rootDir, coupledCfg, skipDirs); warnings.push(...c.warnings); violations.push(...c.violations); }
+  const closedEnumsCfg = options.closedWorldEnums ?? DEFAULT_CLOSED_WORLD_ENUMS_CONFIG; if (closedEnumsCfg.mode !== 'off') { const e = checkClosedWorldEnums(tsMod, rootDir, closedEnumsCfg, skipDirs); warnings.push(...e.warnings); violations.push(...e.violations); }
 
-  const purityCfg = options.prodBundlePurity ?? DEFAULT_PROD_BUNDLE_PURITY_CONFIG;
-  if (purityCfg.mode !== 'off') { const p = checkProdBundlePurity(tsMod, rootDir, purityCfg, skipDirs); warnings.push(...p.warnings); violations.push(...p.violations); }
+  const purityCfg = options.prodBundlePurity ?? DEFAULT_PROD_BUNDLE_PURITY_CONFIG; if (purityCfg.mode !== 'off') { const p = checkProdBundlePurity(tsMod, rootDir, purityCfg, skipDirs); warnings.push(...p.warnings); violations.push(...p.violations); }
   const uxCfg = options.uxFloor ?? DEFAULT_UX_FLOOR_CONFIG; if (uxCfg.mode !== 'off') { const u = checkUxFloorStatic(rootDir, uxCfg, skipDirs); warnings.push(...u.warnings); violations.push(...u.violations); }
   const pkCfg = options.portKernel ?? DEFAULT_PORT_KERNEL_CONFIG; if (pkCfg.mode !== 'off') { const pk = checkPortKernel(tsMod, rootDir, pkCfg, skipDirs); warnings.push(...pk.warnings); violations.push(...pk.violations); }
 
-  return { ok: violations.length === 0, filesScanned: files.length, violations, ...(warnings.length > 0 ? { warnings } : {}) };
+  const waived = applyWaiversToLintViolations({
+    rootDir, violations, ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }), ...(options.waiverNow === undefined ? {} : { now: options.waiverNow }), ...(options.skipWaivers === undefined ? {} : { skipWaivers: options.skipWaivers }),
+  });
+  return { ok: waived.violations.length === 0, filesScanned: files.length, violations: waived.violations, ...(warnings.length > 0 ? { warnings } : {}), ...(waived.waiverTelemetry === undefined ? {} : { waiverTelemetry: waived.waiverTelemetry }) };
 };

@@ -22,6 +22,12 @@ export const formatRfcScoreMarkdown = (report: RfcScoreReport): string => {
   ];
 
   if (report.advisoryNote) lines.push(`- **Advisory Note:** ${report.advisoryNote}`);
+  if (report.waiverTelemetry) {
+    const wt = report.waiverTelemetry;
+    const nearest = wt.nearestExpiry ? `, nearest expiry: \`${wt.nearestExpiry}\`` : '';
+    const owners = wt.owners.length > 0 ? `, owners: ${wt.owners.join(', ')}` : '';
+    lines.push(`- **Waivers:** ${wt.activeCount} active (${wt.suppressedCount ?? 0} finding(s) suppressed), ${wt.expiredCount} expired, ${wt.errorCount} error(s)${nearest}${owners}`);
+  }
 
   if (report.breakdown.length > 0) {
     lines.push('', '### Breakdown by RFC', '');

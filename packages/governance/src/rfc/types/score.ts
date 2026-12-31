@@ -1,5 +1,6 @@
 import type { RfcLintOptions } from '#lint/rfcLint.ts';
 import type { ResolvedTargetSpec, TargetSpec, TypingStrictnessInput } from '#polyglot/types.ts';
+import type { WaiverTelemetry } from '#waivers/types.ts';
 import type { RfcRuleAlias, RfcRuleDeprecation, RfcRuleLifecycle } from './lifecycle.ts';
 
 /** RFC 2119 requirement severity tier for an executable compliance rule. */
@@ -82,10 +83,7 @@ export interface RfcBreakdownEntry {
   readonly shouldFindings: number;
   readonly penalty: number;
 }
-export type RfcFetchLike = (
-  url: string,
-  init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal },
-) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
+export type RfcFetchLike = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
 
 /** Injectable options controlling RFC source resolution, diff scoping, thresholds, and outputs. */
 export interface RfcScoreOptions {
@@ -119,6 +117,8 @@ export interface RfcScoreOptions {
   readonly typingStrictness?: TypingStrictnessInput;
   readonly sarifIn?: readonly string[];
   readonly changedFiles?: readonly string[];
+  readonly waiversPath?: string;
+  readonly now?: Date;
   readonly fetchImpl?: RfcFetchLike;
   readonly resolveEnv?: (key: string) => string | undefined;
 }
@@ -143,6 +143,7 @@ export interface RfcScoreReport {
   readonly shouldFindings: number;
   readonly advisoryFindings: number;
   readonly advisoryNote?: string;
+  readonly waiverTelemetry?: WaiverTelemetry;
   readonly breakdown: readonly RfcBreakdownEntry[];
   readonly findings: readonly RfcScoreFinding[];
 }
