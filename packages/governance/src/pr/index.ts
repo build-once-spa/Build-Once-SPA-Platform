@@ -46,7 +46,18 @@ export { evaluatePullRequest, extractClosingTicketRefs } from './prGate.ts';
 export type { PrChangedFileInput, PrGateFinding, PrGateInput, PrGateReport } from './prGate.ts';
 export { evaluateVisualEvidence } from './visualEvidenceCheck.ts';
 export type { VisualEvidenceFinding, VisualEvidenceInput } from './visualEvidenceCheck.ts';
-export { STALE_BASE_DEFAULT_REFS, STALE_BASE_FINDING_CODE, STALE_BASE_MODE, isStaleBaseMode } from '#config/defaults/staleBaseDefaults.ts';
+export {
+  STALE_BASE_CLI_COMMAND,
+  STALE_BASE_CLI_FLAG,
+  STALE_BASE_HTTP_STATUS,
+  STALE_BASE_VALIDATOR_ID,
+} from '#config/defaults/staleBaseCliDefaults.ts';
+export {
+  STALE_BASE_DEFAULT_REFS,
+  STALE_BASE_FINDING_CODE,
+  STALE_BASE_MODE,
+  isStaleBaseMode,
+} from '#config/defaults/staleBaseDefaults.ts';
 export { DEFAULT_STALE_BASE_BRANCH_POLICY, evaluateStaleBaseBranch, probeLocalBaseFreshness } from './staleBase/staleBaseBranchCheck.ts';
 export type { ProbeLocalBaseFreshnessOptions, ResolvedStaleBaseBranchPolicy, StaleBaseMode } from './staleBase/staleBaseBranchCheck.ts';
 export { detectWorkflowRulesetParityWarnings } from './workflowParityCheck.ts';

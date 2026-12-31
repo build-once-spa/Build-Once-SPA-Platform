@@ -80,7 +80,7 @@ export type { InjectPreviewUrlResult, PreviewTestingFinding, PreviewTestingInput
 export { evaluatePullRequest, extractClosingTicketRefs } from './pr/prGate.ts';
 export type { PrChangedFileInput, PrGateFinding, PrGateInput, PrGateReport } from './pr/prGate.ts';
 export { evaluateVisualEvidence } from './pr/visualEvidenceCheck.ts'; export type { VisualEvidenceFinding, VisualEvidenceInput } from './pr/visualEvidenceCheck.ts';
-export { DEFAULT_STALE_BASE_BRANCH_POLICY, STALE_BASE_DEFAULT_REFS, STALE_BASE_FINDING_CODE, STALE_BASE_MODE, evaluateStaleBaseBranch, isStaleBaseMode, probeLocalBaseFreshness } from './pr/index.ts'; export type { ProbeLocalBaseFreshnessOptions, ResolvedStaleBaseBranchPolicy, StaleBaseMode } from './pr/index.ts';
+export { DEFAULT_STALE_BASE_BRANCH_POLICY, STALE_BASE_CLI_COMMAND, STALE_BASE_CLI_FLAG, STALE_BASE_DEFAULT_REFS, STALE_BASE_FINDING_CODE, STALE_BASE_HTTP_STATUS, STALE_BASE_MODE, STALE_BASE_VALIDATOR_ID, evaluateStaleBaseBranch, isStaleBaseMode, probeLocalBaseFreshness } from './pr/index.ts'; export type { ProbeLocalBaseFreshnessOptions, ResolvedStaleBaseBranchPolicy, StaleBaseMode } from './pr/index.ts';
 export { detectDependencyCycles } from './rfc/rfcCycleCheck.ts';
 export type { DependencyCycleFinding } from './rfc/rfcCycleCheck.ts';
 export { FALLBACK_RFC_MANIFEST, isFloatingGitRef, loadRfcManifest } from './rfc/rfcManifestLoader.ts';

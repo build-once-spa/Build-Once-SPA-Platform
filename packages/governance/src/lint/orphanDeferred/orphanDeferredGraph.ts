@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { ORPHAN_DEFERRED_GENERIC_PARENTS } from '#config/defaults/orphanDeferredRuleDefaults.ts';
+
+const GENERIC_PARENT_SET: ReadonlySet<string> = new Set(ORPHAN_DEFERRED_GENERIC_PARENTS);
 
 const TS_EXTS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'] as const;
 
@@ -138,8 +141,8 @@ export const detectGenericDeferredBucket = (
     const seg = parts[i];
     if (!seg || !dirSet.has(seg)) continue;
 
-    const parent = i > 0 ? parts[i - 1] : '';
-    if (i === 0 || parent === 'src' || parent === 'lib') return seg;
+    const parent = i > 0 ? (parts[i - 1] ?? '') : '';
+    if (GENERIC_PARENT_SET.has(parent)) return seg;
   }
 
   return null;

@@ -1,3 +1,5 @@
+import { ORPHAN_DEFERRED_AST_RULE_KEY } from '#config/defaults/orphanDeferredRuleDefaults.ts';
+import { STALE_BASE_CLI_COMMAND, STALE_BASE_VALIDATOR_ID } from '#config/defaults/staleBaseCliDefaults.ts';
 import type { DeterministicValidatorCategory, DeterministicValidatorEntry } from './types.ts';
 
 /** Canonical inventory of deterministic validators consolidated in `@build-once-spa/*` (`#222`). */
@@ -39,16 +41,16 @@ export const DETERMINISTIC_VALIDATORS_INVENTORY: readonly DeterministicValidator
     description: 'Validates PR/MR/git changeset sections, conventional title, ticket links, diff budget, and checklists.',
   },
   {
-    id: 'stale-base-branch',
+    id: STALE_BASE_VALIDATOR_ID,
     package: '@build-once-spa/governance',
-    command: 'build-once-gov check-stale-base',
+    command: `build-once-gov ${STALE_BASE_CLI_COMMAND}`,
     exportName: 'evaluateStaleBaseBranch',
     category: 'changeset',
     deterministic: true,
     description: 'Detects merge-base staleness and conflict risk against base ref, failing closed with an actionable rebase prompt.',
   },
   {
-    id: 'orphan-deferred-module',
+    id: ORPHAN_DEFERRED_AST_RULE_KEY,
     package: '@build-once-spa/governance',
     command: 'build-once-gov lint',
     exportName: 'checkOrphanDeferredModules',

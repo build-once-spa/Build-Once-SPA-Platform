@@ -13,6 +13,10 @@ import {
   ORPHAN_DEFERRED_RULE_ID,
   isOrphanDeferredMode,
 } from '#config/defaults/orphanDeferredDefaults.ts';
+import {
+  ORPHAN_DEFERRED_AST_RULE_KEY,
+  ORPHAN_DEFERRED_GENERIC_PARENTS,
+} from '#config/defaults/orphanDeferredRuleDefaults.ts';
 
 const tempDirs: string[] = [];
 
@@ -57,10 +61,11 @@ describe('ORPHAN_DEFERRED_MODULE AST/graph guard', () => {
     assert.equal(classifyAstViolation(result.violations[0] ?? ''), 'orphan-deferred-module');
   });
 
-  it('flags generic-bucket deferred/ modules not owned by a domain directory', () => {
+  it('flags generic-bucket deferred/ modules not owned by a domain directory (including src/app/deferred/)', () => {
     const rootDir = makeFixture({
       'src/deferred/legacyHelpers.ts': 'export const helper = () => 1;\n',
-      'src/app.ts': 'export const load = () => import("./deferred/legacyHelpers.ts");\n',
+      'src/app/deferred/appHelpers.ts': 'export const appHelper = () => 2;\n',
+      'src/app.ts': 'export const load = () => [import("./deferred/legacyHelpers.ts"), import("./app/deferred/appHelpers.ts")];\n',
     });
 
     const result = checkOrphanDeferredModules(
@@ -69,8 +74,9 @@ describe('ORPHAN_DEFERRED_MODULE AST/graph guard', () => {
       { ...DEFAULT_ORPHAN_DEFERRED_CONFIG, mode: ORPHAN_DEFERRED_MODE.ERROR },
       new Set(['node_modules']),
     );
-    assert.equal(result.violations.length, 1);
-    assert.match(result.violations[0] ?? '', /generic "deferred\/" lifecycle bucket/);
+    assert.equal(result.violations.length, 2);
+    assert.ok(result.violations.some((v) => v.includes('src/deferred/legacyHelpers.ts') && v.includes('generic "deferred/" lifecycle bucket')));
+    assert.ok(result.violations.some((v) => v.includes('src/app/deferred/appHelpers.ts') && v.includes('generic "deferred/" lifecycle bucket')));
     assert.match(result.violations[0] ?? '', /ORPHAN_DEFERRED_MODULE/);
   });
 
@@ -106,8 +112,10 @@ describe('ORPHAN_DEFERRED_MODULE AST/graph guard', () => {
     assert.equal(Object.isFrozen(ORPHAN_DEFERRED_DEFAULTS), true);
     assert.equal(Object.isFrozen(ORPHAN_DEFERRED_DEFAULTS.deferredDirNames), true);
     assert.equal(Object.isFrozen(ORPHAN_DEFERRED_DEFAULTS.deferredSubpathPrefixes), true);
+    assert.equal(Object.isFrozen(ORPHAN_DEFERRED_GENERIC_PARENTS), true);
     assert.equal(Object.isFrozen(DEFAULT_ORPHAN_DEFERRED_CONFIG), true);
     assert.equal(ORPHAN_DEFERRED_RULE_ID, 'ORPHAN_DEFERRED_MODULE');
+    assert.equal(ORPHAN_DEFERRED_AST_RULE_KEY, 'orphan-deferred-module');
     assert.equal(isOrphanDeferredMode(ORPHAN_DEFERRED_MODE.OFF), true);
     assert.equal(isOrphanDeferredMode(ORPHAN_DEFERRED_MODE.WARN), true);
     assert.equal(isOrphanDeferredMode(ORPHAN_DEFERRED_MODE.ERROR), true);

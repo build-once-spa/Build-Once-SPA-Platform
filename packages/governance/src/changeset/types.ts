@@ -1,3 +1,4 @@
+import type { STALE_BASE_FINDING_CODE } from '#config/defaults/staleBaseDefaults.ts';
 import type { DiffSizeRemediation } from '../pr/diffRemediation.ts';
 
 /** Supported code-hosting and local diff providers for `ChangesetProviderAdapter`. */
@@ -80,7 +81,7 @@ export type ChangesetFindingCode =
   | 'CONDITIONAL_BODY_SECTION_ERROR'
   | 'WORKFLOW_RULESET_PARITY_WARN'
   | 'ESCAPED_NEWLINE_IN_PR_BODY'
-  | 'STALE_BASE_BRANCH';
+  | typeof STALE_BASE_FINDING_CODE;
 
 /** Individual check violation or warning emitted by `evaluateChangeset`. */
 export interface ChangesetFinding {

@@ -130,8 +130,7 @@ export const DEFAULT_ATOMIC_HYDRATION_CONFIG: ResolvedLintAtomicHydrationConfig 
 /** Default `prodBundlePurity` policy (`warn` default). */ export const DEFAULT_PROD_BUNDLE_PURITY_CONFIG: ResolvedLintProdBundlePurityConfig = { mode: 'warn', allowMockImports: [], forbiddenPackages: [] };
 /** Default `uxFloor` static CSS/template policy (`warn` default). */ export const DEFAULT_UX_FLOOR_CONFIG: ResolvedLintUxFloorConfig = { mode: 'warn', minBaseFontSizePx: 16 };
 /** Default `portKernel` AST policy (`warn` default). */ export const DEFAULT_PORT_KERNEL_CONFIG: ResolvedLintPortKernelConfig = { mode: 'warn' };
-/** Default `orphanDeferred` AST/graph policy (`warn` default). */
-export const DEFAULT_ORPHAN_DEFERRED_CONFIG: ResolvedLintOrphanDeferredConfig = /*#__PURE__*/ Object.freeze({ mode: ORPHAN_DEFERRED_MODE.WARN, deferredDirNames: ORPHAN_DEFERRED_DEFAULTS.deferredDirNames, deferredSubpathPrefixes: ORPHAN_DEFERRED_DEFAULTS.deferredSubpathPrefixes, flagGenericDeferredBucket: true, allowedFiles: Object.freeze([]) });
+/** Default `orphanDeferred` AST/graph policy (`warn` default). */ export const DEFAULT_ORPHAN_DEFERRED_CONFIG: ResolvedLintOrphanDeferredConfig = /*#__PURE__*/ Object.freeze({ mode: ORPHAN_DEFERRED_MODE.WARN, deferredDirNames: ORPHAN_DEFERRED_DEFAULTS.deferredDirNames, deferredSubpathPrefixes: ORPHAN_DEFERRED_DEFAULTS.deferredSubpathPrefixes, flagGenericDeferredBucket: true, allowedFiles: Object.freeze([]) });
 
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */
 export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
