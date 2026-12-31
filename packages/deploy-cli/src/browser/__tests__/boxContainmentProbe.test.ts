@@ -4,6 +4,7 @@ import {
   buildBoxContainmentEvalExpression,
   evaluateBoxContainment,
   probeBoxContainment,
+  type BoxContainmentProbeInput,
 } from '../boxContainmentProbe.ts';
 
 describe('browser/boxContainmentProbe', () => {
@@ -59,5 +60,42 @@ describe('browser/boxContainmentProbe', () => {
     assert.ok(kinds.has('element-overflow'));
 
     await assert.rejects(() => probeBoxContainment({}), /requires either a geometry snapshot/);
+  });
+
+  it('eval expression skips unfocused off-screen skip-links and .sr-only elements but includes focused ones', () => {
+    const mkRect = (left: number, top: number, width: number, height: number) => ({
+      left, top, right: left + width, bottom: top + height, width, height,
+    });
+    const mkEl = (id: string, cls: string[], rect: ReturnType<typeof mkRect>) => ({
+      tagName: 'A',
+      id,
+      scrollWidth: rect.width,
+      clientWidth: rect.width,
+      parentElement: { getBoundingClientRect: () => mkRect(0, 0, 1280, 720) },
+      getBoundingClientRect: () => rect,
+      matches: (sel: string) => cls.some((c) => sel.includes(c)),
+    });
+
+    const skipUnfocused = mkEl('skip', ['.skip-link'], mkRect(0, -100, 120, 32));
+    const srOnly = mkEl('sr', ['.sr-only'], mkRect(-9999, 0, 1, 1));
+    const offscreen = mkEl('off', [], mkRect(-50, 10, 40, 20));
+    const skipFocused = mkEl('skip-focus', ['.skip-link'], mkRect(16, 16, 140, 36));
+    const normalBtn = mkEl('btn', [], mkRect(20, 20, 100, 36));
+
+    const expr = buildBoxContainmentEvalExpression(['a[href]']);
+    const run = new Function('window', 'document', `return ${expr}`) as (w: unknown, d: unknown) => BoxContainmentProbeInput;
+    const result = run(
+      { innerWidth: 1280, innerHeight: 720 },
+      {
+        activeElement: skipFocused,
+        documentElement: { scrollWidth: 1280 },
+        querySelectorAll: () => [skipUnfocused, srOnly, offscreen, skipFocused, normalBtn],
+      },
+    );
+
+    assert.deepEqual(
+      result.elements.map((e) => e.selector),
+      ['a#skip-focus[3]', 'a#btn[4]'],
+    );
   });
 });
