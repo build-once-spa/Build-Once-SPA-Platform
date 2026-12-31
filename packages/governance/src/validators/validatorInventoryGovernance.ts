@@ -1,7 +1,17 @@
+import { CI_COMPLETENESS_CLI_COMMAND, CI_COMPLETENESS_VALIDATOR_ID } from '#config/defaults/ciCompletenessCliDefaults.ts';
 import type { DeterministicValidatorEntry } from './types.ts';
 
 /** Additional governance lint and RFC validators registered in `DETERMINISTIC_VALIDATORS_INVENTORY`. */
 export const GOVERNANCE_GUARD_VALIDATORS: readonly DeterministicValidatorEntry[] = [
+  {
+    id: CI_COMPLETENESS_VALIDATOR_ID,
+    package: '@build-once-spa/governance',
+    command: `build-once-gov ${CI_COMPLETENESS_CLI_COMMAND}`,
+    exportName: 'evaluateCiCompleteness',
+    category: 'changeset',
+    deterministic: true,
+    description: 'Verifies SHA-bound remote CI check-run completeness against expected checks before merge.',
+  },
   {
     id: 'mermaid-mobile-safe',
     package: '@build-once-spa/governance',

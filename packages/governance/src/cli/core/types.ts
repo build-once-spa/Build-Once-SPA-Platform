@@ -53,6 +53,8 @@ export interface GovernanceCliServices {
   readonly handoffProbe?: HandoffProbe;
   /** Optional clock for deterministic `context` output. */
   readonly now?: () => Date;
+  /** Optional injected fetch implementation for offline CLI controller tests. */
+  readonly fetchImpl?: typeof fetch;
   /** Optional warning sink (defaults to `process.stderr.write`) for deprecation notices. */
   readonly warn?: (message: string) => void;
 }

@@ -60,4 +60,28 @@ export {
 } from '#config/defaults/staleBaseDefaults.ts';
 export { DEFAULT_STALE_BASE_BRANCH_POLICY, evaluateStaleBaseBranch, probeLocalBaseFreshness } from './staleBase/staleBaseBranchCheck.ts';
 export type { ProbeLocalBaseFreshnessOptions, ResolvedStaleBaseBranchPolicy, StaleBaseMode } from './staleBase/staleBaseBranchCheck.ts';
+export {
+  CI_COMPLETENESS_CLI_COMMAND,
+  CI_COMPLETENESS_CLI_FLAG,
+  CI_COMPLETENESS_VALIDATOR_ID,
+} from '#config/defaults/ciCompletenessCliDefaults.ts';
+export {
+  CHECK_RUN_CONCLUSION,
+  CHECK_RUN_STATUS,
+  isCheckRunConclusion,
+  isCheckRunStatus,
+} from './ciCompleteness/checkRunEnums.ts';
+export {
+  CI_COMPLETENESS_STATE,
+  isCiCompletenessState,
+} from './ciCompleteness/enums.ts';
+export { evaluateCiCompleteness } from './ciCompleteness/evaluateCiCompleteness.ts';
+export type {
+  CheckRunConclusion,
+  CheckRunStatus,
+  CiCompletenessInput,
+  CiCompletenessReport,
+  CiCompletenessState,
+  ObservedCheckRun,
+} from './ciCompleteness/types.ts';
 export { detectWorkflowRulesetParityWarnings } from './workflowParityCheck.ts';

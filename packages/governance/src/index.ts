@@ -77,12 +77,12 @@ export { PR_COMMENT_MARKER, REQUIRED_PR_TEMPLATE_SECTIONS, checkRepoQualityContr
 export type { PrTemplateValidationResult, RenderPrCommentInput, RepoQualityContractOptions, RepoQualityContractResult } from './pr/prContract.ts';
 export { syncChangesetPreview } from './pr/previewSync.ts';
 export type { SyncChangesetPreviewOptions, SyncChangesetPreviewResult, SyncPreviewTarget } from './pr/previewSync.ts';
-export { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS, evaluatePreviewTesting, injectPreviewUrlIntoBody } from './pr/previewTestingCheck.ts';
-export type { InjectPreviewUrlResult, PreviewTestingFinding, PreviewTestingInput } from './pr/previewTestingCheck.ts';
+export { DEFAULT_PREVIEW_CLIENT_GLOBS, DEFAULT_PREVIEW_EXCLUDE_GLOBS, evaluatePreviewTesting, injectPreviewUrlIntoBody } from './pr/previewTestingCheck.ts'; export type { InjectPreviewUrlResult, PreviewTestingFinding, PreviewTestingInput } from './pr/previewTestingCheck.ts';
 export { evaluatePullRequest, extractClosingTicketRefs } from './pr/prGate.ts';
 export type { PrChangedFileInput, PrGateFinding, PrGateInput, PrGateReport } from './pr/prGate.ts';
 export { evaluateVisualEvidence } from './pr/visualEvidenceCheck.ts'; export type { VisualEvidenceFinding, VisualEvidenceInput } from './pr/visualEvidenceCheck.ts';
-export { DEFAULT_STALE_BASE_BRANCH_POLICY, STALE_BASE_CLI_COMMAND, STALE_BASE_CLI_FLAG, STALE_BASE_DEFAULT_REFS, STALE_BASE_FINDING_CODE, STALE_BASE_HTTP_STATUS, STALE_BASE_MODE, STALE_BASE_VALIDATOR_ID, evaluateStaleBaseBranch, isStaleBaseMode, probeLocalBaseFreshness } from './pr/index.ts'; export type { ProbeLocalBaseFreshnessOptions, ResolvedStaleBaseBranchPolicy, StaleBaseMode } from './pr/index.ts';
+export { DEFAULT_STALE_BASE_BRANCH_POLICY, STALE_BASE_CLI_COMMAND, STALE_BASE_CLI_FLAG, STALE_BASE_DEFAULT_REFS, STALE_BASE_FINDING_CODE, STALE_BASE_HTTP_STATUS, STALE_BASE_MODE, STALE_BASE_VALIDATOR_ID, evaluateStaleBaseBranch, isStaleBaseMode, probeLocalBaseFreshness, CHECK_RUN_CONCLUSION, CHECK_RUN_STATUS, CI_COMPLETENESS_CLI_COMMAND, CI_COMPLETENESS_CLI_FLAG, CI_COMPLETENESS_STATE, CI_COMPLETENESS_VALIDATOR_ID, evaluateCiCompleteness, isCheckRunConclusion, isCheckRunStatus, isCiCompletenessState } from './pr/index.ts';
+export type { ProbeLocalBaseFreshnessOptions, ResolvedStaleBaseBranchPolicy, StaleBaseMode, CheckRunConclusion, CheckRunStatus, CiCompletenessInput, CiCompletenessReport, CiCompletenessState, ObservedCheckRun } from './pr/index.ts';
 export { detectDependencyCycles } from './rfc/rfcCycleCheck.ts';
 export type { DependencyCycleFinding } from './rfc/rfcCycleCheck.ts';
 export { FALLBACK_RFC_MANIFEST, isFloatingGitRef, loadRfcManifest } from './rfc/rfcManifestLoader.ts';
