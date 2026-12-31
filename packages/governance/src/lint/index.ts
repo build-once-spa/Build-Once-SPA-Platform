@@ -62,12 +62,7 @@ export { formatDependencyDepthMarkdown, formatDependencyDepthTable } from './dep
 export { checkDomainTypeModuleFile, checkTypeBarrelReExports } from './domainTypesCheck.ts';
 export { checkDirectoryLandingReadmes, resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
 export type { SpaImportBoundaryOptions } from './v250/spaTopologyImports.ts';
-export { checkEmptyDirectories, DEFAULT_EMPTY_DIRS_CONFIG } from './emptyDirCheck.ts';
-export type {
-  EmptyDirectoryViolation,
-  LintEmptyDirsConfig,
-  ResolvedLintEmptyDirsConfig,
-} from './emptyDirCheck.ts';
+export { checkEmptyDirectories, DEFAULT_EMPTY_DIRS_CONFIG, type EmptyDirectoryViolation, type LintEmptyDirsConfig, type ResolvedLintEmptyDirsConfig } from './emptyDirCheck.ts';
 export { checkSemanticReadability } from './readability/readabilityChecks.ts';
 export { checkSingleLifecycleOwner } from './lifecycle/lifecycleOwnerCheck.ts';
 export { checkPairedGlobalListeners } from './lifecycle/pairedGlobalListenersCheck.ts';
@@ -143,3 +138,7 @@ export { checkPortKernel } from './portKernel/portKernelCheck.ts'; export type {
 export { checkNoUnionStringWidening, NO_UNION_STRING_WIDENING_TAG } from './strictClosedParams/noUnionStringWidening.ts'; export { checkNoUntypedRecordParam, NO_UNTYPED_RECORD_PARAM_TAG } from './strictClosedParams/noUntypedRecordParam.ts';
 export { checkNoWideStateString, NO_WIDE_STATE_STRING_TAG } from './strictClosedParams/noWideStateString.ts'; export { checkRequireClosedEnumGuard, REQUIRE_CLOSED_ENUM_GUARD_TAG } from './strictClosedParams/requireClosedEnumGuard.ts';
 export { checkStrictClosedParams } from './strictClosedParams/strictClosedParamsCheck.ts'; export type { LintStrictClosedParamsConfig, ResolvedLintStrictClosedParamsConfig } from './strictClosedParams/types.ts';
+export { MERMAID_CHECK_MODE, MERMAID_VIOLATION_CODE, isMermaidCheckMode, isMermaidViolationCode } from './mermaid/enums.ts'; export type { MermaidCheckMode, MermaidMobileSafeOptions, MermaidMobileSafeResult, MermaidViolation, MermaidViolationCode } from './mermaid/types.ts';
+export { checkMermaidMobileSafe, checkMermaidMobileSafeInMarkdown } from './mermaid/mermaidMobileSafeCheck.ts';
+export { UI_VERSION_SURFACE_MARKER, UI_VERSION_SURFACE_MODE, isUiVersionSurfaceMarker, isUiVersionSurfaceMode } from './uiVersionSurface/enums.ts'; export type { UiVersionSurfaceMarker, UiVersionSurfaceMode, UiVersionSurfaceOptions, UiVersionSurfaceResult } from './uiVersionSurface/types.ts';
+export { UI_VERSION_SURFACE_STATUS, checkUiVersionSurface, isUiVersionSurfaceStatus } from './uiVersionSurface/uiVersionSurfaceCheck.ts'; export type { UiVersionSurfaceStatus } from './uiVersionSurface/uiVersionSurfaceCheck.ts';

@@ -1,0 +1,29 @@
+import type { DeterministicValidatorEntry } from './types.ts';
+
+/** Additional governance lint and RFC validators registered in `DETERMINISTIC_VALIDATORS_INVENTORY`. */
+export const GOVERNANCE_GUARD_VALIDATORS: readonly DeterministicValidatorEntry[] = [
+  {
+    id: 'mermaid-mobile-safe',
+    package: '@build-once-spa/governance',
+    exportName: 'checkMermaidMobileSafe',
+    category: 'lint',
+    deterministic: true,
+    description: 'Scans Markdown Mermaid blocks for HTML tags, raw \\n escapes, unquoted edge punctuation, inner subgraph directions, and non-ASCII operators.',
+  },
+  {
+    id: 'require-ui-version-surface',
+    package: '@build-once-spa/governance',
+    exportName: 'checkUiVersionSurface',
+    category: 'lint',
+    deterministic: true,
+    description: 'Verifies web UI repos emitting or referencing version.json mount a user-visible version surface in src/ or apps/.',
+  },
+  {
+    id: 'rfc-inline-code-and-example-links',
+    package: '@build-once-spa/governance',
+    exportName: 'checkRfcInlineLinks',
+    category: 'rfc',
+    deterministic: true,
+    description: 'Validates RFC rule declaration headings and inline examples/ links within 8 lines while rejecting bundled top-of-file dumps.',
+  },
+];

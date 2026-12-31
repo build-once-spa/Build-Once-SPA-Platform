@@ -4,6 +4,9 @@ export { FALLBACK_RFC_MANIFEST, isFloatingGitRef, loadRfcManifest } from './rfcM
 export type { LoadedRfcManifest } from './rfcManifestLoader.ts';
 export { validateProductSpecContract } from './rfcProductSpecCheck.ts';
 export type { ProductSpecCheckOptions, ProductSpecCheckResult, ProductSpecViolation } from './rfcProductSpecCheck.ts';
+export { RFC_INLINE_LINKS_MODE, RFC_INLINE_LINK_VIOLATION_CODE, isRfcInlineLinkViolationCode, isRfcInlineLinksMode } from './rfcInlineLinksEnums.ts';
+export type { RfcInlineLinkViolation, RfcInlineLinkViolationCode, RfcInlineLinksFileInput, RfcInlineLinksMode, RfcInlineLinksOptions, RfcInlineLinksResult } from './types/inlineLinks.ts';
+export { INLINE_EXAMPLE_MAX_DISTANCE_LINES, checkRfcInlineLinks, checkRfcInlineLinksInContent } from './rfcInlineLinksCheck.ts';
 export { auditRfcRuleReferences, formatRfcRuleMigrationMarkdown } from './rfcReferenceAudit.ts';
 export {
   auditMechanicalRuleCoverage,

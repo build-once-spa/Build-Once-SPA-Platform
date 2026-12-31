@@ -37,7 +37,7 @@ These are measured on one real workstation and repo set. Anything not measured i
 
 ```mermaid
 flowchart LR
-  S["Base context pack (shared, package asset)<br/>core.md + anchored modules"] --> X["aiContext.extends composition<br/>base cores -> local core; modules/facts merge"]
+  S["Base context pack (shared, package asset): core.md + anchored modules"] --> X["aiContext.extends composition: base cores -> local core; modules/facts merge"]
   A[".ai/core.md (local L0 overlay)"] --> X
   B[".ai/modules/*.md (local on demand)"] --> X
   X --> R["context sync (pure, deterministic)"]
