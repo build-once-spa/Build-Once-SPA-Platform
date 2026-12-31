@@ -132,6 +132,9 @@ export const mergeInvariantsV262Config = (
     workspaceDepAndDirHygiene: override.workspaceDepAndDirHygiene ?? fallback ?? base.workspaceDepAndDirHygiene,
     noSynonymAliases: override.noSynonymAliases ?? fallback ?? base.noSynonymAliases,
     exhaustiveTypedRegistries: override.exhaustiveTypedRegistries ?? fallback ?? base.exhaustiveTypedRegistries,
+    soundTypeGuards: override.soundTypeGuards ?? fallback ?? base.soundTypeGuards,
+    lazyNonEntryRoutes: override.lazyNonEntryRoutes ?? fallback ?? base.lazyNonEntryRoutes,
+    eagerEntryRoutes: override.eagerEntryRoutes ?? base.eagerEntryRoutes,
     allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
     allowedGhostDirs: dedupeStrings(base.allowedGhostDirs, override.allowedGhostDirs),
   };
