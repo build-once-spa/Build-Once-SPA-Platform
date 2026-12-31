@@ -1,4 +1,4 @@
-import type { HandoffToolAlias, HandoffToolDescriptor } from './types.ts';
+import type { HandoffToolAlias, HandoffToolDescriptor } from './types/multiTool.ts';
 
 /** Canonical multi-tool aliases accepted by `build-once-agentic handoff --to <tool>`. */
 export const HANDOFF_TOOL_ALIASES: readonly HandoffToolAlias[] = [

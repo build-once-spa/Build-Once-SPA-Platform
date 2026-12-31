@@ -12,7 +12,7 @@ import type {
   HandoffToolAlias,
   MultiToolHandoffInput,
   MultiToolHandoffResult,
-} from './types.ts';
+} from './types/multiTool.ts';
 
 export { HANDOFF_TOOL_ALIASES, HANDOFF_TOOL_SPECS, isHandoffToolAlias };
 
