@@ -2,6 +2,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
+import { checkWorkspaceSubpathExports } from '@build-once-spa/governance/lint';
 
 const isJsonObject = (value: unknown): value is object => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -91,6 +93,9 @@ const main = async (): Promise<void> => {
 
     checked.push(`${pkgName ?? dir}@${pkgVersion ?? '0.0.0'}`);
   }
+
+  const subpathRes = checkWorkspaceSubpathExports(ts, REPO_ROOT);
+  errors.push(...subpathRes.violations);
 
   if (errors.length > 0) {
     console.error(`Publish readiness check failed:\n${errors.map((e) => `  - ${e}`).join('\n')}`);
