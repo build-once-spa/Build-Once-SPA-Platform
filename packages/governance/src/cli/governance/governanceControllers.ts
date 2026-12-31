@@ -1,6 +1,7 @@
 import { mergeInvariantsV262Config } from '#config/merge/mergeLintPolicies.ts';
 import { runCoverageGate } from '#coverage-gate/coverageGate.ts';
 import { runCoverageGateAsync } from '#coverage-gate/pooledCoverageGate.ts';
+import { evaluatePolyglotCoverageGate } from '#polyglot/ingest/coverageLoader.ts';
 import { checkRepoScaffolds, planRepoScaffolds } from '#scaffolds/repoSync.ts';
 import { formatCompactCoverage, formatCompactLint, formatCompactQuality } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
@@ -50,64 +51,50 @@ export const handleLint = async (event: GovernanceCliEvent): Promise<GovernanceC
   });
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;
-  if (!report.ok) {
-    return createGovFailure(
-      'RFC-001 Lint Failed',
-      `RFC-001 lint found ${report.violations.length} violation(s).`,
-      422,
-      report,
-      rawText,
-    );
-  }
-
-  return createGovSuccess('RFC-001 lint passed', report, 200, rawText);
+  return report.ok
+    ? createGovSuccess('RFC-001 lint passed', report, 200, rawText)
+    : createGovFailure('RFC-001 Lint Failed', `RFC-001 lint found ${report.violations.length} violation(s).`, 422, report, rawText);
 };
 
 /** Handles `build-once-gov coverage-gate` against configured test coverage floors. */
 export const handleCoverageGate = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const cwd = getOptionalFlag(event.flags, 'root') ?? event.cwd;
-  const loaded = await event.services.loadGovernanceConfig(
-    cwd,
-    getOptionalFlag(event.flags, 'config'),
-  );
+  const loaded = await event.services.loadGovernanceConfig(cwd, getOptionalFlag(event.flags, 'config'));
   const cfg = loaded.config.coverage;
-  const testFiles = getCsvFlag(event.flags, 'tests') ?? [...cfg.tests];
 
+  const polyglotRaw = getCsvFlag(event.flags, 'coverage') ?? (cfg.polyglot.length > 0 ? cfg.polyglot : undefined);
+  const minLines = getOptionalNumberFlag(event.flags, 'min-lines') ?? cfg.minLines;
+  const minBranches = getOptionalNumberFlag(event.flags, 'min-branches') ?? cfg.minBranches;
+  const minFuncs = getOptionalNumberFlag(event.flags, 'min-funcs') ?? cfg.minFuncs;
+
+  if (polyglotRaw && polyglotRaw.length > 0) {
+    try {
+      const report = evaluatePolyglotCoverageGate(cwd, polyglotRaw, { lines: minLines, branches: minBranches, functions: minFuncs });
+      const rawText = event.flags['compact'] ? formatCompactCoverage(report) : undefined;
+      return report.ok ? createGovSuccess('Coverage gate passed', report, 200, rawText) : createGovFailure('Coverage Gate Failed', `Coverage gate failed: ${report.failures.join('; ')}`, 422, report, rawText);
+    } catch (err) {
+      return createGovFailure('Coverage Report Error', err instanceof Error ? err.message : String(err), 400);
+    }
+  }
+
+  const testFiles = getCsvFlag(event.flags, 'tests') ?? [...cfg.tests];
   if (testFiles.length === 0) {
-    return createGovFailure(
-      'Missing Required Flag',
-      'Missing required flag "--tests" (or configure coverage.tests in build-once-spa.config.ts).',
-      400,
-    );
+    return createGovFailure('Missing Required Flag', 'Missing required flag "--tests" or "--coverage" (or configure coverage.tests in build-once-spa.config.ts).', 400);
   }
 
   const structureCfg = loaded.config.lint.structure;
   const gateOptions = {
-    cwd, testFiles, isolatedTests: cfg.isolatedTests,
-    minLines: getOptionalNumberFlag(event.flags, 'min-lines') ?? cfg.minLines,
-    minBranches: getOptionalNumberFlag(event.flags, 'min-branches') ?? cfg.minBranches,
-    minFuncs: getOptionalNumberFlag(event.flags, 'min-funcs') ?? cfg.minFuncs,
-    includes: getCsvFlag(event.flags, 'include') ?? cfg.includes,
-    excludes: getCsvFlag(event.flags, 'exclude') ?? cfg.excludes,
+    cwd, testFiles, isolatedTests: cfg.isolatedTests, minLines, minBranches, minFuncs,
+    includes: getCsvFlag(event.flags, 'include') ?? cfg.includes, excludes: getCsvFlag(event.flags, 'exclude') ?? cfg.excludes,
     auditScope: Boolean(event.flags['audit-scope']) || structureCfg.coverageScopeAudit,
-    sourceRoots: structureCfg.sourceRoots,
-    documentedExclusions: structureCfg.coverageDocumentedExclusions,
+    sourceRoots: structureCfg.sourceRoots, documentedExclusions: structureCfg.coverageDocumentedExclusions,
   };
-  const report = event.services.runCoverageGate === runCoverageGate
-    ? await runCoverageGateAsync(gateOptions) : event.services.runCoverageGate(gateOptions);
 
+  const report = event.services.runCoverageGate === runCoverageGate ? await runCoverageGateAsync(gateOptions) : event.services.runCoverageGate(gateOptions);
   const rawText = event.flags['compact'] ? formatCompactCoverage(report) : undefined;
-  if (!report.ok) {
-    return createGovFailure(
-      'Coverage Gate Failed',
-      `Coverage gate failed: ${report.failures.join('; ')}`,
-      422,
-      report,
-      rawText,
-    );
-  }
-
-  return createGovSuccess('Coverage gate passed', report, 200, rawText);
+  return report.ok
+    ? createGovSuccess('Coverage gate passed', report, 200, rawText)
+    : createGovFailure('Coverage Gate Failed', `Coverage gate failed: ${report.failures.join('; ')}`, 422, report, rawText);
 };
 
 /** Handles `build-once-gov check-quality` for repo quality contracts and scaffold drift. */

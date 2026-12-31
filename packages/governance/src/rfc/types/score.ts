@@ -1,4 +1,5 @@
 import type { RfcLintOptions } from '#lint/rfcLint.ts';
+import type { CoverageAdapterInput, LinterAdapterInput, NormalizedCoverageReport } from '#polyglot/ingest/types.ts';
 import type { ResolvedTargetSpec, TargetSpec, TypingStrictnessInput } from '#polyglot/types.ts';
 import type { WaiverTelemetry } from '#waivers/types.ts';
 import type { RfcRuleAlias, RfcRuleDeprecation, RfcRuleLifecycle } from './lifecycle.ts';
@@ -87,35 +88,18 @@ export type RfcFetchLike = (url: string, init?: { method?: string; headers?: Rec
 
 /** Injectable options controlling RFC source resolution, diff scoping, thresholds, and outputs. */
 export interface RfcScoreOptions {
-  readonly rootDir: string;
-  readonly rfcSource?: string;
-  readonly rfcRepo?: string;
-  readonly rfcRef?: string;
-  readonly rawBaseUrl?: string;
-  readonly manifestPath?: string;
-  readonly floatingRefs?: readonly string[];
-  readonly fetchTimeoutMs?: number;
-  readonly skipDirs?: readonly string[];
-  readonly docBudgetExcludeGlobs?: readonly string[];
-  readonly lintOptions?: Omit<RfcLintOptions, 'rootDir'>;
-  readonly baseRef?: string;
-  readonly allFiles?: boolean;
-  readonly files?: readonly string[];
-  readonly failUnder?: number;
-  readonly warnUnder?: number;
-  readonly failOnMust?: boolean;
-  readonly warnOnly?: boolean;
-  readonly allowFloatingRef?: boolean;
-  readonly strictRemote?: boolean;
-  readonly aiAdvisory?: boolean;
-  readonly aiEndpoint?: string;
-  readonly aiModel?: string;
-  readonly aiToken?: string;
-  readonly markdownOut?: string;
-  readonly sarifOut?: string;
+  readonly rootDir: string; readonly rfcSource?: string; readonly rfcRepo?: string; readonly rfcRef?: string;
+  readonly rawBaseUrl?: string; readonly manifestPath?: string; readonly floatingRefs?: readonly string[];
+  readonly fetchTimeoutMs?: number; readonly skipDirs?: readonly string[]; readonly docBudgetExcludeGlobs?: readonly string[];
+  readonly lintOptions?: Omit<RfcLintOptions, 'rootDir'>; readonly baseRef?: string; readonly allFiles?: boolean;
+  readonly files?: readonly string[]; readonly failUnder?: number; readonly warnUnder?: number;
+  readonly failOnMust?: boolean; readonly warnOnly?: boolean; readonly allowFloatingRef?: boolean;
+  readonly strictRemote?: boolean; readonly aiAdvisory?: boolean; readonly aiEndpoint?: string;
+  readonly aiModel?: string; readonly aiToken?: string; readonly markdownOut?: string; readonly sarifOut?: string;
   readonly target?: TargetSpec;
   readonly typingStrictness?: TypingStrictnessInput;
-  readonly sarifIn?: readonly string[];
+  readonly sarifIn?: readonly string[]; readonly coverageIn?: readonly CoverageAdapterInput[]; readonly lintersIn?: readonly LinterAdapterInput[];
+  readonly coverageMinLines?: number; readonly coverageMinBranches?: number;
   readonly changedFiles?: readonly string[];
   readonly waiversPath?: string;
   readonly now?: Date;
@@ -136,6 +120,7 @@ export interface RfcScoreReport {
   readonly manifestSourceMode: 'local' | 'remote' | 'fallback';
   readonly target?: ResolvedTargetSpec;
   readonly sarifFindingsCount?: number;
+  readonly polyglotCoverage?: NormalizedCoverageReport;
   readonly filesEvaluated: number;
   readonly mechanicalRulesTotal?: number;
   readonly semanticRulesTotal?: number;

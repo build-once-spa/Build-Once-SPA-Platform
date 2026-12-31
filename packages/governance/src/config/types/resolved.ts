@@ -67,6 +67,7 @@ export interface ResolvedGovernanceConfig {
     readonly excludes: readonly string[];
     readonly tests: readonly string[];
     readonly isolatedTests: readonly string[];
+    readonly polyglot: readonly string[];
   };
   readonly rfcScore: {
     readonly rfcRepo: string;
@@ -82,6 +83,9 @@ export interface ResolvedGovernanceConfig {
     readonly fetchTimeoutMs: number;
     readonly aiEndpoint: string;
     readonly aiModel: string;
+    readonly sarifIn: readonly string[];
+    readonly coverageIn: readonly string[];
+    readonly lintersIn: readonly string[];
   };
   readonly prPolicy: ResolvedChangesetPolicyConfig;
   readonly changesetPolicy: ResolvedChangesetPolicyConfig;

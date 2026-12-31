@@ -65,8 +65,8 @@ Every command accepts `--root <dir>` and `--config <path>`, returning structured
 | `lint` | AST & structural lint (arrow-first ratchet, `any`/cast guards, empty dirs, placement) | `--root`, `--config`, `--strict-all`, `--compact` |
 | `check-deps` | Workspace topological wave depth, fan-in/fan-out, critical path, and cycle detection | `--packages-dir`, `--warn-depth`, `--max-depth`, `--mode`, `--json`, `--markdown` |
 | `metrics` | Capture repo topology, encapsulation, arrow-first purity, dist/tarball bytes, and `diff` | `capture --root <dir> --md`, `diff --before <a> --after <b>` |
-| `coverage-gate` | Enforce line/branch/function coverage floors and scope completeness | `--tests <globs>`, `--min-lines 80`, `--min-branches 75`, `--min-funcs 80` |
-| `rfc-score` | Score changes against executable RFC rules + optional SARIF 2.1.0 ingestion | `--rfc-source`, `--base`, `--sarif-in`, `--fail-under 85` |
+| `coverage-gate` | Enforce line/branch/function coverage floors (Node V8, `lcov`, JaCoCo, Cobertura) | `--tests <globs>`, `--coverage <fmt>:<path>`, `--min-lines 80`, `--min-branches 75`, `--min-funcs 80` |
+| `rfc-score` | Score changes against executable RFC rules + SARIF 2.1.0, polyglot coverage, and native linters | `--rfc-source`, `--base`, `--sarif`, `--coverage <fmt>:<path>`, `--linter <kind>:<path>`, `--fail-under 85` |
 | `check-changeset` | Validate PR/MR/local-git titles, diff size budgets, and closing ticket refs | `--provider github-pr\|gitlab-mr\|local-git`, `--title`, `--body` |
 | `audit-publish-safety` | Scan tracked files for `.env`, keys, tokens, workstation paths, and forbidden terms | `--strict`, `--forbidden-terms`, `--format json\|markdown` |
 | `run-parallel` | Execute independent scripts/test files concurrently with `shell: false` | `--concurrency`, `--settle\|--fail-fast`, `--compact` |

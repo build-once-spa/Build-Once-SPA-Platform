@@ -117,7 +117,7 @@ export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
     minFuncs: DEFAULT_COVERAGE_THRESHOLDS.minFuncs,
     includes: [],
     excludes: ['**/__tests__/**'],
-    tests: [], isolatedTests: [],
+    tests: [], isolatedTests: [], polyglot: [],
   },
   rfcScore: {
     rfcRepo: DEFAULT_RFC_SOURCE_CONFIG.repo,
@@ -133,6 +133,9 @@ export const DEFAULT_GOVERNANCE_CONFIG: ResolvedGovernanceConfig = {
     fetchTimeoutMs: 5000,
     aiEndpoint: DEFAULT_RFC_SOURCE_CONFIG.aiEndpoint,
     aiModel: DEFAULT_RFC_SOURCE_CONFIG.aiModel,
+    sarifIn: [],
+    coverageIn: [],
+    lintersIn: [],
   },
   prPolicy: DEFAULT_CHANGESET_POLICY,
   changesetPolicy: DEFAULT_CHANGESET_POLICY,
