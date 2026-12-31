@@ -32,6 +32,7 @@ export interface RfcRuleSpec {
   readonly why: string;
   readonly fixSuggestion: string;
   readonly examplesRef?: string;
+  readonly lastAudited?: string;
   readonly lifecycle?: RfcRuleLifecycle;
   readonly deprecation?: RfcRuleDeprecation;
 }

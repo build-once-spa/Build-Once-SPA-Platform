@@ -1,3 +1,4 @@
+export { runAuditRules, DEFAULT_AUDIT_MANIFEST_PATH, DEFAULT_AUDIT_RULES_THRESHOLDS, DEFAULT_AUDIT_WAIVERS_PATH, detectOverlapClusters, extractRuleKeywords, loadWaiverHotspots, buildHumanGuardedProposal, countWords, formatAuditRulesMarkdown, type AuditRulesCounts, type AuditRulesOptions, type AuditRulesReport, type AuditRulesThresholds, type AuditTriggerResult, type HumanGuardedChangesetProposal, type OverlapCluster, type ProposedRuleConsolidation, type ProposedRuleTrim, type WaiverHotspot } from './auditRules/index.ts';
 export { CHANGESET_COMMENT_MARKER, renderChangesetPreviewComment, evaluateChangeset, createGitHubChangesetAdapter, createGitLabChangesetAdapter, createLocalGitChangesetAdapter, createChangeSubmissionPort } from './changeset/index.ts';
 export type { RenderChangesetCommentInput, ChangesetFileDiff, ChangesetFinding, ChangesetFindingCode, ChangesetInput, ChangesetProviderAdapter, ChangesetProviderKind, ChangesetRef, ChangesetReport, GitHubChangesetAdapterOptions, GitLabChangesetAdapterOptions, GitRunner, LocalGitChangesetAdapterOptions, ChangeSubmissionInput, ChangeSubmissionPort, ChangeSubmissionValidationResult } from './changeset/index.ts';
 export { GOVERNANCE_CLI_USAGE, createGovFailure, createGovSuccess } from './cli/core/responses.ts';
@@ -99,18 +100,15 @@ export { evaluateProductSpecFindings } from './rfc/score/rfcScoreMetrics.ts';
 export type { RfcManifestDiff, RfcRuleAlias, RfcRuleDeprecation, RfcRuleFieldChange, RfcRuleLifecycle, RfcRuleLifecycleValidation, RfcRuleMigrationEntry, RfcRuleReferenceAudit, RfcRuleReferenceFinding, RfcRuleResolution } from './rfc/types/lifecycle.ts';
 export type { RfcBreakdownEntry, RfcFetchLike, RfcManifest, RfcManifestThresholds, RfcRuleEngine, RfcRuleSpec, RfcRuleTier, RfcScoreFinding, RfcScoreOptions, RfcScoreReport, RfcScoreStatus } from './rfc/types/score.ts';
 export { renderBuildOnceDeliveryWorkflow } from './scaffolds/buildOnceDeliveryWorkflow.ts';
-export { countMarkdownWords, evaluateDocBudget } from './scaffolds/docBudget.ts';
-export { renderPreviewCleanupWorkflow, validatePreviewCleanupConcurrency } from './scaffolds/previewCleanupWorkflow.ts';
-export { renderPrFastGatesWorkflow } from './scaffolds/prFastGatesWorkflow.ts';
-export { renderPrPolicyWorkflow } from './scaffolds/prPolicyWorkflow.ts';
-export { renderPrTemplate } from './scaffolds/prTemplate.ts';
+export { renderGoodhartAuditWorkflow, type RepoGoodhartAuditScaffoldConfig } from './scaffolds/goodhartAuditWorkflow.ts';
+export { countMarkdownWords, evaluateDocBudget } from './scaffolds/docBudget.ts'; export { renderPreviewCleanupWorkflow, validatePreviewCleanupConcurrency } from './scaffolds/previewCleanupWorkflow.ts';
+export { renderPrFastGatesWorkflow } from './scaffolds/prFastGatesWorkflow.ts'; export { renderPrPolicyWorkflow } from './scaffolds/prPolicyWorkflow.ts'; export { renderPrTemplate } from './scaffolds/prTemplate.ts';
 export { renderPrePushHook } from './scaffolds/prePushHook.ts';
 export { checkRepoScaffolds, planRepoScaffolds, syncRepoScaffolds } from './scaffolds/repoSync.ts';
 export { renderNpmPublishWorkflow, renderRfcComplianceWorkflow } from './scaffolds/rfcAndPublishWorkflows.ts';
 export type { RepoBuildOnceDeliveryScaffoldConfig, RepoBuildOnceFirebaseTarget, RepoBuildOncePagesTarget, RepoNpmPublishScaffoldConfig, RepoPrFastGatesScaffoldConfig, RepoPrPolicyScaffoldConfig, RepoRfcComplianceScaffoldConfig } from './scaffolds/types/delivery.ts';
 export type { DocBudgetReport, DocBudgetViolation, PlannedScaffoldFile, RepoMergeGateScaffoldConfig, RepoPrePushHookScaffoldConfig, RepoPreviewCleanupScaffoldConfig, RepoPrTemplateScaffoldConfig, RepoScaffoldCheckReport, RepoScaffoldSyncReport, RepoTicketSyncScaffoldConfig, RepoVerifyWorkflowScaffoldConfig, RepoWorkflowsScaffoldConfig, ScaffoldDriftItem } from './scaffolds/types/scaffold.ts';
-export { renderVerifyWorkflow } from './scaffolds/verifyWorkflow.ts';
-export { renderMergeGateWorkflow, renderTicketSyncWorkflow } from './scaffolds/workflows.ts';
+export { renderVerifyWorkflow } from './scaffolds/verifyWorkflow.ts'; export { renderMergeGateWorkflow, renderTicketSyncWorkflow } from './scaffolds/workflows.ts';
 export {
   createGitHubTrackerAdapter, createGitHubAppJwt, createGitHubAppTokenProvider, normalizePrivateKeyPem, createGitHubTaskTrackerAdapter, adfToText, isJiraClosedStatus, textToAdf, createJiraTaskTrackerAdapter, defaultGhSecretSetter, findLatestPemFile, getDefaultKeyVaultDir, setupGitHubAppSecrets, auditRepoHygiene, formatRepoHygieneMarkdown, auditTicketDrift,
   formatDriftAuditMarkdown, applyGitHubParentDeliveryMutation, computeParentDeliveryRollup, renderParentRollupComment, rollupDeliveryStateToEvent, syncParentIssue, reconcileRepositoryTicketsAndBoards, DEFAULT_DELIVERY_STATUS_MAPPING, planDeliveryParity, resolveBoardSyncPolicy, formatDeliveryParityMarkdown, reconcileDeliveryParity,
