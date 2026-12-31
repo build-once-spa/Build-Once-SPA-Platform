@@ -4,11 +4,11 @@ import {
   DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_INVARIANTS_V262_CONFIG, DEFAULT_LINT_CONFIG,
   DEFAULT_PROD_BUNDLE_PURITY_CONFIG, DEFAULT_SIBLING_PATHS_CONFIG, DEFAULT_UX_FLOOR_CONFIG,
   DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
-  DEFAULT_ATOMIC_HYDRATION_CONFIG, DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG, DEFAULT_PORT_KERNEL_CONFIG,
+  DEFAULT_ATOMIC_HYDRATION_CONFIG, DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG, DEFAULT_CLOSED_WORLD_ENUMS_CONFIG, DEFAULT_PORT_KERNEL_CONFIG,
 } from '../config/defaults/lintDefaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
 import type { ResolvedLintInvariantsV262Config } from './v262/types.ts'; import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
-import type { ResolvedLintAtomicHydrationConfig } from './atomicHydration/types.ts'; import type { ResolvedLintTotalCoupledRegistriesConfig } from './totalCoupledRegistries/types.ts';
+import type { ResolvedLintAtomicHydrationConfig } from './atomicHydration/types.ts'; import type { ResolvedLintTotalCoupledRegistriesConfig } from './totalCoupledRegistries/types.ts'; import type { ResolvedLintClosedWorldEnumsConfig } from './closedWorldEnums/types.ts';
 import type { ResolvedLintProdBundlePurityConfig } from './prodBundlePurity/types.ts'; import type { ResolvedLintUxFloorConfig } from './uxFloor/types.ts'; import type { ResolvedLintPortKernelConfig } from './portKernel/types.ts';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
@@ -29,7 +29,7 @@ import { checkRepoStructure } from './structureCheck.ts';
 import { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts';
 import { checkWorkflowHygieneWarnings } from './workflowHygieneCheck.ts';
 import { checkZeroDepSharedContracts } from './zeroDepContracts/zeroDepSharedContractsCheck.ts';
-import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts'; import { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts';
+import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts'; import { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts'; import { checkClosedWorldEnums } from './closedWorldEnums/closedWorldEnumsCheck.ts';
 import { checkProdBundlePurity } from './prodBundlePurity/prodBundlePurityCheck.ts'; import { checkUxFloorStatic } from './uxFloor/uxFloorCheck.ts'; import { checkPortKernel } from './portKernel/portKernelCheck.ts';
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
@@ -40,7 +40,7 @@ export interface RfcLintOptions {
   readonly strictHygiene?: ResolvedLintStrictHygieneConfig; readonly functions?: ResolvedLintFunctionsConfig;
   readonly placement?: ResolvedLintPlacementConfig; readonly structure?: ResolvedLintStructureConfig;
   readonly invariants?: ResolvedLintInvariantsV262Config; readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
-  readonly atomicHydrationAndRouteCommit?: ResolvedLintAtomicHydrationConfig; readonly totalCoupledRegistries?: ResolvedLintTotalCoupledRegistriesConfig;
+  readonly atomicHydrationAndRouteCommit?: ResolvedLintAtomicHydrationConfig; readonly totalCoupledRegistries?: ResolvedLintTotalCoupledRegistriesConfig; readonly closedWorldEnums?: ResolvedLintClosedWorldEnumsConfig;
   readonly prodBundlePurity?: ResolvedLintProdBundlePurityConfig; readonly uxFloor?: ResolvedLintUxFloorConfig; readonly portKernel?: ResolvedLintPortKernelConfig;
 }
 
@@ -136,13 +136,13 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
 
   const coupledCfg = options.totalCoupledRegistries ?? DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG;
   if (coupledCfg.mode !== 'off') { const c = checkTotalCoupledRegistries(tsMod, rootDir, coupledCfg, skipDirs); warnings.push(...c.warnings); violations.push(...c.violations); }
+  const closedEnumsCfg = options.closedWorldEnums ?? DEFAULT_CLOSED_WORLD_ENUMS_CONFIG;
+  if (closedEnumsCfg.mode !== 'off') { const e = checkClosedWorldEnums(tsMod, rootDir, closedEnumsCfg, skipDirs); warnings.push(...e.warnings); violations.push(...e.violations); }
+
   const purityCfg = options.prodBundlePurity ?? DEFAULT_PROD_BUNDLE_PURITY_CONFIG;
   if (purityCfg.mode !== 'off') { const p = checkProdBundlePurity(tsMod, rootDir, purityCfg, skipDirs); warnings.push(...p.warnings); violations.push(...p.violations); }
-
-  const uxCfg = options.uxFloor ?? DEFAULT_UX_FLOOR_CONFIG;
-  if (uxCfg.mode !== 'off') { const u = checkUxFloorStatic(rootDir, uxCfg, skipDirs); warnings.push(...u.warnings); violations.push(...u.violations); }
-  const pkCfg = options.portKernel ?? DEFAULT_PORT_KERNEL_CONFIG;
-  if (pkCfg.mode !== 'off') { const pk = checkPortKernel(tsMod, rootDir, pkCfg, skipDirs); warnings.push(...pk.warnings); violations.push(...pk.violations); }
+  const uxCfg = options.uxFloor ?? DEFAULT_UX_FLOOR_CONFIG; if (uxCfg.mode !== 'off') { const u = checkUxFloorStatic(rootDir, uxCfg, skipDirs); warnings.push(...u.warnings); violations.push(...u.violations); }
+  const pkCfg = options.portKernel ?? DEFAULT_PORT_KERNEL_CONFIG; if (pkCfg.mode !== 'off') { const pk = checkPortKernel(tsMod, rootDir, pkCfg, skipDirs); warnings.push(...pk.warnings); violations.push(...pk.violations); }
 
   return { ok: violations.length === 0, filesScanned: files.length, violations, ...(warnings.length > 0 ? { warnings } : {}) };
 };

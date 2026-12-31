@@ -18,6 +18,7 @@ import {
   mergeAtomicHydrationConfig,
   mergeProdBundlePurityConfig,
   mergeTotalCoupledRegistriesConfig,
+  mergeClosedWorldEnumsConfig,
   mergeUxFloorConfig,
   mergePortKernelConfig,
 } from './mergeLintPolicies.ts';
@@ -136,6 +137,7 @@ export const mergeLintConfig = (
       override.atomicHydrationAndRouteCommit,
     ),
     totalCoupledRegistries: mergeTotalCoupledRegistriesConfig(base.totalCoupledRegistries, override.totalCoupledRegistries),
+    closedWorldEnums: mergeClosedWorldEnumsConfig(base.closedWorldEnums, override.closedWorldEnums),
     prodBundlePurity: mergeProdBundlePurityConfig(base.prodBundlePurity, override.prodBundlePurity),
     uxFloor: mergeUxFloorConfig(base.uxFloor, override.uxFloor),
     portKernel: mergePortKernelConfig(base.portKernel, override.portKernel),

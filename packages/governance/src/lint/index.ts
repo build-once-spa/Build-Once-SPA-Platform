@@ -139,11 +139,10 @@ export type { AtomicHydrationCheckResult, AtomicHydrationMode, LintAtomicHydrati
 export { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts'; export { checkUncoupledPairedRegistries } from './totalCoupledRegistries/pairedRegistryCheck.ts'; export { checkSilentFallbackResolvers } from './totalCoupledRegistries/silentFallbackCheck.ts'; export { checkClosedWorldDispatch } from './totalCoupledRegistries/closedWorldDispatchCheck.ts';
 export { UnknownRegistryKeyError, assertSpanCoverage, checkSpanCoverage, type GovernanceSpanCoverageMismatch, type GovernanceSpanCoverageResult } from './totalCoupledRegistries/spanCoverage.ts';
 export type { LintTotalCoupledRegistriesConfig, ResolvedLintTotalCoupledRegistriesConfig, TotalCoupledRegistriesCheckResult, TotalCoupledRegistriesMode } from './totalCoupledRegistries/types.ts';
+export { checkClosedWorldEnums } from './closedWorldEnums/closedWorldEnumsCheck.ts'; export type { ClosedWorldEnumsCheckResult, ClosedWorldEnumsMode, LintClosedWorldEnumsConfig, ResolvedLintClosedWorldEnumsConfig } from './closedWorldEnums/types.ts';
 export { checkPreferArrowFunctions, resolveArrowStrictnessTiers, type ArrowEnforcementTier } from './v254/preferArrowFunctionsCheck.ts';
 export { checkDependencyGravity } from './placement/dependencyGravityCheck.ts'; export { checkDisconnectedIslands } from './placement/disconnectedIslandCheck.ts'; export { checkGenericBuckets } from './placement/genericBucketCheck.ts';
 export { checkLifecycleBoundaries } from './placement/lifecycleEnvCheck.ts';
-export { discoverPlacementPackages, findOwningPlacementPackage, isExemptPlacementPath } from './placement/packageDiscovery.ts';
-export { runPlacementChecks } from './placement/placementRunner.ts';
-export { checkSkillDomainAffinity } from './placement/skillDomainAffinityCheck.ts';
+export { discoverPlacementPackages, findOwningPlacementPackage, isExemptPlacementPath } from './placement/packageDiscovery.ts'; export { runPlacementChecks } from './placement/placementRunner.ts';
+export { checkSkillDomainAffinity } from './placement/skillDomainAffinityCheck.ts'; export type { PlacementCheckResult, PlacementPackageContext } from './placement/types.ts';
 export { checkPortKernel } from './portKernel/portKernelCheck.ts'; export type { LintPortKernelConfig, PortKernelCheckResult, PortKernelMode, ResolvedLintPortKernelConfig } from './portKernel/types.ts';
-export type { PlacementCheckResult, PlacementPackageContext } from './placement/types.ts';

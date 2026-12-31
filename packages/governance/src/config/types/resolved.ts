@@ -8,6 +8,7 @@ import type { ResolvedLintZeroDepSharedContractsConfig } from '#lint/zeroDepCont
 import type { ResolvedLintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
 import type { ResolvedLintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts';
 import type { ResolvedLintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
+import type { ResolvedLintClosedWorldEnumsConfig } from '#lint/closedWorldEnums/types.ts';
 import type { ResolvedLintUxFloorConfig } from '#lint/uxFloor/types.ts';
 import type { ResolvedLintPortKernelConfig } from '#lint/portKernel/types.ts';
 import type {
@@ -51,6 +52,7 @@ export interface ResolvedGovernanceConfig {
     readonly zeroDepSharedContracts: ResolvedLintZeroDepSharedContractsConfig;
     readonly atomicHydrationAndRouteCommit: ResolvedLintAtomicHydrationConfig;
     readonly totalCoupledRegistries: ResolvedLintTotalCoupledRegistriesConfig;
+    readonly closedWorldEnums: ResolvedLintClosedWorldEnumsConfig;
     readonly prodBundlePurity: ResolvedLintProdBundlePurityConfig;
     readonly uxFloor: ResolvedLintUxFloorConfig;
     readonly portKernel: ResolvedLintPortKernelConfig;

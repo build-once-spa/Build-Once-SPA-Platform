@@ -121,6 +121,7 @@ export type {
 export type {
   AtomicHydrationMode, LintAtomicHydrationConfig, ResolvedLintAtomicHydrationConfig,
 } from '#lint/atomicHydration/types.ts';
+export type { ClosedWorldEnumsMode, LintClosedWorldEnumsConfig, ResolvedLintClosedWorldEnumsConfig } from '#lint/closedWorldEnums/types.ts';
 export type { ResolvedGovernanceConfig } from './types/resolved.ts';
 export type { ResolvedWorkLogConfig } from './types/resolvedPolicies.ts';
 export type {
