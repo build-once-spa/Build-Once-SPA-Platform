@@ -7,6 +7,7 @@ import type { runRfcLint } from '#lint/rfcLint.ts';
 import type { runParallelTasks } from '#parallel/parallelRunner.ts';
 import type { checkRepoQualityContract } from '#pr/prContract.ts';
 import type { evaluatePullRequest } from '#pr/prGate.ts';
+import type { WatchCiReport } from '#pr/watchCi/types.ts';
 import type { loadRfcManifest } from '#rfc/rfcManifestLoader.ts';
 import type { runRfcScore } from '#rfc/score/rfcScoreEngine.ts';
 import type {
@@ -57,6 +58,8 @@ export interface GovernanceCliServices {
   readonly fetchImpl?: typeof fetch;
   /** Optional warning sink (defaults to `process.stderr.write`) for deprecation notices. */
   readonly warn?: (message: string) => void;
+  /** Optional injected notification callback for `watch-ci --notify`. */
+  readonly watchCiNotify?: (report: WatchCiReport) => void | Promise<void>;
 }
 
 /** Structured JSON payload emitted inside every CLI response envelope. */
