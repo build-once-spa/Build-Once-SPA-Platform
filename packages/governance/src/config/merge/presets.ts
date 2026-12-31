@@ -10,6 +10,7 @@ export const GOVERNANCE_PRESET_NAMES: readonly GovernancePresetName[] = [
   'spa-app',
   'backend-service',
   'docs-only',
+  'brownfield',
 ];
 
 /** Built-in composable presets selectable via `presets: [...]` in `build-once-spa.config.ts`. */
@@ -42,6 +43,17 @@ export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, Governanc
       ticketPolicy: { required: true },
       publishSafety: { enabled: true },
       previewTesting: { enabled: false },
+    },
+  },
+  brownfield: {
+    lint: {
+      functions: { mode: 'audit' },
+      placement: { mode: 'warn', genericBuckets: false },
+      structure: {
+        mode: 'audit',
+        directoryLandingReadmes: { enabled: false, mode: 'off' },
+        spaSrcTopology: { mode: 'off' },
+      },
     },
   },
 };

@@ -14,7 +14,7 @@ import type { LintStructureConfig } from './structurePolicy.ts';
 import type { RepoHygieneConfig, TicketSyncConfig } from './ticketSync.ts';
 
 /** Named built-in governance preset identifiers composable via `presets`. */
-export type GovernancePresetName = 'rfc-001' | 'zero-framework' | 'spa-app' | 'backend-service' | 'docs-only';
+export type GovernancePresetName = 'rfc-001' | 'zero-framework' | 'spa-app' | 'backend-service' | 'docs-only' | 'brownfield';
 
 /** Readability thresholds enforced by the RFC-001 §7.5 semantic readability pass. */
 export interface ReadabilityConfig {

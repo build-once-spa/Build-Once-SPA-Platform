@@ -18,11 +18,16 @@ const formatInitSummary = (result: InitQuickstartResult): string => {
     `roots=${profile.sourceRoots.length > 0 ? profile.sourceRoots.join(',') : 'root'}`,
   ];
 
+  const ratchetLine = result.ratchetSnapshotPath && result.ratchetSnapshot
+    ? `Ratchet baseline: ${result.dryRun ? 'would write ' : ''}${result.ratchetSnapshotPath} (cycles=${result.ratchetSnapshot.cycles.length}, oversized=${result.ratchetSnapshot.oversizedFiles.length}, suppressions=${result.ratchetSnapshot.typeSuppressions.length})`
+    : null;
+
   return [
     statusLine,
     `Detected: ${layoutParts.join(' | ')}`,
+    ...(ratchetLine ? [ratchetLine] : []),
     '',
-    'Next (<60s):',
+    result.brownfield ? 'Next (Week-1 brownfield):' : 'Next (<60s):',
     ...result.nextCommands.map((cmd) => `  ${cmd}`),
   ].join('\n');
 };
@@ -32,10 +37,11 @@ export const handleInit = async (event: GovernanceCliEvent): Promise<GovernanceC
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const force = Boolean(event.flags['force']);
   const dryRun = Boolean(event.flags['dry-run']);
+  const brownfield = Boolean(event.flags['brownfield']);
   const useJson = Boolean(event.flags['json']);
 
   try {
-    const result = runInitQuickstart({ rootDir, force, dryRun });
+    const result = runInitQuickstart({ rootDir, force, dryRun, brownfield });
     const rawText = useJson ? undefined : formatInitSummary(result);
     return createGovSuccess('Governance quickstart initialized', result, 200, rawText);
   } catch (err) {

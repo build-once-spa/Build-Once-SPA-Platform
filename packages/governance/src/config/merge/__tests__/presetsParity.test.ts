@@ -17,5 +17,10 @@ describe('GovernancePresetName <-> GOVERNANCE_PRESETS expansion parity', () => {
       assert.ok(merged.coverage);
       assert.ok(merged.prPolicy);
     }
+
+    const brownfieldMerged = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, GOVERNANCE_PRESETS.brownfield);
+    assert.equal(brownfieldMerged.lint.placement.genericBuckets, false);
+    assert.equal(brownfieldMerged.lint.structure.directoryLandingReadmes.mode, 'off');
+    assert.equal(brownfieldMerged.lint.structure.spaSrcTopology.mode, 'off');
   });
 });

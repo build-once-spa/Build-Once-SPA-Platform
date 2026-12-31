@@ -1,5 +1,11 @@
 export { classifyArchitectureLayers } from './layerClassifier.ts';
 export { evaluateInvariantRatchet, type RatchetSnapshot } from './ratchet.ts';
+export {
+  captureRatchetSnapshot,
+  RATCHET_BASELINE_REL_PATH,
+  writeRatchetSnapshot,
+  type CaptureRatchetSnapshotOptions,
+} from './ratchetSnapshot.ts';
 export { collectRepoBundleSpace, runTimedCommands } from './repo/repoBundleMetrics.ts';
 export { collectRepoEncapsulationMetrics } from './repo/repoCodeMetrics.ts';
 export { collectRepoExtendedMetrics } from './repo/repoExtendedMetrics.ts';
