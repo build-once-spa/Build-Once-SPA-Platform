@@ -8,6 +8,7 @@ import type { ResolvedLintAtomicHydrationConfig } from '#lint/atomicHydration/ty
 import type { ResolvedLintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts';
 import type { ResolvedLintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
 import type { ResolvedLintUxFloorConfig } from '#lint/uxFloor/types.ts';
+import type { ResolvedLintPortKernelConfig } from '#lint/portKernel/types.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 import { DEFAULT_STRUCTURE_CONFIG } from './structureDefaults.ts';
 
@@ -118,14 +119,10 @@ export const DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG: ResolvedLintZeroDepShared
 /** Default `atomicHydrationAndRouteCommit` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
 export const DEFAULT_ATOMIC_HYDRATION_CONFIG: ResolvedLintAtomicHydrationConfig = { mode: 'warn' };
 
-/** Default `totalCoupledRegistries` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
-export const DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG: ResolvedLintTotalCoupledRegistriesConfig = { mode: 'warn' };
-
-/** Default `prodBundlePurity` policy (`warn` default for `warn -> remediate -> enforce` rollout). */
-export const DEFAULT_PROD_BUNDLE_PURITY_CONFIG: ResolvedLintProdBundlePurityConfig = { mode: 'warn', allowMockImports: [], forbiddenPackages: [] };
-
-/** Default `uxFloor` static CSS/template policy (`warn` default for `warn -> remediate -> enforce` rollout). */
-export const DEFAULT_UX_FLOOR_CONFIG: ResolvedLintUxFloorConfig = { mode: 'warn', minBaseFontSizePx: 16 };
+/** Default `totalCoupledRegistries` policy (`warn` default). */ export const DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG: ResolvedLintTotalCoupledRegistriesConfig = { mode: 'warn' };
+/** Default `prodBundlePurity` policy (`warn` default). */ export const DEFAULT_PROD_BUNDLE_PURITY_CONFIG: ResolvedLintProdBundlePurityConfig = { mode: 'warn', allowMockImports: [], forbiddenPackages: [] };
+/** Default `uxFloor` static CSS/template policy (`warn` default). */ export const DEFAULT_UX_FLOOR_CONFIG: ResolvedLintUxFloorConfig = { mode: 'warn', minBaseFontSizePx: 16 };
+/** Default `portKernel` AST policy (`warn` default). */ export const DEFAULT_PORT_KERNEL_CONFIG: ResolvedLintPortKernelConfig = { mode: 'warn' };
 
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */
 export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
@@ -134,16 +131,10 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   forbiddenImports: [],
   boundaryDirs: { platform: ['platform'], selectors: ['selectors', 'store'], controllers: ['controllers'] },
   readability: { maxBlockStatements: 7, minStatementsForSpanCheck: 4, maxBlockLines: 12, requireExportedJsDoc: true },
-  emptyDirs: DEFAULT_EMPTY_DIRS_CONFIG,
-  siblingPaths: DEFAULT_SIBLING_PATHS_CONFIG,
-  strictHygiene: DEFAULT_STRICT_HYGIENE_CONFIG,
-  functions: DEFAULT_FUNCTIONS_CONFIG,
-  placement: DEFAULT_PLACEMENT_CONFIG,
-  structure: DEFAULT_STRUCTURE_CONFIG,
-  invariants: DEFAULT_INVARIANTS_V262_CONFIG,
-  zeroDepSharedContracts: DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
-  atomicHydrationAndRouteCommit: DEFAULT_ATOMIC_HYDRATION_CONFIG,
-  totalCoupledRegistries: DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG,
-  prodBundlePurity: DEFAULT_PROD_BUNDLE_PURITY_CONFIG,
-  uxFloor: DEFAULT_UX_FLOOR_CONFIG,
+  emptyDirs: DEFAULT_EMPTY_DIRS_CONFIG, siblingPaths: DEFAULT_SIBLING_PATHS_CONFIG,
+  strictHygiene: DEFAULT_STRICT_HYGIENE_CONFIG, functions: DEFAULT_FUNCTIONS_CONFIG,
+  placement: DEFAULT_PLACEMENT_CONFIG, structure: DEFAULT_STRUCTURE_CONFIG,
+  invariants: DEFAULT_INVARIANTS_V262_CONFIG, zeroDepSharedContracts: DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
+  atomicHydrationAndRouteCommit: DEFAULT_ATOMIC_HYDRATION_CONFIG, totalCoupledRegistries: DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG,
+  prodBundlePurity: DEFAULT_PROD_BUNDLE_PURITY_CONFIG, uxFloor: DEFAULT_UX_FLOOR_CONFIG, portKernel: DEFAULT_PORT_KERNEL_CONFIG,
 };

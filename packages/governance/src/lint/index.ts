@@ -145,4 +145,5 @@ export { checkLifecycleBoundaries } from './placement/lifecycleEnvCheck.ts';
 export { discoverPlacementPackages, findOwningPlacementPackage, isExemptPlacementPath } from './placement/packageDiscovery.ts';
 export { runPlacementChecks } from './placement/placementRunner.ts';
 export { checkSkillDomainAffinity } from './placement/skillDomainAffinityCheck.ts';
+export { checkPortKernel } from './portKernel/portKernelCheck.ts'; export type { LintPortKernelConfig, PortKernelCheckResult, PortKernelMode, ResolvedLintPortKernelConfig } from './portKernel/types.ts';
 export type { PlacementCheckResult, PlacementPackageContext } from './placement/types.ts';

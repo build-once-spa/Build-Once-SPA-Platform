@@ -9,6 +9,7 @@ import type { ResolvedLintAtomicHydrationConfig } from '#lint/atomicHydration/ty
 import type { ResolvedLintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts';
 import type { ResolvedLintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
 import type { ResolvedLintUxFloorConfig } from '#lint/uxFloor/types.ts';
+import type { ResolvedLintPortKernelConfig } from '#lint/portKernel/types.ts';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
@@ -52,6 +53,7 @@ export interface ResolvedGovernanceConfig {
     readonly totalCoupledRegistries: ResolvedLintTotalCoupledRegistriesConfig;
     readonly prodBundlePurity: ResolvedLintProdBundlePurityConfig;
     readonly uxFloor: ResolvedLintUxFloorConfig;
+    readonly portKernel: ResolvedLintPortKernelConfig;
   };
   readonly coverage: {
     readonly minLines: number;

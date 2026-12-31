@@ -4,6 +4,7 @@ import type { LintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
 import type { LintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts';
 import type { LintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
 import type { LintUxFloorConfig } from '#lint/uxFloor/types.ts';
+import type { LintPortKernelConfig } from '#lint/portKernel/types.ts';
 import type { LintFunctionsConfig, LintPlacementConfig, LintPlacementPackageMetadata, LintSiblingPathsConfig, LintStrictHygieneConfig } from '../types/lintPolicy.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
@@ -144,6 +145,5 @@ export const mergeTotalCoupledRegistriesConfig = (base: ResolvedGovernanceConfig
 export const mergeProdBundlePurityConfig = (base: ResolvedGovernanceConfig['lint']['prodBundlePurity'], override?: LintProdBundlePurityConfig): ResolvedGovernanceConfig['lint']['prodBundlePurity'] =>
   override ? { mode: override.mode ?? base.mode, allowMockImports: dedupeStrings(base.allowMockImports, override.allowMockImports), forbiddenPackages: dedupeStrings(base.forbiddenPackages, override.forbiddenPackages) } : base;
 
-/** Merges `uxFloor` static CSS/template overrides (`warn` default, `enforce` ratchet). */
-export const mergeUxFloorConfig = (base: ResolvedGovernanceConfig['lint']['uxFloor'], override?: LintUxFloorConfig): ResolvedGovernanceConfig['lint']['uxFloor'] =>
-  override ? { mode: override.mode ?? base.mode, minBaseFontSizePx: override.minBaseFontSizePx ?? base.minBaseFontSizePx } : base;
+/** Merges `uxFloor` static CSS/template overrides. */ export const mergeUxFloorConfig = (base: ResolvedGovernanceConfig['lint']['uxFloor'], override?: LintUxFloorConfig): ResolvedGovernanceConfig['lint']['uxFloor'] => (override ? { mode: override.mode ?? base.mode, minBaseFontSizePx: override.minBaseFontSizePx ?? base.minBaseFontSizePx } : base);
+/** Merges `portKernel` overrides. */ export const mergePortKernelConfig = (base: ResolvedGovernanceConfig['lint']['portKernel'], override?: LintPortKernelConfig): ResolvedGovernanceConfig['lint']['portKernel'] => (override ? { mode: override.mode ?? base.mode } : base);
