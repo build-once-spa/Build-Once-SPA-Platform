@@ -150,7 +150,7 @@ flowchart TD
     CI["Problems 3 & 4: @build-once-spa/deploy-cli (check-quality, build once, stamp version.json, split-cache S3 deploy)"]
 
     subgraph AWS["Problems 2 & 3: @build-once-spa/cdk-spa-preview (Private Versioned S3 OAC + CloudFront JS 2.0)"]
-        S3["S3 Mounts: /previews/pr-N/ (14d lifecycle) | /releases/tag/ (1yr immutable) | / (root)"]
+        S3["S3 Mounts: /previews/pr-N/ (14d lifecycle), /releases/tag/ (1yr immutable), / (root)"]
         EDGE["CloudFront Function: Preview Access Gate (403/302) -> Canary Split (0-100%) -> Subpath SPA Rewrite"]
         S3 --> EDGE
     end

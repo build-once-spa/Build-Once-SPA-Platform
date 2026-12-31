@@ -1,6 +1,7 @@
 import { ORPHAN_DEFERRED_AST_RULE_KEY } from '#config/defaults/orphanDeferredRuleDefaults.ts';
 import { STALE_BASE_CLI_COMMAND, STALE_BASE_VALIDATOR_ID } from '#config/defaults/staleBaseCliDefaults.ts';
 import type { DeterministicValidatorCategory, DeterministicValidatorEntry } from './types.ts';
+import { GOVERNANCE_GUARD_VALIDATORS } from './validatorInventoryGovernance.ts';
 
 /** Canonical inventory of deterministic validators consolidated in `@build-once-spa/*` (`#222`). */
 export const DETERMINISTIC_VALIDATORS_INVENTORY: readonly DeterministicValidatorEntry[] = [
@@ -128,6 +129,7 @@ export const DETERMINISTIC_VALIDATORS_INVENTORY: readonly DeterministicValidator
     deterministic: true,
     description: 'Verifies live origin version.json commit SHA parity and HTML freshness headers.',
   },
+  ...GOVERNANCE_GUARD_VALIDATORS,
 ];
 
 /** Returns consolidated deterministic validators, optionally filtered by category. */
