@@ -7,6 +7,7 @@ import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/constant
 import { evaluateContextProfile } from '../profiles/contextProfiles.ts';
 import { measureL0Bytes } from './contextProfileHelper.ts';
 import { handleHandoffVerifyEcho } from './helpers/handoffEchoAction.ts';
+import { handleHandoffCheckAction, handleHandoffCheckpointAction } from './handlers/handoffLedgerCliAction.ts';
 import { parseDataClassification, parseRoleTier } from './helpers/routeInputParsers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
@@ -19,8 +20,12 @@ const usageErr = (message: string): AgenticCliResponse => {
   return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
 };
 
-/** Handles `build-once-agentic handoff --to <tool> [flags]` (`#60`, `RFC-006 §2.4`). */
+/** Handles `build-once-agentic handoff <check|checkpoint|--to ...>` (`#60`, `#650`, `RFC-006`). */
 export const handleAgenticHandoff = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
+  const sub = event.args?.[0];
+  if (sub === 'check') return handleHandoffCheckAction(event);
+  if (sub === 'checkpoint') return handleHandoffCheckpointAction(event);
+
   const verifyEcho = getFlag(event.flags, 'verify-echo');
   const expectedDigest = getFlag(event.flags, 'expected-digest');
   const json = Boolean(event.flags['json']);

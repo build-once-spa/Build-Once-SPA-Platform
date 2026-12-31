@@ -1,5 +1,5 @@
-import type { AgenticTaskClass } from '../profiles/types.ts';
-import type { AgentRoleTier, AgentTargetSpec, DataClassification } from '../router/types.ts';
+import type { AgenticTaskClass } from '#agentic/profiles/types';
+import type { AgentRoleTier, AgentTargetSpec, DataClassification } from '#agentic/router/types';
 
 /** Union of supported destination coding harness aliases. */
 export type HandoffToolAlias =

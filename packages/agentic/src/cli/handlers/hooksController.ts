@@ -87,6 +87,17 @@ export const handleAgenticHooks = async (event: AgenticCliEvent): Promise<Agenti
   const stagedRaw = getFlag(event.flags, 'staged-files');
   const commitMessage = getFlag(event.flags, 'commit-msg');
 
+  const handoffPath = getFlag(event.flags, 'handoff') ?? getFlag(event.flags, 'file');
+  const maxLagMinutes = parseNonNegFlag(event.flags, 'max-lag-minutes');
+  const strict = Boolean(event.flags['strict']);
+  const handoffLedger = handoffPath !== undefined || maxLagMinutes !== undefined || strict
+    ? {
+      ...(handoffPath === undefined ? {} : { handoffPath }),
+      ...(maxLagMinutes === undefined ? {} : { maxLagMinutes }),
+      ...(strict ? { strict: true } : {}),
+    }
+    : undefined;
+
   try {
     const counters = parseCountersOverride(event.flags);
     const report = await runAgenticHook({
@@ -97,6 +108,7 @@ export const handleAgenticHooks = async (event: AgenticCliEvent): Promise<Agenti
       ...(statePath === undefined ? {} : { statePath }),
       ...(stagedRaw === undefined ? {} : { stagedFiles: stagedRaw.split(',').map((s) => s.trim()).filter(Boolean) }),
       ...(commitMessage === undefined ? {} : { commitMessage }),
+      ...(handoffLedger === undefined ? {} : { handoffLedger }),
     });
 
     const rawText = json ? undefined : formatHookReport(report, compact);

@@ -38,8 +38,11 @@ export { AGENTIC_BASE_CONTEXT_DIR, AGENTIC_BASE_RULES_REGISTRY_PATH, resolveAgen
 export { DEFAULT_SPEC_MAX_BYTES, DEFAULT_SPEC_MAX_LINES, auditSpecVsReferenceBudgets, formatSpecBudgetReport, type SpecBudgetAuditReport, type SpecBudgetFileEntry } from './context/specBudgetAudit.ts';
 export type { AiContextBundleConfig, AiContextConfig, AiContextCoverageConfig, AiContextDuplicatesConfig, AiContextHooksConfig, AiContextInstallConfig, AiContextSettings, CompactHandoffResult, CompileBaseContextOptions, CompileBaseContextResult, ContextAgentHookTargetConfig, ContextBundleSectionConfig, ContextCoverageArchiveConfig, ContextCoverageProvenanceConfig, ContextCoverageTasksConfig, ContextDuplicateIgnorePair, ContextGitHooksConfig, ContextRuleRecord, ContextRuleScope, ContextRuleTier, GovernanceConfig, ResolvedAiContextInstallConfig, ResolvedWorkLogConfig, RfcManifestInput, RfcManifestRuleInput, ContextBundleEntry, ContextBundleErrorCode, ContextBundleResult, ContextBundleSettings, ContextBundleWriteResult, ContextCoverageReport, ContextCoverageSettings, ContextDuplicateItem, ContextDuplicatePair, ContextDuplicateReport, ContextDuplicatesSettings, ContextFinding, ContextFindingCode, ContextFindingSeverity, ContextHarnessInstallTarget, ContextHooksOptions, ContextHooksReport, ContextHooksSettings, ContextInstallApplyResult, ContextInstallDirectorySpec, ContextInstallDrift, ContextInstallDriftKind, ContextInstallFileSpec, ContextInstallPlan, ContextInstallPointerSpec, ContextInstallReport, ContextInstallRoots, ContextModule, ContextReport, ContextRuleRegistry, ContextRuleRegistryEvaluation, ContextRuleRegistrySource, ContextRuleResolveOutcome, ContextRuleResolveRequest, ContextSources, EnvironmentFact, HandoffProbe, LoadedContextSources, ManifestLoader, RenderedTarget, RfcPin, HandoffArtifactCheckSummary, HandoffArtifactGateOptions, HandoffArtifactGateResult, HandoffArtifactRequirement, HandoffGateFinding } from './context/types.ts';
 export { buildMultiToolHandoff, computeContextEchoDigest, verifyContextEcho } from './handoff/multiToolHandoff.ts';
+export { DEFAULT_MAX_LAG_MINUTES, checkHandoffLedger, resolveSiblingPdfPath } from './handoff/handoffLedgerCheck.ts';
+export { renderCheckpointBlock, runHandoffCheckpoint, updateHandoffMarkdown } from './handoff/handoffCheckpoint.ts';
+export type { HandoffCheckFinding, HandoffCheckInput, HandoffCheckReport, HandoffCheckpointInput, HandoffCheckpointResult, HandoffLedgerProbe, WorktreeEntry } from './handoff/types/ledger.ts';
 export { HANDOFF_TOOL_ALIASES, HANDOFF_TOOL_SPECS, isHandoffToolAlias } from './handoff/toolSpecs.ts';
-export type { BlockedHandoffResult, ContextEchoVerification, GeneratedHandoffResult, HandoffToolAlias, HandoffToolDescriptor, MultiToolHandoffInput, MultiToolHandoffResult } from './handoff/types.ts';
+export type { BlockedHandoffResult, ContextEchoVerification, GeneratedHandoffResult, HandoffToolAlias, HandoffToolDescriptor, MultiToolHandoffInput, MultiToolHandoffResult } from './handoff/types/multiTool.ts';
 export { BUILTIN_HARNESS_DESCRIPTORS, DEFAULT_HARNESS_CONFIG_REGISTRY, createHarnessConfigAdapter, createHarnessConfigRegistry } from './harnessConfig/adapters.ts';
 export { ensureHighVerbosity } from './harnessConfig/ensureVerbosity.ts';
 export { flattenConfigKeys, isPlainJsonRecord, parseDotPath, readDotPath, writeDotPath } from './harnessConfig/jsonDotPath.ts';
@@ -49,23 +52,11 @@ export { PROTECTED_HARNESS_SETTINGS_SUFFIXES, ProtectedHarnessSettingsError, ass
 export type { EnsureVerbosityResult, HarnessConfigActor, HarnessConfigAdapter, HarnessConfigOptions, HarnessConfigReadResult, HarnessConfigRegistry, HarnessConfigWriteResult, HarnessDescriptor, HarnessId, HarnessSettingPath, MinedHarnessSetting, VerbosityLevel } from './harnessConfig/types.ts';
 export { CHECKPOINT_GATE_MARKERS, evaluateCheckpointGate, evaluateCheckpointGatePayload, hasCheckpointMarkerTriplet, type CheckpointGateCode, type CheckpointGateDecision, type CheckpointGateInput, type CheckpointGateResult, type CheckpointMarkerLabel } from './hooks/checkpointGate.ts';
 export { AGENTIC_HOOK_KINDS, isAgenticHookKind, runAgenticHook } from './hooks/hookRunner.ts';
-export {
-  DEFAULT_PRE_TOOL_USE_REGISTRY,
-  createPreToolUseHarnessAdapter,
-  createPreToolUseHarnessRegistry,
-} from './hooks/preToolUse/adapters.ts';
+export { evaluateHandoffStopHook, formatHandoffStopHookDecision, runHandoffLedgerHookDimension, type HandoffStopHookDecision } from './hooks/handoffStopHook.ts';
+export { DEFAULT_PRE_TOOL_USE_REGISTRY, createPreToolUseHarnessAdapter, createPreToolUseHarnessRegistry } from './hooks/preToolUse/adapters.ts';
 export { evaluatePreToolUse } from './hooks/preToolUse/engine.ts';
-export {
-  DEFAULT_PRE_TOOL_USE_RULES,
-  checkpointGateRule,
-  protectedPathRule,
-} from './hooks/preToolUse/guardRules.ts';
-export {
-  HUMAN_ONLY_LABELS,
-  humanOnlyLabelsRule,
-  prepushAndPrGateRule,
-  zone1ApprovalGateRule,
-} from './hooks/preToolUse/policyRules.ts';
+export { DEFAULT_PRE_TOOL_USE_RULES, checkpointGateRule, protectedPathRule } from './hooks/preToolUse/guardRules.ts';
+export { HUMAN_ONLY_LABELS, humanOnlyLabelsRule, prepushAndPrGateRule, zone1ApprovalGateRule } from './hooks/preToolUse/policyRules.ts';
 export type {
   PreToolUseDecision,
   PreToolUseDecisionStatus,

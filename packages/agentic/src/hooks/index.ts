@@ -11,6 +11,12 @@ export {
 } from './checkpointGate.ts';
 export { AGENTIC_HOOK_KINDS, isAgenticHookKind, runAgenticHook } from './hookRunner.ts';
 export {
+  evaluateHandoffStopHook,
+  formatHandoffStopHookDecision,
+  runHandoffLedgerHookDimension,
+  type HandoffStopHookDecision,
+} from './handoffStopHook.ts';
+export {
   DEFAULT_PRE_TOOL_USE_REGISTRY,
   createPreToolUseHarnessAdapter,
   createPreToolUseHarnessRegistry,

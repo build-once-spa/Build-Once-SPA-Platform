@@ -1,5 +1,5 @@
 import { computeContextEchoDigest } from '../handoff/multiToolHandoff.ts';
-import type { HandoffToolAlias } from '../handoff/types.ts';
+import type { HandoffToolAlias } from '../handoff/types/multiTool.ts';
 import { redactText } from '../skills/miner/minerRedactor.ts';
 import type { DataClassification } from '../router/types.ts';
 import type { ResolvedSubagentSpec, SubagentHarnessId } from './types/config.ts';

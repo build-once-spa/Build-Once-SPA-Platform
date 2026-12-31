@@ -3,6 +3,7 @@ import path from 'node:path';
 import { loadBudgetState, resolveBudgetStatePath } from '../budget/budgetState.ts';
 import { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from '../budget/circuitBreaker.ts';
 import type { CircuitBreakerResult, EfficiencyCounters } from '../budget/types.ts';
+import { evaluateHandoffHookDimensionIfApplicable } from './handoffStopHook.ts';
 import type {
   AgenticHookKind,
   AgenticHookReport,
@@ -15,7 +16,7 @@ import type {
 } from './types.ts';
 
 /** Canonical hook lifecycle stages supported by `runAgenticHook`. */
-export const AGENTIC_HOOK_KINDS: readonly AgenticHookKind[] = ['pre-commit', 'pre-push', 'pre-tool', 'pr-check'];
+export const AGENTIC_HOOK_KINDS: readonly AgenticHookKind[] = ['pre-commit', 'pre-push', 'pre-tool', 'pr-check', 'stop'];
 
 const SECRET_RE = /(?:gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{16,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/;
 const WORKSTATION_PATH_RE = /(?:^|[\s"'(=])\/(?:Users|home)\/[A-Za-z0-9._-]+/;
@@ -116,7 +117,7 @@ export const runAgenticHook = async (input: RunAgenticHookInput): Promise<Agenti
 
   const dimensions: HookDimensionResult[] = [];
   let circuitBreaker: CircuitBreakerResult | undefined;
-  if (input.kind !== 'pre-tool') {
+  if (input.kind !== 'pre-tool' && input.kind !== 'stop') {
     dimensions.push(await (input.runners?.secretPrivacyScan ?? defaultSecretPrivacyScan)(ctx));
     dimensions.push(await (input.runners?.stagedLintCheck ?? defaultStagedLintCheck)(ctx));
 
@@ -124,6 +125,14 @@ export const runAgenticHook = async (input: RunAgenticHookInput): Promise<Agenti
       dimensions.push(await (input.runners?.attributionCheck ?? defaultAttributionCheck)(ctx));
     }
   }
+
+  const handoffDim = await evaluateHandoffHookDimensionIfApplicable(
+    input.kind,
+    input.rootDir,
+    input.handoffLedger,
+    input.runners?.handoffLedgerCheck,
+  );
+  if (handoffDim) dimensions.push(handoffDim);
 
   if (input.kind === 'pre-tool' || input.kind === 'pr-check') {
     const cb = runCircuitBreakerDimension(input);

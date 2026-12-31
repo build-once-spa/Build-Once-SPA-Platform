@@ -1,10 +1,11 @@
 import type { BudgetWindowExtension, CircuitBreakerResult, EfficiencyBudget, EfficiencyCounters } from '../budget/types.ts';
+import type { HandoffCheckInput } from '../handoff/types/ledger.ts';
 
-/** Supported hook lifecycle stages for `runAgenticHook` (`#394`). */
-export type AgenticHookKind = 'pre-commit' | 'pre-push' | 'pre-tool' | 'pr-check';
+/** Supported hook lifecycle stages for `runAgenticHook` (`#394`, `#650`). */
+export type AgenticHookKind = 'pre-commit' | 'pre-push' | 'pre-tool' | 'pr-check' | 'stop';
 
 /** Structured check dimensions composed by the agentic hook runner. */
-export type HookDimensionId = 'circuit-breaker' | 'privacy-scan' | 'staged-lint' | 'attribution';
+export type HookDimensionId = 'circuit-breaker' | 'privacy-scan' | 'staged-lint' | 'attribution' | 'handoff-ledger';
 
 /** Severity level attached to an individual hook finding. */
 export type HookFindingSeverity = 'info' | 'warn' | 'error';
@@ -46,6 +47,7 @@ export interface HookRunners {
   readonly secretPrivacyScan?: HookDimensionRunner;
   readonly stagedLintCheck?: HookDimensionRunner;
   readonly attributionCheck?: HookDimensionRunner;
+  readonly handoffLedgerCheck?: HookDimensionRunner;
 }
 
 /** Input accepted by `runAgenticHook`. */
@@ -60,6 +62,7 @@ export interface RunAgenticHookInput {
   readonly stagedFiles?: readonly string[];
   readonly diffText?: string;
   readonly commitMessage?: string;
+  readonly handoffLedger?: Omit<HandoffCheckInput, 'rootDir'>;
   readonly runners?: HookRunners;
 }
 
