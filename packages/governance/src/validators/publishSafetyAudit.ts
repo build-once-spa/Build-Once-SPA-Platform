@@ -2,6 +2,14 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { PublishSafetyAuditOptions, PublishSafetyAuditReport, PublishSafetyFinding } from './types.ts';
+import {
+  FORBIDDEN_OUTREACH_FILENAMES,
+  FORBIDDEN_PROMO_CONTENT_PATTERNS,
+  isForbiddenOutreachFilename,
+  matchForbiddenPromoContent,
+} from './publishSafetyAuditOutreach.ts';
+
+export { FORBIDDEN_OUTREACH_FILENAMES, FORBIDDEN_PROMO_CONTENT_PATTERNS };
 
 const DEFAULT_SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'dist-docs', 'dist-legacy', 'coverage', 'cdk.out', 'build']);
 const BINARY_EXT_RE = /\.(?:png|jpe?g|webp|gif|ico|woff2?|ttf|eot|pdf|zip|gz|mp4|webm|wasm)$/i;
@@ -64,6 +72,17 @@ const scanFileContent = (
         findings.push({ file: relPath, line: i + 1, category: 'forbidden-term', severity: 'error', message: `Configured forbidden term "${term}" detected.` });
       }
     }
+
+    const promoMatch = matchForbiddenPromoContent(line);
+    if (promoMatch) {
+      findings.push({
+        file: relPath,
+        line: i + 1,
+        category: 'forbidden-term',
+        severity: 'error',
+        message: `Forbidden promotional/outreach content "${promoMatch}" detected.`,
+      });
+    }
   }
 };
 
@@ -88,7 +107,7 @@ export const runPublishSafetyAudit = (options: PublishSafetyAuditOptions): Publi
     if (relPath.split('/').some((seg) => skipDirs.has(seg))) continue;
     filesScanned += 1;
 
-    if (FORBIDDEN_FILE_RE.test(relPath)) {
+    if (FORBIDDEN_FILE_RE.test(relPath) || isForbiddenOutreachFilename(relPath)) {
       findings.push({ file: relPath, category: 'forbidden-file', severity: 'error', message: `Forbidden tracked/sensitive file "${relPath}" must not be published.` });
       continue;
     }
