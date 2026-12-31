@@ -3,10 +3,9 @@ import type {
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
 } from '../types/lintPolicy.ts';
 import type { ResolvedLintInvariantsV262Config } from '#lint/v262/types.ts';
-import type { ResolvedLintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
-import type { ResolvedLintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
+import type { ResolvedLintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts'; import type { ResolvedLintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
 import type { ResolvedLintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts';
-import type { ResolvedLintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
+import type { ResolvedLintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts'; import type { ResolvedLintClosedWorldEnumsConfig } from '#lint/closedWorldEnums/types.ts';
 import type { ResolvedLintUxFloorConfig } from '#lint/uxFloor/types.ts';
 import type { ResolvedLintPortKernelConfig } from '#lint/portKernel/types.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
@@ -120,6 +119,7 @@ export const DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG: ResolvedLintZeroDepShared
 export const DEFAULT_ATOMIC_HYDRATION_CONFIG: ResolvedLintAtomicHydrationConfig = { mode: 'warn' };
 
 /** Default `totalCoupledRegistries` policy (`warn` default). */ export const DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG: ResolvedLintTotalCoupledRegistriesConfig = { mode: 'warn' };
+/** Default `closedWorldEnums` policy (`warn` default). */ export const DEFAULT_CLOSED_WORLD_ENUMS_CONFIG: ResolvedLintClosedWorldEnumsConfig = { mode: 'warn' };
 /** Default `prodBundlePurity` policy (`warn` default). */ export const DEFAULT_PROD_BUNDLE_PURITY_CONFIG: ResolvedLintProdBundlePurityConfig = { mode: 'warn', allowMockImports: [], forbiddenPackages: [] };
 /** Default `uxFloor` static CSS/template policy (`warn` default). */ export const DEFAULT_UX_FLOOR_CONFIG: ResolvedLintUxFloorConfig = { mode: 'warn', minBaseFontSizePx: 16 };
 /** Default `portKernel` AST policy (`warn` default). */ export const DEFAULT_PORT_KERNEL_CONFIG: ResolvedLintPortKernelConfig = { mode: 'warn' };
@@ -136,5 +136,6 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   placement: DEFAULT_PLACEMENT_CONFIG, structure: DEFAULT_STRUCTURE_CONFIG,
   invariants: DEFAULT_INVARIANTS_V262_CONFIG, zeroDepSharedContracts: DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
   atomicHydrationAndRouteCommit: DEFAULT_ATOMIC_HYDRATION_CONFIG, totalCoupledRegistries: DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG,
+  closedWorldEnums: DEFAULT_CLOSED_WORLD_ENUMS_CONFIG,
   prodBundlePurity: DEFAULT_PROD_BUNDLE_PURITY_CONFIG, uxFloor: DEFAULT_UX_FLOOR_CONFIG, portKernel: DEFAULT_PORT_KERNEL_CONFIG,
 };
