@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import os from 'node:os';
 import { describe, it } from 'node:test';
 
 import {
@@ -142,6 +143,7 @@ See https://github.com/org/repo/pull/57 and https://gist.githubusercontent.com/o
 `;
     const nonClientReport = evaluateChangeset(
       {
+        rootDir: os.tmpdir(),
         title: 'feat(governance): add rule',
         body: minimalBody,
         changedFiles: [

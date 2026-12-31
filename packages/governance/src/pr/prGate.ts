@@ -7,7 +7,8 @@ import type {
 import { DEFAULT_PR_POLICY } from '../config/defaults/changesetDefaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { validateOperationalChecklist } from './operationalChecklist.ts';
-import { detectEscapedNewlinesInPrBody } from './escapedNewlineCheck.ts';
+import { checkChangesetPresence } from './changesetPresenceCheck.ts';
+import { detectEscapedNewlinesInPrBody } from './escapedNewline/escapedNewlineCheck.ts';
 import { validatePrTemplateContent } from './prContract.ts';
 import { checkChangedFiles, checkConventionalTitle } from './prDiffChecks.ts';
 import { evaluatePreviewTesting } from './previewTestingCheck.ts';
@@ -91,6 +92,15 @@ export const evaluateChangeset = (
   findings.push(...evaluatePreviewTesting({ body: input.body, ...(input.author === undefined ? {} : { author: input.author }), ...(input.labels === undefined ? {} : { labels: input.labels }), changedPaths }, policy.previewTesting));
   findings.push(...validateOperationalChecklist(input.body, changedPaths, policy.operationalChecklist).findings);
   findings.push(...detectWorkflowRulesetParityWarnings(changedFiles));
+
+  findings.push(
+    ...checkChangesetPresence({
+      rootDir: input.rootDir ?? process.cwd(),
+      changedFiles,
+      ...(input.labels === undefined ? {} : { labels: input.labels }),
+      ...(input.headBranch === undefined ? {} : { headBranch: input.headBranch }),
+    }),
+  );
 
   const staleBaseFinding = evaluateStaleBaseBranch(input.baseFreshness, policy.staleBaseBranch);
   if (staleBaseFinding) findings.push(staleBaseFinding);

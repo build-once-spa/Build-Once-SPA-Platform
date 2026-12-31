@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, it } from 'node:test';
 import { createChangeSubmissionPort } from '../changeSubmissionPort.ts';
 
@@ -18,14 +21,20 @@ const VALID_BODY = [
 
 describe('ChangeSubmissionPort', () => {
   it('allows a valid conventional changeset with ticket ref, sections, and checklist', async () => {
-    const port = createChangeSubmissionPort();
-    const res = await port.validateSubmission({
-      title: 'feat(governance): add pre-submit gate',
-      body: VALID_BODY,
-      changedFiles: [{ path: 'packages/governance/src/index.ts', additions: 10, deletions: 2 }],
-    });
-    assert.equal(res.ok, true);
-    assert.deepEqual(res.errors, []);
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'csp-'));
+    try {
+      const port = createChangeSubmissionPort();
+      const res = await port.validateSubmission({
+        rootDir: tmpDir,
+        title: 'feat(governance): add pre-submit gate',
+        body: VALID_BODY,
+        changedFiles: [{ path: 'packages/governance/src/index.ts', additions: 10, deletions: 2 }],
+      });
+      assert.equal(res.ok, true);
+      assert.deepEqual(res.errors, []);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 
   it('denies missing ticket ref, non-conventional title, missing checklist, and oversized diff', async () => {

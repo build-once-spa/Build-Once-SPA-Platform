@@ -56,6 +56,7 @@ export interface ChangesetInput {
   /** @deprecated Use `linkedTicketRefs` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */
   readonly linkedIssueRefs?: readonly string[];
   readonly changedFiles?: readonly ChangesetFileDiff[];
+  readonly rootDir?: string;
   readonly provider?: ChangesetProviderKind;
   readonly url?: string;
   readonly baseFreshness?: StaleBaseBranchMetrics;
@@ -81,6 +82,7 @@ export type ChangesetFindingCode =
   | 'CONDITIONAL_BODY_SECTION_ERROR'
   | 'WORKFLOW_RULESET_PARITY_WARN'
   | 'ESCAPED_NEWLINE_IN_PR_BODY'
+  | 'MISSING_CHANGESET_FILE'
   | typeof STALE_BASE_FINDING_CODE;
 
 /** Individual check violation or warning emitted by `evaluateChangeset`. */

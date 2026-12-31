@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import os from 'node:os';
 import { describe, it } from 'node:test';
 import { DEFAULT_PR_POLICY } from '#config/defaults/changesetDefaults.ts';
 import { evaluateChangeset } from '../prGate.ts';
@@ -17,6 +18,7 @@ describe('evaluateChangeset', () => {
     ].join('\n\n');
 
     const report = evaluateChangeset({
+      rootDir: os.tmpdir(),
       title: 'feat(core): support clean gate',
       body,
       changedFiles: [{ path: 'packages/governance/src/a.ts', additions: 5, deletions: 1 }],
