@@ -3,6 +3,7 @@ import path from 'node:path';
 import { runRfcLint } from '#lint/rfcLint.ts';
 import { evaluatePolyglotAndSarifFindings } from '#polyglot/scoreBridge.ts';
 import { resolveTargetSpec } from '#polyglot/targetMatrix.ts';
+import { applyWaiversToScoreFindings } from '#waivers/waiverScoreBridge.ts';
 import { loadRfcManifest } from '../rfcManifestLoader.ts';
 import {
   classifyAstViolation,
@@ -49,11 +50,7 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
   }
 
   if (astRuleMap.size > 0 && (options.allFiles || targetFiles.length > 0)) {
-    const lintReport = await runRfcLint({
-      rootDir: options.rootDir,
-      ...(options.skipDirs === undefined ? {} : { skipDirs: options.skipDirs }),
-      ...options.lintOptions,
-    });
+    const lintReport = await runRfcLint({ rootDir: options.rootDir, skipWaivers: true, ...(options.skipDirs === undefined ? {} : { skipDirs: options.skipDirs }), ...options.lintOptions });
 
     for (const violation of lintReport.violations) {
       const loc = parseViolationLocation(violation);
@@ -104,7 +101,10 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
   findings.push(...advisory.findings);
 
   const rulesById = new Map(manifest.rules.map((r) => [r.id, r]));
-  const enrichedFindings = await attachExampleRemediations(findings, rulesById, examplesCtx);
+  const enrichedRaw = await attachExampleRemediations(findings, rulesById, examplesCtx);
+  const waiverApplied = applyWaiversToScoreFindings({ rootDir: options.rootDir, ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }), ...(options.now === undefined ? {} : { now: options.now }), findings: enrichedRaw, rulesById });
+
+  const enrichedFindings = waiverApplied.findings;
   const totalPenalty = computeDeterministicPenalty(enrichedFindings, rulesById);
   const score = Math.max(0, 100 - totalPenalty);
 
@@ -114,12 +114,15 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
 
   let status: RfcScoreStatus = 'pass';
   let ok = true;
-  if (warnOnly) {
-    status = findings.length > 0 ? 'warn' : 'pass';
+  if (!waiverApplied.ok) {
+    status = 'fail';
+    ok = false;
+  } else if (warnOnly) {
+    status = enrichedFindings.length > 0 ? 'warn' : 'pass';
   } else if ((failOnMust && mustFindings > 0) || score < failUnder) {
     status = 'fail';
     ok = false;
-  } else if (score < warnUnder || findings.length > 0) {
+  } else if (score < warnUnder || enrichedFindings.length > 0) {
     status = 'warn';
   }
 
@@ -135,6 +138,7 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
     filesEvaluated: targetFiles.length, mechanicalRulesTotal, semanticRulesTotal,
     mustFindings, shouldFindings, advisoryFindings,
     ...(advisory.note === undefined ? {} : { advisoryNote: advisory.note }),
+    ...(waiverApplied.waiverTelemetry === undefined ? {} : { waiverTelemetry: waiverApplied.waiverTelemetry }),
     breakdown: buildRfcBreakdown(manifest.rules, enrichedFindings), findings: enrichedFindings,
   };
 

@@ -16,6 +16,7 @@ import { handleAuditRules } from '../governance/auditRules/auditRulesController.
 import { handleCheckDocBudget, handleRepoCommand } from '../governance/repoController.ts';
 import { handleRfcRules } from '../governance/rfcRulesController.ts';
 import { handleRfcScore } from '../governance/rfcScoreController.ts';
+import { handleWaiversCommand } from '../governance/waivers/waiversController.ts';
 import { handleRunParallel } from '../governance/runParallelController.ts';
 import { createVerifyAndGateHandlers } from '../governance/gate/verifyAndGateController.ts';
 import { handleWorkspaceCommand } from '../governance/workspace/workspaceController.ts';
@@ -47,6 +48,7 @@ export const buildGovernanceCommandHandlers = (
     'coverage-gate': handleCoverageGate,
     'rfc-score': handleRfcScore,
     'rfc-rules': handleRfcRules,
+    waivers: handleWaiversCommand,
     'check-quality': handleCheckQuality,
     'check-doc-budget': handleCheckDocBudget,
     repo: handleRepoCommand,
