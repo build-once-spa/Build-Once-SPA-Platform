@@ -27,4 +27,29 @@ describe('operationalChecklist', () => {
     const disabled = validateOperationalChecklist('', ['infra/iam.ts'], { enabled: false, mode: 'error' });
     assert.equal(disabled.ok, true);
   });
+
+  it('matches both deterministic-gate and safety-privacy wording for the safety floor item', () => {
+    const base = [
+      '## Operational Readiness Checklist',
+      '- [x] Rollback: revert PR cleanly',
+      '- [x] Backward compatibility: additive',
+      '- [x] Monitoring: post-merge smoke',
+    ];
+
+    const withDeterministic = validateOperationalChecklist(
+      [...base, '- [x] Deterministic gates and publish safety verified'].join('\n'),
+      ['README.md'],
+      { enabled: true, mode: 'error' },
+    );
+    assert.equal(withDeterministic.ok, true);
+    assert.deepEqual(withDeterministic.missingFloorIds, []);
+
+    const withPrivacy = validateOperationalChecklist(
+      [...base, '- [x] Safety & Privacy (`RFC-004`): zero secrets committed'].join('\n'),
+      ['README.md'],
+      { enabled: true, mode: 'error' },
+    );
+    assert.equal(withPrivacy.ok, true);
+    assert.deepEqual(withPrivacy.missingFloorIds, []);
+  });
 });
