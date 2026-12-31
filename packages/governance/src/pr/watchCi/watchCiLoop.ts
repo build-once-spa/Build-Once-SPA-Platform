@@ -1,6 +1,6 @@
 import { WATCH_CI_VERDICT } from './enums.ts';
 import { computeNextPollIntervalMs, evaluateWatchBatch } from './evaluateWatchBatch.ts';
-import { extractJobIdFromDetailsUrl } from './githubGraphqlTransport.ts';
+import { extractJobIdFromDetailsUrl } from './githubJobLogTransport.ts';
 import type {
   FailedJobLogSnippet,
   WatchCiPolicy,

@@ -1,20 +1,14 @@
 /** Canonical CLI subcommand name for the reactive multi-repo CI watcher. */
 export const WATCH_CI_CLI_COMMAND = 'watch-ci' as const;
 
-/** Default maximum watch duration in seconds before timing out. */
-export const DEFAULT_WATCH_TIMEOUT_SEC = 900 as const;
-
-/** Default initial polling interval in seconds. */
-export const DEFAULT_INITIAL_INTERVAL_SEC = 10 as const;
-
-/** Default maximum polling interval in seconds under adaptive backoff. */
-export const DEFAULT_MAX_INTERVAL_SEC = 45 as const;
-
-/** Default number of trailing log lines to fetch per failed job. */
-export const DEFAULT_LOG_TAIL_LINES = 40 as const;
-
-/** Default GitHub REST/GraphQL API base URL. */
-export const DEFAULT_WATCH_CI_API_BASE = 'https://api.github.com' as const;
+/** Default timing, log-tail, and API base settings for `watch-ci`. */
+export const WATCH_CI_DEFAULTS = /*#__PURE__*/ Object.freeze({
+  TIMEOUT_SEC: 900,
+  INITIAL_INTERVAL_SEC: 10,
+  MAX_INTERVAL_SEC: 45,
+  LOG_TAIL_LINES: 40,
+  API_BASE_URL: 'https://api.github.com',
+} as const);
 
 /** Closed-world CLI flag names accepted by `watch-ci`. */
 export const WATCH_CI_CLI_FLAG = /*#__PURE__*/ Object.freeze({

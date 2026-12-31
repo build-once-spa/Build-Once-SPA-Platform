@@ -1,11 +1,11 @@
-import { DEFAULT_WATCH_CI_API_BASE } from '#config/defaults/watchCiCliDefaults.ts';
+import { WATCH_CI_DEFAULTS } from '#config/defaults/watchCiCliDefaults.ts';
 import { CHECK_RUN_CONCLUSION, CHECK_RUN_STATUS, isCheckRunConclusion, isCheckRunStatus } from '#pr/ciCompleteness/checkRunEnums.ts';
 import type { CheckRunConclusion, CheckRunStatus, ObservedCheckRun } from '#pr/ciCompleteness/types.ts';
 import { PR_MERGEABLE_STATE, isPrMergeableState } from './enums.ts';
+import { fetchFailedJobLogTail } from './githubJobLogTransport.ts';
 import type { PrMergeableState, WatchCiRepoTarget, WatchCiTransport, WatchedPrSnapshot } from './types.ts';
 
 const USER_AGENT = 'build-once-spa-governance';
-const JOB_ID_PATTERNS: readonly RegExp[] = [/\/actions\/runs\/\d+\/job\/(\d+)/, /\/jobs\/(\d+)/];
 const PR_FIELDS_FRAGMENT = `fragment PrWatchFields on PullRequest {
   number title url headRefOid mergeable
   commits(last: 1) { nodes { commit { oid statusCheckRollup { contexts(first: 100) { nodes {
@@ -18,24 +18,13 @@ const PR_FIELDS_FRAGMENT = `fragment PrWatchFields on PullRequest {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const escapeGqlString = (value: string): string => JSON.stringify(value);
-
-/** Extracts a GitHub Actions job ID from a check-run `detailsUrl` when present. */
-export const extractJobIdFromDetailsUrl = (detailsUrl: string): string | undefined => {
-  for (const pattern of JOB_ID_PATTERNS) {
-    const match = pattern.exec(detailsUrl);
-    if (match?.[1]) return match[1];
-  }
-  return undefined;
-};
-
 /** Builds a single aliased GraphQL query covering all requested repositories/PRs. */
 export const buildBatchedWatchQuery = (targets: readonly WatchCiRepoTarget[]): string => {
   const fields = targets.map((target, index) => {
     const prSelection = target.prNumber !== undefined
       ? `pullRequest(number: ${target.prNumber}) { ...PrWatchFields }`
       : 'pullRequests(states: OPEN, first: 20) { nodes { ...PrWatchFields } }';
-    return `r${index}: repository(owner: ${escapeGqlString(target.owner)}, name: ${escapeGqlString(target.repo)}) { ${prSelection} }`;
+    return `r${index}: repository(owner: ${JSON.stringify(target.owner)}, name: ${JSON.stringify(target.repo)}) { ${prSelection} }`;
   });
   return `query { ${fields.join(' ')} }\n${PR_FIELDS_FRAGMENT}`;
 };
@@ -70,7 +59,6 @@ const parseContexts = (node: Record<string, unknown>, fallbackSha: string): Obse
   const runs: ObservedCheckRun[] = [];
   for (const ctx of contexts) {
     if (!isRecord(ctx)) continue;
-
     if (ctx['__typename'] === 'StatusContext') {
       const mapped = mapStatusContext(ctx, headSha);
       if (mapped) runs.push(mapped);
@@ -79,21 +67,13 @@ const parseContexts = (node: Record<string, unknown>, fallbackSha: string): Obse
 
     if (typeof ctx['name'] !== 'string') continue;
     const detailsUrl = typeof ctx['detailsUrl'] === 'string' ? ctx['detailsUrl'] : undefined;
-    runs.push({
-      name: ctx['name'],
-      headSha,
-      status: toStatus(ctx['status']),
-      conclusion: toConclusion(ctx['conclusion']),
-      ...(detailsUrl === undefined ? {} : { detailsUrl }),
-    });
+    runs.push({ name: ctx['name'], headSha, status: toStatus(ctx['status']), conclusion: toConclusion(ctx['conclusion']), ...(detailsUrl === undefined ? {} : { detailsUrl }) });
   }
   return runs;
 };
 
 const toPrSnapshot = (target: WatchCiRepoTarget, rawNode: unknown): WatchedPrSnapshot | null => {
-  if (!isRecord(rawNode) || typeof rawNode['number'] !== 'number' || typeof rawNode['headRefOid'] !== 'string') {
-    return null;
-  }
+  if (!isRecord(rawNode) || typeof rawNode['number'] !== 'number' || typeof rawNode['headRefOid'] !== 'string') return null;
   const mergeableRaw = typeof rawNode['mergeable'] === 'string' ? rawNode['mergeable'].toUpperCase() : '';
   const mergeable: PrMergeableState = isPrMergeableState(mergeableRaw) ? mergeableRaw : PR_MERGEABLE_STATE.UNKNOWN;
 
@@ -135,19 +115,20 @@ export const createGithubWatchCiTransport = (options: {
   readonly token?: string;
   readonly fetchImpl: typeof fetch;
 }): WatchCiTransport => {
-  const apiBase = (options.apiBase ?? DEFAULT_WATCH_CI_API_BASE).replace(/\/+$/, '');
-  const buildHeaders = (accept: string): Record<string, string> => ({
-    Accept: accept,
+  const apiBase = (options.apiBase ?? WATCH_CI_DEFAULTS.API_BASE_URL).replace(/\/+$/, '');
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    'Content-Type': 'application/json',
     'User-Agent': USER_AGENT,
     ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
-  });
+  };
 
   return {
     fetchOpenPrs: async (targets) => {
       if (targets.length === 0) return [];
       const res = await options.fetchImpl(`${apiBase}/graphql`, {
         method: 'POST',
-        headers: { ...buildHeaders('application/vnd.github+json'), 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ query: buildBatchedWatchQuery(targets) }),
         signal: AbortSignal.timeout(15_000),
       });
@@ -161,20 +142,7 @@ export const createGithubWatchCiTransport = (options: {
 
       return parseBatchedWatchResponse(json, targets);
     },
-    fetchFailedJobLog: async (owner, repo, jobId, tailLines) => {
-      try {
-        const res = await options.fetchImpl(`${apiBase}/repos/${owner}/${repo}/actions/jobs/${jobId}/logs`, {
-          method: 'GET',
-          headers: buildHeaders('application/vnd.github+json'),
-          signal: AbortSignal.timeout(15_000),
-        });
-        if (!res.ok) return [];
-        const lines = (await res.text()).split(/\r?\n/);
-        if (lines.at(-1) === '') lines.pop();
-        return tailLines > 0 ? lines.slice(-tailLines) : [];
-      } catch {
-        return [];
-      }
-    },
+    fetchFailedJobLog: (owner, repo, jobId, tailLines) =>
+      fetchFailedJobLogTail({ apiBase, owner, repo, jobId, tailLines, fetchImpl: options.fetchImpl, ...(options.token ? { token: options.token } : {}) }),
   };
 };

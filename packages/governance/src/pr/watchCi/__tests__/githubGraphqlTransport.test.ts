@@ -5,9 +5,9 @@ import { PR_MERGEABLE_STATE } from '../enums.ts';
 import {
   buildBatchedWatchQuery,
   createGithubWatchCiTransport,
-  extractJobIdFromDetailsUrl,
   parseBatchedWatchResponse,
 } from '../githubGraphqlTransport.ts';
+import { extractJobIdFromDetailsUrl } from '../githubJobLogTransport.ts';
 
 describe('pr/watchCi/githubGraphqlTransport', () => {
   it('builds a single aliased GraphQL query across multiple repositories', () => {

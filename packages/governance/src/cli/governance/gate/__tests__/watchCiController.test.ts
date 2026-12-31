@@ -4,7 +4,7 @@ import { createGovernanceServices } from '#cli/core/router.ts';
 import { WATCH_CI_CLI_COMMAND } from '#config/defaults/watchCiCliDefaults.ts';
 import { WATCH_CI_VERDICT } from '#pr/watchCi/enums.ts';
 import type { WatchCiReport } from '#pr/watchCi/types.ts';
-import { handleWatchCi } from '../gate/watchCiController.ts';
+import { handleWatchCi } from '../watchCiController.ts';
 
 const buildGraphqlResponse = (data: unknown): Response =>
   new Response(JSON.stringify({ data }), { status: 200, headers: { 'Content-Type': 'application/json' } });

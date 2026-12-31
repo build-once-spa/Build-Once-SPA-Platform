@@ -91,34 +91,25 @@ export type {
   ObservedCheckRun,
 } from './ciCompleteness/types.ts';
 export {
-  DEFAULT_INITIAL_INTERVAL_SEC,
-  DEFAULT_LOG_TAIL_LINES,
-  DEFAULT_MAX_INTERVAL_SEC,
-  DEFAULT_WATCH_CI_API_BASE,
-  DEFAULT_WATCH_TIMEOUT_SEC,
   WATCH_CI_CLI_COMMAND,
   WATCH_CI_CLI_FLAG,
+  WATCH_CI_DEFAULTS,
 } from '#config/defaults/watchCiCliDefaults.ts';
+export { PR_MERGEABLE_STATE, WATCH_CI_VERDICT, isPrMergeableState, isWatchCiVerdict } from './watchCi/enums.ts';
+export { computeNextPollIntervalMs, evaluateWatchBatch } from './watchCi/evaluateWatchBatch.ts';
+export type { EvaluateWatchBatchInput, EvaluateWatchBatchResult } from './watchCi/evaluateWatchBatch.ts';
+export { formatWatchCiReport } from './watchCi/formatWatchCiReport.ts';
 export {
-  PR_MERGEABLE_STATE,
-  WATCH_CI_VERDICT,
   buildBatchedWatchQuery,
-  computeNextPollIntervalMs,
   createGithubWatchCiTransport,
-  evaluateWatchBatch,
-  extractJobIdFromDetailsUrl,
-  formatWatchCiReport,
-  isPrMergeableState,
-  isWatchCiVerdict,
   parseBatchedWatchResponse,
-  runWatchCiLoop,
-} from './watchCi/index.ts';
+} from './watchCi/githubGraphqlTransport.ts';
+export { extractJobIdFromDetailsUrl, fetchFailedJobLogTail } from './watchCi/githubJobLogTransport.ts';
+export { runWatchCiLoop } from './watchCi/watchCiLoop.ts';
+export type { WatchCiLoopOptions } from './watchCi/watchCiLoop.ts';
 export type {
-  EvaluateWatchBatchInput,
-  EvaluateWatchBatchResult,
   FailedJobLogSnippet,
   PrMergeableState,
-  WatchCiLoopOptions,
   WatchCiPolicy,
   WatchCiPrResult,
   WatchCiReport,
@@ -126,5 +117,5 @@ export type {
   WatchCiTransport,
   WatchCiVerdict,
   WatchedPrSnapshot,
-} from './watchCi/index.ts';
+} from './watchCi/types.ts';
 export { detectWorkflowRulesetParityWarnings } from './workflowParityCheck.ts';
