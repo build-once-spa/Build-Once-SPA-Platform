@@ -1,3 +1,4 @@
+import { AUTHOR_RFC_SOURCE_CONFIG } from './authorOrgDefaults.ts';
 import { DEFAULT_DOC_BUDGET_CONFIG } from '#scaffolds/defaults.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 import { DEFAULT_CHANGESET_POLICY } from './changesetDefaults.ts';
@@ -6,14 +7,7 @@ import { DEFAULT_LINT_CONFIG } from './lintDefaults.ts';
 export { DEFAULT_DOC_BUDGET_CONFIG };
 
 /** Default injectable RFC manifest coordinates and GitHub Models advisory endpoint. */
-export const DEFAULT_RFC_SOURCE_CONFIG = {
-  repo: 'bbcawodu/engineering-rfcs',
-  ref: 'v2.45',
-  rawBaseUrl: 'https://raw.githubusercontent.com',
-  manifestPath: 'rules/rfc-manifest.json',
-  aiEndpoint: 'https://models.github.ai/inference/chat/completions',
-  aiModel: 'openai/gpt-4o-mini',
-} as const;
+export const DEFAULT_RFC_SOURCE_CONFIG = AUTHOR_RFC_SOURCE_CONFIG;
 
 const RFC_BLOB_ROOT = `https://github.com/${DEFAULT_RFC_SOURCE_CONFIG.repo}/blob`;
 

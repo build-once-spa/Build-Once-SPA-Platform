@@ -1,3 +1,4 @@
+import { AUTHOR_SIBLING_REPOS } from './authorOrgDefaults.ts';
 import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
@@ -31,23 +32,11 @@ export const DEFAULT_EMPTY_DIRS_CONFIG: ResolvedLintEmptyDirsConfig = {
   allowlist: [],
 };
 
-const DEFAULT_SIBLING_REPOS: readonly string[] = Object.freeze([
-  'build-once-spa-platform',
-  'Build-Once-SPA-Platform',
-  'shared-browser-client-components',
-  'best-media-software-system-ever',
-  'openclient-security-plane',
-  'engineering-rfcs',
-  'ComputerScienceGuide',
-  'ai-context',
-  'portfolio',
-]);
-
 /** Default sibling-path hygiene policy used by `DEFAULT_LINT_CONFIG`. */
 export const DEFAULT_SIBLING_PATHS_CONFIG: ResolvedLintSiblingPathsConfig = {
   enabled: true,
   mode: 'enforce',
-  siblingRepos: DEFAULT_SIBLING_REPOS,
+  siblingRepos: AUTHOR_SIBLING_REPOS,
   allowedFiles: [],
   excludeGlobs: [
     '**/CHANGELOG.md',

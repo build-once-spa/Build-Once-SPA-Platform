@@ -22,5 +22,19 @@ describe('GovernancePresetName <-> GOVERNANCE_PRESETS expansion parity', () => {
     assert.equal(brownfieldMerged.lint.placement.genericBuckets, false);
     assert.equal(brownfieldMerged.lint.structure.directoryLandingReadmes.mode, 'off');
     assert.equal(brownfieldMerged.lint.structure.spaSrcTopology.mode, 'off');
+
+    const orgMerged = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, GOVERNANCE_PRESETS['org-recommended']);
+    assert.equal(orgMerged.lint.functions.mode, 'off');
+    assert.equal(orgMerged.lint.placement.genericBuckets, false);
+    assert.equal(orgMerged.lint.structure.directoryLandingReadmes.mode, 'off');
+    assert.equal(orgMerged.lint.structure.spaSrcTopology.mode, 'off');
+
+    const authorMerged = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, GOVERNANCE_PRESETS['author-strict']);
+    assert.equal(authorMerged.lint.functions.mode, 'enforce');
+    assert.equal(authorMerged.lint.placement.genericBuckets, true);
+    assert.equal(authorMerged.lint.structure.directoryLandingReadmes.mode, 'enforce');
+    assert.equal(authorMerged.lint.structure.spaSrcTopology.mode, 'enforce');
+    assert.ok(authorMerged.lint.siblingPaths.siblingRepos.includes('build-once-spa-platform'));
+    assert.ok(authorMerged.prPolicy.visualEvidence.uiDependencyPatterns.includes('@openwebclient/*'));
   });
 });

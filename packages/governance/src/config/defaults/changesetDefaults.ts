@@ -1,3 +1,4 @@
+import { AUTHOR_UI_DEPENDENCY_PATTERNS } from './authorOrgDefaults.ts';
 import { STALE_BASE_MODE } from './staleBaseDefaults.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
@@ -42,13 +43,7 @@ export const DEFAULT_PREVIEW_EXCLUDE_GLOBS: readonly string[] = Object.freeze([
 
 /** Default changeset template, body section, conventional title, size budget, safety, and ticket-link policy. */
 export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy'] = {
-  templatePaths: [
-    '.github/PULL_REQUEST_TEMPLATE.md',
-    '.github/pull_request_template.md',
-    '.gitlab/merge_request_templates/Default.md',
-    '.gitlab/merge_request_templates/default.md',
-    'PULL_REQUEST_TEMPLATE.md',
-  ],
+  templatePaths: ['.github/PULL_REQUEST_TEMPLATE.md', '.github/pull_request_template.md', '.gitlab/merge_request_templates/Default.md', '.gitlab/merge_request_templates/default.md', 'PULL_REQUEST_TEMPLATE.md'],
   requiredTemplateSections: [
     'Linked Issue / Ticket',
     'Overview',
@@ -111,7 +106,7 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
     surfaces: [],
     sharedUiGlobs: [],
     dependencyManifestGlobs: ['**/package.json', '**/package-lock.json', '**/npm-shrinkwrap.json'],
-    uiDependencyPatterns: ['shared-browser-client-components', '@openwebclient/*'],
+    uiDependencyPatterns: AUTHOR_UI_DEPENDENCY_PATTERNS,
     uiWorkflowGlobs: [],
   },
   previewTesting: {
