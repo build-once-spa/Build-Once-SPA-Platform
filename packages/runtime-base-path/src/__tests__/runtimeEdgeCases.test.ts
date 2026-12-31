@@ -176,5 +176,31 @@ describe('runtime-base-path legacy global and edge-case behavior', () => {
         '/items',
       );
     });
+
+    it('should handle nested /pr-42/app/ subpaths, trailing-slash normalization, and manifest.webmanifest assets', () => {
+      assert.equal(normalizeBasePath('/pr-42/app/'), '/pr-42/app');
+      assert.equal(normalizeBasePath('pr-42/app///'), '/pr-42/app');
+
+      const nestedPatterns = [/^\/pr-\d+\/app/];
+      const basePath = resolveBasePath({
+        pathname: '/pr-42/app/settings/profile/',
+        mountPatterns: nestedPatterns,
+      });
+
+      assert.equal(basePath, '/pr-42/app');
+      assert.equal(stripBasePath('/pr-42/app/settings/profile/', '/pr-42/app/'), '/settings/profile');
+      assert.equal(
+        resolveStaticAssetUrl('/manifest.webmanifest', { basePath: '/pr-42/app/' }),
+        '/pr-42/app/manifest.webmanifest',
+      );
+      assert.equal(
+        resolveStaticAssetUrl('./manifest.webmanifest', { basePath: '/pr-42/app/' }),
+        '/pr-42/app/manifest.webmanifest',
+      );
+      assert.equal(
+        resolveStaticAssetUrl('/manifest.webmanifest', { protocol: 'file:', basePath: '/pr-42/app/' }),
+        './manifest.webmanifest',
+      );
+    });
   });
 });

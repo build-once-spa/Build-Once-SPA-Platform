@@ -112,5 +112,46 @@ describe('runtime-base-path appShellTransform', () => {
       () => transformAppShellHtml('<div>no body or root</div>', { mode: 'delayed' }),
       /mount root "#app" and <\/body> tag are missing/,
     );
+    assert.throws(
+      () => transformAppShellHtml(BASE_HTML, { mode: 'delayed', cspNonce: 'bad nonce"<>' }),
+      /Invalid cspNonce/,
+    );
+  });
+
+  it('injects cspNonce onto script and style tags and emits manifest.webmanifest with crossorigin="use-credentials"', () => {
+    const out = transformAppShellHtml(BASE_HTML, {
+      mode: 'delayed',
+      themeStorageKey: 'app-theme',
+      cspNonce: 'nonce-abc123+/=',
+      manifestHref: '/pr-42/app/manifest.webmanifest',
+      manifestCrossOrigin: 'use-credentials',
+      modulePreloads: ['/pr-42/app/assets/entry.js'],
+    });
+
+    assert.ok(out.includes('<script nonce="nonce-abc123+/=">'));
+    assert.ok(out.includes('<style id="build-once-app-shell-css" nonce="nonce-abc123+/=">'));
+    assert.ok(
+      out.includes('<link rel="manifest" href="/pr-42/app/manifest.webmanifest" crossorigin="use-credentials" />'),
+    );
+    assert.ok(out.includes('<link rel="modulepreload" href="/pr-42/app/assets/entry.js" />'));
+  });
+
+  it('skips duplicate or unsafe manifestHref values', () => {
+    const existing = BASE_HTML.replace(
+      '</head>',
+      '<link rel="manifest" href="/pr-42/app/manifest.webmanifest" crossorigin="use-credentials" /></head>',
+    );
+    const deduped = transformAppShellHtml(existing, {
+      mode: 'canvas-only',
+      manifestHref: '/pr-42/app/manifest.webmanifest',
+      manifestCrossOrigin: 'use-credentials',
+    });
+    assert.equal(deduped.match(/rel="manifest"/g)?.length, 1);
+
+    const unsafe = transformAppShellHtml(BASE_HTML, {
+      mode: 'canvas-only',
+      manifestHref: 'javascript:alert(1)',
+    });
+    assert.equal(unsafe.includes('rel="manifest"'), false);
   });
 });
