@@ -3,6 +3,8 @@ import { DEFAULT_RFC_SOURCE_CONFIG } from '#config/defaults/governanceDefaults.t
 import { matchesGlobPatterns } from '../rfcRuleEvaluator.ts';
 import type { RfcFetchLike, RfcRuleSpec, RfcScoreFinding, RfcScoreOptions } from '../types/score.ts';
 import { buildCompactAdvisoryPrompt, extractAdvisoryItems } from './rfcAiAdvisoryPrompt.ts';
+import { formatCompactExampleForPrompt } from './rfcExamplesParser.ts';
+import { resolveRuleExamples, type ExamplesResolutionContext } from './rfcExamplesResolver.ts';
 
 /** Result of the strictly advisory, non-blocking semantic RFC review pass (RFC-001 §10.5 FM-2). */
 export interface RfcAiAdvisoryResult {
@@ -15,6 +17,7 @@ export const runRfcAiAdvisory = async (
   rules: readonly RfcRuleSpec[],
   files: readonly string[],
   options: RfcScoreOptions,
+  examplesCtx?: ExamplesResolutionContext,
 ): Promise<RfcAiAdvisoryResult> => {
   const semanticRules = rules.filter((r) => r.engine === 'semantic');
   if (!options.aiAdvisory || semanticRules.length === 0) return { findings: [] };
@@ -32,6 +35,24 @@ export const runRfcAiAdvisory = async (
     semanticRules.some((r) => matchesGlobPatterns(f, r.appliesTo, r.exclude)),
   );
   if (matchedFiles.length === 0) return { findings: [] };
+
+  const examplesByRuleId = new Map<string, string>();
+  if (examplesCtx) {
+    for (const rule of semanticRules) {
+      if (!rule.examplesRef) continue;
+      const res = await resolveRuleExamples(rule.examplesRef, rule.id, examplesCtx);
+      if (res.ok) {
+        examplesByRuleId.set(
+          rule.id,
+          formatCompactExampleForPrompt({
+            rawSection: res.rawSection,
+            ...(res.badSnippet === undefined ? {} : { badSnippet: res.badSnippet }),
+            ...(res.goodSnippet === undefined ? {} : { goodSnippet: res.goodSnippet }),
+          }),
+        );
+      }
+    }
+  }
 
   const endpoint = options.aiEndpoint ?? DEFAULT_RFC_SOURCE_CONFIG.aiEndpoint;
   const model = options.aiModel ?? DEFAULT_RFC_SOURCE_CONFIG.aiModel;
@@ -52,7 +73,7 @@ export const runRfcAiAdvisory = async (
         temperature: 0,
         messages: [
           { role: 'system', content: 'You are a concise RFC compliance reviewer emitting strict JSON.' },
-          { role: 'user', content: buildCompactAdvisoryPrompt(semanticRules, options.rootDir, matchedFiles) },
+          { role: 'user', content: buildCompactAdvisoryPrompt(semanticRules, options.rootDir, matchedFiles, examplesByRuleId) },
         ],
       }),
     });

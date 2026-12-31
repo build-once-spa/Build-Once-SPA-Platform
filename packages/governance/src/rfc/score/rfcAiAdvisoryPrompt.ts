@@ -15,15 +15,20 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 };
 
-/** Builds a compact prompt with semantic rubrics and bounded file snippets. */
+/** Builds a compact prompt with semantic rubrics, optional example grounding, and bounded file snippets. */
 export const buildCompactAdvisoryPrompt = (
   rules: readonly RfcRuleSpec[],
   rootDir: string,
   files: readonly string[],
+  examplesByRuleId?: ReadonlyMap<string, string>,
 ): string => {
-  const ruleLines = rules.map(
-    (r) => `- ${r.id} (${r.rfc} ${r.section}): ${r.rubric ?? r.title}`,
-  );
+  const ruleLines = rules.map((r) => {
+    const base = `- ${r.id} (${r.rfc} ${r.section}): ${r.rubric ?? r.title}`;
+    const grounding = examplesByRuleId?.get(r.id);
+    if (!grounding) return base;
+    const indented = grounding.split('\n').map((line) => `  ${line}`).join('\n');
+    return `${base}\n${indented}`;
+  });
   const snippets = files.slice(0, 8).map((rel) => {
     const text = fs.readFileSync(path.join(rootDir, rel), 'utf8').slice(0, 1200);
     return `FILE: ${rel}\n${text}`;

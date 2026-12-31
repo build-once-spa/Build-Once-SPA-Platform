@@ -16,6 +16,7 @@ export interface ContextRuleRecord {
   readonly module: string;
   readonly anchor: string;
   readonly aliases?: readonly string[];
+  readonly examplesRef?: string;
 }
 
 /** Consumer-injectable patch operation over extended base rule registries (`#297`). */

@@ -43,6 +43,7 @@ export const compileRuleRegistryFromManifest = (manifest: RfcManifest): ContextR
         cues: resolveCuesForRule(rule.rfc, tier),
         module: resolveBaseModuleForRule(rule.rfc),
         anchor: rule.id,
+        ...(rule.examplesRef ? { examplesRef: rule.examplesRef } : {}),
       };
     })
     .sort((a, b) => a.id.localeCompare(b.id));

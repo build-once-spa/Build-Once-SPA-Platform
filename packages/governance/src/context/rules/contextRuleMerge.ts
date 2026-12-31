@@ -43,7 +43,7 @@ export const parseRuleRecord = (value: unknown, path: string, findings: ContextF
     return null;
   }
 
-  const { id, scope, tier, title, cues, module: moduleName, anchor, aliases } = value;
+  const { id, scope, tier, title, cues, module: moduleName, anchor, aliases, examplesRef } = value;
   if (!isNonEmptyString(id) || !isRuleScope(scope) || !isRuleTier(tier) || !isNonEmptyString(title)) {
     findings.push(errorFinding('rule-invalid-field', path, `Registry rule "${String(id ?? '?')}" requires id, valid scope, tier, and title.`));
     return null;
@@ -56,7 +56,18 @@ export const parseRuleRecord = (value: unknown, path: string, findings: ContextF
     return null;
   }
 
-  return { id, scope, tier, title, cues: cueList, module: moduleName, anchor, ...(aliasList.length === 0 ? {} : { aliases: aliasList }) };
+  const normalizedExamplesRef = isNonEmptyString(examplesRef) ? examplesRef.trim() : undefined;
+  return {
+    id,
+    scope,
+    tier,
+    title,
+    cues: cueList,
+    module: moduleName,
+    anchor,
+    ...(aliasList.length === 0 ? {} : { aliases: aliasList }),
+    ...(normalizedExamplesRef === undefined ? {} : { examplesRef: normalizedExamplesRef }),
+  };
 };
 
 /** Applies consumer-injectable `add`, `override`, and `disable` patches over a merged rule map. */

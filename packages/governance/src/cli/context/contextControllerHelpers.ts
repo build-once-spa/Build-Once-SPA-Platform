@@ -60,7 +60,7 @@ export const handleContextRuleSubcommand = async (
   const action = event.args?.[1];
   const requestedId = event.args?.[2] ?? getOptionalFlag(event.flags, 'id');
   if (action !== 'resolve' || !requestedId) {
-    return contextUsageError('Usage: build-once-gov context rule resolve <ID> [--root <dir>] [--config <path>] [--compact] [--json]');
+    return contextUsageError('Usage: build-once-gov context rule resolve <ID> [--root <dir>] [--config <path>] [--examples] [--compact] [--json]');
   }
 
   const outcome = await resolveContextRule({
@@ -69,6 +69,7 @@ export const handleContextRuleSubcommand = async (
     rfcScoreRef: loaded.config.rfcScore.rfcRef,
     requestedId,
     compact: Boolean(event.flags['compact']),
+    examples: Boolean(event.flags['examples']),
     ...(event.services.contextManifestLoader === undefined ? {} : { loadManifest: event.services.contextManifestLoader }),
   });
   const raw = json ? undefined : outcome.rawText;

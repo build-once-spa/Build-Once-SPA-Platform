@@ -5,6 +5,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { DEFAULT_AI_CONTEXT_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { FALLBACK_RFC_MANIFEST } from '#rfc/rfcFallbackManifest.ts';
+import { compileRuleRegistryFromManifest } from '../liveManifestSync.ts';
 import { resolveContextRule } from '../contextRuleResolve.ts';
 
 describe('resolveContextRule', () => {
@@ -46,6 +47,49 @@ describe('resolveContextRule', () => {
       const missing = await resolveContextRule({ rootDir: dir, settings, rfcScoreRef: 'v2.48', requestedId: 'MISSING' });
       assert.equal(missing.ok, false);
       assert.equal(missing.statusCode, 404);
+
+      fs.mkdirSync(path.join(dir, 'examples'), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, 'examples/rfc-001.md'),
+        '## RFC-001-TS-NO-ANY\n\n**Counter-Example (Bad):**\n```ts\nlet x: any;\n```\n\n**Example (Good):**\n```ts\nlet x: unknown;\n```\n',
+      );
+      const manifestWithEx = {
+        ...FALLBACK_RFC_MANIFEST,
+        rules: FALLBACK_RFC_MANIFEST.rules.map((r) =>
+          r.id === 'RFC-001-TS-NO-ANY' ? { ...r, examplesRef: 'examples/rfc-001.md#rfc-001-ts-no-any' } : r,
+        ),
+      };
+      const compiled = compileRuleRegistryFromManifest(manifestWithEx);
+      assert.equal(
+        compiled.rules.find((r) => r.id === 'RFC-001-TS-NO-ANY')?.examplesRef,
+        'examples/rfc-001.md#rfc-001-ts-no-any',
+      );
+
+      const rfcWithEx = await resolveContextRule({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v2.48',
+        requestedId: 'RFC-001-TS-NO-ANY',
+        examples: true,
+        loadManifest: async () => ({ manifest: manifestWithEx, source: path.join(dir, 'rules/rfc-manifest.json'), sourceMode: 'local' }),
+      });
+      assert.equal(rfcWithEx.ok, true);
+      assert.equal(rfcWithEx.data?.examples?.ok, true);
+      assert.match(rfcWithEx.rawText ?? '', /Counter-Example \(Bad\)/);
+
+      const noExRef = await resolveContextRule({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v2.48',
+        requestedId: 'RFC-001-NO-EMPTY-CATCH',
+        examples: true,
+        loadManifest: async () => ({ manifest: manifestWithEx, source: path.join(dir, 'rules/rfc-manifest.json'), sourceMode: 'local' }),
+      });
+      assert.equal(noExRef.ok, true);
+      assert.equal(noExRef.data?.examples?.ok, false);
+      if (noExRef.data?.examples && !noExRef.data.examples.ok) {
+        assert.equal(noExRef.data.examples.reason, 'no-examples-ref');
+      }
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

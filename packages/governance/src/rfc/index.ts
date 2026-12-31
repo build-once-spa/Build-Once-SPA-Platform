@@ -27,6 +27,23 @@ export {
 } from './rfcRuleLifecycle.ts';
 export { runRfcAiAdvisory } from './score/rfcAiAdvisory.ts';
 export type { RfcAiAdvisoryResult } from './score/rfcAiAdvisory.ts';
+export {
+  extractRuleExampleSection,
+  formatCompactExampleForPrompt,
+  parseExamplesRef,
+} from './score/rfcExamplesParser.ts';
+export type { ExtractedRuleExample, ParsedExamplesRef } from './score/rfcExamplesParser.ts';
+export { attachExampleRemediations } from './score/rfcExamplesRemediation.ts';
+export {
+  buildExamplesContext,
+  createExamplesCache,
+  resolveRuleExamples,
+} from './score/rfcExamplesResolver.ts';
+export type {
+  ExamplesDocumentResult,
+  ExamplesResolutionContext,
+  ResolvedRuleExamples,
+} from './score/rfcExamplesResolver.ts';
 export { runRfcScore } from './score/rfcScoreEngine.ts';
 export { RFC_SCORE_COMMENT_MARKER, formatRfcScoreMarkdown, formatRfcScoreSarif } from './score/rfcScoreFormatters.ts';
 export { evaluateProductSpecFindings } from './score/rfcScoreMetrics.ts';
