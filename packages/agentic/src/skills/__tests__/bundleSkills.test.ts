@@ -12,21 +12,25 @@ const EXPECTED_SKILLS = [
   'attribution-aware-review',
   'backlog-management',
   'benchmark-calibration',
+  'codebase-archaeology',
   'collaboration-uplift',
   'component-library-publishing',
   'crdt-realtime-collaboration',
+  'design-doc-authoring',
   'device-test-matrix',
   'framework-fidelity-review',
+  'incident-triage-and-postmortem',
   'ingestion-pipeline-ops',
   'modular-web-components',
   'multilang-quality-review',
+  'pr-review-assist',
   'serverless-service-hardening',
   'smart-tv-ux-and-focus',
   'study-guide-rigor',
 ] as const;
 
 describe('agentic skills bundleSkills', () => {
-  it('resolves bundled skills directory and loads all 14 alphabetically sorted manifest entries cleanly', () => {
+  it('resolves bundled skills directory and loads all 18 alphabetically sorted manifest entries cleanly', () => {
     const dir = resolveBundledSkillsDir();
     assert.equal(existsSync(dir), true);
 

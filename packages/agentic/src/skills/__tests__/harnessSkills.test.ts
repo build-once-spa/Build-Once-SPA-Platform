@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { listBundledSkills } from '../bundleSkills.ts';
+import { parseSkillFrontmatter } from '../frontmatter.ts';
 import {
   installBundledSkillsForHarnesses,
   resolveHarnessSkillsDir,
@@ -64,6 +65,29 @@ describe('skills/harnessSkills (#442)', () => {
       assert.equal(fiveHarnesses.ok, true);
       assert.equal(fiveHarnesses.targets.some((t) => t.harness === 'agents'), true);
       assert.equal(fiveHarnesses.targets.some((t) => t.harness === 'claude-code'), true);
+
+      const dailySweSkills = [
+        'codebase-archaeology',
+        'design-doc-authoring',
+        'incident-triage-and-postmortem',
+        'pr-review-assist',
+      ] as const;
+      const sweInstall = installBundledSkillsForHarnesses({
+        harnesses: ['agy', 'opencode', 'claude', 'agents'],
+        homeDir: home,
+        skills: dailySweSkills,
+      });
+      assert.equal(sweInstall.ok, true);
+      for (const harness of ['agy', 'opencode', 'claude', 'agents'] as const) {
+        const dir = resolveHarnessSkillsDir(harness, home);
+        for (const skill of dailySweSkills) {
+          const skillPath = path.join(dir, skill, 'SKILL.md');
+          assert.equal(fs.existsSync(skillPath), true, `Missing ${skill} for ${harness}`);
+          const parsed = parseSkillFrontmatter(fs.readFileSync(skillPath, 'utf8'));
+          assert.equal(parsed.ok, true, `Invalid frontmatter for ${skill}`);
+          assert.equal(parsed.frontmatter?.name, skill);
+        }
+      }
     } finally {
       fs.rmSync(home, { recursive: true, force: true });
     }
