@@ -135,6 +135,7 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
     manifestVersion: manifest.version, manifestSource: loaded.source, manifestSourceMode: loaded.sourceMode,
     ...(resolvedTarget === undefined ? {} : { target: resolvedTarget }),
     ...(polyglotAndSarif.sarifFindingsCount > 0 ? { sarifFindingsCount: polyglotAndSarif.sarifFindingsCount } : {}),
+    ...(polyglotAndSarif.polyglotCoverage === undefined ? {} : { polyglotCoverage: polyglotAndSarif.polyglotCoverage }),
     filesEvaluated: targetFiles.length, mechanicalRulesTotal, semanticRulesTotal,
     mustFindings, shouldFindings, advisoryFindings,
     ...(advisory.note === undefined ? {} : { advisoryNote: advisory.note }),

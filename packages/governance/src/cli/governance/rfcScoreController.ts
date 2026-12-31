@@ -1,3 +1,4 @@
+import { resolvePolyglotIngestOptions } from '#polyglot/ingest/ingestSpecs.ts';
 import { isSupportedRuntimeForLanguage, resolveTargetSpec } from '#polyglot/targetMatrix.ts';
 import type { TargetLanguage, TargetSpec } from '#polyglot/types.ts';
 import { parseTypingStrictnessFlag } from '#polyglot/typingTopology.ts';
@@ -72,7 +73,13 @@ export const handleRfcScore = async (event: GovernanceCliEvent): Promise<Governa
     const rfcSource = getOptionalFlag(event.flags, 'rfc-source');
     const markdownOut = getOptionalFlag(event.flags, 'markdown-out');
     const sarifOut = getOptionalFlag(event.flags, 'sarif-out');
-    const sarifIn = getCsvFlag(event.flags, 'sarif-in');
+    const ingest = resolvePolyglotIngestOptions(
+      getCsvFlag(event.flags, 'sarif'),
+      getCsvFlag(event.flags, 'sarif-in'),
+      getCsvFlag(event.flags, 'coverage'),
+      getCsvFlag(event.flags, 'linter'),
+      cfg,
+    );
 
     const report = await event.services.runRfcScore({
       rootDir,
@@ -103,7 +110,9 @@ export const handleRfcScore = async (event: GovernanceCliEvent): Promise<Governa
       ...(sarifOut === undefined ? {} : { sarifOut }),
       ...(cliTarget === undefined ? {} : { target: cliTarget }),
       ...(cliStrictness === undefined ? {} : { typingStrictness: cliStrictness }),
-      ...(sarifIn === undefined ? {} : { sarifIn }),
+      ...(ingest.sarifIn === undefined ? {} : { sarifIn: ingest.sarifIn }),
+      ...(ingest.coverageIn === undefined ? {} : { coverageIn: ingest.coverageIn, coverageMinLines: loaded.config.coverage.minLines, coverageMinBranches: loaded.config.coverage.minBranches }),
+      ...(ingest.lintersIn === undefined ? {} : { lintersIn: ingest.lintersIn }),
       resolveEnv: event.services.resolveEnv,
     });
 

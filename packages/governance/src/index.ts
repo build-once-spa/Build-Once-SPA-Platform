@@ -31,13 +31,10 @@ export type {
   ContextInstallPlan, ContextInstallPointerSpec, ContextInstallReport, ContextInstallRoots, ContextRuleResolveOutcome, ContextRuleResolveRequest, ContextBundleEntry, ContextBundleErrorCode, ContextBundleResult, ContextBundleSettings, ContextBundleWriteResult, ContextCoverageReport, ContextCoverageSettings, ContextDuplicateItem, ContextDuplicatePair,
   ContextDuplicateReport, ContextDuplicatesSettings, ContextHooksOptions, ContextHooksReport, ContextHooksSettings, AiContextSettings, ContextFinding, ContextFindingCode, ContextFindingSeverity, ContextModule, ContextRuleRegistry, ContextRuleRegistryEvaluation, ContextRuleRegistrySource, ContextSources, EnvironmentFact, RenderedTarget, RfcPin,
 } from './context/index.ts';
-export { runCoverageGate } from './coverage-gate/coverageGate.ts';
-export { runCoverageGateAsync } from './coverage-gate/pooledCoverageGate.ts';
+export { runCoverageGate } from './coverage-gate/coverageGate.ts'; export { runCoverageGateAsync } from './coverage-gate/pooledCoverageGate.ts';
 export type { CoverageGateOptions, CoverageGateReport } from './coverage-gate/coverageGate.ts';
-export { expandSimpleGlob, parseCoverageTotals } from './coverage-gate/coverageHelpers.ts';
-export type { ParsedCoverageTotals } from './coverage-gate/coverageHelpers.ts';
-export { auditCoverageScope } from './coverage-gate/coverageScopeAudit.ts';
-export type { CoverageScopeAuditOptions, CoverageScopeAuditResult } from './coverage-gate/coverageScopeAudit.ts';
+export { expandSimpleGlob, parseCoverageTotals } from './coverage-gate/coverageHelpers.ts'; export type { ParsedCoverageTotals } from './coverage-gate/coverageHelpers.ts';
+export { auditCoverageScope } from './coverage-gate/coverageScopeAudit.ts'; export type { CoverageScopeAuditOptions, CoverageScopeAuditResult } from './coverage-gate/coverageScopeAudit.ts';
 export { HANDOFF_ARTIFACT_TEMPLATE, validateHandoffArtifacts, checkHandoffFreshness, renderHandoffArtifactTemplate } from './handoff/index.ts';
 export type { HandoffFreshnessOptions, HandoffFreshnessReport, HandoffFreshnessStatus, HandoffArtifactCheckSummary, HandoffArtifactGateOptions, HandoffArtifactGateResult, HandoffArtifactRequirement, GateSeverity, HandoffGateFinding } from './handoff/index.ts';
 export {
@@ -60,7 +57,12 @@ export { GOV_MCP_TASK_CLASSES, GOV_MCP_TOOLS, isGovMcpTaskClass, listGovMcpTools
 export type { GovMcpTaskClass, GovMcpToolSchema } from './mcp/govMcpTools.ts';
 export { formatParallelReport, runParallelTasks, resolveParallelTasks } from './parallel/index.ts';
 export type { ParallelRunReport, ParallelRunnerOptions, ParallelTaskKind, ParallelTaskResult, ResolvedParallelTask } from './parallel/index.ts';
-export { loadExternalSarifFiles, parseExternalSarif } from './polyglot/sarifIngest.ts';
+export { loadExternalSarifFiles, parseExternalSarif, parseSarifToNormalizedDiagnostics } from './polyglot/sarifIngest.ts';
+export { POLYGLOT_COVERAGE_FORMAT, POLYGLOT_LINTER_KIND, isPolyglotCoverageFormat, isPolyglotLinterKind } from './polyglot/ingest/ingestRegistries.ts';
+export { POLYGLOT_DIAGNOSTIC_SEVERITY, diagnosticsToRfcScoreFindings } from './polyglot/ingest/diagnosticsBridge.ts'; export { parseCoverageAdapterInput, parseLinterAdapterInput } from './polyglot/ingest/ingestSpecs.ts';
+export type { CoverageAdapterInput, LinterAdapterInput, NormalizedCoverageFileMetrics, NormalizedCoverageReport, NormalizedDiagnostic, PolyglotCoverageFormat, PolyglotDiagnosticSeverity, PolyglotLinterKind } from './polyglot/ingest/types.ts';
+export { evaluatePolyglotCoverageGate, loadPolyglotCoverage, parsePolyglotCoverage } from './polyglot/ingest/coverageLoader.ts'; export { parseCoberturaXml } from './polyglot/ingest/coberturaParser.ts'; export { parseJacocoXml } from './polyglot/ingest/jacocoParser.ts'; export { parseLcovCoverage } from './polyglot/ingest/lcovParser.ts';
+export { parseGoVetOutput } from './polyglot/ingest/goVetParser.ts'; export { loadNativeLinterFindings, parseNativeLinterOutput, parseRuffOutput, parseSpotBugsOutput } from './polyglot/ingest/linterAdapters.ts';
 export type {
   CppRuntime, CSharpAspNetRuntime, JavaScriptRuntime, PolyglotEvaluationResult, PolyglotFileInput, PolyglotTypingRule, PythonRuntime, ResolvedFileTypingStrictness, ResolvedTargetSpec, SarifIngestOptions, TargetLanguage, TargetRuntime, TargetSpec, TypeScriptRuntime, TypingStrictnessAlias, TypingStrictnessInput, TypingTopologySpec, TypingZoneRule,
 } from './polyglot/types.ts';
@@ -134,14 +136,9 @@ export { assertLightDarkShadowContrast, buildCdpPointerDragSequence, buildMediaE
 export type {
   UiVerificationSchemaVersion, UiVerificationTier, UiGateErrorCode, CdpMouseEventStep, CdpEmulatedMediaParams, Tier1HappyPathCheck, Tier2BoundarySpec, Tier3TransitionStep, Tier4PointerDragCheck, Tier4ContrastSample, FourTierUiGateSpec, TierExecutionOutcome, FourTierUiGateRunner, ContrastCheckResult, UiGateFinding, FourTierUiGateReport,
 } from './ui-gate/index.ts';
-export { detectExternalRepoProfile, renderPortableGovernanceConfig, runInitQuickstart } from './initQuickstart.ts';
-export type { DetectedRepoProfile, InitQuickstartOptions, InitQuickstartResult } from './initQuickstart.ts';
-export { runPublishSafetyAudit, DETERMINISTIC_VALIDATORS_INVENTORY, listDeterministicValidators } from './validators/index.ts';
-export type { DeterministicValidatorCategory, DeterministicValidatorEntry, PublishSafetyAuditOptions, PublishSafetyAuditReport, PublishSafetyFinding } from './validators/index.ts';
-export { createGitVcsAdapter, type GitVcsRunner } from './vcs/gitVcsAdapter.ts';
-export { createInMemoryVcsAdapter, type InMemoryVcsState } from './vcs/inMemoryVcsAdapter.ts';
-export { DEFAULT_PROTECTED_REFS, isProtectedVcsRef } from './vcs/protectedRef.ts';
-export type { VcsKind, VcsPort } from './vcs/types.ts';
+export { detectExternalRepoProfile, renderPortableGovernanceConfig, runInitQuickstart } from './initQuickstart.ts'; export type { DetectedRepoProfile, InitQuickstartOptions, InitQuickstartResult } from './initQuickstart.ts';
+export { runPublishSafetyAudit, DETERMINISTIC_VALIDATORS_INVENTORY, listDeterministicValidators } from './validators/index.ts'; export type { DeterministicValidatorCategory, DeterministicValidatorEntry, PublishSafetyAuditOptions, PublishSafetyAuditReport, PublishSafetyFinding } from './validators/index.ts';
+export { createGitVcsAdapter, type GitVcsRunner } from './vcs/gitVcsAdapter.ts'; export { createInMemoryVcsAdapter, type InMemoryVcsState } from './vcs/inMemoryVcsAdapter.ts'; export { DEFAULT_PROTECTED_REFS, isProtectedVcsRef } from './vcs/protectedRef.ts'; export type { VcsKind, VcsPort } from './vcs/types.ts';
 export { checkOfflineLockfileParity } from './pipeline/lockfileParity.ts';
 export { computePipelineHash, createDefaultPipelineSpec } from './pipeline/pipelineSpec.ts';
 export { runVerifyPipeline, type PipelineStepRunner, type RunVerifyPipelineOptions, type RunVerifyPipelineResult } from './pipeline/runVerifyPipeline.ts';

@@ -70,6 +70,7 @@ export const mergeGovernanceConfig = (
       excludes: dedupeStrings(base.coverage.excludes, override.coverage?.excludes),
       tests: override.coverage?.tests ?? base.coverage.tests,
       isolatedTests: dedupeStrings(base.coverage.isolatedTests, override.coverage?.isolatedTests),
+      polyglot: override.coverage?.polyglot ?? base.coverage.polyglot,
     },
     rfcScore: {
       rfcRepo: override.rfcScore?.rfcRepo ?? base.rfcScore.rfcRepo,
@@ -83,8 +84,8 @@ export const mergeGovernanceConfig = (
       failOnMust: override.rfcScore?.failOnMust ?? base.rfcScore.failOnMust,
       floatingRefs: override.rfcScore?.floatingRefs ?? base.rfcScore.floatingRefs,
       fetchTimeoutMs: override.rfcScore?.fetchTimeoutMs ?? base.rfcScore.fetchTimeoutMs,
-      aiEndpoint: override.rfcScore?.aiEndpoint ?? base.rfcScore.aiEndpoint,
-      aiModel: override.rfcScore?.aiModel ?? base.rfcScore.aiModel,
+      aiEndpoint: override.rfcScore?.aiEndpoint ?? base.rfcScore.aiEndpoint, aiModel: override.rfcScore?.aiModel ?? base.rfcScore.aiModel,
+      sarifIn: override.rfcScore?.sarifIn ?? base.rfcScore.sarifIn, coverageIn: override.rfcScore?.coverageIn ?? base.rfcScore.coverageIn, lintersIn: override.rfcScore?.lintersIn ?? base.rfcScore.lintersIn,
     },
     prPolicy: mergePrPolicy(mergePrPolicy(base.prPolicy, override.prPolicy), override.changesetPolicy),
     changesetPolicy: mergePrPolicy(mergePrPolicy(base.changesetPolicy, override.prPolicy), override.changesetPolicy),

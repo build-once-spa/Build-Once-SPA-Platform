@@ -50,28 +50,21 @@ export interface LintConfig {
   readonly orphanDeferred?: LintOrphanDeferredConfig;
 }
 
-/** Parameterized coverage floor and glob policy for Node's native coverage runner. */
+/** Parameterized coverage floor and glob policy for Node's native coverage runner or polyglot reports. */
 export interface CoverageConfig {
   readonly minLines?: number; readonly minBranches?: number; readonly minFuncs?: number;
   readonly includes?: readonly string[]; readonly excludes?: readonly string[];
   readonly tests?: readonly string[]; readonly isolatedTests?: readonly string[];
+  readonly polyglot?: readonly string[];
 }
 
 /** Parameterized executable RFC source and scoring configuration. */
 export interface RfcScoreConfig {
-  readonly rfcRepo?: string;
-  readonly rfcRef?: string;
-  readonly rawBaseUrl?: string;
-  readonly manifestPath?: string;
-  readonly baseRef?: string;
-  readonly allFiles?: boolean;
-  readonly failUnder?: number;
-  readonly warnUnder?: number;
-  readonly failOnMust?: boolean;
-  readonly floatingRefs?: readonly string[];
-  readonly fetchTimeoutMs?: number;
-  readonly aiEndpoint?: string;
-  readonly aiModel?: string;
+  readonly rfcRepo?: string; readonly rfcRef?: string; readonly rawBaseUrl?: string; readonly manifestPath?: string;
+  readonly baseRef?: string; readonly allFiles?: boolean; readonly failUnder?: number; readonly warnUnder?: number;
+  readonly failOnMust?: boolean; readonly floatingRefs?: readonly string[]; readonly fetchTimeoutMs?: number;
+  readonly aiEndpoint?: string; readonly aiModel?: string;
+  readonly sarifIn?: readonly string[]; readonly coverageIn?: readonly string[]; readonly lintersIn?: readonly string[];
 }
 
 /** Vendor adapter kinds that `context sync` can generate from the single `.ai/` source. */
