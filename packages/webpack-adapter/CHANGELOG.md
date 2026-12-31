@@ -1,5 +1,12 @@
 # @build-once-spa/webpack
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [812d7b5]
+  - @build-once-spa/runtime-base-path@0.3.0
+
 ## 0.1.3
 
 ### Patch Changes

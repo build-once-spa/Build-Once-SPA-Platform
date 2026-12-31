@@ -14,7 +14,7 @@
     "#shared/*": "./*.ts"
   },
   "dependencies": {
-    "@build-once-spa/client-router": "0.3.0",
+    "@build-once-spa/client-router": "0.3.1",
     "@openwebclient/ui-chrome": "^0.1.5",
     "@openwebclient/ui-kit": "^0.1.27",
     "@openwebclient/ui-tokens": "^0.1.5"
