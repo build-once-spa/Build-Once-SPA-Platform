@@ -1,5 +1,6 @@
 import type { DeliveryEvent, DeliveryState, DeliveryTransitionPlan } from './delivery.ts';
 import type {
+  DeliveryMode,
   VerificationFloor,
   VerificationFloorEvaluation,
   VerificationStage,
@@ -62,6 +63,8 @@ export interface WorkItemTransitionContext {
   readonly verifier?: string;
   readonly verificationFloor?: VerificationFloor;
   readonly ledgerCommentMarker?: string;
+  readonly deliveryMode?: DeliveryMode;
+  readonly autoVerifyOnMerge?: boolean;
   readonly dryRun?: boolean;
   readonly syncBoards?: boolean;
 }

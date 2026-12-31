@@ -2,12 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_INVARIANTS_V262_CONFIG, DEFAULT_LINT_CONFIG,
-  DEFAULT_SIBLING_PATHS_CONFIG, DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
+  DEFAULT_PROD_BUNDLE_PURITY_CONFIG, DEFAULT_SIBLING_PATHS_CONFIG, DEFAULT_UX_FLOOR_CONFIG,
+  DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
   DEFAULT_ATOMIC_HYDRATION_CONFIG, DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG,
 } from '../config/defaults/lintDefaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
 import type { ResolvedLintInvariantsV262Config } from './v262/types.ts'; import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
 import type { ResolvedLintAtomicHydrationConfig } from './atomicHydration/types.ts'; import type { ResolvedLintTotalCoupledRegistriesConfig } from './totalCoupledRegistries/types.ts';
+import type { ResolvedLintProdBundlePurityConfig } from './prodBundlePurity/types.ts'; import type { ResolvedLintUxFloorConfig } from './uxFloor/types.ts';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
@@ -28,25 +30,18 @@ import { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts'
 import { checkWorkflowHygieneWarnings } from './workflowHygieneCheck.ts';
 import { checkZeroDepSharedContracts } from './zeroDepContracts/zeroDepSharedContractsCheck.ts';
 import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts'; import { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts';
+import { checkProdBundlePurity } from './prodBundlePurity/prodBundlePurityCheck.ts'; import { checkUxFloorStatic } from './uxFloor/uxFloorCheck.ts';
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
-  readonly rootDir: string;
-  readonly noFrameworks?: boolean;
-  readonly skipDirs?: readonly string[];
-  readonly allowedCastFiles?: readonly string[];
-  readonly forbiddenImports?: readonly string[];
-  readonly boundaryDirs?: LintBoundaryDirsConfig;
-  readonly readability?: ReadabilityConfig;
-  readonly emptyDirs?: ResolvedLintEmptyDirsConfig;
-  readonly siblingPaths?: ResolvedLintSiblingPathsConfig;
-  readonly strictHygiene?: ResolvedLintStrictHygieneConfig;
-  readonly functions?: ResolvedLintFunctionsConfig;
-  readonly placement?: ResolvedLintPlacementConfig;
-  readonly structure?: ResolvedLintStructureConfig;
-  readonly invariants?: ResolvedLintInvariantsV262Config;
-  readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
-  readonly atomicHydrationAndRouteCommit?: ResolvedLintAtomicHydrationConfig;
-  readonly totalCoupledRegistries?: ResolvedLintTotalCoupledRegistriesConfig;
+  readonly rootDir: string; readonly noFrameworks?: boolean; readonly skipDirs?: readonly string[];
+  readonly allowedCastFiles?: readonly string[]; readonly forbiddenImports?: readonly string[];
+  readonly boundaryDirs?: LintBoundaryDirsConfig; readonly readability?: ReadabilityConfig;
+  readonly emptyDirs?: ResolvedLintEmptyDirsConfig; readonly siblingPaths?: ResolvedLintSiblingPathsConfig;
+  readonly strictHygiene?: ResolvedLintStrictHygieneConfig; readonly functions?: ResolvedLintFunctionsConfig;
+  readonly placement?: ResolvedLintPlacementConfig; readonly structure?: ResolvedLintStructureConfig;
+  readonly invariants?: ResolvedLintInvariantsV262Config; readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
+  readonly atomicHydrationAndRouteCommit?: ResolvedLintAtomicHydrationConfig; readonly totalCoupledRegistries?: ResolvedLintTotalCoupledRegistriesConfig;
+  readonly prodBundlePurity?: ResolvedLintProdBundlePurityConfig; readonly uxFloor?: ResolvedLintUxFloorConfig;
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
@@ -60,9 +55,7 @@ const resolveNewFnFiles = (rootDir: string, files: readonly string[], fnCfg?: Re
 /** Runs the parameterized zero-escape-hatch RFC-001 TypeScript AST linter. */
 export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport> => {
   const rootDir = path.resolve(options.rootDir);
-  if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) {
-    throw new Error(`Lint root directory does not exist: ${rootDir}`);
-  }
+  if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) throw new Error(`Lint root directory does not exist: ${rootDir}`);
 
   const baseForbidden = options.forbiddenImports ?? DEFAULT_LINT_CONFIG.forbiddenImports;
   const skipDirs = new Set(options.skipDirs ?? DEFAULT_LINT_CONFIG.skipDirs);
@@ -81,7 +74,6 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
   const tsMod = (await import('typescript')).default;
   const files = collectTsFiles(rootDir, rules.skipDirs);
   const newFunctionFiles = resolveNewFnFiles(rootDir, files, options.functions);
-
   const perFile = files.map((file) => lintSingleFile(tsMod, file, rootDir, newFunctionFiles ? { ...rules, newFunctionFiles } : rules));
   const violations = perFile.flatMap((r) => r.violations); const warnings: string[] = perFile.flatMap((r) => r.warnings);
 
@@ -141,8 +133,13 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
   if (zeroDepCfg.mode !== 'off') { const z = checkZeroDepSharedContracts(tsMod, rootDir, zeroDepCfg); warnings.push(...z.warnings); violations.push(...z.violations); }
   const hydrationCfg = options.atomicHydrationAndRouteCommit ?? DEFAULT_ATOMIC_HYDRATION_CONFIG;
   if (hydrationCfg.mode !== 'off') { const h = checkAtomicHydrationAndRouteCommit(tsMod, rootDir, hydrationCfg, skipDirs); warnings.push(...h.warnings); violations.push(...h.violations); }
+
   const coupledCfg = options.totalCoupledRegistries ?? DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG;
   if (coupledCfg.mode !== 'off') { const c = checkTotalCoupledRegistries(tsMod, rootDir, coupledCfg, skipDirs); warnings.push(...c.warnings); violations.push(...c.violations); }
+  const purityCfg = options.prodBundlePurity ?? DEFAULT_PROD_BUNDLE_PURITY_CONFIG;
+  if (purityCfg.mode !== 'off') { const p = checkProdBundlePurity(tsMod, rootDir, purityCfg, skipDirs); warnings.push(...p.warnings); violations.push(...p.violations); }
+  const uxCfg = options.uxFloor ?? DEFAULT_UX_FLOOR_CONFIG;
+  if (uxCfg.mode !== 'off') { const u = checkUxFloorStatic(rootDir, uxCfg, skipDirs); warnings.push(...u.warnings); violations.push(...u.violations); }
 
   return { ok: violations.length === 0, filesScanned: files.length, violations, ...(warnings.length > 0 ? { warnings } : {}) };
 };

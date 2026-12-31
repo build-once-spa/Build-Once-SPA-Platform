@@ -46,4 +46,14 @@ describe('renderPrFastGatesWorkflow', () => {
       ['pr-fast-gates'],
     );
   });
+
+  it('emits --auto-verify-on-merge for merge-terminal repos and docs-only merged PRs', () => {
+    const mergeTerminalYaml = renderPrFastGatesWorkflow({ deliveryMode: 'merge-terminal' });
+    assert.match(mergeTerminalYaml, /if \[ "\$DELIVERY_EVENT" = "pr-merged" \]; then EXTRA_ARGS="--auto-verify-on-merge"; fi/);
+
+    const docsAwareYaml = renderPrFastGatesWorkflow({});
+    assert.match(docsAwareYaml, /git diff --name-only/);
+    assert.match(docsAwareYaml, /--auto-verify-on-merge/);
+    assert.match(docsAwareYaml, /--event ready-for-review/);
+  });
 });

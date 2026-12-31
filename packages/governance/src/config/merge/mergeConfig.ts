@@ -118,6 +118,7 @@ export const mergeGovernanceConfig = (
       },
     },
     delivery: {
+      deliveryMode: override.delivery?.deliveryMode ?? base.delivery.deliveryMode,
       verification: {
         floor: override.delivery?.verification?.floor ?? base.delivery.verification.floor,
         preProdFloor:

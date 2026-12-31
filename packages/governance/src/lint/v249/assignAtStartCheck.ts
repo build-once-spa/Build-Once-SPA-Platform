@@ -22,6 +22,8 @@ export interface AssignmentDriftReport {
 
 const ACTIVE_DELIVERY_LABELS: ReadonlySet<string> = new Set([
   'delivery:in-progress',
+  'delivery:pr-checks-running',
+  'delivery:ready-for-review',
   'delivery:merged-pending-prod',
 ]);
 

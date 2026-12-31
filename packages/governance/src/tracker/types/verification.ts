@@ -18,8 +18,12 @@ export interface DeliveryVerificationConfig {
   readonly ledgerCommentMarker?: string;
 }
 
+/** Delivery terminal mode (`live-verified` waits for post-deploy verification; `merge-terminal` auto-verifies on merge). */
+export type DeliveryMode = 'live-verified' | 'merge-terminal';
+
 /** Top-level delivery lifecycle configuration under `GovernanceConfig.delivery`. */
 export interface DeliveryConfig {
+  readonly deliveryMode?: DeliveryMode;
   readonly verification?: DeliveryVerificationConfig;
 }
 

@@ -40,7 +40,10 @@ export const handleTicketDelivery = async (
   const cfgFloor = flags.verificationStage === 'pre-prod'
     ? loaded.config.delivery.verification.preProdFloor
     : loaded.config.delivery.verification.postProdFloor;
+
   const verificationFloor = flags.floorFlag ?? (cfgFloor !== 'agentic' ? cfgFloor : undefined);
+  const deliveryMode = flags.deliveryModeFlag ?? loaded.config.delivery.deliveryMode;
+  const autoVerifyOnMerge = Boolean(flags.autoVerifyOnMerge) || deliveryMode === 'merge-terminal';
   const runUrl = getOptionalFlag(event.flags, 'run-url');
 
   if (event.flags['resolve-closing-prs']) {
@@ -67,6 +70,8 @@ export const handleTicketDelivery = async (
       graphqlUrl: ctx.graphqlUrl,
       timeoutMs: ctx.timeoutMs,
       ledgerCommentMarker: loaded.config.delivery.verification.ledgerCommentMarker,
+      deliveryMode,
+      autoVerifyOnMerge,
     });
 
     if (resolved.skipped) {
@@ -97,6 +102,8 @@ export const handleTicketDelivery = async (
     ...(flags.verificationStage === undefined ? {} : { verificationStage: flags.verificationStage }),
     ...(flags.verifierFlag === undefined ? {} : { verifier: flags.verifierFlag }),
     ...(verificationFloor === undefined ? {} : { verificationFloor }),
+    deliveryMode,
+    autoVerifyOnMerge,
     ledgerCommentMarker: loaded.config.delivery.verification.ledgerCommentMarker,
     dryRun: Boolean(event.flags['dry-run']),
     ...(ctx.token === undefined ? {} : { token: ctx.token }),

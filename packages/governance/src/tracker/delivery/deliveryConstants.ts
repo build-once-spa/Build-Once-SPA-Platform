@@ -1,9 +1,11 @@
 import type { DeliveryEvent, DeliveryLabelSpec, DeliveryState } from '../types/delivery.ts';
-import type { VerificationFloor, VerificationStage, VerificationTier } from '../types/verification.ts';
+import type { DeliveryMode, VerificationFloor, VerificationStage, VerificationTier } from '../types/verification.ts';
 
-/** Canonical ordered list of the 5 mutually exclusive ticket delivery lifecycle states. */
+/** Canonical ordered list of the mutually exclusive ticket delivery lifecycle states. */
 export const DELIVERY_STATES: readonly DeliveryState[] = [
   'delivery:in-progress',
+  'delivery:pr-checks-running',
+  'delivery:ready-for-review',
   'delivery:merged-pending-prod',
   'delivery:verification-failed',
   'delivery:remediating',
@@ -13,6 +15,9 @@ export const DELIVERY_STATES: readonly DeliveryState[] = [
 /** Canonical list of lifecycle events driving deterministic ticket delivery transitions. */
 export const DELIVERY_EVENTS: readonly DeliveryEvent[] = [
   'pr-opened',
+  'pr-sync',
+  'pr-checks-running',
+  'ready-for-review',
   'pr-merged',
   'verification-failed',
   'fix-pr-opened',
@@ -25,6 +30,16 @@ export const DELIVERY_LABEL_SPECS: Readonly<Record<DeliveryState, DeliveryLabelS
     name: 'delivery:in-progress',
     color: '1d76db',
     description: 'Implementation PR is open and awaiting review/merge.',
+  },
+  'delivery:pr-checks-running': {
+    name: 'delivery:pr-checks-running',
+    color: '5319e7',
+    description: 'Local checks verified and pushed; remote CI checks are running.',
+  },
+  'delivery:ready-for-review': {
+    name: 'delivery:ready-for-review',
+    color: '2ea44f',
+    description: 'All required remote CI checks passed; PR is ready for human review/merge.',
   },
   'delivery:merged-pending-prod': {
     name: 'delivery:merged-pending-prod',
@@ -63,6 +78,9 @@ export const VERIFICATION_FLOORS: readonly VerificationFloor[] = ['agentic', 'de
 
 /** Lifecycle verification stage (`pre-prod` promotion gate vs `post-prod` completion gate). */
 export const VERIFICATION_STAGES: readonly VerificationStage[] = ['pre-prod', 'post-prod'];
+
+/** Supported delivery terminal modes (`live-verified` default vs `merge-terminal`). */
+export const DELIVERY_MODES: readonly DeliveryMode[] = ['live-verified', 'merge-terminal'];
 
 /** Default HTML marker anchoring the idempotent verification ledger comment. */
 export const DEFAULT_VERIFICATION_LEDGER_MARKER = '<!-- bos-verification-ledger -->';

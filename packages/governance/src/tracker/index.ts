@@ -57,7 +57,7 @@ export {
 } from './delivery/closedIssueDelivery.ts';
 export { discoverDeliveryIssuesForGithub, type DiscoverDeliveryIssuesOptions } from './delivery/commitIssueDiscovery.ts';
 export {
-  DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_STATES, computeDeliveryTransition,
+  DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_MODES, DELIVERY_STATES, computeDeliveryTransition,
   extractDeliveryIssueNumbers, resolveCurrentDeliveryState,
 } from './delivery/deliveryFsm.ts';
 export { applyDeliveryTransitionToGithub } from './delivery/deliveryGithub.ts';
@@ -113,6 +113,6 @@ export type {
   ParentSyncResult, PullRequestRecord, SubIssueNode, TrackerFetchLike,
 } from './types/tracker.ts';
 export type {
-  DeliveryConfig, DeliveryVerificationConfig, VerificationFloor, VerificationFloorEvaluation,
+  DeliveryConfig, DeliveryMode, DeliveryVerificationConfig, VerificationFloor, VerificationFloorEvaluation,
   VerificationLedger, VerificationRecord, VerificationStage, VerificationStatus, VerificationTier,
 } from './types/verification.ts';

@@ -1,15 +1,18 @@
 import type { ResolvedBoardSyncPolicy } from './policy.ts';
 import type { GitHubTokenProvider, ParentSyncResult, TrackerFetchLike } from './tracker.ts';
 import type {
+  DeliveryMode,
   VerificationFloor,
   VerificationFloorEvaluation,
   VerificationStage,
   VerificationTier,
 } from './verification.ts';
 
-/** Union type of the 5 deterministic ticket delivery lifecycle labels. */
+/** Union type of the deterministic ticket delivery lifecycle labels. */
 export type DeliveryState =
   | 'delivery:in-progress'
+  | 'delivery:pr-checks-running'
+  | 'delivery:ready-for-review'
   | 'delivery:merged-pending-prod'
   | 'delivery:verification-failed'
   | 'delivery:remediating'
@@ -18,6 +21,9 @@ export type DeliveryState =
 /** Union type of lifecycle events accepted by `computeDeliveryTransition`. */
 export type DeliveryEvent =
   | 'pr-opened'
+  | 'pr-sync'
+  | 'pr-checks-running'
+  | 'ready-for-review'
   | 'pr-merged'
   | 'verification-failed'
   | 'fix-pr-opened'
@@ -45,6 +51,8 @@ export interface DeliveryTransitionInput {
   readonly verifier?: string;
   readonly verificationFloor?: VerificationFloor;
   readonly verificationEvaluation?: VerificationFloorEvaluation;
+  readonly deliveryMode?: DeliveryMode;
+  readonly autoVerifyOnMerge?: boolean;
 }
 
 /** Deterministic mutation plan produced by `computeDeliveryTransition`. */
@@ -78,6 +86,8 @@ export interface ApplyDeliveryTransitionOptions {
   readonly verifier?: string;
   readonly verificationFloor?: VerificationFloor;
   readonly ledgerCommentMarker?: string;
+  readonly deliveryMode?: DeliveryMode;
+  readonly autoVerifyOnMerge?: boolean;
   readonly dryRun?: boolean;
   readonly syncProjects?: boolean;
   readonly cascadeParentRollup?: boolean;

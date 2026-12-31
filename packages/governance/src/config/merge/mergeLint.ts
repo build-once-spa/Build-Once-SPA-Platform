@@ -16,7 +16,9 @@ import {
   mergeStrictHygiene,
   mergeZeroDepSharedContractsConfig,
   mergeAtomicHydrationConfig,
+  mergeProdBundlePurityConfig,
   mergeTotalCoupledRegistriesConfig,
+  mergeUxFloorConfig,
 } from './mergeLintPolicies.ts';
 import {
   mergeDependencyDepthConfig,
@@ -132,9 +134,8 @@ export const mergeLintConfig = (
       base.atomicHydrationAndRouteCommit,
       override.atomicHydrationAndRouteCommit,
     ),
-    totalCoupledRegistries: mergeTotalCoupledRegistriesConfig(
-      base.totalCoupledRegistries,
-      override.totalCoupledRegistries,
-    ),
+    totalCoupledRegistries: mergeTotalCoupledRegistriesConfig(base.totalCoupledRegistries, override.totalCoupledRegistries),
+    prodBundlePurity: mergeProdBundlePurityConfig(base.prodBundlePurity, override.prodBundlePurity),
+    uxFloor: mergeUxFloorConfig(base.uxFloor, override.uxFloor),
   };
 };

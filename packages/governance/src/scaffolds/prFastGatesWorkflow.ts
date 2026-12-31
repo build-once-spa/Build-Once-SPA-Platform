@@ -28,28 +28,41 @@ const renderPrPolicyStep = (govCli: string, cfg: RepoPrFastGatesScaffoldConfig):
   ];
 };
 
-const renderPrTicketsStep = (govCli: string): string[] => [
-  '      - name: PR Tickets — Transition ticket delivery lifecycle state',
-  '        id: pr_tickets',
-  "        if: ${{ github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'edited' || (github.event.action == 'closed' && github.event.pull_request.merged == true)) }}",
-  '        continue-on-error: true',
-  '        env:',
-  '          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}',
-  '          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}',
-  '          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}',
-  "          DELIVERY_EVENT: ${{ github.event.action == 'closed' && 'pr-merged' || 'pr-opened' }}",
-  "          SOURCE_TEXT: ${{ format('{0}\n{1}', github.event.pull_request.title, github.event.pull_request.body) }}",
-  '          COMMIT_SHA: ${{ github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha }}',
-  '          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}',
-  '        run: |',
-  `          ${govCli} ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --sha "$COMMIT_SHA" --run-url "$RUN_URL" --text "$SOURCE_TEXT"`,
-  '      - name: PR Tickets — Surface non-blocking sync warning',
-  "        if: ${{ steps.pr_tickets.outcome == 'failure' }}",
-  '        run: |',
-  '          echo "::warning title=PR ticket delivery sync failed (non-blocking)::Tracker transition failed; PR Policy remains enforced and scheduled reconcile-ticket-status / drift-audit will reconcile board/label parity."',
-  '          echo "### PR Tickets Sync Warning (Non-Blocking)" >> "$GITHUB_STEP_SUMMARY"',
-  '          echo "Tracker transition failed; PR Policy remains enforced and scheduled \\`reconcile-ticket-status\\` / \\`drift-audit\\` will reconcile board/label parity." >> "$GITHUB_STEP_SUMMARY"',
-];
+const renderPrTicketsStep = (govCli: string, cfg: RepoPrFastGatesScaffoldConfig): string[] => {
+  const autoVerifyLines =
+    cfg.deliveryMode === 'merge-terminal'
+      ? ['          if [ "$DELIVERY_EVENT" = "pr-merged" ]; then EXTRA_ARGS="--auto-verify-on-merge"; fi']
+      : [
+          '          if [ "$DELIVERY_EVENT" = "pr-merged" ]; then',
+          '            CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" 2>/dev/null || true)',
+          "            if [ -n \"$CHANGED\" ] && ! echo \"$CHANGED\" | grep -qvE '^(docs/|.*\\.md$)'; then EXTRA_ARGS=\"--auto-verify-on-merge\"; fi",
+          '          fi',
+        ];
+  return [
+    '      - name: PR Tickets — Transition ticket delivery lifecycle state',
+    '        id: pr_tickets',
+    "        if: ${{ github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'synchronize' || github.event.action == 'reopened' || github.event.action == 'edited' || (github.event.action == 'closed' && github.event.pull_request.merged == true)) }}",
+    '        continue-on-error: true',
+    '        env:',
+    '          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}',
+    '          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}',
+    '          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}',
+    "          DELIVERY_EVENT: ${{ github.event.action == 'closed' && 'pr-merged' || (github.event.action == 'synchronize' && 'pr-sync' || 'pr-opened') }}",
+    "          SOURCE_TEXT: ${{ format('{0}\n{1}', github.event.pull_request.title, github.event.pull_request.body) }}",
+    '          COMMIT_SHA: ${{ github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha }}',
+    '          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}',
+    '        run: |',
+    '          EXTRA_ARGS=""',
+    ...autoVerifyLines,
+    `          ${govCli} ticket-delivery --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --sha "$COMMIT_SHA" --run-url "$RUN_URL" --text "$SOURCE_TEXT" $EXTRA_ARGS`,
+    '      - name: PR Tickets — Surface non-blocking sync warning',
+    "        if: ${{ steps.pr_tickets.outcome == 'failure' }}",
+    '        run: |',
+    '          echo "::warning title=PR ticket delivery sync failed (non-blocking)::Tracker transition failed; PR Policy remains enforced and scheduled reconcile-ticket-status / drift-audit will reconcile board/label parity."',
+    '          echo "### PR Tickets Sync Warning (Non-Blocking)" >> "$GITHUB_STEP_SUMMARY"',
+    '          echo "Tracker transition failed; PR Policy remains enforced and scheduled \\`reconcile-ticket-status\\` / \\`drift-audit\\` will reconcile board/label parity." >> "$GITHUB_STEP_SUMMARY"',
+  ];
+};
 
 const renderRfcGateSteps = (govCli: string, cfg: RepoPrFastGatesScaffoldConfig): string[] => {
   const extraFlags = [
@@ -90,6 +103,17 @@ const renderRfcGateSteps = (govCli: string, cfg: RepoPrFastGatesScaffoldConfig):
     '      - name: RFC Gate — Enforce Deterministic Outcome',
     `        if: \${{ (${rfcCondition}) && steps.rfc.outcome != 'success' }}`,
     '        run: exit 1',
+    ...(cfg.includePrDelivery !== false ? [
+      '      - name: PR Tickets — Mark Ready for Review after remote CI passes',
+      `        if: \${{ github.event_name == 'pull_request' && (${rfcCondition}) && steps.rfc.outcome == 'success' }}`,
+      '        continue-on-error: true',
+      '        env:', '          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}', '          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}',
+      '          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}',
+      "          SOURCE_TEXT: ${{ format('{0}\\n{1}', github.event.pull_request.title, github.event.pull_request.body) }}",
+      '          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}',
+      '          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}',
+      `        run: ${govCli} ticket-delivery --event ready-for-review --repo "$GITHUB_REPOSITORY" --sha "$COMMIT_SHA" --run-url "$RUN_URL" --text "$SOURCE_TEXT"`,
+    ] : []),
   ];
 };
 
@@ -109,38 +133,16 @@ export const renderPrFastGatesWorkflow = (cfg: RepoPrFastGatesScaffoldConfig): s
 
   const gateSteps: string[] = [
     ...(cfg.includePrPolicy !== false ? renderPrPolicyStep(govCli, cfg) : []),
-    ...(cfg.includePrDelivery !== false ? renderPrTicketsStep(govCli) : []),
+    ...(cfg.includePrDelivery !== false ? renderPrTicketsStep(govCli, cfg) : []),
     ...(cfg.includeRfcGate !== false ? renderRfcGateSteps(govCli, cfg) : []),
   ];
 
   return [
-    HEADER,
-    `name: ${cfg.name ?? 'PR Fast Gates'}`,
-    '',
-    'on:',
-    '  pull_request:',
-    '    branches: [main]',
-    '    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed]',
-    '  workflow_dispatch:',
-    '',
-    'concurrency:',
-    "  group: pr-fast-gates-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}",
-    "  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}",
-    '',
-    'permissions:',
-    '  contents: read',
-    '  issues: write',
-    '  pull-requests: write',
-    '  security-events: write',
-    '  models: read',
-    '',
-    'jobs:',
-    '  pr-fast-gates:',
-    '    name: PR Fast Gates',
-    '    runs-on: ubuntu-latest',
-    '    steps:',
-    ...setupSteps,
-    ...gateSteps,
-    '',
+    HEADER, `name: ${cfg.name ?? 'PR Fast Gates'}`, '', 'on:', '  pull_request:', '    branches: [main]',
+    '    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed]', '  workflow_dispatch:', '',
+    'concurrency:', "  group: pr-fast-gates-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}",
+    "  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}", '',
+    'permissions:', '  contents: read', '  issues: write', '  pull-requests: write', '  security-events: write', '  models: read', '',
+    'jobs:', '  pr-fast-gates:', '    name: PR Fast Gates', '    runs-on: ubuntu-latest', '    steps:', ...setupSteps, ...gateSteps, '',
   ].join('\n');
 };

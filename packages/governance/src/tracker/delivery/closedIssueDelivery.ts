@@ -1,6 +1,7 @@
 import type { ApplyDeliveryTransitionReport } from '../types/delivery.ts';
 import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
 import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
+import type { DeliveryMode } from '../types/verification.ts';
 import {
   resolveClosingPullRequestsForIssue,
   type ClosingPullRequestRef,
@@ -31,6 +32,8 @@ export interface ApplyClosedIssueDeliveryOptions {
   readonly boardPolicy?: ResolvedBoardSyncPolicy;
   readonly extraProjectIds?: readonly string[];
   readonly ledgerCommentMarker?: string;
+  readonly deliveryMode?: DeliveryMode;
+  readonly autoVerifyOnMerge?: boolean;
 }
 
 /** Outcome of the `issues: closed` delivery-FSM trigger. */
@@ -65,7 +68,7 @@ export const applyClosedIssueDeliveryTransition = async (
   if (resolved.state !== 'closed') return { ok: true, skipped: 'issue-not-closed' };
   if (resolved.stateReason?.toUpperCase() === 'NOT_PLANNED') return { ok: true, skipped: 'closed-as-not-planned' };
 
-  const activeLabels = new Set(['delivery:in-progress', 'delivery:merged-pending-prod']);
+  const activeLabels = new Set(['delivery:in-progress', 'delivery:pr-checks-running', 'delivery:ready-for-review', 'delivery:merged-pending-prod']);
   if (!resolved.labels.some((label) => activeLabels.has(label))) return { ok: true, skipped: 'no-active-delivery-label' };
 
   const closingPullRequest = resolved.mergedPullRequests[0];
@@ -92,6 +95,8 @@ export const applyClosedIssueDeliveryTransition = async (
     ...(options.boardPolicy === undefined ? {} : { boardPolicy: options.boardPolicy }),
     ...(options.extraProjectIds === undefined ? {} : { extraProjectIds: options.extraProjectIds }),
     ...(options.ledgerCommentMarker === undefined ? {} : { ledgerCommentMarker: options.ledgerCommentMarker }),
+    ...(options.deliveryMode === undefined ? {} : { deliveryMode: options.deliveryMode }),
+    ...(options.autoVerifyOnMerge === undefined ? {} : { autoVerifyOnMerge: options.autoVerifyOnMerge }),
   });
 
   return { ok: true, closingPullRequest, report };

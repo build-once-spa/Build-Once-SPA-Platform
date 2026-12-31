@@ -1,12 +1,14 @@
 import type { ResolvedTargetSpec, TypingStrictnessInput } from '#polyglot/types.ts';
 import type { RepoScaffoldsConfig } from '#scaffolds/types/scaffold.ts';
-import type { VerificationFloor } from '#tracker/types/verification.ts';
+import type { DeliveryMode, VerificationFloor } from '#tracker/types/verification.ts';
 import type { GovernancePresetName } from './governance.ts';
 import type { PriorityScoreConfig, ProjectBoardSyncConfig } from './ticketSync.ts';
 import type { ResolvedLintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { ResolvedLintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
 import type { ResolvedLintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
+import type { ResolvedLintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts';
 import type { ResolvedLintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
+import type { ResolvedLintUxFloorConfig } from '#lint/uxFloor/types.ts';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
@@ -48,6 +50,8 @@ export interface ResolvedGovernanceConfig {
     readonly zeroDepSharedContracts: ResolvedLintZeroDepSharedContractsConfig;
     readonly atomicHydrationAndRouteCommit: ResolvedLintAtomicHydrationConfig;
     readonly totalCoupledRegistries: ResolvedLintTotalCoupledRegistriesConfig;
+    readonly prodBundlePurity: ResolvedLintProdBundlePurityConfig;
+    readonly uxFloor: ResolvedLintUxFloorConfig;
   };
   readonly coverage: {
     readonly minLines: number;
@@ -98,6 +102,7 @@ export interface ResolvedGovernanceConfig {
     };
   };
   readonly delivery: {
+    readonly deliveryMode: DeliveryMode;
     readonly verification: {
       readonly floor: VerificationFloor;
       readonly preProdFloor: VerificationFloor;
