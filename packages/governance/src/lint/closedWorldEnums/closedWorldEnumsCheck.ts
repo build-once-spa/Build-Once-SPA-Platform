@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 import { checkDuplicatedEnumArrays } from './duplicatedEnumArrayCheck.ts';
+import { checkDuplicatedProtocolLiterals } from './duplicatedProtocolLiteralsCheck.ts';
 import { discoverPackageEnums, resolvePackageRoot } from './enumDiscovery.ts';
 import { checkEnumUsage } from './enumUsageCheck.ts';
 import { checkLooseStringDispatch } from './looseStringDispatchCheck.ts';
@@ -75,6 +76,7 @@ export const checkClosedWorldEnums = (
     allUnions.push(...unions);
     allFrozen.push(...frozenEnums);
     hits.push(...checkDuplicatedEnumArrays(ts, pkgFiles));
+    hits.push(...checkDuplicatedProtocolLiterals(ts, pkgFiles));
     hits.push(...checkLooseStringDispatch(ts, pkgFiles));
   }
 
