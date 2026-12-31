@@ -6,6 +6,7 @@ import type { AiContextInstallConfig, AiContextRulesConfig } from './contextRule
 import type { AiContextBundleConfig, AiContextCoverageConfig, AiContextDuplicatesConfig, AiContextHooksConfig } from './contextToolsAndVerify.ts';
 import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
+import type { LintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
 import type { LintEmptyDirsConfig, LintFunctionsConfig, LintPlacementConfig, LintSiblingPathsConfig, LintStrictHygieneConfig } from './lintPolicy.ts';
 import type { LintStructureConfig } from './structurePolicy.ts';
 import type { RepoHygieneConfig, TicketSyncConfig } from './ticketSync.ts';
@@ -22,11 +23,7 @@ export interface ReadabilityConfig {
 }
 
 /** Architectural boundary folder names checked by the RFC-001 AST linter. */
-export interface LintBoundaryDirsConfig {
-  readonly platform?: readonly string[];
-  readonly selectors?: readonly string[];
-  readonly controllers?: readonly string[];
-}
+export interface LintBoundaryDirsConfig { readonly platform?: readonly string[]; readonly selectors?: readonly string[]; readonly controllers?: readonly string[]; }
 
 /** Parameterized AST lint configuration replacing repo-specific hardcoded constants. */
 export interface LintConfig {
@@ -43,6 +40,7 @@ export interface LintConfig {
   readonly structure?: LintStructureConfig;
   readonly invariants?: LintInvariantsV262Config;
   readonly zeroDepSharedContracts?: LintZeroDepSharedContractsConfig;
+  readonly atomicHydrationAndRouteCommit?: LintAtomicHydrationConfig;
 }
 
 /** Parameterized coverage floor and glob policy for Node's native coverage runner. */

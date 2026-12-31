@@ -9,3 +9,10 @@ export type {
   TelemetrySeverity,
   TelemetrySink,
 } from './telemetry/index.ts';
+export type {
+  AtomicRouteCommitContract,
+  HydrationReadinessGate,
+  HydrationReadinessState,
+  RouteTransitionPhase,
+  ViewSlotGeometryContract,
+} from './hydration/index.ts';

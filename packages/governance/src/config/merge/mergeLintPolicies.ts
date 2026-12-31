@@ -1,5 +1,6 @@
 import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
+import type { LintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
 import type {
   LintFunctionsConfig, LintPlacementConfig, LintPlacementPackageMetadata,
   LintSiblingPathsConfig, LintStrictHygieneConfig,
@@ -138,9 +139,10 @@ export const mergeInvariantsV262Config = (
   };
 };
 
-/** Merges `RFC-001-ZERO-DEP-SHARED-CONTRACTS` overrides (`warn` default, `enforce` ratchet). */
-export const mergeZeroDepSharedContractsConfig = (
-  base: ResolvedGovernanceConfig['lint']['zeroDepSharedContracts'],
-  override?: LintZeroDepSharedContractsConfig,
-): ResolvedGovernanceConfig['lint']['zeroDepSharedContracts'] =>
+/** Merges `RFC-001-ZERO-DEP-SHARED-CONTRACTS` and `atomicHydrationAndRouteCommit` overrides. */
+export const mergeZeroDepSharedContractsConfig = (base: ResolvedGovernanceConfig['lint']['zeroDepSharedContracts'], override?: LintZeroDepSharedContractsConfig): ResolvedGovernanceConfig['lint']['zeroDepSharedContracts'] =>
   override ? { mode: override.mode ?? base.mode, contractPackages: dedupeStrings(base.contractPackages, override.contractPackages) } : base;
+
+/** Merges `atomicHydrationAndRouteCommit` overrides (`warn` default, `enforce` ratchet). */
+export const mergeAtomicHydrationConfig = (base: ResolvedGovernanceConfig['lint']['atomicHydrationAndRouteCommit'], override?: LintAtomicHydrationConfig): ResolvedGovernanceConfig['lint']['atomicHydrationAndRouteCommit'] =>
+  override ? { mode: override.mode ?? base.mode } : base;

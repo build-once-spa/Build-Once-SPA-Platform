@@ -133,6 +133,11 @@ export { checkContractSourceAst, collectContractSourceFiles } from './zeroDepCon
 export { checkContractPackageManifest, discoverContractPackages, type ContractPackageDescriptor } from './zeroDepContracts/contractPackageDiscovery.ts';
 export { checkZeroDepSharedContracts, type ZeroDepContractsCheckResult } from './zeroDepContracts/zeroDepSharedContractsCheck.ts';
 export type { LintZeroDepSharedContractsConfig, ResolvedLintZeroDepSharedContractsConfig, ZeroDepSharedContractsMode } from './zeroDepContracts/types.ts';
+export { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts';
+export { checkPrematureRouteAttributeFlip } from './atomicHydration/routeAttributeCheck.ts';
+export { checkUnguardedOverlayHydration } from './atomicHydration/overlayHydrationCheck.ts';
+export { checkCssHydrationStability } from './atomicHydration/cssStabilityCheck.ts';
+export type { AtomicHydrationCheckResult, AtomicHydrationMode, LintAtomicHydrationConfig, ResolvedLintAtomicHydrationConfig } from './atomicHydration/types.ts';
 export { checkPreferArrowFunctions, resolveArrowStrictnessTiers, type ArrowEnforcementTier } from './v254/preferArrowFunctionsCheck.ts';
 export { checkDependencyGravity } from './placement/dependencyGravityCheck.ts';
 export { checkDisconnectedIslands } from './placement/disconnectedIslandCheck.ts';

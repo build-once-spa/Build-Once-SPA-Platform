@@ -118,6 +118,9 @@ export type {
 export type {
   LintZeroDepSharedContractsConfig, ResolvedLintZeroDepSharedContractsConfig, ZeroDepSharedContractsMode,
 } from '#lint/zeroDepContracts/types.ts';
+export type {
+  AtomicHydrationMode, LintAtomicHydrationConfig, ResolvedLintAtomicHydrationConfig,
+} from '#lint/atomicHydration/types.ts';
 export type { ResolvedGovernanceConfig } from './types/resolved.ts';
 export type { ResolvedWorkLogConfig } from './types/resolvedPolicies.ts';
 export type {

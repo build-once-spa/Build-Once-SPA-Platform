@@ -3,10 +3,12 @@ import path from 'node:path';
 import {
   DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_INVARIANTS_V262_CONFIG, DEFAULT_LINT_CONFIG,
   DEFAULT_SIBLING_PATHS_CONFIG, DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
+  DEFAULT_ATOMIC_HYDRATION_CONFIG,
 } from '../config/defaults/lintDefaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
 import type { ResolvedLintInvariantsV262Config } from './v262/types.ts';
 import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
+import type { ResolvedLintAtomicHydrationConfig } from './atomicHydration/types.ts';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
@@ -26,7 +28,7 @@ import { checkRepoStructure } from './structureCheck.ts';
 import { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts';
 import { checkWorkflowHygieneWarnings } from './workflowHygieneCheck.ts';
 import { checkZeroDepSharedContracts } from './zeroDepContracts/zeroDepSharedContractsCheck.ts';
-
+import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts';
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
   readonly rootDir: string;
@@ -44,15 +46,11 @@ export interface RfcLintOptions {
   readonly structure?: ResolvedLintStructureConfig;
   readonly invariants?: ResolvedLintInvariantsV262Config;
   readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
+  readonly atomicHydrationAndRouteCommit?: ResolvedLintAtomicHydrationConfig;
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
-export interface RfcLintReport {
-  readonly ok: boolean;
-  readonly filesScanned: number;
-  readonly violations: readonly string[];
-  readonly warnings?: readonly string[];
-}
+export interface RfcLintReport { readonly ok: boolean; readonly filesScanned: number; readonly violations: readonly string[]; readonly warnings?: readonly string[]; }
 
 const resolveNewFnFiles = (rootDir: string, files: readonly string[], fnCfg?: ResolvedLintFunctionsConfig) =>
   fnCfg && fnCfg.mode !== 'off' && fnCfg.newFilesStrictness !== undefined
@@ -85,8 +83,7 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
   const newFunctionFiles = resolveNewFnFiles(rootDir, files, options.functions);
 
   const perFile = files.map((file) => lintSingleFile(tsMod, file, rootDir, newFunctionFiles ? { ...rules, newFunctionFiles } : rules));
-  const violations = perFile.flatMap((r) => r.violations);
-  const warnings: string[] = perFile.flatMap((r) => r.warnings);
+  const violations = perFile.flatMap((r) => r.violations); const warnings: string[] = perFile.flatMap((r) => r.warnings);
 
   const emptyDirsCfg = options.emptyDirs ?? DEFAULT_EMPTY_DIRS_CONFIG;
   const emptyHits = checkEmptyDirectories(rootDir, emptyDirsCfg, rules.skipDirs).map((hit) => `${hit.dir}: empty directory is forbidden; remove or allowlist via lint.emptyDirs.allowlist`);
@@ -134,15 +131,15 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
     const placementRes = runPlacementChecks(tsMod, rootDir, files, options.placement);
     warnings.push(...placementRes.warnings); violations.push(...placementRes.violations);
   }
+
   if (invariants.mode !== 'off' && invariants.workspaceDepAndDirHygiene !== 'off') {
     const wsHits = checkWorkspaceDepAndDirHygiene(tsMod, rootDir, skipDirs, new Set(invariants.allowedGhostDirs));
     if (invariants.workspaceDepAndDirHygiene === 'warn') warnings.push(...wsHits); else violations.push(...wsHits);
   }
-  const zeroDepCfg = options.zeroDepSharedContracts ?? DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG;
 
-  if (zeroDepCfg.mode !== 'off') {
-    const zeroDepRes = checkZeroDepSharedContracts(tsMod, rootDir, zeroDepCfg);
-    warnings.push(...zeroDepRes.warnings); violations.push(...zeroDepRes.violations);
-  }
+  const zeroDepCfg = options.zeroDepSharedContracts ?? DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG;
+  if (zeroDepCfg.mode !== 'off') { const z = checkZeroDepSharedContracts(tsMod, rootDir, zeroDepCfg); warnings.push(...z.warnings); violations.push(...z.violations); }
+  const hydrationCfg = options.atomicHydrationAndRouteCommit ?? DEFAULT_ATOMIC_HYDRATION_CONFIG;
+  if (hydrationCfg.mode !== 'off') { const h = checkAtomicHydrationAndRouteCommit(tsMod, rootDir, hydrationCfg, skipDirs); warnings.push(...h.warnings); violations.push(...h.violations); }
   return { ok: violations.length === 0, filesScanned: files.length, violations, ...(warnings.length > 0 ? { warnings } : {}) };
 };

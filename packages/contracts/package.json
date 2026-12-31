@@ -42,6 +42,11 @@
       "types": "./dist/telemetry/index.d.ts",
       "import": "./dist/telemetry/index.js"
     },
+    "./hydration": {
+      "@openclient/source": "./src/hydration/index.ts",
+      "types": "./dist/hydration/index.d.ts",
+      "import": "./dist/hydration/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

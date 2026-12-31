@@ -4,13 +4,18 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type {
+  AtomicRouteCommitContract,
   EnvTier,
   EventBus,
+  HydrationReadinessGate,
+  HydrationReadinessState,
   LoggerLike,
   PluginRegistry,
   ReactiveStore,
+  RouteTransitionPhase,
   Signal,
   TelemetryEnvelope,
+  ViewSlotGeometryContract,
 } from '../index.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -27,7 +32,7 @@ describe('@build-once-spa/contracts package surface', () => {
 
     const exportsMap = Reflect.get(raw, 'exports');
     assert.ok(typeof exportsMap === 'object' && exportsMap !== null);
-    for (const subpath of ['.', './env', './logging', './events', './state', './plugins', './telemetry']) {
+    for (const subpath of ['.', './env', './logging', './events', './state', './plugins', './telemetry', './hydration']) {
       const entry = Reflect.get(exportsMap, subpath);
       assert.ok(typeof entry === 'object' && entry !== null, `Missing export ${subpath}`);
       assert.ok(typeof Reflect.get(entry, 'types') === 'string');
@@ -62,6 +67,22 @@ describe('@build-once-spa/contracts package surface', () => {
       envTier: tier,
       payload: { ok: true },
     };
+    const readiness: HydrationReadinessState = 'unhydrated';
+    const gate: HydrationReadinessGate = { state: readiness, isReady: () => false };
+    const phase: RouteTransitionPhase = 'idle';
+    const slotGeometry: ViewSlotGeometryContract = {
+      slotSelector: '.sbc-main',
+      minBlockSizePx: 400,
+      maxCls: 0.05,
+      maxFooterJumpPx: 100,
+      hideUntilDefined: true,
+    };
+    const routeCommit: AtomicRouteCommitContract = {
+      phase,
+      activeRoute: '/',
+      beginTransition: async () => undefined,
+      commitTransition: () => undefined,
+    };
 
     const runtimeModule = await import('../index.ts');
     assert.deepEqual(Object.keys(runtimeModule), []);
@@ -69,6 +90,9 @@ describe('@build-once-spa/contracts package surface', () => {
     assert.equal(store.getState().count, 1);
     assert.equal(registry.list().length, 0);
     assert.equal(envelope.envTier, 'production');
+    assert.equal(gate.isReady(), false);
+    assert.equal(slotGeometry.hideUntilDefined, true);
+    assert.equal(routeCommit.phase, 'idle');
     assert.equal(typeof logger.info, 'function');
     assert.equal(bus.emit('ready', true), true);
   });
