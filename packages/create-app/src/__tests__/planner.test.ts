@@ -30,9 +30,15 @@ describe('planScaffold', () => {
     assert.deepEqual(reactPaths, [...reactPaths].sort((a, b) => a.localeCompare(b)));
     assert.ok(reactPaths.includes('vite.config.ts'));
     assert.ok(reactPaths.includes('src/App.tsx'));
+    assert.ok(reactPaths.includes('.github/PULL_REQUEST_TEMPLATE.md'));
     assert.ok(reactPaths.includes('.github/workflows/ci.yml'));
     assert.ok(reactPaths.includes('build-once-spa.config.ts'));
     assert.ok(reactPaths.includes('version.json'));
+
+    const prTpl = reactPlan.files.find((f) => f.path === '.github/PULL_REQUEST_TEMPLATE.md')?.content ?? '';
+    assert.ok(prTpl.indexOf('## Linked Issue / Ticket') < prTpl.indexOf('## Overview'));
+    assert.ok(prTpl.indexOf('## Overview') < prTpl.indexOf('## PR Checklist'));
+    assert.ok(prTpl.indexOf('## PR Checklist') < prTpl.indexOf('## Operational Readiness Checklist'));
 
     const ciYaml = reactPlan.files.find((f) => f.path === '.github/workflows/ci.yml')?.content ?? '';
     assert.match(ciYaml, /reusable-pr-merge-gate\.yml@main/);

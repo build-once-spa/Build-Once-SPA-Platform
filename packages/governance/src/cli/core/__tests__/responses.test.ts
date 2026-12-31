@@ -16,5 +16,9 @@ describe('responses', () => {
     assert.equal(err.ok, false);
     assert.equal(err.body.type, 'Bad Request');
     assert.equal(err.body.data, undefined);
+    assert.equal(err.body.cause, undefined);
+
+    const nestedErr = createGovFailure('LoadError', 'Failed to read manifest', 400, undefined, undefined, new Error('EACCES', { cause: new Error('permission denied') }));
+    assert.equal(nestedErr.body.cause, 'EACCES (cause: permission denied)');
   });
 });

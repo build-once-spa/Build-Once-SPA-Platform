@@ -51,6 +51,7 @@ export interface CliResponseBody<T = unknown> {
   code: number;
   type: string;
   message: string;
+  cause?: string;
   data?: T;
 }
 

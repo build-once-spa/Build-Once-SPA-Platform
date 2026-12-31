@@ -41,11 +41,22 @@ export const createSuccessfulResponse = <T>(
   };
 };
 
+const formatCauseDetail = (cause: unknown): string | undefined => {
+  if (cause === undefined || cause === null) return undefined;
+  if (cause instanceof Error) {
+    const nested = cause.cause !== undefined ? formatCauseDetail(cause.cause) : undefined;
+    return nested ? `${cause.message} (cause: ${nested})` : cause.message;
+  }
+  return String(cause);
+};
+
 export const createFailedResponse = (
   type: string,
   message: string,
   statusCode = 400,
+  cause?: unknown,
 ): CliResponseEnvelope<undefined> => {
+  const causeDetail = formatCauseDetail(cause);
   return {
     statusCode,
     ok: false,
@@ -53,6 +64,7 @@ export const createFailedResponse = (
       code: statusCode,
       type,
       message,
+      ...(causeDetail === undefined ? {} : { cause: causeDetail }),
     },
   };
 };

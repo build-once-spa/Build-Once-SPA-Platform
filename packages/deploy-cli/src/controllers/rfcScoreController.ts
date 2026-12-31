@@ -73,6 +73,6 @@ export const rfcScoreController = async (
     return rawText ? { ...res, rawText } : res;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return createFailedResponse('RFC Score Configuration Error', msg, 400);
+    return createFailedResponse('RFC Score Configuration Error', msg, 400, err instanceof Error ? err.cause : undefined);
   }
 };

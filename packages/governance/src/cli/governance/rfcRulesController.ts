@@ -130,6 +130,13 @@ export const handleRfcRules = async (event: GovernanceCliEvent): Promise<Governa
 
     return createGovFailure('Unknown rfc-rules Subcommand', `Unknown rfc-rules subcommand "${subcommand}".`, 400);
   } catch (err) {
-    return createGovFailure('RFC Rules Command Error', err instanceof Error ? err.message : String(err), 400);
+    return createGovFailure(
+      'RFC Rules Command Error',
+      err instanceof Error ? err.message : String(err),
+      400,
+      undefined,
+      undefined,
+      err instanceof Error ? err.cause : undefined,
+    );
   }
 };

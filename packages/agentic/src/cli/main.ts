@@ -13,7 +13,8 @@ export const runAgenticCli = async (argv: readonly string[], cwd = process.cwd()
     if (response.body.data !== undefined) {
       console.log(JSON.stringify(response.body.data, null, 2));
     } else {
-      console.error(response.body.message);
+      const causeSuffix = response.body.cause ? ` (cause: ${response.body.cause})` : '';
+      console.error(`${response.body.message}${causeSuffix}`);
     }
   }
 

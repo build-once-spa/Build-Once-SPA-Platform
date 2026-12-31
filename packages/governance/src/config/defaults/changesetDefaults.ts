@@ -49,11 +49,12 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
     'PULL_REQUEST_TEMPLATE.md',
   ],
   requiredTemplateSections: [
-    'PR Checklist',
+    'Linked Issue / Ticket',
     'Overview',
     'Description',
     'Reviewer Roles',
     'Testing Instructions',
+    'PR Checklist',
     'Operational Readiness Checklist',
   ],
   requiredPrBodySections: [

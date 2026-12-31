@@ -2,13 +2,29 @@
 let cliModule;
 try {
   cliModule = await import('../dist/index.js');
-} catch {
-  cliModule = await import('../src/index.ts');
+} catch (distErr) {
+  try {
+    cliModule = await import('../src/index.ts');
+  } catch (srcErr) {
+    const distMsg = distErr instanceof Error ? distErr.message : String(distErr);
+    const srcMsg = srcErr instanceof Error ? srcErr.message : String(srcErr);
+    const distCode = distErr && typeof distErr === 'object' && 'code' in distErr && typeof distErr.code === 'string'
+      ? ` [${distErr.code}]`
+      : '';
+    throw new Error(
+      `Failed to load CLI entrypoint (dist${distCode}: ${distMsg}; src fallback: ${srcMsg})`,
+      { cause: distErr },
+    );
+  }
 }
 
 const { runAgenticCli } = cliModule;
 
 runAgenticCli(process.argv.slice(2), process.cwd()).catch((err) => {
-  console.error(err instanceof Error ? err.message : String(err));
+  const msg = err instanceof Error ? err.message : String(err);
+  const cause = err instanceof Error && err.cause !== undefined
+    ? ` (cause: ${err.cause instanceof Error ? err.cause.message : String(err.cause)})`
+    : '';
+  console.error(`${msg}${cause}`);
   process.exit(1);
 });

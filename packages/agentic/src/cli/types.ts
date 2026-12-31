@@ -21,6 +21,7 @@ export interface AgenticCliResponseBody<T = unknown> {
   readonly code: number;
   readonly type: string;
   readonly message: string;
+  readonly cause?: string;
   readonly data?: T;
 }
 

@@ -1,24 +1,3 @@
-## PR Checklist
-
-> **Architecture / Contract Gate:** New packages, public API additions, edge routing changes, or schema/CDK contract changes must go through a design / TDD review before implementation.
-> **Branching Policy:** Use clean branch workflows — non-urgent or extensive multi-package changes should target an integration branch before release promotion.
-
-- [ ] **Overview Added** (concise one-line summary of what this PR does)
-- [ ] **Issue / Ticket Linked**
-- [ ] **Description Write-up Completed** (decisions, investigations, rejected approaches, and system impact)
-- [ ] **Testing Instructions Added** (reproducible against the deployed ephemeral preview URL, not just `localhost`)
-- [ ] **Testing Instructions Synced to Issue / Ticket** (QA source of truth updated)
-- [ ] **Unit Tests Added / Updated**
-- [ ] **Integration / Edge / CDK Assertion Tests Added / Updated**
-- [ ] **Requires Lower-Env (STG / Preprod) Verification?** *(check if Yes, explain below)*
-- [ ] **Requires Target Device / Downstream Consumer Repo Verification?** *(e.g., physical Smart TV WebView, packaged `file://` container, or consuming app)*
-- [ ] **Backwards-Compatible Schema / Rule Migration?** *(if changing RFC manifest IDs/schema contracts: additive aliases with owner/reason/expiry, no double-scoring, historical pins untouched, docs/contract updated)*
-
-## Release Checklist *(Releases & Device-Specific Changes Only)*
-
-- [ ] **Target device / legacy WebView changes verified on hardware or matching engine** *(e.g., Chromium 53–70 / ES2017 legacy bundle, packaged `file://` runtime, low-memory / DRM constraints)*
-- [ ] **Local edge parity & CDK synthesis verified after any env, path, or cache-policy change** (`npm run dev:edge`, `npm test`, `npm run test:cdk`)
-
 ## Linked Issue / Ticket
 
 - Closes #
@@ -67,6 +46,27 @@ Hosted https:// image URLs only (never commit relative .png/.jpg/.webp paths); f
 For verified pixel-neutral changes only, replace this block with:
 No visual change: <concise reason>
 -->
+
+## PR Checklist
+
+> **Architecture / Contract Gate:** New packages, public API additions, edge routing changes, or schema/CDK contract changes must go through a design / TDD review before implementation.
+> **Branching Policy:** Use clean branch workflows — non-urgent or extensive multi-package changes should target an integration branch before release promotion.
+
+- [ ] **Overview Added** (concise one-line summary of what this PR does)
+- [ ] **Issue / Ticket Linked**
+- [ ] **Description Write-up Completed** (decisions, investigations, rejected approaches, and system impact)
+- [ ] **Testing Instructions Added** (reproducible against the deployed ephemeral preview URL, not just `localhost`)
+- [ ] **Testing Instructions Synced to Issue / Ticket** (QA source of truth updated)
+- [ ] **Unit Tests Added / Updated**
+- [ ] **Integration / Edge / CDK Assertion Tests Added / Updated**
+- [ ] **Requires Lower-Env (STG / Preprod) Verification?** *(check if Yes, explain below)*
+- [ ] **Requires Target Device / Downstream Consumer Repo Verification?** *(e.g., physical Smart TV WebView, packaged `file://` container, or consuming app)*
+- [ ] **Backwards-Compatible Schema / Rule Migration?** *(if changing RFC manifest IDs/schema contracts: additive aliases with owner/reason/expiry, no double-scoring, historical pins untouched, docs/contract updated)*
+
+## Release Checklist *(Releases & Device-Specific Changes Only)*
+
+- [ ] **Target device / legacy WebView changes verified on hardware or matching engine** *(e.g., Chromium 53–70 / ES2017 legacy bundle, packaged `file://` runtime, low-memory / DRM constraints)*
+- [ ] **Local edge parity & CDK synthesis verified after any env, path, or cache-policy change** (`npm run dev:edge`, `npm test`, `npm run test:cdk`)
 
 ## Operational Readiness Checklist
 
