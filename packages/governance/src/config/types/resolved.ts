@@ -11,6 +11,7 @@ import type { ResolvedLintTotalCoupledRegistriesConfig } from '#lint/totalCouple
 import type { ResolvedLintClosedWorldEnumsConfig } from '#lint/closedWorldEnums/types.ts';
 import type { ResolvedLintUxFloorConfig } from '#lint/uxFloor/types.ts';
 import type { ResolvedLintPortKernelConfig } from '#lint/portKernel/types.ts';
+import type { ResolvedLintOrphanDeferredConfig } from '#lint/orphanDeferred/types.ts';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
@@ -56,6 +57,7 @@ export interface ResolvedGovernanceConfig {
     readonly prodBundlePurity: ResolvedLintProdBundlePurityConfig;
     readonly uxFloor: ResolvedLintUxFloorConfig;
     readonly portKernel: ResolvedLintPortKernelConfig;
+    readonly orphanDeferred: ResolvedLintOrphanDeferredConfig;
   };
   readonly coverage: {
     readonly minLines: number;

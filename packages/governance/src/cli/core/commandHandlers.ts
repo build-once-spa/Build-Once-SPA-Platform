@@ -1,6 +1,7 @@
 import type { GovMcpDispatcher } from '#mcp/govMcpServer.ts';
 import { handleContext } from '../context/contextController.ts';
 import { handleCheckChangeset } from '../governance/changesetController.ts';
+import { handleCheckStaleBase } from '../governance/gate/staleBaseController.ts';
 import { handleCheckBundles } from '../governance/checkBundlesController.ts';
 import { handleCheckDeps } from '../governance/checkDepsController.ts';
 import { handleRenderChecklist } from '../governance/checklistController.ts';
@@ -55,6 +56,7 @@ export const buildGovernanceCommandHandlers = (
     workspace: handleWorkspaceCommand,
     'run-parallel': handleRunParallel,
     'check-changeset': handleCheckChangeset,
+    'check-stale-base': handleCheckStaleBase,
     'check-pr': handleCheckPr,
     'render-checklist': handleRenderChecklist,
     'sync-preview': handleSyncPreview,

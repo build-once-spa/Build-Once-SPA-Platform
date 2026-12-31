@@ -1,3 +1,4 @@
+import { STALE_BASE_MODE } from './staleBaseDefaults.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
 /** Default client-side path globs triggering deployed sandbox preview testing instructions. */
@@ -141,6 +142,7 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
     exemptBranches: ['release/*'],
     allowCrossRepo: true,
   },
+  staleBaseBranch: /*#__PURE__*/ Object.freeze({ enabled: true, mode: STALE_BASE_MODE.ERROR, maxCommitsBehind: 15, maxMergeBaseAgeHours: 72, failOnConflict: true }),
 };
 
 /** @deprecated Use `DEFAULT_CHANGESET_POLICY` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */

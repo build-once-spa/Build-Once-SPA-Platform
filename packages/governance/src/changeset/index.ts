@@ -13,6 +13,7 @@ export type {
   ChangesetProviderKind,
   ChangesetRef,
   ChangesetReport,
+  StaleBaseBranchMetrics,
 } from './types.ts';
 export { createGitHubChangesetAdapter } from './githubChangesetAdapter.ts';
 export type { GitHubChangesetAdapterOptions } from './githubChangesetAdapter.ts';

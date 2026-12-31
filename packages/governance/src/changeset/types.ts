@@ -22,6 +22,19 @@ export type ChangesetRef =
       readonly headRef?: string;
     };
 
+/** Git runner signature used by local git adapters and freshness probes. */
+export type GitRunner = (args: readonly string[], cwd: string) => string;
+
+/** Merge-base staleness and conflict risk telemetry for `STALE_BASE_BRANCH`. */
+export interface StaleBaseBranchMetrics {
+  readonly baseRef: string;
+  readonly headRef?: string;
+  readonly commitsBehind: number;
+  readonly mergeBaseAgeHours?: number;
+  readonly hasConflict?: boolean;
+  readonly conflictingFiles?: readonly string[];
+}
+
 /** Changed file metadata evaluated for diff-size budgets and publish-safety hygiene. */
 export interface ChangesetFileDiff {
   readonly path: string;
@@ -44,6 +57,7 @@ export interface ChangesetInput {
   readonly changedFiles?: readonly ChangesetFileDiff[];
   readonly provider?: ChangesetProviderKind;
   readonly url?: string;
+  readonly baseFreshness?: StaleBaseBranchMetrics;
 }
 
 /** Machine-readable policy finding codes emitted by `evaluateChangeset`. */
@@ -65,7 +79,8 @@ export type ChangesetFindingCode =
   | 'CONDITIONAL_BODY_SECTION_WARN'
   | 'CONDITIONAL_BODY_SECTION_ERROR'
   | 'WORKFLOW_RULESET_PARITY_WARN'
-  | 'ESCAPED_NEWLINE_IN_PR_BODY';
+  | 'ESCAPED_NEWLINE_IN_PR_BODY'
+  | 'STALE_BASE_BRANCH';
 
 /** Individual check violation or warning emitted by `evaluateChangeset`. */
 export interface ChangesetFinding {

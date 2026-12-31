@@ -5,6 +5,7 @@ import {
   DEFAULT_PROD_BUNDLE_PURITY_CONFIG, DEFAULT_SIBLING_PATHS_CONFIG, DEFAULT_UX_FLOOR_CONFIG,
   DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
   DEFAULT_ATOMIC_HYDRATION_CONFIG, DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG, DEFAULT_CLOSED_WORLD_ENUMS_CONFIG, DEFAULT_PORT_KERNEL_CONFIG,
+  DEFAULT_ORPHAN_DEFERRED_CONFIG,
 } from '../config/defaults/lintDefaults.ts';
 import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
 import type { ResolvedLintInvariantsV262Config } from './v262/types.ts'; import type { ResolvedLintStrictClosedParamsConfig } from './strictClosedParams/types.ts'; import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
@@ -21,16 +22,14 @@ import { runEncapsulationChecks } from './encapsulation/encapsulationRunner.ts';
 import { resolveNewlyAddedTsFiles } from './encapsulation/newFilesResolver.ts';
 import { runGranularImportsChecks } from './granularImports/granularImportsRunner.ts';
 import { runPlacementChecks } from './placement/placementRunner.ts';
-import { checkEmptyDirectories } from './emptyDirCheck.ts';
-import { lintSingleFile, type ResolvedLintRules } from './lintFileScanner.ts';
+import { checkEmptyDirectories } from './emptyDirCheck.ts'; import { lintSingleFile, type ResolvedLintRules } from './lintFileScanner.ts';
 import { collectTsFiles } from './lintPathUtils.ts';
-import { checkSiblingRepoPaths } from './siblingPathCheck.ts';
-import { checkRepoStructure } from './structureCheck.ts';
-import { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts';
-import { checkWorkflowHygieneWarnings } from './workflowHygieneCheck.ts';
+import { checkSiblingRepoPaths } from './siblingPathCheck.ts'; import { checkRepoStructure } from './structureCheck.ts';
+import { checkWorkspaceDepAndDirHygiene } from './v262/workspaceHygieneCheck.ts'; import { checkWorkflowHygieneWarnings } from './workflowHygieneCheck.ts';
 import { checkZeroDepSharedContracts } from './zeroDepContracts/zeroDepSharedContractsCheck.ts';
 import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts'; import { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts'; import { checkClosedWorldEnums } from './closedWorldEnums/closedWorldEnumsCheck.ts';
 import { checkProdBundlePurity } from './prodBundlePurity/prodBundlePurityCheck.ts'; import { checkUxFloorStatic } from './uxFloor/uxFloorCheck.ts'; import { checkPortKernel } from './portKernel/portKernelCheck.ts';
+import { ORPHAN_DEFERRED_MODE } from '#config/defaults/orphanDeferredDefaults.ts'; import { checkOrphanDeferredModules } from './orphanDeferred/orphanDeferredCheck.ts'; import type { ResolvedLintOrphanDeferredConfig } from './orphanDeferred/types.ts';
 import { applyWaiversToLintViolations } from '#waivers/waiverLintBridge.ts';
 import type { WaiverTelemetry } from '#waivers/types.ts';
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
@@ -43,7 +42,7 @@ export interface RfcLintOptions {
   readonly placement?: ResolvedLintPlacementConfig; readonly structure?: ResolvedLintStructureConfig;
   readonly invariants?: ResolvedLintInvariantsV262Config; readonly strictClosedParams?: ResolvedLintStrictClosedParamsConfig; readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
   readonly atomicHydrationAndRouteCommit?: ResolvedLintAtomicHydrationConfig; readonly totalCoupledRegistries?: ResolvedLintTotalCoupledRegistriesConfig; readonly closedWorldEnums?: ResolvedLintClosedWorldEnumsConfig;
-  readonly prodBundlePurity?: ResolvedLintProdBundlePurityConfig; readonly uxFloor?: ResolvedLintUxFloorConfig; readonly portKernel?: ResolvedLintPortKernelConfig;
+  readonly prodBundlePurity?: ResolvedLintProdBundlePurityConfig; readonly uxFloor?: ResolvedLintUxFloorConfig; readonly portKernel?: ResolvedLintPortKernelConfig; readonly orphanDeferred?: ResolvedLintOrphanDeferredConfig;
   readonly waiversPath?: string; readonly waiverNow?: Date; readonly skipWaivers?: boolean;
 }
 
@@ -140,10 +139,10 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
 
   const purityCfg = options.prodBundlePurity ?? DEFAULT_PROD_BUNDLE_PURITY_CONFIG; if (purityCfg.mode !== 'off') { const p = checkProdBundlePurity(tsMod, rootDir, purityCfg, skipDirs); warnings.push(...p.warnings); violations.push(...p.violations); }
   const uxCfg = options.uxFloor ?? DEFAULT_UX_FLOOR_CONFIG; if (uxCfg.mode !== 'off') { const u = checkUxFloorStatic(rootDir, uxCfg, skipDirs); warnings.push(...u.warnings); violations.push(...u.violations); }
-  const pkCfg = options.portKernel ?? DEFAULT_PORT_KERNEL_CONFIG; if (pkCfg.mode !== 'off') { const pk = checkPortKernel(tsMod, rootDir, pkCfg, skipDirs); warnings.push(...pk.warnings); violations.push(...pk.violations); }
 
-  const waived = applyWaiversToLintViolations({
-    rootDir, violations, ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }), ...(options.waiverNow === undefined ? {} : { now: options.waiverNow }), ...(options.skipWaivers === undefined ? {} : { skipWaivers: options.skipWaivers }),
-  });
+  const pkCfg = options.portKernel ?? DEFAULT_PORT_KERNEL_CONFIG; if (pkCfg.mode !== 'off') { const pk = checkPortKernel(tsMod, rootDir, pkCfg, skipDirs); warnings.push(...pk.warnings); violations.push(...pk.violations); }
+  const orphanCfg = options.orphanDeferred ?? DEFAULT_ORPHAN_DEFERRED_CONFIG; if (orphanCfg.mode !== ORPHAN_DEFERRED_MODE.OFF) { const od = checkOrphanDeferredModules(tsMod, rootDir, orphanCfg, skipDirs, files); warnings.push(...od.warnings); violations.push(...od.violations); }
+
+  const waived = applyWaiversToLintViolations({ rootDir, violations, ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }), ...(options.waiverNow === undefined ? {} : { now: options.waiverNow }), ...(options.skipWaivers === undefined ? {} : { skipWaivers: options.skipWaivers }) });
   return { ok: waived.violations.length === 0, filesScanned: files.length, violations: waived.violations, ...(warnings.length > 0 ? { warnings } : {}), ...(waived.waiverTelemetry === undefined ? {} : { waiverTelemetry: waived.waiverTelemetry }) };
 };

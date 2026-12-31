@@ -93,6 +93,15 @@ export interface ConditionalPrBodySectionConfig {
   readonly guidance?: string;
 }
 
+/** Branch staleness and merge-conflict risk gate settings (`STALE_BASE_BRANCH`). */
+export interface StaleBaseBranchPolicyConfig {
+  readonly enabled?: boolean;
+  readonly mode?: 'warn' | 'error';
+  readonly maxCommitsBehind?: number;
+  readonly maxMergeBaseAgeHours?: number;
+  readonly failOnConflict?: boolean;
+}
+
 /** Unified changeset template, body, title, ticket-link, size, visual evidence, preview testing, checklist, and safety policy. */
 export interface ChangesetPolicyConfig {
   readonly templatePaths?: readonly string[];
@@ -110,6 +119,7 @@ export interface ChangesetPolicyConfig {
   readonly operationalChecklist?: OperationalChecklistPolicyConfig;
   readonly publishSafety?: PublishSafetyConfig;
   readonly ticketPolicy?: TicketLinkPolicyConfig;
+  readonly staleBaseBranch?: StaleBaseBranchPolicyConfig;
 }
 
 /** @deprecated Use `ChangesetPolicyConfig` (scheduled for removal in `@build-once-spa/governance@0.2.0`). */

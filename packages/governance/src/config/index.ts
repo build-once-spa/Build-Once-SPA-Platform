@@ -47,6 +47,7 @@ export type {
   PreviewTestingPolicyConfig,
   PrPolicyConfig,
   PublishSafetyConfig,
+  StaleBaseBranchPolicyConfig,
   TicketLinkPolicyConfig,
   VisualEvidencePolicyConfig,
   VisualEvidenceSurfaceConfig,

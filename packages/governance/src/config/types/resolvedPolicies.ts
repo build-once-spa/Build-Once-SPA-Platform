@@ -77,6 +77,13 @@ export interface ResolvedChangesetPolicyConfig {
     readonly exemptBranches: readonly string[];
     readonly allowCrossRepo: boolean;
   };
+  readonly staleBaseBranch: {
+    readonly enabled: boolean;
+    readonly mode: 'warn' | 'error';
+    readonly maxCommitsBehind: number;
+    readonly maxMergeBaseAgeHours: number;
+    readonly failOnConflict: boolean;
+  };
 }
 
 /** Fully normalized `aiContext` configuration settings. */

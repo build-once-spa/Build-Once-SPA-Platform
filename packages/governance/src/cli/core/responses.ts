@@ -19,6 +19,7 @@ Commands:
   workspace          sync [--check | --apply] [--root <dir>] [--compact]
   run-parallel       <targets...> [--tasks <a,b>] [--cwd <dir>] [--concurrency <n>] [--settle|--fail-fast] [--stream] [--verbose] [--compact] [--json]
   check-changeset    [--provider github-pr|gitlab-mr|local-git] [--project <group/repo> --mr <iid> --gitlab-url <url>] [--repo <owner/repo> --pr <num>] [--base <gitRef>] [--title <str>] [--body <str>] [--body-file <path>] [--labels <a,b>] [--no-ticket-required]
+  check-stale-base   [--root <dir>] [--config <path>] [--base <gitRef>] [--head <gitRef>] [--max-commits-behind <n>] [--max-age-hours <n>]
   check-pr           (deprecated alias for check-changeset; sunset 0.2.0) [--root <dir>] [--config <path>] [--title <str>] [--body <str>] [--body-file <path>] [--author <login>] [--head-branch <name>] [--labels <a,b>] [--repo <owner/repo> --pr <num>] [--no-ticket-required]
   render-checklist   [--root <dir>] [--config <path>] [--files <a,b>] [--base <gitRef>] [--labels <a,b>] [--format markdown|json]
   sync-preview       (--repo <owner/repo> --pr <num> | --project <group/repo> --mr <iid>) --preview-url <url> --sha <sha> [--manifest-url <url>] [--subpaths <csv>] [--retention-days <n>] [--retention-mechanism <str>] [--verified|--failed] [--no-update-body] [--dry-run]
