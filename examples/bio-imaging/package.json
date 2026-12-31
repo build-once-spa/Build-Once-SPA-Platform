@@ -21,12 +21,12 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
-    "@build-once-spa/client-router": "0.3.0",
-    "@build-once-spa/runtime-base-path": "0.2.1"
+    "@build-once-spa/client-router": "0.3.1",
+    "@build-once-spa/runtime-base-path": "0.3.0"
   },
   "devDependencies": {
     "@build-once-spa/deploy-cli": "^0.7.3",
-    "@build-once-spa/vite": "^0.2.2",
+    "@build-once-spa/vite": "^0.2.3",
     "typescript": "^5.7.2",
     "vite": "^8.4.4"
   }

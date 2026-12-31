@@ -1,5 +1,11 @@
 # @build-once-spa/cdk-spa-preview
 
+## 0.2.2
+
+### Patch Changes
+
+- 812d7b5: Harden sub-path edge-case corpus (`cspNonce` injection, `manifest.webmanifest` with `crossorigin="use-credentials"`, nested `/pr-42/app/` and trailing-slash normalization) and add 5-minute Vite/React/Vue and GitHub Actions S3+CloudFront ephemeral preview recipes with verified package footprint benchmarks.
+
 ## 0.2.1
 
 ### Patch Changes

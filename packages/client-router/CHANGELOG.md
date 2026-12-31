@@ -1,5 +1,12 @@
 # @build-once-spa/client-router
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [812d7b5]
+  - @build-once-spa/runtime-base-path@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes
