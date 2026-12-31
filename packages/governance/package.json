@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/governance",
-  "version": "0.40.0",
+  "version": "0.41.0",
   "description": "CI-agnostic engineering governance CLI and programmatic API: parameterized TS/JSON/package.json config, RFC-001 AST linting, coverage gates, executable RFC scoring, PR policy & publish-safety checks, and vendor-neutral issue-tracker sync.",
   "type": "module",
   "sideEffects": false,
@@ -262,7 +262,7 @@
     }
   },
   "dependencies": {
-    "@build-once-spa/contracts": "^0.2.1",
+    "@build-once-spa/contracts": "^0.3.0",
     "@build-once-spa/math": "^0.2.1"
   },
   "engines": {
