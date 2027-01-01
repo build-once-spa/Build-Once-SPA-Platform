@@ -1,5 +1,11 @@
 # @build-once-spa/cdk-spa-preview
 
+## 0.3.0
+
+### Minor Changes
+
+- f0c496f: Add `cdk-security-defaults` (`resolveSecurityDefaults`, `createSecurityResponseHeadersPolicy`, `CdkSecurityDefaultsError`) and attach default CloudFront security response headers (CSP, HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) to `BuildOnceSpaConstruct` with `enableSecurityHeaders: false` opt-out.
+
 ## 0.2.2
 
 ### Patch Changes
