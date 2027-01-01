@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import { checkAdapterNotImplementedStubs } from './adapterStubCheck.ts';
 import { checkUiProviderBranching } from './uiProviderBranchCheck.ts';
 import type { PortKernelCheckResult, ResolvedLintPortKernelConfig } from './types.ts';
@@ -37,7 +38,7 @@ export const checkPortKernel = (
   config: ResolvedLintPortKernelConfig,
   skipDirs: ReadonlySet<string> = DEFAULT_SKIP_DIRS,
 ): PortKernelCheckResult => {
-  if (config.mode === 'off') {
+  if (config.mode === RULE_MODE.OFF) {
     return { warnings: [], violations: [], filesChecked: 0 };
   }
 
@@ -51,7 +52,7 @@ export const checkPortKernel = (
     hits.push(...checkUiProviderBranching(ts, sf, relPath));
   }
 
-  return config.mode === 'warn'
+  return config.mode === RULE_MODE.WARN
     ? { warnings: hits, violations: [], filesChecked: tsFiles.length }
     : { warnings: [], violations: hits, filesChecked: tsFiles.length };
 };

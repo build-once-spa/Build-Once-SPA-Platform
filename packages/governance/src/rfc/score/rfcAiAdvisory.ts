@@ -1,6 +1,7 @@
 import { readGovernanceEnv } from '#config/defaults/envDefaults.ts';
 import { DEFAULT_RFC_SOURCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { matchesGlobPatterns } from '../rfcRuleEvaluator.ts';
+import { RFC_RULE_TIER } from './rfcRuleTierEnums.ts';
 import type { RfcFetchLike, RfcRuleSpec, RfcScoreFinding, RfcScoreOptions } from '../types/score.ts';
 import { buildCompactAdvisoryPrompt, extractAdvisoryItems } from './rfcAiAdvisoryPrompt.ts';
 import { formatCompactExampleForPrompt } from './rfcExamplesParser.ts';
@@ -97,7 +98,7 @@ export const runRfcAiAdvisory = async (
         ruleId: rule.id,
         rfc: rule.rfc,
         section: rule.section,
-        tier: 'SHOULD',
+        tier: RFC_RULE_TIER.SHOULD,
         engine: 'semantic',
         blocking: false,
         file: item.file,

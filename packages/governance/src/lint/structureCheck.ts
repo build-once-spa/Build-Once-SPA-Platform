@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { RULE_MODE } from '../config/ruleModeEnums.ts';
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { checkTypeBarrelReExports } from './domainTypesCheck.ts';
 import { findSourceDirectories, isAllowedLintFile, isTestFileName } from './lintPathUtils.ts';
@@ -40,7 +41,7 @@ const checkDirectoryStructure = (
       (e) => e.isDirectory() && !skipDirs.has(e.name) && !e.name.startsWith('__'),
     );
 
-    const banInternalBarrels = policy.granularImports.mode !== 'off' && policy.granularImports.checkNoUndeclaredBarrelFile;
+    const banInternalBarrels = policy.granularImports.mode !== RULE_MODE.OFF && policy.granularImports.checkNoUndeclaredBarrelFile;
     if (!isRoot && policy.requireBarrels && !banInternalBarrels && tsFiles.length > 0 && !tsFiles.some((e) => e.name === 'index.ts')) {
       hits.push(`${relDir}: missing barrel index.ts (RFC-001-BARREL-EXPORTS)`);
     }
@@ -105,10 +106,10 @@ export const checkRepoStructure = (
   ts: typeof TsModule, rootDir: string, metrics: readonly FileStructureMetric[],
   skipDirs: ReadonlySet<string>, policy: ResolvedLintStructureConfig,
 ): string[] => {
-  const structureActive = policy.mode !== 'off';
+  const structureActive = policy.mode !== RULE_MODE.OFF;
   const spaMode = policy.spaSrcTopology.mode;
   const landingMode = resolveDirectoryLandingReadmesMode(policy);
-  if (!structureActive && spaMode === 'off' && landingMode === 'off') return [];
+  if (!structureActive && spaMode === RULE_MODE.OFF && landingMode === RULE_MODE.OFF) return [];
 
   const allowedFiles = new Set(policy.allowedFiles);
   const allowedDirs = new Set(policy.allowedDirs.map((d) => d.replace(/\\/g, '/')));
@@ -142,7 +143,7 @@ export const checkRepoStructure = (
     );
   }
 
-  if (spaMode !== 'off') hits.push(...checkSpaSrcTopology(ts, rootDir, policy.spaSrcTopology, { skipDirs, allowedFiles, allowedDirs }));
-  if (landingMode !== 'off') hits.push(...checkDirectoryLandingReadmes(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
+  if (spaMode !== RULE_MODE.OFF) hits.push(...checkSpaSrcTopology(ts, rootDir, policy.spaSrcTopology, { skipDirs, allowedFiles, allowedDirs }));
+  if (landingMode !== RULE_MODE.OFF) hits.push(...checkDirectoryLandingReadmes(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
   return hits;
 };

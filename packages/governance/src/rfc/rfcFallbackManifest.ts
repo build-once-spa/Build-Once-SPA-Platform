@@ -1,4 +1,5 @@
 import { DEFAULT_RFC_DOC_URLS, DEFAULT_RFC_SOURCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
+import { RFC_RULE_TIER } from './score/rfcRuleTierEnums.ts';
 import type { RfcRuleAlias } from './types/lifecycle.ts';
 import type { RfcManifest, RfcRuleSpec } from './types/score.ts';
 
@@ -15,7 +16,7 @@ export const FALLBACK_RFC_MANIFEST: RfcManifest = {
       section: '§10.4',
       title: 'Forbid explicit TypeScript any keyword',
       docUrl: DEFAULT_RFC_DOC_URLS.rfc001Testing,
-      tier: 'MUST',
+      tier: RFC_RULE_TIER.MUST,
       weight: 15,
       appliesTo: ['**/*.ts'],
       exclude: ['**/*.d.ts', '**/__tests__/**', 'tests/**'],
@@ -30,7 +31,7 @@ export const FALLBACK_RFC_MANIFEST: RfcManifest = {
       section: '§10.4',
       title: 'Forbid silent uncommented empty catch blocks',
       docUrl: DEFAULT_RFC_DOC_URLS.rfc001Testing,
-      tier: 'MUST',
+      tier: RFC_RULE_TIER.MUST,
       weight: 10,
       appliesTo: ['**/*.ts'],
       exclude: ['**/*.d.ts', '**/__tests__/**', 'tests/**'],
@@ -45,7 +46,7 @@ export const FALLBACK_RFC_MANIFEST: RfcManifest = {
       section: '§3.1',
       title: 'Forbid wildcard IAM actions or resources in AWS CDK stacks',
       docUrl: DEFAULT_RFC_DOC_URLS.rfc003Iam,
-      tier: 'MUST',
+      tier: RFC_RULE_TIER.MUST,
       weight: 15,
       appliesTo: ['infra/**/*.ts', 'packages/cdk-*/**/*.ts'],
       exclude: ['**/*.d.ts', '**/__tests__/**', 'tests/**'],

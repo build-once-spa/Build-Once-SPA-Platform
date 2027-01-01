@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import {
   checkProdPurityAst,
   DEFAULT_FORBIDDEN_MOCK_PACKAGES,
@@ -40,7 +41,7 @@ export const checkProdBundlePurity = (
   config: ResolvedLintProdBundlePurityConfig,
   skipDirs: ReadonlySet<string> = DEFAULT_SKIP_DIRS,
 ): ProdBundlePurityCheckResult => {
-  if (config.mode === 'off') {
+  if (config.mode === RULE_MODE.OFF) {
     return { warnings: [], violations: [], filesChecked: 0 };
   }
 
@@ -58,7 +59,7 @@ export const checkProdBundlePurity = (
 
   hits.push(...checkProdPurityTsconfigs(ts, rootDir, skipDirs));
 
-  return config.mode === 'warn'
+  return config.mode === RULE_MODE.WARN
     ? { warnings: hits, violations: [], filesChecked: files.length }
     : { warnings: [], violations: hits, filesChecked: files.length };
 };

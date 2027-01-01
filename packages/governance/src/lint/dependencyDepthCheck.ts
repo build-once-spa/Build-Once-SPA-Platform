@@ -1,4 +1,5 @@
 import { DEFAULT_DEPENDENCY_DEPTH_CONFIG } from '#config/defaults/lintDefaults.ts';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import { mergeDependencyDepthConfig } from '#config/merge/mergeStructurePolicies.ts';
 import type { LintDependencyDepthConfig, ResolvedLintDependencyDepthConfig } from '#config/types/dependencyDepthPolicy.ts';
 import { computeCriticalPath, findDependencyCycles, readWorkspacePackageNodes } from './dependencyDepth/dependencyDepthGraph.ts';
@@ -40,20 +41,20 @@ const evaluateFindings = (
 ): { warnings: string[]; violations: string[] } => {
   const warnings: string[] = [];
   const violations: string[] = [];
-  if (policy.mode === 'off') return { warnings, violations };
+  if (policy.mode === RULE_MODE.OFF) return { warnings, violations };
 
   for (const cycle of cycles) {
     const msg = `Workspace dependency cycle detected: ${cycle} (RFC-001-DEPENDENCY-DEPTH)`;
-    (policy.mode === 'error' ? violations : warnings).push(msg);
+    (policy.mode === RULE_MODE.ERROR ? violations : warnings).push(msg);
   }
 
   for (const pkg of packages) {
     if (pkg.excluded || pkg.depth === 0) continue;
-    if (policy.mode === 'warn' && pkg.depth > policy.warnDepth) {
+    if (policy.mode === RULE_MODE.WARN && pkg.depth > policy.warnDepth) {
       warnings.push(`${pkg.name} (${pkg.dir}): dependency wave depth ${pkg.depth} exceeds warnDepth ${policy.warnDepth} (RFC-001-DEPENDENCY-DEPTH)`);
-    } else if (policy.mode === 'error' && pkg.depth > policy.maxDepth) {
+    } else if (policy.mode === RULE_MODE.ERROR && pkg.depth > policy.maxDepth) {
       violations.push(`${pkg.name} (${pkg.dir}): dependency wave depth ${pkg.depth} exceeds maxDepth ${policy.maxDepth} (RFC-001-DEPENDENCY-DEPTH)`);
-    } else if (policy.mode === 'error' && pkg.depth > policy.warnDepth) {
+    } else if (policy.mode === RULE_MODE.ERROR && pkg.depth > policy.warnDepth) {
       warnings.push(`${pkg.name} (${pkg.dir}): dependency wave depth ${pkg.depth} exceeds warnDepth ${policy.warnDepth} (RFC-001-DEPENDENCY-DEPTH)`);
     }
   }
@@ -133,7 +134,7 @@ export const checkWorkspaceDependencyDepth = (
   rootDir: string,
   policy: ResolvedLintDependencyDepthConfig,
 ): WorkspaceDependencyDepthCheckResult => {
-  if (policy.mode === 'off') return { warnings: [], violations: [] };
+  if (policy.mode === RULE_MODE.OFF) return { warnings: [], violations: [] };
   const report = analyzeWorkspaceDependencyDepth(rootDir, policy);
   return { warnings: report.warnings, violations: report.violations };
 };

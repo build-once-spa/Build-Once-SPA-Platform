@@ -1,3 +1,5 @@
+import type { TrackerIssueState } from '../audit/trackerIssueStateEnums.ts';
+
 /** Minimal HTTP fetch signature injected into issue tracker adapters for wire testability. */
 export type TrackerFetchLike = (
   url: string,
@@ -49,7 +51,7 @@ export interface PullRequestRecord {
 export interface SubIssueNode {
   readonly ref: IssueRef;
   readonly title: string;
-  readonly state: 'OPEN' | 'CLOSED';
+  readonly state: TrackerIssueState;
   readonly url: string;
   readonly labels?: readonly string[];
 }

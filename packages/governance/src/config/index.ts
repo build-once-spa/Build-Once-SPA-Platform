@@ -146,3 +146,4 @@ export type {
 } from './types/ticketSync.ts';
 export type { DocBudgetConfig, RepoScaffoldsConfig } from '../scaffolds/types/scaffold.ts';
 export type { DeliveryConfig, DeliveryVerificationConfig, VerificationFloor, VerificationTier } from '../tracker/types/verification.ts';
+export { RULE_MODE, RULE_SEVERITY, isRuleMode, isRuleSeverity, type RuleMode, type RuleSeverity } from './ruleModeEnums.ts';

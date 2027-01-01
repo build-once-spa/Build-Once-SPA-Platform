@@ -2,10 +2,10 @@ import type { RfcLintOptions } from '#lint/rfcLint.ts';
 import type { CoverageAdapterInput, LinterAdapterInput, NormalizedCoverageReport } from '#polyglot/ingest/types.ts';
 import type { ResolvedTargetSpec, TargetSpec, TypingStrictnessInput } from '#polyglot/types.ts';
 import type { WaiverTelemetry } from '#waivers/types.ts';
+import type { RfcRuleTier } from '../score/rfcRuleTierEnums.ts';
 import type { RfcRuleAlias, RfcRuleDeprecation, RfcRuleLifecycle } from './lifecycle.ts';
 
-/** RFC 2119 requirement severity tier for an executable compliance rule. */
-export type RfcRuleTier = 'MUST' | 'SHOULD' | 'MAY';
+export type { RfcRuleTier };
 
 /** Execution engine used to evaluate an executable RFC rule. */
 export type RfcRuleEngine = 'ast' | 'file-metric' | 'pattern' | 'graph' | 'semantic';

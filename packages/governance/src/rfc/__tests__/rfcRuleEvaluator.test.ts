@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { evaluateNonAstRuleOnFile } from '../rfcRuleEvaluator.ts';
+import { isRfcRuleTier, RFC_RULE_TIER } from '../score/rfcRuleTierEnums.ts';
 import type { RfcRuleSpec } from '../types/score.ts';
 
 describe('evaluateNonAstRuleOnFile', () => {
@@ -29,5 +30,15 @@ describe('evaluateNonAstRuleOnFile', () => {
     const hits = evaluateNonAstRuleOnFile(patRule, 'src/a.ts', code, false);
     assert.equal(hits.length, 1);
     assert.equal(hits[0]?.line, 3);
+  });
+
+  it('freezes RFC_RULE_TIER and validates members via isRfcRuleTier', () => {
+    assert.equal(Object.isFrozen(RFC_RULE_TIER), true);
+    assert.equal(isRfcRuleTier(RFC_RULE_TIER.MUST), true);
+    assert.equal(isRfcRuleTier(RFC_RULE_TIER.SHOULD), true);
+    assert.equal(isRfcRuleTier(RFC_RULE_TIER.MAY), true);
+    assert.equal(isRfcRuleTier('must'), false);
+    assert.equal(isRfcRuleTier('REQUIRED'), false);
+    assert.equal(isRfcRuleTier(null), false);
   });
 });

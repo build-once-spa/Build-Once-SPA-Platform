@@ -22,6 +22,7 @@ export {
   type ParentRollupMutationAuth,
 } from './audit/parentRollup.ts';
 export { syncParentIssue } from './audit/syncParentIssue.ts';
+export { TRACKER_ISSUE_STATE, isTrackerIssueState, type TrackerIssueState } from './audit/trackerIssueStateEnums.ts';
 export {
   reconcileRepositoryTicketsAndBoards, type ReconcileBoardsOptions, type ReconcileBoardsReport,
 } from './board/boardReconciler.ts';

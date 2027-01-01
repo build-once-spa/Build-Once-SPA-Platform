@@ -1,3 +1,4 @@
+import { RULE_MODE, RULE_SEVERITY } from '#config/ruleModeEnums.ts';
 import { computePriorityScore } from '../priority/priorityScorePolicy.ts';
 import { resolveRequiredProjectMemberships } from './projectMapping.ts';
 import { evaluateTaskSoftCap } from './taskSoftCap.ts';
@@ -28,7 +29,7 @@ const checkLabels = (
   for (const cat of categories) {
     const prefix = prefixes[cat].toLowerCase();
     if (!lowered.some((label) => label.startsWith(prefix) && label.length > prefix.length)) {
-      findings.push({ code: `MISSING_LABEL_${cat.toUpperCase()}`, severity: 'error', message: `Missing required "${prefix}<value>" label for category "${cat}".` });
+      findings.push({ code: `MISSING_LABEL_${cat.toUpperCase()}`, severity: RULE_SEVERITY.ERROR, message: `Missing required "${prefix}<value>" label for category "${cat}".` });
     }
   }
 };
@@ -36,14 +37,14 @@ const checkLabels = (
 const checkBodySections = (body: string, sections: readonly string[], findings: TicketCreationFinding[]): void => {
   const trimmed = body.trim();
   if (!trimmed) {
-    findings.push({ code: 'EMPTY_TICKET_BODY', severity: 'error', message: 'Ticket body must not be empty.' });
+    findings.push({ code: 'EMPTY_TICKET_BODY', severity: RULE_SEVERITY.ERROR, message: 'Ticket body must not be empty.' });
     return;
   }
 
   for (const section of sections) {
     const escaped = section.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     if (!new RegExp(`^${escaped}\\s*$`, 'im').test(trimmed)) {
-      findings.push({ code: 'MISSING_BODY_SECTION', severity: 'error', message: `Ticket body missing required section "${section}".` });
+      findings.push({ code: 'MISSING_BODY_SECTION', severity: RULE_SEVERITY.ERROR, message: `Ticket body missing required section "${section}".` });
     }
   }
 };
@@ -55,31 +56,29 @@ const checkBoardFields = (
   findings: TicketCreationFinding[],
 ): number | undefined => {
   if (!fields) {
-    findings.push({ code: 'MISSING_BOARD_FIELDS', severity: 'error', message: 'Board metadata fields (Status, Priority, Roadmap Track, Effort, ROI, Effort Points) are required.' });
+    findings.push({ code: 'MISSING_BOARD_FIELDS', severity: RULE_SEVERITY.ERROR, message: 'Board metadata fields (Status, Priority, Roadmap Track, Effort, ROI, Effort Points) are required.' });
     return undefined;
   }
 
   if ((fields.status ?? '').trim() !== expectedStatus) {
-    findings.push({ code: 'INVALID_BOARD_STATUS', severity: 'error', message: `Board Status must be "${expectedStatus}", got "${fields.status ?? ''}".` });
+    findings.push({ code: 'INVALID_BOARD_STATUS', severity: RULE_SEVERITY.ERROR, message: `Board Status must be "${expectedStatus}", got "${fields.status ?? ''}".` });
   }
 
   for (const [key, val] of [['Priority', fields.priority], ['Roadmap Track', fields.roadmapTrack], ['Effort', fields.effort]] as const) {
     if (!val || val.trim().length === 0) {
-      findings.push({ code: 'MISSING_BOARD_FIELD', severity: 'error', message: `Board field "${key}" is required.` });
+      findings.push({ code: 'MISSING_BOARD_FIELD', severity: RULE_SEVERITY.ERROR, message: `Board field "${key}" is required.` });
     }
   }
 
   const computed = computePriorityScore(fields.roi, fields.effortPoints, decimals);
   if (!computed.ok || computed.score === undefined) {
     const reason = computed.ok ? 'invalid inputs' : computed.reason;
-    findings.push({ code: 'INVALID_PRIORITY_SCORE_INPUTS', severity: 'error', message: `Cannot compute Priority Score (${reason}): ROI and positive Effort Points are required.` });
+    findings.push({ code: 'INVALID_PRIORITY_SCORE_INPUTS', severity: RULE_SEVERITY.ERROR, message: `Cannot compute Priority Score (${reason}): ROI and positive Effort Points are required.` });
     return undefined;
   }
-
   if (fields.priorityScore !== undefined && Math.abs(fields.priorityScore - computed.score) > 10 ** -(decimals + 1)) {
-    findings.push({ code: 'PRIORITY_SCORE_MISMATCH', severity: 'error', message: `Provided Priority Score (${fields.priorityScore}) does not match computed ROI / Effort Points (${computed.score}).` });
+    findings.push({ code: 'PRIORITY_SCORE_MISMATCH', severity: RULE_SEVERITY.ERROR, message: `Provided Priority Score (${fields.priorityScore}) does not match computed ROI / Effort Points (${computed.score}).` });
   }
-
   return computed.score;
 };
 
@@ -91,16 +90,16 @@ export const validateTicketCreation = (
   const floor: TicketCreationFloor = policy.floor ?? 'all';
   const findings: TicketCreationFinding[] = [];
 
-  if (floor === 'off') {
+  if (floor === RULE_MODE.OFF) {
     return { ok: true, floor, repo: input.repo, requiredProjectIds: [], missingProjectIds: [], findings };
   }
 
   if (!input.title.trim()) {
-    findings.push({ code: 'EMPTY_TICKET_TITLE', severity: 'error', message: 'Ticket title must not be empty.' });
+    findings.push({ code: 'EMPTY_TICKET_TITLE', severity: RULE_SEVERITY.ERROR, message: 'Ticket title must not be empty.' });
   }
 
   if (!policy.allowAssignees && (input.assignees?.length ?? 0) > 0) {
-    findings.push({ code: 'UNASSIGNED_BY_DEFAULT_VIOLATION', severity: 'error', message: 'Newly created tickets must remain unassigned until implementation begins (RFC-001 §10.4).' });
+    findings.push({ code: 'UNASSIGNED_BY_DEFAULT_VIOLATION', severity: RULE_SEVERITY.ERROR, message: 'Newly created tickets must remain unassigned until implementation begins (RFC-001 §10.4).' });
   }
 
   const prefixes = policy.requiredLabelPrefixes ?? DEFAULT_TICKET_LABEL_PREFIXES;
@@ -109,9 +108,9 @@ export const validateTicketCreation = (
   checkLabels(input.labels, prefixes, labelCats, findings);
 
   if (floor === 'minimal') {
-    if (!input.body.trim()) findings.push({ code: 'EMPTY_TICKET_BODY', severity: 'error', message: 'Ticket body must not be empty.' });
+    if (!input.body.trim()) findings.push({ code: 'EMPTY_TICKET_BODY', severity: RULE_SEVERITY.ERROR, message: 'Ticket body must not be empty.' });
     findings.push(...evaluateTaskSoftCap(input, policy.softCap));
-    return { ok: !findings.some((f) => f.severity === 'error'), floor, repo: input.repo, requiredProjectIds: [], missingProjectIds: [], findings };
+    return { ok: !findings.some((f) => f.severity === RULE_SEVERITY.ERROR), floor, repo: input.repo, requiredProjectIds: [], missingProjectIds: [], findings };
   }
 
   checkBodySections(input.body, policy.requiredBodySections ?? DEFAULT_TICKET_BODY_SECTIONS, findings);
@@ -126,10 +125,10 @@ export const validateTicketCreation = (
   });
 
   if (!policy.allowUnmappedRepo && membership.unmappedRepos.length > 0) {
-    findings.push({ code: 'UNMAPPED_PROJECT_REPO', severity: 'error', message: `Repository "${membership.unmappedRepos.join(', ')}" has no ProjectV2 mapping rule; add mapping or set allowUnmappedRepo.` });
+    findings.push({ code: 'UNMAPPED_PROJECT_REPO', severity: RULE_SEVERITY.ERROR, message: `Repository "${membership.unmappedRepos.join(', ')}" has no ProjectV2 mapping rule; add mapping or set allowUnmappedRepo.` });
   }
   if (membership.missingProjectIds.length > 0) {
-    findings.push({ code: 'MISSING_PROJECT_MEMBERSHIP', severity: 'error', message: `Missing required ProjectV2 board membership(s): ${membership.missingProjectIds.join(', ')}.` });
+    findings.push({ code: 'MISSING_PROJECT_MEMBERSHIP', severity: RULE_SEVERITY.ERROR, message: `Missing required ProjectV2 board membership(s): ${membership.missingProjectIds.join(', ')}.` });
   }
 
   const computedPriorityScore = floor === 'all'
@@ -138,7 +137,7 @@ export const validateTicketCreation = (
   findings.push(...evaluateTaskSoftCap(input, policy.softCap));
 
   return {
-    ok: !findings.some((f) => f.severity === 'error'),
+    ok: !findings.some((f) => f.severity === RULE_SEVERITY.ERROR),
     floor,
     repo: input.repo,
     requiredProjectIds: membership.requiredProjectIds,

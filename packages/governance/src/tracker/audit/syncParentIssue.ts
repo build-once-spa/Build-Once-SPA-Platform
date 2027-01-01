@@ -2,6 +2,7 @@ import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.
 import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
 import type { IssueRef, IssueTrackerAdapter, ParentSyncResult } from '../types/tracker.ts';
+import { TRACKER_ISSUE_STATE } from './trackerIssueStateEnums.ts';
 import {
   applyGitHubParentDeliveryMutation,
   computeParentDeliveryRollup,
@@ -47,8 +48,8 @@ export const syncParentIssue = async (
   const closedCount = decision.completedCount;
   const totalCount = decision.totalCount;
 
-  const shouldClose = decision.issueState === 'closed' && policy.autoCloseParent && parent.state !== 'CLOSED';
-  const shouldReopen = decision.issueState === 'open' && policy.autoCloseParent && parent.state === 'CLOSED';
+  const shouldClose = decision.issueState === 'closed' && policy.autoCloseParent && parent.state !== TRACKER_ISSUE_STATE.CLOSED;
+  const shouldReopen = decision.issueState === 'open' && policy.autoCloseParent && parent.state === TRACKER_ISSUE_STATE.CLOSED;
   const parentRefLabel = formatRef(parent.ref);
 
   let updatedComment = false;
