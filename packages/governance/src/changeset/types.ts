@@ -84,6 +84,7 @@ export type ChangesetFindingCode =
   | 'ESCAPED_NEWLINE_IN_PR_BODY'
   | 'UNJUSTIFIED_ESCAPE_HATCH'
   | 'MISSING_CHANGESET_FILE'
+  | 'UNCOVERED_PUBLISHABLE_PACKAGE'
   | typeof STALE_BASE_FINDING_CODE;
 
 /** Individual check violation or warning emitted by `evaluateChangeset`. */
