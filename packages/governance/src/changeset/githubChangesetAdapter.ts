@@ -1,3 +1,5 @@
+import { HTTP_DEFAULTS } from '../tracker/httpDefaults.ts';
+import { PROVIDER_DEFAULTS } from '../tracker/providerDefaults.ts';
 import type { TrackerFetchLike } from '../tracker/types/tracker.ts';
 import { parseGitHubFiles, parseGitHubPr } from './githubChangesetParser.ts';
 import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './types.ts';
@@ -36,9 +38,9 @@ const fetchJson = async (
 export const createGitHubChangesetAdapter = (
   options: GitHubChangesetAdapterOptions = {},
 ): ChangesetProviderAdapter => {
-  const baseUrl = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
+  const baseUrl = (options.apiBaseUrl ?? PROVIDER_DEFAULTS.githubApiBaseUrl).replace(/\/+$/, '');
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((url, init) => fetch(url, init));
-  const timeoutMs = options.timeoutMs ?? 10_000;
+  const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
 
   return {
     provider: 'github-pr',

@@ -1,3 +1,4 @@
+import { SCAFFOLD_DEFAULTS } from './core/scaffoldDefaults.ts';
 import type { RepoBuildOnceDeliveryScaffoldConfig } from './types/delivery.ts';
 
 /** Renders the `changes` (`Detect Changes`) job for docs-only PR fast-path routing. */
@@ -45,7 +46,7 @@ export const buildDocsFastPathJobLines = (cfg: RepoBuildOnceDeliveryScaffoldConf
     '      - uses: actions/checkout@v4',
     '      - uses: actions/setup-node@v4',
     '        with:',
-    `          node-version-file: ${cfg.nodeVersionFile ?? '.nvmrc'}`,
+    `          node-version-file: ${cfg.nodeVersionFile ?? SCAFFOLD_DEFAULTS.nodeVersionFile}`,
     ...(cfg.runInstall !== false ? ['          cache: npm', '      - name: Install dependencies', '        run: npm ci'] : []),
     '      - name: Verify doc budget and publish safety',
     `        run: ${govCli} check-doc-budget --root .${cfgFlag}`,

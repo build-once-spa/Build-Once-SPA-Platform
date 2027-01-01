@@ -1,3 +1,4 @@
+import { GOVERNANCE_DEFAULTS } from '../governanceDefaults.ts';
 import type {
   VerificationFloorEvaluation,
   VerificationLedger,
@@ -57,7 +58,7 @@ export const serializeVerificationLedgerComment = (
   marker = DEFAULT_VERIFICATION_LEDGER_MARKER,
 ): string => {
   const stage = evaluation?.stage ?? 'post-prod';
-  const sha = evaluation?.commitSha ?? ledger.entries[ledger.entries.length - 1]?.commitSha ?? 'unknown';
+  const sha = evaluation?.commitSha ?? ledger.entries[ledger.entries.length - 1]?.commitSha ?? GOVERNANCE_DEFAULTS.unknownValue;
   const floor = evaluation?.floor ?? 'agentic';
   const scoped = ledger.entries.filter((e) => e.stage === stage && e.commitSha === sha);
 

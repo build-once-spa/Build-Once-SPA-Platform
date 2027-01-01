@@ -1,3 +1,4 @@
+import { GOVERNANCE_DEFAULTS } from '../governanceDefaults.ts';
 import type {
   DeliveryEvent,
   DeliveryLabelSpec,
@@ -74,7 +75,7 @@ export const computeDeliveryTransition = (
     const stage = input.verificationStage ?? 'post-prod';
     const floor = input.verificationFloor ?? 'agentic';
     const tier = input.verificationTier ?? 'agentic';
-    const commitSha = input.commitSha ?? 'unknown';
+    const commitSha = input.commitSha ?? GOVERNANCE_DEFAULTS.unknownValue;
     verification =
       verification ??
       evaluateVerificationFloor(

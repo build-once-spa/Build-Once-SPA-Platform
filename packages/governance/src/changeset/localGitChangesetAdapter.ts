@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { VCS_DEFAULTS } from '../vcs/vcsDefaults.ts';
 import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './types.ts';
 
 /** Injectable git runner signature for `createLocalGitChangesetAdapter`. */
@@ -31,9 +32,9 @@ export const resolveDefaultLocalBaseRef = (
     return { isGitRepo: false, baseRef: null, currentBranch: null };
   }
   let currentBranch: string | null = null;
-  try { currentBranch = runGit(['rev-parse', '--abbrev-ref', 'HEAD'], cwd).trim(); } catch { currentBranch = null; }
+  try { currentBranch = runGit(['rev-parse', '--abbrev-ref', VCS_DEFAULTS.headRef], cwd).trim(); } catch { currentBranch = null; }
 
-  for (const candidate of ['origin/main', 'main'] as const) {
+  for (const candidate of [VCS_DEFAULTS.baseRef, 'main'] as const) {
     try {
       runGit(['rev-parse', '--verify', '--quiet', candidate], cwd);
       return { isGitRepo: true, baseRef: candidate, currentBranch };
@@ -65,7 +66,7 @@ const buildUntrackedFileDiff = (cwd: string, filePath: string): ChangesetFileDif
 };
 
 const resolveDiffTarget = (runGit: GitRunner, cwd: string, baseRef: string, headRef: string): string => {
-  if (headRef === 'HEAD') {
+  if (headRef === VCS_DEFAULTS.headRef) {
     try {
       const mergeBase = runGit(['merge-base', baseRef, headRef], cwd).trim();
       if (mergeBase.length > 0) return mergeBase;
@@ -89,8 +90,8 @@ export const createLocalGitChangesetAdapter = (
         throw new Error(`LocalGitChangesetAdapter cannot handle provider "${ref.provider}".`);
       }
 
-      const baseRef = ref.baseRef ?? 'origin/main';
-      const headRef = ref.headRef ?? 'HEAD';
+      const baseRef = ref.baseRef ?? VCS_DEFAULTS.baseRef;
+      const headRef = ref.headRef ?? VCS_DEFAULTS.headRef;
       const diffTarget = resolveDiffTarget(runGit, options.cwd, baseRef, headRef);
 
       const headBranch = runGit(['rev-parse', '--abbrev-ref', headRef], options.cwd).trim();
@@ -113,7 +114,7 @@ export const createLocalGitChangesetAdapter = (
         changedFiles.push({ path: filePath, additions, deletions, ...(patch === undefined ? {} : { patch }) });
       }
 
-      if (headRef === 'HEAD') {
+      if (headRef === VCS_DEFAULTS.headRef) {
         let untrackedRaw = '';
         try {
           untrackedRaw = runGit(['ls-files', '--others', '--exclude-standard'], options.cwd);

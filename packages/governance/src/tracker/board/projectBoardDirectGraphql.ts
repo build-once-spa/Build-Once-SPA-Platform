@@ -1,4 +1,5 @@
 import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
+import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 import { planDeliveryParity } from './boardSyncPolicy.ts';
 
@@ -69,7 +70,7 @@ const parseDirectPayload = (raw: unknown): DirectGraphQlPayload => {
 /** Resolves the GitHub GraphQL URL from explicit `graphqlUrl` or `apiBaseUrl`. */
 export const resolveDirectGraphqlUrl = (options: { readonly graphqlUrl?: string; readonly apiBaseUrl?: string }): string => {
   if (options.graphqlUrl) return options.graphqlUrl;
-  const base = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
+  const base = (options.apiBaseUrl ?? PROVIDER_DEFAULTS.githubApiBaseUrl).replace(/\/+$/, '');
   return base.endsWith('/api/v3') ? `${base.slice(0, -3)}/graphql` : `${base}/graphql`;
 };
 

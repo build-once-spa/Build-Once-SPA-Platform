@@ -1,3 +1,4 @@
+import { GOVERNANCE_DEFAULTS } from '../governanceDefaults.ts';
 import { CREATE_FIELD_MUTATION, RENAME_FIELD_MUTATION, graphQl, hasErrors } from './priorityScoreGraphql.ts';
 import type { ResolvedPriorityScorePolicy } from '../types/policy.ts';
 import type { BoardSnapshot, PriorityScoreDrift } from '../types/priorityScore.ts';
@@ -25,7 +26,7 @@ export const ensureScoreField = async (
     if (existing.dataType === 'NUMBER') return existing.id;
     state.drift.push({
       kind: 'field-type', projectId: board.projectId, expected: `${policy.fieldName} NUMBER`,
-      actual: `${existing.name ?? policy.fieldName} ${existing.dataType ?? 'unknown'}`,
+      actual: `${existing.name ?? policy.fieldName} ${existing.dataType ?? GOVERNANCE_DEFAULTS.unknownValue}`,
     });
     return undefined;
   }
@@ -37,7 +38,7 @@ export const ensureScoreField = async (
     if (legacy.dataType !== 'NUMBER') {
       state.drift.push({
         kind: 'field-type', projectId: board.projectId, expected: `${policy.fieldName} NUMBER`,
-        actual: `${legacy.name ?? 'legacy'} ${legacy.dataType ?? 'unknown'}`,
+        actual: `${legacy.name ?? 'legacy'} ${legacy.dataType ?? GOVERNANCE_DEFAULTS.unknownValue}`,
       });
       return undefined;
     }

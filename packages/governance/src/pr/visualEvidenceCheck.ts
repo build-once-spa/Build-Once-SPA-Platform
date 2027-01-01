@@ -2,6 +2,7 @@ import type { ChangesetFileDiff } from '../changeset/types.ts';
 import type { VisualEvidenceSurfaceConfig } from '../config/types/changesetPolicy.ts';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
+import { GOVERNANCE_DEFAULTS } from '../tracker/governanceDefaults.ts';
 import {
   collectUiDependencyBumps,
   extractMarkdownSection,
@@ -72,7 +73,7 @@ export const evaluateVisualEvidence = (
     return [];
   }
 
-  const severity = policy.mode ?? 'warn';
+  const severity = policy.mode ?? GOVERNANCE_DEFAULTS.defaultMode;
   const findings: VisualEvidenceFinding[] = [];
   const relativeMatches = input.body.match(RELATIVE_IMAGE_RE);
 

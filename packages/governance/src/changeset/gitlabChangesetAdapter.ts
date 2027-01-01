@@ -1,3 +1,5 @@
+import { HTTP_DEFAULTS } from '../tracker/httpDefaults.ts';
+import { PROVIDER_DEFAULTS } from '../tracker/providerDefaults.ts';
 import type { TrackerFetchLike } from '../tracker/types/tracker.ts';
 import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './types.ts';
 
@@ -91,9 +93,9 @@ const countUnifiedDiffLines = (patch: string): { additions: number; deletions: n
 export const createGitLabChangesetAdapter = (
   options: GitLabChangesetAdapterOptions = {},
 ): ChangesetProviderAdapter => {
-  const baseUrl = (options.apiBaseUrl ?? 'https://gitlab.com/api/v4').replace(/\/+$/, '');
+  const baseUrl = (options.apiBaseUrl ?? PROVIDER_DEFAULTS.gitlabApiBaseUrl).replace(/\/+$/, '');
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((url, init) => fetch(url, init));
-  const timeoutMs = options.timeoutMs ?? 10_000;
+  const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
   const tokenHeader = options.tokenHeader ?? 'Bearer';
 
   return {
@@ -131,15 +133,10 @@ export const createGitLabChangesetAdapter = (
           .filter((f) => f.path.length > 0);
 
         return {
-          provider: 'gitlab-mr',
-          title: mr.title ?? '',
-          body: mr.description ?? '',
-          author: mr.author?.username ?? '',
-          headBranch: mr.source_branch ?? '',
-          baseBranch: mr.target_branch ?? '',
-          labels: [...(mr.labels ?? [])],
-          changedFiles,
-          ...(mr.web_url ? { url: mr.web_url } : {}),
+          provider: 'gitlab-mr', title: mr.title ?? '', body: mr.description ?? '',
+          author: mr.author?.username ?? '', headBranch: mr.source_branch ?? '',
+          baseBranch: mr.target_branch ?? '', labels: [...(mr.labels ?? [])],
+          changedFiles, ...(mr.web_url ? { url: mr.web_url } : {}),
         };
       } finally {
         clearTimeout(timer);

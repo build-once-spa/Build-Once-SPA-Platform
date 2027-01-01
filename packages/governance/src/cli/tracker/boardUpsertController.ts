@@ -6,6 +6,7 @@ import {
   type BoardUpsertReport,
   type IssueStateFilter,
 } from '#tracker/index.ts';
+import { CLI_DEFAULTS } from '../core/cliDefaults.ts';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
@@ -98,7 +99,7 @@ export const handleBoardUpsert = async (event: GovernanceCliEvent): Promise<Gove
     timeoutMs: cfg.timeoutMs,
   });
 
-  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const format = getOptionalFlag(event.flags, 'format') ?? CLI_DEFAULTS.format;
   const rawText = format === 'markdown' ? formatBoardUpsertMarkdown(report) : undefined;
   if (!report.ok) {
     return createGovFailure('Board Upsert Failed', `board-upsert encountered ${report.errors.length} error(s).`, 422, report, rawText);

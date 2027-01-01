@@ -1,3 +1,4 @@
+import { GOVERNANCE_DEFAULTS } from '../governanceDefaults.ts';
 import type { DeliveryTransitionInput } from '../types/delivery.ts';
 import type { VerificationFloorEvaluation } from '../types/verification.ts';
 
@@ -9,7 +10,7 @@ export const formatVerificationFailedComment = (input: DeliveryTransitionInput):
   return [
     '### 🚨 Post-Deploy Verification Failed (`delivery:verification-failed`)',
     '',
-    `- **Commit:** \`${input.commitSha ?? 'unknown'}\``,
+    `- **Commit:** \`${input.commitSha ?? GOVERNANCE_DEFAULTS.unknownValue}\``,
     ...tierLine,
     ...(input.liveUrl ? [`- **Live URL:** ${input.liveUrl}`] : []),
     ...(input.packageSpec ? [`- **Package:** \`${input.packageSpec}\``] : []),
@@ -31,7 +32,7 @@ export const formatLiveVerifiedComment = (
   return [
     '### ✅ Live Delivery Verified (`delivery:live-verified`)',
     '',
-    `- **Commit:** \`${input.commitSha ?? 'unknown'}\``,
+    `- **Commit:** \`${input.commitSha ?? GOVERNANCE_DEFAULTS.unknownValue}\``,
     ...tierLine,
     ...(input.liveUrl ? [`- **Live URL:** ${input.liveUrl}`] : []),
     ...(input.packageSpec ? [`- **Package:** \`${input.packageSpec}\``] : []),
@@ -63,7 +64,7 @@ export const formatMergeTerminalVerifiedComment = (input: DeliveryTransitionInpu
   return [
     '### ✅ Merge-Terminal Delivery Verified (`delivery:live-verified`)',
     '',
-    `- **Commit:** \`${input.commitSha ?? 'unknown'}\``,
+    `- **Commit:** \`${input.commitSha ?? GOVERNANCE_DEFAULTS.unknownValue}\``,
     ...(input.packageSpec ? [`- **Package:** \`${input.packageSpec}\``] : []),
     ...(input.runUrl ? [`- **CI Run:** ${input.runUrl}`] : []),
     '',

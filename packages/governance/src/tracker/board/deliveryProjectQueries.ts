@@ -1,3 +1,4 @@
+import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 
 /** Option entry in a ProjectV2 single-select field. */
@@ -30,7 +31,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
 
 /** Resolves the GitHub GraphQL endpoint URL from an API base URL. */
 export const deriveProjectGraphqlUrl = (apiBaseUrl?: string): string => {
-  const base = (apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
+  const base = (apiBaseUrl ?? PROVIDER_DEFAULTS.githubApiBaseUrl).replace(/\/+$/, '');
   return base.endsWith('/api/v3') ? `${base.slice(0, -3)}/graphql` : `${base}/graphql`;
 };
 

@@ -1,3 +1,4 @@
+import { HTTP_DEFAULTS } from '../httpDefaults.ts';
 import type { DeliveryState } from '../types/delivery.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 import {
@@ -43,7 +44,7 @@ export const syncIssueCardsWithToken = async (
 ): Promise<{ readonly synced: number; readonly updated: number; readonly skippedReason?: string }> => {
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const graphqlUrl = options.graphqlUrl ?? deriveProjectGraphqlUrl(options.apiBaseUrl);
-  const timeoutMs = options.timeoutMs ?? 10000;
+  const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
   const dryRun = Boolean(options.dryRun);
 
   const queryRes = await postProjectGraphQl(fetchImpl, graphqlUrl, token, timeoutMs, PROJECT_ITEMS_QUERY, {

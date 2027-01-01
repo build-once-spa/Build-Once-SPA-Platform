@@ -4,6 +4,8 @@ import type {
   ReconcileDeliveryParityOptions,
   ReconcileDeliveryParityReport,
 } from '../types/deliveryParity.ts';
+import { HTTP_DEFAULTS } from '../httpDefaults.ts';
+import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 import { resolveBoardSyncPolicy } from './boardSyncPolicy.ts';
 import { reconcileSingleIssueParity, type ParityCounters } from './deliveryParityApply.ts';
@@ -24,8 +26,8 @@ export const reconcileDeliveryParity = async (options: ReconcileDeliveryParityOp
   const policy = options.policy ?? resolveBoardSyncPolicy();
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const url = resolveGraphqlUrl(options);
-  const apiBase = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
-  const timeoutMs = options.timeoutMs ?? 10_000;
+  const apiBase = (options.apiBaseUrl ?? PROVIDER_DEFAULTS.githubApiBaseUrl).replace(/\/+$/, '');
+  const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
   const dryRun = Boolean(options.dryRun);
 
   const tokens = await resolveProjectBoardTokens({

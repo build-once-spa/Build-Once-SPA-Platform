@@ -6,6 +6,7 @@ import type {
 } from '../changeset/types.ts';
 import { DEFAULT_PR_POLICY } from '../config/defaults/changesetDefaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
+import { GOVERNANCE_DEFAULTS } from '../tracker/governanceDefaults.ts';
 import { resolveTransitiveSurfaceImpact } from './impact/transitiveSurfaceImpact.ts';
 import { validateOperationalChecklist } from './operationalChecklist.ts';
 import { checkChangesetPresence } from './changesetPresenceCheck.ts';
@@ -46,7 +47,7 @@ export const evaluateChangeset = (
   if (!sectionCheck.ok) {
     findings.push({
       code: 'MISSING_BODY_SECTIONS',
-      severity: policy.requiredBodySectionsMode ?? 'warn',
+      severity: policy.requiredBodySectionsMode ?? GOVERNANCE_DEFAULTS.defaultMode,
       message: `PR body missing required sections: ${sectionCheck.missingSections.join(', ')}.`,
     });
   }
@@ -70,7 +71,7 @@ export const evaluateChangeset = (
   const ticketExemption = resolveTicketExemption(input, policy.ticketPolicy);
   const ticketExemptReason = ticketExemption.reason;
 
-  const ticketSeverity = policy.ticketPolicy.mode ?? 'warn';
+  const ticketSeverity = policy.ticketPolicy.mode ?? GOVERNANCE_DEFAULTS.defaultMode;
 
   if (policy.ticketPolicy.required && ticketExemption.invalidLabel !== null) {
     findings.push({

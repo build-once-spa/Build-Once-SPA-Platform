@@ -1,4 +1,5 @@
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
+import { GOVERNANCE_DEFAULTS } from '../tracker/governanceDefaults.ts';
 import { validatePrTemplateContent } from './prContract.ts';
 import type { ConditionalPrBodySectionConfig } from '../config/types/changesetPolicy.ts';
 
@@ -29,7 +30,7 @@ export const validateConditionalBodySections = (body: string, input: Conditional
 
   for (const rule of triggered) {
     if (!missingSections.includes(rule.section)) continue;
-    const severity = rule.mode ?? 'warn';
+    const severity = rule.mode ?? GOVERNANCE_DEFAULTS.defaultMode;
     const code = severity === 'error' ? 'CONDITIONAL_BODY_SECTION_ERROR' : 'CONDITIONAL_BODY_SECTION_WARN';
     findings.push({ code, severity, section: rule.section, message: `PR body missing context-triggered section "${rule.section}". Run "build-once-gov render-checklist" to generate required sections.` });
   }
