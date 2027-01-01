@@ -1,11 +1,11 @@
-import type { WorkloadApiVersion, WorkloadSpec } from '../types.ts';
+import type { WorkloadApiVersion, WorkloadServiceProtocol, WorkloadSpec, WorkloadStringMap } from '../types.ts';
 
 /** Canonical Kubernetes resource metadata block. */
 export interface K8sResourceMetadata {
   readonly name: string;
   readonly namespace?: string;
-  readonly labels?: Readonly<Record<string, string>>;
-  readonly annotations?: Readonly<Record<string, string>>;
+  readonly labels?: WorkloadStringMap;
+  readonly annotations?: WorkloadStringMap;
 }
 
 /** Canonical Kubernetes resource object emitted by the deterministic manifest compiler. */
@@ -47,10 +47,10 @@ export interface K8sCompileContext {
   readonly namespace: string;
   readonly channel: string;
   readonly environment: string;
-  readonly labels: Readonly<Record<string, string>>;
-  readonly selectorLabels: Readonly<Record<string, string>>;
+  readonly labels: WorkloadStringMap;
+  readonly selectorLabels: WorkloadStringMap;
   readonly primaryPort: number;
-  readonly containerPorts: readonly { readonly name: string; readonly port: number; readonly protocol: 'TCP' | 'UDP' }[];
+  readonly containerPorts: readonly { readonly name: string; readonly port: number; readonly protocol: WorkloadServiceProtocol }[];
   readonly gatewayName: string;
   readonly gatewayNamespace: string;
   readonly gatewaySectionName: string | undefined;

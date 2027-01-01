@@ -1,4 +1,5 @@
 import type { CompiledK8sManifests, K8sManifestObject } from '../compiler/types.ts';
+import { GITOPS_SYNC_MODE } from './gitopsValidation.ts';
 import type { GitOpsBundleOptions, GitOpsSyncMode } from './types.ts';
 
 /** Builds an Argo CD `argoproj.io/v1alpha1` `Application` manifest targeting the compiled Kustomize path. */
@@ -16,7 +17,7 @@ export const buildArgoCdApplication = (
 
   const syncPolicy: Record<string, unknown> = {
     syncOptions: ['CreateNamespace=false', 'ServerSideApply=true'],
-    ...(syncMode === 'automated'
+    ...(syncMode === GITOPS_SYNC_MODE.AUTOMATED
       ? {
           automated: {
             prune,

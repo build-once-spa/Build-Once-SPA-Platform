@@ -3,12 +3,18 @@ export type {
   ContainerProbeSpec, ContainerProbesContract, ContainerRolloutSpec, ContainerWorkloadPort,
 } from './ports.ts';
 export { isWorkloadErrorCode, WORKLOAD_ERROR_CODE } from './workloadErrorCode.ts';
+export {
+  isWorkloadApiVersion, isWorkloadServiceProtocol, WORKLOAD_API_VERSION, WORKLOAD_SERVICE_PROTOCOL,
+} from './workloadEnums.ts';
 export type {
-  ContainerResourceRequirements, WorkloadApiVersion, WorkloadAutoscalingSpec, WorkloadContainerSpec,
-  WorkloadDiagnostic, WorkloadErrorCode, WorkloadFileMountSpec, WorkloadMetadata, WorkloadPreviewSpec,
-  WorkloadProbeSpec, WorkloadResourceClaimSpec, WorkloadRolloutSpec, WorkloadRouteSpec,
-  WorkloadServicePortSpec, WorkloadServiceSpec, WorkloadSpec, WorkloadValidationOptions,
-  WorkloadValidationResult, WorkloadVolumeMountSpec,
+  ContainerResourceRequirements, WorkloadApiVersion, WorkloadAutoscalingSpec, WorkloadContainerMap,
+  WorkloadContainerSpec, WorkloadDiagnostic, WorkloadErrorCode, WorkloadFileMountMap,
+  WorkloadFileMountSpec, WorkloadMetadata, WorkloadPreviewSpec, WorkloadProbeSpec,
+  WorkloadResourceClaimMap, WorkloadResourceClaimSpec, WorkloadResourceParamMap,
+  WorkloadResourceParamValue, WorkloadRolloutSpec, WorkloadRouteSpec, WorkloadServicePortMap,
+  WorkloadServicePortSpec, WorkloadServiceProtocol, WorkloadServiceSpec, WorkloadSpec,
+  WorkloadStringMap, WorkloadValidationOptions, WorkloadValidationResult, WorkloadVolumeMountMap,
+  WorkloadVolumeMountSpec,
 } from './types.ts';
 export { WORKLOAD_SPEC_API_VERSION, WORKLOAD_SPEC_JSON_SCHEMA, WorkloadSpecError } from './workloadSchema.ts';
 export { assertValidWorkloadSpec, toContainerWorkloadPort, validateWorkloadSpec } from './workloadValidate.ts';
@@ -17,9 +23,11 @@ export {
   type ParsedOciImageRef,
 } from './ociDigestPolicy.ts';
 export {
-  applyReleaseChannelToWorkload, mergeWorkloadChannelOverlay, type MergeWorkloadOverlayOptions,
+  applyReleaseChannelToWorkload, isWorkloadOverlaySource, mergeWorkloadChannelOverlay,
+  WORKLOAD_OVERLAY_SOURCE, type MergeWorkloadOverlayOptions, type ReadonlyWorkloadOverlayProvenanceMap,
   type ReleaseChannelOverlayLike, type ResolvedWorkloadOverlay, type WorkloadChannelOverlayConfig,
-  type WorkloadOverlayLayer, type WorkloadOverlaySource,
+  type WorkloadOverlayLayer, type WorkloadOverlayProvenanceMap, type WorkloadOverlayRecord,
+  type WorkloadOverlaySource,
 } from './channelOverlay.ts';
 export {
   canonicalizeValue, serializeManifestBundleYaml, toCanonicalJson, toCanonicalYaml,
@@ -30,9 +38,13 @@ export type {
 export { compileK8sManifests } from './compiler/compileManifests.ts';
 export { createInMemorySsaClient } from './ssa/memorySsaClient.ts';
 export { executeSsaApply, formatSsaConflictSummary, K8S_SSA_FIELD_MANAGER } from './ssa/ssaExecutor.ts';
+export {
+  isK8sSsaApplyStatus, isSsaExecutionPhase, K8S_SSA_APPLY_STATUS, SSA_EXECUTION_PHASE,
+} from './ssa/ssaEnums.ts';
 export type {
-  K8sSsaApplyOutcome, K8sSsaApplyRequest, K8sSsaClient, K8sSsaConflict,
-  SsaExecutionReport, SsaExecutorOptions, SsaResourceReport,
+  K8sSsaApplyOutcome, K8sSsaApplyRequest, K8sSsaApplyStatus, K8sSsaClient,
+  K8sSsaConflict, SsaExecutionPhase, SsaExecutionReport, SsaExecutorOptions,
+  SsaResourceReport,
 } from './ssa/types.ts';
 export {
   buildEphemeralPrNamespaceBundle, formatPrNamespaceName, PR_NAMESPACE_METADATA, provisionEphemeralPrNamespace,
@@ -42,9 +54,13 @@ export type {
   PrNamespaceQuotaSpec, ProvisionEphemeralPrNamespaceOptions, ProvisionEphemeralPrNamespaceResult,
 } from './preview/types.ts';
 export { PROTECTED_SYSTEM_NAMESPACES, reapExpiredPrNamespaces } from './reaper/ttlReaper.ts';
+export {
+  isK8sNamespacePhase, isReaperDecisionAction, K8S_NAMESPACE_PHASE, REAPER_DECISION_ACTION,
+} from './reaper/reaperEnums.ts';
 export type {
-  K8sNamespaceRecord, K8sNamespaceReaperClient, NamespaceResourceUsage, ReclaimedResourcesSummary,
-  ReaperDecisionAction, ReaperNamespaceDecision, ReaperOptions, ReaperReport,
+  K8sNamespacePhase, K8sNamespaceRecord, K8sNamespaceReaperClient,
+  NamespaceResourceUsage, ReclaimedResourcesSummary, ReaperDecisionAction,
+  ReaperNamespaceDecision, ReaperOptions, ReaperReport,
 } from './reaper/types.ts';
 export { createCiSmokeWorkloadSpec, emitCiManifestFixtures, writeCiManifestFixtures } from './ci/fixtureEmitter.ts';
 export {
@@ -61,15 +77,18 @@ export type {
 export { buildArgoCdApplication } from './gitops/argocdEmitter.ts';
 export { buildFluxKustomization } from './gitops/fluxEmitter.ts';
 export { emitGitOpsBundle } from './gitops/gitopsBundleEmitter.ts';
-export { GITOPS_PROVIDERS, GITOPS_SYNC_MODES, isGitOpsProvider, isGitOpsSyncMode } from './gitops/gitopsValidation.ts';
+export {
+  GITOPS_PROVIDER, GITOPS_PROVIDERS, GITOPS_SYNC_MODE, GITOPS_SYNC_MODES, isGitOpsProvider, isGitOpsSyncMode,
+} from './gitops/gitopsValidation.ts';
 export type {
-  GitOpsBundle, GitOpsBundleFile, GitOpsBundleOptions, GitOpsProvider, GitOpsSyncMode,
+  GitOpsBundle, GitOpsBundleFile, GitOpsBundleOptions,
+  GitOpsProvider, GitOpsSyncMode,
 } from './gitops/types.ts';
 export { DEFAULT_CANARY_WEIGHT_STEPS, planCanaryWeightShift } from './canary/canaryPlanner.ts';
 export {
-  CANARY_GATE_KINDS, isCanaryGateKind, validateCanarySteps, validateCanaryWeightPair,
+  CANARY_GATE_KIND, CANARY_GATE_KINDS, isCanaryGateKind, validateCanarySteps, validateCanaryWeightPair,
 } from './canary/canaryValidation.ts';
 export type {
-  CanaryBackendRef, CanaryGateKind, CanaryHealthGate, CanaryPlanOptions,
-  CanaryWeightPair, CanaryWeightShiftPlan, CanaryWeightStep,
+  CanaryBackendRef, CanaryGateKind, CanaryHealthGate,
+  CanaryPlanOptions, CanaryWeightPair, CanaryWeightShiftPlan, CanaryWeightStep,
 } from './canary/types.ts';

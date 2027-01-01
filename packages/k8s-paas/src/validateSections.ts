@@ -1,10 +1,13 @@
 import type {
   WorkloadAutoscalingSpec,
   WorkloadDiagnostic,
+  WorkloadResourceClaimMap,
   WorkloadResourceClaimSpec,
   WorkloadRouteSpec,
+  WorkloadServicePortSpec,
   WorkloadServiceSpec,
 } from './types.ts';
+import { isWorkloadServiceProtocol } from './workloadEnums.ts';
 import { WORKLOAD_ERROR_CODE } from './workloadErrorCode.ts';
 import { isNonEmptyString, isPlainRecord } from './validatePrimitives.ts';
 
@@ -18,7 +21,7 @@ export const validateService = (raw: unknown, errors: WorkloadDiagnostic[]): Wor
   }
 
   const rawPorts = raw['ports'];
-  const ports: Record<string, { port: number; targetPort?: number; protocol?: 'TCP' | 'UDP' }> = {};
+  const ports: Record<string, WorkloadServicePortSpec> = {};
 
   for (const key of Object.keys(rawPorts).sort()) {
     const entry = rawPorts[key];
@@ -29,7 +32,7 @@ export const validateService = (raw: unknown, errors: WorkloadDiagnostic[]): Wor
     }
 
     const proto = entry['protocol'];
-    if (proto !== undefined && proto !== 'TCP' && proto !== 'UDP') {
+    if (proto !== undefined && !isWorkloadServiceProtocol(proto)) {
       errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `service.ports.${key}.protocol`, message: 'Protocol must be TCP or UDP.' });
       continue;
     }
@@ -48,7 +51,7 @@ export const validateService = (raw: unknown, errors: WorkloadDiagnostic[]): Wor
 export const validateResources = (
   raw: unknown,
   errors: WorkloadDiagnostic[],
-): Readonly<Record<string, WorkloadResourceClaimSpec>> | undefined => {
+): WorkloadResourceClaimMap | undefined => {
   if (raw === undefined) return undefined;
 
   if (!isPlainRecord(raw)) {

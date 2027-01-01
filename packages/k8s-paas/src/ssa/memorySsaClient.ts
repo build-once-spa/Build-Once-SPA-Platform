@@ -1,5 +1,6 @@
 import type { K8sManifestObject } from '../compiler/types.ts';
 import { isPlainRecord } from '../validatePrimitives.ts';
+import { K8S_SSA_APPLY_STATUS } from './ssaEnums.ts';
 import type { K8sSsaApplyOutcome, K8sSsaApplyRequest, K8sSsaClient, K8sSsaConflict } from './types.ts';
 
 interface StoredObjectEntry {
@@ -56,7 +57,7 @@ export const createInMemorySsaClient = (
           }
           store.set(key, { resource: request.resource, fieldOwners: owners, version: 1 });
         }
-        return { status: 'applied', resourceVersion: '1', generation: 1 };
+        return { status: K8S_SSA_APPLY_STATUS.APPLIED, resourceVersion: '1', generation: 1 };
       }
 
       const existingFields = flattenFields(existing.resource);
@@ -82,11 +83,11 @@ export const createInMemorySsaClient = (
       }
 
       if (conflicts.length > 0) {
-        return { status: 'conflict', conflicts, message: `${conflicts.length} SSA field conflict(s) detected.` };
+        return { status: K8S_SSA_APPLY_STATUS.CONFLICT, conflicts, message: `${conflicts.length} SSA field conflict(s) detected.` };
       }
 
       if (!changed) {
-        return { status: 'unchanged', resourceVersion: String(existing.version), generation: existing.version };
+        return { status: K8S_SSA_APPLY_STATUS.UNCHANGED, resourceVersion: String(existing.version), generation: existing.version };
       }
 
       const nextVersion = existing.version + 1;
@@ -97,7 +98,7 @@ export const createInMemorySsaClient = (
         }
         store.set(key, { resource: request.resource, fieldOwners: nextOwners, version: nextVersion });
       }
-      return { status: 'applied', resourceVersion: String(nextVersion), generation: nextVersion };
+      return { status: K8S_SSA_APPLY_STATUS.APPLIED, resourceVersion: String(nextVersion), generation: nextVersion };
     },
   };
 };

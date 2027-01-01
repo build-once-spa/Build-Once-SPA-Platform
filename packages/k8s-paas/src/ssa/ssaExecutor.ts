@@ -1,6 +1,8 @@
 import type { CompiledK8sManifests, K8sManifestObject } from '../compiler/types.ts';
+import { K8S_SSA_APPLY_STATUS, SSA_EXECUTION_PHASE } from './ssaEnums.ts';
 import type {
   K8sSsaConflict,
+  SsaExecutionPhase,
   SsaExecutionReport,
   SsaExecutorOptions,
   SsaResourceReport,
@@ -50,7 +52,7 @@ const sortConflicts = (conflicts: readonly K8sSsaConflict[]): readonly K8sSsaCon
 
 const runPhase = async (
   resources: readonly K8sManifestObject[],
-  phase: 'dry-run' | 'apply',
+  phase: SsaExecutionPhase,
   options: SsaExecutorOptions,
   fieldManager: string,
 ): Promise<readonly SsaResourceReport[]> => {
@@ -59,7 +61,7 @@ const runPhase = async (
     const outcome = await options.client.apply({
       resource,
       fieldManager,
-      dryRun: phase === 'dry-run',
+      dryRun: phase === SSA_EXECUTION_PHASE.DRY_RUN,
       force: options.force ?? false,
     });
 
@@ -82,10 +84,10 @@ const summarizeReport = (
   results: readonly SsaResourceReport[],
 ): SsaExecutionReport => {
   const allConflicts = sortConflicts(results.flatMap((r) => r.conflicts));
-  const appliedCount = results.filter((r) => r.status === 'applied').length;
-  const unchangedCount = results.filter((r) => r.status === 'unchanged').length;
-  const conflictCount = results.filter((r) => r.status === 'conflict').length;
-  const errorCount = results.filter((r) => r.status === 'error').length;
+  const appliedCount = results.filter((r) => r.status === K8S_SSA_APPLY_STATUS.APPLIED).length;
+  const unchangedCount = results.filter((r) => r.status === K8S_SSA_APPLY_STATUS.UNCHANGED).length;
+  const conflictCount = results.filter((r) => r.status === K8S_SSA_APPLY_STATUS.CONFLICT).length;
+  const errorCount = results.filter((r) => r.status === K8S_SSA_APPLY_STATUS.ERROR).length;
 
   return {
     fieldManager,
@@ -115,7 +117,7 @@ export const executeSsaApply = async (
   const runPreflight = dryRunOnly || (options.dryRunPreflight ?? true);
 
   if (runPreflight) {
-    const preflightResults = await runPhase(resources, 'dry-run', options, fieldManager);
+    const preflightResults = await runPhase(resources, SSA_EXECUTION_PHASE.DRY_RUN, options, fieldManager);
     const preflightReport = summarizeReport(fieldManager, dryRunOnly, preflightResults);
     if (dryRunOnly || !preflightReport.ok) {
       return preflightReport;

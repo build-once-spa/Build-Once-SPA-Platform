@@ -1,8 +1,13 @@
 import {
+  WORKLOAD_OVERLAY_SOURCE,
   cloneDeep,
+  isWorkloadOverlaySource,
   mergeLayerIntoTarget,
   recordBaseSources,
+  type ReadonlyWorkloadOverlayProvenanceMap,
   type WorkloadOverlayLayer,
+  type WorkloadOverlayProvenanceMap,
+  type WorkloadOverlayRecord,
   type WorkloadOverlaySource,
 } from './overlayMerge.ts';
 import type { ContainerWorkloadPort } from './ports.ts';
@@ -12,7 +17,14 @@ import { isPlainRecord } from './validatePrimitives.ts';
 import { WorkloadSpecError } from './workloadSchema.ts';
 import { assertValidWorkloadSpec, toContainerWorkloadPort } from './workloadValidate.ts';
 
-export type { WorkloadOverlayLayer, WorkloadOverlaySource };
+export { WORKLOAD_OVERLAY_SOURCE, isWorkloadOverlaySource };
+export type {
+  ReadonlyWorkloadOverlayProvenanceMap,
+  WorkloadOverlayLayer,
+  WorkloadOverlayProvenanceMap,
+  WorkloadOverlayRecord,
+  WorkloadOverlaySource,
+};
 
 const CHANNEL_SLUG_RE = /^[a-z][a-z0-9-]{0,63}$/;
 
@@ -41,10 +53,14 @@ export interface MergeWorkloadOverlayOptions {
 export interface ResolvedWorkloadOverlay {
   readonly channel: string;
   readonly environment: string;
-  readonly precedence: readonly ['base', 'channel', 'env'];
+  readonly precedence: readonly [
+    typeof WORKLOAD_OVERLAY_SOURCE.BASE,
+    typeof WORKLOAD_OVERLAY_SOURCE.CHANNEL,
+    typeof WORKLOAD_OVERLAY_SOURCE.ENV,
+  ];
   readonly spec: WorkloadSpec;
   readonly port: ContainerWorkloadPort;
-  readonly sources: Readonly<Record<string, WorkloadOverlaySource>>;
+  readonly sources: ReadonlyWorkloadOverlayProvenanceMap;
 }
 
 const validateChannelSlug = (channel: string): string => {
@@ -84,10 +100,10 @@ export const mergeWorkloadChannelOverlay = (
     throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'Base WorkloadSpec must be a plain object.');
   }
 
-  const sources: Record<string, WorkloadOverlaySource> = {};
+  const sources: WorkloadOverlayProvenanceMap = {};
   recordBaseSources(baseClone, sources);
-  const afterChannel = mergeLayerIntoTarget(baseClone, channelOverlay, 'channel', sources);
-  const merged = envOverlay ? mergeLayerIntoTarget(afterChannel, envOverlay, 'env', sources) : afterChannel;
+  const afterChannel = mergeLayerIntoTarget(baseClone, channelOverlay, WORKLOAD_OVERLAY_SOURCE.CHANNEL, sources);
+  const merged = envOverlay ? mergeLayerIntoTarget(afterChannel, envOverlay, WORKLOAD_OVERLAY_SOURCE.ENV, sources) : afterChannel;
 
   const spec = assertValidWorkloadSpec(merged, {
     channel,
@@ -97,7 +113,7 @@ export const mergeWorkloadChannelOverlay = (
   return {
     channel,
     environment: envName,
-    precedence: ['base', 'channel', 'env'],
+    precedence: [WORKLOAD_OVERLAY_SOURCE.BASE, WORKLOAD_OVERLAY_SOURCE.CHANNEL, WORKLOAD_OVERLAY_SOURCE.ENV],
     spec,
     port: toContainerWorkloadPort(spec),
     sources,

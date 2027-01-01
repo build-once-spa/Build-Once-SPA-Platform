@@ -1,3 +1,7 @@
+import type { K8sNamespacePhase, ReaperDecisionAction } from './reaperEnums.ts';
+
+export type { K8sNamespacePhase, ReaperDecisionAction };
+
 /** Resource usage snapshot attached to a namespace record for reclaimed-resource reporting. */
 export interface NamespaceResourceUsage {
   readonly cpuRequests?: string;
@@ -10,7 +14,7 @@ export interface K8sNamespaceRecord {
   readonly name: string;
   readonly labels?: Readonly<Record<string, string>>;
   readonly annotations?: Readonly<Record<string, string>>;
-  readonly phase?: 'Active' | 'Terminating';
+  readonly phase?: K8sNamespacePhase;
   readonly resourceUsage?: NamespaceResourceUsage;
 }
 
@@ -27,18 +31,6 @@ export interface ReaperOptions {
   readonly dryRun?: boolean;
   readonly prNumber?: number;
 }
-
-/** Action taken or skipped for a single evaluated namespace. */
-export type ReaperDecisionAction =
-  | 'deleted'
-  | 'would-delete'
-  | 'already-terminating'
-  | 'not-found'
-  | 'skipped-protected'
-  | 'skipped-non-pr'
-  | 'skipped-pr-filter'
-  | 'skipped-not-expired'
-  | 'skipped-invalid-ttl';
 
 /** Per-namespace audit decision emitted by the TTL reaper. */
 export interface ReaperNamespaceDecision {

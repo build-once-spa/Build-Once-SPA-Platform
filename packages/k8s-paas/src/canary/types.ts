@@ -1,7 +1,7 @@
 import type { CompileK8sManifestsOptions, K8sManifestObject } from '../compiler/types.ts';
+import type { CanaryGateKind } from './canaryValidation.ts';
 
-/** Supported canary health-gate checkpoint kinds. */
-export type CanaryGateKind = 'http-health' | 'error-rate' | 'latency-p99' | 'manual-approval';
+export type { CanaryGateKind };
 
 /** Health-gate checkpoint evaluated before advancing a canary weight step. */
 export interface CanaryHealthGate {

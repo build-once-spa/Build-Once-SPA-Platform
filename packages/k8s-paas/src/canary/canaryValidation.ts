@@ -1,21 +1,26 @@
 import { WORKLOAD_ERROR_CODE } from '../workloadErrorCode.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
-import type { CanaryGateKind, CanaryWeightPair } from './types.ts';
+import type { CanaryWeightPair } from './types.ts';
+
+/** Frozen closed-world map of supported canary health-gate checkpoint kinds. */
+export const CANARY_GATE_KIND = Object.freeze({
+  HTTP_HEALTH: 'http-health',
+  ERROR_RATE: 'error-rate',
+  LATENCY_P99: 'latency-p99',
+  MANUAL_APPROVAL: 'manual-approval',
+} as const);
 
 /** Supported canary health-gate checkpoint kinds. */
-export const CANARY_GATE_KINDS: readonly CanaryGateKind[] = Object.freeze([
-  'http-health',
-  'error-rate',
-  'latency-p99',
-  'manual-approval',
-]);
+export type CanaryGateKind = (typeof CANARY_GATE_KIND)[keyof typeof CANARY_GATE_KIND];
+
+/** Supported canary health-gate checkpoint kinds. */
+export const CANARY_GATE_KINDS: readonly CanaryGateKind[] = Object.freeze(Object.values(CANARY_GATE_KIND));
+
+const CANARY_GATE_KIND_SET: ReadonlySet<string> = new Set(CANARY_GATE_KINDS);
 
 /** Type guard for `CanaryGateKind`. */
 export const isCanaryGateKind = (value: unknown): value is CanaryGateKind =>
-  value === 'http-health' ||
-  value === 'error-rate' ||
-  value === 'latency-p99' ||
-  value === 'manual-approval';
+  typeof value === 'string' && CANARY_GATE_KIND_SET.has(value);
 
 /** Validates that `canaryWeight` and `stableWeight` are integers in `[0, 100]` summing to `100`. */
 export const validateCanaryWeightPair = (canaryWeight: number, stableWeight: number): CanaryWeightPair => {
