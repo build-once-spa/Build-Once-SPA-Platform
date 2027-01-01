@@ -1,11 +1,11 @@
-/** Supported cloud hosting providers implementing the build-once SPA delivery contract (RFC-002 §2.5). */
-export type CloudProviderId =
-  | 'aws'
-  | 'gcp'
-  | 'cloudflare'
-  | 'heroku'
-  | 'github-pages'
-  | 'self-hosted';
+import {
+  CLOUD_PROVIDER_ID,
+  isCloudProviderId,
+  type CloudProviderId,
+} from './cloudProviderEnums.ts';
+
+export { CLOUD_PROVIDER_ID, isCloudProviderId };
+export type { CloudProviderId };
 
 /** Vendor-neutral static SPA hosting and lifecycle contract shared across cloud IaC adapters. */
 export interface SpaHostingSpec {
@@ -91,7 +91,7 @@ export const resolveSpaHostPolicy = (spec: SpaHostingSpec): ResolvedSpaHostPolic
   return Object.freeze({
     appName: spec.appName,
     environment: spec.environment,
-    provider: spec.provider ?? 'aws',
+    provider: spec.provider ?? CLOUD_PROVIDER_ID.AWS,
     isProduction,
     previewPrefix,
     releasePrefix,

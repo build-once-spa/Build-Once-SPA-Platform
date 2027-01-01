@@ -1,3 +1,5 @@
+import { CANARY_CHANNEL } from './canaryEnums.ts';
+
 export const VIEWER_REQUEST_POLICIES_TEMPLATE = `
 function checkPreviewAccess(event, request, uri) {
   if (!PREVIEW_ACCESS.enabled) return null;
@@ -77,15 +79,15 @@ function shouldRouteToCanary(event, request) {
     request.querystring,
     CANARY_CONFIG.queryParamName
   ).toLowerCase();
-  if (queryOverride === 'canary') return true;
-  if (queryOverride === 'stable') return false;
+  if (queryOverride === '${CANARY_CHANNEL.CANARY}') return true;
+  if (queryOverride === '${CANARY_CHANNEL.STABLE}') return false;
 
   const cookieChannel = getCookieValue(
     request.cookies,
     CANARY_CONFIG.cookieName
   ).toLowerCase();
-  if (cookieChannel === 'canary') return true;
-  if (cookieChannel === 'stable') return false;
+  if (cookieChannel === '${CANARY_CHANNEL.CANARY}') return true;
+  if (cookieChannel === '${CANARY_CHANNEL.STABLE}') return false;
 
   if (CANARY_CONFIG.rolloutPercentage <= 0) return false;
   if (CANARY_CONFIG.rolloutPercentage >= 100) return true;

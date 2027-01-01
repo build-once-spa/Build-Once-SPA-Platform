@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import * as cdk from 'aws-cdk-lib';
 import type { Construct } from 'constructs';
+import { RUNTIME_CONFIG_SIGNING_ALGORITHM, isRuntimeConfigSigningAlgorithm } from './runtimeConfigEnums.ts';
 import type {
   CreateRuntimeConfigOverlayOptions,
   EmitRuntimeConfigOverlayResult,
@@ -81,7 +82,7 @@ export const createSignedRuntimeConfigOverlayArtifact = (
     schemaVersion: RUNTIME_CONFIG_SCHEMA_VERSION,
     environment,
     issuedAt,
-    algorithm: 'hmac-sha256' as const,
+    algorithm: RUNTIME_CONFIG_SIGNING_ALGORITHM.HMAC_SHA256,
     ...(options.keyId?.trim() ? { keyId: options.keyId.trim() } : {}),
     values: cleanValues,
     signature,
@@ -97,7 +98,7 @@ export const verifySignedRuntimeConfigOverlayArtifact = (
   artifact: RuntimeConfigOverlayArtifact,
   signingSecret: string,
 ): boolean => {
-  if (artifact.schemaVersion !== RUNTIME_CONFIG_SCHEMA_VERSION || artifact.algorithm !== 'hmac-sha256') {
+  if (artifact.schemaVersion !== RUNTIME_CONFIG_SCHEMA_VERSION || !isRuntimeConfigSigningAlgorithm(artifact.algorithm)) {
     return false;
   }
   if (typeof signingSecret !== 'string' || signingSecret.trim().length < 16) {

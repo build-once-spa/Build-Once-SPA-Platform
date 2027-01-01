@@ -4,7 +4,9 @@ export type {
   CustomDomainConfig,
 } from './BuildOnceSpaConstruct.ts';
 export {
+  CLOUD_PROVIDER_ID,
   CLOUD_SPA_ADAPTER_MAP,
+  isCloudProviderId,
   resolveSpaHostPolicy,
   type CloudProviderId,
   type CloudSpaAdapterSummary,
@@ -42,6 +44,16 @@ export {
   isSecurityDefaultsErrorCode,
   isSecurityProfile,
 } from './construct/securityProfileEnums.ts';
+export {
+  RUNTIME_CONFIG_SIGNING_ALGORITHM,
+  isRuntimeConfigSigningAlgorithm,
+  type RuntimeConfigSigningAlgorithm,
+} from './construct/runtimeConfigEnums.ts';
+export {
+  CANARY_CHANNEL,
+  isCanaryChannel,
+  type CanaryChannel,
+} from './viewerRequest/canaryEnums.ts';
 export type {
   ContentSecurityPolicyDirectives,
   ResolvedSecurityDefaultsArtifact,

@@ -5,6 +5,7 @@ import {
 } from '@build-once-spa/runtime-base-path';
 import type { BasePathPattern } from '@build-once-spa/runtime-base-path';
 
+import { MOUNT_PATTERN_KIND } from './mountPatternKind.ts';
 import type { BuildOnceVitePluginOptions } from './types.ts';
 
 export const DEFAULT_RESOLVER_GLOBAL = '__BUILD_ONCE_RESOLVE_ASSET__';
@@ -21,10 +22,10 @@ export const assertSafeIdentifier = (name: string): string => {
 const serializeMountPatterns = (patterns: readonly BasePathPattern[]): string => {
   const entries = patterns.map((pattern) => {
     if (typeof pattern === 'string') {
-      return JSON.stringify({ kind: 'prefix', value: normalizeBasePath(pattern) });
+      return JSON.stringify({ kind: MOUNT_PATTERN_KIND.PREFIX, value: normalizeBasePath(pattern) });
     }
     return JSON.stringify({
-      kind: 'regex',
+      kind: MOUNT_PATTERN_KIND.REGEX,
       source: pattern.source,
       flags: pattern.flags.replace(/g/g, ''),
     });
@@ -102,7 +103,7 @@ export const createViteRuntimeBootstrapScript = (
       var pats = ${mountPatternsJson};
       for (var i = 0; i < pats.length; i++) {
         var p = pats[i];
-        if (p.kind === 'prefix') {
+        if (p.kind === ${JSON.stringify(MOUNT_PATTERN_KIND.PREFIX)}) {
           if (p.value === '/' || pathname === p.value || pathname.indexOf(p.value + '/') === 0) {
             base = p.value;
             break;
