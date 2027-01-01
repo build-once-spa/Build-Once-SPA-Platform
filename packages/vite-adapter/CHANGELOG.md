@@ -1,5 +1,11 @@
 # @build-once-spa/vite
 
+## 0.2.4
+
+### Patch Changes
+
+- 1ac0c1b: Sync pinned RFC manifest to v2.87 and lift repeated string discriminants in Vite adapter and CDK SPA preview into frozen enums with derived union types and runtime type guards.
+
 ## 0.2.3
 
 ### Patch Changes
