@@ -1,3 +1,4 @@
+import { LLM_DEFAULTS } from './llmDefaults.ts';
 import type { LlmApiStyle, LlmEndpointConfig, LlmModelProfileSlot } from './types.ts';
 
 /** Result of validating an `LlmEndpointConfig` against URL and egress invariants. */
@@ -64,8 +65,8 @@ export const validateLlmEndpoint = (config: LlmEndpointConfig): EndpointValidati
   }
 
   const isLocal = isLocalHostname(parsed.hostname);
-  const egressPolicy = config.egressPolicy ?? 'local-only';
-  if (egressPolicy === 'local-only' && !isLocal) {
+  const egressPolicy = config.egressPolicy ?? LLM_DEFAULTS.egressPolicy;
+  if (egressPolicy === LLM_DEFAULTS.egressPolicy && !isLocal) {
     return {
       ok: false,
       code: 'EGRESS_POLICY_VIOLATION',

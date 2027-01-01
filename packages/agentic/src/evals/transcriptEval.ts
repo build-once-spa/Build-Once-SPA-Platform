@@ -1,3 +1,4 @@
+import { AGENTIC_DEFAULTS } from '../config/defaults.ts';
 import { evaluateComplianceTranscript, summarizeComplianceEvals } from './complianceEval.ts';
 import { DEFAULT_COMPLIANCE_PROMPTS } from './compliancePrompts.ts';
 import type {
@@ -130,7 +131,7 @@ export const evaluateTranscriptJsonl = (
 
   const summary = summarizeComplianceEvals({
     harness: options.harness ?? 'opencode',
-    modelId: options.modelId ?? 'unknown',
+    modelId: options.modelId ?? AGENTIC_DEFAULTS.unknownValue,
     results,
     ...(options.threshold === undefined ? {} : { threshold: options.threshold }),
     ...(options.dateIso === undefined ? {} : { dateIso: options.dateIso }),

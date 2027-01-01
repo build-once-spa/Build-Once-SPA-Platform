@@ -5,6 +5,7 @@ import { runParityBenchmark } from '#agentic/benchmark/parityRunner';
 import { formatParityScorecardMarkdown } from '#agentic/benchmark/scorecardFormatter';
 import type { BenchmarkSuiteId } from '#agentic/benchmark/types';
 import { isLlmApiStyle, isLlmAuthMode } from '#agentic/llm/constants';
+import { LLM_DEFAULTS } from '#agentic/llm/llmDefaults';
 import { isLlmEgressPolicy } from '#agentic/llm/policyConstants';
 import type { LlmEndpointConfig, LlmRoleModelAliases } from '#agentic/llm/types';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
@@ -40,17 +41,17 @@ export const handleAgenticBenchmark = async (event: AgenticCliEvent): Promise<Ag
     return usageError('Missing required --base-url <url> for benchmark parity.');
   }
 
-  const rawApiStyle = strFlag(event.flags, 'api-style') ?? 'openai-chat';
+  const rawApiStyle = strFlag(event.flags, 'api-style') ?? LLM_DEFAULTS.apiStyle;
   if (!isLlmApiStyle(rawApiStyle)) {
     return usageError(`Invalid --api-style "${rawApiStyle}".`);
   }
 
-  const rawAuthMode = strFlag(event.flags, 'auth-mode') ?? 'none';
+  const rawAuthMode = strFlag(event.flags, 'auth-mode') ?? LLM_DEFAULTS.authMode;
   if (!isLlmAuthMode(rawAuthMode)) {
     return usageError(`Invalid --auth-mode "${rawAuthMode}".`);
   }
 
-  const rawEgress = strFlag(event.flags, 'egress-policy') ?? 'local-only';
+  const rawEgress = strFlag(event.flags, 'egress-policy') ?? LLM_DEFAULTS.egressPolicy;
   if (!isLlmEgressPolicy(rawEgress)) {
     return usageError(`Invalid --egress-policy "${rawEgress}".`);
   }

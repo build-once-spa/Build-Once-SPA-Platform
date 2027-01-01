@@ -1,3 +1,4 @@
+import { CANARY_DEFAULTS } from './canaryDefaults.ts';
 import type { ViewerRequestFunctionOptions } from './types.ts';
 
 const sanitizeSegment = (raw: string, fallback: string): string => {
@@ -65,8 +66,8 @@ export const normalizeViewerRequestConfig = (
           enabled: true,
           releasePath: normalizedCanaryPath,
           rolloutPercentage: clampedRollout,
-          cookieName: canary.cookieName ?? 'spa_release_channel',
-          queryParamName: canary.queryParamName ?? 'release',
+          cookieName: canary.cookieName ?? CANARY_DEFAULTS.cookieName,
+          queryParamName: canary.queryParamName ?? CANARY_DEFAULTS.queryParamName,
         }
       : { enabled: false };
 

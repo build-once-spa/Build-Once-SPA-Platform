@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { AGENTIC_DEFAULTS } from '#agentic/config/defaults';
 import type {
   ComplianceEvalResult,
   ComplianceEvalSummary,
@@ -50,7 +51,7 @@ export const parseEvalCliFlags = (flags: AgenticCliFlags) => {
     homeFlag: getFlag(flags, 'home'),
     workspaceFlag: getFlag(flags, 'workspace') ?? getFlag(flags, 'root'),
     transcriptFlag: getFlag(flags, 'transcript'),
-    modelId: getFlag(flags, 'model') ?? 'unknown',
+    modelId: getFlag(flags, 'model') ?? AGENTIC_DEFAULTS.unknownValue,
     harness,
     globalBudgetBytes: parsePositiveInt(flags, 'global-budget'),
     workspaceBudgetBytes: parsePositiveInt(flags, 'workspace-budget'),

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { AGENTIC_DEFAULTS } from '../config/defaults.ts';
 import { appendSessionTelemetry } from '../observability/telemetryLedger.ts';
 import type { SessionTelemetryRecord, TelemetryCostClass, TelemetryGateStatus } from '../observability/types.ts';
 import { redactText } from '../skills/miner/minerRedactor.ts';
@@ -37,7 +38,10 @@ export const recordDelegationTelemetry = (
 ): { readonly record?: SessionTelemetryRecord; readonly ledgerPath?: string } => {
   if (ctx.options.recordTelemetry === false) return {};
   const repo = sanitizeTelemetryId(ctx.input.repo ?? (path.basename(ctx.rootDir) || 'unknown-repo'), 'unknown-repo');
-  const toolId = sanitizeTelemetryId(`delegate:${ctx.harness ?? ctx.input.harness ?? 'unknown'}`, 'delegate:unknown');
+  const toolId = sanitizeTelemetryId(
+    `delegate:${ctx.harness ?? ctx.input.harness ?? AGENTIC_DEFAULTS.unknownValue}`,
+    `delegate:${AGENTIC_DEFAULTS.unknownValue}`,
+  );
   const modelId = sanitizeTelemetryId(ctx.modelId, 'default');
   const parentSessionId = sanitizeTelemetryId(ctx.parentSessionId, 'parent-unknown');
 
