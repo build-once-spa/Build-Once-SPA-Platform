@@ -1,5 +1,12 @@
 # @build-once-spa/deploy-cli
 
+## 0.7.10
+
+### Patch Changes
+
+- Updated dependencies [da6692d]
+  - @build-once-spa/governance@0.48.0
+
 ## 0.7.9
 
 ### Patch Changes
