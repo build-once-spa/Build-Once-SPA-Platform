@@ -4,11 +4,8 @@ import { isBenchmarkSuiteId } from '#agentic/benchmark/constants';
 import { runParityBenchmark } from '#agentic/benchmark/parityRunner';
 import { formatParityScorecardMarkdown } from '#agentic/benchmark/scorecardFormatter';
 import type { BenchmarkSuiteId } from '#agentic/benchmark/types';
-import {
-  isLlmApiStyle,
-  isLlmAuthMode,
-  isLlmEgressPolicy,
-} from '#agentic/llm/constants';
+import { isLlmApiStyle, isLlmAuthMode } from '#agentic/llm/constants';
+import { isLlmEgressPolicy } from '#agentic/llm/policyConstants';
 import type { LlmEndpointConfig, LlmRoleModelAliases } from '#agentic/llm/types';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 

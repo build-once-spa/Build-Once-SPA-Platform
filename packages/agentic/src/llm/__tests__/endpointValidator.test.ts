@@ -6,12 +6,8 @@ import {
   resolveModelForSlot,
   validateLlmEndpoint,
 } from '../endpointValidator.ts';
-import {
-  isLlmApiStyle,
-  isLlmAuthMode,
-  isLlmEgressPolicy,
-  isLlmModelProfileSlot,
-} from '../constants.ts';
+import { isLlmApiStyle, isLlmAuthMode } from '../constants.ts';
+import { isLlmEgressPolicy, isLlmModelProfileSlot } from '../policyConstants.ts';
 
 describe('llm endpointValidator & guards', () => {
   it('validates frozen enum type guards', () => {

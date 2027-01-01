@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createLlmAdapter } from '../../llm/llmAdapter.ts';
+import { createLlmAdapter } from '#agentic/llm/llmAdapter';
 import { runParallelToolCallSuite, runToolCallingSuite } from '../suites.ts';
 
 describe('benchmark suites', () => {

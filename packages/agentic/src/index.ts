@@ -58,19 +58,7 @@ export { DEFAULT_PRE_TOOL_USE_REGISTRY, createPreToolUseHarnessAdapter, createPr
 export { evaluatePreToolUse } from './hooks/preToolUse/engine.ts';
 export { DEFAULT_PRE_TOOL_USE_RULES, checkpointGateRule, protectedPathRule } from './hooks/preToolUse/guardRules.ts';
 export { HUMAN_ONLY_LABELS, humanOnlyLabelsRule, prepushAndPrGateRule, zone1ApprovalGateRule } from './hooks/preToolUse/policyRules.ts';
-export type {
-  PreToolUseDecision,
-  PreToolUseDecisionStatus,
-  PreToolUseHarnessAdapter,
-  PreToolUseHarnessRegistry,
-  PreToolUseHookProtocol,
-  PreToolUseRequest,
-  PreToolUseRule,
-  PreToolUseRuleOutcome,
-  ToolCallEvent,
-  ToolCallEventKind,
-  VerifiedTreeState,
-} from './hooks/preToolUse/types.ts';
+export type { PreToolUseDecision, PreToolUseDecisionStatus, PreToolUseHarnessAdapter, PreToolUseHarnessRegistry, PreToolUseHookProtocol, PreToolUseRequest, PreToolUseRule, PreToolUseRuleOutcome, ToolCallEvent, ToolCallEventKind, VerifiedTreeState } from './hooks/preToolUse/types.ts';
 export type { AgenticHookKind, AgenticHookReport, HookDimensionId, HookDimensionResult, HookDimensionRunner, HookFinding, HookFindingSeverity, HookRunners, HookScanContext, RunAgenticHookInput, TaggedHookFinding } from './hooks/types.ts';
 export { ProgressContractError, formatCheckpointBlock, formatRunningPrelude, type ProgressCheckpointEntry, type ProgressPreludeInput } from './observability/progressContract.ts';
 export { evaluateTelemetryAdvisories, type TelemetryAdvisory, type TelemetryAdvisoryOptions } from './observability/telemetryAdvisories.ts';
@@ -138,7 +126,8 @@ export { DEFAULT_RUBRIC_REGISTRY, DEFAULT_SEMANTIC_RUBRICS, DEFAULT_SEMANTIC_RUB
 export { runSemanticReviewPass } from './semanticReview/runSemanticReviewPass.ts';
 export { containsSensitiveLeak, validateEvidencePacket, validateReviewerResponse, validateSemanticReviewResult, type SchemaValidationResult } from './semanticReview/schema.ts';
 export type { DeterministicEvidencePacket, DeterministicMetricsSummary, EvidenceModuleMetricInput, EvidenceSelectionOptions, RankedEvidenceModule, RunSemanticReviewOptions, SemanticReviewAuditLog, SemanticReviewErrorCode, SemanticReviewFinding, SemanticReviewPassResult, SemanticReviewSchemaVersion, SemanticReviewSeverity, SemanticReviewerPort, SemanticReviewerRequest, SemanticReviewerResponse, SemanticRubricCriterion, SemanticRubricDefinition, SemanticRubricRegistry } from './semanticReview/types.ts';
-export { LLM_API_STYLES, LLM_AUTH_MODES, LLM_EGRESS_POLICIES, LLM_MODEL_PROFILE_SLOTS, isLlmApiStyle, isLlmAuthMode, isLlmEgressPolicy, isLlmModelProfileSlot } from './llm/constants.ts';
+export { LLM_API_STYLES, LLM_AUTH_MODES, isLlmApiStyle, isLlmAuthMode } from './llm/constants.ts';
+export { LLM_EGRESS_POLICIES, LLM_MODEL_PROFILE_SLOTS, isLlmEgressPolicy, isLlmModelProfileSlot } from './llm/policyConstants.ts';
 export type { LlmApiStyle, LlmAuthMode, LlmChatMessage, LlmCompletionRequest, LlmCompletionResponse, LlmEgressPolicy, LlmEndpointConfig, LlmFetchPort, LlmMessageRole, LlmModelProfileSlot, LlmResponseFormat, LlmRoleModelAliases, LlmToolCall, LlmToolDefinition, LlmUsageStats } from './llm/types.ts';
 export { buildEndpointUrl, isLocalHostname, resolveModelForSlot, validateLlmEndpoint, type EndpointValidationResult } from './llm/endpointValidator.ts';
 export { buildLlmHeaders, buildLlmRequestBody } from './llm/payloadBuilder.ts';
