@@ -128,6 +128,11 @@ export type {
   OverlayPrimitive, OverlayRecord, OverlayValue, ReleaseChannelErrorCode, ReleaseChannelManifest,
   ReleaseChannelOverlayConfig, ResolveReleaseChannelOptions, ResolvedReleaseChannel,
 } from './releaseChannels.ts';
+export { OVERLAY_LAYER_SOURCE, isOverlayLayerSource } from './config/overlayEnums.ts';
+export {
+  BUILT_IN_RELEASE_CHANNEL, RELEASE_CHANNEL_ERROR_CODE, isBuiltInReleaseChannel, isReleaseChannelErrorCode,
+} from './config/releaseChannelEnums.ts';
+export { SECRET_LEAK_REASON, isSecretLeakReason } from './config/secretLeakEnums.ts';
 export { CLI_USAGE_TEXT, createFailedResponse, createSuccessfulResponse } from './constants/responses.ts';
 export { injectDependencies } from './middleware/injectDependencies.ts';
 export { createServices } from './services/createServices.ts';

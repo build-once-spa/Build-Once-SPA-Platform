@@ -1,40 +1,33 @@
+import type { OVERLAY_LAYER_SOURCE } from './overlayEnums.ts';
+import type { BUILT_IN_RELEASE_CHANNEL, RELEASE_CHANNEL_ERROR_CODE } from './releaseChannelEnums.ts';
+import type { SECRET_LEAK_REASON } from './secretLeakEnums.ts';
+
+/** Canonical reason code for a secret-leak diagnostic finding. */
+export type SecretLeakReason = (typeof SECRET_LEAK_REASON)[keyof typeof SECRET_LEAK_REASON];
+
 /** Diagnostic finding emitted when an ambient or explicit config entry violates secret-leak policy. */
 export interface SecretLeakFinding {
   readonly key: string;
-  readonly reason: 'secret-key-name' | 'secret-value-pattern';
+  readonly reason: SecretLeakReason;
   readonly detail: string;
 }
 
 /** Options controlling `validateEnvConfigPayload`. */
-export interface ValidateEnvConfigOptions {
-  readonly allowedKeys?: readonly string[];
-  readonly requireSchemaVersion?: boolean;
-}
-
+export interface ValidateEnvConfigOptions { readonly allowedKeys?: readonly string[]; readonly requireSchemaVersion?: boolean; }
 /** Result returned by `validateEnvConfigPayload`. */
 export interface ValidateEnvConfigResult {
-  readonly valid: boolean;
-  readonly schemaVersion: string;
-  readonly environment: string;
-  readonly values: Readonly<Record<string, string>>;
-  readonly errors: readonly string[];
+  readonly valid: boolean; readonly schemaVersion: string; readonly environment: string;
+  readonly values: Readonly<Record<string, string>>; readonly errors: readonly string[];
   readonly secretFindings: readonly SecretLeakFinding[];
 }
-
 /** Options controlling `resolveEnvConfigFromAllowlist`. */
 export interface ResolveEnvConfigOptions {
-  readonly defaults?: Readonly<Record<string, string>>;
-  readonly requiredKeys?: readonly string[];
-  readonly environment?: string;
+  readonly defaults?: Readonly<Record<string, string>>; readonly requiredKeys?: readonly string[]; readonly environment?: string;
 }
-
 /** Resolved schema-versioned runtime config produced from an explicit allowlist. */
 export interface ResolvedEnvConfig {
-  readonly schemaVersion: string;
-  readonly environment: string;
-  readonly values: Readonly<Record<string, string>>;
-  readonly resolvedKeys: readonly string[];
-  readonly defaultedKeys: readonly string[];
+  readonly schemaVersion: string; readonly environment: string; readonly values: Readonly<Record<string, string>>;
+  readonly resolvedKeys: readonly string[]; readonly defaultedKeys: readonly string[];
 }
 
 /** Result returned by `scanAmbientProcessEnv` with redacted secret key diagnostics. */
@@ -76,16 +69,16 @@ export interface VerifyRuntimeConfigOverlayResult {
 }
 
 /** Supported built-in release channel names. */
-export type BuiltInReleaseChannel = 'dev' | 'canary' | 'staging' | 'prod';
+export type BuiltInReleaseChannel = (typeof BUILT_IN_RELEASE_CHANNEL)[keyof typeof BUILT_IN_RELEASE_CHANNEL];
 /** Machine-readable error codes emitted by release-channel validation and merging. */
 export type ReleaseChannelErrorCode =
-  | 'INVALID_SCHEMA' | 'UNKNOWN_KEY' | 'INVALID_CHANNEL' | 'INVALID_ENV' | 'SECRET_LEAK' | 'LOCKFILE_ERROR';
+  (typeof RELEASE_CHANNEL_ERROR_CODE)[keyof typeof RELEASE_CHANNEL_ERROR_CODE];
 /** Primitive value allowed in a release-channel overlay entry. */
 export type OverlayPrimitive = string | number | boolean;
 /** Recursive value allowed in a release-channel overlay record. */
 export type OverlayValue = OverlayPrimitive | readonly OverlayPrimitive[] | OverlayRecord;
 /** Precedence layer that supplied a resolved configuration key. */
-export type OverlayLayerSource = 'base' | 'channel' | 'env';
+export type OverlayLayerSource = (typeof OVERLAY_LAYER_SOURCE)[keyof typeof OVERLAY_LAYER_SOURCE];
 
 /** Plain key-value configuration record used in base, channel, and environment overlays. */
 export interface OverlayRecord { readonly [key: string]: OverlayValue; }

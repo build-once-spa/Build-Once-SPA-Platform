@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { OVERLAY_LAYER_SOURCE } from './config/overlayEnums.ts';
+import { RELEASE_CHANNEL_ERROR_CODE } from './config/releaseChannelEnums.ts';
 import {
   computeLockfileFingerprint, computeLockfileFingerprintFromContent,
   computeLockfileFingerprintFromFile, computeManifestHash,
@@ -46,18 +48,18 @@ export const resolveReleaseChannelOverlay = (
   const allowedChannels = validated.allowedChannels ?? DEFAULT_RELEASE_CHANNELS;
   const channelOverlay = validated.channels[channel];
   if (!allowedChannels.includes(channel) || !channelOverlay) {
-    throw new ReleaseChannelConfigError('INVALID_CHANNEL', `Channel "${channel}" is not configured or allowed.`);
+    throw new ReleaseChannelConfigError(RELEASE_CHANNEL_ERROR_CODE.INVALID_CHANNEL, `Channel "${channel}" is not configured or allowed.`);
   }
 
   const envName = options.env?.trim() || 'default';
   if (envName !== 'default' && !SAFE_ENV_SLUG_RE.test(envName)) {
-    throw new ReleaseChannelConfigError('INVALID_ENV', `Invalid environment "${envName}".`);
+    throw new ReleaseChannelConfigError(RELEASE_CHANNEL_ERROR_CODE.INVALID_ENV, `Invalid environment "${envName}".`);
   }
 
   const envOverlay =
     envName !== 'default' && validated.environments ? validated.environments[envName] : undefined;
   if (envName !== 'default' && validated.environments && !envOverlay) {
-    throw new ReleaseChannelConfigError('INVALID_ENV', `Environment "${envName}" is not declared.`);
+    throw new ReleaseChannelConfigError(RELEASE_CHANNEL_ERROR_CODE.INVALID_ENV, `Environment "${envName}" is not declared.`);
   }
 
   const { config, sources } = mergeOverlayLayers(validated.base, channelOverlay, envOverlay, true);
@@ -65,7 +67,7 @@ export const resolveReleaseChannelOverlay = (
     schemaVersion: RELEASE_CHANNEL_SCHEMA_VERSION,
     channel,
     environment: envName,
-    precedence: ['base', 'channel', 'env'],
+    precedence: [OVERLAY_LAYER_SOURCE.BASE, OVERLAY_LAYER_SOURCE.CHANNEL, OVERLAY_LAYER_SOURCE.ENV],
     config,
     sources,
   };
@@ -77,7 +79,7 @@ export const buildChannelManifest = (
   lockfileFingerprint: string,
 ): ReleaseChannelManifest => {
   if (!SHA256_HEX_RE.test(lockfileFingerprint)) {
-    throw new ReleaseChannelConfigError('LOCKFILE_ERROR', 'Invalid lockfileFingerprint SHA-256 digest.');
+    throw new ReleaseChannelConfigError(RELEASE_CHANNEL_ERROR_CODE.LOCKFILE_ERROR, 'Invalid lockfileFingerprint SHA-256 digest.');
   }
 
   const corePayload = {

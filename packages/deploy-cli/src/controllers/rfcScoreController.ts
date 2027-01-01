@@ -1,3 +1,4 @@
+import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
 import { formatRfcScoreMarkdown } from '@build-once-spa/governance/rfc';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
@@ -13,7 +14,7 @@ export const rfcScoreController = async (
   event: CliCommandEventWithDeps,
 ): Promise<CliResponseEnvelope> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
-  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const format = getOptionalFlag(event.flags, 'format') ?? CLI_OUTPUT_FORMAT.JSON;
 
   try {
     const rfcSource = getOptionalFlag(event.flags, 'rfc-source');
@@ -50,7 +51,7 @@ export const rfcScoreController = async (
       ...(sarifOut !== undefined ? { sarifOut } : {}),
     });
 
-    const rawText = format === 'markdown' ? formatRfcScoreMarkdown(report) : undefined;
+    const rawText = format === CLI_OUTPUT_FORMAT.MARKDOWN ? formatRfcScoreMarkdown(report) : undefined;
     if (!report.ok) {
       return {
         statusCode: 422,

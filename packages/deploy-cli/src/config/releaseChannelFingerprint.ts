@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
+import { RELEASE_CHANNEL_ERROR_CODE } from './releaseChannelEnums.ts';
 import { canonicalJsonStringify } from './releaseChannelMerge.ts';
 import { ReleaseChannelConfigError } from './releaseChannelSchema.ts';
 
@@ -8,7 +9,7 @@ const SHA256_HEX_RE = /^[a-f0-9]{64}$/;
 /** Computes a deterministic SHA-256 fingerprint from raw lockfile text (LF-normalized). */
 export const computeLockfileFingerprintFromContent = (content: string): string => {
   if (typeof content !== 'string' || content.trim().length === 0) {
-    throw new ReleaseChannelConfigError('LOCKFILE_ERROR', 'Lockfile content must be a non-empty string.');
+    throw new ReleaseChannelConfigError(RELEASE_CHANNEL_ERROR_CODE.LOCKFILE_ERROR, 'Lockfile content must be a non-empty string.');
   }
   const normalized = content.replace(/\r\n/g, '\n');
   return createHash('sha256').update(normalized, 'utf8').digest('hex');
@@ -21,7 +22,7 @@ export const computeLockfileFingerprintFromFile = async (lockfilePath: string): 
     content = await fs.readFile(lockfilePath, 'utf8');
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
-    throw new ReleaseChannelConfigError('LOCKFILE_ERROR', `Failed to read lockfile "${lockfilePath}": ${detail}`);
+    throw new ReleaseChannelConfigError(RELEASE_CHANNEL_ERROR_CODE.LOCKFILE_ERROR, `Failed to read lockfile "${lockfilePath}": ${detail}`);
   }
   return computeLockfileFingerprintFromContent(content);
 };
@@ -35,7 +36,7 @@ export const computeLockfileFingerprint = async (options: {
   if (options.lockfileFingerprint !== undefined) {
     const normalized = options.lockfileFingerprint.trim().toLowerCase();
     if (!SHA256_HEX_RE.test(normalized)) {
-      throw new ReleaseChannelConfigError('LOCKFILE_ERROR', 'lockfileFingerprint must be a 64-char hex SHA-256 digest.');
+      throw new ReleaseChannelConfigError(RELEASE_CHANNEL_ERROR_CODE.LOCKFILE_ERROR, 'lockfileFingerprint must be a 64-char hex SHA-256 digest.');
     }
     return normalized;
   }
@@ -44,7 +45,7 @@ export const computeLockfileFingerprint = async (options: {
   if (options.lockfilePath !== undefined) return computeLockfileFingerprintFromFile(options.lockfilePath);
 
   throw new ReleaseChannelConfigError(
-    'LOCKFILE_ERROR',
+    RELEASE_CHANNEL_ERROR_CODE.LOCKFILE_ERROR,
     'Lockfile fingerprint requires lockfilePath, lockfileContent, or lockfileFingerprint.',
   );
 };

@@ -67,6 +67,11 @@
       "types": "./dist/enums/index.d.ts",
       "import": "./dist/enums/index.js"
     },
+    "./cli": {
+      "@openclient/source": "./src/cli/index.ts",
+      "types": "./dist/cli/index.d.ts",
+      "import": "./dist/cli/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

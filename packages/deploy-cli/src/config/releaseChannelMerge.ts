@@ -1,3 +1,5 @@
+import { OVERLAY_LAYER_SOURCE } from './overlayEnums.ts';
+import { RELEASE_CHANNEL_ERROR_CODE } from './releaseChannelEnums.ts';
 import { ReleaseChannelConfigError } from './releaseChannelSchema.ts';
 import type { OverlayLayerSource, OverlayRecord, OverlayValue } from './types.ts';
 
@@ -68,7 +70,7 @@ const mergeTwoRecords = (
     const prevVal = out[key];
     if (rejectUnknownKeys && prevVal === undefined) {
       throw new ReleaseChannelConfigError(
-        'UNKNOWN_KEY',
+        RELEASE_CHANNEL_ERROR_CODE.UNKNOWN_KEY,
         `Unknown overlay key "${dottedKey}" in ${layer} layer (not declared in base).`,
       );
     }
@@ -95,7 +97,7 @@ const recordBaseSources = (
     if (isOverlayRecord(val)) {
       recordBaseSources(val, sources, dotted);
     } else {
-      sources[dotted] = 'base';
+      sources[dotted] = OVERLAY_LAYER_SOURCE.BASE;
     }
   }
 };
@@ -114,9 +116,16 @@ export const mergeOverlayLayers = (
   const sortedBase = sortObjectKeysDeep(base);
   recordBaseSources(sortedBase, sources);
 
-  const afterChannel = mergeTwoRecords(sortedBase, channelOverlay, 'channel', sources, '', strictBaseKeys);
+  const afterChannel = mergeTwoRecords(
+    sortedBase,
+    channelOverlay,
+    OVERLAY_LAYER_SOURCE.CHANNEL,
+    sources,
+    '',
+    strictBaseKeys,
+  );
   const afterEnv = envOverlay
-    ? mergeTwoRecords(afterChannel, envOverlay, 'env', sources, '', strictBaseKeys)
+    ? mergeTwoRecords(afterChannel, envOverlay, OVERLAY_LAYER_SOURCE.ENV, sources, '', strictBaseKeys)
     : afterChannel;
 
   const sortedSources: Record<string, OverlayLayerSource> = {};
