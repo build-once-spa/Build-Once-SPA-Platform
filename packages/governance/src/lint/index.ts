@@ -79,7 +79,7 @@ export { checkStrictHygiene } from './strictHygieneChecks.ts';
 export type { StrictHygieneFileInput } from './strictHygieneChecks.ts';
 export { checkRepoStructure, countExportedClasses, type FileStructureMetric } from './structureCheck.ts';
 export { checkSpaSrcTopology, type SpaTopologyCheckOptions } from './spaTopologyCheck.ts';
-export { checkStrictTsConfig } from './tsconfigCheck.ts'; export { checkWorkspaceSourceConditions } from './workspaceTsconfigCheck.ts';
+export { checkStrictTsConfig } from './tsconfigCheck.ts'; export { checkWorkspaceSourceConditions } from './workspaceTsconfigCheck.ts'; export { checkEscapeHatchConfig, type EscapeHatchLintOptions } from './escapeHatch/escapeHatchLintCheck.ts';
 export { auditUnstartedAutoAssignedIssues, checkAssignAtStartTemplates, type AssignedIssueRecord, type AssignmentDriftReport } from './v249/assignAtStartCheck.ts';
 export { checkCompositionRootDefaults, type CompositionRootCheckOptions } from './v249/compositionRootConfigCheck.ts';
 export { checkLivingPackageDocsSync, type LivingDocsSyncOptions } from './v249/livingDocsSyncCheck.ts';
