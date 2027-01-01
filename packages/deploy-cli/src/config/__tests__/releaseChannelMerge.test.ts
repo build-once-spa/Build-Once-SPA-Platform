@@ -30,4 +30,8 @@ test('mergeOverlayLayers rejects undeclared keys when strictBaseKeys is true', (
     () => mergeOverlayLayers({ known: true }, { unknown: true }, undefined, true),
     (err: unknown) => err instanceof ReleaseChannelConfigError && err.code === 'UNKNOWN_KEY',
   );
+
+  const nonStrict = mergeOverlayLayers({ known: true }, { added: 'yes' }, undefined, false);
+  assert.equal(nonStrict.config['added'], 'yes');
+  assert.equal(nonStrict.sources['added'], 'channel');
 });

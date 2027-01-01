@@ -9,7 +9,7 @@ describe('llm payloadBuilder', () => {
       { 'content-type': 'application/json' },
     );
     assert.equal(
-      buildLlmHeaders({ baseUrl: 'http://127.0.0.1:4000', apiStyle: 'openai-chat', authMode: 'bearer', apiKey: 'k1' })['authorization'],
+      buildLlmHeaders({ baseUrl: 'http://127.0.0.1:4000', apiStyle: 'openai-chat', authMode: 'bearer', apiKey: 'k1' }).authorization,
       'Bearer k1',
     );
     const antHeaders = buildLlmHeaders({
@@ -30,7 +30,30 @@ describe('llm payloadBuilder', () => {
         parallelToolCalls: true,
       },
     );
-    assert.equal(chatBody['model'], 'qwen');
-    assert.deepEqual(chatBody['response_format'], { type: 'json_object' });
+    assert.equal(chatBody.model, 'qwen');
+    assert.equal('response_format' in chatBody, true);
+    if ('response_format' in chatBody) {
+      assert.deepEqual(chatBody.response_format, { type: 'json_object' });
+    }
+
+    const responsesBody = buildLlmRequestBody(
+      { baseUrl: 'http://127.0.0.1:4000', apiStyle: 'openai-responses', authMode: 'none' },
+      'gpt-5',
+      { messages: [{ role: 'user', content: 'ping' }], maxTokens: 256 },
+    );
+    assert.equal('input' in responsesBody, true);
+    if ('max_output_tokens' in responsesBody) {
+      assert.equal(responsesBody.max_output_tokens, 256);
+    }
+
+    const anthropicBody = buildLlmRequestBody(
+      { baseUrl: 'http://127.0.0.1:4000', apiStyle: 'anthropic-messages', authMode: 'api-key', apiKey: 'k2' },
+      'claude',
+      { messages: [{ role: 'system', content: 'sys' }, { role: 'user', content: 'hi' }] },
+    );
+    assert.equal('system' in anthropicBody, true);
+    if ('system' in anthropicBody) {
+      assert.equal(anthropicBody.system, 'sys');
+    }
   });
 });

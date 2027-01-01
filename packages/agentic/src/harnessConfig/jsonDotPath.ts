@@ -1,3 +1,5 @@
+import type { JsonConfigObject, ReadonlyJsonConfigObject } from './types.ts';
+
 const FORBIDDEN_DOT_SEGMENTS: ReadonlySet<string> = new Set([
   '__proto__',
   'constructor',
@@ -5,7 +7,7 @@ const FORBIDDEN_DOT_SEGMENTS: ReadonlySet<string> = new Set([
 ]);
 
 /** Type guard checking whether `value` is a non-null, non-array plain JSON record. */
-export const isPlainJsonRecord = (value: unknown): value is Record<string, unknown> => {
+export const isPlainJsonRecord = (value: unknown): value is JsonConfigObject => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 };
 
@@ -29,7 +31,7 @@ export const parseDotPath = (dotPath: string): readonly string[] => {
   return segments;
 };
 
-const getOwnProperty = (record: Record<string, unknown>, key: string): unknown => {
+const getOwnProperty = (record: ReadonlyJsonConfigObject, key: string): unknown => {
   if (!Object.prototype.hasOwnProperty.call(record, key)) return undefined;
   return Object.getOwnPropertyDescriptor(record, key)?.value;
 };
@@ -49,8 +51,8 @@ export const readDotPath = (obj: unknown, dotPath: string): unknown => {
   return cursor;
 };
 
-const clonePlainWithoutForbidden = (record: Readonly<Record<string, unknown>>): Record<string, unknown> => {
-  const out: Record<string, unknown> = {};
+const clonePlainWithoutForbidden = (record: ReadonlyJsonConfigObject): JsonConfigObject => {
+  const out: JsonConfigObject = {};
   for (const [k, v] of Object.entries(record)) {
     if (FORBIDDEN_DOT_SEGMENTS.has(k)) continue;
     Object.defineProperty(out, k, { value: v, enumerable: true, writable: true, configurable: true });
@@ -60,13 +62,13 @@ const clonePlainWithoutForbidden = (record: Readonly<Record<string, unknown>>): 
 
 /** Returns a shallow-cloned object with `dotPath` set to `value`, preserving sibling keys safely. */
 export const writeDotPath = (
-  obj: Readonly<Record<string, unknown>>,
+  obj: ReadonlyJsonConfigObject,
   dotPath: string,
   value: unknown,
-): Record<string, unknown> => {
+): JsonConfigObject => {
   const segments = parseDotPath(dotPath);
 
-  const assignAt = (node: unknown, idx: number): Record<string, unknown> => {
+  const assignAt = (node: unknown, idx: number): JsonConfigObject => {
     const base = isPlainJsonRecord(node) ? clonePlainWithoutForbidden(node) : {};
     const seg = segments[idx];
     if (seg === undefined) return base;
@@ -85,7 +87,7 @@ export const writeDotPath = (
 };
 
 /** Flattens nested plain-object keys into sorted dot-separated paths while skipping prototype keys. */
-export const flattenConfigKeys = (obj: Readonly<Record<string, unknown>>, prefix = ''): readonly string[] => {
+export const flattenConfigKeys = (obj: ReadonlyJsonConfigObject, prefix = ''): readonly string[] => {
   const keys: string[] = [];
 
   for (const [key, val] of Object.entries(obj)) {
