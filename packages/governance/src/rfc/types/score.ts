@@ -73,6 +73,7 @@ export interface RfcScoreFinding {
   readonly fixSuggestion: string;
   readonly docUrl: string;
   readonly penalty: number;
+  readonly examplesRef?: string;
   readonly exampleRemediation?: { readonly examplesRef: string; readonly badSnippet?: string; readonly goodSnippet?: string };
 }
 

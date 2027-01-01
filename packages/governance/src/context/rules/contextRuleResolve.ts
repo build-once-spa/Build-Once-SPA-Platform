@@ -103,7 +103,10 @@ const resolveManifestRule = async (input: ContextRuleResolveRequest): Promise<Co
   const rule = loaded.manifest.rules.find((candidate) => candidate.id === resolution.canonicalId);
   if (rule === undefined) return buildRuleResolveFailure(422, 1, `Resolved RFC rule "${resolution.canonicalId}" is missing from the manifest.`);
 
-  const text = `${rule.title}\n\n${rule.rubric}\n\nWhy: ${rule.why}\nFix: ${rule.fixSuggestion}`;
+  const examplesRef = rule.examplesRef?.trim();
+  const examplesLine = examplesRef ? `\nExamples: ${examplesRef}` : '';
+  const text = `${rule.title}\n\n${rule.rubric}\n\nWhy: ${rule.why}\nFix: ${rule.fixSuggestion}${examplesLine}`;
+
   const examples = input.examples
     ? await resolveRuleExamples(rule.examplesRef, rule.id, {
         rootDir: input.rootDir,

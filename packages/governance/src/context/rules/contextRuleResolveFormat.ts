@@ -15,6 +15,7 @@ export interface ContextRuleResolveOutcome {
     readonly source: 'registry' | 'manifest';
     readonly rule: ContextRuleRecord | RfcRuleSpec;
     readonly text: string;
+    readonly examplesRef?: string;
     readonly warning?: string;
     readonly examples?: ResolvedRuleExamples;
   };
@@ -55,10 +56,20 @@ export const buildRuleResolveSuccess = (
   examples?: ResolvedRuleExamples,
 ): ContextRuleResolveOutcome => {
   const alias = requestedId === canonicalId ? '' : ` -> ${canonicalId}`;
+  const examplesRef = rule.examplesRef?.trim() || undefined;
   const baseText = compact
     ? `RESOLVED ${requestedId}${alias} (${source}; ${location}) — ${rule.title}`
     : `Resolved ${requestedId}${alias} (${source}; ${location})${warning ? `\nWarning: ${warning}` : ''}\n---\n${text}`;
-  const rawText = examples === undefined ? baseText : `${baseText}${formatExamplesText(examples, compact)}`;
+  const shouldAppendRef =
+    examples === undefined &&
+    examplesRef !== undefined &&
+    (compact || (source === 'registry' && !text.includes(`Examples: ${examplesRef}`)));
+
+  const rawText = examples !== undefined
+    ? `${baseText}${formatExamplesText(examples, compact)}`
+    : shouldAppendRef
+      ? `${baseText}\nExamples: ${examplesRef}`
+      : baseText;
 
   return {
     ok: true,
@@ -72,6 +83,7 @@ export const buildRuleResolveSuccess = (
       source,
       rule,
       text,
+      ...(examplesRef === undefined ? {} : { examplesRef }),
       ...(warning === undefined ? {} : { warning }),
       ...(examples === undefined ? {} : { examples }),
     },

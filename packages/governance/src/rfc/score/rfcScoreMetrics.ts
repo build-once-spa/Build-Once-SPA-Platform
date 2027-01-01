@@ -71,8 +71,8 @@ export const evaluateGraphCycleFindings = (
     return [];
   }
 
-  return detectDependencyCycles(options.rootDir, options.skipDirs).map((cycle) =>
-    createRfcFindingFromRule({
+  return detectDependencyCycles(options.rootDir, options.skipDirs).map((cycle) => ({
+    ...createRfcFindingFromRule({
       rule: graphRule,
       engine: 'graph',
       file: cycle.file,
@@ -80,7 +80,8 @@ export const evaluateGraphCycleFindings = (
       message: `Circular ${cycle.scope} dependency detected: ${cycle.cycle.join(' -> ')}`,
       warnOnly,
     }),
-  );
+    ...(graphRule.examplesRef ? { examplesRef: graphRule.examplesRef } : {}),
+  }));
 };
 
 /** Converts opt-in RFC-005 contract violations into deterministic `RfcScoreFinding` entries (0ms skip when absent). */

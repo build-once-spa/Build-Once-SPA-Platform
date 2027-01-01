@@ -66,9 +66,10 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
       const rule = astKey ? astRuleMap.get(astKey) : undefined;
       if (!rule || !matchesGlobPatterns(loc.file, rule.appliesTo, rule.exclude)) continue;
 
-      findings.push(
-        createRfcFindingFromRule({ rule, engine: 'ast', file: loc.file, line: loc.line, message: loc.message, warnOnly }),
-      );
+      findings.push({
+        ...createRfcFindingFromRule({ rule, engine: 'ast', file: loc.file, line: loc.line, message: loc.message, warnOnly }),
+        ...(rule.examplesRef ? { examplesRef: rule.examplesRef } : {}),
+      });
     }
   }
 

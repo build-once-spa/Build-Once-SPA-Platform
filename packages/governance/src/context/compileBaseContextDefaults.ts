@@ -73,6 +73,7 @@ export const renderCompiledModuleMarkdown = (
     lines.push(`## ${rule.id} (${rule.tier}) — ${rule.title}`);
     if (rule.why) lines.push(`- **Why:** ${rule.why}`);
     if (rule.fixSuggestion) lines.push(`- **Fix:** ${rule.fixSuggestion}`);
+    if (rule.examplesRef) lines.push(`- **Examples:** \`${rule.examplesRef}\``);
     lines.push('');
   }
   return lines.join('\n');

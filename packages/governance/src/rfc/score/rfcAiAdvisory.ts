@@ -95,8 +95,8 @@ export const runRfcAiAdvisory = async (
       const rule = item.ruleId ? ruleMap.get(item.ruleId) : undefined;
       if (!rule || !item.file || !item.message) continue;
 
-      findings.push(
-        createRfcFindingFromRule({
+      findings.push({
+        ...createRfcFindingFromRule({
           rule,
           tier: RFC_RULE_TIER.SHOULD,
           engine: 'semantic',
@@ -108,7 +108,8 @@ export const runRfcAiAdvisory = async (
           penalty: 0,
           warnOnly: true,
         }),
-      );
+        ...(rule.examplesRef ? { examplesRef: rule.examplesRef } : {}),
+      });
     }
 
     return { findings };
