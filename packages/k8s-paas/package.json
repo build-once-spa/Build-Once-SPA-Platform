@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/k8s-paas",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Score.dev-aligned WorkloadSpec schema, strict validator, #390 release-channel overlay merger, and immutable OCI digest policy implementing ContainerWorkloadPort.",
   "type": "module",
   "sideEffects": false,
