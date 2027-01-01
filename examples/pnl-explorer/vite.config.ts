@@ -7,7 +7,7 @@ import { stampVersionManifest } from '@build-once-spa/deploy-cli';
 import { buildOnceSpaVitePlugin } from '@build-once-spa/vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DIST_DIR = path.join(__dirname, 'dist');
+let resolvedOutDir = path.join(__dirname, 'dist');
 
 export default defineConfig({
   plugins: [
@@ -24,9 +24,12 @@ export default defineConfig({
     }),
     {
       name: 'stamp-pnl-explorer-version-manifest',
+      configResolved(config) {
+        resolvedOutDir = path.resolve(config.root, config.build.outDir);
+      },
       async closeBundle() {
-        await fs.writeFile(path.join(DIST_DIR, '.nojekyll'), '', 'utf8');
-        await stampVersionManifest(DIST_DIR, {
+        await fs.writeFile(path.join(resolvedOutDir, '.nojekyll'), '', 'utf8');
+        await stampVersionManifest(resolvedOutDir, {
           commitSha: process.env['GITHUB_SHA'] || 'local-finance-sha',
           ref: process.env['GITHUB_REF_NAME'] || 'main',
           appName: 'build-once-spa-pnl-explorer',

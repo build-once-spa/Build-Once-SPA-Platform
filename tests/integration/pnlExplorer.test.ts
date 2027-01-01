@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +21,7 @@ import {
 import { createInitialDogfoodState, resolveDisplayLayout } from '@build-once-spa/example-shared';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FINANCE_DIST = path.resolve(__dirname, '../../examples/pnl-explorer/dist');
+const REPO_ROOT = path.resolve(__dirname, '../..');
 
 describe('Global Financial PnL & Forecast Time-Series Explorer', () => {
   it('should generate 50,000 deterministic synthetic ticks and prove < 1e-6 naive vs. columnar numerical equivalence [SPEC-BIZ-003]', () => {
@@ -132,19 +132,26 @@ describe('Global Financial PnL & Forecast Time-Series Explorer', () => {
   });
 
   it('should emit content-hashed pnl-explorer.<hash>.js, runtime bootstrap, and version.json in dist', async () => {
-    if (!fsSync.existsSync(path.join(FINANCE_DIST, 'index.html'))) {
-      execFileSync('npm', ['run', 'build', '-w', '@build-once-spa/example-pnl-explorer'], {
-        cwd: path.resolve(__dirname, '../..'),
-        stdio: 'pipe',
-      });
-    }
-    const html = await fs.readFile(path.join(FINANCE_DIST, 'index.html'), 'utf8');
-    const hashed = /assets\/pnl-explorer\.([A-Za-z0-9_-]{8})\.js/.exec(html);
-    assert.ok(hashed?.[0], 'Expected content-hashed assets/pnl-explorer.<hash>.js');
-    assert.ok(html.includes('__BUILD_ONCE_RESOLVE_ASSET__'));
-    await fs.access(path.join(FINANCE_DIST, hashed[0]));
+    const isolatedDist = await fs.mkdtemp(path.join(os.tmpdir(), 'pnl-explorer-dist-'));
+    try {
+      execFileSync(
+        'npm',
+        ['run', 'build', '-w', '@build-once-spa/example-pnl-explorer', '--', '--outDir', isolatedDist],
+        {
+          cwd: REPO_ROOT,
+          stdio: 'pipe',
+        },
+      );
+      const html = await fs.readFile(path.join(isolatedDist, 'index.html'), 'utf8');
+      const hashed = /assets\/pnl-explorer\.([A-Za-z0-9_-]{8})\.js/.exec(html);
+      assert.ok(hashed?.[0], 'Expected content-hashed assets/pnl-explorer.<hash>.js');
+      assert.ok(html.includes('__BUILD_ONCE_RESOLVE_ASSET__'));
+      await fs.access(path.join(isolatedDist, hashed[0]));
 
-    const manifest = JSON.parse(await fs.readFile(path.join(FINANCE_DIST, 'version.json'), 'utf8'));
-    assert.equal(manifest.appName, 'build-once-spa-pnl-explorer');
+      const manifest = JSON.parse(await fs.readFile(path.join(isolatedDist, 'version.json'), 'utf8'));
+      assert.equal(manifest.appName, 'build-once-spa-pnl-explorer');
+    } finally {
+      await fs.rm(isolatedDist, { recursive: true, force: true });
+    }
   });
 });
