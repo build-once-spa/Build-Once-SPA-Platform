@@ -1,5 +1,11 @@
 # @build-once-spa/contracts
 
+## 0.6.0
+
+### Minor Changes
+
+- e2240f9: Lift CLI response/output-format contracts (`@build-once-spa/contracts/cli`) and closed-world `deploy-cli` config enums with frozen `as const` objects and 1-line runtime type guards (`RFC-001 §6.7`).
+
 ## 0.5.0
 
 ### Minor Changes

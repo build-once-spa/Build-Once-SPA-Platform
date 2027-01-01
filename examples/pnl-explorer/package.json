@@ -25,7 +25,7 @@
     "@build-once-spa/runtime-base-path": "0.3.0"
   },
   "devDependencies": {
-    "@build-once-spa/deploy-cli": "^0.7.10",
+    "@build-once-spa/deploy-cli": "^0.7.11",
     "@build-once-spa/vite": "^0.2.3",
     "typescript": "^5.7.2",
     "vite": "^8.4.4"
