@@ -1,4 +1,5 @@
 import type { CompiledK8sManifests, K8sManifestObject } from '../compiler/types.ts';
+import { GITOPS_SYNC_MODE } from './gitopsValidation.ts';
 import type { GitOpsBundleOptions, GitOpsSyncMode } from './types.ts';
 
 /** Builds a Flux v2 `kustomize.toolkit.fluxcd.io/v1` `Kustomization` manifest targeting the compiled Kustomize path. */
@@ -37,7 +38,7 @@ export const buildFluxKustomization = (
       },
       targetNamespace: compiled.namespace,
       wait: true,
-      ...(syncMode === 'manual' ? { suspend: true } : {}),
+      ...(syncMode === GITOPS_SYNC_MODE.MANUAL ? { suspend: true } : {}),
     },
   };
 };

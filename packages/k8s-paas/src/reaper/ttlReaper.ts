@@ -1,6 +1,7 @@
 import { PR_NAMESPACE_METADATA } from '../preview/prNamespace.ts';
 import { WORKLOAD_ERROR_CODE } from '../workloadErrorCode.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
+import { K8S_NAMESPACE_PHASE, REAPER_DECISION_ACTION } from './reaperEnums.ts';
 import type {
   K8sNamespaceRecord,
   NamespaceResourceUsage,
@@ -30,48 +31,52 @@ const evaluateNamespace = async (
   options: ReaperOptions,
 ): Promise<ReaperNamespaceDecision> => {
   if (PROTECTED_SYSTEM_NAMESPACES.has(ns.name) || ns.name.startsWith('kube-')) {
-    return { namespace: ns.name, action: 'skipped-protected', reason: 'Protected system namespace.' };
+    return { namespace: ns.name, action: REAPER_DECISION_ACTION.SKIPPED_PROTECTED, reason: 'Protected system namespace.' };
   }
 
   const nameMatch = PR_NAMESPACE_RE.exec(ns.name);
   const prAnnotation = ns.annotations?.[PR_NAMESPACE_METADATA.prNumberAnnotation];
   if (!nameMatch || (!prAnnotation && ns.labels?.[PR_NAMESPACE_METADATA.previewLabel] !== 'true')) {
-    return { namespace: ns.name, action: 'skipped-non-pr', reason: 'Namespace does not match ephemeral PR naming and preview metadata.' };
+    return { namespace: ns.name, action: REAPER_DECISION_ACTION.SKIPPED_NON_PR, reason: 'Namespace does not match ephemeral PR naming and preview metadata.' };
   }
 
   const prNumber = Number(prAnnotation ?? nameMatch[1]);
   if (!Number.isInteger(prNumber) || prNumber <= 0) {
-    return { namespace: ns.name, action: 'skipped-non-pr', reason: 'Invalid PR number metadata.' };
+    return { namespace: ns.name, action: REAPER_DECISION_ACTION.SKIPPED_NON_PR, reason: 'Invalid PR number metadata.' };
   }
 
   if (options.prNumber !== undefined && prNumber !== options.prNumber) {
-    return { namespace: ns.name, prNumber, action: 'skipped-pr-filter', reason: `Filtered out (targeting PR #${options.prNumber}).` };
+    return { namespace: ns.name, prNumber, action: REAPER_DECISION_ACTION.SKIPPED_PR_FILTER, reason: `Filtered out (targeting PR #${options.prNumber}).` };
   }
 
-  if (ns.phase === 'Terminating') {
-    return { namespace: ns.name, prNumber, action: 'already-terminating', reason: 'Namespace is already terminating.' };
+  if (ns.phase === K8S_NAMESPACE_PHASE.TERMINATING) {
+    return { namespace: ns.name, prNumber, action: REAPER_DECISION_ACTION.ALREADY_TERMINATING, reason: 'Namespace is already terminating.' };
   }
 
   const expiresAt = ns.annotations?.[PR_NAMESPACE_METADATA.expiresAtAnnotation];
   if (!expiresAt) {
-    return { namespace: ns.name, prNumber, action: 'skipped-invalid-ttl', reason: `Missing ${PR_NAMESPACE_METADATA.expiresAtAnnotation} annotation; failing closed.` };
+    return { namespace: ns.name, prNumber, action: REAPER_DECISION_ACTION.SKIPPED_INVALID_TTL, reason: `Missing ${PR_NAMESPACE_METADATA.expiresAtAnnotation} annotation; failing closed.` };
   }
 
   const expiresMs = Date.parse(expiresAt);
   if (Number.isNaN(expiresMs)) {
-    return { namespace: ns.name, prNumber, expiresAt, action: 'skipped-invalid-ttl', reason: `Malformed ${PR_NAMESPACE_METADATA.expiresAtAnnotation} timestamp "${expiresAt}"; failing closed.` };
+    return { namespace: ns.name, prNumber, expiresAt, action: REAPER_DECISION_ACTION.SKIPPED_INVALID_TTL, reason: `Malformed ${PR_NAMESPACE_METADATA.expiresAtAnnotation} timestamp "${expiresAt}"; failing closed.` };
   }
 
   if (expiresMs > nowMs) {
-    return { namespace: ns.name, prNumber, expiresAt, action: 'skipped-not-expired', reason: `TTL expires at ${expiresAt}.` };
+    return { namespace: ns.name, prNumber, expiresAt, action: REAPER_DECISION_ACTION.SKIPPED_NOT_EXPIRED, reason: `TTL expires at ${expiresAt}.` };
   }
 
   if (options.dryRun) {
-    return { namespace: ns.name, prNumber, expiresAt, action: 'would-delete', reason: `Expired at ${expiresAt} (dry-run).`, ...(ns.resourceUsage ? { reclaimed: ns.resourceUsage } : {}) };
+    return { namespace: ns.name, prNumber, expiresAt, action: REAPER_DECISION_ACTION.WOULD_DELETE, reason: `Expired at ${expiresAt} (dry-run).`, ...(ns.resourceUsage ? { reclaimed: ns.resourceUsage } : {}) };
   }
 
   const outcome = await options.client.deleteNamespace(ns.name, { dryRun: false });
-  const action = outcome === 'deleted' ? 'deleted' : outcome === 'terminating' ? 'already-terminating' : 'not-found';
+  const action = outcome === 'deleted'
+    ? REAPER_DECISION_ACTION.DELETED
+    : outcome === 'terminating'
+      ? REAPER_DECISION_ACTION.ALREADY_TERMINATING
+      : REAPER_DECISION_ACTION.NOT_FOUND;
   return {
     namespace: ns.name,
     prNumber,
@@ -95,16 +100,23 @@ export const reapExpiredPrNamespaces = async (options: ReaperOptions): Promise<R
   const decisions: ReaperNamespaceDecision[] = [];
   for (const ns of sorted) decisions.push(await evaluateNamespace(ns, nowMs, options));
 
-  const reclaimedEntries = decisions.filter((d) => d.action === 'deleted' || d.action === 'would-delete');
+  const reclaimedEntries = decisions.filter(
+    (d) => d.action === REAPER_DECISION_ACTION.DELETED || d.action === REAPER_DECISION_ACTION.WOULD_DELETE,
+  );
   const usages: readonly NamespaceResourceUsage[] = reclaimedEntries.map((d) => d.reclaimed).filter((u): u is NamespaceResourceUsage => u !== undefined);
-  const expiredActions = new Set(['deleted', 'would-delete', 'already-terminating', 'not-found']);
+  const expiredActions = new Set<string>([
+    REAPER_DECISION_ACTION.DELETED,
+    REAPER_DECISION_ACTION.WOULD_DELETE,
+    REAPER_DECISION_ACTION.ALREADY_TERMINATING,
+    REAPER_DECISION_ACTION.NOT_FOUND,
+  ]);
 
   return {
     evaluatedAt,
     dryRun,
     scannedCount: sorted.length,
     expiredCount: decisions.filter((d) => expiredActions.has(d.action)).length,
-    deletedCount: decisions.filter((d) => d.action === 'deleted').length,
+    deletedCount: decisions.filter((d) => d.action === REAPER_DECISION_ACTION.DELETED).length,
     skippedCount: decisions.filter((d) => d.action.startsWith('skipped-')).length,
     reclaimedNamespaces: reclaimedEntries.map((d) => d.namespace),
     reclaimedResources: {

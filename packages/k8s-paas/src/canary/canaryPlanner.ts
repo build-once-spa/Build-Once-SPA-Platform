@@ -6,7 +6,7 @@ import type { WorkloadSpec } from '../types.ts';
 import { WORKLOAD_ERROR_CODE } from '../workloadErrorCode.ts';
 import { isPlainRecord } from '../validatePrimitives.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
-import { validateCanarySteps, validateCanaryWeightPair } from './canaryValidation.ts';
+import { CANARY_GATE_KIND, validateCanarySteps, validateCanaryWeightPair } from './canaryValidation.ts';
 import type {
   CanaryBackendRef,
   CanaryHealthGate,
@@ -20,12 +20,12 @@ export const DEFAULT_CANARY_WEIGHT_STEPS = Object.freeze([10, 50, 100] as const)
 
 const DEFAULT_INTERMEDIATE_CHECKPOINTS: readonly CanaryHealthGate[] = Object.freeze([
   {
-    kind: 'http-health',
+    kind: CANARY_GATE_KIND.HTTP_HEALTH,
     description: 'Verify canary readiness probes and HTTP 2xx health endpoint responses.',
     minSuccessSeconds: 60,
   },
   {
-    kind: 'error-rate',
+    kind: CANARY_GATE_KIND.ERROR_RATE,
     description: 'Ensure canary HTTP 5xx error rate remains below threshold before shifting more traffic.',
     maxErrorRatePercent: 1,
   },
@@ -33,7 +33,7 @@ const DEFAULT_INTERMEDIATE_CHECKPOINTS: readonly CanaryHealthGate[] = Object.fre
 
 const DEFAULT_PROMOTION_CHECKPOINTS: readonly CanaryHealthGate[] = Object.freeze([
   {
-    kind: 'http-health',
+    kind: CANARY_GATE_KIND.HTTP_HEALTH,
     description: 'Confirm full-traffic canary stability after 100/0 cutover.',
     minSuccessSeconds: 120,
   },

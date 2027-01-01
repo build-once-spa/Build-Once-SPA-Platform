@@ -8,15 +8,18 @@ import type {
   ContainerWorkloadPort,
 } from './ports.ts';
 
-/** Supported `score.dev`-aligned WorkloadSpec API version. */
-export type WorkloadApiVersion = 'score.dev/v1b1';
+import type { WorkloadApiVersion, WorkloadServiceProtocol } from './workloadEnums.ts';
+export type { WorkloadApiVersion, WorkloadServiceProtocol };
+
+/** Readonly string-to-string map for workload labels, annotations, and environment variables. */
+export type WorkloadStringMap = Readonly<Record<string, string>>;
 
 /** Workload metadata identifying the deployable unit. */
 export interface WorkloadMetadata {
   readonly name: string;
   readonly namespace?: string;
-  readonly labels?: Readonly<Record<string, string>>;
-  readonly annotations?: Readonly<Record<string, string>>;
+  readonly labels?: WorkloadStringMap;
+  readonly annotations?: WorkloadStringMap;
 }
 
 /** Score-aligned file mount declaration. */
@@ -35,18 +38,24 @@ export interface WorkloadVolumeMountSpec {
   readonly readOnly?: boolean;
 }
 
+/** Readonly map of file mount names to declarations. */
+export type WorkloadFileMountMap = Readonly<Record<string, WorkloadFileMountSpec>>;
+
+/** Readonly map of volume mount names to declarations. */
+export type WorkloadVolumeMountMap = Readonly<Record<string, WorkloadVolumeMountSpec>>;
+
 /** Score-aligned container specification implementing `ContainerWorkloadPort` compute & probes. */
 export interface WorkloadContainerSpec {
   readonly image: string;
   readonly command?: readonly string[];
   readonly args?: readonly string[];
-  readonly variables?: Readonly<Record<string, string>>;
+  readonly variables?: WorkloadStringMap;
   readonly resources: ContainerResourceRequirements;
   readonly livenessProbe: WorkloadProbeSpec;
   readonly readinessProbe: WorkloadProbeSpec;
   readonly startupProbe?: WorkloadProbeSpec;
-  readonly files?: Readonly<Record<string, WorkloadFileMountSpec>>;
-  readonly volumes?: Readonly<Record<string, WorkloadVolumeMountSpec>>;
+  readonly files?: WorkloadFileMountMap;
+  readonly volumes?: WorkloadVolumeMountMap;
 }
 
 /** Compute resource requests and limits for a container. */
@@ -66,31 +75,46 @@ export type WorkloadPreviewSpec = ContainerPreviewLifecycleSpec;
 export interface WorkloadServicePortSpec {
   readonly port: number;
   readonly targetPort?: number;
-  readonly protocol?: 'TCP' | 'UDP';
+  readonly protocol?: WorkloadServiceProtocol;
 }
+
+/** Readonly map of service port names to port bindings. */
+export type WorkloadServicePortMap = Readonly<Record<string, WorkloadServicePortSpec>>;
 
 /** Score-aligned service exposure block. */
 export interface WorkloadServiceSpec {
-  readonly ports: Readonly<Record<string, WorkloadServicePortSpec>>;
+  readonly ports: WorkloadServicePortMap;
 }
+
+/** Scalar parameter value allowed in stateful resource claim declarations. */
+export type WorkloadResourceParamValue = string | number | boolean;
+
+/** Readonly map of stateful resource claim parameters. */
+export type WorkloadResourceParamMap = Readonly<Record<string, WorkloadResourceParamValue>>;
 
 /** Score-aligned stateful resource claim (`StatefulResourceClaimPort` bridge). */
 export interface WorkloadResourceClaimSpec {
   readonly type: string;
   readonly class?: string;
   readonly id?: string;
-  readonly params?: Readonly<Record<string, string | number | boolean>>;
-  readonly metadata?: { readonly annotations?: Readonly<Record<string, string>> };
+  readonly params?: WorkloadResourceParamMap;
+  readonly metadata?: { readonly annotations?: WorkloadStringMap };
 }
+
+/** Readonly map of container names to container specifications. */
+export type WorkloadContainerMap = Readonly<Record<string, WorkloadContainerSpec>>;
+
+/** Readonly map of stateful resource names to claim specifications. */
+export type WorkloadResourceClaimMap = Readonly<Record<string, WorkloadResourceClaimSpec>>;
 
 /** Canonical `score.dev`-aligned WorkloadSpec implementing `ContainerWorkloadPort`. */
 export interface WorkloadSpec {
   readonly apiVersion: WorkloadApiVersion;
   readonly metadata: WorkloadMetadata;
-  readonly containers: Readonly<Record<string, WorkloadContainerSpec>>;
+  readonly containers: WorkloadContainerMap;
   readonly service?: WorkloadServiceSpec;
-  readonly resources?: Readonly<Record<string, WorkloadResourceClaimSpec>>;
-  readonly variables?: Readonly<Record<string, string>>;
+  readonly resources?: WorkloadResourceClaimMap;
+  readonly variables?: WorkloadStringMap;
   readonly route?: WorkloadRouteSpec;
   readonly autoscaling?: WorkloadAutoscalingSpec;
   readonly rollout?: WorkloadRolloutSpec;

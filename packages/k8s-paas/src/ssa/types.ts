@@ -1,4 +1,7 @@
 import type { K8sManifestObject } from '../compiler/types.ts';
+import type { K8sSsaApplyStatus, SsaExecutionPhase } from './ssaEnums.ts';
+
+export type { K8sSsaApplyStatus, SsaExecutionPhase };
 
 /** Deterministic field-level ownership conflict reported by Kubernetes SSA. */
 export interface K8sSsaConflict {
@@ -20,7 +23,7 @@ export interface K8sSsaApplyRequest {
 
 /** Transport-level outcome for a single-resource SSA apply call. */
 export interface K8sSsaApplyOutcome {
-  readonly status: 'applied' | 'unchanged' | 'conflict' | 'error';
+  readonly status: K8sSsaApplyStatus;
   readonly resourceVersion?: string;
   readonly generation?: number;
   readonly conflicts?: readonly K8sSsaConflict[];
@@ -46,8 +49,8 @@ export interface SsaResourceReport {
   readonly kind: string;
   readonly name: string;
   readonly namespace?: string;
-  readonly phase: 'dry-run' | 'apply';
-  readonly status: 'applied' | 'unchanged' | 'conflict' | 'error';
+  readonly phase: SsaExecutionPhase;
+  readonly status: K8sSsaApplyStatus;
   readonly conflicts: readonly K8sSsaConflict[];
   readonly message?: string;
 }

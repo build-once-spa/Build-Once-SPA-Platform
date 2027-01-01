@@ -1,10 +1,7 @@
 import type { CompileK8sManifestsOptions, K8sManifestObject } from '../compiler/types.ts';
+import type { GitOpsProvider, GitOpsSyncMode } from './gitopsValidation.ts';
 
-/** Supported GitOps controller providers. */
-export type GitOpsProvider = 'argocd' | 'flux';
-
-/** Supported GitOps reconciliation sync modes. */
-export type GitOpsSyncMode = 'automated' | 'manual';
+export type { GitOpsProvider, GitOpsSyncMode };
 
 /** Single deterministic file within a generated GitOps bundle. */
 export interface GitOpsBundleFile {

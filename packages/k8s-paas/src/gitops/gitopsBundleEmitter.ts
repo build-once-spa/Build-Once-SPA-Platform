@@ -8,7 +8,7 @@ import { isNonEmptyString } from '../validatePrimitives.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
 import { buildArgoCdApplication } from './argocdEmitter.ts';
 import { buildFluxKustomization } from './fluxEmitter.ts';
-import { isGitOpsProvider, isGitOpsSyncMode } from './gitopsValidation.ts';
+import { GITOPS_PROVIDER, GITOPS_SYNC_MODE, isGitOpsProvider, isGitOpsSyncMode } from './gitopsValidation.ts';
 import type {
   GitOpsBundle,
   GitOpsBundleFile,
@@ -51,7 +51,7 @@ const validateGitOpsOptions = (options: GitOpsBundleOptions): GitOpsSyncMode => 
     ]);
   }
 
-  const syncMode = options.syncMode ?? 'automated';
+  const syncMode = options.syncMode ?? GITOPS_SYNC_MODE.AUTOMATED;
   if (!isGitOpsSyncMode(syncMode)) {
     throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'GitOps syncMode must be "automated" or "manual".', [
       { code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'gitops.syncMode', message: 'Expected "automated" or "manual".' },
@@ -94,11 +94,11 @@ export const emitGitOpsBundle = (
 
   const kustomizationManifest = buildKustomizeConfigManifest(compiled.namespace, kustomizeResources);
   const rootManifest =
-    options.provider === 'argocd'
+    options.provider === GITOPS_PROVIDER.ARGOCD
       ? buildArgoCdApplication(compiled, basePath, syncMode, options)
       : buildFluxKustomization(compiled, basePath, syncMode, options);
 
-  const rootFilePath = options.provider === 'argocd' ? 'argocd/application.yaml' : 'flux/kustomization.yaml';
+  const rootFilePath = options.provider === GITOPS_PROVIDER.ARGOCD ? 'argocd/application.yaml' : 'flux/kustomization.yaml';
   const files: GitOpsBundleFile[] = [
     { path: rootFilePath, content: toCanonicalYaml(rootManifest) },
     { path: `${basePath}/kustomization.yaml`, content: toCanonicalYaml(kustomizationManifest) },
