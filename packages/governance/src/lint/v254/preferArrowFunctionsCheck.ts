@@ -29,17 +29,14 @@ const ARROW_STRICTNESS_QUANTIZER = createContinuousQuantizer<ArrowEnforcementTie
 export const resolveArrowStrictnessTiers = (strictness: number): ReadonlySet<ArrowEnforcementTier> =>
   new Set(ARROW_STRICTNESS_QUANTIZER.resolveCumulative(strictness));
 
-const collectOverloadedFunctionNames = (ts: typeof TsModule, sf: TsModule.SourceFile): ReadonlySet<string> => {
-  const counts = new Map<string, { signatures: number }>();
-
-  for (const stmt of sf.statements) {
-    if (!ts.isFunctionDeclaration(stmt) || !stmt.name) continue;
-    const prev = counts.get(stmt.name.text) ?? { signatures: 0 };
-    if (stmt.body === undefined) prev.signatures += 1;
-    counts.set(stmt.name.text, prev);
-  }
-
-  return new Set([...counts.entries()].filter(([, v]) => v.signatures > 0).map(([k]) => k));
+const hasOverloadSibling = (ts: typeof TsModule, decl: TsModule.FunctionDeclaration): boolean => {
+  if (!decl.name || !decl.parent) return false;
+  const container = decl.parent;
+  const stmts = ts.isSourceFile(container) || ts.isBlock(container) ? container.statements : undefined;
+  if (!stmts) return false;
+  return stmts.some(
+    (s) => ts.isFunctionDeclaration(s) && s.body === undefined && s.name?.text === decl.name?.text,
+  );
 };
 
 const hasExplicitThisParam = (ts: typeof TsModule, fn: TsModule.FunctionDeclaration | TsModule.FunctionExpression): boolean =>
@@ -90,7 +87,6 @@ export const checkPreferArrowFunctions = (
   if (tiers.size === 1 && tiers.has('advisory')) return [];
 
   const lines = text.split('\n');
-  const overloadedNames = collectOverloadedFunctionNames(ts, sf);
   const hits: string[] = [];
 
   const visit = (node: TsModule.Node): void => {
@@ -109,7 +105,7 @@ export const checkPreferArrowFunctions = (
       const isAsserts = hasAssertsPredicate(ts, node);
       const isOverloadOrImpl =
         ts.isFunctionDeclaration(node) &&
-        (node.body === undefined || (node.name !== undefined && overloadedNames.has(node.name.text)));
+        (node.body === undefined || hasOverloadSibling(ts, node));
 
       const exemptByCase =
         (policy.allowedCases.generators && isGenerator) ||

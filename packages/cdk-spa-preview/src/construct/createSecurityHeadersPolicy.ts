@@ -27,8 +27,8 @@ export const createSecurityResponseHeadersPolicy = (
   readonly resolved: ResolvedSecurityDefaultsArtifact;
 } => {
   const resolved = resolveSecurityDefaults(options.securityDefaults, {
-    canaryQueryParam: options.canaryQueryParam,
-    canaryCookieName: options.canaryCookieName,
+    ...(options.canaryQueryParam === undefined ? {} : { canaryQueryParam: options.canaryQueryParam }),
+    ...(options.canaryCookieName === undefined ? {} : { canaryCookieName: options.canaryCookieName }),
   });
 
   const customHeaders: cloudfront.ResponseCustomHeader[] = [
@@ -110,8 +110,8 @@ export const resolveConstructSecurityHeaders = (
     return {
       previewHeadersPolicy: options.previewNoIndexHeadersPolicy,
       resolved: resolveSecurityDefaults(options.securityDefaults, {
-        canaryQueryParam: options.canaryQueryParam,
-        canaryCookieName: options.canaryCookieName,
+        ...(options.canaryQueryParam === undefined ? {} : { canaryQueryParam: options.canaryQueryParam }),
+        ...(options.canaryCookieName === undefined ? {} : { canaryCookieName: options.canaryCookieName }),
       }),
     };
   }
@@ -120,18 +120,18 @@ export const resolveConstructSecurityHeaders = (
     id: 'SpaSecurityHeadersPolicy',
     appName: options.appName,
     environment: options.environment,
-    securityDefaults: options.securityDefaults,
-    canaryQueryParam: options.canaryQueryParam,
-    canaryCookieName: options.canaryCookieName,
+    ...(options.securityDefaults === undefined ? {} : { securityDefaults: options.securityDefaults }),
+    ...(options.canaryQueryParam === undefined ? {} : { canaryQueryParam: options.canaryQueryParam }),
+    ...(options.canaryCookieName === undefined ? {} : { canaryCookieName: options.canaryCookieName }),
   });
   const previewHeaders = createSecurityResponseHeadersPolicy(scope, {
     id: 'PreviewSecurityHeadersPolicy',
     appName: options.appName,
     environment: options.environment,
-    securityDefaults: options.securityDefaults,
+    ...(options.securityDefaults === undefined ? {} : { securityDefaults: options.securityDefaults }),
     noIndex: true,
-    canaryQueryParam: options.canaryQueryParam,
-    canaryCookieName: options.canaryCookieName,
+    ...(options.canaryQueryParam === undefined ? {} : { canaryQueryParam: options.canaryQueryParam }),
+    ...(options.canaryCookieName === undefined ? {} : { canaryCookieName: options.canaryCookieName }),
   });
 
   return {

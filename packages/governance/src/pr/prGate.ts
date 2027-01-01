@@ -8,6 +8,7 @@ import { DEFAULT_PR_POLICY } from '../config/defaults/changesetDefaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { validateOperationalChecklist } from './operationalChecklist.ts';
 import { checkChangesetPresence } from './changesetPresenceCheck.ts';
+import { checkEscapeHatchAdditions } from './escapeHatch/escapeHatchCheck.ts';
 import { detectEscapedNewlinesInPrBody } from './escapedNewline/escapedNewlineCheck.ts';
 import { validatePrTemplateContent } from './prContract.ts';
 import { checkChangedFiles, checkConventionalTitle } from './prDiffChecks.ts';
@@ -92,6 +93,7 @@ export const evaluateChangeset = (
   findings.push(...evaluatePreviewTesting({ body: input.body, ...(input.author === undefined ? {} : { author: input.author }), ...(input.labels === undefined ? {} : { labels: input.labels }), changedPaths }, policy.previewTesting));
   findings.push(...validateOperationalChecklist(input.body, changedPaths, policy.operationalChecklist).findings);
   findings.push(...detectWorkflowRulesetParityWarnings(changedFiles));
+  findings.push(...checkEscapeHatchAdditions(input));
 
   findings.push(
     ...checkChangesetPresence({

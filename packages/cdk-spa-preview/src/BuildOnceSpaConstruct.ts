@@ -7,7 +7,7 @@ import { resolveSpaHostPolicy } from './cloud/cloudHostContract.ts';
 import { createSpaArtifactBucket } from './construct/createArtifactBucket.ts';
 import { createSpaCachePolicies } from './construct/createCachePolicies.ts';
 import { attachDomainAliasRecords, resolveCustomDomain, type CustomDomainConfig } from './construct/createCustomDomain.ts';
-import { createSpaDistributionBehaviors } from './construct/createDistributionBehaviors.ts';
+import { asOriginBucket, createSpaDistributionBehaviors } from './construct/createDistributionBehaviors.ts';
 import { createSpaCfnOutputs } from './construct/createOutputs.ts';
 import { resolveConstructSecurityHeaders } from './construct/createSecurityHeadersPolicy.ts';
 import type {
@@ -55,10 +55,10 @@ export class BuildOnceSpaConstruct extends Construct {
       appName: props.appName,
       environment: props.environment,
       provider: 'aws',
-      previewPrefix: props.previewPrefix,
-      releasePrefix: props.releasePrefix,
-      previewRetentionDays: props.previewRetentionDays,
-      noncurrentVersionExpirationDays: props.noncurrentVersionExpirationDays,
+      ...(props.previewPrefix === undefined ? {} : { previewPrefix: props.previewPrefix }),
+      ...(props.releasePrefix === undefined ? {} : { releasePrefix: props.releasePrefix }),
+      ...(props.previewRetentionDays === undefined ? {} : { previewRetentionDays: props.previewRetentionDays }),
+      ...(props.noncurrentVersionExpirationDays === undefined ? {} : { noncurrentVersionExpirationDays: props.noncurrentVersionExpirationDays }),
     });
 
     const previewPrefix = hostPolicy.previewPrefix;
@@ -81,28 +81,31 @@ export class BuildOnceSpaConstruct extends Construct {
         createViewerRequestFunctionCode({
           subpathRoots: [previewPrefix, releasePrefix],
           previewPrefix,
-          previewAccessControl: props.previewAccessControl,
-          canary: props.canary,
+          ...(props.previewAccessControl === undefined ? {} : { previewAccessControl: props.previewAccessControl }),
+          ...(props.canary === undefined ? {} : { canary: props.canary }),
         }),
       ),
     });
 
-    const { assetCachePolicy, htmlEntryCachePolicy, previewNoIndexHeadersPolicy } =
-      createSpaCachePolicies(this, { appName: props.appName, environment: props.environment, canary: props.canary });
+    const { assetCachePolicy, htmlEntryCachePolicy, previewNoIndexHeadersPolicy } = createSpaCachePolicies(this, {
+      appName: props.appName,
+      environment: props.environment,
+      ...(props.canary === undefined ? {} : { canary: props.canary }),
+    });
 
     const { securityHeadersPolicy, previewHeadersPolicy, resolved } = resolveConstructSecurityHeaders(this, {
       appName: props.appName,
       environment: props.environment,
-      enableSecurityHeaders: props.enableSecurityHeaders,
-      securityDefaults: props.securityDefaults,
+      ...(props.enableSecurityHeaders === undefined ? {} : { enableSecurityHeaders: props.enableSecurityHeaders }),
+      ...(props.securityDefaults === undefined ? {} : { securityDefaults: props.securityDefaults }),
       previewNoIndexHeadersPolicy,
-      canaryQueryParam: props.canary ? (props.canary.queryParamName ?? 'release') : undefined,
-      canaryCookieName: props.canary ? (props.canary.cookieName ?? 'spa_release_channel') : undefined,
+      ...(props.canary ? { canaryQueryParam: props.canary.queryParamName ?? 'release' } : {}),
+      ...(props.canary ? { canaryCookieName: props.canary.cookieName ?? 'spa_release_channel' } : {}),
     });
-    this.securityHeadersPolicy = securityHeadersPolicy;
+    if (securityHeadersPolicy !== undefined) this.securityHeadersPolicy = securityHeadersPolicy;
     this.securityDefaults = resolved;
 
-    const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(this.bucket);
+    const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(asOriginBucket(this.bucket));
     const { hostedZone, certificate } = resolveCustomDomain(this, props.domain);
 
     const { defaultBehavior, additionalBehaviors } = createSpaDistributionBehaviors({
@@ -111,9 +114,9 @@ export class BuildOnceSpaConstruct extends Construct {
       assetCachePolicy,
       htmlEntryCachePolicy,
       previewNoIndexHeadersPolicy: previewHeadersPolicy,
-      defaultResponseHeadersPolicy: this.securityHeadersPolicy,
+      ...(this.securityHeadersPolicy === undefined ? {} : { defaultResponseHeadersPolicy: this.securityHeadersPolicy }),
       previewPrefix,
-      additionalBehaviors: props.additionalBehaviors,
+      ...(props.additionalBehaviors === undefined ? {} : { additionalBehaviors: props.additionalBehaviors }),
     });
 
     this.distribution = new cloudfront.Distribution(this, 'SpaDistribution', {
@@ -121,15 +124,15 @@ export class BuildOnceSpaConstruct extends Construct {
       defaultRootObject: 'index.html',
       httpVersion: cloudfront.HttpVersion.HTTP2_AND_3,
       priceClass: props.priceClass ?? cloudfront.PriceClass.PRICE_CLASS_100,
-      domainNames: props.domain ? [props.domain.domainName] : undefined,
-      certificate,
+      ...(props.domain ? { domainNames: [props.domain.domainName] } : {}),
+      ...(certificate === undefined ? {} : { certificate }),
       defaultBehavior,
       additionalBehaviors,
     });
 
     attachDomainAliasRecords(this, {
-      domain: props.domain,
-      hostedZone,
+      ...(props.domain === undefined ? {} : { domain: props.domain }),
+      ...(hostedZone === undefined ? {} : { hostedZone }),
       distribution: this.distribution,
     });
 

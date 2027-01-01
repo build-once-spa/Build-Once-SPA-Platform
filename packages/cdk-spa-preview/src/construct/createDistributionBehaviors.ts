@@ -1,4 +1,14 @@
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
+import type * as s3 from 'aws-cdk-lib/aws-s3';
+
+const isOriginBucket = (bucket: s3.Bucket | s3.IBucket): bucket is s3.IBucket =>
+  typeof bucket.bucketArn === 'string';
+
+/** Narrows an S3 `Bucket` construct to `IBucket` for CloudFront origin binding under `exactOptionalPropertyTypes`. */
+export const asOriginBucket = (bucket: s3.Bucket | s3.IBucket): s3.IBucket => {
+  if (isOriginBucket(bucket)) return bucket;
+  throw new Error('Expected valid S3 IBucket instance');
+};
 
 /** Inputs for building CloudFront distribution default and subpath SPA cache behaviors. */
 export interface SpaDistributionBehaviorOptions {

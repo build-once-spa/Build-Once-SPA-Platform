@@ -12,8 +12,11 @@ describe('cdk-spa-preview createOutputs', () => {
     const app = new cdk.App();
     const stack = new cdk.Stack(app, 'OutputsStack');
     const bucket = new s3.Bucket(stack, 'Bucket');
+    const originBucket: s3.Bucket | s3.IBucket = bucket;
+    const isOriginBucket = (b: s3.Bucket | s3.IBucket): b is s3.IBucket => typeof b.bucketArn === 'string';
+    assert.ok(isOriginBucket(originBucket));
     const distribution = new cloudfront.Distribution(stack, 'Dist', {
-      defaultBehavior: { origin: origins.S3BucketOrigin.withOriginAccessControl(bucket) },
+      defaultBehavior: { origin: origins.S3BucketOrigin.withOriginAccessControl(originBucket) },
     });
 
     createSpaCfnOutputs(stack, { bucket, distribution, siteUrl: 'https://spa.example.com' });

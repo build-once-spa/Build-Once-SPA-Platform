@@ -11,7 +11,9 @@ describe('cdk-spa-preview createDistributionBehaviors', () => {
   it('builds default immutable behavior plus HTML, version.json, and preview noindex behaviors', () => {
     const app = new cdk.App();
     const stack = new cdk.Stack(app, 'BehaviorStack');
-    const bucket = new s3.Bucket(stack, 'Bucket');
+    const bucket: s3.Bucket | s3.IBucket = new s3.Bucket(stack, 'Bucket');
+    const isOriginBucket = (b: s3.Bucket | s3.IBucket): b is s3.IBucket => typeof b.bucketArn === 'string';
+    assert.ok(isOriginBucket(bucket));
     const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(bucket);
     const viewerRequestFunction = new cloudfront.Function(stack, 'Fn', {
       code: cloudfront.FunctionCode.fromInline('function handler(e){return e.request;}'),

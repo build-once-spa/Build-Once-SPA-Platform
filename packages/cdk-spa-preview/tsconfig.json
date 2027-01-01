@@ -5,8 +5,7 @@
       "@openclient/source"
     ],
     "rootDir": "./src",
-    "outDir": "./dist",
-    "exactOptionalPropertyTypes": false
+    "outDir": "./dist"
   },
   "include": [
     "src/**/*.ts"
