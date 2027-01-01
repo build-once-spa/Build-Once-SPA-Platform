@@ -1,5 +1,14 @@
 # @build-once-spa/agentic
 
+## 0.30.7
+
+### Patch Changes
+
+- b397c93: Narrow open `Record<string, ...>` hotspots in `harnessConfig`, `llm`, and `deploy-cli` release-channel merge.
+- Updated dependencies [b6080bc]
+- Updated dependencies [be13b60]
+  - @build-once-spa/governance@0.52.0
+
 ## 0.30.6
 
 ### Patch Changes

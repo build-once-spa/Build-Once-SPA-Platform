@@ -1,5 +1,14 @@
 # @build-once-spa/deploy-cli
 
+## 0.7.14
+
+### Patch Changes
+
+- b397c93: Narrow open `Record<string, ...>` hotspots in `harnessConfig`, `llm`, and `deploy-cli` release-channel merge.
+- Updated dependencies [b6080bc]
+- Updated dependencies [be13b60]
+  - @build-once-spa/governance@0.52.0
+
 ## 0.7.13
 
 ### Patch Changes
