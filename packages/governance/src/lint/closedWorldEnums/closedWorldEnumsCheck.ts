@@ -5,6 +5,7 @@ import { checkDuplicatedEnumArrays } from './duplicatedEnumArrayCheck.ts';
 import { checkDuplicatedProtocolLiterals } from './duplicatedProtocolLiteralsCheck.ts';
 import { discoverPackageEnums, resolvePackageRoot } from './enumDiscovery.ts';
 import { checkEnumUsage } from './enumUsageCheck.ts';
+import { checkL0LiteralLifting } from './l0LiftingCheck.ts';
 import { checkLooseStringDispatch } from './looseStringDispatchCheck.ts';
 import type {
   ClosedWorldEnumsCheckResult,
@@ -17,7 +18,7 @@ import type {
 const DEFAULT_SKIP_DIRS = new Set([
   'node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage',
 ]);
-const TEST_FILE_RE = /(?:^|\/)__tests__\/|\.(?:test|spec)\.[cm]?[jt]sx?$|\.d\.ts$/;
+const TEST_FILE_RE = /(?:^|\/)(?:__tests__|__fixtures__|__mocks__)\/|\.(?:test|spec)\.[cm]?[jt]sx?$|\.d\.ts$/;
 
 const collectTargetTsFiles = (rootDir: string, skipDirs: ReadonlySet<string>): string[] => {
   const tsFiles: string[] = [];
@@ -81,6 +82,7 @@ export const checkClosedWorldEnums = (
   }
 
   hits.push(...checkEnumUsage(ts, parsedFiles, allUnions, allFrozen));
+  hits.push(...checkL0LiteralLifting(ts, parsedFiles, allUnions, allFrozen));
 
   return config.mode === 'warn'
     ? { warnings: hits, violations: [], filesChecked: parsedFiles.length }
