@@ -48,6 +48,7 @@ export interface ResolvedChangesetPolicyConfig {
     readonly dependencyManifestGlobs: readonly string[];
     readonly uiDependencyPatterns: readonly string[];
     readonly uiWorkflowGlobs: readonly string[];
+    readonly requireVerifiedNoVisualChange: boolean;
   };
   readonly previewTesting: {
     readonly enabled: boolean;

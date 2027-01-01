@@ -6,6 +6,7 @@ import type {
 } from '../changeset/types.ts';
 import { DEFAULT_PR_POLICY } from '../config/defaults/changesetDefaults.ts';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
+import { resolveTransitiveSurfaceImpact } from './impact/transitiveSurfaceImpact.ts';
 import { validateOperationalChecklist } from './operationalChecklist.ts';
 import { checkChangesetPresence } from './changesetPresenceCheck.ts';
 import { checkEscapeHatchAdditions } from './escapeHatch/escapeHatchCheck.ts';
@@ -16,6 +17,7 @@ import { evaluatePreviewTesting } from './previewTestingCheck.ts';
 import { evaluateStaleBaseBranch } from './staleBase/staleBaseBranchCheck.ts';
 import { extractClosingTicketRefs, resolveTicketExemption } from './ticketPolicy.ts';
 import { evaluateVisualEvidence } from './visualEvidenceCheck.ts';
+import { hasCheckedUiSurfaceChecklistItem } from './visualEvidenceHelpers.ts';
 import { detectWorkflowRulesetParityWarnings } from './workflowParityCheck.ts';
 
 export { extractClosingTicketRefs };
@@ -89,20 +91,26 @@ export const evaluateChangeset = (
   const diffResult = checkChangedFiles(changedFiles, input.labels ?? [], policy, findings);
   const countedDiffLines = diffResult.countedLines;
 
-  findings.push(...evaluateVisualEvidence({ body: input.body, ...(input.labels === undefined ? {} : { labels: input.labels }), changedPaths, changedFiles }, policy.visualEvidence));
+  const rootDir = input.rootDir ?? process.cwd();
+  const transitivelyImpactedSurfaces =
+    policy.visualEvidence.enabled && policy.visualEvidence.surfaces.length > 0 && changedPaths.length > 0
+      ? resolveTransitiveSurfaceImpact({ rootDir, changedPaths, policy: policy.visualEvidence }).affectedSurfaces
+      : [];
+
+  const visualFindings = evaluateVisualEvidence(
+    { body: input.body, ...(input.labels === undefined ? {} : { labels: input.labels }), changedPaths, changedFiles, transitivelyImpactedSurfaces },
+    policy.visualEvidence,
+  );
+  findings.push(...visualFindings);
+
   findings.push(...evaluatePreviewTesting({ body: input.body, ...(input.author === undefined ? {} : { author: input.author }), ...(input.labels === undefined ? {} : { labels: input.labels }), changedPaths }, policy.previewTesting));
   findings.push(...validateOperationalChecklist(input.body, changedPaths, policy.operationalChecklist).findings);
+  if (visualFindings.some((f) => f.code === 'MISSING_VISUAL_EVIDENCE') && hasCheckedUiSurfaceChecklistItem(input.body)) {
+    findings.push({ code: 'OPERATIONAL_CHECKLIST_ERROR', severity: 'error', message: 'Operational Readiness Checklist marks "[x] UI Surface" as verified while MISSING_VISUAL_EVIDENCE is present; add Before & After visual evidence or uncheck UI Surface.' });
+  }
   findings.push(...detectWorkflowRulesetParityWarnings(changedFiles));
   findings.push(...checkEscapeHatchAdditions(input));
-
-  findings.push(
-    ...checkChangesetPresence({
-      rootDir: input.rootDir ?? process.cwd(),
-      changedFiles,
-      ...(input.labels === undefined ? {} : { labels: input.labels }),
-      ...(input.headBranch === undefined ? {} : { headBranch: input.headBranch }),
-    }),
-  );
+  findings.push(...checkChangesetPresence({ rootDir, changedFiles, ...(input.labels === undefined ? {} : { labels: input.labels }), ...(input.headBranch === undefined ? {} : { headBranch: input.headBranch }) }));
 
   const staleBaseFinding = evaluateStaleBaseBranch(input.baseFreshness, policy.staleBaseBranch);
   if (staleBaseFinding) findings.push(staleBaseFinding);

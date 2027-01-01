@@ -57,6 +57,7 @@ export const mergePrPolicy = (
       dependencyManifestGlobs: dedupeStrings(base.visualEvidence.dependencyManifestGlobs, override.visualEvidence?.dependencyManifestGlobs),
       uiDependencyPatterns: dedupeStrings(base.visualEvidence.uiDependencyPatterns, override.visualEvidence?.uiDependencyPatterns),
       uiWorkflowGlobs: dedupeStrings(base.visualEvidence.uiWorkflowGlobs, override.visualEvidence?.uiWorkflowGlobs),
+      requireVerifiedNoVisualChange: override.visualEvidence?.requireVerifiedNoVisualChange ?? base.visualEvidence.requireVerifiedNoVisualChange,
     },
     previewTesting: {
       enabled: override.previewTesting?.enabled ?? base.previewTesting.enabled,

@@ -34,4 +34,47 @@ describe('evaluateVisualEvidence', () => {
     );
     assert.deepEqual(exempt, []);
   });
+
+  it('requires surface-specific evidence for transitively impacted surfaces', () => {
+    const missing = evaluateVisualEvidence(
+      {
+        body: '## Before & After Visual Evidence\n![a](https://cdn.example.test/a.png)\n![b](https://cdn.example.test/b.png)',
+        changedPaths: ['packages/core/src/math.ts'],
+        transitivelyImpactedSurfaces: [{ id: 'web', label: 'Web App', globs: ['apps/web/**'], packages: ['@org/web'] }],
+      },
+      policy,
+    );
+    assert.ok(missing.some((f) => f.code === 'MISSING_VISUAL_EVIDENCE'));
+
+    const present = evaluateVisualEvidence(
+      {
+        body: '## Before & After Visual Evidence\n### Web App\n![a](https://cdn.example.test/a.png)\n![b](https://cdn.example.test/b.png)',
+        changedPaths: ['packages/core/src/math.ts'],
+        transitivelyImpactedSurfaces: [{ id: 'web', label: 'Web App', globs: ['apps/web/**'], packages: ['@org/web'] }],
+      },
+      policy,
+    );
+    assert.deepEqual(present, []);
+  });
+
+  it('rejects plain No visual change when requireVerifiedNoVisualChange is enabled without 0.00% proof', () => {
+    const strictPolicy = { ...policy, requireVerifiedNoVisualChange: true };
+    const rejected = evaluateVisualEvidence(
+      { body: 'No visual change: CSS refactor.', changedPaths: ['src/views/home.ts'] },
+      strictPolicy,
+    );
+    assert.ok(rejected.some((f) => f.code === 'MISSING_VISUAL_EVIDENCE'));
+
+    const verified = evaluateVisualEvidence(
+      { body: 'No visual change: 0.00% pixel diff verified.', changedPaths: ['src/views/home.ts'] },
+      strictPolicy,
+    );
+    assert.deepEqual(verified, []);
+
+    const labeled = evaluateVisualEvidence(
+      { body: 'Refactor only', labels: ['chore:no-ui-visual-change'], changedPaths: ['src/views/home.ts'] },
+      strictPolicy,
+    );
+    assert.deepEqual(labeled, []);
+  });
 });

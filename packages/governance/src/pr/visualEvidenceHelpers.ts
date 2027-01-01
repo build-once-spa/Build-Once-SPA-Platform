@@ -101,6 +101,26 @@ export const surfaceMentionedInSection = (section: string, surface: VisualEviden
   return tokens.some((token) => lower.includes(token));
 };
 
+/** Merges directly matched and transitively impacted surfaces, deduplicated by `id`. */
+export const mergeAffectedSurfaces = (
+  directSurfaces: readonly VisualEvidenceSurfaceConfig[],
+  transitiveSurfaces: readonly VisualEvidenceSurfaceConfig[],
+): readonly VisualEvidenceSurfaceConfig[] => {
+  const byId = new Map<string, VisualEvidenceSurfaceConfig>();
+  for (const surface of [...directSurfaces, ...transitiveSurfaces]) {
+    if (!byId.has(surface.id)) byId.set(surface.id, surface);
+  }
+  return [...byId.values()];
+};
+
+/** Returns true if Operational Readiness Checklist marks `[x] UI Surface` as checked. */
+export const hasCheckedUiSurfaceChecklistItem = (body: string): boolean =>
+  /^\s*-\s*\[x\]\s+(?:\*\*)?UI\s+Surface\b/mi.test(body);
+
+/** Returns true if PR body provides `0.00%` pixel-diff proof. */
+export const hasZeroPercentPixelDiffProof = (body: string): boolean =>
+  /(?:^|[^\d.])0\.00%/.test(body);
+
 /** Returns true if a per-surface `No visual change (<surface>): <reason>` exemption is declared. */
 export const surfaceExemptInBody = (body: string, surface: VisualEvidenceSurfaceConfig): boolean => {
   const tokens = [surface.id, surface.label, surface.endpoint].filter(

@@ -19,6 +19,7 @@ Commands:
   workspace          sync [--check | --apply] [--root <dir>] [--compact]
   run-parallel       <targets...> [--tasks <a,b>] [--cwd <dir>] [--concurrency <n>] [--settle|--fail-fast] [--stream] [--verbose] [--compact] [--json]
   check-changeset    [--provider github-pr|gitlab-mr|local-git] [--project <group/repo> --mr <iid> --gitlab-url <url>] [--repo <owner/repo> --pr <num>] [--base <gitRef>] [--title <str>] [--body <str>] [--body-file <path>] [--labels <a,b>] [--no-ticket-required]
+  impact             [--root <dir>] [--config <path>] [--base <gitRef>] [--head <gitRef>] [--files <a,b>] [--run-regressions] [--json]
   check-ci-completeness --repo <owner/repo> --pr <num> [--sha <sha>] [--expected <a,b>] [--wait] [--timeout-sec <n>]
   watch-ci           (--repos <owner/repo,...> | --repo <owner/repo> [--pr <num>]) [--expected <a,b>] [--timeout-sec <n>] [--initial-interval-sec <n>] [--max-interval-sec <n>] [--log-tail-lines <n>] [--fail-fast|--no-fail-fast] [--notify] [--json]
   check-stale-base   [--root <dir>] [--config <path>] [--base <gitRef>] [--head <gitRef>] [--max-commits-behind <n>] [--max-age-hours <n>]
