@@ -73,7 +73,6 @@ export const createPortalBootPipeline = (rootEl: HTMLElement) => {
       return { router, realBasePath, state, probeController, getNetworkProof: () => networkProof };
     },
     mount: ({ env, prepared, services, onDispose }) => {
-      if (!env || !prepared || !services) throw new Error('Portal boot context is incomplete');
       const { displayCtrl, dogfood, tour } = env;
       const { router, realBasePath, state, probeController, getNetworkProof } = services;
       const renderCleanups: Array<() => void> = [];
@@ -130,7 +129,6 @@ export const createPortalBootPipeline = (rootEl: HTMLElement) => {
       return { render };
     },
     start: ({ prepared, services }) => {
-      if (!prepared || !services) return;
       void services.probeController.refresh(null);
       fetchPortalVersionSha(services.realBasePath, (sha) => {
         prepared.versionSha = sha;

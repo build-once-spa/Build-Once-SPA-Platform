@@ -38,24 +38,24 @@ export interface BootStepHelpers {
 
 /** Accumulated typed context available after `env` completes. */
 export interface BootEnvContext<TEnv> extends BootStepHelpers {
-  readonly env: TEnv | undefined;
+  readonly env: TEnv;
 }
 
 /** Accumulated typed context available after `prepare` completes. */
 export interface BootPrepareContext<TEnv, TPrepared> extends BootEnvContext<TEnv> {
-  readonly prepared: TPrepared | undefined;
+  readonly prepared: TPrepared;
 }
 
 /** Accumulated typed context available after `services` completes. */
 export interface BootServicesContext<TEnv, TPrepared, TServices>
   extends BootPrepareContext<TEnv, TPrepared> {
-  readonly services: TServices | undefined;
+  readonly services: TServices;
 }
 
 /** Accumulated typed context available after `mount` completes. */
 export interface BootMountContext<TEnv, TPrepared, TServices, TMounted>
   extends BootServicesContext<TEnv, TPrepared, TServices> {
-  readonly mounted: TMounted | undefined;
+  readonly mounted: TMounted;
 }
 
 /** Partial context passed to the optional `dispose` hook. */
@@ -66,41 +66,75 @@ export interface BootDisposeContext<TEnv, TPrepared, TServices, TMounted> {
   readonly mounted: TMounted | undefined;
 }
 
+type PhaseStepOption<K extends string, TResult> = [undefined] extends [TResult]
+  ? { readonly [P in K]?: unknown }
+  : { readonly [P in K]: (...args: never[]) => unknown };
+
 /** Configuration options for `createSpaBootPipeline`. */
-export interface SpaBootPipelineOptions<
+export type SpaBootPipelineOptions<
   TEnv = undefined,
   TPrepared = undefined,
   TServices = undefined,
   TMounted = undefined,
-> {
+> = {
   readonly env?: ((helpers: BootStepHelpers) => TEnv | Promise<TEnv>) | undefined;
-  readonly prepare?: ((ctx: BootEnvContext<TEnv>) => TPrepared | Promise<TPrepared>) | undefined;
+  readonly prepare?:
+    | ((ctx: BootEnvContext<NoInfer<TEnv>>) => TPrepared | Promise<TPrepared>)
+    | undefined;
   readonly services?:
-    | ((ctx: BootPrepareContext<TEnv, TPrepared>) => TServices | Promise<TServices>)
+    | ((
+        ctx: BootPrepareContext<NoInfer<TEnv>, NoInfer<TPrepared>>,
+      ) => TServices | Promise<TServices>)
     | undefined;
   readonly mount?:
-    | ((ctx: BootServicesContext<TEnv, TPrepared, TServices>) => TMounted | Promise<TMounted>)
+    | ((
+        ctx: BootServicesContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>>,
+      ) => TMounted | Promise<TMounted>)
     | undefined;
   readonly preloadRoute?:
-    | ((ctx: BootMountContext<TEnv, TPrepared, TServices, TMounted>) => void | Promise<void>)
+    | ((
+        ctx: BootMountContext<
+          NoInfer<TEnv>,
+          NoInfer<TPrepared>,
+          NoInfer<TServices>,
+          NoInfer<TMounted>
+        >,
+      ) => void | Promise<void>)
     | undefined;
   readonly start?:
-    | ((ctx: BootMountContext<TEnv, TPrepared, TServices, TMounted>) => void | Promise<void>)
+    | ((
+        ctx: BootMountContext<
+          NoInfer<TEnv>,
+          NoInfer<TPrepared>,
+          NoInfer<TServices>,
+          NoInfer<TMounted>
+        >,
+      ) => void | Promise<void>)
     | undefined;
   readonly dispose?:
-    | ((ctx: BootDisposeContext<TEnv, TPrepared, TServices, TMounted>) => void | Promise<void>)
+    | ((
+        ctx: BootDisposeContext<
+          NoInfer<TEnv>,
+          NoInfer<TPrepared>,
+          NoInfer<TServices>,
+          NoInfer<TMounted>
+        >,
+      ) => void | Promise<void>)
     | undefined;
   readonly onPhase?: ((entry: BootTraceEntry) => void) | undefined;
   readonly pageHideTarget?: PageHideTargetLike | null | undefined;
   readonly now?: (() => number) | undefined;
-}
+} & PhaseStepOption<'env', TEnv> &
+  PhaseStepOption<'prepare', TPrepared> &
+  PhaseStepOption<'services', TServices> &
+  PhaseStepOption<'mount', TMounted>;
 
 /** Handle returned after `pipeline.boot()` completes. */
 export interface SpaBootHandle<TEnv, TPrepared, TServices, TMounted> {
-  readonly env: TEnv | undefined;
-  readonly prepared: TPrepared | undefined;
-  readonly services: TServices | undefined;
-  readonly mounted: TMounted | undefined;
+  readonly env: TEnv;
+  readonly prepared: TPrepared;
+  readonly services: TServices;
+  readonly mounted: TMounted;
   readonly onDispose: (fn: DisposeCallback) => void;
   readonly getBootTrace: () => readonly BootTraceEntry[];
   readonly isDisposed: () => boolean;
