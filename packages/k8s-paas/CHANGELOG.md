@@ -1,5 +1,11 @@
 # @build-once-spa/k8s-paas
 
+## 0.3.1
+
+### Patch Changes
+
+- 5cbc3ee: Phase-2 L0 lift: narrow `Record<string, ...>` hotspots in `types.ts` and `overlayMerge.ts` and lift remaining canary, GitOps, SSA, reaper, and validation discriminants into frozen enums with `is*` runtime guards.
+
 ## 0.3.0
 
 ### Minor Changes
