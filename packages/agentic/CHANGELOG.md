@@ -1,5 +1,12 @@
 # @build-once-spa/agentic
 
+## 0.30.3
+
+### Patch Changes
+
+- Updated dependencies [da6692d]
+  - @build-once-spa/governance@0.48.0
+
 ## 0.30.2
 
 ### Patch Changes
