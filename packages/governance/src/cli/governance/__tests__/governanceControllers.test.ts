@@ -39,5 +39,29 @@ describe('governanceControllers', () => {
     });
     assert.equal(qualOk.ok, true);
     assert.match(qualOk.rawText ?? '', /^PASS check-quality:/);
+
+    const fs = await import('node:fs');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gov-ctrl-parity-'));
+    try {
+      fs.mkdirSync(path.join(tmpDir, '.github', 'workflows'), { recursive: true });
+      fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ devDependencies: { '@build-once-spa/governance': '^0.49.0' } }));
+      fs.writeFileSync(path.join(tmpDir, '.github', 'workflows', 'ci.yml'), 'name: CI\njobs:\n  gate:\n    steps:\n      - run: npx --yes @build-once-spa/governance@0.34.0 lint\n');
+      const qualParityFail = await handleCheckQuality({
+        command: 'check-quality',
+        flags: { compact: true, root: tmpDir },
+        cwd: tmpDir,
+        services: createGovernanceServices({
+          loadGovernanceConfig: defaultCfg,
+          checkRepoQualityContract: async () => ({ ok: true, templatePath: 'PR.md', missingSections: [] }),
+        }),
+      });
+      assert.equal(qualParityFail.ok, false);
+      assert.equal(qualParityFail.statusCode, 422);
+      assert.match(qualParityFail.rawText ?? '', /STALE_GOV_CLI_PIN/);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

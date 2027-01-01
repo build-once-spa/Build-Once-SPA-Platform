@@ -2,6 +2,7 @@ import { mergeInvariantsV262Config } from '#config/merge/mergeLintPolicies.ts';
 import { runCoverageGate } from '#coverage-gate/coverageGate.ts';
 import { runCoverageGateAsync } from '#coverage-gate/pooledCoverageGate.ts';
 import { evaluatePolyglotCoverageGate } from '#polyglot/ingest/coverageLoader.ts';
+import { checkWorkflowAndRulesetParity } from '#scaffolds/parity/workflowAndRulesetParity.ts';
 import { checkRepoScaffolds, planRepoScaffolds } from '#scaffolds/repoSync.ts';
 import { formatCompactCoverage, formatCompactLint, formatCompactQuality } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
@@ -110,14 +111,18 @@ export const handleCheckQuality = async (event: GovernanceCliEvent): Promise<Gov
     planRepoScaffolds(loaded.config).length > 0
       ? checkRepoScaffolds(rootDir, loaded.config)
       : { ok: true, checked: 0, drift: [] };
+  const parityReport = checkWorkflowAndRulesetParity(rootDir);
 
-  const ok = result.ok && scaffoldReport.ok;
+  const ok = result.ok && scaffoldReport.ok && parityReport.ok;
   const rawText = event.flags['compact']
     ? ok
       ? formatCompactQuality(result)
       : [
           result.ok ? '' : formatCompactQuality(result),
           scaffoldReport.ok ? '' : `FAIL repo scaffolds: ${scaffoldReport.drift.map((d) => `${d.status} ${d.path}`).join(', ')}`,
+          parityReport.ok
+            ? ''
+            : `FAIL workflow/ruleset parity: ${parityReport.findings.filter((f) => f.severity === 'error').map((f) => `[${f.code}] ${f.file}: ${f.message}`).join('; ')}`,
         ].filter(Boolean).join('\n')
     : undefined;
 
@@ -126,10 +131,10 @@ export const handleCheckQuality = async (event: GovernanceCliEvent): Promise<Gov
       'Quality Contract Failed',
       'Repository quality contract validation failed.',
       422,
-      { ...result, ok, scaffoldDrift: scaffoldReport.drift },
+      { ...result, ok, scaffoldDrift: scaffoldReport.drift, parityFindings: parityReport.findings },
       rawText,
     );
   }
 
-  return createGovSuccess('Quality contract verified', result, 200, rawText);
+  return createGovSuccess('Quality contract verified', { ...result, parityFindings: parityReport.findings }, 200, rawText);
 };
