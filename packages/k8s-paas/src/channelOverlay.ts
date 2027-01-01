@@ -7,6 +7,7 @@ import {
 } from './overlayMerge.ts';
 import type { ContainerWorkloadPort } from './ports.ts';
 import type { WorkloadSpec } from './types.ts';
+import { WORKLOAD_ERROR_CODE } from './workloadErrorCode.ts';
 import { isPlainRecord } from './validatePrimitives.ts';
 import { WorkloadSpecError } from './workloadSchema.ts';
 import { assertValidWorkloadSpec, toContainerWorkloadPort } from './workloadValidate.ts';
@@ -49,7 +50,7 @@ export interface ResolvedWorkloadOverlay {
 const validateChannelSlug = (channel: string): string => {
   const trimmed = channel.trim();
   if (!CHANNEL_SLUG_RE.test(trimmed)) {
-    throw new WorkloadSpecError('INVALID_CHANNEL', `Invalid release channel slug "${channel}".`);
+    throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_CHANNEL, `Invalid release channel slug "${channel}".`);
   }
   return trimmed;
 };
@@ -65,22 +66,22 @@ export const mergeWorkloadChannelOverlay = (
   const channel = validateChannelSlug(options.channel);
   const channelOverlay = config.channels[channel];
   if (!channelOverlay) {
-    throw new WorkloadSpecError('INVALID_CHANNEL', `Channel "${channel}" is not declared in channels.`);
+    throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_CHANNEL, `Channel "${channel}" is not declared in channels.`);
   }
 
   const envName = options.env?.trim() || 'default';
   if (envName !== 'default' && !CHANNEL_SLUG_RE.test(envName)) {
-    throw new WorkloadSpecError('INVALID_OVERLAY', `Invalid environment slug "${envName}".`);
+    throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_OVERLAY, `Invalid environment slug "${envName}".`);
   }
 
   const envOverlay = envName !== 'default' && config.environments ? config.environments[envName] : undefined;
   if (envName !== 'default' && config.environments && !envOverlay) {
-    throw new WorkloadSpecError('INVALID_OVERLAY', `Environment "${envName}" is not declared in environments.`);
+    throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_OVERLAY, `Environment "${envName}" is not declared in environments.`);
   }
 
   const baseClone = cloneDeep(config.base);
   if (!isPlainRecord(baseClone)) {
-    throw new WorkloadSpecError('INVALID_SCHEMA', 'Base WorkloadSpec must be a plain object.');
+    throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'Base WorkloadSpec must be a plain object.');
   }
 
   const sources: Record<string, WorkloadOverlaySource> = {};

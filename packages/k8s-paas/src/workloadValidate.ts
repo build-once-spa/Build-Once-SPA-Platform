@@ -6,6 +6,7 @@ import type {
   WorkloadValidationOptions,
   WorkloadValidationResult,
 } from './types.ts';
+import { WORKLOAD_ERROR_CODE } from './workloadErrorCode.ts';
 import { validateContainersMap } from './validateContainer.ts';
 import { isPlainRecord, isValidDnsLabel, validateStringMap } from './validatePrimitives.ts';
 import { validatePreview, validateRollout } from './validateRollout.ts';
@@ -22,7 +23,7 @@ export const toContainerWorkloadPort = (spec: WorkloadSpec): ContainerWorkloadPo
   const firstKey = Object.keys(spec.containers).sort()[0];
   const primary = firstKey ? spec.containers[firstKey] : undefined;
   if (!primary) {
-    throw new WorkloadSpecError('INVALID_SCHEMA', 'WorkloadSpec must declare at least one container.');
+    throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'WorkloadSpec must declare at least one container.');
   }
 
   const ports = spec.service
@@ -53,23 +54,23 @@ export const validateWorkloadSpec = (
 ): WorkloadValidationResult => {
   const errors: WorkloadDiagnostic[] = [];
   if (!isPlainRecord(raw)) {
-    return { valid: false, errors: [{ code: 'INVALID_SCHEMA', path: '$', message: 'WorkloadSpec must be a JSON object.' }] };
+    return { valid: false, errors: [{ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: '$', message: 'WorkloadSpec must be a JSON object.' }] };
   }
 
   for (const key of Object.keys(raw)) {
     if (!ALLOWED_TOP_LEVEL_KEYS.has(key)) {
-      errors.push({ code: 'UNKNOWN_KEY', path: key, message: `Unknown top-level key "${key}" in WorkloadSpec.` });
+      errors.push({ code: WORKLOAD_ERROR_CODE.UNKNOWN_KEY, path: key, message: `Unknown top-level key "${key}" in WorkloadSpec.` });
     }
   }
 
   if (raw['apiVersion'] !== WORKLOAD_SPEC_API_VERSION) {
-    errors.push({ code: 'INVALID_SCHEMA', path: 'apiVersion', message: `apiVersion must be "${WORKLOAD_SPEC_API_VERSION}".` });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'apiVersion', message: `apiVersion must be "${WORKLOAD_SPEC_API_VERSION}".` });
   }
 
   const rawMeta = raw['metadata'];
   const metaName = isPlainRecord(rawMeta) ? rawMeta['name'] : undefined;
   if (!isPlainRecord(rawMeta) || !isValidDnsLabel(metaName)) {
-    errors.push({ code: 'INVALID_SCHEMA', path: 'metadata.name', message: '"metadata.name" must be a valid DNS label.' });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'metadata.name', message: '"metadata.name" must be a valid DNS label.' });
   }
 
   const containers = validateContainersMap(raw['containers'], errors);
@@ -124,7 +125,7 @@ export const assertValidWorkloadSpec = (
   const result = validateWorkloadSpec(raw, options);
   if (!result.valid || !result.spec) {
     const first = result.errors[0];
-    throw new WorkloadSpecError(first?.code ?? 'INVALID_SCHEMA', first?.message ?? 'Invalid WorkloadSpec.', result.errors);
+    throw new WorkloadSpecError(first?.code ?? WORKLOAD_ERROR_CODE.INVALID_SCHEMA, first?.message ?? 'Invalid WorkloadSpec.', result.errors);
   }
   return result.spec;
 };

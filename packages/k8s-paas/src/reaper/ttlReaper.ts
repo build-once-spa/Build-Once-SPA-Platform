@@ -1,4 +1,5 @@
 import { PR_NAMESPACE_METADATA } from '../preview/prNamespace.ts';
+import { WORKLOAD_ERROR_CODE } from '../workloadErrorCode.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
 import type {
   K8sNamespaceRecord,
@@ -19,7 +20,7 @@ const PR_NAMESPACE_RE = /^pr-([1-9]\d*)-[a-z0-9-]+$/;
 const resolveNowMs = (now: Date | string | undefined): { readonly iso: string; readonly ms: number } => {
   const date = now instanceof Date ? now : now !== undefined ? new Date(now) : new Date();
   const ms = date.getTime();
-  if (Number.isNaN(ms)) throw new WorkloadSpecError('INVALID_SCHEMA', 'Invalid `now` timestamp provided to TTL reaper.');
+  if (Number.isNaN(ms)) throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'Invalid `now` timestamp provided to TTL reaper.');
   return { iso: date.toISOString(), ms };
 };
 

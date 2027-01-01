@@ -1,4 +1,5 @@
 import type { WorkloadDiagnostic, WorkloadPreviewSpec, WorkloadRolloutSpec } from './types.ts';
+import { WORKLOAD_ERROR_CODE } from './workloadErrorCode.ts';
 import { isPlainRecord } from './validatePrimitives.ts';
 
 /** Validates `WorkloadSpec.rollout` rolling-update and canary-weight bounds. */
@@ -6,7 +7,7 @@ export const validateRollout = (raw: unknown, errors: WorkloadDiagnostic[]): Wor
   if (raw === undefined) return undefined;
 
   if (!isPlainRecord(raw) || raw['maxSurge'] === undefined || raw['maxUnavailable'] === undefined) {
-    errors.push({ code: 'INVALID_SCHEMA', path: 'rollout', message: '"rollout" requires maxSurge and maxUnavailable.' });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'rollout', message: '"rollout" requires maxSurge and maxUnavailable.' });
     return undefined;
   }
 
@@ -17,7 +18,7 @@ export const validateRollout = (raw: unknown, errors: WorkloadDiagnostic[]): Wor
     (typeof maxSurge !== 'string' && typeof maxSurge !== 'number') ||
     (typeof maxUnavailable !== 'string' && typeof maxUnavailable !== 'number')
   ) {
-    errors.push({ code: 'INVALID_SCHEMA', path: 'rollout', message: 'maxSurge and maxUnavailable must be string or number.' });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'rollout', message: 'maxSurge and maxUnavailable must be string or number.' });
     return undefined;
   }
 
@@ -33,7 +34,7 @@ export const validatePreview = (raw: unknown, errors: WorkloadDiagnostic[]): Wor
   if (raw === undefined) return undefined;
 
   if (!isPlainRecord(raw)) {
-    errors.push({ code: 'INVALID_SCHEMA', path: 'preview', message: '"preview" must be an object.' });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'preview', message: '"preview" must be an object.' });
     return undefined;
   }
 

@@ -1,6 +1,7 @@
 import { canonicalizeValue } from '../compiler/canonicalSerialize.ts';
 import type { K8sManifestObject } from '../compiler/types.ts';
 import { executeSsaApply } from '../ssa/ssaExecutor.ts';
+import { WORKLOAD_ERROR_CODE } from '../workloadErrorCode.ts';
 import { isPlainRecord, isValidDnsLabel } from '../validatePrimitives.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
 import type {
@@ -27,27 +28,27 @@ const sanitizeSlug = (rawSlug: string | undefined): string =>
 /** Formats a deterministic, DNS-1123-compliant `pr-<number>-<slug>` namespace name. */
 export const formatPrNamespaceName = (prNumber: number, slug?: string): string => {
   if (!Number.isInteger(prNumber) || prNumber <= 0) {
-    throw new WorkloadSpecError('INVALID_SCHEMA', `prNumber must be a positive integer (received ${String(prNumber)}).`);
+    throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, `prNumber must be a positive integer (received ${String(prNumber)}).`);
   }
 
   const prefix = `pr-${prNumber}-`;
   const maxSlugLength = 63 - prefix.length;
-  if (maxSlugLength < 1) throw new WorkloadSpecError('INVALID_SCHEMA', `prNumber ${prNumber} exceeds DNS label length.`);
+  if (maxSlugLength < 1) throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, `prNumber ${prNumber} exceeds DNS label length.`);
 
   const cleanSlug = sanitizeSlug(slug).slice(0, maxSlugLength).replace(/-+$/g, '') || 'p';
   const candidate = `${prefix}${cleanSlug}`;
-  if (!isValidDnsLabel(candidate)) throw new WorkloadSpecError('INVALID_SCHEMA', `Derived namespace "${candidate}" is not a valid DNS label.`);
+  if (!isValidDnsLabel(candidate)) throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, `Derived namespace "${candidate}" is not a valid DNS label.`);
   return candidate;
 };
 
 const resolveExpiresAt = (ttlSeconds: number | undefined, now: Date | string | undefined): string => {
   const ttl = ttlSeconds ?? PR_NAMESPACE_METADATA.defaultTtlSeconds;
   if (!Number.isInteger(ttl) || ttl < PR_NAMESPACE_METADATA.minTtlSeconds || ttl > PR_NAMESPACE_METADATA.maxTtlSeconds) {
-    throw new WorkloadSpecError('INVALID_SCHEMA', `ttlSeconds must be an integer between ${PR_NAMESPACE_METADATA.minTtlSeconds} and ${PR_NAMESPACE_METADATA.maxTtlSeconds}.`);
+    throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, `ttlSeconds must be an integer between ${PR_NAMESPACE_METADATA.minTtlSeconds} and ${PR_NAMESPACE_METADATA.maxTtlSeconds}.`);
   }
 
   const baseDate = now instanceof Date ? now : now !== undefined ? new Date(now) : new Date();
-  if (Number.isNaN(baseDate.getTime())) throw new WorkloadSpecError('INVALID_SCHEMA', 'Invalid `now` timestamp provided for PR namespace TTL.');
+  if (Number.isNaN(baseDate.getTime())) throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'Invalid `now` timestamp provided for PR namespace TTL.');
   return new Date(baseDate.getTime() + ttl * 1000).toISOString();
 };
 

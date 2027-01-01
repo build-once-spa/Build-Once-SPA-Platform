@@ -5,6 +5,7 @@ import type {
   WorkloadRouteSpec,
   WorkloadServiceSpec,
 } from './types.ts';
+import { WORKLOAD_ERROR_CODE } from './workloadErrorCode.ts';
 import { isNonEmptyString, isPlainRecord } from './validatePrimitives.ts';
 
 /** Validates `WorkloadSpec.service` port declarations. */
@@ -12,7 +13,7 @@ export const validateService = (raw: unknown, errors: WorkloadDiagnostic[]): Wor
   if (raw === undefined) return undefined;
 
   if (!isPlainRecord(raw) || !isPlainRecord(raw['ports'])) {
-    errors.push({ code: 'INVALID_SCHEMA', path: 'service.ports', message: '"service.ports" must be an object.' });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'service.ports', message: '"service.ports" must be an object.' });
     return undefined;
   }
 
@@ -23,13 +24,13 @@ export const validateService = (raw: unknown, errors: WorkloadDiagnostic[]): Wor
     const entry = rawPorts[key];
 
     if (!isPlainRecord(entry) || typeof entry['port'] !== 'number' || entry['port'] < 1 || entry['port'] > 65535) {
-      errors.push({ code: 'INVALID_SCHEMA', path: `service.ports.${key}`, message: `Invalid port "${key}".` });
+      errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `service.ports.${key}`, message: `Invalid port "${key}".` });
       continue;
     }
 
     const proto = entry['protocol'];
     if (proto !== undefined && proto !== 'TCP' && proto !== 'UDP') {
-      errors.push({ code: 'INVALID_SCHEMA', path: `service.ports.${key}.protocol`, message: 'Protocol must be TCP or UDP.' });
+      errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `service.ports.${key}.protocol`, message: 'Protocol must be TCP or UDP.' });
       continue;
     }
 
@@ -51,7 +52,7 @@ export const validateResources = (
   if (raw === undefined) return undefined;
 
   if (!isPlainRecord(raw)) {
-    errors.push({ code: 'INVALID_SCHEMA', path: 'resources', message: '"resources" must be an object.' });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'resources', message: '"resources" must be an object.' });
     return undefined;
   }
 
@@ -61,7 +62,7 @@ export const validateResources = (
     const entry = raw[key];
 
     if (!isPlainRecord(entry) || !isNonEmptyString(entry['type'])) {
-      errors.push({ code: 'INVALID_SCHEMA', path: `resources.${key}.type`, message: `Resource "${key}" requires "type".` });
+      errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `resources.${key}.type`, message: `Resource "${key}" requires "type".` });
       continue;
     }
 
@@ -80,12 +81,12 @@ export const validateRoute = (raw: unknown, errors: WorkloadDiagnostic[]): Workl
   if (raw === undefined) return undefined;
 
   if (!isPlainRecord(raw) || !isNonEmptyString(raw['host']) || !isNonEmptyString(raw['pathPrefix'])) {
-    errors.push({ code: 'INVALID_SCHEMA', path: 'route', message: '"route" requires non-empty "host" and "pathPrefix".' });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'route', message: '"route" requires non-empty "host" and "pathPrefix".' });
     return undefined;
   }
 
   if (!raw['pathPrefix'].startsWith('/')) {
-    errors.push({ code: 'INVALID_SCHEMA', path: 'route.pathPrefix', message: '"route.pathPrefix" must start with "/".' });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'route.pathPrefix', message: '"route.pathPrefix" must start with "/".' });
     return undefined;
   }
 
@@ -106,7 +107,7 @@ export const validateAutoscaling = (
   if (raw === undefined) return undefined;
 
   if (!isPlainRecord(raw)) {
-    errors.push({ code: 'INVALID_SCHEMA', path: 'autoscaling', message: '"autoscaling" must be an object.' });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'autoscaling', message: '"autoscaling" must be an object.' });
     return undefined;
   }
 
@@ -119,7 +120,7 @@ export const validateAutoscaling = (
     minReplicas < 0 || maxReplicas < 1 || minReplicas > maxReplicas
   ) {
     errors.push({
-      code: 'INVALID_SCHEMA',
+      code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
       path: 'autoscaling',
       message: '"autoscaling" requires integer minReplicas >= 0, maxReplicas >= 1, and minReplicas <= maxReplicas.',
     });
