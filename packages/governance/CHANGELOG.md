@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.45.0
+
+### Minor Changes
+
+- 8becf98: Add introduced-vs-modified sophistication attribution (`sophAttribution.ts`), language-aware pattern scoring, Draft 2020-12 JSON Schema validation, Markdown/CSV formatters, and `build-once-gov soph-attribution` CLI gate.
+
 ## 0.44.0
 
 ### Minor Changes
