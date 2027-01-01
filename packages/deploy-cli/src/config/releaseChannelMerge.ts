@@ -1,9 +1,14 @@
 import { OVERLAY_LAYER_SOURCE } from './overlayEnums.ts';
 import { RELEASE_CHANNEL_ERROR_CODE } from './releaseChannelEnums.ts';
 import { ReleaseChannelConfigError } from './releaseChannelSchema.ts';
-import type { OverlayLayerSource, OverlayRecord, OverlayValue } from './types.ts';
+import type { OverlayLayerSource, OverlayRecord, OverlayValue, ReadonlyOverlaySourceMap } from './types.ts';
 
-const isPlainObject = (value: unknown): value is Record<string, unknown> => {
+interface ReadonlyPlainObject { readonly [key: string]: unknown; }
+interface MutablePlainObject { [key: string]: unknown; }
+interface MutableOverlayRecord { [key: string]: OverlayValue; }
+interface MutableOverlaySourceMap { [key: string]: OverlayLayerSource; }
+
+const isPlainObject = (value: unknown): value is ReadonlyPlainObject => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 };
 
@@ -24,7 +29,7 @@ const isOverlayRecord = (value: unknown): value is OverlayRecord => {
 };
 
 const sortObjectKeysDeep = (record: OverlayRecord): OverlayRecord => {
-  const sorted: Record<string, OverlayValue> = {};
+  const sorted: MutableOverlayRecord = {};
   for (const key of Object.keys(record).sort()) {
     const val = record[key];
     if (val === undefined) continue;
@@ -38,7 +43,7 @@ export const canonicalJsonStringify = (value: unknown, pretty = false): string =
   const normalize = (node: unknown): unknown => {
     if (Array.isArray(node)) return node.map(normalize);
     if (isPlainObject(node)) {
-      const out: Record<string, unknown> = {};
+      const out: MutablePlainObject = {};
       for (const key of Object.keys(node).sort()) {
         const val = node[key];
         if (val !== undefined) out[key] = normalize(val);
@@ -56,11 +61,11 @@ const mergeTwoRecords = (
   target: OverlayRecord,
   overlay: OverlayRecord,
   layer: OverlayLayerSource,
-  sources: Record<string, OverlayLayerSource>,
+  sources: MutableOverlaySourceMap,
   prefix = '',
   rejectUnknownKeys = false,
 ): OverlayRecord => {
-  const out: Record<string, OverlayValue> = { ...target };
+  const out: MutableOverlayRecord = { ...target };
 
   for (const key of Object.keys(overlay).sort()) {
     const nextVal = overlay[key];
@@ -88,7 +93,7 @@ const mergeTwoRecords = (
 
 const recordBaseSources = (
   rec: OverlayRecord,
-  sources: Record<string, OverlayLayerSource>,
+  sources: MutableOverlaySourceMap,
   prefix = '',
 ): void => {
   for (const key of Object.keys(rec).sort()) {
@@ -111,8 +116,8 @@ export const mergeOverlayLayers = (
   channelOverlay: OverlayRecord,
   envOverlay?: OverlayRecord,
   strictBaseKeys = true,
-): { config: OverlayRecord; sources: Record<string, OverlayLayerSource> } => {
-  const sources: Record<string, OverlayLayerSource> = {};
+): { config: OverlayRecord; sources: ReadonlyOverlaySourceMap } => {
+  const sources: MutableOverlaySourceMap = {};
   const sortedBase = sortObjectKeysDeep(base);
   recordBaseSources(sortedBase, sources);
 
@@ -128,7 +133,7 @@ export const mergeOverlayLayers = (
     ? mergeTwoRecords(afterChannel, envOverlay, OVERLAY_LAYER_SOURCE.ENV, sources, '', strictBaseKeys)
     : afterChannel;
 
-  const sortedSources: Record<string, OverlayLayerSource> = {};
+  const sortedSources: MutableOverlaySourceMap = {};
   for (const k of Object.keys(sources).sort()) {
     const v = sources[k];
     if (v) sortedSources[k] = v;

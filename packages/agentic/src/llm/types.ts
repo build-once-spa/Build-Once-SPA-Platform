@@ -92,3 +92,47 @@ export interface LlmCompletionResponse {
 
 /** Injectable fetch port for deterministic unit testing. */
 export type LlmFetchPort = (url: string, init: RequestInit) => Promise<Response>;
+
+/** Narrowed HTTP headers emitted for an LLM gateway request. */
+export interface LlmRequestHeaders {
+  readonly 'content-type': 'application/json';
+  readonly authorization?: string;
+  readonly 'x-api-key'?: string;
+  readonly 'anthropic-version'?: string;
+}
+
+/** OpenAI Chat Completions request body. */
+export interface OpenAiChatRequestBody {
+  readonly model: string;
+  readonly messages: readonly { readonly role: LlmMessageRole; readonly content: string; readonly tool_call_id?: string }[];
+  readonly tools?: readonly { readonly type: 'function'; readonly function: { readonly name: string; readonly description: string; readonly parameters: Readonly<Record<string, unknown>> } }[];
+  readonly parallel_tool_calls?: boolean;
+  readonly response_format?:
+    | { readonly type: 'json_object' }
+    | { readonly type: 'json_schema'; readonly json_schema: { readonly name: string; readonly strict: true; readonly schema: Readonly<Record<string, unknown>> } };
+  readonly max_tokens?: number;
+  readonly temperature?: number;
+}
+
+/** OpenAI Responses API request body. */
+export interface OpenAiResponsesRequestBody {
+  readonly model: string;
+  readonly input: string | readonly { readonly role: LlmMessageRole; readonly content: string }[];
+  readonly tools?: readonly { readonly type: 'function'; readonly name: string; readonly description: string; readonly parameters: Readonly<Record<string, unknown>> }[];
+  readonly parallel_tool_calls?: boolean;
+  readonly max_output_tokens?: number;
+  readonly temperature?: number;
+}
+
+/** Anthropic Messages API request body. */
+export interface AnthropicMessagesRequestBody {
+  readonly model: string;
+  readonly max_tokens: number;
+  readonly system?: string;
+  readonly messages: readonly { readonly role: 'user' | 'assistant'; readonly content: string }[];
+  readonly tools?: readonly { readonly name: string; readonly description: string; readonly input_schema: Readonly<Record<string, unknown>> }[];
+  readonly temperature?: number;
+}
+
+/** Union of narrowed wire-protocol request bodies emitted by `buildLlmRequestBody`. */
+export type LlmGatewayRequestBody = OpenAiChatRequestBody | OpenAiResponsesRequestBody | AnthropicMessagesRequestBody;

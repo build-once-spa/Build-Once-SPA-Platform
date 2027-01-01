@@ -1,13 +1,28 @@
-import type { LlmApiStyle, LlmCompletionRequest, LlmEndpointConfig, LlmToolDefinition } from './types.ts';
+import type {
+  AnthropicMessagesRequestBody,
+  LlmApiStyle,
+  LlmCompletionRequest,
+  LlmEndpointConfig,
+  LlmGatewayRequestBody,
+  LlmRequestHeaders,
+  LlmToolDefinition,
+  OpenAiChatRequestBody,
+  OpenAiResponsesRequestBody,
+} from './types.ts';
 
 /** Builds HTTP headers for `bearer`, `api-key`, or `none` authentication modes. */
-export const buildLlmHeaders = (config: LlmEndpointConfig): Record<string, string> => {
-  const headers: Record<string, string> = {
+export const buildLlmHeaders = (config: LlmEndpointConfig): LlmRequestHeaders => {
+  const headers: {
+    'content-type': 'application/json';
+    authorization?: string;
+    'x-api-key'?: string;
+    'anthropic-version'?: string;
+  } = {
     'content-type': 'application/json',
   };
 
   if (config.authMode === 'bearer' && config.apiKey) {
-    headers['authorization'] = `Bearer ${config.apiKey.trim()}`;
+    headers.authorization = `Bearer ${config.apiKey.trim()}`;
   } else if (config.authMode === 'api-key' && config.apiKey) {
     headers['x-api-key'] = config.apiKey.trim();
     if (config.apiStyle === 'anthropic-messages') {
@@ -18,7 +33,7 @@ export const buildLlmHeaders = (config: LlmEndpointConfig): Record<string, strin
   return headers;
 };
 
-const toOpenAiTool = (tool: LlmToolDefinition): Record<string, unknown> => ({
+const toOpenAiTool = (tool: LlmToolDefinition): NonNullable<OpenAiChatRequestBody['tools']>[number] => ({
   type: 'function',
   function: {
     name: tool.name,
@@ -27,7 +42,7 @@ const toOpenAiTool = (tool: LlmToolDefinition): Record<string, unknown> => ({
   },
 });
 
-const toAnthropicTool = (tool: LlmToolDefinition): Record<string, unknown> => ({
+const toAnthropicTool = (tool: LlmToolDefinition): NonNullable<AnthropicMessagesRequestBody['tools']>[number] => ({
   name: tool.name,
   description: tool.description,
   input_schema: tool.parameters,
@@ -36,9 +51,9 @@ const toAnthropicTool = (tool: LlmToolDefinition): Record<string, unknown> => ({
 const buildOpenAiChatPayload = (
   model: string,
   req: LlmCompletionRequest,
-): Record<string, unknown> => {
+): OpenAiChatRequestBody => {
   const messages = req.prompt !== undefined
-    ? [{ role: 'user', content: req.suffix !== undefined ? `${req.prompt}<FIM_SUFFIX>${req.suffix}` : req.prompt }]
+    ? [{ role: 'user' as const, content: req.suffix !== undefined ? `${req.prompt}<FIM_SUFFIX>${req.suffix}` : req.prompt }]
     : req.messages.map((m) => ({
         role: m.role,
         content: m.content,
@@ -72,13 +87,13 @@ const buildOpenAiChatPayload = (
 const buildOpenAiResponsesPayload = (
   model: string,
   req: LlmCompletionRequest,
-): Record<string, unknown> => ({
+): OpenAiResponsesRequestBody => ({
   model,
   input: req.prompt ?? req.messages.map((m) => ({ role: m.role, content: m.content })),
   ...(req.tools && req.tools.length > 0
     ? {
         tools: req.tools.map((t) => ({
-          type: 'function',
+          type: 'function' as const,
           name: t.name,
           description: t.description,
           parameters: t.parameters,
@@ -93,12 +108,15 @@ const buildOpenAiResponsesPayload = (
 const buildAnthropicPayload = (
   model: string,
   req: LlmCompletionRequest,
-): Record<string, unknown> => {
+): AnthropicMessagesRequestBody => {
   const systemMsg = req.messages.find((m) => m.role === 'system')?.content;
   const nonSystem = req.messages.filter((m) => m.role !== 'system');
   const messages = nonSystem.length > 0
-    ? nonSystem.map((m) => ({ role: m.role === 'tool' ? 'user' : m.role, content: m.content }))
-    : [{ role: 'user', content: req.prompt ?? '' }];
+    ? nonSystem.map((m) => ({
+        role: m.role === 'assistant' ? ('assistant' as const) : ('user' as const),
+        content: m.content,
+      }))
+    : [{ role: 'user' as const, content: req.prompt ?? '' }];
 
   return {
     model,
@@ -111,7 +129,7 @@ const buildAnthropicPayload = (
 };
 
 const PAYLOAD_BUILDERS: Readonly<
-  Record<LlmApiStyle, (model: string, req: LlmCompletionRequest) => Record<string, unknown>>
+  Record<LlmApiStyle, (model: string, req: LlmCompletionRequest) => LlmGatewayRequestBody>
 > = Object.freeze({
   'openai-chat': buildOpenAiChatPayload,
   'openai-responses': buildOpenAiResponsesPayload,
@@ -123,4 +141,4 @@ export const buildLlmRequestBody = (
   config: LlmEndpointConfig,
   model: string,
   req: LlmCompletionRequest,
-): Record<string, unknown> => PAYLOAD_BUILDERS[config.apiStyle](model, req);
+): LlmGatewayRequestBody => PAYLOAD_BUILDERS[config.apiStyle](model, req);

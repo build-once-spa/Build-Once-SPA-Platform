@@ -18,6 +18,16 @@ export type HarnessConfigActor = 'agent' | 'user';
 /** Dot-separated JSON path for a harness configuration setting (e.g. `ui.verbosity`). */
 export type HarnessSettingPath = string;
 
+/** Mutable plain JSON configuration object keyed by setting property names. */
+export interface JsonConfigObject {
+  [key: string]: unknown;
+}
+
+/** Readonly plain JSON configuration object keyed by setting property names. */
+export interface ReadonlyJsonConfigObject {
+  readonly [key: string]: unknown;
+}
+
 /** Declarative descriptor defining a harness config file, protected paths, skills dir, and verbosity key. */
 export interface HarnessDescriptor {
   readonly id: HarnessId | (string & {});

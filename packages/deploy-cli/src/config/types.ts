@@ -100,6 +100,9 @@ export interface ResolveReleaseChannelOptions {
   readonly allowedChannels?: readonly string[];
 }
 
+/** Readonly provenance map returned by `mergeOverlayLayers`. */
+export interface ReadonlyOverlaySourceMap { readonly [key: string]: OverlayLayerSource; }
+
 /** Deterministic result of merging `base -> channel -> env` overlays. */
 export interface ResolvedReleaseChannel {
   readonly schemaVersion: '1.0';
@@ -107,7 +110,7 @@ export interface ResolvedReleaseChannel {
   readonly environment: string;
   readonly precedence: readonly ['base', 'channel', 'env'];
   readonly config: OverlayRecord;
-  readonly sources: Readonly<Record<string, OverlayLayerSource>>;
+  readonly sources: ReadonlyOverlaySourceMap;
 }
 
 /** Deterministic per-channel manifest artifact with lockfile fingerprint and canonical JSON. */

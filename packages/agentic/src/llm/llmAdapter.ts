@@ -58,9 +58,13 @@ export const createLlmAdapter = (
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
+      const headers: Record<string, string> = {};
+      for (const [key, value] of Object.entries(buildLlmHeaders(config))) {
+        if (typeof value === 'string') headers[key] = value;
+      }
       const response = await fetchImpl(url, {
         method: 'POST',
-        headers: buildLlmHeaders(config),
+        headers,
         body: JSON.stringify(buildLlmRequestBody(config, model, request)),
         signal: controller.signal,
       });

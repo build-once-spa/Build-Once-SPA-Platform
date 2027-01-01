@@ -7,6 +7,7 @@ import {
   readDotPath,
   writeDotPath,
 } from '../jsonDotPath.ts';
+import type { JsonConfigObject } from '../types.ts';
 
 describe('harnessConfig/jsonDotPath (#442)', () => {
   it('validates dot paths and rejects prototype-pollution segments', () => {
@@ -23,7 +24,7 @@ describe('harnessConfig/jsonDotPath (#442)', () => {
     assert.equal(isPlainJsonRecord([]), false);
     assert.equal(isPlainJsonRecord(null), false);
 
-    const original: Record<string, unknown> = {
+    const original: JsonConfigObject = {
       theme: 'dark',
       ui: { sidebar: true, nested: {} },
       tags: ['a', 'b'],
@@ -32,6 +33,7 @@ describe('harnessConfig/jsonDotPath (#442)', () => {
     assert.equal(readDotPath(original, 'ui.sidebar'), true);
     assert.equal(readDotPath(original, 'ui.verbosity'), undefined);
     assert.equal(readDotPath(original, 'toString'), undefined);
+    assert.equal(readDotPath(null, 'ui.sidebar'), undefined);
 
     const updated = writeDotPath(original, 'ui.verbosity', 'high');
     assert.equal(readDotPath(updated, 'ui.verbosity'), 'high');
@@ -42,7 +44,7 @@ describe('harnessConfig/jsonDotPath (#442)', () => {
     const fromScratch = writeDotPath({ existing: 'str' }, 'existing.deep', 42);
     assert.equal(readDotPath(fromScratch, 'existing.deep'), 42);
 
-    const pollutedInput: Record<string, unknown> = { safe: 1 };
+    const pollutedInput: JsonConfigObject = { safe: 1 };
     Object.defineProperty(pollutedInput, 'constructor', { value: { evil: true }, enumerable: true });
     assert.deepEqual(flattenConfigKeys(updated), ['tags', 'theme', 'ui.nested', 'ui.sidebar', 'ui.verbosity']);
     assert.deepEqual(flattenConfigKeys(pollutedInput), ['safe']);
