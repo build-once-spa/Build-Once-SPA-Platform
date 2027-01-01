@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/deploy-cli",
-  "version": "0.7.14",
+  "version": "0.7.15",
   "description": "CI-agnostic CLI and programmatic API for build-once SPA manifest stamping, split-cache S3/CloudFront deployment planning, live post-deploy verification, and delegated governance commands.",
   "type": "module",
   "sideEffects": false,
@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "@build-once-spa/contracts": "^0.6.0",
-    "@build-once-spa/governance": "^0.52.0",
+    "@build-once-spa/governance": "^0.53.0",
     "@build-once-spa/k8s-paas": "^0.3.0"
   },
   "peerDependencies": {
