@@ -9,32 +9,42 @@ import type {
   HarnessLoadMatrixReport,
 } from '#agentic/evals/types';
 import { formatEvalText, loadRegisteredRuleIds, parseEvalCliFlags } from '../helpers/evalHelpers.ts';
+import {
+  CLI_FILTER_SCOPES,
+  CLI_RESPONSE_TYPES,
+  createCliError,
+  createCliOk,
+  createCliUsageError,
+} from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 
-const VALID_SUBCOMMANDS = new Set(['load-matrix', 'compliance', 'all']);
+const EVAL_SUBCOMMANDS = Object.freeze({
+  LOAD_MATRIX: 'load-matrix',
+  COMPLIANCE: 'compliance',
+  ALL: CLI_FILTER_SCOPES.ALL,
+} as const);
 
-const usageErr = (message: string): AgenticCliResponse => ({
-  statusCode: 400,
-  ok: false,
-  exitCode: 2,
-  body: { code: 400, type: 'USAGE_ERROR', message },
-});
+type EvalSubcommand = (typeof EVAL_SUBCOMMANDS)[keyof typeof EVAL_SUBCOMMANDS];
+
+const isEvalSubcommand = (value: unknown): value is EvalSubcommand => {
+  return typeof value === 'string' && Object.values(EVAL_SUBCOMMANDS).some((sub) => sub === value);
+};
 
 /** Handles `build-once-agentic eval [load-matrix|compliance|all] [flags]`. */
 export const handleAgenticEval = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const rawSub = event.args?.[0];
-  if (rawSub !== undefined && !VALID_SUBCOMMANDS.has(rawSub)) {
-    return usageErr('Usage: build-once-agentic eval [load-matrix|compliance|all] [--home <dir>] [--workspace <dir>] [--transcript <file>] [--compact] [--json]');
+  if (rawSub !== undefined && !isEvalSubcommand(rawSub)) {
+    return createCliUsageError('Usage: build-once-agentic eval [load-matrix|compliance|all] [--home <dir>] [--workspace <dir>] [--transcript <file>] [--compact] [--json]');
   }
 
   try {
     const parsed = parseEvalCliFlags(event.flags);
-    const mode = rawSub ?? (parsed.transcriptFlag ? 'compliance' : 'load-matrix');
-    const runLoadMatrix = mode === 'load-matrix' || mode === 'all';
-    const runCompliance = mode === 'compliance' || mode === 'all';
+    const mode = rawSub ?? (parsed.transcriptFlag ? EVAL_SUBCOMMANDS.COMPLIANCE : EVAL_SUBCOMMANDS.LOAD_MATRIX);
+    const runLoadMatrix = mode === EVAL_SUBCOMMANDS.LOAD_MATRIX || mode === EVAL_SUBCOMMANDS.ALL;
+    const runCompliance = mode === EVAL_SUBCOMMANDS.COMPLIANCE || mode === EVAL_SUBCOMMANDS.ALL;
 
     if (runCompliance && !parsed.transcriptFlag) {
-      return usageErr('Missing --transcript <file> for compliance evaluation.');
+      return createCliUsageError('Missing --transcript <file> for compliance evaluation.');
     }
 
     let loadMatrix: HarnessLoadMatrixReport | undefined;
@@ -52,7 +62,7 @@ export const handleAgenticEval = async (event: AgenticCliEvent): Promise<Agentic
     let compliance: { readonly results: readonly ComplianceEvalResult[]; readonly summary: ComplianceEvalSummary } | undefined;
     if (runCompliance && parsed.transcriptFlag) {
       const transcriptPath = path.resolve(event.cwd, parsed.transcriptFlag);
-      if (!fs.existsSync(transcriptPath)) return usageErr(`Transcript file not found: ${transcriptPath}`);
+      if (!fs.existsSync(transcriptPath)) return createCliUsageError(`Transcript file not found: ${transcriptPath}`);
 
       const registeredRuleIds = loadRegisteredRuleIds(event.cwd, event.flags);
       compliance = evaluateTranscriptJsonl(fs.readFileSync(transcriptPath, 'utf8'), {
@@ -65,20 +75,19 @@ export const handleAgenticEval = async (event: AgenticCliEvent): Promise<Agentic
 
     const ok = (loadMatrix?.ok ?? true) && (compliance?.summary.meetsThreshold ?? true);
     const rawText = parsed.json ? undefined : formatEvalText(loadMatrix, compliance, parsed.compact);
+    const data = { mode, ...(loadMatrix === undefined ? {} : { loadMatrix }), ...(compliance === undefined ? {} : { compliance }) };
 
-    return {
-      statusCode: ok ? 200 : 422,
-      ok,
-      exitCode: ok ? 0 : 1,
-      ...(rawText === undefined ? {} : { rawText }),
-      body: {
-        code: ok ? 200 : 422,
-        type: ok ? 'OK' : 'EVAL_FAILED',
-        message: ok ? 'Evaluation passed' : 'Evaluation failed',
-        data: { mode, ...(loadMatrix === undefined ? {} : { loadMatrix }), ...(compliance === undefined ? {} : { compliance }) },
-      },
-    };
+    if (!ok) {
+      return createCliError(CLI_RESPONSE_TYPES.EVAL_FAILED, 'Evaluation failed', {
+        statusCode: 422,
+        exitCode: 1,
+        ...(rawText === undefined ? {} : { rawText }),
+        data,
+      });
+    }
+
+    return createCliOk('Evaluation passed', data, { exitCode: 0, ...(rawText === undefined ? {} : { rawText }) });
   } catch (err: unknown) {
-    return usageErr(err instanceof Error ? err.message : String(err));
+    return createCliUsageError(err instanceof Error ? err.message : String(err));
   }
 };

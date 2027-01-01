@@ -2,6 +2,12 @@ import { appendSessionTelemetry } from '#agentic/observability/telemetryLedger';
 import { normalizeTelemetryCostClass } from '#agentic/observability/telemetryValidator';
 import type { TelemetryGateStatus, TelemetryTokenEvidence } from '#agentic/observability/types';
 import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '#agentic/profiles/constants';
+import {
+  CLI_RESPONSE_TYPES,
+  createCliError,
+  createCliOk,
+  createCliUsageError,
+} from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -49,43 +55,26 @@ export const handleObserveRecordSubcommand = (
   const costClassRaw = getFlag(event.flags, 'cost-class');
 
   if (!repo || !taskClass || !toolId || !modelId || !costClassRaw) {
-    return {
-      statusCode: 400,
-      ok: false,
-      exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: 'Missing required flags: --repo, --task-class, --tool, --model, --cost-class.' },
-    };
+    return createCliUsageError('Missing required flags: --repo, --task-class, --tool, --model, --cost-class.');
   }
 
   if (!isAgenticTaskClass(taskClass)) {
-    return {
-      statusCode: 400,
-      ok: false,
-      exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: `Invalid --task-class "${taskClass}". Expected: ${CANONICAL_TASK_CLASSES.join(', ')}.` },
-    };
+    return createCliUsageError(`Invalid --task-class "${taskClass}". Expected: ${CANONICAL_TASK_CLASSES.join(', ')}.`);
   }
 
   const costClass = normalizeTelemetryCostClass(costClassRaw);
   if (!costClass) {
-    return {
+    return createCliError(CLI_RESPONSE_TYPES.INVALID_TELEMETRY_FIELD, `Invalid costClass "${costClassRaw}". Expected C0..C3.`, {
       statusCode: 422,
-      ok: false,
       exitCode: 1,
-      body: { code: 422, type: 'INVALID_TELEMETRY_FIELD', message: `Invalid costClass "${costClassRaw}". Expected C0..C3.` },
-    };
+    });
   }
 
   const tokenEvidenceRaw = getFlag(event.flags, 'token-evidence');
   const tokenEvidence: TelemetryTokenEvidence | undefined =
     tokenEvidenceRaw === 'measured' || tokenEvidenceRaw === 'estimated' ? tokenEvidenceRaw : undefined;
   if (tokenEvidenceRaw && !tokenEvidence) {
-    return {
-      statusCode: 400,
-      ok: false,
-      exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: 'Invalid --token-evidence (expected measured|estimated).' },
-    };
+    return createCliUsageError('Invalid --token-evidence (expected measured|estimated).');
   }
 
   const sessionId = getFlag(event.flags, 'session-id');
@@ -118,5 +107,5 @@ export const handleObserveRecordSubcommand = (
   );
 
   const rawText = json ? undefined : `Recorded session ${result.record.sessionId} (${result.record.costClass}) -> ${result.ledgerPath}`;
-  return { statusCode: 200, ok: true, ...(rawText === undefined ? {} : { rawText }), body: { code: 200, type: 'OK', message: 'Session recorded', data: result } };
+  return createCliOk('Session recorded', result, rawText === undefined ? {} : { rawText });
 };
