@@ -81,6 +81,8 @@ const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
   ['RFC-001-EXHAUSTIVE-TYPED-REGISTRIES', 'exhaustive-typed-registries'],
   ['RFC-001-TOTAL-COUPLED-REGISTRIES', 'total-coupled-registries'],
   ['RFC-001-MAXIMAL-UNIVERSAL-PORT-KERNEL', 'maximal-universal-port-kernel'],
+  ['[no-inline-ui-copy]', 'no-inline-ui-copy'],
+  ['[no-repeated-config-defaults]', 'no-repeated-config-defaults'],
   [ORPHAN_DEFERRED_RULE_ID, ORPHAN_DEFERRED_AST_RULE_KEY],
 ];
 

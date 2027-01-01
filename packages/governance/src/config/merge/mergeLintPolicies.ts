@@ -2,6 +2,7 @@ import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts'; import type { LintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
 import type { LintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts'; import type { LintUxFloorConfig } from '#lint/uxFloor/types.ts'; import type { LintOrphanDeferredConfig } from '#lint/orphanDeferred/types.ts';
 import type { LintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts'; import type { LintClosedWorldEnumsConfig } from '#lint/closedWorldEnums/types.ts'; import type { LintPortKernelConfig } from '#lint/portKernel/types.ts';
+import type { LintInlineUiCopyConfig } from '#lint/uiCopy/types.ts'; import type { LintConfigDefaultsConfig } from '#lint/configDefaults/types.ts';
 import type { LintFunctionsConfig, LintPlacementConfig, LintPlacementPackageMetadata, LintSiblingPathsConfig, LintStrictHygieneConfig } from '../types/lintPolicy.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 
@@ -137,3 +138,9 @@ export const mergeProdBundlePurityConfig = (base: ResolvedGovernanceConfig['lint
 /** Merges `orphanDeferred` AST/graph guard overrides (`warn` default, `enforce` ratchet). */
 export const mergeOrphanDeferredConfig = (base: ResolvedGovernanceConfig['lint']['orphanDeferred'], override?: LintOrphanDeferredConfig): ResolvedGovernanceConfig['lint']['orphanDeferred'] =>
   override ? { mode: override.mode ?? base.mode, deferredDirNames: override.deferredDirNames ?? base.deferredDirNames, deferredSubpathPrefixes: override.deferredSubpathPrefixes ?? base.deferredSubpathPrefixes, flagGenericDeferredBucket: override.flagGenericDeferredBucket ?? base.flagGenericDeferredBucket, allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles) } : base;
+
+/** Merges `inlineUiCopy` and `configDefaults` overrides (`warn` default, `error` ratchet). */
+export const mergeInlineUiCopyConfig = (base: ResolvedGovernanceConfig['lint']['inlineUiCopy'], override?: LintInlineUiCopyConfig): ResolvedGovernanceConfig['lint']['inlineUiCopy'] =>
+  override ? { mode: override.mode ?? base.mode, allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles) } : base;
+export const mergeConfigDefaultsConfig = (base: ResolvedGovernanceConfig['lint']['configDefaults'], override?: LintConfigDefaultsConfig): ResolvedGovernanceConfig['lint']['configDefaults'] =>
+  override ? { mode: override.mode ?? base.mode, allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles) } : base;
