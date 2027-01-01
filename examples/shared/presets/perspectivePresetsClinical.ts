@@ -1,10 +1,11 @@
 import type { RolePerspectiveTab } from '../layout-dogfood/index.ts';
+import { resolveRolePerspectiveLabel } from './presetsCopy.ts';
 
 /** Domain-tailored 6-role deep-dive perspectives for the Regulated Clinical & HIPAA ABAC Portal. */
 export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   {
     id: 'designer',
-    label: 'Product Designer',
+    label: resolveRolePerspectiveLabel('designer'),
     focusTag: 'Cold-Start UX · RFC-005 §2.5',
     headline: 'Calm, Audit-Ready Clinical Ergonomics Across Desktop, Tablet & Mobile',
     bullets: [
@@ -21,7 +22,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'staff',
-    label: 'Staff Engineer',
+    label: resolveRolePerspectiveLabel('staff'),
     focusTag: 'Zero-Rebuild SHA · Row-Prefix ABAC',
     headline: 'Cryptographic Build-Once Parity Paired with Engine-Level Tenant Isolation',
     bullets: [
@@ -38,7 +39,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'em-pm',
-    label: 'EM / PM',
+    label: resolveRolePerspectiveLabel('em-pm'),
     focusTag: 'Release Velocity · Audit Evidence',
     headline: 'Eliminate Shared Staging Collisions & Manual HIPAA Release Paperwork',
     bullets: [
@@ -55,7 +56,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'cto',
-    label: 'CTO',
+    label: resolveRolePerspectiveLabel('cto'),
     focusTag: 'Private Cloud Residency · Unit Economics',
     headline: '100% In-Account HIPAA Residency at $0–$1.50/mo Instead of $30K–$54K/yr PaaS',
     bullets: [
@@ -72,7 +73,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'founder-ceo',
-    label: 'Founder / CEO',
+    label: resolveRolePerspectiveLabel('founder-ceo'),
     focusTag: 'Enterprise Deals · Runway Preservation',
     headline: 'Pass Hospital Security Questionnaires on Day 1 Without Burning Seed Runway',
     bullets: [
@@ -89,7 +90,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'academic-researcher',
-    label: 'Academic / CS Researcher',
+    label: resolveRolePerspectiveLabel('academic-researcher'),
     focusTag: 'Formal Invariants · Monotone Lattices',
     headline: 'Executable Formal Contracts: ABAC Predicates, SHA Provenance & Monotone Rule Lattices',
     bullets: [

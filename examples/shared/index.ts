@@ -1,9 +1,4 @@
-export {
-  DEFAULT_ARCHITECT_SITE_URL,
-  DEFAULT_PLATFORM_REPO_SLUG,
-  DEFAULT_PLATFORM_REPO_URL,
-  DEFAULT_SECURITY_PLANE_REPO_URL,
-} from './config/defaults.ts';
+export * from './config/index.ts';
 export {
   hasCoarsePointer,
   matchesMediaQuery,
@@ -101,12 +96,7 @@ export {
   renderHeroLensStrip,
   resolveInitialDemoLens,
 } from './persona-lens/index.ts';
-export {
-  BIO_PERSPECTIVES,
-  CLINICAL_PERSPECTIVES,
-  DEFENSE_PERSPECTIVES,
-  FINANCE_PERSPECTIVES,
-} from './presets/index.ts';
+export * from './presets/index.ts';
 export {
   bindInPageSectionNav,
   type InPageNavAnchorLike,

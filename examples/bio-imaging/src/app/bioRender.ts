@@ -6,6 +6,7 @@ import {
   renderDemoGlossaryPanel,
   renderDemoThemeToggleButton,
   renderDogfoodTriggerButton,
+  resolveShellNavLabel,
   renderGuidedTourBar,
   renderLayoutDogfoodDrawer,
   renderRolePerspectiveSection,
@@ -57,7 +58,7 @@ const BIO_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
 
 const renderTopbar = (dogfoodOpen: boolean): string => {
   return `
-    <a class="skip-link" href="#top">Skip to main content</a>
+    <a class="skip-link" href="#top">${resolveShellNavLabel('shell.skipToMain')}</a>
     <nav class="topbar" aria-label="Primary Bio-Imaging Navigation">
       <div class="topbar-inner">
         <a class="brand" href="#top">
@@ -77,15 +78,15 @@ const renderTopbar = (dogfoodOpen: boolean): string => {
           <span class="pill">Zero Three.js · 4.00×</span>
           ${renderDemoThemeToggleButton()}
           ${renderDogfoodTriggerButton(dogfoodOpen)}
-          <button type="button" class="nav-toggle" id="btn-mobile-nav" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Open navigation menu">${BIO_ICONS['menu']}</button>
+          <button type="button" class="nav-toggle" id="btn-mobile-nav" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="${resolveShellNavLabel('shell.openMenuAria')}">${BIO_ICONS['menu']}</button>
         </div>
       </div>
     </nav>
     <div id="mobile-nav-backdrop" class="drawer-backdrop" hidden></div>
     <aside id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Bio Workbench Navigation" hidden>
       <div class="drawer-head">
-        <strong>Navigation</strong>
-        <button type="button" id="btn-close-drawer" aria-label="Close navigation menu">${BIO_ICONS['close']}</button>
+        <strong>${resolveShellNavLabel('shell.drawerTitle')}</strong>
+        <button type="button" id="btn-close-drawer" aria-label="${resolveShellNavLabel('shell.closeMenuAria')}">${BIO_ICONS['close']}</button>
       </div>
       <nav class="drawer-nav" aria-label="Mobile Bio Workbench Navigation">
         <a href="#medical-slice">16-Bit Medical Slice Viewer</a>
