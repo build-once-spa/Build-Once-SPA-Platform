@@ -1,5 +1,16 @@
 # @build-once-spa/governance
 
+## 0.46.0
+
+### Minor Changes
+
+- 395ba2b: Add 1-line closed-world enum guard and parser helpers (`@build-once-spa/contracts`), extend `checkStrictTsConfig` to block strict flag downgrades in `tsconfig.test.json` and workspace tsconfigs, fail closed on unjustified `allowedCastFiles`/`allowedDirs` additions and omitted `--base` with `--body-file` in `check-changeset`, and enable `exactOptionalPropertyTypes` across `tsconfig.test.json` and `@build-once-spa/cdk-spa-preview`.
+
+### Patch Changes
+
+- Updated dependencies [395ba2b]
+  - @build-once-spa/contracts@0.5.0
+
 ## 0.45.0
 
 ### Minor Changes
