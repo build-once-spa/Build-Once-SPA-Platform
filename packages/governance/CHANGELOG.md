@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.54.0
+
+### Minor Changes
+
+- 839f265: Always surface `examplesRef` alongside `fixSuggestion` in `context rule resolve`, compiled base-context modules, `rfc-score` findings and formatters, and `lint` remediation hints.
+
 ## 0.53.1
 
 ### Patch Changes
