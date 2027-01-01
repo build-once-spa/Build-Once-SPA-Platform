@@ -1,3 +1,4 @@
+import { RULE_SEVERITY } from '#config/ruleModeEnums.ts';
 import { hasSubstantiveMarker, isSubstantive, meaningfulWords } from './artifactText.ts';
 import type { HandoffGateFinding } from './artifactText.ts';
 import {
@@ -21,27 +22,27 @@ const FILLER = /\b(?:tbd|todo|placeholder|lorem ipsum|fill (?:in|me))\b/i;
 const validateQueueItems = (items: readonly QueueItem[], findings: HandoffGateFinding[]): string[] => {
   const targets: string[] = [];
   if (items.length < 2) {
-    findings.push({ code: 'merge-queue-targets-insufficient', severity: 'error', message: `Merge queue needs at least 2 numbered linked targets (found ${items.length}).` });
+    findings.push({ code: 'merge-queue-targets-insufficient', severity: RULE_SEVERITY.ERROR, message: `Merge queue needs at least 2 numbered linked targets (found ${items.length}).` });
     return targets;
   }
 
   const expected = items.map((_, index) => index + 1);
   if (items.some((item, index) => item.order !== expected[index])) {
-    findings.push({ code: 'merge-queue-order-invalid', severity: 'error', message: 'Merge queue numbered items must be contiguous starting at 1 in executable order.' });
+    findings.push({ code: 'merge-queue-order-invalid', severity: RULE_SEVERITY.ERROR, message: 'Merge queue numbered items must be contiguous starting at 1 in executable order.' });
   }
 
   for (const item of items) {
     if (item.linkedTarget === undefined) {
-      findings.push({ code: 'merge-queue-target-unlinked', severity: 'error', message: `Queue item ${item.order} has no linked PR/issue URL.` });
+      findings.push({ code: 'merge-queue-target-unlinked', severity: RULE_SEVERITY.ERROR, message: `Queue item ${item.order} has no linked PR/issue URL.` });
       continue;
     }
     targets.push(item.linkedTarget);
 
     if (!isSubstantive(item.text, 6)) {
-      findings.push({ code: 'merge-queue-filler-detected', severity: 'error', message: `Queue item ${item.order} is too thin or placeholder-only to execute.` });
+      findings.push({ code: 'merge-queue-filler-detected', severity: RULE_SEVERITY.ERROR, message: `Queue item ${item.order} is too thin or placeholder-only to execute.` });
     }
     if (!RATIONALE.test(item.text)) {
-      findings.push({ code: 'merge-queue-rationale-missing', severity: 'error', message: `Queue item ${item.order} is missing a dependency rationale.` });
+      findings.push({ code: 'merge-queue-rationale-missing', severity: RULE_SEVERITY.ERROR, message: `Queue item ${item.order} is missing a dependency rationale.` });
     }
   }
 
@@ -59,7 +60,7 @@ const validateExemptionRationale = (markdown: string): readonly HandoffGateFindi
 
   return [{
     code: 'merge-queue-exemption-rationale-missing',
-    severity: 'error',
+    severity: RULE_SEVERITY.ERROR,
     message: 'Explicit "no ordered merge queue required" exemption needs a concrete rationale (>=3 meaningful words); technical independence alone does not exempt a multi-PR batch with overlapping files, shared cross-repo ticket closure, batched approvals, or post-merge tails.',
   }];
 };
@@ -74,7 +75,7 @@ export const evaluateMergeQueue = (markdown: string): MergeQueueEvaluation => {
   const block = extractQueueBlock(markdown);
   if (block === null) {
     return {
-      findings: [{ code: 'merge-queue-missing', severity: 'error', message: 'No "Merge Queue" section found; for multi-target/dependent handoffs persist a numbered linked queue before reporting ready (or state "no ordered merge queue required").' }],
+      findings: [{ code: 'merge-queue-missing', severity: RULE_SEVERITY.ERROR, message: 'No "Merge Queue" section found; for multi-target/dependent handoffs persist a numbered linked queue before reporting ready (or state "no ordered merge queue required").' }],
       kind: 'merge-queue',
       targets: [],
     };
@@ -86,7 +87,7 @@ export const evaluateMergeQueue = (markdown: string): MergeQueueEvaluation => {
   const targets = validateQueueItems(items, findings);
 
   if (FILLER.test(text) || meaningfulWords(text).length < 35) {
-    findings.push({ code: 'merge-queue-filler-detected', severity: 'error', message: 'Merge queue block contains placeholder filler or too little executable detail.' });
+    findings.push({ code: 'merge-queue-filler-detected', severity: RULE_SEVERITY.ERROR, message: 'Merge queue block contains placeholder filler or too little executable detail.' });
   }
 
   const requiredMarkers: readonly { readonly code: string; readonly label: string; readonly marker: RegExp }[] = [
@@ -96,14 +97,14 @@ export const evaluateMergeQueue = (markdown: string): MergeQueueEvaluation => {
   ];
   for (const requirement of requiredMarkers) {
     if (!hasSubstantiveMarker(text, requirement.marker)) {
-      findings.push({ code: requirement.code, severity: 'error', message: `Merge queue is missing substantive ${requirement.label}.` });
+      findings.push({ code: requirement.code, severity: RULE_SEVERITY.ERROR, message: `Merge queue is missing substantive ${requirement.label}.` });
     }
   }
 
   const hasPlanOnly = hasSubstantiveMarker(text, /\bplan[ -]only\b/i);
   const hasApprovalReminder = hasSubstantiveMarker(text, /\b(?:fresh\b[^.\n]{0,60}\bapproval|zone 1|explicit (?:human )?approval|per-action human approval)\b/i);
   if (!hasPlanOnly || !hasApprovalReminder) {
-    findings.push({ code: 'merge-queue-plan-only-reminder-missing', severity: 'error', message: 'Merge queue must state it is plan-only and every Zone 1 action still requires fresh per-action human approval.' });
+    findings.push({ code: 'merge-queue-plan-only-reminder-missing', severity: RULE_SEVERITY.ERROR, message: 'Merge queue must state it is plan-only and every Zone 1 action still requires fresh per-action human approval.' });
   }
 
   return { findings, kind: 'merge-queue', targets };

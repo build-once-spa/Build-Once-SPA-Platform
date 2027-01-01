@@ -5,6 +5,7 @@ import { detectDependencyCycles } from '../rfcCycleCheck.ts';
 import { validateProductSpecContract } from '../rfcProductSpecCheck.ts';
 import { matchesGlobPatterns } from '../rfcRuleEvaluator.ts';
 import { formatRfcScoreMarkdown, formatRfcScoreSarif } from './rfcScoreFormatters.ts';
+import { RFC_RULE_TIER } from './rfcRuleTierEnums.ts';
 import type { RfcBreakdownEntry, RfcRuleSpec, RfcScoreFinding, RfcScoreOptions, RfcScoreReport } from '../types/score.ts';
 
 const RFC005_DOC_URL = DEFAULT_RFC_DOC_URLS.rfc005ProductSpec;
@@ -50,8 +51,8 @@ export const buildRfcBreakdown = (
     return {
       rfc,
       rulesEvaluated: rfcRules.length,
-      mustFindings: rfcFindings.filter((f) => f.tier === 'MUST').length,
-      shouldFindings: rfcFindings.filter((f) => f.tier !== 'MUST').length,
+      mustFindings: rfcFindings.filter((f) => f.tier === RFC_RULE_TIER.MUST).length,
+      shouldFindings: rfcFindings.filter((f) => f.tier !== RFC_RULE_TIER.MUST).length,
       penalty: computeDeterministicPenalty(rfcFindings, ruleMap),
     };
   });
@@ -71,7 +72,7 @@ export const evaluateGraphCycleFindings = (
 
   return detectDependencyCycles(options.rootDir, options.skipDirs).map((cycle) => ({
     ruleId: graphRule.id, rfc: graphRule.rfc, section: graphRule.section, tier: graphRule.tier,
-    engine: 'graph', blocking: !warnOnly && graphRule.tier === 'MUST', file: cycle.file, line: 1,
+    engine: 'graph', blocking: !warnOnly && graphRule.tier === RFC_RULE_TIER.MUST, file: cycle.file, line: 1,
     message: `Circular ${cycle.scope} dependency detected: ${cycle.cycle.join(' -> ')}`,
     why: graphRule.why, fixSuggestion: graphRule.fixSuggestion, docUrl: graphRule.docUrl, penalty: graphRule.weight,
   }));
@@ -87,7 +88,7 @@ export const evaluateProductSpecFindings = (
   if (result.skipped || result.ok) return [];
 
   return result.violations.map((v) => ({
-    ruleId: v.ruleId, rfc: 'RFC-005', section: '§3.1', tier: 'MUST', engine: 'pattern', blocking: !warnOnly,
+    ruleId: v.ruleId, rfc: 'RFC-005', section: '§3.1', tier: RFC_RULE_TIER.MUST, engine: 'pattern', blocking: !warnOnly,
     file: result.specPath, line: 1, message: v.message, penalty: 15, docUrl: RFC005_DOC_URL,
     why: 'Opted-in RFC-005 thin product contracts must stay schema-valid and 1:1 bound to real executable tests.',
     fixSuggestion: 'Fix spec/product-spec.json schemaVersion/invariants and ensure every blocking testFile contains its testTag.',

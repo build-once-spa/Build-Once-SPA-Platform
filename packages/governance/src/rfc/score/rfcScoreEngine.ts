@@ -13,6 +13,7 @@ import {
   parseViolationLocation,
 } from '../rfcRuleEvaluator.ts';
 import { validateRfcRuleLifecycle } from '../rfcRuleLifecycle.ts';
+import { RFC_RULE_TIER } from './rfcRuleTierEnums.ts';
 import type { RfcRuleSpec, RfcScoreFinding, RfcScoreOptions, RfcScoreReport, RfcScoreStatus } from '../types/score.ts';
 import { runRfcAiAdvisory } from './rfcAiAdvisory.ts';
 import { attachExampleRemediations } from './rfcExamplesRemediation.ts';
@@ -66,7 +67,7 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
 
       findings.push({
         ruleId: rule.id, rfc: rule.rfc, section: rule.section, tier: rule.tier, engine: 'ast',
-        blocking: !warnOnly && rule.tier === 'MUST', file: loc.file, line: loc.line,
+        blocking: !warnOnly && rule.tier === RFC_RULE_TIER.MUST, file: loc.file, line: loc.line,
         message: loc.message, why: rule.why, fixSuggestion: rule.fixSuggestion, docUrl: rule.docUrl, penalty: rule.weight,
       });
     }
@@ -108,8 +109,8 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
   const totalPenalty = computeDeterministicPenalty(enrichedFindings, rulesById);
   const score = Math.max(0, 100 - totalPenalty);
 
-  const mustFindings = enrichedFindings.filter((f) => f.tier === 'MUST' && f.engine !== 'semantic').length;
-  const shouldFindings = enrichedFindings.filter((f) => f.tier !== 'MUST' && f.engine !== 'semantic').length;
+  const mustFindings = enrichedFindings.filter((f) => f.tier === RFC_RULE_TIER.MUST && f.engine !== 'semantic').length;
+  const shouldFindings = enrichedFindings.filter((f) => f.tier !== RFC_RULE_TIER.MUST && f.engine !== 'semantic').length;
   const advisoryFindings = advisory.findings.length;
 
   let status: RfcScoreStatus = 'pass';

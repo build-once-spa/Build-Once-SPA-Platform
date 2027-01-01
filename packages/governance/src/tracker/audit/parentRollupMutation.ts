@@ -3,6 +3,7 @@ import { DELIVERY_LABEL_SPECS, DELIVERY_STATES } from '../delivery/deliveryConst
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
 import type { DeliveryState } from '../types/delivery.ts';
 import type { GitHubTokenProvider, SubIssueNode, TrackerFetchLike } from '../types/tracker.ts';
+import { TRACKER_ISSUE_STATE } from './trackerIssueStateEnums.ts';
 
 /** Deterministic parent Epic rollup state computed from its children. */
 export interface ParentRollupDecision {
@@ -38,7 +39,7 @@ export const renderParentRollupComment = (
       : `### 🔄 Sub-Issue Rollup Progress: **${decision.completedCount}/${decision.totalCount}** Complete · Status: **${decision.boardColumn}**`;
 
   const rows = subIssues.map((sub) => {
-    const box = sub.state === 'CLOSED' ? '[x]' : '[ ]';
+    const box = sub.state === TRACKER_ISSUE_STATE.CLOSED ? '[x]' : '[ ]';
     const badge = resolveCurrentDeliveryState(sub.labels ?? []);
     const suffix = badge ? ` (\`${badge}\`)` : '';
     return `- ${box} ${sub.ref.owner}/${sub.ref.repo}#${sub.ref.number} — ${sub.title}${suffix}`;

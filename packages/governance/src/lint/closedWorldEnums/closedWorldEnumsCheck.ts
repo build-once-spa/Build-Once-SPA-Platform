@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import { checkDuplicatedEnumArrays } from './duplicatedEnumArrayCheck.ts';
 import { checkDuplicatedProtocolLiterals } from './duplicatedProtocolLiteralsCheck.ts';
 import { discoverPackageEnums, resolvePackageRoot } from './enumDiscovery.ts';
@@ -49,7 +50,7 @@ export const checkClosedWorldEnums = (
   config: ResolvedLintClosedWorldEnumsConfig,
   skipDirs: ReadonlySet<string> = DEFAULT_SKIP_DIRS,
 ): ClosedWorldEnumsCheckResult => {
-  if (config.mode === 'off') {
+  if (config.mode === RULE_MODE.OFF) {
     return { warnings: [], violations: [], filesChecked: 0 };
   }
 
@@ -84,7 +85,7 @@ export const checkClosedWorldEnums = (
   hits.push(...checkEnumUsage(ts, parsedFiles, allUnions, allFrozen));
   hits.push(...checkL0LiteralLifting(ts, parsedFiles, allUnions, allFrozen));
 
-  return config.mode === 'warn'
+  return config.mode === RULE_MODE.WARN
     ? { warnings: hits, violations: [], filesChecked: parsedFiles.length }
     : { warnings: [], violations: hits, filesChecked: parsedFiles.length };
 };

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import { checkCssHydrationStability } from './cssStabilityCheck.ts';
 import { checkUnguardedOverlayHydration } from './overlayHydrationCheck.ts';
 import { checkPrematureRouteAttributeFlip } from './routeAttributeCheck.ts';
@@ -39,7 +40,7 @@ export const checkAtomicHydrationAndRouteCommit = (
   config: ResolvedLintAtomicHydrationConfig,
   skipDirs: ReadonlySet<string> = DEFAULT_SKIP_DIRS,
 ): AtomicHydrationCheckResult => {
-  if (config.mode === 'off') {
+  if (config.mode === RULE_MODE.OFF) {
     return { warnings: [], violations: [], filesChecked: 0 };
   }
 
@@ -62,7 +63,7 @@ export const checkAtomicHydrationAndRouteCommit = (
   }
 
   const filesChecked = tsFiles.length + cssFiles.length;
-  return config.mode === 'warn'
+  return config.mode === RULE_MODE.WARN
     ? { warnings: hits, violations: [], filesChecked }
     : { warnings: [], violations: hits, filesChecked };
 };

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import { checkUxFloorCss } from './uxFloorCssCheck.ts';
 import { checkUxFloorTemplates } from './uxFloorTemplateCheck.ts';
 import type { ResolvedLintUxFloorConfig, UxFloorCheckResult } from './types.ts';
@@ -39,7 +40,7 @@ export const checkUxFloorStatic = (
   config: ResolvedLintUxFloorConfig,
   skipDirs: ReadonlySet<string> = DEFAULT_SKIP_DIRS,
 ): UxFloorCheckResult => {
-  if (config.mode === 'off') {
+  if (config.mode === RULE_MODE.OFF) {
     return { warnings: [], violations: [], filesChecked: 0 };
   }
 
@@ -64,7 +65,7 @@ export const checkUxFloorStatic = (
   }
 
   const filesChecked = cssFiles.length + htmlFiles.length + codeFiles.length;
-  return config.mode === 'warn'
+  return config.mode === RULE_MODE.WARN
     ? { warnings: hits, violations: [], filesChecked }
     : { warnings: [], violations: hits, filesChecked };
 };

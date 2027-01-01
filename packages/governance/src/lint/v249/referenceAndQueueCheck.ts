@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { RULE_SEVERITY } from '#config/ruleModeEnums.ts';
 import { evaluateMergeQueue } from '#handoff/mergeQueueRules.ts';
 
 /** Options for `checkClickableReferences`. */
@@ -127,7 +128,7 @@ export const checkExplicitMergeQueueArtifacts = (rootDir: string, options: Expli
     const lineNo = markerIdx >= 0 ? markerIdx + 1 : 1;
 
     for (const finding of evaluateMergeQueue(content).findings) {
-      if (finding.severity === 'error') {
+      if (finding.severity === RULE_SEVERITY.ERROR) {
         hits.push(`${rel}:${lineNo}: ${finding.message} (RFC-004-EXPLICIT-INSTRUCTIONS-AND-MERGE-QUEUES)`);
       }
     }

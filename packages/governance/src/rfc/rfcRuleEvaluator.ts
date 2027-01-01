@@ -5,6 +5,7 @@ import {
   matchesGlobPatterns,
   parseViolationLocation,
 } from './rfcRuleMatcher.ts';
+import { RFC_RULE_TIER } from './score/rfcRuleTierEnums.ts';
 import type { RfcRuleSpec, RfcScoreFinding } from './types/score.ts';
 
 export {
@@ -35,7 +36,7 @@ export const evaluateNonAstRuleOnFile = (
         section: rule.section,
         tier: rule.tier,
         engine: rule.engine,
-        blocking: !warnOnly && rule.tier === 'MUST',
+        blocking: !warnOnly && rule.tier === RFC_RULE_TIER.MUST,
         file: relPath,
         line: rule.threshold + 1,
         message: `${relPath} has ${loc} LOC (exceeds ${rule.threshold} LOC ${rule.tier} limit).`,
@@ -59,7 +60,7 @@ export const evaluateNonAstRuleOnFile = (
         section: rule.section,
         tier: rule.tier,
         engine: rule.engine,
-        blocking: !warnOnly && rule.tier === 'MUST',
+        blocking: !warnOnly && rule.tier === RFC_RULE_TIER.MUST,
         file: relPath,
         line: 1,
         message: `${relPath} has ${words} words (exceeds ${rule.threshold} words ${rule.tier} limit).`,
@@ -87,7 +88,7 @@ export const evaluateNonAstRuleOnFile = (
         section: rule.section,
         tier: rule.tier,
         engine: rule.engine,
-        blocking: !warnOnly && rule.tier === 'MUST',
+        blocking: !warnOnly && rule.tier === RFC_RULE_TIER.MUST,
         file: relPath,
         line: i + 1,
         message: `${rule.title} matched on line ${i + 1}.`,

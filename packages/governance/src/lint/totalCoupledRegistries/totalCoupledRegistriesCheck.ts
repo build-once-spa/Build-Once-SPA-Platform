@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import { checkClosedWorldDispatch } from './closedWorldDispatchCheck.ts';
 import { checkUncoupledPairedRegistries } from './pairedRegistryCheck.ts';
 import { checkSilentFallbackResolvers } from './silentFallbackCheck.ts';
@@ -37,7 +38,7 @@ export const checkTotalCoupledRegistries = (
   config: ResolvedLintTotalCoupledRegistriesConfig,
   skipDirs: ReadonlySet<string> = DEFAULT_SKIP_DIRS,
 ): TotalCoupledRegistriesCheckResult => {
-  if (config.mode === 'off') {
+  if (config.mode === RULE_MODE.OFF) {
     return { warnings: [], violations: [], filesChecked: 0 };
   }
 
@@ -53,7 +54,7 @@ export const checkTotalCoupledRegistries = (
     hits.push(...checkClosedWorldDispatch(ts, sf, relPath));
   }
 
-  return config.mode === 'warn'
+  return config.mode === RULE_MODE.WARN
     ? { warnings: hits, violations: [], filesChecked: tsFiles.length }
     : { warnings: [], violations: hits, filesChecked: tsFiles.length };
 };

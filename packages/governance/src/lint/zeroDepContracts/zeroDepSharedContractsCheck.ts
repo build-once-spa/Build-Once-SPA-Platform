@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import type { ResolvedLintZeroDepSharedContractsConfig } from './types.ts';
 import { checkContractSourceAst, collectContractSourceFiles } from './contractAstChecks.ts';
 import { checkContractPackageManifest, discoverContractPackages } from './contractPackageDiscovery.ts';
@@ -18,7 +19,7 @@ export const checkZeroDepSharedContracts = (
   rootDir: string,
   config: ResolvedLintZeroDepSharedContractsConfig,
 ): ZeroDepContractsCheckResult => {
-  if (config.mode === 'off') {
+  if (config.mode === RULE_MODE.OFF) {
     return { warnings: [], violations: [], packagesChecked: 0 };
   }
 
@@ -35,7 +36,7 @@ export const checkZeroDepSharedContracts = (
     }
   }
 
-  return config.mode === 'warn'
+  return config.mode === RULE_MODE.WARN
     ? { warnings: hits, violations: [], packagesChecked: packages.length }
     : { warnings: [], violations: hits, packagesChecked: packages.length };
 };

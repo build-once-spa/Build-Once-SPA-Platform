@@ -1,5 +1,6 @@
 import { DELIVERY_STATE_TO_PROJECT_STATUS } from '../board/deliveryProjectSync.ts';
 import type { DeliveryEvent, DeliveryState } from '../types/delivery.ts';
+import { TRACKER_ISSUE_STATE, type TrackerIssueState } from './trackerIssueStateEnums.ts';
 import {
   applyGitHubParentDeliveryMutation,
   renderParentRollupComment,
@@ -12,7 +13,7 @@ export type { ParentRollupDecision, ParentRollupMutationAuth };
 
 /** Normalized child state input evaluated by `computeParentDeliveryRollup`. */
 export interface ChildDeliverySummary {
-  readonly state: 'OPEN' | 'CLOSED';
+  readonly state: TrackerIssueState;
   readonly deliveryState?: DeliveryState;
 }
 
@@ -22,9 +23,9 @@ export const computeParentDeliveryRollup = (
 ): ParentRollupDecision => {
   const totalCount = children.length;
   const completedCount = children.filter(
-    (c) => c.state === 'CLOSED' || c.deliveryState === 'delivery:live-verified',
+    (c) => c.state === TRACKER_ISSUE_STATE.CLOSED || c.deliveryState === 'delivery:live-verified',
   ).length;
-  const activeCount = children.filter((c) => c.state === 'CLOSED' || c.deliveryState !== undefined).length;
+  const activeCount = children.filter((c) => c.state === TRACKER_ISSUE_STATE.CLOSED || c.deliveryState !== undefined).length;
 
   if (totalCount === 0) {
     return { deliveryState: undefined, boardColumn: 'Backlog', issueState: 'open', completedCount: 0, activeCount: 0, totalCount: 0 };
@@ -44,7 +45,7 @@ export const computeParentDeliveryRollup = (
   }
 
   const allMergedOrComplete = children.every(
-    (c) => c.state === 'CLOSED' || c.deliveryState === 'delivery:live-verified' || c.deliveryState === 'delivery:merged-pending-prod',
+    (c) => c.state === TRACKER_ISSUE_STATE.CLOSED || c.deliveryState === 'delivery:live-verified' || c.deliveryState === 'delivery:merged-pending-prod',
   );
   if (allMergedOrComplete && hasPendingProd) {
     return { deliveryState: 'delivery:merged-pending-prod', boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:merged-pending-prod'], issueState: 'open', completedCount, activeCount, totalCount };

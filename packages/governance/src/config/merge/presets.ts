@@ -3,6 +3,7 @@ import {
   AUTHOR_SIBLING_REPOS,
   AUTHOR_UI_DEPENDENCY_PATTERNS,
 } from '../defaults/authorOrgDefaults.ts';
+import { RULE_MODE } from '../ruleModeEnums.ts';
 import type { GovernanceConfig, GovernancePresetName } from '../types/governance.ts';
 import { mergeGovernanceConfig } from './mergeConfig.ts';
 
@@ -34,7 +35,7 @@ export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, Governanc
     prPolicy: {
       // Rounded ~25% reduction from 750 (750 * 0.75 = 562.5 -> 560).
       diffSizeBudget: { warnLines: 560 },
-      previewTesting: { enabled: true, mode: 'warn' },
+      previewTesting: { enabled: true, mode: RULE_MODE.WARN },
     },
   },
   'backend-service': {
@@ -54,12 +55,12 @@ export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, Governanc
   },
   brownfield: {
     lint: {
-      functions: { mode: 'audit' },
-      placement: { mode: 'warn', genericBuckets: false },
+      functions: { mode: RULE_MODE.AUDIT },
+      placement: { mode: RULE_MODE.WARN, genericBuckets: false },
       structure: {
-        mode: 'audit',
-        directoryLandingReadmes: { enabled: false, mode: 'off' },
-        spaSrcTopology: { mode: 'off' },
+        mode: RULE_MODE.AUDIT,
+        directoryLandingReadmes: { enabled: false, mode: RULE_MODE.OFF },
+        spaSrcTopology: { mode: RULE_MODE.OFF },
       },
     },
   },
@@ -67,44 +68,44 @@ export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, Governanc
     coverage: { minLines: 80, minBranches: 75, minFuncs: 80 },
     rfcScore: { failUnder: 85, warnUnder: 95, failOnMust: true },
     lint: {
-      emptyDirs: { enabled: true, mode: 'enforce' },
-      strictHygiene: { mode: 'audit' },
-      functions: { mode: 'off' },
-      placement: { mode: 'warn', genericBuckets: false },
+      emptyDirs: { enabled: true, mode: RULE_MODE.ENFORCE },
+      strictHygiene: { mode: RULE_MODE.AUDIT },
+      functions: { mode: RULE_MODE.OFF },
+      placement: { mode: RULE_MODE.WARN, genericBuckets: false },
       structure: {
-        mode: 'audit',
-        directoryLandingReadmes: { enabled: false, mode: 'off' },
-        spaSrcTopology: { mode: 'off' },
+        mode: RULE_MODE.AUDIT,
+        directoryLandingReadmes: { enabled: false, mode: RULE_MODE.OFF },
+        spaSrcTopology: { mode: RULE_MODE.OFF },
       },
     },
     prPolicy: {
-      conventionalTitle: { enabled: true, mode: 'warn' },
-      ticketPolicy: { required: true, mode: 'warn' },
+      conventionalTitle: { enabled: true, mode: RULE_MODE.WARN },
+      ticketPolicy: { required: true, mode: RULE_MODE.WARN },
       publishSafety: { enabled: true },
-      operationalChecklist: { enabled: true, mode: 'warn' },
+      operationalChecklist: { enabled: true, mode: RULE_MODE.WARN },
     },
   },
   'author-strict': {
     coverage: { minLines: 80, minBranches: 75, minFuncs: 80 },
     rfcScore: { rfcRepo: AUTHOR_RFC_SOURCE_CONFIG.repo, failUnder: 85, warnUnder: 95, failOnMust: true },
     lint: {
-      emptyDirs: { enabled: true, mode: 'enforce' },
-      siblingPaths: { enabled: true, mode: 'enforce', siblingRepos: AUTHOR_SIBLING_REPOS },
-      strictHygiene: { mode: 'enforce' },
-      functions: { mode: 'enforce', strictness: 1.0 },
-      placement: { mode: 'enforce', genericBuckets: true },
+      emptyDirs: { enabled: true, mode: RULE_MODE.ENFORCE },
+      siblingPaths: { enabled: true, mode: RULE_MODE.ENFORCE, siblingRepos: AUTHOR_SIBLING_REPOS },
+      strictHygiene: { mode: RULE_MODE.ENFORCE },
+      functions: { mode: RULE_MODE.ENFORCE, strictness: 1.0 },
+      placement: { mode: RULE_MODE.ENFORCE, genericBuckets: true },
       structure: {
-        mode: 'enforce',
-        directoryLandingReadmes: { enabled: true, mode: 'enforce' },
-        spaSrcTopology: { mode: 'enforce' },
+        mode: RULE_MODE.ENFORCE,
+        directoryLandingReadmes: { enabled: true, mode: RULE_MODE.ENFORCE },
+        spaSrcTopology: { mode: RULE_MODE.ENFORCE },
       },
     },
     prPolicy: {
-      conventionalTitle: { enabled: true, mode: 'warn' },
-      ticketPolicy: { required: true, mode: 'warn' },
+      conventionalTitle: { enabled: true, mode: RULE_MODE.WARN },
+      ticketPolicy: { required: true, mode: RULE_MODE.WARN },
       publishSafety: { enabled: true },
-      operationalChecklist: { enabled: true, mode: 'warn' },
-      visualEvidence: { enabled: true, mode: 'warn', uiDependencyPatterns: AUTHOR_UI_DEPENDENCY_PATTERNS },
+      operationalChecklist: { enabled: true, mode: RULE_MODE.WARN },
+      visualEvidence: { enabled: true, mode: RULE_MODE.WARN, uiDependencyPatterns: AUTHOR_UI_DEPENDENCY_PATTERNS },
     },
     workLog: { verbosity: 'detailed', requireScriptLinks: true },
   },
