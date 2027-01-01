@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.53.0
+
+### Minor Changes
+
+- 63300f5: Add high-precision AST validators `no-inline-ui-copy` and `no-repeated-config-defaults` (`v2.88`) with `warn` defaults, `error` ratchet support, `runRfcLint` integration, and unit/false-positive fixture tests.
+
 ## 0.52.0
 
 ### Minor Changes
