@@ -19,7 +19,7 @@ export { createGitHubChangesetAdapter } from './githubChangesetAdapter.ts';
 export type { GitHubChangesetAdapterOptions } from './githubChangesetAdapter.ts';
 export { createGitLabChangesetAdapter } from './gitlabChangesetAdapter.ts';
 export type { GitLabChangesetAdapterOptions } from './gitlabChangesetAdapter.ts';
-export { createLocalGitChangesetAdapter } from './localGitChangesetAdapter.ts';
+export { createLocalGitChangesetAdapter, resolveDefaultLocalBaseRef } from './localGitChangesetAdapter.ts';
 export type { GitRunner, LocalGitChangesetAdapterOptions } from './localGitChangesetAdapter.ts';
 export { createChangeSubmissionPort } from './changeSubmissionPort.ts';
 export type {

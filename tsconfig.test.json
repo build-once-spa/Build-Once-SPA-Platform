@@ -4,7 +4,6 @@
     "noEmit": true,
     "rootDir": ".",
     "customConditions": ["@openclient/source"],
-    "exactOptionalPropertyTypes": false,
     "types": ["node"]
   },
   "include": [
@@ -31,6 +30,8 @@
     "packages/runtime-base-path/**",
     "packages/client-router/**",
     "packages/vite-adapter/**",
-    "packages/webpack-adapter/**"
+    "packages/webpack-adapter/**",
+    "examples/mission-console/**",
+    "tests/integration/missionConsole.test.ts"
   ]
 }

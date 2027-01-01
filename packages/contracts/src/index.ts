@@ -1,3 +1,5 @@
+export { createEnumGuard, createEnumParser, freezeEnumValues } from './enums/index.ts';
+export type { EnumParser } from './enums/index.ts';
 export { ENV_TIER, isEnvTier } from './env/index.ts';
 export type { EnvDescriptor, EnvReader, EnvTier } from './env/index.ts';
 export { EVENT_BUS_METHOD, isEventBusMethod } from './events/index.ts';

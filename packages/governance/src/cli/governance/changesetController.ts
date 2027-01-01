@@ -5,6 +5,7 @@ import {
   createGitLabChangesetAdapter,
   createLocalGitChangesetAdapter,
   evaluateChangeset,
+  resolveDefaultLocalBaseRef,
   type ChangesetInput,
 } from '#changeset/index.ts';
 import { validateConditionalBodySections } from '#pr/conditionalBodySections.ts';
@@ -58,12 +59,31 @@ export const handleCheckChangeset = async (event: GovernanceCliEvent): Promise<G
   const providerFlag = getOptionalFlag(event.flags, 'provider');
   const projectFlag = getOptionalFlag(event.flags, 'project') ?? event.services.resolveEnv('CI_PROJECT_PATH');
   const mrFlag = getOptionalNumberFlag(event.flags, 'mr') ?? (event.services.resolveEnv('CI_MERGE_REQUEST_IID') ? Number(event.services.resolveEnv('CI_MERGE_REQUEST_IID')) : undefined);
+
   const repoFlag = getOptionalFlag(event.flags, 'repo');
   const prNum = getOptionalNumberFlag(event.flags, 'pr');
   const baseFlag = getOptionalFlag(event.flags, 'base');
+  const hasBodyFile = getOptionalFlag(event.flags, 'body-file') !== undefined;
 
-  const provider = providerFlag
+  let resolvedBaseRef = baseFlag;
+  let provider = providerFlag
     ?? (projectFlag && mrFlag !== undefined ? 'gitlab-mr' : repoFlag && prNum !== undefined ? 'github-pr' : baseFlag ? 'local-git' : undefined);
+
+  if (!provider && hasBodyFile) {
+    const gitState = resolveDefaultLocalBaseRef(rootDir);
+    if (gitState.isGitRepo) {
+      if (gitState.baseRef) {
+        provider = 'local-git';
+        resolvedBaseRef = gitState.baseRef;
+      } else if (gitState.currentBranch !== 'main' && gitState.currentBranch !== 'master') {
+        return createGovFailure(
+          'Missing Base Ref',
+          'check-changeset --body-file on a branched git repository requires --base <gitRef> when origin/main and main cannot be resolved.',
+          422,
+        );
+      }
+    }
+  }
 
   let input: ChangesetInput;
 
@@ -107,7 +127,7 @@ export const handleCheckChangeset = async (event: GovernanceCliEvent): Promise<G
       ...(inline.author === undefined ? {} : { author: inline.author }),
       ...(inline.labels === undefined ? {} : { labels: inline.labels }),
     });
-    input = await adapter.getChangeset({ provider: 'local-git', baseRef: baseFlag ?? 'origin/main', headRef: getOptionalFlag(event.flags, 'head') ?? 'HEAD' });
+    input = await adapter.getChangeset({ provider: 'local-git', baseRef: resolvedBaseRef ?? 'origin/main', headRef: getOptionalFlag(event.flags, 'head') ?? 'HEAD' });
   } else {
     input = readInlineMetadata(event, rootDir);
   }

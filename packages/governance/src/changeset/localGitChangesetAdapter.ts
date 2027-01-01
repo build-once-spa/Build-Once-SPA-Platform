@@ -17,6 +17,38 @@ export interface LocalGitChangesetAdapterOptions {
 const defaultGitRunner: GitRunner = (args, cwd) =>
   execFileSync('git', [...args], { cwd, encoding: 'utf8' });
 
+/** Resolves the default git base ref (`origin/main` or `main`) for local changeset checks when `--base` is omitted. */
+export const resolveDefaultLocalBaseRef = (
+  cwd: string,
+  runGit: GitRunner = defaultGitRunner,
+): { readonly isGitRepo: boolean; readonly baseRef: string | null; readonly currentBranch: string | null } => {
+  try {
+    if (runGit(['rev-parse', '--is-inside-work-tree'], cwd).trim() !== 'true') {
+      return { isGitRepo: false, baseRef: null, currentBranch: null };
+    }
+  } catch {
+    return { isGitRepo: false, baseRef: null, currentBranch: null };
+  }
+
+  let currentBranch: string | null = null;
+  try {
+    currentBranch = runGit(['rev-parse', '--abbrev-ref', 'HEAD'], cwd).trim();
+  } catch {
+    currentBranch = null;
+  }
+
+  for (const candidate of ['origin/main', 'main'] as const) {
+    try {
+      runGit(['rev-parse', '--verify', '--quiet', candidate], cwd);
+      return { isGitRepo: true, baseRef: candidate, currentBranch };
+    } catch {
+      continue;
+    }
+  }
+
+  return { isGitRepo: true, baseRef: null, currentBranch };
+};
+
 const parseDiffPatchesByFile = (rawDiff: string): Map<string, string> => {
   const patches = new Map<string, string>();
   const sections = rawDiff.split(/^diff --git /m).slice(1);

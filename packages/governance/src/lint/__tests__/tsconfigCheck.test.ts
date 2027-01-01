@@ -47,4 +47,38 @@ describe('checkStrictTsConfig (RFC-001-STRICT-TSCONFIG)', () => {
       assert.ok(hits.some((h) => h.startsWith('tsconfig.base.json: missing strict compilerOptions.exactOptionalPropertyTypes')));
     });
   });
+
+  it('rejects strict flag downgrades in tsconfig.test.json, apps/*/tsconfig.json, and packages/*/tsconfig.json', () => {
+    withTempDir((dir) => {
+      const strictFlags = {
+        strict: true,
+        noUncheckedIndexedAccess: true,
+        exactOptionalPropertyTypes: true,
+        noImplicitReturns: true,
+        noPropertyAccessFromIndexSignature: true,
+        verbatimModuleSyntax: true,
+      };
+      fs.writeFileSync(path.join(dir, 'tsconfig.base.json'), JSON.stringify({ compilerOptions: strictFlags }));
+      fs.writeFileSync(path.join(dir, 'tsconfig.json'), JSON.stringify({ extends: './tsconfig.base.json' }));
+      fs.writeFileSync(
+        path.join(dir, 'tsconfig.test.json'),
+        JSON.stringify({ extends: './tsconfig.base.json', compilerOptions: { exactOptionalPropertyTypes: false } }),
+      );
+      fs.mkdirSync(path.join(dir, 'packages/core'), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, 'packages/core/tsconfig.json'),
+        JSON.stringify({ extends: '../../tsconfig.base.json', compilerOptions: { strict: false } }),
+      );
+      fs.mkdirSync(path.join(dir, 'apps/web'), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, 'apps/web/tsconfig.json'),
+        JSON.stringify({ extends: '../../tsconfig.base.json', compilerOptions: { noUncheckedIndexedAccess: false } }),
+      );
+
+      const hits = checkStrictTsConfig(ts, dir, { ...DEFAULT_STRUCTURE_CONFIG, mode: 'enforce' });
+      assert.ok(hits.some((h) => h.includes('tsconfig.test.json: strict compilerOptions.exactOptionalPropertyTypes cannot be downgraded to false')));
+      assert.ok(hits.some((h) => h.includes('packages/core/tsconfig.json: strict compilerOptions.strict cannot be downgraded to false')));
+      assert.ok(hits.some((h) => h.includes('apps/web/tsconfig.json: strict compilerOptions.noUncheckedIndexedAccess cannot be downgraded to false')));
+    });
+  });
 });

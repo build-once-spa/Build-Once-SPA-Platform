@@ -40,7 +40,26 @@ const readResolvedCompilerOptions = (
   return { ok: true, options: merged };
 };
 
-/** Validates `tsconfig.json` (or `tsconfig.base.json`) strict compiler flags across local `extends` chains. */
+const collectAdditionalTsConfigs = (rootDir: string, primary: string): string[] => {
+  const configs: string[] = [];
+  if (primary !== 'tsconfig.test.json' && fs.existsSync(path.join(rootDir, 'tsconfig.test.json'))) {
+    configs.push('tsconfig.test.json');
+  }
+
+  for (const parent of ['apps', 'packages'] as const) {
+    const parentDir = path.join(rootDir, parent);
+    if (!fs.existsSync(parentDir) || !fs.statSync(parentDir).isDirectory()) continue;
+    for (const entry of fs.readdirSync(parentDir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+      const relPath = `${parent}/${entry.name}/tsconfig.json`;
+      if (fs.existsSync(path.join(rootDir, relPath))) configs.push(relPath);
+    }
+  }
+
+  return configs.sort();
+};
+
+/** Validates `tsconfig.json` (or `tsconfig.base.json`) strict compiler flags and rejects flag downgrades in test/workspace tsconfigs. */
 export const checkStrictTsConfig = (
   ts: typeof TsModule,
   rootDir: string,
@@ -67,6 +86,19 @@ export const checkStrictTsConfig = (
   for (const flag of policy.requiredTsCompilerFlags) {
     if (resolved.options[flag] !== true) {
       hits.push(`${primary}: missing strict compilerOptions.${flag}: true (RFC-001-STRICT-TSCONFIG)`);
+    }
+  }
+
+  for (const relPath of collectAdditionalTsConfigs(rootDir, primary)) {
+    const sub = readResolvedCompilerOptions(ts, path.join(rootDir, relPath), new Set());
+    if (!sub.ok) {
+      hits.push(`${relPath}: ${sub.error ?? 'invalid JSON/JSONC configuration'} (RFC-001-STRICT-TSCONFIG)`);
+      continue;
+    }
+    for (const flag of policy.requiredTsCompilerFlags) {
+      if (sub.options[flag] === false) {
+        hits.push(`${relPath}: strict compilerOptions.${flag} cannot be downgraded to false (RFC-001-STRICT-TSCONFIG)`);
+      }
     }
   }
 
