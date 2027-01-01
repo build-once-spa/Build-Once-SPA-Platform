@@ -81,9 +81,15 @@ flowchart LR
 | :--- | :--- | :--- |
 | `createSpaBootPipeline(options?)` | Function | Creates a `SpaBootPipeline` with `boot()`, `getBootTrace()`, and `dispose()`. |
 | `BOOT_PHASES` | Constant | Readonly tuple of the 7 canonical phases (`env`, `prepare`, `services`, `mount`, `preloadRoute`, `start`, `dispose`). |
+| `BootDisposable` | Type | Resource with `.dispose()` or `.unmount()`, auto-tracked in LIFO order via `ctx.track(resource)` / `handle.track(resource)`. |
 | `BootTraceEntry` | Type | `{ phase, status: 'ok' \| 'skipped' \| 'error', durationMs, detail? }`. |
-| `SpaBootHandle` | Type | Returned by `boot()`: `{ env, prepared, services, mounted, onDispose, getBootTrace, isDisposed, dispose }`. |
+| `SpaBootHandle` | Type | Returned by `boot()`: `{ env, prepared, services, mounted, onDispose, track, getBootTrace, isDisposed, dispose }`. |
 | `PageHideTargetLike` | Type | Structural `{ addEventListener, removeEventListener }` target for browser/test `pagehide` wiring. |
+| `createRouteViewIndex(routes)` | Function | Builds a first-wins `ReadonlyMap<view, route>` index for O(1) initial-route lookup. |
+| `preloadInitialRoute(options)` | Function | Resolves `router.resolveCurrent()`, matches via `routeIndex` or `resolveFallback`, and runs `preload` + `onPreload`. |
+| `resolveTargetDocument(getter?, env?)` | Function | SSR-safe `Document \| null` resolver calling `getter(env)` or falling back to global `document`. |
+| `pickBootPassthroughOptions(options)` | Function | Forwards `env`, `start`, `dispose`, `onPhase`, `pageHideTarget`, and `now` for framework boot presets. |
+| `composePrepareSteps(...steps)` | Function | Composes optional prepare callbacks into a single sequential async step. |
 
 ---
 
