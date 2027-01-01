@@ -1,6 +1,7 @@
 import * as cdk from 'aws-cdk-lib';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import type { Construct } from 'constructs';
+import { CANARY_DEFAULTS } from '../viewerRequest/canaryDefaults.ts';
 import type { CanaryRoutingConfig } from '../viewerRequestSource.ts';
 
 export const createSpaCachePolicies = (
@@ -35,8 +36,8 @@ export const createSpaCachePolicies = (
     },
   );
 
-  const canaryCookieName = canary?.cookieName ?? 'spa_release_channel';
-  const canaryQueryParam = canary?.queryParamName ?? 'release';
+  const canaryCookieName = canary?.cookieName ?? CANARY_DEFAULTS.cookieName;
+  const canaryQueryParam = canary?.queryParamName ?? CANARY_DEFAULTS.queryParamName;
 
   const htmlEntryCachePolicy = new cloudfront.CachePolicy(
     scope,

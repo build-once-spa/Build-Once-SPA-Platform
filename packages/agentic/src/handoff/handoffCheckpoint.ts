@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { AGENTIC_DEFAULTS } from '../config/defaults.ts';
 import { resolveSiblingPdfPath } from './handoffLedgerCheck.ts';
 import { createDefaultHandoffLedgerProbe } from './handoffLedgerProbe.ts';
 import { createDefaultHandoffPdfRenderer } from './handoffPdfRenderer.ts';
@@ -18,7 +19,7 @@ export const renderCheckpointBlock = (
     ? ['- _No active git worktrees detected._']
     : worktrees.map((wt) => {
       const role = wt.isMain ? 'main' : 'worktree';
-      const sha = wt.headSha ? wt.headSha.slice(0, 7) : 'unknown';
+      const sha = wt.headSha ? wt.headSha.slice(0, 7) : AGENTIC_DEFAULTS.unknownValue;
       const branch = wt.branch ?? 'detached';
       return `- \`${wt.repoName}\` (${role}): \`${wt.path}\` on \`${branch}\` (\`${sha}\`)`;
     });

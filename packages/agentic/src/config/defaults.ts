@@ -1,3 +1,8 @@
+/** Canonical frozen fallback defaults for agentic telemetry, metadata, and CLI options. */
+export const AGENTIC_DEFAULTS = Object.freeze({
+  unknownValue: 'unknown',
+} as const);
+
 /** Default gitignored repository-relative path for the append-only JSONL session telemetry ledger. */
 export const DEFAULT_TELEMETRY_LEDGER_REL_PATH = '.ai/telemetry/sessions.jsonl';
 

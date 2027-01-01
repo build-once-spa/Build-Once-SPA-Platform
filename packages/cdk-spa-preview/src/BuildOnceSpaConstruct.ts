@@ -14,14 +14,14 @@ import type {
   ResolvedSecurityDefaultsArtifact,
   SecurityHeadersConfig,
 } from './construct/types.ts';
-import { createViewerRequestFunctionCode } from './viewerRequestSource.ts';
-import type {
-  CanaryRoutingConfig,
-  PreviewAccessControlConfig,
+import { CANARY_DEFAULTS } from './viewerRequest/canaryDefaults.ts';
+import {
+  createViewerRequestFunctionCode,
+  type CanaryRoutingConfig,
+  type PreviewAccessControlConfig,
 } from './viewerRequestSource.ts';
 
 export type { CustomDomainConfig } from './construct/createCustomDomain.ts';
-
 /** Configuration boundary for provisioning an S3 + CloudFront build-once SPA stack. */
 export interface BuildOnceSpaConstructProps {
   readonly appName: string;
@@ -99,8 +99,8 @@ export class BuildOnceSpaConstruct extends Construct {
       ...(props.enableSecurityHeaders === undefined ? {} : { enableSecurityHeaders: props.enableSecurityHeaders }),
       ...(props.securityDefaults === undefined ? {} : { securityDefaults: props.securityDefaults }),
       previewNoIndexHeadersPolicy,
-      ...(props.canary ? { canaryQueryParam: props.canary.queryParamName ?? 'release' } : {}),
-      ...(props.canary ? { canaryCookieName: props.canary.cookieName ?? 'spa_release_channel' } : {}),
+      ...(props.canary ? { canaryQueryParam: props.canary.queryParamName ?? CANARY_DEFAULTS.queryParamName } : {}),
+      ...(props.canary ? { canaryCookieName: props.canary.cookieName ?? CANARY_DEFAULTS.cookieName } : {}),
     });
     if (securityHeadersPolicy !== undefined) this.securityHeadersPolicy = securityHeadersPolicy;
     this.securityDefaults = resolved;

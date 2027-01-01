@@ -1,3 +1,4 @@
+import { AGENTIC_DEFAULTS } from '../config/defaults.ts';
 import type { WatchChecksResult } from '../watch/types.ts';
 import { createGhCommandRunner, watchPullRequestChecks } from '../watch/watchChecks.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
@@ -19,7 +20,7 @@ const formatText = (result: WatchChecksResult, compact: boolean): string => {
       : `Pull request checks for ${result.repo}#${result.pr}: PASS (${result.checks.length} checks)`;
   }
 
-  const failed = result.failedChecks.map((check) => `${check.name}[${check.bucket}]`).join(', ') || 'unknown';
+  const failed = result.failedChecks.map((check) => `${check.name}[${check.bucket}]`).join(', ') || AGENTIC_DEFAULTS.unknownValue;
   if (compact) {
     const digest = result.diagnostics ? `\n${result.diagnostics}` : '';
     return `CHECKS FAIL ${result.repo}#${result.pr} classification=${result.classification} failed=${failed}${digest}`;

@@ -1,3 +1,4 @@
+import { AGENTIC_DEFAULTS } from '../config/defaults.ts';
 import type { AgentToolingExemption, AgentToolingFinding, AgentToolingRecord } from './types.ts';
 
 const tokenize = (text: string): ReadonlySet<string> =>
@@ -20,8 +21,8 @@ const checkOneExemption = (
     return {
       active: false,
       finding: {
-        code: 'INVALID_EXEMPTION', severity, targetId: ex.target || 'unknown',
-        message: `Exemption for "${ex.target || 'unknown'}" requires non-empty target, owner, reason, and ISO expiry.`,
+        code: 'INVALID_EXEMPTION', severity, targetId: ex.target || AGENTIC_DEFAULTS.unknownValue,
+        message: `Exemption for "${ex.target || AGENTIC_DEFAULTS.unknownValue}" requires non-empty target, owner, reason, and ISO expiry.`,
       },
     };
   }
