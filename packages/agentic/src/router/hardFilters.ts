@@ -1,3 +1,4 @@
+import { validateLlmEndpoint } from '../llm/endpointValidator.ts';
 import {
   FREEDOM_TIER_FLOORS,
   ROLE_CAPABILITY_FLOORS,
@@ -86,6 +87,13 @@ export const evaluateHardFilters = (
 
   if (region && candidate.blockedRegions?.some((blocked) => blocked.toUpperCase() === region.toUpperCase())) {
     return { targetId: candidate.id, code: 'REGION_OR_OFFLINE_BLOCKED', reason: `Target is geo-restricted in region "${region}".` };
+  }
+
+  if (candidate.llmEndpoint) {
+    const endpointCheck = validateLlmEndpoint(candidate.llmEndpoint);
+    if (!endpointCheck.ok && endpointCheck.code === 'EGRESS_POLICY_VIOLATION') {
+      return { targetId: candidate.id, code: 'PRIVACY_EGRESS_DENIED', reason: endpointCheck.message };
+    }
   }
 
   return null;
