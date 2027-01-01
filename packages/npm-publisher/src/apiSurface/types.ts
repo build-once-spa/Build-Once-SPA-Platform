@@ -1,3 +1,8 @@
+import type { ApiSurfaceErrorCode } from '../config/apiSurfaceEnums.ts';
+import type { PublishCliResponseType } from '../config/cliEnums.ts';
+
+export type { ApiSurfaceErrorCode };
+
 /** Supported declaration export kinds extracted from `.d.ts` entrypoints. */
 export type ApiExportKind = 'function' | 'class' | 'interface' | 'type' | 'const' | 'enum';
 
@@ -19,12 +24,6 @@ export type ApiChangeKind =
   | 'return-type-changed'
   | 'readonly-changed'
   | 'type-changed';
-
-/** Typed error codes emitted by API surface extraction, diffing, and SemVer gates. */
-export type ApiSurfaceErrorCode =
-  | 'INVALID_DTS_INPUT'
-  | 'INVALID_SEMVER_VERSION'
-  | 'SEMVER_COMPLIANCE_FAILED';
 
 /** Normalized parameter signature for an exported function. */
 export interface ApiParameterSnapshot {
@@ -119,7 +118,7 @@ export interface ApiSurfaceCliResponse {
   readonly ok: boolean;
   readonly body: {
     readonly code: number;
-    readonly type: string;
+    readonly type: PublishCliResponseType | ApiSurfaceErrorCode;
     readonly message: string;
     readonly data?: unknown;
   };

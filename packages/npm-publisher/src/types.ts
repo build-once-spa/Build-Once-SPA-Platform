@@ -1,14 +1,22 @@
+import type { ConsumerSyncMode } from './config/policyEnums.ts';
+import type { PublishAction, PublishResultStatus } from './config/publishEnums.ts';
+import type { ProvenanceMode, RegistryAccess } from './config/registryEnums.ts';
 import type { ResolvedPublishPolicyProfile, SignaturePolicyMode } from './policy/types.ts';
 
-/** Provenance resolution strategy: `'auto'` enables for public npmjs OIDC CI, `'always'` forces on, `'never'` forces off. */
-export type ProvenanceMode = 'auto' | 'always' | 'never';
+export type {
+  ConsumerSyncMode,
+  ProvenanceMode,
+  PublishAction,
+  PublishResultStatus,
+  RegistryAccess,
+};
 
 /** Normalized, immutable npm registry endpoint and publish policy settings. */
 export interface NpmRegistryConfig {
   readonly registryUrl: string;
   readonly scope: string | null;
   readonly authTokenEnv: string;
-  readonly access: 'public' | 'restricted';
+  readonly access: RegistryAccess;
   readonly tag: string;
   readonly provenance: boolean;
   readonly provenanceMode?: ProvenanceMode;
@@ -19,7 +27,7 @@ export interface CreateRegistryConfigOptions {
   registryUrl?: string;
   scope?: string | null;
   authTokenEnv?: string;
-  access?: 'public' | 'restricted';
+  access?: RegistryAccess;
   tag?: string;
   provenance?: boolean | ProvenanceMode;
   env?: Readonly<Record<string, string | undefined>>;
@@ -49,8 +57,6 @@ export interface DiscoveredPackage {
   readonly manifest: PackageManifestLike;
   readonly internalDependencies: ReadonlyArray<string>;
 }
-
-export type PublishAction = 'publish' | 'skip-existing' | 'invalid';
 
 /** Per-package topological publish decision (`publish`, `skip-existing`, or `invalid`) with diagnostics. */
 export interface PublishPlanEntry {
@@ -104,7 +110,7 @@ export type FetchLike = (
 export interface PublishResultEntry {
   readonly name: string;
   readonly version: string;
-  readonly status: 'published' | 'dry-run' | 'skipped' | 'failed';
+  readonly status: PublishResultStatus;
   readonly registryUrl: string;
   readonly reason?: string;
 }

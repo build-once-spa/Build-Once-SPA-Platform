@@ -1,4 +1,5 @@
 import type { BoundaryLintOptions } from './boundaryLint/types.ts';
+import { PUBLISH_ACTION } from './config/publishEnums.ts';
 import { discoverPublishablePackages, topologicalSortPackages } from './packageGraph.ts';
 import { validatePackageForPublish } from './packageValidation.ts';
 import { validateEntryAgainstPolicy } from './policy/evaluator.ts';
@@ -110,7 +111,7 @@ export const buildPublishPlan = async (options: BuildPublishPlanOptions): Promis
 
     if (allErrors.length > 0) {
       entries.push({
-        name: pkg.name, version: pkg.version, dir: pkg.dir, action: 'invalid',
+        name: pkg.name, version: pkg.version, dir: pkg.dir, action: PUBLISH_ACTION.INVALID,
         reason: allErrors.join(' '), internalDependencies: pkg.internalDependencies, validationErrors: allErrors, ...policyFields,
       });
       continue;
@@ -118,7 +119,7 @@ export const buildPublishPlan = async (options: BuildPublishPlanOptions): Promis
 
     if (versionExists) {
       entries.push({
-        name: pkg.name, version: effectiveVersion, dir: pkg.dir, action: 'skip-existing',
+        name: pkg.name, version: effectiveVersion, dir: pkg.dir, action: PUBLISH_ACTION.SKIP_EXISTING,
         reason: `${pkg.name}@${effectiveVersion} already exists on ${registry.registryUrl}`,
         internalDependencies: pkg.internalDependencies, validationErrors: [], ...policyFields,
       });
@@ -126,19 +127,19 @@ export const buildPublishPlan = async (options: BuildPublishPlanOptions): Promis
     }
 
     entries.push({
-      name: pkg.name, version: effectiveVersion, dir: pkg.dir, action: 'publish',
+      name: pkg.name, version: effectiveVersion, dir: pkg.dir, action: PUBLISH_ACTION.PUBLISH,
       reason: `Ready to publish to ${registry.registryUrl} (tag: ${distTag})`,
       internalDependencies: pkg.internalDependencies, validationErrors: [], ...policyFields,
       provenance: resolveEntryProvenance({ registry, manifest: pkg.manifest, ...(options.dryRun ? { dryRun: true } : {}) }),
     });
   }
 
-  const invalidCount = entries.filter((e) => e.action === 'invalid').length;
+  const invalidCount = entries.filter((e) => e.action === PUBLISH_ACTION.INVALID).length;
   return Object.freeze({
     ok: invalidCount === 0,
     registry,
     ...(policy ? { policy } : {}),
     entries,
-    counts: { total: entries.length, publish: entries.filter((e) => e.action === 'publish').length, skipExisting: entries.filter((e) => e.action === 'skip-existing').length, invalid: invalidCount },
+    counts: { total: entries.length, publish: entries.filter((e) => e.action === PUBLISH_ACTION.PUBLISH).length, skipExisting: entries.filter((e) => e.action === PUBLISH_ACTION.SKIP_EXISTING).length, invalid: invalidCount },
   });
 };

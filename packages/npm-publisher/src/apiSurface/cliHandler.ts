@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { API_SURFACE_ERROR_CODE } from '../config/apiSurfaceEnums.ts';
+import { PUBLISH_CLI_COMMAND, PUBLISH_CLI_RESPONSE_TYPE } from '../config/cliEnums.ts';
 import { diffApiSurface } from './diffApiSurface.ts';
 import { ApiSurfaceError } from './errors.ts';
 import { evaluateSemverCompliance } from './evaluateSemverCompliance.ts';
@@ -15,7 +17,7 @@ const readProposedVersionFromPkg = async (pkgDir: string): Promise<string> => {
   const raw = await readFile(path.join(pkgDir, 'package.json'), 'utf8');
   const parsed: unknown = JSON.parse(raw);
   if (typeof parsed !== 'object' || parsed === null || !('version' in parsed) || typeof parsed.version !== 'string') {
-    throw new ApiSurfaceError('INVALID_SEMVER_VERSION', `Missing string "version" in ${path.join(pkgDir, 'package.json')}.`);
+    throw new ApiSurfaceError(API_SURFACE_ERROR_CODE.INVALID_SEMVER_VERSION, `Missing string "version" in ${path.join(pkgDir, 'package.json')}.`);
   }
   return parsed.version;
 };
@@ -31,7 +33,7 @@ export const handleApiSurfaceCliCommand = async (
   if (!beforePath || !afterPath) {
     return {
       ok: false,
-      body: { code: 400, type: 'INVALID_CLI_ARGS', message: `${command} requires --before <dts> and --after <dts>.` },
+      body: { code: 400, type: PUBLISH_CLI_RESPONSE_TYPE.INVALID_CLI_ARGS, message: `${command} requires --before <dts> and --after <dts>.` },
     };
   }
 
@@ -45,13 +47,13 @@ export const handleApiSurfaceCliCommand = async (
     const afterSnap = extractApiSurface({ dtsContent: afterDts, entryFile: afterPath, ...(packageName ? { packageName } : {}) });
     const diff = diffApiSurface(beforeSnap, afterSnap);
 
-    if (command === 'api-diff') {
+    if (command === PUBLISH_CLI_COMMAND.API_DIFF) {
       const failOnBreaking = Boolean(flags['fail-on-breaking']) && diff.breaking;
       return {
         ok: !failOnBreaking,
         body: {
           code: failOnBreaking ? 422 : 200,
-          type: failOnBreaking ? 'API_SURFACE_BREAKING' : 'API_SURFACE_DIFF',
+          type: failOnBreaking ? PUBLISH_CLI_RESPONSE_TYPE.API_SURFACE_BREAKING : PUBLISH_CLI_RESPONSE_TYPE.API_SURFACE_DIFF,
           message: failOnBreaking ? 'Breaking API surface changes detected' : `Recommended SemVer bump: ${diff.recommendedBump}`,
           data: diff,
         },
@@ -62,7 +64,7 @@ export const handleApiSurfaceCliCommand = async (
     if (!baseVersion) {
       return {
         ok: false,
-        body: { code: 400, type: 'INVALID_CLI_ARGS', message: 'check-semver requires --base-version <semver>.' },
+        body: { code: 400, type: PUBLISH_CLI_RESPONSE_TYPE.INVALID_CLI_ARGS, message: 'check-semver requires --base-version <semver>.' },
       };
     }
 
@@ -80,7 +82,7 @@ export const handleApiSurfaceCliCommand = async (
       ok: result.ok,
       body: {
         code: result.ok ? 200 : 422,
-        type: result.ok ? 'SEMVER_COMPLIANCE_PASSED' : 'SEMVER_COMPLIANCE_FAILED',
+        type: result.ok ? PUBLISH_CLI_RESPONSE_TYPE.SEMVER_COMPLIANCE_PASSED : PUBLISH_CLI_RESPONSE_TYPE.SEMVER_COMPLIANCE_FAILED,
         message: result.reason,
         data: { ...result, diff },
       },

@@ -1,6 +1,10 @@
 import path from 'node:path';
 import { handleApiSurfaceCliCommand } from './apiSurface/cliHandler.ts';
 import { runWorkspaceBoundaryLint } from './boundaryLint/runBoundaryLint.ts';
+import type { ApiSurfaceErrorCode } from './config/apiSurfaceEnums.ts';
+import { PUBLISH_CLI_COMMAND, PUBLISH_CLI_RESPONSE_TYPE, type PublishCliResponseType } from './config/cliEnums.ts';
+import type { PublishPolicyErrorCode } from './config/policyEnums.ts';
+import { REGISTRY_ACCESS } from './config/registryEnums.ts';
 import { PublishPolicyError } from './policy/profile.ts';
 import { parseProvenanceMode } from './provenancePolicy.ts';
 import { executePublishPlan } from './publishExecutor.ts';
@@ -8,10 +12,16 @@ import { buildPublishPlan } from './publishPlanner.ts';
 import { createRegistryConfig, renderNpmrc } from './registryConfig.ts';
 import type { CommandRunner, CreateRegistryConfigOptions, FetchLike } from './types.ts';
 
+/** Union of all structured CLI envelope `type` discriminants. */
+export type PublishCliEnvelopeType =
+  | PublishCliResponseType
+  | PublishPolicyErrorCode
+  | ApiSurfaceErrorCode;
+
 /** Structured JSON status body returned inside every npm-publisher CLI envelope. */
 export interface PublishCliEnvelopeBody {
   readonly code: number;
-  readonly type: string;
+  readonly type: PublishCliEnvelopeType;
   readonly message: string;
   readonly data?: unknown;
 }
@@ -28,23 +38,15 @@ const parseFlags = (argv: ReadonlyArray<string>): Record<string, string | boolea
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i] ?? '';
     if (!token.startsWith('--')) continue;
-
     const key = token.slice(2);
     const next = argv[i + 1];
-    if (next && !next.startsWith('--')) {
-      flags[key] = next;
-      i += 1;
-    } else {
-      flags[key] = true;
-    }
+    if (next && !next.startsWith('--')) { flags[key] = next; i += 1; } else { flags[key] = true; }
   }
   return flags;
 };
 
-const getStr = (flags: Record<string, string | boolean>, key: string): string | undefined => {
-  const val = flags[key];
-  return typeof val === 'string' ? val : undefined;
-};
+const getStr = (flags: Record<string, string | boolean>, key: string): string | undefined =>
+  (typeof flags[key] === 'string' ? flags[key] : undefined);
 
 const buildRegistryOpts = (flags: Record<string, string | boolean>): CreateRegistryConfigOptions => {
   const registryUrl = getStr(flags, 'registry');
@@ -60,7 +62,7 @@ const buildRegistryOpts = (flags: Record<string, string | boolean>): CreateRegis
     ...(tag !== undefined ? { tag } : {}),
     ...(authTokenEnv !== undefined ? { authTokenEnv } : {}),
     ...(provenance !== undefined ? { provenance } : {}),
-    access: getStr(flags, 'access') === 'restricted' ? 'restricted' : 'public',
+    access: getStr(flags, 'access') === REGISTRY_ACCESS.RESTRICTED ? REGISTRY_ACCESS.RESTRICTED : REGISTRY_ACCESS.PUBLIC,
   };
 };
 
@@ -68,21 +70,21 @@ export const dispatchPublishCliCommand = async (
   argv: ReadonlyArray<string>,
   context: { cwd?: string; fetchImpl?: FetchLike; runner?: CommandRunner } = {},
 ): Promise<PublishCliResponse> => {
-  const command = argv[0] || 'help';
+  const command = argv[0] || PUBLISH_CLI_COMMAND.HELP;
   const flags = parseFlags(argv.slice(1));
   const cwd = context.cwd ?? process.cwd();
   const registryOpts = buildRegistryOpts(flags);
 
-  if (command === 'render-npmrc') {
+  if (command === PUBLISH_CLI_COMMAND.RENDER_NPMRC) {
     const npmrc = renderNpmrc(createRegistryConfig(registryOpts));
-    return { ok: true, rawText: npmrc, body: { code: 200, type: 'NPMRC_RENDERED', message: 'Rendered .npmrc', data: { npmrc } } };
+    return { ok: true, rawText: npmrc, body: { code: 200, type: PUBLISH_CLI_RESPONSE_TYPE.NPMRC_RENDERED, message: 'Rendered .npmrc', data: { npmrc } } };
   }
 
-  if (command === 'api-diff' || command === 'check-semver') {
+  if (command === PUBLISH_CLI_COMMAND.API_DIFF || command === PUBLISH_CLI_COMMAND.CHECK_SEMVER) {
     return handleApiSurfaceCliCommand(command, flags, cwd);
   }
 
-  if (command === 'boundary-lint') {
+  if (command === PUBLISH_CLI_COMMAND.BOUNDARY_LINT) {
     const packagesDir = path.resolve(cwd, getStr(flags, 'packages-dir') || '.');
     const cacheDir = getStr(flags, 'cache');
     const report = await runWorkspaceBoundaryLint(packagesDir, {
@@ -94,11 +96,11 @@ export const dispatchPublishCliCommand = async (
 
     return {
       ok: report.ok,
-      body: { code: report.ok ? 200 : 422, type: report.ok ? 'BOUNDARY_LINT_PASSED' : 'BOUNDARY_LINT_FAILED', message: report.ok ? 'Package boundary & tarball audit passed' : 'One or more packages failed boundary/tarball lint', data: report },
+      body: { code: report.ok ? 200 : 422, type: report.ok ? PUBLISH_CLI_RESPONSE_TYPE.BOUNDARY_LINT_PASSED : PUBLISH_CLI_RESPONSE_TYPE.BOUNDARY_LINT_FAILED, message: report.ok ? 'Package boundary & tarball audit passed' : 'One or more packages failed boundary/tarball lint', data: report },
     };
   }
 
-  if (command === 'plan' || command === 'publish') {
+  if (command === PUBLISH_CLI_COMMAND.PLAN || command === PUBLISH_CLI_COMMAND.PUBLISH) {
     const [packagesDir, cacheDir, dryRun] = [path.resolve(cwd, getStr(flags, 'packages-dir') || '.'), getStr(flags, 'cache'), Boolean(flags['dry-run'])];
     const [profile, channel, prereleaseId] = [getStr(flags, 'profile'), getStr(flags, 'channel'), getStr(flags, 'prerelease-id')];
 
@@ -119,12 +121,12 @@ export const dispatchPublishCliCommand = async (
         ...(flags['require-signature'] ? { requireSignature: true } : {}),
       });
 
-      if (command === 'plan') {
-        return { ok: plan.ok, body: { code: plan.ok ? 200 : 422, type: plan.ok ? 'PUBLISH_PLAN_READY' : 'PUBLISH_PLAN_INVALID', message: plan.ok ? 'Publish plan validated' : 'One or more packages failed validation', data: plan } };
+      if (command === PUBLISH_CLI_COMMAND.PLAN) {
+        return { ok: plan.ok, body: { code: plan.ok ? 200 : 422, type: plan.ok ? PUBLISH_CLI_RESPONSE_TYPE.PUBLISH_PLAN_READY : PUBLISH_CLI_RESPONSE_TYPE.PUBLISH_PLAN_INVALID, message: plan.ok ? 'Publish plan validated' : 'One or more packages failed validation', data: plan } };
       }
 
       const report = await executePublishPlan(plan, { dryRun, ...(context.runner !== undefined ? { runner: context.runner } : {}) });
-      return { ok: report.ok, body: { code: report.ok ? 200 : 500, type: report.ok ? 'PUBLISH_COMPLETED' : 'PUBLISH_FAILED', message: report.ok ? 'Publish completed' : 'Publish execution failed', data: report } };
+      return { ok: report.ok, body: { code: report.ok ? 200 : 500, type: report.ok ? PUBLISH_CLI_RESPONSE_TYPE.PUBLISH_COMPLETED : PUBLISH_CLI_RESPONSE_TYPE.PUBLISH_FAILED, message: report.ok ? 'Publish completed' : 'Publish execution failed', data: report } };
     } catch (err) {
       if (err instanceof PublishPolicyError) {
         return { ok: false, body: { code: 422, type: err.code, message: err.message, data: err.details } };
@@ -133,7 +135,7 @@ export const dispatchPublishCliCommand = async (
     }
   }
 
-  const isHelp = command === 'help' || command === '--help';
+  const isHelp = command === PUBLISH_CLI_COMMAND.HELP || command === PUBLISH_CLI_COMMAND.HELP_FLAG;
   const helpText = [
     'Usage: build-once-spa-publish <plan|publish|boundary-lint|render-npmrc|api-diff|check-semver> [options]',
     'Options: --packages-dir <dir> --registry <url> --scope <@scope> --tag <tag> --profile <release|prerelease> --channel <dev|stg|prd> --prerelease-id <id> --force-latest --require-signature --access <public|restricted> --auth-token-env <ENV> --provenance [auto|true|false] --no-provenance --dry-run --skip-registry-check --boundary-lint --cache <dir> --before <dts> --after <dts> --base-version <semver> --proposed-version <semver> --waiver <reason> --fail-on-breaking',
@@ -142,6 +144,6 @@ export const dispatchPublishCliCommand = async (
   return {
     ok: isHelp,
     rawText: helpText,
-    body: { code: isHelp ? 200 : 400, type: isHelp ? 'CLI_HELP' : 'UNKNOWN_COMMAND', message: isHelp ? 'CLI usage' : `Unknown command: ${command}` },
+    body: { code: isHelp ? 200 : 400, type: isHelp ? PUBLISH_CLI_RESPONSE_TYPE.CLI_HELP : PUBLISH_CLI_RESPONSE_TYPE.UNKNOWN_COMMAND, message: isHelp ? 'CLI usage' : `Unknown command: ${command}` },
   };
 };
