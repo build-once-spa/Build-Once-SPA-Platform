@@ -1,3 +1,4 @@
+import type { CliResponseBody, CliResponseEnvelope } from '@build-once-spa/contracts/cli';
 import type { runCoverageGate } from '@build-once-spa/governance/coverage-gate';
 import type { runRfcLint } from '@build-once-spa/governance/lint';
 import type {
@@ -46,23 +47,7 @@ export interface CliCommandEventWithDeps extends CliCommandEvent {
   dependencies: CliDependencies;
 }
 
-/** Structured JSON body serialized by the CLI response envelope. */
-export interface CliResponseBody<T = unknown> {
-  code: number;
-  type: string;
-  message: string;
-  cause?: string;
-  data?: T;
-}
-
-/** Uniform HTTP-style CLI execution result separating exit status, raw output, and structured payload. */
-export interface CliResponseEnvelope<T = unknown> {
-  statusCode: number;
-  ok: boolean;
-  exitCode?: number;
-  rawText?: string;
-  body: CliResponseBody<T>;
-}
+export type { CliResponseBody, CliResponseEnvelope };
 
 export type CliMiddlewareNext = (
   event: CliCommandEvent,

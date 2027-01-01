@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { RELEASE_CHANNEL_ERROR_CODE } from '../config/releaseChannelEnums.ts';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import {
   ReleaseChannelConfigError,
@@ -21,7 +22,7 @@ const readOverlayConfigInput = async (
     return JSON.parse(raw);
   }
   throw new ReleaseChannelConfigError(
-    'INVALID_SCHEMA',
+    RELEASE_CHANNEL_ERROR_CODE.INVALID_SCHEMA,
     'release-channels requires --config <path> (or --file <path>) or inline JSON.',
   );
 };
@@ -40,7 +41,7 @@ const resolveLockfilePath = async (
     return defaultLockfile;
   } catch {
     throw new ReleaseChannelConfigError(
-      'LOCKFILE_ERROR',
+      RELEASE_CHANNEL_ERROR_CODE.LOCKFILE_ERROR,
       'No lockfile found. Pass --lockfile <path> or --lockfile-fingerprint <sha256>.',
     );
   }

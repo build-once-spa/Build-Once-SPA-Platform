@@ -1,3 +1,4 @@
+import { SECRET_LEAK_REASON } from './secretLeakEnums.ts';
 import type {
   SecretLeakFinding,
   ValidateEnvConfigOptions,
@@ -35,7 +36,7 @@ export const detectSecretLeak = (key: string, value: string): SecretLeakFinding 
   if (SECRET_KEY_RE.test(key)) {
     return {
       key,
-      reason: 'secret-key-name',
+      reason: SECRET_LEAK_REASON.SECRET_KEY_NAME,
       detail: `Key "${key}" matches restricted secret naming policy.`,
     };
   }
@@ -44,7 +45,7 @@ export const detectSecretLeak = (key: string, value: string): SecretLeakFinding 
     if (pattern.test(value)) {
       return {
         key,
-        reason: 'secret-value-pattern',
+        reason: SECRET_LEAK_REASON.SECRET_VALUE_PATTERN,
         detail: `Value for "${key}" matches a restricted credential pattern ([REDACTED]).`,
       };
     }
