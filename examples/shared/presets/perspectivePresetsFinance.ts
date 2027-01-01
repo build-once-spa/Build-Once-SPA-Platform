@@ -1,10 +1,11 @@
 import type { RolePerspectiveTab } from '../layout-dogfood/index.ts';
+import { resolveRolePerspectiveLabel } from './presetsCopy.ts';
 
 /** Domain-tailored 6-role deep-dive perspectives for the Global Financial PnL & Forecast Time-Series Explorer. */
 export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   {
     id: 'designer',
-    label: 'Product Designer',
+    label: resolveRolePerspectiveLabel('designer'),
     focusTag: 'Trading Ergonomics · 60fps Clarity',
     headline: 'High-Density Institutional Data Without Visual Clutter or Scroll Jank',
     bullets: [
@@ -21,7 +22,7 @@ export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'staff',
-    label: 'Staff Engineer',
+    label: resolveRolePerspectiveLabel('staff'),
     focusTag: 'Columnar TypedArrays · Real Benchmarks',
     headline: 'kdb+/pandas-Style Columnar TypedArrays + Real Measured Browser Benchmarks',
     bullets: [
@@ -38,7 +39,7 @@ export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'em-pm',
-    label: 'EM / PM',
+    label: resolveRolePerspectiveLabel('em-pm'),
     focusTag: 'Quant-to-UI Velocity · Auditability',
     headline: 'Ship Research-Grade Forecast & PnL Dashboards in Days Without Backend Tax',
     bullets: [
@@ -55,7 +56,7 @@ export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'cto',
-    label: 'CTO',
+    label: resolveRolePerspectiveLabel('cto'),
     focusTag: 'Quant FinOps · Platform Leverage',
     headline: 'Institutional Performance, Zero-Rebuild Compliance & Pennies-Per-Month Hosting',
     bullets: [
@@ -72,7 +73,7 @@ export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'founder-ceo',
-    label: 'Founder / CEO',
+    label: resolveRolePerspectiveLabel('founder-ceo'),
     focusTag: 'Institutional Credibility · Zero Grid Tax',
     headline: 'Deliver Bloomberg-Caliber Speed in the Browser Without $100K+ Commercial Grid Licenses',
     bullets: [
@@ -89,7 +90,7 @@ export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'academic-researcher',
-    label: 'Academic / CS Researcher',
+    label: resolveRolePerspectiveLabel('academic-researcher'),
     focusTag: 'Cache Locality · Proper Scoring Rules',
     headline: 'Empirical SoA vs. AoS Cache-Locality Benchmarks & Proper Probabilistic Scoring',
     bullets: [

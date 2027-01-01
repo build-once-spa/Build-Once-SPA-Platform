@@ -1,6 +1,7 @@
 import {
   renderDemoThemeToggleButton,
   renderDogfoodTriggerButton,
+  resolveShellNavLabel,
   type GuidedTourStep,
 } from '#shared';
 import { PNL_ICONS } from '#pnl/components/pnlInteractions';
@@ -15,7 +16,7 @@ export const PNL_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
 /** Renders the PnL Explorer topbar and mobile navigation drawer. */
 export const renderPnlTopbar = (dogfoodOpen: boolean): string => {
   return `
-    <a class="skip-link" href="#top">Skip to main content</a>
+    <a class="skip-link" href="#top">${resolveShellNavLabel('shell.skipToMain')}</a>
     <nav class="topbar" aria-label="Primary Financial Explorer Navigation">
       <div class="topbar-inner">
         <a class="brand" href="#top">
@@ -35,15 +36,15 @@ export const renderPnlTopbar = (dogfoodOpen: boolean): string => {
           <span class="pill">50K Ticks · Synthetic</span>
           ${renderDemoThemeToggleButton()}
           ${renderDogfoodTriggerButton(dogfoodOpen)}
-          <button type="button" class="nav-toggle" id="btn-mobile-nav" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Open navigation menu">${PNL_ICONS['menu']}</button>
+          <button type="button" class="nav-toggle" id="btn-mobile-nav" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="${resolveShellNavLabel('shell.openMenuAria')}">${PNL_ICONS['menu']}</button>
         </div>
       </div>
     </nav>
     <div id="mobile-nav-backdrop" class="drawer-backdrop" hidden></div>
     <aside id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Explorer Navigation" hidden>
       <div class="drawer-head">
-        <strong>Navigation</strong>
-        <button type="button" id="btn-close-drawer" aria-label="Close navigation menu">${PNL_ICONS['close']}</button>
+        <strong>${resolveShellNavLabel('shell.drawerTitle')}</strong>
+        <button type="button" id="btn-close-drawer" aria-label="${resolveShellNavLabel('shell.closeMenuAria')}">${PNL_ICONS['close']}</button>
       </div>
       <nav class="drawer-nav" aria-label="Mobile Explorer Navigation">
         <a href="#pnl-grid">50K Virtualized Pivot Grid</a>

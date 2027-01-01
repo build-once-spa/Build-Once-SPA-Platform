@@ -1,10 +1,11 @@
 import type { RolePerspectiveTab } from '../layout-dogfood/index.ts';
+import { resolveRolePerspectiveLabel } from './presetsCopy.ts';
 
 /** Domain-tailored 6-role deep-dive perspectives for the Air-Gapped GovCloud & Defense FMV Console. */
 export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   {
     id: 'designer',
-    label: 'Product Designer',
+    label: resolveRolePerspectiveLabel('designer'),
     focusTag: 'Tactical Ergonomics · Offline HUD',
     headline: 'Glanceable Tactical Telemetry & Low-Glare Darkroom Video Ergonomics',
     bullets: [
@@ -21,7 +22,7 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'staff',
-    label: 'Staff Engineer',
+    label: resolveRolePerspectiveLabel('staff'),
     focusTag: 'Low-to-High ATO · file:// Parity',
     headline: 'One Cryptographic SHA Promoted From NIPR → Sovereign IL4/5 → SCIF → file:// Rig',
     bullets: [
@@ -38,7 +39,7 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'em-pm',
-    label: 'EM / PM',
+    label: resolveRolePerspectiveLabel('em-pm'),
     focusTag: 'ATO Velocity · 4-Enclave Audit',
     headline: 'Cut Enclave Promotion Friction & Ship Verifiable Mission Evidence Faster',
     bullets: [
@@ -55,7 +56,7 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'cto',
-    label: 'CTO',
+    label: resolveRolePerspectiveLabel('cto'),
     focusTag: 'Sovereign Economics · Zero Vendor Lock',
     headline: 'Sovereign Cloud-Agnostic Architecture Without SaaS Lock-In or NAT Bloat',
     bullets: [
@@ -72,7 +73,7 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'founder-ceo',
-    label: 'Founder / CEO',
+    label: resolveRolePerspectiveLabel('founder-ceo'),
     focusTag: 'GovTech Readiness · SBIR / ATO Speed',
     headline: 'Demo Air-Gapped & Sovereign Readiness in Live Buyer Meetings Without Months of Re-Engineering',
     bullets: [
@@ -89,7 +90,7 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'academic-researcher',
-    label: 'Academic / CS Researcher',
+    label: resolveRolePerspectiveLabel('academic-researcher'),
     focusTag: 'Supply-Chain Determinism · Zero Egress',
     headline: 'Verifiable Low-to-High Artifact Invariance & Deterministic Sensor Rendering',
     bullets: [
