@@ -31,9 +31,15 @@ export interface PageHideTargetLike {
   removeEventListener(type: string, listener: PageHideListener): void;
 }
 
+/** Resource with a `dispose()` or `unmount()` lifecycle cleanup method. */
+export type BootDisposable =
+  | { readonly dispose: () => void | Promise<void> }
+  | { readonly unmount: () => void | Promise<void> };
+
 /** Helpers passed to each boot phase for registering LIFO cleanup callbacks. */
 export interface BootStepHelpers {
   readonly onDispose: (fn: DisposeCallback) => void;
+  readonly track: <T extends BootDisposable>(resource: T) => T;
 }
 
 /** Accumulated typed context available after `env` completes. */
@@ -78,48 +84,21 @@ export type SpaBootPipelineOptions<
   TMounted = undefined,
 > = {
   readonly env?: ((helpers: BootStepHelpers) => TEnv | Promise<TEnv>) | undefined;
-  readonly prepare?:
-    | ((ctx: BootEnvContext<NoInfer<TEnv>>) => TPrepared | Promise<TPrepared>)
-    | undefined;
+  readonly prepare?: ((ctx: BootEnvContext<NoInfer<TEnv>>) => TPrepared | Promise<TPrepared>) | undefined;
   readonly services?:
-    | ((
-        ctx: BootPrepareContext<NoInfer<TEnv>, NoInfer<TPrepared>>,
-      ) => TServices | Promise<TServices>)
+    | ((ctx: BootPrepareContext<NoInfer<TEnv>, NoInfer<TPrepared>>) => TServices | Promise<TServices>)
     | undefined;
   readonly mount?:
-    | ((
-        ctx: BootServicesContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>>,
-      ) => TMounted | Promise<TMounted>)
+    | ((ctx: BootServicesContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>>) => TMounted | Promise<TMounted>)
     | undefined;
   readonly preloadRoute?:
-    | ((
-        ctx: BootMountContext<
-          NoInfer<TEnv>,
-          NoInfer<TPrepared>,
-          NoInfer<TServices>,
-          NoInfer<TMounted>
-        >,
-      ) => void | Promise<void>)
+    | ((ctx: BootMountContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>, NoInfer<TMounted>>) => void | Promise<void>)
     | undefined;
   readonly start?:
-    | ((
-        ctx: BootMountContext<
-          NoInfer<TEnv>,
-          NoInfer<TPrepared>,
-          NoInfer<TServices>,
-          NoInfer<TMounted>
-        >,
-      ) => void | Promise<void>)
+    | ((ctx: BootMountContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>, NoInfer<TMounted>>) => void | Promise<void>)
     | undefined;
   readonly dispose?:
-    | ((
-        ctx: BootDisposeContext<
-          NoInfer<TEnv>,
-          NoInfer<TPrepared>,
-          NoInfer<TServices>,
-          NoInfer<TMounted>
-        >,
-      ) => void | Promise<void>)
+    | ((ctx: BootDisposeContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>, NoInfer<TMounted>>) => void | Promise<void>)
     | undefined;
   readonly onPhase?: ((entry: BootTraceEntry) => void) | undefined;
   readonly pageHideTarget?: PageHideTargetLike | null | undefined;
@@ -136,6 +115,7 @@ export interface SpaBootHandle<TEnv, TPrepared, TServices, TMounted> {
   readonly services: TServices;
   readonly mounted: TMounted;
   readonly onDispose: (fn: DisposeCallback) => void;
+  readonly track: <T extends BootDisposable>(resource: T) => T;
   readonly getBootTrace: () => readonly BootTraceEntry[];
   readonly isDisposed: () => boolean;
   readonly dispose: () => Promise<void>;

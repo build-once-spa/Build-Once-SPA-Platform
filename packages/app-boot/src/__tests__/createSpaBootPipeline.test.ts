@@ -286,4 +286,69 @@ describe('app-boot createSpaBootPipeline', () => {
       ],
     );
   });
+
+  it('tracks .dispose() and .unmount() resources in LIFO order via ctx.track() and handle.track()', async () => {
+    const order: string[] = [];
+
+    const pipeline = createSpaBootPipeline({
+      services: ({ track }) => {
+        const svc = track({
+          label: 'svc',
+          dispose: async () => {
+            order.push('dispose:svc');
+          },
+        });
+        return svc;
+      },
+      mount: ({ track }) => {
+        const widget = track({
+          id: 'widget',
+          unmount: () => {
+            order.push('unmount:widget');
+          },
+        });
+        return widget;
+      },
+    });
+
+    const handle = await pipeline.boot();
+    assert.equal(handle.services.label, 'svc');
+    assert.equal(handle.mounted.id, 'widget');
+
+    const late = handle.track({
+      name: 'late',
+      dispose: () => {
+        order.push('dispose:late');
+      },
+    });
+    assert.equal(late.name, 'late');
+
+    await handle.dispose();
+    assert.deepEqual(order, ['dispose:late', 'unmount:widget', 'dispose:svc']);
+  });
+
+  it('unwinds ctx.track() resources in LIFO order when a subsequent phase throws', async () => {
+    const order: string[] = [];
+
+    const pipeline = createSpaBootPipeline({
+      env: ({ track }) =>
+        track({
+          dispose: () => {
+            order.push('dispose:env');
+          },
+        }),
+      prepare: ({ track }) =>
+        track({
+          unmount: () => {
+            order.push('unmount:prepare');
+          },
+        }),
+      services: () => {
+        throw new Error('services exploded');
+      },
+    });
+
+    await assert.rejects(() => pipeline.boot(), /services exploded/);
+    assert.deepEqual(order, ['unmount:prepare', 'dispose:env']);
+  });
 });

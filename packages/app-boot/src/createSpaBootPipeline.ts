@@ -1,6 +1,7 @@
 import { createDisposalStack, resolvePageHideTarget } from './disposalStack.ts';
 import { runBootPhase } from './phaseRunner.ts';
 import type {
+  BootDisposable,
   BootDisposeContext,
   BootStepHelpers,
   BootTraceEntry,
@@ -41,7 +42,14 @@ export function createSpaBootPipeline(
   const trace: BootTraceEntry[] = [];
   const stack = createDisposalStack();
   const phaseOpts = { trace, now: options.now ?? defaultNow, onPhase: options.onPhase };
-  const helpers: BootStepHelpers = { onDispose: (fn) => stack.push(fn) };
+  const track = <T extends BootDisposable>(resource: T): T => {
+    stack.push(() => ('dispose' in resource ? resource.dispose() : resource.unmount()));
+    return resource;
+  };
+  const helpers: BootStepHelpers = {
+    onDispose: (fn) => stack.push(fn),
+    track,
+  };
 
   let envVal: unknown;
   let preparedVal: unknown;
@@ -121,6 +129,7 @@ export function createSpaBootPipeline(
         services: servicesVal,
         mounted: mountedVal,
         onDispose: helpers.onDispose,
+        track: helpers.track,
         getBootTrace: () => [...trace],
         isDisposed: () => disposed,
         dispose,
