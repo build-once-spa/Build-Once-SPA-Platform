@@ -1,10 +1,13 @@
+import type { BackfillActionKind, BacklogAuditSeverity } from '../auditActionEnums.ts';
+import type { BacklogIssueState } from '../auditIssueStateEnums.ts';
+
 /** Normalized issue/work-item record consumed by provider-agnostic backlog audit scripts. */
 export interface BacklogIssueInput {
   readonly repo: string;
   readonly number: number;
   readonly title: string;
   readonly body: string;
-  readonly state?: string;
+  readonly state?: BacklogIssueState;
   readonly url?: string;
   readonly labels?: readonly string[];
   readonly assignees?: readonly string[];
@@ -37,7 +40,7 @@ export type BacklogAuditFindingCode =
 /** Single backlog compliance finding for an issue. */
 export interface BacklogAuditFinding {
   readonly code: BacklogAuditFindingCode;
-  readonly severity: 'error' | 'warn';
+  readonly severity: BacklogAuditSeverity;
   readonly repo: string;
   readonly number: number;
   readonly title: string;
@@ -50,7 +53,7 @@ export interface BacklogAuditFinding {
 export interface BackfillAction {
   readonly repo: string;
   readonly number: number;
-  readonly action: 'add-to-board' | 'set-priority-score' | 'flag-missing-metrics' | 'flag-assignment';
+  readonly action: BackfillActionKind;
   readonly dryRun: boolean;
   readonly detail: string;
   readonly field?: string;

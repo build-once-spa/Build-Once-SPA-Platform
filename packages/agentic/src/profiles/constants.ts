@@ -1,5 +1,10 @@
 import type { AgenticTaskClass, ContextProfileSpec } from './types.ts';
 
+/** Centralized default fallbacks for focused context profile rendering and scoping. */
+export const CONTEXT_PROFILE_DEFAULTS = /*#__PURE__*/ Object.freeze({
+  ADAPTER_KIND: 'agents-md',
+} as const);
+
 /** Six canonical RFC-007 §2 task classes governing focused context and least-privilege tool floors. */
 export const CANONICAL_TASK_CLASSES: readonly AgenticTaskClass[] = [
   'read-only-audit',

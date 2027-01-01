@@ -5,6 +5,7 @@ import {
   evaluateTaskSizingCalibration,
   evaluateTaskSoftCap,
 } from '../taskSoftCap.ts';
+import { isTicketTypeLabel, TICKET_TYPE_LABEL } from '../ticketTypeLabels.ts';
 
 describe('ticketCreation/taskSoftCap (#435)', () => {
   it('exposes expected DEFAULT_TASK_SOFT_CAP_POLICY thresholds', () => {
@@ -179,5 +180,15 @@ describe('ticketCreation/taskSoftCap (#435)', () => {
     assert.equal(drifted.totalCount, 3);
     assert.equal(drifted.oversizedCount, 2);
     assert.equal(drifted.findings[0]?.code, 'TASK_SIZING_CALIBRATION_DRIFT');
+  });
+
+  it('exposes frozen TICKET_TYPE_LABEL enum and isTicketTypeLabel guard', () => {
+    assert.equal(Object.isFrozen(TICKET_TYPE_LABEL), true);
+    assert.equal(isTicketTypeLabel(TICKET_TYPE_LABEL.EPIC), true);
+    assert.equal(isTicketTypeLabel(TICKET_TYPE_LABEL.STORY), true);
+    assert.equal(isTicketTypeLabel(TICKET_TYPE_LABEL.TASK), true);
+    assert.equal(isTicketTypeLabel(TICKET_TYPE_LABEL.BUG), true);
+    assert.equal(isTicketTypeLabel('type:unknown'), false);
+    assert.equal(isTicketTypeLabel(42), false);
   });
 });

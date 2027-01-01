@@ -93,6 +93,7 @@ export type {
   TicketCreationFinding, TicketCreationFloor, TicketCreationInput, TicketCreationPolicy,
   TicketCreationValidationReport,
 } from './ticketCreation/types.ts';
+export { TICKET_TYPE_LABEL, isTicketTypeLabel, type TicketTypeLabel } from './ticketCreation/ticketTypeLabels.ts';
 export { DEFAULT_TICKET_BODY_SECTIONS, DEFAULT_TICKET_LABEL_PREFIXES, validateTicketCreation } from './ticketCreation/validateTicketCreation.ts';
 export type {
   ApplyDeliveryTransitionOptions, ApplyDeliveryTransitionReport, DeliveryEvent, DeliveryIssueActionResult,

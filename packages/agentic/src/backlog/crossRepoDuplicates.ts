@@ -1,5 +1,7 @@
 import type { CrossRepoDuplicateGroup, DuplicateIssueRef } from './types/drift.ts';
 import { tokenizeBacklogText } from './titleBodyMismatch.ts';
+import { BACKLOG_ISSUE_STATE } from './auditIssueStateEnums.ts';
+import { BACKLOG_DEFAULTS } from './backlogDefaults.ts';
 import type { BacklogIssueInput } from './types/audit.ts';
 
 const jaccardSimilarity = (a: ReadonlySet<string>, b: ReadonlySet<string>): number => {
@@ -49,10 +51,10 @@ const clusterDuplicatePairs = (
 /** Detects duplicate open issues for the same normalized topic across different repositories. */
 export const detectCrossRepoDuplicates = (
   items: readonly BacklogIssueInput[],
-  threshold = 0.6,
+  threshold: number = BACKLOG_DEFAULTS.DUPLICATE_SIMILARITY_THRESHOLD,
 ): readonly CrossRepoDuplicateGroup[] => {
   const openItems = items
-    .filter((item) => (item.state ?? 'OPEN').toUpperCase() === 'OPEN')
+    .filter((item) => (item.state ?? BACKLOG_DEFAULTS.DEFAULT_ISSUE_STATE).toUpperCase() === BACKLOG_ISSUE_STATE.OPEN)
     .sort((a, b) => a.repo.localeCompare(b.repo) || a.number - b.number);
 
   const tokenSets = openItems.map((item) => new Set(tokenizeBacklogText(item.title)));

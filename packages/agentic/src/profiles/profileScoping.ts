@@ -2,6 +2,7 @@ import { renderContextBody, renderForKind } from '@build-once-spa/governance/con
 import type { AiContextSettings, ContextSources, RfcPin } from '../context/types.ts';
 import { filterMcpToolsForTaskClass } from '../toolFloor/toolFloorPolicy.ts';
 import type { FilteredMcpToolsResult, McpToolDescriptor, ToolFloorOverrides } from '../toolFloor/types.ts';
+import { CONTEXT_PROFILE_DEFAULTS } from './constants.ts';
 import { evaluateContextProfile, resolveContextProfileSpec } from './contextProfiles.ts';
 import type { AgenticTaskClass, ContextProfileOverrides, EvaluatedContextProfile } from './types.ts';
 
@@ -55,7 +56,7 @@ export const buildScopedContextAndToolManifest = (input: {
   readonly toolFloorOverrides?: ToolFloorOverrides;
   readonly killSwitchActive?: boolean;
 }): ScopedContextAndToolManifest => {
-  const kind = input.kind ?? 'agents-md';
+  const kind = input.kind ?? CONTEXT_PROFILE_DEFAULTS.ADAPTER_KIND;
   const baseL0 = Buffer.byteLength(renderForKind(kind, renderContextBody(input.sources, input.pin, input.rules)), 'utf8');
   const { scopedSources, profile } = scopeContextSourcesForProfile(
     input.sources,
