@@ -1,11 +1,12 @@
 import type { ChildProcess } from 'node:child_process';
 import os from 'node:os';
+import { PARALLEL_TASK_STATUS } from './parallelStatusEnums.ts';
 import { runOneTask, terminateChild } from './processRunner.ts';
 import { resolveParallelTasks } from './taskResolver.ts';
 import type { ParallelRunReport, ParallelRunnerOptions, ParallelTaskResult, ResolvedParallelTask } from './types.ts';
 
 const cancelledResult = (task: ResolvedParallelTask): ParallelTaskResult => {
-  return { id: task.id, label: task.label, rawTarget: task.rawTarget, kind: task.kind, status: 'cancelled', exitCode: null, signal: null, durationMs: 0, stdout: '', stderr: '' };
+  return { id: task.id, label: task.label, rawTarget: task.rawTarget, kind: task.kind, status: PARALLEL_TASK_STATUS.CANCELLED, exitCode: null, signal: null, durationMs: 0, stdout: '', stderr: '' };
 };
 
 const buildReport = (
@@ -15,9 +16,9 @@ const buildReport = (
   failFast: boolean,
   totalDurationMs: number,
 ): { readonly report: ParallelRunReport } => {
-  const passed = results.filter((r) => r.status === 'pass').length;
-  const failed = results.filter((r) => r.status === 'fail').length;
-  const cancelled = results.filter((r) => r.status === 'cancelled').length;
+  const passed = results.filter((r) => r.status === PARALLEL_TASK_STATUS.PASS).length;
+  const failed = results.filter((r) => r.status === PARALLEL_TASK_STATUS.FAIL).length;
+  const cancelled = results.filter((r) => r.status === PARALLEL_TASK_STATUS.CANCELLED).length;
 
   return {
     report: { ok: failed === 0 && cancelled === 0, cwd, concurrency, failFast, totalDurationMs, passed, failed, cancelled, results },
@@ -65,7 +66,7 @@ export const runParallelTasks = async (
 
       const res = await runOneTask(task, activeChildren, options);
       results[idx] = res;
-      if (failFast && res.status !== 'pass') cancelAll();
+      if (failFast && res.status !== PARALLEL_TASK_STATUS.PASS) cancelAll();
     }
   };
 

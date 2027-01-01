@@ -1,7 +1,7 @@
 import type { DeliveryEvent } from '../types/delivery.ts';
 import type { VerificationFloor, VerificationFloorEvaluation, VerificationStage, VerificationTier } from '../types/verification.ts';
+import { DEFAULT_VERIFICATION_LEDGER_MARKER, VERIFICATION_STATUS } from './deliveryConstants.ts';
 import {
-  DEFAULT_VERIFICATION_LEDGER_MARKER,
   evaluateVerificationFloor,
   parseVerificationLedgerComment,
   serializeVerificationLedgerComment,
@@ -66,7 +66,7 @@ export const resolveVerificationLedgerUpdate = async (
   const updated = upsertVerificationRecord(prior, {
     stage,
     tier,
-    status: event === 'verification-failed' ? 'fail' : 'pass',
+    status: event === 'verification-failed' ? VERIFICATION_STATUS.FAIL : VERIFICATION_STATUS.PASS,
     commitSha,
     verifier: ctx.verifier ?? (tier === 'agentic' ? 'ci' : tier),
     recordedAt: nowIso,

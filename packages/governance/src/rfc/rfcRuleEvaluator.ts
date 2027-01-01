@@ -5,7 +5,7 @@ import {
   matchesGlobPatterns,
   parseViolationLocation,
 } from './rfcRuleMatcher.ts';
-import { RFC_RULE_TIER } from './score/rfcRuleTierEnums.ts';
+import { createRfcFindingFromRule } from './score/rfcFindingFactory.ts';
 import type { RfcRuleSpec, RfcScoreFinding } from './types/score.ts';
 
 export {
@@ -30,21 +30,13 @@ export const evaluateNonAstRuleOnFile = (
     if (loc <= rule.threshold) return [];
 
     return [
-      {
-        ruleId: rule.id,
-        rfc: rule.rfc,
-        section: rule.section,
-        tier: rule.tier,
-        engine: rule.engine,
-        blocking: !warnOnly && rule.tier === RFC_RULE_TIER.MUST,
+      createRfcFindingFromRule({
+        rule,
         file: relPath,
         line: rule.threshold + 1,
         message: `${relPath} has ${loc} LOC (exceeds ${rule.threshold} LOC ${rule.tier} limit).`,
-        why: rule.why,
-        fixSuggestion: rule.fixSuggestion,
-        docUrl: rule.docUrl,
-        penalty: rule.weight,
-      },
+        warnOnly,
+      }),
     ];
   }
 
@@ -54,21 +46,13 @@ export const evaluateNonAstRuleOnFile = (
     if (words <= rule.threshold) return [];
 
     return [
-      {
-        ruleId: rule.id,
-        rfc: rule.rfc,
-        section: rule.section,
-        tier: rule.tier,
-        engine: rule.engine,
-        blocking: !warnOnly && rule.tier === RFC_RULE_TIER.MUST,
+      createRfcFindingFromRule({
+        rule,
         file: relPath,
         line: 1,
         message: `${relPath} has ${words} words (exceeds ${rule.threshold} words ${rule.tier} limit).`,
-        why: rule.why,
-        fixSuggestion: rule.fixSuggestion,
-        docUrl: rule.docUrl,
-        penalty: rule.weight,
-      },
+        warnOnly,
+      }),
     ];
   }
 
@@ -82,21 +66,15 @@ export const evaluateNonAstRuleOnFile = (
       if (!regex.test(lines[i] ?? '')) continue;
       if (isLineAllowed(rule.id, lines[i - 1])) continue;
 
-      findings.push({
-        ruleId: rule.id,
-        rfc: rule.rfc,
-        section: rule.section,
-        tier: rule.tier,
-        engine: rule.engine,
-        blocking: !warnOnly && rule.tier === RFC_RULE_TIER.MUST,
-        file: relPath,
-        line: i + 1,
-        message: `${rule.title} matched on line ${i + 1}.`,
-        why: rule.why,
-        fixSuggestion: rule.fixSuggestion,
-        docUrl: rule.docUrl,
-        penalty: rule.weight,
-      });
+      findings.push(
+        createRfcFindingFromRule({
+          rule,
+          file: relPath,
+          line: i + 1,
+          message: `${rule.title} matched on line ${i + 1}.`,
+          warnOnly,
+        }),
+      );
     }
 
     return findings;

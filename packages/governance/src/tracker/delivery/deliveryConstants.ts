@@ -1,5 +1,5 @@
 import type { DeliveryEvent, DeliveryLabelSpec, DeliveryState } from '../types/delivery.ts';
-import type { DeliveryMode, VerificationFloor, VerificationStage, VerificationTier } from '../types/verification.ts';
+import type { DeliveryMode, VerificationFloor, VerificationStage, VerificationStatus, VerificationTier } from '../types/verification.ts';
 
 /** Canonical ordered list of the mutually exclusive ticket delivery lifecycle states. */
 export const DELIVERY_STATES: readonly DeliveryState[] = [
@@ -81,6 +81,21 @@ export const VERIFICATION_STAGES: readonly VerificationStage[] = ['pre-prod', 'p
 
 /** Supported delivery terminal modes (`live-verified` default vs `merge-terminal`). */
 export const DELIVERY_MODES: readonly DeliveryMode[] = ['live-verified', 'merge-terminal'];
+
+/** Closed-world outcome statuses for a single tier verification entry. */
+export const VERIFICATION_STATUS = /*#__PURE__*/ Object.freeze({
+  PASS: 'pass',
+  FAIL: 'fail',
+} as const satisfies Record<string, VerificationStatus>);
+
+/** Ordered list of supported verification outcome statuses. */
+export const VERIFICATION_STATUSES: readonly VerificationStatus[] = Object.values(VERIFICATION_STATUS);
+
+const VERIFICATION_STATUS_VALUES: ReadonlySet<string> = new Set(VERIFICATION_STATUSES);
+
+/** Runtime type guard for `VerificationStatus`. */
+export const isVerificationStatus = (value: unknown): value is VerificationStatus =>
+  typeof value === 'string' && VERIFICATION_STATUS_VALUES.has(value);
 
 /** Default HTML marker anchoring the idempotent verification ledger comment. */
 export const DEFAULT_VERIFICATION_LEDGER_MARKER = '<!-- bos-verification-ledger -->';

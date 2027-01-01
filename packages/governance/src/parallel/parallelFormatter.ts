@@ -1,3 +1,4 @@
+import { PARALLEL_TASK_STATUS } from './parallelStatusEnums.ts';
 import type { ParallelRunReport, ParallelTaskResult } from './types.ts';
 
 const formatOutputBlock = (result: ParallelTaskResult): string => {
@@ -13,7 +14,7 @@ export const formatParallelReport = (
   report: ParallelRunReport,
   options: { readonly compact?: boolean; readonly verbose?: boolean } = {},
 ): string => {
-  const failedTasks = report.results.filter((r) => r.status === 'fail');
+  const failedTasks = report.results.filter((r) => r.status === PARALLEL_TASK_STATUS.FAIL);
 
   if (options.compact) {
     if (report.ok) {
@@ -26,7 +27,7 @@ export const formatParallelReport = (
   }
 
   const lines = report.results.map((r) => {
-    const tag = r.status === 'pass' ? 'PASS' : r.status === 'fail' ? 'FAIL' : 'CANCELLED';
+    const tag = r.status === PARALLEL_TASK_STATUS.PASS ? 'PASS' : r.status === PARALLEL_TASK_STATUS.FAIL ? 'FAIL' : 'CANCELLED';
     const exit = r.exitCode === null ? (r.signal ? `signal=${r.signal}` : 'aborted') : `exit=${r.exitCode}`;
     return `${tag} [${r.kind}] ${r.label} (${r.durationMs}ms, ${exit})`;
   });

@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process';
+import { PARALLEL_TASK_STATUS } from './parallelStatusEnums.ts';
 import type { ParallelRunnerOptions, ParallelTaskResult, ResolvedParallelTask } from './types.ts';
 
 const defaultStreamWriter = (label: string, stream: 'stdout' | 'stderr', line: string): void => {
@@ -71,7 +72,11 @@ const attachTaskListeners = (
     if (err) stderr = stderr ? `${stderr}\n${err.message}` : err.message;
 
     const passed = err === undefined && code === 0 && sig === null;
-    const status = passed ? 'pass' : sig === 'SIGTERM' || sig === 'SIGKILL' ? 'cancelled' : 'fail';
+    const status = passed
+      ? PARALLEL_TASK_STATUS.PASS
+      : sig === 'SIGTERM' || sig === 'SIGKILL'
+        ? PARALLEL_TASK_STATUS.CANCELLED
+        : PARALLEL_TASK_STATUS.FAIL;
     resolve({ id: task.id, label: task.label, rawTarget: task.rawTarget, kind: task.kind, status, exitCode: code, signal: sig, durationMs: Date.now() - startedAt, stdout, stderr });
   };
 
