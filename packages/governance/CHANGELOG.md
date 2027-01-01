@@ -1,5 +1,15 @@
 # @build-once-spa/governance
 
+## 0.51.0
+
+### Minor Changes
+
+- c3df6ba: Enforce workflow Gov-CLI version-pin and ruleset-to-workflow job-name parity in `build-once-gov check-quality` (`#750`).
+
+### Patch Changes
+
+- b6afc35: Upgrade `checkChangesetPresence` to verify per-package `.changeset/*.md` frontmatter coverage for modified non-private publishable packages (`UNCOVERED_PUBLISHABLE_PACKAGE`) and support `No release: <reason>` PR-body opt-out.
+
 ## 0.50.0
 
 ### Minor Changes
