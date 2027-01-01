@@ -5,6 +5,7 @@ import {
   resolvePhaseCount,
   resolveRepoCount,
 } from './taskSoftCapSignals.ts';
+import { TICKET_TYPE_LABEL } from './ticketTypeLabels.ts';
 import type {
   ResolvedTaskSoftCapPolicy,
   TaskSizingCalibrationReport,
@@ -38,7 +39,7 @@ export const evaluateTaskSoftCap = (
   if (cfg.mode === 'off') return [];
 
   const lowered = new Set(input.labels.map((l) => l.trim().toLowerCase()).filter(Boolean));
-  if (lowered.has('type:epic') || hasValidIndivisibleRationale(input.body)) return [];
+  if (lowered.has(TICKET_TYPE_LABEL.EPIC) || hasValidIndivisibleRationale(input.body)) return [];
 
   const severity: 'error' | 'warn' = cfg.mode === 'enforce' ? 'error' : 'warn';
   const points = resolveEffortPoints(input);
@@ -54,7 +55,7 @@ export const evaluateTaskSoftCap = (
     }];
   }
 
-  if (!lowered.has('type:story') && (lowered.has('type:task') || lowered.has('type:bug'))) {
+  if (!lowered.has(TICKET_TYPE_LABEL.STORY) && (lowered.has(TICKET_TYPE_LABEL.TASK) || lowered.has(TICKET_TYPE_LABEL.BUG))) {
     if ((points !== undefined && points > cfg.storyThresholdPoints) || repos >= cfg.storyThresholdRepos || criteria >= cfg.storyThresholdCriteria) {
       return [{
         code: 'TASK_EXCEEDS_SOFT_CAP',
@@ -83,7 +84,7 @@ export const evaluateTaskSizingCalibration = (
     }
     if (sample.issueType !== undefined) return sample.issueType.trim().toLowerCase() === 'task';
     const typeLabels = (sample.labels ?? []).map((l) => l.trim().toLowerCase()).filter((l) => l.startsWith('type:'));
-    return typeLabels.length === 0 || typeLabels.includes('type:task');
+    return typeLabels.length === 0 || typeLabels.includes(TICKET_TYPE_LABEL.TASK);
   });
 
   const oversizedCount = taskSamples.filter((s) =>

@@ -1,5 +1,19 @@
 export { auditBacklog } from './auditBacklog.ts';
 export {
+  BACKFILL_ACTION_KIND,
+  BACKLOG_AUDIT_SEVERITY,
+  isBackfillActionKind,
+  isBacklogAuditSeverity,
+  type BackfillActionKind,
+  type BacklogAuditSeverity,
+} from './auditActionEnums.ts';
+export {
+  BACKLOG_ISSUE_STATE,
+  isBacklogIssueState,
+  type BacklogIssueState,
+} from './auditIssueStateEnums.ts';
+export { BACKLOG_DEFAULTS } from './backlogDefaults.ts';
+export {
   detectBacklogDrift,
   detectCrossRepoDuplicates,
   detectTitleBodyMismatches,

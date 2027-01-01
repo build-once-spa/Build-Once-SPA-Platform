@@ -1,7 +1,14 @@
 import type { TranscriptUsageEstimate, TranscriptUsageInput } from './types.ts';
 
+/** Centralized fallback defaults for transcript usage and cost estimation. */
+export const BUDGET_ESTIMATOR_DEFAULTS = /*#__PURE__*/ Object.freeze({
+  MODEL_TIER: 'standard',
+  STANDARD_USD_PER_MILLION_TOKENS: 3.0,
+  FALLBACK_TRANSCRIPT_BYTES: 0,
+} as const);
+
 /** Default fallback model tier used when neither `modelTier` nor `perMillionTokens` is supplied. */
-export const DEFAULT_MODEL_TIER = 'standard';
+export const DEFAULT_MODEL_TIER = BUDGET_ESTIMATOR_DEFAULTS.MODEL_TIER;
 
 /** Default blended USD-per-1M-token rates by model tier for fallback estimation. */
 export const MODEL_TIER_USD_PER_MILLION_TOKENS: Readonly<Record<string, number>> = {
@@ -44,7 +51,7 @@ export const resolveModelTierRate = (
 
   const rate = MODEL_TIER_USD_PER_MILLION_TOKENS[normalizedTier.toLowerCase()]
     ?? MODEL_TIER_USD_PER_MILLION_TOKENS[DEFAULT_MODEL_TIER]
-    ?? 3.0;
+    ?? BUDGET_ESTIMATOR_DEFAULTS.STANDARD_USD_PER_MILLION_TOKENS;
 
   return { modelTier: normalizedTier, perMillionTokens: rate };
 };
@@ -71,7 +78,7 @@ export const estimateTranscriptUsage = (input: TranscriptUsageInput = {}): Trans
 
   const tokens = telemetryTokens !== undefined
     ? telemetryTokens
-    : Math.ceil(assertNonNegativeFinite('transcriptBytes', input.transcriptBytes ?? 0) / 4);
+    : Math.ceil(assertNonNegativeFinite('transcriptBytes', input.transcriptBytes ?? BUDGET_ESTIMATOR_DEFAULTS.FALLBACK_TRANSCRIPT_BYTES) / 4);
   const tokenSource: TranscriptUsageEstimate['tokenSource'] =
     telemetryTokens !== undefined ? 'telemetry' : 'transcript-bytes';
 

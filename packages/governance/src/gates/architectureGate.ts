@@ -13,6 +13,14 @@ import type {
 
 const ARCH_GATE_SCHEMA_VERSION = '1.0' as const;
 
+/** Centralized default thresholds for architecture boundary gate checks. */
+export const ARCHITECTURE_GATE_DEFAULTS = /*#__PURE__*/ Object.freeze({
+  TARGET_SUBDIR: 'packages',
+  HARD_MAX_LOC: 250,
+  GRAVITY_WARN_LOC: 150,
+  ORPHAN_FAN_IN_THRESHOLD: 3,
+} as const);
+
 const countLines = (absPath: string): number => {
   return fs.readFileSync(absPath, 'utf8').split('\n').length;
 };
@@ -23,10 +31,10 @@ export const runArchitectureGate = (
   options: ArchitectureGateOptions,
 ): ArchitectureGateReport => {
   const rootDir = path.resolve(options.rootDir);
-  const subdir = options.targetSubdir ?? 'packages';
-  const hardMaxLoc = options.hardMaxLoc ?? 250;
-  const gravityWarnLoc = options.gravityWarnLoc ?? 150;
-  const orphanFanInThreshold = options.orphanFanInThreshold ?? 3;
+  const subdir = options.targetSubdir ?? ARCHITECTURE_GATE_DEFAULTS.TARGET_SUBDIR;
+  const hardMaxLoc = options.hardMaxLoc ?? ARCHITECTURE_GATE_DEFAULTS.HARD_MAX_LOC;
+  const gravityWarnLoc = options.gravityWarnLoc ?? ARCHITECTURE_GATE_DEFAULTS.GRAVITY_WARN_LOC;
+  const orphanFanInThreshold = options.orphanFanInThreshold ?? ARCHITECTURE_GATE_DEFAULTS.ORPHAN_FAN_IN_THRESHOLD;
   const waiversByFile = new Map((options.waivers ?? []).map((w) => [w.file.replace(/\\/g, '/'), w]));
 
   const graphs = extractModuleTopoGraphs(ts, rootDir, subdir, DEFAULT_LINT_CONFIG.skipDirs, false);
