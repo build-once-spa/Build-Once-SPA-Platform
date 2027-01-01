@@ -79,6 +79,10 @@ on:
         description: Command prefix invoking @build-once-spa/governance CLI
         type: string
         default: npx --yes @build-once-spa/governance@0.34.0
+      skip:
+        description: Skip all inner checks and PR policy gate (e.g., docs-only PRs)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -87,7 +91,7 @@ permissions:
 jobs:
   static-checks:
     name: Typecheck & Lint
-    if: ${{ ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) && (inputs.typecheck-command != '' || inputs.lint-command != '' || inputs.parallel-check-scripts != '' || inputs.run-quality-check) }}
+    if: ${{ !inputs.skip && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) && (inputs.typecheck-command != '' || inputs.lint-command != '' || inputs.parallel-check-scripts != '' || inputs.run-quality-check) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -119,7 +123,7 @@ jobs:
 
   unit-tests:
     name: Tests & Coverage
-    if: ${{ ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) && (inputs.parallel-test-scripts != '' || inputs.test-command != '') }}
+    if: ${{ !inputs.skip && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) && (inputs.parallel-test-scripts != '' || inputs.test-command != '') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -143,7 +147,7 @@ jobs:
 
   build:
     name: Build & Verify
-    if: ${{ ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) && (inputs.build-command != '' || inputs.post-build-command != '' || inputs.extra-command != '' || inputs.upload-artifact-name != '') }}
+    if: ${{ !inputs.skip && ! (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) && (inputs.build-command != '' || inputs.post-build-command != '' || inputs.extra-command != '' || inputs.upload-artifact-name != '') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -176,7 +180,7 @@ jobs:
 
   pr-policy:
     name: PR Policy
-    if: ${{ inputs.run-pr-gate && github.event_name == 'pull_request' }}
+    if: ${{ !inputs.skip && inputs.run-pr-gate && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

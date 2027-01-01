@@ -57,6 +57,7 @@ permissions:
 jobs:
   build:
     name: Build
+    if: ${{ !inputs.skip }}
     runs-on: ubuntu-latest
     outputs:
       artifact-name: ${{ steps.meta.outputs.artifact-name }}
