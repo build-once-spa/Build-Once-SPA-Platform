@@ -57,3 +57,10 @@ See [SSA & Ephemeral PR Namespaces](./ssa-and-ephemeral-namespaces.md) for the f
   2. **Ephemeral `kind` + Gateway API E2E:** Spins up a disposable `kind` cluster with Gateway API CRDs + Envoy Gateway, executes SSA push, verifies `HTTPRoute` acceptance and `reapExpiredPrNamespaces` cleanup, and dumps `pods`/`events`/`httproute` diagnostics on failure.
 
 See [CI Verification Strategy](./ci-verification-strategy.md) for the full pipeline diagram and comparison matrix.
+
+## 6. GitOps Bundle Emitter & Gateway API Canary Weight-Shift (`#563`)
+
+- **GitOps Pull Reconciliation vs. CI SSA Push:** `emitGitOpsBundle` emits deterministic Argo CD (`Application`) and Flux v2 (`Kustomization`) bundles alongside `compileK8sManifests` L3 output. Production clusters gain continuous drift self-healing, read-only cluster-side pull security, and Git-backed auditability, trading off synchronous CI feedback latency (retained by `executeSsaApply` for ephemeral PR previews).
+- **Gateway API Weighted Canary vs. Custom Traffic Controllers:** `planCanaryWeightShift` generates deterministic `HTTPRoute` `backendRefs` weight steps (`10/90 -> 50/50 -> 100/0`, validated to sum to `100`) with explicit `CanaryHealthGate` checkpoints. This preserves vendor-neutral Kubernetes Gateway API portability without requiring Flagger, Argo Rollouts, or Istio CRDs, trading off automated in-cluster metric-driven progression.
+
+See [GitOps Bundle Emitter & Gateway API Canary Weight-Shift](./gitops-and-canary.md) for the full trade-off matrices and progression invariants.
