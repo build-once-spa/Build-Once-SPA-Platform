@@ -1,5 +1,15 @@
 # @build-once-spa/governance
 
+## 0.52.0
+
+### Minor Changes
+
+- be13b60: Enforce `checkEscapeHatchConfig` in `runRfcLint` for newly added `allowedCastFiles` and `allowedDirs` entries without explicit waiver rationale and ticket reference, and add unit tests for `tsconfig.test.json` strict-flag downgrade rejection and escape-hatch lint validation.
+
+### Patch Changes
+
+- b6080bc: Lift canonical 13-key RFC diagnostic factory (`createRfcFinding` / `createRfcFindingFromRule`) and closed-world verification/parallel status enums (`PARALLEL_TASK_STATUS`, `VERIFICATION_STATUS`) with `is*` runtime guards.
+
 ## 0.51.0
 
 ### Minor Changes
