@@ -2,6 +2,12 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { PublishSafetyAuditOptions, PublishSafetyAuditReport, PublishSafetyFinding } from './types.ts';
+import {
+  FORBIDDEN_OUTREACH_FILENAMES,
+  FORBIDDEN_PROMO_CONTENT_PATTERNS,
+} from './publishSafetyPatterns.ts';
+
+export { FORBIDDEN_OUTREACH_FILENAMES, FORBIDDEN_PROMO_CONTENT_PATTERNS };
 
 const DEFAULT_SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'dist-docs', 'dist-legacy', 'coverage', 'cdk.out', 'build']);
 const BINARY_EXT_RE = /\.(?:png|jpe?g|webp|gif|ico|woff2?|ttf|eot|pdf|zip|gz|mp4|webm|wasm)$/i;
@@ -17,6 +23,10 @@ const SECRET_PATTERNS: ReadonlyArray<{ readonly label: string; readonly re: RegE
 ];
 
 const WORKSTATION_PATH_RE = new RegExp(`(?:^|[\\s"'=(\`,])(?:${['/Us', 'ers/'].join('')}[A-Za-z0-9._-]+/|${['C:\\\\Us', 'ers\\\\'].join('')}[A-Za-z0-9._-]+\\\\|${['/ho', 'me/'].join('')}[A-Za-z0-9._-]+/)`);
+
+const FORBIDDEN_OUTREACH_FILENAME_SET = new Set(
+  FORBIDDEN_OUTREACH_FILENAMES.map((name) => name.toLowerCase()),
+);
 
 const collectFiles = (rootDir: string, skipDirs: ReadonlySet<string>): string[] => {
   const git = spawnSync('git', ['ls-files', '-z'], { cwd: rootDir, encoding: 'utf8' });
@@ -59,6 +69,18 @@ const scanFileContent = (
     }
 
     const lower = line.toLowerCase();
+    for (const pattern of FORBIDDEN_PROMO_CONTENT_PATTERNS) {
+      if (lower.includes(pattern.toLowerCase())) {
+        findings.push({
+          file: relPath,
+          line: i + 1,
+          category: 'forbidden-term',
+          severity: 'error',
+          message: `Forbidden promotional/outreach content "${pattern}" detected.`,
+        });
+      }
+    }
+
     for (const term of forbiddenTerms) {
       if (term && lower.includes(term.toLowerCase())) {
         findings.push({ file: relPath, line: i + 1, category: 'forbidden-term', severity: 'error', message: `Configured forbidden term "${term}" detected.` });
@@ -90,6 +112,12 @@ export const runPublishSafetyAudit = (options: PublishSafetyAuditOptions): Publi
 
     if (FORBIDDEN_FILE_RE.test(relPath)) {
       findings.push({ file: relPath, category: 'forbidden-file', severity: 'error', message: `Forbidden tracked/sensitive file "${relPath}" must not be published.` });
+      continue;
+    }
+
+    const baseName = path.posix.basename(relPath.replace(/\\/g, '/')).toLowerCase();
+    if (FORBIDDEN_OUTREACH_FILENAME_SET.has(baseName)) {
+      findings.push({ file: relPath, category: 'forbidden-file', severity: 'error', message: `Forbidden outreach/promotional file "${relPath}" must not be published.` });
       continue;
     }
 

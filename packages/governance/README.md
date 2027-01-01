@@ -104,4 +104,4 @@ Import only what you need without loading the TypeScript AST parser:
 - `@build-once-spa/governance/validators` — publish-safety audit and deterministic validator inventory
 - `@build-once-spa/governance/tracker` — GitHub Issues/Projects v2 and Jira Cloud adapters
 
-See [`docs/oss-adoption-and-benchmarks.md`](./docs/oss-adoption-and-benchmarks.md) for the Show HN demo script and full benchmark breakdown.
+See [`docs/oss-adoption-and-benchmarks.md`](./docs/oss-adoption-and-benchmarks.md) for the 60-second quick-start demo and full benchmark breakdown.

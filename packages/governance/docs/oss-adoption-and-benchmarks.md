@@ -6,7 +6,7 @@ Engineering teams adopting AI coding agents (Cursor, Claude Code, Codex, Antigra
 
 ---
 
-## 60-Second Show HN Demo Script
+## 60-Second Quick-Start Demo
 
 Run against any existing TypeScript repository or monorepo without modifying CI YAML:
 
