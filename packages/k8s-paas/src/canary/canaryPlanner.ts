@@ -3,6 +3,7 @@ import { toCanonicalYaml } from '../compiler/canonicalSerialize.ts';
 import { compileK8sManifests } from '../compiler/compileManifests.ts';
 import type { K8sManifestObject } from '../compiler/types.ts';
 import type { WorkloadSpec } from '../types.ts';
+import { WORKLOAD_ERROR_CODE } from '../workloadErrorCode.ts';
 import { isPlainRecord } from '../validatePrimitives.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
 import { validateCanarySteps, validateCanaryWeightPair } from './canaryValidation.ts';
@@ -99,8 +100,8 @@ export const planCanaryWeightShift = (
   const compiled = compileK8sManifests(input, options.compileOptions);
   const baseRoute = compiled.byKind['HTTPRoute']?.[0];
   if (!baseRoute) {
-    throw new WorkloadSpecError('INVALID_SCHEMA', 'Canary weight-shift planning requires spec.route to be defined.', [
-      { code: 'INVALID_SCHEMA', path: 'route', message: 'spec.route is required to emit HTTPRoute canary steps.' },
+    throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'Canary weight-shift planning requires spec.route to be defined.', [
+      { code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'route', message: 'spec.route is required to emit HTTPRoute canary steps.' },
     ]);
   }
 

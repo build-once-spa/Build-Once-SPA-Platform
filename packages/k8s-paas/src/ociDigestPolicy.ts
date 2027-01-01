@@ -1,4 +1,5 @@
 import type { WorkloadDiagnostic, WorkloadSpec } from './types.ts';
+import { WORKLOAD_ERROR_CODE } from './workloadErrorCode.ts';
 import { WorkloadSpecError } from './workloadSchema.ts';
 
 const REPO_SEGMENT_RE =
@@ -57,7 +58,7 @@ export const validateOciImagePolicy = (
   const parsed = parseOciImageReference(image);
   if (!parsed) {
     return {
-      code: 'INVALID_IMAGE_DIGEST',
+      code: WORKLOAD_ERROR_CODE.INVALID_IMAGE_DIGEST,
       path,
       message: `Container "${containerName}" has malformed OCI image reference "${image}".`,
       remediation: 'Use a valid OCI reference formatted as "<registry>/<repo>@sha256:<64-hex>".',
@@ -67,7 +68,7 @@ export const validateOciImagePolicy = (
   if (parsed.digest !== undefined) {
     if (!SHA256_DIGEST_RE.test(parsed.digest)) {
       return {
-        code: 'INVALID_IMAGE_DIGEST',
+        code: WORKLOAD_ERROR_CODE.INVALID_IMAGE_DIGEST,
         path,
         message: `Container "${containerName}" image digest "${parsed.digest}" must be "sha256:<64 lowercase hex>".`,
         remediation: `Resolve an immutable SHA-256 digest: crane digest ${parsed.repository}${parsed.tag ? `:${parsed.tag}` : ''}`,
@@ -80,7 +81,7 @@ export const validateOciImagePolicy = (
 
   const tagHint = parsed.tag ? `:${parsed.tag}` : ' (untagged)';
   return {
-    code: 'MUTABLE_IMAGE_REFERENCE',
+    code: WORKLOAD_ERROR_CODE.MUTABLE_IMAGE_REFERENCE,
     path,
     message: `Mutable image reference "${image}"${tagHint} is forbidden in channel "${channel}".`,
     remediation: `Resolve tag to an immutable digest in CI (e.g. "crane digest ${image}") and reference "${parsed.repository}@sha256:<64-hex>".`,

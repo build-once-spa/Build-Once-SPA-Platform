@@ -97,15 +97,8 @@ export interface WorkloadSpec {
   readonly preview?: WorkloadPreviewSpec;
 }
 
-/** Machine-readable error codes emitted by `WorkloadSpec` validation and policy checks. */
-export type WorkloadErrorCode =
-  | 'INVALID_SCHEMA'
-  | 'UNKNOWN_KEY'
-  | 'SECRET_LEAK'
-  | 'MUTABLE_IMAGE_REFERENCE'
-  | 'INVALID_IMAGE_DIGEST'
-  | 'INVALID_CHANNEL'
-  | 'INVALID_OVERLAY';
+import type { WorkloadErrorCode } from './workloadErrorCode.ts';
+export type { WorkloadErrorCode };
 
 /** Structured validation or policy diagnostic with optional remediation guidance. */
 export interface WorkloadDiagnostic {

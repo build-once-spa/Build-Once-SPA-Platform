@@ -1,5 +1,6 @@
 import type { ResolvedWorkloadOverlay } from '../channelOverlay.ts';
 import type { WorkloadSpec } from '../types.ts';
+import { WORKLOAD_ERROR_CODE } from '../workloadErrorCode.ts';
 import { isPlainRecord, isValidDnsLabel } from '../validatePrimitives.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
 import { assertValidWorkloadSpec } from '../workloadValidate.ts';
@@ -48,7 +49,7 @@ export const resolveCompileContext = (
 
   const namespace = options.namespace ?? spec.metadata.namespace ?? 'default';
   if (!isValidDnsLabel(namespace)) {
-    throw new WorkloadSpecError('INVALID_SCHEMA', `Invalid Kubernetes namespace "${namespace}".`);
+    throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, `Invalid Kubernetes namespace "${namespace}".`);
   }
 
   const workloadName = spec.metadata.name;

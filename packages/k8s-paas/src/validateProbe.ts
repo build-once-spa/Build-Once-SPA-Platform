@@ -1,4 +1,5 @@
 import type { WorkloadDiagnostic, WorkloadProbeSpec } from './types.ts';
+import { WORKLOAD_ERROR_CODE } from './workloadErrorCode.ts';
 import { isNonEmptyString, isPlainRecord } from './validatePrimitives.ts';
 
 /** Validates a container liveness, readiness, or startup HTTP probe. */
@@ -8,7 +9,7 @@ export const validateProbe = (
   errors: WorkloadDiagnostic[],
 ): WorkloadProbeSpec | undefined => {
   if (!isPlainRecord(raw)) {
-    errors.push({ code: 'INVALID_SCHEMA', path, message: `"${path}" must be a probe object.` });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path, message: `"${path}" must be a probe object.` });
     return undefined;
   }
 
@@ -16,12 +17,12 @@ export const validateProbe = (
   const port = raw['port'];
 
   if (!isNonEmptyString(probePath) || !probePath.startsWith('/')) {
-    errors.push({ code: 'INVALID_SCHEMA', path: `${path}.path`, message: `"${path}.path" must start with "/".` });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `${path}.path`, message: `"${path}.path" must start with "/".` });
     return undefined;
   }
 
   if (typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > 65535) {
-    errors.push({ code: 'INVALID_SCHEMA', path: `${path}.port`, message: `"${path}.port" must be 1..65535.` });
+    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `${path}.port`, message: `"${path}.port" must be 1..65535.` });
     return undefined;
   }
 
