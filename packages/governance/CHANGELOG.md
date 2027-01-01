@@ -1,5 +1,12 @@
 # @build-once-spa/governance
 
+## 0.44.0
+
+### Minor Changes
+
+- 1651add: Add anti-metrics and fairness guardrails (`evaluateAntiMetricsGuardrails`, `validateAntiMetricsInput`, `ANTI_METRICS_REPORT_JSON_SCHEMA`, and `build-once-gov anti-metrics-guardrails`) enforcing no whole-file legacy penalties, no commit-count-only ranking, no punitive collaboration/departure scoring, two-period level decision thresholds, and coaching vs. calibrated-level isolation.
+- e6f61e0: Enforce workspace custom source `customConditions` (e.g. `@openclient/source`, `@build-once-spa/source`) across `tsconfig.test.json` and `apps/*/tsconfig.json`, and require local `apps/<app>/tsconfig.json` files for IDE discoverability under `RFC-001-STRICT-TSCONFIG`.
+
 ## 0.43.0
 
 ### Minor Changes
