@@ -5,6 +5,7 @@ import type { ChangesetFileDiff, ChangesetFinding } from '../changeset/types.ts'
 /** Frozen finding code enum for `checkChangesetPresence`. */
 export const CHANGESET_CHECK_CODE = /*#__PURE__*/ Object.freeze({
   MISSING_CHANGESET_FILE: 'MISSING_CHANGESET_FILE',
+  UNCOVERED_PUBLISHABLE_PACKAGE: 'UNCOVERED_PUBLISHABLE_PACKAGE',
 } as const);
 
 /** Union of finding codes emitted by `checkChangesetPresence`. */
@@ -22,59 +23,125 @@ export interface ChangesetPresenceInput {
   readonly changedFiles: readonly ChangesetFileDiff[];
   readonly labels?: readonly string[];
   readonly headBranch?: string;
+  readonly body?: string;
 }
 
 const EXEMPT_LABELS: ReadonlySet<string> = new Set(['chore:no-ticket', 'chore:no-changeset']);
-const PACKAGE_SRC_PATTERN = /^packages\/[^/]+\/src\/.+/;
+const NO_RELEASE_OPT_OUT_PATTERN = /^\s*no\s+release\s*:\s*\S.*$/im;
+const PACKAGE_SRC_PATTERN = /^packages\/([^/]+)\/src\/.+/;
 const TEST_OR_DOC_PATTERN = /(?:\/__tests__\/|\.(?:test|spec)\.[^/]+$|\.(?:md|pdf)$)/i;
 const CHANGESET_FILE_PATTERN = /^\.changeset\/[^/]+\.md$/;
+const FRONTMATTER_BLOCK_PATTERN = /^\s*---\n([\s\S]*?)\n---(?:\n|$)/;
+const FRONTMATTER_ENTRY_PATTERN = /^['"]?([^'":\s]+)['"]?\s*:\s*\S+/;
 
-const normalizeRepoPath = (filePath: string): string =>
-  filePath.replace(/\\/g, '/').replace(/^\.\//, '');
+const normalizeRepoPath = (filePath: string): string => filePath.replace(/\\/g, '/').replace(/^\.\//, '');
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
-const isRuntimePackageSource = (filePath: string): boolean => {
+const extractPackageDir = (filePath: string): string | null => {
   const normalized = normalizeRepoPath(filePath);
-  return PACKAGE_SRC_PATTERN.test(normalized) && !TEST_OR_DOC_PATTERN.test(normalized);
+  if (TEST_OR_DOC_PATTERN.test(normalized)) return null;
+  return PACKAGE_SRC_PATTERN.exec(normalized)?.[1] ?? null;
 };
 
 const isChangesetEntryFile = (filePath: string): boolean => {
   const normalized = normalizeRepoPath(filePath);
-  return (
-    CHANGESET_FILE_PATTERN.test(normalized) &&
-    normalized.toLowerCase() !== '.changeset/readme.md'
-  );
+  return CHANGESET_FILE_PATTERN.test(normalized) && normalized.toLowerCase() !== '.changeset/readme.md';
+};
+
+const readPackageManifest = (rootDir: string, packageDir: string): { isPrivate: boolean; name: string | null } | null => {
+  const manifestPath = path.join(rootDir, 'packages', packageDir, 'package.json');
+  if (!fs.existsSync(manifestPath)) return null;
+  try {
+    const raw: unknown = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    if (!isRecord(raw)) return null;
+    const rawName = raw['name'];
+    return {
+      isPrivate: raw['private'] === true,
+      name: typeof rawName === 'string' && rawName.trim().length > 0 ? rawName.trim() : null,
+    };
+  } catch {
+    return null;
+  }
+};
+
+const extractContentFromPatch = (patch: string): string => {
+  const lines = patch.replace(/\r\n/g, '\n').split('\n');
+  if (!lines.some((l) => l.startsWith('@@ ') || l.startsWith('+++ ') || l.startsWith('--- '))) return patch;
+  return lines
+    .filter((l) => !/^(?:diff |index |--- |\+\+\+ |@@ |-|\\)/.test(l))
+    .map((l) => (l.startsWith('+') || l.startsWith(' ') ? l.slice(1) : l))
+    .join('\n');
+};
+
+const parseFrontmatterPackages = (content: string, coveredPackages: Set<string>): void => {
+  const block = FRONTMATTER_BLOCK_PATTERN.exec(content.replace(/\r\n/g, '\n'))?.[1];
+  if (!block) return;
+  for (const rawLine of block.split('\n')) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const pkg = FRONTMATTER_ENTRY_PATTERN.exec(line)?.[1];
+    if (pkg) coveredPackages.add(pkg);
+  }
+};
+
+const collectModifiedPackages = (rootDir: string, changedFiles: readonly ChangesetFileDiff[]) => {
+  let hasNonPrivateRuntimeChange = false;
+  const publishablePackages = new Set<string>();
+  const checkedDirs = new Set<string>();
+
+  for (const file of changedFiles) {
+    const packageDir = extractPackageDir(file.path);
+    if (!packageDir || checkedDirs.has(packageDir)) continue;
+    checkedDirs.add(packageDir);
+
+    const manifest = readPackageManifest(rootDir, packageDir);
+    if (manifest === null || !manifest.isPrivate) hasNonPrivateRuntimeChange = true;
+    if (manifest && !manifest.isPrivate && manifest.name) publishablePackages.add(manifest.name);
+  }
+  return { hasNonPrivateRuntimeChange, publishablePackages };
 };
 
 /**
  * Verifies that changes to runtime package source (`packages/*\/src/**`) include a `.changeset/<slug>.md`
- * entry when the repository is configured with Changesets (`.changeset/config.json`).
+ * entry covering every modified non-private publishable package when Changesets is configured.
  */
-export const checkChangesetPresence = (
-  input: ChangesetPresenceInput,
-): readonly ChangesetFinding[] => {
-  const configPath = path.join(input.rootDir, '.changeset', 'config.json');
-  if (!fs.existsSync(configPath)) return [];
-
+export const checkChangesetPresence = (input: ChangesetPresenceInput): readonly ChangesetFinding[] => {
+  if (!fs.existsSync(path.join(input.rootDir, '.changeset', 'config.json'))) return [];
   if (input.headBranch?.startsWith('changeset-release/')) return [];
+  if (input.labels?.some((label) => EXEMPT_LABELS.has(label.trim().toLowerCase()))) return [];
+  if (input.body && NO_RELEASE_OPT_OUT_PATTERN.test(input.body)) return [];
 
-  if (input.labels?.some((label) => EXEMPT_LABELS.has(label.trim().toLowerCase()))) {
-    return [];
-  }
-
-  const hasRuntimeSourceChange = input.changedFiles.some((file) =>
-    isRuntimePackageSource(file.path),
+  const { hasNonPrivateRuntimeChange, publishablePackages } = collectModifiedPackages(
+    input.rootDir,
+    input.changedFiles,
   );
-  if (!hasRuntimeSourceChange) return [];
+  if (!hasNonPrivateRuntimeChange) return [];
 
-  const hasChangesetFile = input.changedFiles.some((file) => isChangesetEntryFile(file.path));
-  if (hasChangesetFile) return [];
-
-  return [
-    {
+  const changesetFiles = input.changedFiles.filter((file) => isChangesetEntryFile(file.path));
+  if (changesetFiles.length === 0) {
+    return [{
       code: CHANGESET_CHECK_CODE.MISSING_CHANGESET_FILE,
       severity: 'error',
-      message:
-        'Runtime package source under packages/*/src/** changed without a changeset entry. Add a .changeset/<slug>.md file (e.g. via `npx changeset`) or apply the `chore:no-changeset` label if no release bump is needed.',
-    },
-  ];
+      message: 'Runtime package source under packages/*/src/** changed without a changeset entry. Add a .changeset/<slug>.md file (e.g. via `npx changeset`), apply `chore:no-changeset`, or add `No release: <reason>` to the PR body.',
+    }];
+  }
+  if (publishablePackages.size === 0) return [];
+
+  const coveredPackages = new Set<string>();
+  for (const csFile of changesetFiles) {
+    const diskPath = path.join(input.rootDir, normalizeRepoPath(csFile.path));
+    const content = fs.existsSync(diskPath)
+      ? fs.readFileSync(diskPath, 'utf8')
+      : csFile.patch ? extractContentFromPatch(csFile.patch) : null;
+    if (content) parseFrontmatterPackages(content, coveredPackages);
+  }
+
+  const uncovered = [...publishablePackages].filter((p) => !coveredPackages.has(p)).sort();
+  if (uncovered.length === 0) return [];
+
+  return [{
+    code: CHANGESET_CHECK_CODE.UNCOVERED_PUBLISHABLE_PACKAGE,
+    severity: 'error',
+    message: `Modified publishable package(s) missing from .changeset/<slug>.md frontmatter: ${uncovered.join(', ')}. Add each package to a .changeset/<slug>.md entry or include \`No release: <reason>\` in the PR body.`,
+  }];
 };

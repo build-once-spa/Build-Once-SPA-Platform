@@ -110,7 +110,7 @@ export const evaluateChangeset = (
   }
   findings.push(...detectWorkflowRulesetParityWarnings(changedFiles));
   findings.push(...checkEscapeHatchAdditions(input));
-  findings.push(...checkChangesetPresence({ rootDir, changedFiles, ...(input.labels === undefined ? {} : { labels: input.labels }), ...(input.headBranch === undefined ? {} : { headBranch: input.headBranch }) }));
+  findings.push(...checkChangesetPresence({ rootDir, changedFiles, body: input.body, ...(input.labels === undefined ? {} : { labels: input.labels }), ...(input.headBranch === undefined ? {} : { headBranch: input.headBranch }) }));
 
   const staleBaseFinding = evaluateStaleBaseBranch(input.baseFreshness, policy.staleBaseBranch);
   if (staleBaseFinding) findings.push(staleBaseFinding);
