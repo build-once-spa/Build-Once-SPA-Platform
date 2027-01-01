@@ -1,9 +1,12 @@
 import type { ChangesetFileDiff } from '../changeset/types.ts';
+import type { VisualEvidenceSurfaceConfig } from '../config/types/changesetPolicy.ts';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 import {
   collectUiDependencyBumps,
   extractMarkdownSection,
+  hasZeroPercentPixelDiffProof,
+  mergeAffectedSurfaces,
   resolveAffectedSurfaces,
   surfaceExemptInBody,
   surfaceMentionedInSection,
@@ -22,6 +25,7 @@ export interface VisualEvidenceInput {
   readonly labels?: readonly string[];
   readonly changedPaths: readonly string[];
   readonly changedFiles?: readonly ChangesetFileDiff[];
+  readonly transitivelyImpactedSurfaces?: readonly VisualEvidenceSurfaceConfig[];
 }
 
 const NO_VISUAL_CHANGE_RE = /^\s*(?:[-*]\s*)?(?:\*\*)?No visual change(?:\*\*)?\s*:\s*\S.+$/mi;
@@ -51,15 +55,22 @@ export const evaluateVisualEvidence = (
   const matchedUiFiles = input.changedPaths.filter((p) =>
     matchesGlobPatterns(p, effectiveUiGlobs, policy.excludeGlobs),
   );
+  const transitiveSurfaces = input.transitivelyImpactedSurfaces ?? [];
 
   const uiDependencyBumps = input.changedFiles
     ? collectUiDependencyBumps(input.changedFiles, policy)
     : [];
-  if (matchedUiFiles.length === 0 && uiDependencyBumps.length === 0) return [];
+  if (matchedUiFiles.length === 0 && uiDependencyBumps.length === 0 && transitiveSurfaces.length === 0) return [];
 
   const labels = (input.labels ?? []).map((l) => l.toLowerCase());
   const isExemptLabel = policy.exemptLabels.some((ex) => labels.includes(ex.toLowerCase()));
-  if (isExemptLabel || NO_VISUAL_CHANGE_RE.test(input.body)) return [];
+  if (isExemptLabel) return [];
+
+  const hasNoVisualChangeText = NO_VISUAL_CHANGE_RE.test(input.body);
+  const requiresVerifiedProof = policy.requireVerifiedNoVisualChange && matchedUiFiles.length > 0;
+  if (hasNoVisualChangeText && (!requiresVerifiedProof || hasZeroPercentPixelDiffProof(input.body))) {
+    return [];
+  }
 
   const severity = policy.mode ?? 'warn';
   const findings: VisualEvidenceFinding[] = [];
@@ -76,29 +87,38 @@ export const evaluateVisualEvidence = (
 
   const section = extractMarkdownSection(input.body, VISUAL_SECTION_HEADER_RE);
   const hostedCount = section ? (section.match(HOSTED_IMAGE_RE)?.length ?? 0) : 0;
-  const affectedSurfaces = resolveAffectedSurfaces(matchedUiFiles, policy).filter(
-    (surface) => !surfaceExemptInBody(input.body, surface),
-  );
+  const affectedSurfaces = mergeAffectedSurfaces(
+    resolveAffectedSurfaces(matchedUiFiles, policy),
+    transitiveSurfaces,
+  ).filter((surface) => !surfaceExemptInBody(input.body, surface));
+
   const requiredImages = 2 * Math.max(1, affectedSurfaces.length);
+  const requireSurfaceMention =
+    affectedSurfaces.length >= 2 || (affectedSurfaces.length >= 1 && transitiveSurfaces.length > 0);
   const missingSurfaces =
-    affectedSurfaces.length >= 2 && section
+    requireSurfaceMention && section
       ? affectedSurfaces.filter((surface) => !surfaceMentionedInSection(section, surface))
       : [];
 
   if (!section || hostedCount < requiredImages || missingSurfaces.length > 0) {
     const surfaceDetail =
-      affectedSurfaces.length >= 2
+      requireSurfaceMention
         ? ` Affected surfaces (${affectedSurfaces.length}): ${affectedSurfaces.map((s) => s.endpoint ? `${s.label ?? s.id} (${s.endpoint})` : (s.label ?? s.id)).join(', ')}.${missingSurfaces.length > 0 ? ` Missing surface section/mention: ${missingSurfaces.map((s) => s.label ?? s.id).join(', ')}.` : ''}`
         : '';
     const dependencyDetail =
       uiDependencyBumps.length > 0
         ? `UI-affecting dependency bump(s): ${uiDependencyBumps.slice(0, 5).join(', ')}${uiDependencyBumps.length > 5 ? ', …' : ''}. Record Before/After versions + commit SHAs; `
-        : `UI files changed (${matchedUiFiles.slice(0, 3).join(', ')}); `;
+        : matchedUiFiles.length > 0
+          ? `UI files changed (${matchedUiFiles.slice(0, 3).join(', ')}); `
+          : `Transitively impacted UI surface(s) (${affectedSurfaces.map((s) => s.label ?? s.id).join(', ')}); `;
+    const noVisualHint = requiresVerifiedProof
+      ? 'a "No visual change: 0.00% pixel diff" line'
+      : 'a "No visual change: <reason>" line (verified pixel-neutral only)';
 
     findings.push({
       code: 'MISSING_VISUAL_EVIDENCE',
       severity,
-      message: `${dependencyDetail}add "## Before & After Visual Evidence" with >= ${requiredImages} hosted https:// images (found ${hostedCount}), a "No visual change: <reason>" line (verified pixel-neutral only), or label "${policy.exemptLabels[0] ?? 'chore:no-ui-visual-change'}".${surfaceDetail}`,
+      message: `${dependencyDetail}add "## Before & After Visual Evidence" with >= ${requiredImages} hosted https:// images (found ${hostedCount}), ${noVisualHint}, or label "${policy.exemptLabels[0] ?? 'chore:no-ui-visual-change'}".${surfaceDetail}`,
     });
   }
 

@@ -108,6 +108,7 @@ export const DEFAULT_CHANGESET_POLICY: ResolvedGovernanceConfig['changesetPolicy
     dependencyManifestGlobs: ['**/package.json', '**/package-lock.json', '**/npm-shrinkwrap.json'],
     uiDependencyPatterns: AUTHOR_UI_DEPENDENCY_PATTERNS,
     uiWorkflowGlobs: [],
+    requireVerifiedNoVisualChange: false,
   },
   previewTesting: {
     enabled: true,

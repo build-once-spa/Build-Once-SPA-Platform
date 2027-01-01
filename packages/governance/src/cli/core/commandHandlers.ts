@@ -11,6 +11,7 @@ import { handleCheckBundles } from '../governance/checkBundlesController.ts';
 import { handleCheckDeps } from '../governance/checkDepsController.ts';
 import { handleRenderChecklist } from '../governance/checklistController.ts';
 import { handleCheckQuality, handleCoverageGate, handleLint } from '../governance/governanceControllers.ts';
+import { handleImpact } from '../governance/impact/impactController.ts';
 import { handleInit } from '../governance/init/initController.ts';
 import { createMcpCommandHandler } from '../governance/mcpController.ts';
 import { handleAntiMetricsGuardrails } from '../governance/gate/antiMetricsController.ts';
@@ -63,6 +64,7 @@ export const buildGovernanceCommandHandlers = (
     workspace: handleWorkspaceCommand,
     'run-parallel': handleRunParallel,
     'check-changeset': handleCheckChangeset,
+    impact: handleImpact,
     [CI_COMPLETENESS_CLI_COMMAND]: handleCheckCiCompleteness,
     [STALE_BASE_CLI_COMMAND]: handleCheckStaleBase,
     [WATCH_CI_CLI_COMMAND]: handleWatchCi,

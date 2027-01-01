@@ -21,6 +21,9 @@ export interface VisualEvidenceSurfaceConfig {
   readonly label?: string;
   readonly endpoint?: string;
   readonly globs: readonly string[];
+  readonly packages?: readonly string[];
+  readonly route?: string;
+  readonly regressionSuites?: readonly string[];
 }
 
 /** Diff-scoped RFC-005 §2.6 Before & After Visual Evidence policy for effectively-UI-changing pull requests. */
@@ -38,6 +41,8 @@ export interface VisualEvidencePolicyConfig {
   readonly uiDependencyPatterns?: readonly string[];
   /** Optional shared workflow globs that alter rendered consumer surfaces (`PM-010`). */
   readonly uiWorkflowGlobs?: readonly string[];
+  /** When true, direct surface rendering diffs require `0.00%` pixel-diff proof or an exempt label instead of plain `No visual change:`. */
+  readonly requireVerifiedNoVisualChange?: boolean;
 }
 
 /** Diff-scoped RFC-001 §10.4 deployed sandbox/preview Testing Instructions policy for client-side changesets. */

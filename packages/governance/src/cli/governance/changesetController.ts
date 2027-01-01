@@ -135,7 +135,7 @@ export const handleCheckChangeset = async (event: GovernanceCliEvent): Promise<G
   const effectivePolicy = event.flags['no-ticket-required']
     ? { ...policy, ticketPolicy: { ...policy.ticketPolicy, required: false } }
     : policy;
-  const baseReport = evaluateChangeset(input, effectivePolicy);
+  const baseReport = evaluateChangeset({ ...input, rootDir: input.rootDir ?? rootDir }, effectivePolicy);
   const conditional = validateConditionalBodySections(input.body, { changedPaths: (input.changedFiles ?? []).map((file) => file.path), labels: input.labels ?? [] }, loaded.config.conditionalPrBodySections ?? []);
   const report = { ...baseReport, ok: baseReport.ok && conditional.ok, findings: [...baseReport.findings, ...conditional.findings.map(({ code, severity, message }) => ({ code, severity, message }))] };
   const rawText = event.flags['compact'] ? formatCompactChangeset(report) : undefined;
