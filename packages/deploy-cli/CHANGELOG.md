@@ -1,5 +1,15 @@
 # @build-once-spa/deploy-cli
 
+## 0.7.11
+
+### Patch Changes
+
+- e2240f9: Lift CLI response/output-format contracts (`@build-once-spa/contracts/cli`) and closed-world `deploy-cli` config enums with frozen `as const` objects and 1-line runtime type guards (`RFC-001 §6.7`).
+- Updated dependencies [b54d1c9]
+- Updated dependencies [e2240f9]
+  - @build-once-spa/governance@0.49.0
+  - @build-once-spa/contracts@0.6.0
+
 ## 0.7.10
 
 ### Patch Changes

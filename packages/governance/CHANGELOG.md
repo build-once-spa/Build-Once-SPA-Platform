@@ -1,5 +1,16 @@
 # @build-once-spa/governance
 
+## 0.49.0
+
+### Minor Changes
+
+- b54d1c9: Add frozen outreach/promotional filename and promo content pattern guards (`FORBIDDEN_OUTREACH_FILENAMES`, `FORBIDDEN_PROMO_CONTENT_PATTERNS`) to `runPublishSafetyAudit`, and reframe governance quick-start demo documentation.
+
+### Patch Changes
+
+- Updated dependencies [e2240f9]
+  - @build-once-spa/contracts@0.6.0
+
 ## 0.48.0
 
 ### Minor Changes
