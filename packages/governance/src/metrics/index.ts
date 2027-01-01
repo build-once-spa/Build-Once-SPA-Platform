@@ -1,3 +1,24 @@
+export { AntiMetricsValidationError, DEFAULT_ANTI_METRICS_CONFIG, resolveAntiMetricsConfig } from './guardrails/antiMetricsConfig.ts';
+export { evaluateAntiMetricsGuardrails } from './guardrails/antiMetricsEvaluator.ts';
+export { formatAntiMetricsReportMarkdown } from './guardrails/antiMetricsFormatter.ts';
+export { ANTI_METRICS_VIOLATION_CODE, isAntiMetricsViolationCode } from './guardrails/antiMetricsRegistries.ts';
+export { ANTI_METRICS_SCHEMA_VERSION, LEGACY_ASSESSMENT_SCOPE, isLegacyAssessmentScope } from './guardrails/antiMetricsScopeRegistries.ts';
+export { EVALUATION_TRACK, METRIC_SIGNAL_KIND, isEvaluationTrack, isMetricSignalKind } from './guardrails/antiMetricsSignalRegistries.ts';
+export { ANTI_METRICS_REPORT_JSON_SCHEMA, validateAntiMetricsInput } from './guardrails/antiMetricsSchema.ts';
+export type {
+  AntiMetricsGuardrailConfig,
+  AntiMetricsGuardrailInput,
+  AntiMetricsGuardrailReport,
+  AntiMetricsSchemaVersion,
+  AntiMetricsViolation,
+  AntiMetricsViolationCode,
+  CollaborationSignalInput,
+  EvaluationTrack,
+  LegacyAssessmentScope,
+  LegacyDebtAssessmentInput,
+  LevelDecisionCandidateInput,
+  MetricSignalKind,
+} from './guardrails/types.ts';
 export { classifyArchitectureLayers } from './layerClassifier.ts';
 export { evaluateInvariantRatchet, type RatchetSnapshot } from './ratchet.ts';
 export {

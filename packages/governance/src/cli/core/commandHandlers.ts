@@ -13,6 +13,7 @@ import { handleRenderChecklist } from '../governance/checklistController.ts';
 import { handleCheckQuality, handleCoverageGate, handleLint } from '../governance/governanceControllers.ts';
 import { handleInit } from '../governance/init/initController.ts';
 import { createMcpCommandHandler } from '../governance/mcpController.ts';
+import { handleAntiMetricsGuardrails } from '../governance/gate/antiMetricsController.ts';
 import { buildMetricsAndGatesHandlers } from '../governance/metricsAndGatesController.ts';
 import { handleMetricsCommand } from '../governance/metricsController.ts';
 import { handleSyncPreview } from '../governance/previewSyncController.ts';
@@ -81,6 +82,7 @@ export const buildGovernanceCommandHandlers = (
     'setup-app-secrets': handleSetupAppSecrets,
     context: handleContext,
     metrics: handleMetricsCommand,
+    'anti-metrics-guardrails': handleAntiMetricsGuardrails,
     mcp: createMcpCommandHandler(dispatch),
     ...createVerifyAndGateHandlers(),
     ...buildMetricsAndGatesHandlers(),

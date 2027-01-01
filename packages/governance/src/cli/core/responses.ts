@@ -39,6 +39,7 @@ Commands:
   setup-app-secrets  --app-id <id> [--pem <file>] [--orgs <a,b>] [--repos <o/r,...>] [--visibility all|private|selected] [--vault] [--cleanup-pem] [--dry-run]
   context <init|sync|check|handoff|rule resolve <ID>> [--root <dir>] [--config <path>] [--dry-run] [--report] [--json] [--force] [--notes <file>]
   metrics            <capture [--root <path>] [--repo <path> ...] [--cmd "<script>"] [--dist-dir <path>] [--pack] [--json [<out.json>]] [--md [<out.md>]] | diff --before <before.json> --after <after.json> [--json [<out.json>]] [--md [<out.md>]]>
+  anti-metrics-guardrails --input <path.json> [--format json|markdown] [--json <out.json>] [--md <out.md>] [--min-periods <n>] [--disabled]
   topo-analyze       [--root <dir>] [--scope <dir>]
   layer-classify     [--root <dir>]
   arch-gate          [--root <dir>]

@@ -36,4 +36,13 @@ export const GOVERNANCE_GUARD_VALIDATORS: readonly DeterministicValidatorEntry[]
     deterministic: true,
     description: 'Validates RFC rule declaration headings and inline examples/ links within 8 lines while rejecting bundled top-of-file dumps.',
   },
+  {
+    id: 'anti-metrics-guardrails',
+    package: '@build-once-spa/governance',
+    command: 'build-once-gov anti-metrics-guardrails',
+    exportName: 'evaluateAntiMetricsGuardrails',
+    category: 'changeset',
+    deterministic: true,
+    description: 'Enforces anti-metrics and fairness guardrails: no whole-file legacy penalties, no commit-count-only ranking, no punitive collaboration scoring, 2-period level decisions, and coaching/calibrated isolation.',
+  },
 ];
