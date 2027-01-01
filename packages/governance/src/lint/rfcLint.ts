@@ -28,7 +28,7 @@ import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydr
 import { checkProdBundlePurity } from './prodBundlePurity/prodBundlePurityCheck.ts'; import { checkUxFloorStatic } from './uxFloor/uxFloorCheck.ts'; import { checkPortKernel } from './portKernel/portKernelCheck.ts';
 import { ORPHAN_DEFERRED_MODE } from '#config/defaults/orphanDeferredDefaults.ts'; import { checkOrphanDeferredModules } from './orphanDeferred/orphanDeferredCheck.ts'; import type { ResolvedLintOrphanDeferredConfig } from './orphanDeferred/types.ts';
 import { checkInlineUiCopy } from './uiCopy/inlineUiCopyCheck.ts'; import type { ResolvedLintInlineUiCopyConfig } from './uiCopy/types.ts'; import { checkRepeatedConfigDefaults } from './configDefaults/configDefaultsCheck.ts'; import type { ResolvedLintConfigDefaultsConfig } from './configDefaults/types.ts';
-import { checkEscapeHatchConfig } from './escapeHatch/escapeHatchLintCheck.ts'; import { applyWaiversToLintViolations } from '#waivers/waiverLintBridge.ts'; import type { WaiverTelemetry } from '#waivers/types.ts';
+import { checkEscapeHatchConfig } from './escapeHatch/escapeHatchLintCheck.ts'; import { applyWaiversToLintViolations } from '#waivers/waiverLintBridge.ts'; import type { WaiverTelemetry } from '#waivers/types.ts'; import { collectLintRemediationHints, type LintRemediationHint } from './lintExamplesHints.ts';
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
   readonly rootDir: string; readonly noFrameworks?: boolean; readonly skipDirs?: readonly string[];
@@ -44,7 +44,7 @@ export interface RfcLintOptions {
 }
 
 /** Structured RFC-001 AST lint summary emitted by the CLI and programmatic API. */
-export interface RfcLintReport { readonly ok: boolean; readonly filesScanned: number; readonly violations: readonly string[]; readonly warnings?: readonly string[]; readonly waiverTelemetry?: WaiverTelemetry; }
+export interface RfcLintReport { readonly ok: boolean; readonly filesScanned: number; readonly violations: readonly string[]; readonly warnings?: readonly string[]; readonly waiverTelemetry?: WaiverTelemetry; readonly remediationHints?: readonly LintRemediationHint[]; }
 
 const resolveNewFnFiles = (rootDir: string, files: readonly string[], fnCfg?: ResolvedLintFunctionsConfig) =>
   fnCfg && fnCfg.mode !== RULE_MODE.OFF && fnCfg.newFilesStrictness !== undefined
@@ -145,5 +145,5 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
   violations.push(...checkEscapeHatchConfig(tsMod, rootDir, { ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }), ...(options.waiverNow === undefined ? {} : { now: options.waiverNow }) }));
 
   const waived = applyWaiversToLintViolations({ rootDir, violations, ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }), ...(options.waiverNow === undefined ? {} : { now: options.waiverNow }), ...(options.skipWaivers === undefined ? {} : { skipWaivers: options.skipWaivers }) });
-  return { ok: waived.violations.length === 0, filesScanned: files.length, violations: waived.violations, ...(warnings.length > 0 ? { warnings } : {}), ...(waived.waiverTelemetry === undefined ? {} : { waiverTelemetry: waived.waiverTelemetry }) };
+  return { ok: waived.violations.length === 0, filesScanned: files.length, violations: waived.violations, ...(warnings.length > 0 ? { warnings } : {}), ...(waived.waiverTelemetry === undefined ? {} : { waiverTelemetry: waived.waiverTelemetry }), ...(waived.violations.length > 0 ? { remediationHints: collectLintRemediationHints(waived.violations, rootDir) } : {}) };
 };

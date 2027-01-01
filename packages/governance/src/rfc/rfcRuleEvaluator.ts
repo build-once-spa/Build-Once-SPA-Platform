@@ -16,6 +16,9 @@ export {
   parseViolationLocation,
 };
 
+const withExamplesRef = (finding: RfcScoreFinding, rule: RfcRuleSpec): RfcScoreFinding =>
+  rule.examplesRef ? { ...finding, examplesRef: rule.examplesRef } : finding;
+
 /** Evaluates one `file-metric` or `pattern` manifest rule against a single file's contents. */
 export const evaluateNonAstRuleOnFile = (
   rule: RfcRuleSpec,
@@ -30,13 +33,16 @@ export const evaluateNonAstRuleOnFile = (
     if (loc <= rule.threshold) return [];
 
     return [
-      createRfcFindingFromRule({
+      withExamplesRef(
+        createRfcFindingFromRule({
+          rule,
+          file: relPath,
+          line: rule.threshold + 1,
+          message: `${relPath} has ${loc} LOC (exceeds ${rule.threshold} LOC ${rule.tier} limit).`,
+          warnOnly,
+        }),
         rule,
-        file: relPath,
-        line: rule.threshold + 1,
-        message: `${relPath} has ${loc} LOC (exceeds ${rule.threshold} LOC ${rule.tier} limit).`,
-        warnOnly,
-      }),
+      ),
     ];
   }
 
@@ -46,13 +52,16 @@ export const evaluateNonAstRuleOnFile = (
     if (words <= rule.threshold) return [];
 
     return [
-      createRfcFindingFromRule({
+      withExamplesRef(
+        createRfcFindingFromRule({
+          rule,
+          file: relPath,
+          line: 1,
+          message: `${relPath} has ${words} words (exceeds ${rule.threshold} words ${rule.tier} limit).`,
+          warnOnly,
+        }),
         rule,
-        file: relPath,
-        line: 1,
-        message: `${relPath} has ${words} words (exceeds ${rule.threshold} words ${rule.tier} limit).`,
-        warnOnly,
-      }),
+      ),
     ];
   }
 
@@ -67,13 +76,16 @@ export const evaluateNonAstRuleOnFile = (
       if (isLineAllowed(rule.id, lines[i - 1])) continue;
 
       findings.push(
-        createRfcFindingFromRule({
+        withExamplesRef(
+          createRfcFindingFromRule({
+            rule,
+            file: relPath,
+            line: i + 1,
+            message: `${rule.title} matched on line ${i + 1}.`,
+            warnOnly,
+          }),
           rule,
-          file: relPath,
-          line: i + 1,
-          message: `${rule.title} matched on line ${i + 1}.`,
-          warnOnly,
-        }),
+        ),
       );
     }
 

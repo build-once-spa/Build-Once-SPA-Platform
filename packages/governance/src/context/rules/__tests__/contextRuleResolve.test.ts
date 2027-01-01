@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 import { DEFAULT_AI_CONTEXT_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { FALLBACK_RFC_MANIFEST } from '#rfc/rfcFallbackManifest.ts';
 import { compileRuleRegistryFromManifest } from '../liveManifestSync.ts';
+import { renderCompiledModuleMarkdown } from '#context/compileBaseContextDefaults.ts';
 import { resolveContextRule } from '../contextRuleResolve.ts';
 
 describe('resolveContextRule', () => {
@@ -90,6 +91,44 @@ describe('resolveContextRule', () => {
       if (noExRef.data?.examples && !noExRef.data.examples.ok) {
         assert.equal(noExRef.data.examples.reason, 'no-examples-ref');
       }
+
+      const manifestNoFlags = await resolveContextRule({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v2.48',
+        requestedId: 'RFC-001-TS-NO-ANY',
+        loadManifest: async () => ({ manifest: manifestWithEx, source: 'mock', sourceMode: 'local' }),
+      });
+      assert.equal(manifestNoFlags.data?.examplesRef, 'examples/rfc-001.md#rfc-001-ts-no-any');
+      assert.match(manifestNoFlags.rawText ?? '', /Fix: .*\nExamples: examples\/rfc-001\.md#rfc-001-ts-no-any/);
+
+      const manifestCompact = await resolveContextRule({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v2.48',
+        requestedId: 'RFC-001-TS-NO-ANY',
+        compact: true,
+        loadManifest: async () => ({ manifest: manifestWithEx, source: 'mock', sourceMode: 'local' }),
+      });
+      assert.equal(manifestCompact.data?.examplesRef, 'examples/rfc-001.md#rfc-001-ts-no-any');
+      assert.match(manifestCompact.rawText ?? '', /\nExamples: examples\/rfc-001\.md#rfc-001-ts-no-any$/);
+
+      const compiledMd = renderCompiledModuleMarkdown(
+        { name: 'engineering-contracts', description: 'Strict typing' },
+        [{
+          id: 'RFC-001-TS-NO-ANY',
+          scope: 'global',
+          tier: 'MUST',
+          title: 'No any',
+          cues: ['PRE-EDIT'],
+          module: 'engineering-contracts',
+          anchor: 'RFC-001-TS-NO-ANY',
+          why: 'Safety',
+          fixSuggestion: 'Use unknown',
+          examplesRef: 'examples/rfc-001.md#rfc-001-ts-no-any',
+        }],
+      );
+      assert.match(compiledMd, /- \*\*Fix:\*\* Use unknown\n- \*\*Examples:\*\* `examples\/rfc-001\.md#rfc-001-ts-no-any`/);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

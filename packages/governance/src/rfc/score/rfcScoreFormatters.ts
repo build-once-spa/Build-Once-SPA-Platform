@@ -46,11 +46,13 @@ export const formatRfcScoreMarkdown = (report: RfcScoreReport): string => {
   lines.push('', '### Findings & Suggested Fixes', '');
   for (const f of report.findings.slice(0, 30)) {
     const label = f.engine === 'semantic' ? 'ADVISORY' : f.tier;
+    const examplesRef = f.examplesRef ?? f.exampleRemediation?.examplesRef;
     lines.push(
       `- **[${label}] \`${f.ruleId}\` (${f.rfc} ${f.section})** — \`${f.file}:${f.line}\``,
       `  - **Issue:** ${f.message}`,
       `  - **Why:** ${f.why}`,
       `  - **Suggested fix:** ${f.fixSuggestion}`,
+      ...(examplesRef ? [`  - **Examples:** \`${examplesRef}\``] : []),
       ...(f.exampleRemediation?.badSnippet
         ? ['  - **Counter-Example (Bad):**', ...f.exampleRemediation.badSnippet.split('\n').map((l) => `    ${l}`)]
         : []),
@@ -92,19 +94,22 @@ export const formatRfcScoreSarif = (report: RfcScoreReport): string => {
             rules: [...seen.values()],
           },
         },
-        results: report.findings.map((f) => ({
-          ruleId: f.ruleId,
-          level: f.blocking ? 'error' : 'warning',
-          message: { text: `${f.message} Fix: ${f.fixSuggestion}` },
-          locations: [
-            {
-              physicalLocation: {
-                artifactLocation: { uri: f.file },
-                region: { startLine: Math.max(1, f.line) },
+        results: report.findings.map((f) => {
+          const examplesRef = f.examplesRef ?? f.exampleRemediation?.examplesRef;
+          return {
+            ruleId: f.ruleId,
+            level: f.blocking ? 'error' : 'warning',
+            message: { text: `${f.message} Fix: ${f.fixSuggestion}${examplesRef ? ` Examples: ${examplesRef}` : ''}` },
+            locations: [
+              {
+                physicalLocation: {
+                  artifactLocation: { uri: f.file },
+                  region: { startLine: Math.max(1, f.line) },
+                },
               },
-            },
-          ],
-        })),
+            ],
+          };
+        }),
       },
     ],
   };
