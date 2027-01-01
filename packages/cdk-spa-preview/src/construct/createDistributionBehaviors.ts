@@ -7,6 +7,7 @@ export interface SpaDistributionBehaviorOptions {
   readonly assetCachePolicy: cloudfront.CachePolicy;
   readonly htmlEntryCachePolicy: cloudfront.CachePolicy;
   readonly previewNoIndexHeadersPolicy: cloudfront.ResponseHeadersPolicy;
+  readonly defaultResponseHeadersPolicy?: cloudfront.ResponseHeadersPolicy;
   readonly previewPrefix: string;
   readonly additionalBehaviors?: Readonly<Record<string, cloudfront.BehaviorOptions>>;
 }
@@ -26,6 +27,9 @@ export const createSpaDistributionBehaviors = (options: SpaDistributionBehaviorO
     viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
     allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
     cachePolicy: options.htmlEntryCachePolicy,
+    ...(options.defaultResponseHeadersPolicy
+      ? { responseHeadersPolicy: options.defaultResponseHeadersPolicy }
+      : {}),
     compress: true,
     functionAssociations: [viewerRequestAssociation],
   };
@@ -51,6 +55,9 @@ export const createSpaDistributionBehaviors = (options: SpaDistributionBehaviorO
       viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
       allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
       cachePolicy: options.assetCachePolicy,
+      ...(options.defaultResponseHeadersPolicy
+        ? { responseHeadersPolicy: options.defaultResponseHeadersPolicy }
+        : {}),
       compress: true,
       functionAssociations: [viewerRequestAssociation],
     },

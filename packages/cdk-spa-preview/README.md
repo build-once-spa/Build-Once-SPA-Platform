@@ -114,7 +114,17 @@ All props are exported from `@build-once-spa/cdk-spa-preview` (`src/BuildOnceSpa
 | `priceClass` | `cloudfront.PriceClass` | No | `PriceClass.PRICE_CLASS_100` | CloudFront edge price class (`PRICE_CLASS_100`, `PRICE_CLASS_200`, `PRICE_CLASS_ALL`). |
 | `previewAccessControl` | `PreviewAccessControlConfig` | No | `undefined` | Enables JS 2.0 edge gating (`403` + `Cache-Control: no-store` + `X-Robots-Tag: noindex, nofollow`) on `${previewPrefix}/*`. |
 | `canary` | `CanaryRoutingConfig` | No | `undefined` | Enables deterministic `0–100%` root `/` canary routing + automatic HTML `CachePolicy` query/cookie variance. |
+| `securityDefaults` | `SecurityHeadersConfig` | No | `strict` profile defaults | Overrides CloudFront `ResponseHeadersPolicy` settings (CSP, HSTS, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, custom headers). |
+| `enableSecurityHeaders` | `boolean` | No | `true` | Attaches default CloudFront `ResponseHeadersPolicy` to root, HTML, and preview behaviors. Set `false` for legacy opt-out. |
 | `additionalBehaviors` | `Readonly<Record<string, cloudfront.BehaviorOptions>>` | No | `{}` | Extra CloudFront path behaviors merged after built-in HTML, `version.json`, and preview behaviors. |
+
+### `SecurityHeadersConfig` (`cdk-security-defaults`)
+
+`BuildOnceSpaConstruct` enforces OAC-only S3 access (`BLOCK_ALL`, `enforceSSL: true`) and attaches a CloudFront `ResponseHeadersPolicy` by default (`schemaVersion: '1.0.0'` via `resolveSecurityDefaults`):
+
+- **Profiles & Precedence:** `profile` (`'strict'` default, `'balanced'`, `'relaxed'`) sets baseline CSP directives; explicit `contentSecurityPolicy` directive fields or string override the profile base; `enableSecurityHeaders: false` opts out of attaching the default security headers policy.
+- **Default Headers:** `Strict-Transport-Security` (`max-age=63072000; includeSubDomains`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, and `X-Robots-Tag: noindex, nofollow` on preview behaviors.
+- **Fail-Closed Validation:** `resolveSecurityDefaults` throws `CdkSecurityDefaultsError` (`INVALID_POLICY_INPUT`, `UNSAFE_HEADER_VALUE`, `INVALID_CSP_DIRECTIVE`, `INVALID_HSTS_MAX_AGE`) on CR/LF/NUL characters, non-positive HSTS max-age, or `'unsafe-eval'` under `'strict'`.
 
 ### `CustomDomainConfig`
 

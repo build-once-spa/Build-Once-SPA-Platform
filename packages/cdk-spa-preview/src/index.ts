@@ -29,3 +29,24 @@ export type {
   PreviewAccessControlConfig,
   ViewerRequestFunctionOptions,
 } from './viewerRequestSource.ts';
+export { createSecurityResponseHeadersPolicy } from './construct/createSecurityHeadersPolicy.ts';
+export type { CreateSecurityResponseHeadersPolicyOptions } from './construct/createSecurityHeadersPolicy.ts';
+export {
+  CDK_SECURITY_DEFAULTS_SCHEMA_VERSION,
+  resolveSecurityDefaults,
+} from './construct/resolveSecurityDefaults.ts';
+export { CdkSecurityDefaultsError } from './construct/securityCspPolicy.ts';
+export {
+  SECURITY_DEFAULTS_ERROR_CODE,
+  SECURITY_PROFILE,
+  isSecurityDefaultsErrorCode,
+  isSecurityProfile,
+} from './construct/securityProfileEnums.ts';
+export type {
+  ContentSecurityPolicyDirectives,
+  ResolvedSecurityDefaultsArtifact,
+  SecurityCustomHeader,
+  SecurityDefaultsErrorCode,
+  SecurityHeadersConfig,
+  SecurityProfile,
+} from './construct/types.ts';
