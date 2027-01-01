@@ -5,6 +5,7 @@ import {
   resolveBoardSyncPolicy,
 } from '#tracker/index.ts';
 import type { ResolvedBoardSyncPolicy } from '#tracker/index.ts';
+import { CLI_DEFAULTS } from '../core/cliDefaults.ts';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
@@ -77,7 +78,7 @@ export const handleReconcileTicketStatus = async (event: GovernanceCliEvent): Pr
     timeoutMs: cfg.timeoutMs,
   });
 
-  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const format = getOptionalFlag(event.flags, 'format') ?? CLI_DEFAULTS.format;
   const rawText = format === 'markdown' ? formatDeliveryParityMarkdown(report) : undefined;
 
   if (policy.parityMode === 'enforce' && !report.ok) {

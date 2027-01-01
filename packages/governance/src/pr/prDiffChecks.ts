@@ -1,6 +1,7 @@
 import type { ChangesetFileDiff, ChangesetFinding } from '../changeset/types.ts';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
+import { GOVERNANCE_DEFAULTS } from '../tracker/governanceDefaults.ts';
 import { buildDiffSizeRemediation, formatDiffSizeGuidance } from './diffRemediation.ts';
 import { scanPatchForbiddenContent } from './forbiddenContentScanner.ts';
 
@@ -19,7 +20,7 @@ export const checkConventionalTitle = (
 
   return {
     code: 'INVALID_CONVENTIONAL_TITLE',
-    severity: cfg.mode ?? 'warn',
+    severity: cfg.mode ?? GOVERNANCE_DEFAULTS.defaultMode,
     message: `PR title "${title}" must follow Conventional Commits (${cfg.types.slice(0, 6).join('|')}${cfg.requireScope ? '(scope)' : '(scope?)'}: summary).`,
   };
 };
@@ -62,7 +63,7 @@ export const checkChangedFiles = (
     const exemptLabel = policy.diffSizeBudget.exemptLabels.find((ex) =>
       lowerLabels.includes(ex.toLowerCase()),
     );
-    const diffMode = policy.diffSizeBudget.mode ?? 'warn';
+    const diffMode = policy.diffSizeBudget.mode ?? GOVERNANCE_DEFAULTS.defaultMode;
     const triggerCode = exemptLabel || diffMode === 'warn' ? 'DIFF_SIZE_WARN' : 'DIFF_SIZE_MAX';
     remediation = buildDiffSizeRemediation(triggerCode, countedLines, policy.diffSizeBudget.maxLines);
 

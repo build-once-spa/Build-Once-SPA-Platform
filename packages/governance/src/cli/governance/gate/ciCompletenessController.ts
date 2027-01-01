@@ -5,9 +5,10 @@ import { CI_COMPLETENESS_CLI_FLAG } from '#config/defaults/ciCompletenessCliDefa
 import { CHECK_RUN_STATUS, isCheckRunConclusion, isCheckRunStatus } from '#pr/ciCompleteness/checkRunEnums.ts';
 import { CI_COMPLETENESS_STATE } from '#pr/ciCompleteness/enums.ts';
 import { evaluateCiCompleteness } from '#pr/ciCompleteness/evaluateCiCompleteness.ts';
+import { PROVIDER_DEFAULTS } from '#tracker/providerDefaults.ts';
 import type { CheckRunConclusion, CheckRunStatus, CiCompletenessReport, ObservedCheckRun } from '#pr/ciCompleteness/types.ts';
 
-const DEFAULT_API_BASE = 'https://api.github.com';
+const DEFAULT_API_BASE = PROVIDER_DEFAULTS.githubApiBaseUrl;
 const DEFAULT_TIMEOUT_SEC = 300;
 const POLL_INTERVAL_MS = 5000;
 

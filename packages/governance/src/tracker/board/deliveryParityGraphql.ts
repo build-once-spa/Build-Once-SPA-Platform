@@ -1,3 +1,4 @@
+import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { ParityGraphQlPayload, ProjectParityNode, ReconcileDeliveryParityOptions } from '../types/deliveryParity.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 
@@ -8,7 +9,7 @@ export const STATUS_MUTATION =
 
 export const resolveGraphqlUrl = (options: ReconcileDeliveryParityOptions): string => {
   if (options.graphqlUrl) return options.graphqlUrl;
-  const base = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
+  const base = (options.apiBaseUrl ?? PROVIDER_DEFAULTS.githubApiBaseUrl).replace(/\/+$/, '');
   return base.endsWith('/api/v3') ? `${base.slice(0, -3)}/graphql` : `${base}/graphql`;
 };
 

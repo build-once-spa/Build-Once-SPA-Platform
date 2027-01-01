@@ -1,3 +1,6 @@
+import { GOVERNANCE_DEFAULTS } from '../governanceDefaults.ts';
+import { HTTP_DEFAULTS } from '../httpDefaults.ts';
+import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 
 /** Inputs for resolving closing merged PR references for one GitHub issue across repositories. */
@@ -41,7 +44,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
 
 const resolveGraphqlUrl = (options: { readonly graphqlUrl?: string; readonly apiBaseUrl?: string }): string => {
   if (options.graphqlUrl) return options.graphqlUrl;
-  const base = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
+  const base = (options.apiBaseUrl ?? PROVIDER_DEFAULTS.githubApiBaseUrl).replace(/\/+$/, '');
   return base.endsWith('/api/v3') ? `${base.slice(0, -3)}/graphql` : `${base}/graphql`;
 };
 
@@ -62,7 +65,7 @@ export const resolveClosingPullRequestsForIssue = async (
   options: ResolveClosingPullRequestsOptions,
 ): Promise<ResolveClosingPullRequestsResult> => {
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
-  const timeoutMs = options.timeoutMs ?? 10_000;
+  const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
   const token = await resolveToken(options);
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
@@ -87,7 +90,7 @@ export const resolveClosingPullRequestsForIssue = async (
 
   if (res.status >= 400 || errorsRaw.length > 0) {
     const detail = errorsRaw.length > 0
-      ? errorsRaw.map((e) => (isRecord(e) && typeof e['message'] === 'string' ? e['message'] : 'unknown')).join('; ')
+      ? errorsRaw.map((e) => (isRecord(e) && typeof e['message'] === 'string' ? e['message'] : GOVERNANCE_DEFAULTS.unknownValue)).join('; ')
       : `HTTP ${res.status}`;
     throw new Error(`Failed to resolve closing pull requests for ${options.owner}/${options.repo}#${options.issueNumber}: ${detail}`);
   }

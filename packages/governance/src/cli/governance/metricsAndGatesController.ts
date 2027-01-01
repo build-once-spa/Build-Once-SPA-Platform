@@ -8,6 +8,7 @@ import { collectTsFiles } from '#lint/lintPathUtils.ts';
 import { classifyArchitectureLayers } from '#metrics/layerClassifier.ts';
 import { evaluateInvariantRatchet, type RatchetSnapshot } from '#metrics/ratchet.ts';
 import { analyzeRepoTopology } from '#metrics/topoAnalyzer.ts';
+import { CLI_DEFAULTS } from '../core/cliDefaults.ts';
 import { getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
@@ -39,7 +40,7 @@ export const buildMetricsAndGatesHandlers = (): Readonly<Record<string, (e: Gove
   return {
     'topo-analyze': async (event) => {
       const rootDir = path.resolve(event.cwd, getOptionalFlag(event.flags, 'root') ?? '.');
-      const scope = getOptionalFlag(event.flags, 'scope') ?? 'packages';
+      const scope = getOptionalFlag(event.flags, 'scope') ?? CLI_DEFAULTS.scope;
       const tsMod = (await import('typescript')).default;
       const report = analyzeRepoTopology(tsMod, { rootDir, targetSubdir: scope });
       return createGovSuccess('Topological analysis complete', report);
@@ -56,7 +57,7 @@ export const buildMetricsAndGatesHandlers = (): Readonly<Record<string, (e: Gove
     },
     'arch-gate': async (event) => {
       const rootDir = path.resolve(event.cwd, getOptionalFlag(event.flags, 'root') ?? '.');
-      const scope = getOptionalFlag(event.flags, 'scope') ?? 'packages';
+      const scope = getOptionalFlag(event.flags, 'scope') ?? CLI_DEFAULTS.scope;
       const tsMod = (await import('typescript')).default;
       const report = runArchitectureGate(tsMod, { rootDir, targetSubdir: scope });
       return report.ok
@@ -80,7 +81,7 @@ export const buildMetricsAndGatesHandlers = (): Readonly<Record<string, (e: Gove
     },
     'changed-type-gate': async (event) => {
       const rootDir = path.resolve(event.cwd, getOptionalFlag(event.flags, 'root') ?? '.');
-      const baseRef = getOptionalFlag(event.flags, 'base') ?? 'origin/main';
+      const baseRef = getOptionalFlag(event.flags, 'base') ?? CLI_DEFAULTS.baseRef;
       const diffFile = getOptionalFlag(event.flags, 'diff-file');
       const diffText = diffFile
         ? fs.readFileSync(path.resolve(event.cwd, diffFile), 'utf8')

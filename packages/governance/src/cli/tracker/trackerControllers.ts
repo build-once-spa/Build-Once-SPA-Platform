@@ -3,6 +3,7 @@ import {
   formatDriftAuditMarkdown,
   formatRepoHygieneMarkdown,
 } from '#tracker/index.ts';
+import { CLI_DEFAULTS } from '../core/cliDefaults.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
@@ -34,7 +35,7 @@ export const handleAuditTicketDrift = async (
     { ...loaded.config.ticketSync.driftAudit, lookbackDays },
   );
 
-  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const format = getOptionalFlag(event.flags, 'format') ?? CLI_DEFAULTS.format;
   const rawText = format === 'markdown' ? formatDriftAuditMarkdown(report) : undefined;
 
   if (!report.ok) {
@@ -87,7 +88,7 @@ export const handleAuditRepoHygiene = async (
     expectedHomepages: loaded.config.repoHygiene.expectedHomepages,
     forbiddenDescriptionTerms: loaded.config.repoHygiene.forbiddenDescriptionTerms,
   });
-  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const format = getOptionalFlag(event.flags, 'format') ?? CLI_DEFAULTS.format;
   const rawText = format === 'markdown' ? formatRepoHygieneMarkdown(report) : undefined;
 
   if (!report.ok) {

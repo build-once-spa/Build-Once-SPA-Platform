@@ -1,3 +1,5 @@
+import { HTTP_DEFAULTS } from '../httpDefaults.ts';
+import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 import { extractDeliveryIssueNumbers } from './deliveryFsm.ts';
 
@@ -46,9 +48,9 @@ export const discoverDeliveryIssuesForGithub = async (
   options: DiscoverDeliveryIssuesOptions,
 ): Promise<number[]> => {
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
-  const apiBase = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
+  const apiBase = (options.apiBaseUrl ?? PROVIDER_DEFAULTS.githubApiBaseUrl).replace(/\/+$/, '');
   const repoBase = `${apiBase}/repos/${options.owner}/${options.repo}`;
-  const timeoutMs = options.timeoutMs ?? 10000;
+  const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
   const discovered = new Set<number>();
 
   if (options.fromCommitSha) {

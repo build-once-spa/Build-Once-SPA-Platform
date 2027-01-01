@@ -6,6 +6,7 @@ import type {
   WorkItemTransitionContext,
   WorkItemTransitionResult,
 } from '../types/taskTracker.ts';
+import { HTTP_DEFAULTS } from '../httpDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 import { isJiraClosedStatus, textToAdf } from './jiraAdf.ts';
 import {
@@ -31,7 +32,7 @@ export interface JiraTaskTrackerAdapterOptions {
 /** Creates a Jira Cloud REST v3 implementation of the 5-operation `TaskTrackerAdapter`. */
 export const createJiraTaskTrackerAdapter = (options: JiraTaskTrackerAdapterOptions): TaskTrackerAdapter => {
   const baseUrl = options.baseUrl.replace(/\/+$/, '');
-  const timeoutMs = options.timeoutMs ?? 10000;
+  const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const authHeader = options.bearerToken
     ? `Bearer ${options.bearerToken}`

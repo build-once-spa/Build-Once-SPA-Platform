@@ -1,3 +1,4 @@
+import { HTTP_DEFAULTS } from '../httpDefaults.ts';
 import type { IssueRecord, ProjectParityNode, ReconcileDeliveryParityOptions } from '../types/deliveryParity.ts';
 import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 import { graphQl, PARITY_QUERY } from './deliveryParityGraphql.ts';
@@ -72,7 +73,7 @@ export const scanProjects = async (
   projectIds: readonly string[],
   targetProjects: readonly string[],
 ): Promise<{ readonly records: Map<string, IssueRecord>; readonly boardsScanned: number; readonly itemsScanned: number; readonly denied: readonly string[] }> => {
-  const timeoutMs = options.timeoutMs ?? 10_000;
+  const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
   const records = new Map<string, IssueRecord>();
   const denied: string[] = [];
   let boardsScanned = 0;

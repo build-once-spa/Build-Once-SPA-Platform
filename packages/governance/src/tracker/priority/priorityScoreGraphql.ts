@@ -6,6 +6,8 @@ import type {
   ProjectItemNode,
   ReconcilePriorityScoreOptions,
 } from '../types/priorityScore.ts';
+import { HTTP_DEFAULTS } from '../httpDefaults.ts';
+import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 
 export const BOARD_QUERY =
@@ -21,7 +23,7 @@ export const CLEAR_FIELD_MUTATION =
 
 export const resolveGraphqlUrl = (options: ReconcilePriorityScoreOptions): string => {
   if (options.graphqlUrl) return options.graphqlUrl;
-  const base = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
+  const base = (options.apiBaseUrl ?? PROVIDER_DEFAULTS.githubApiBaseUrl).replace(/\/+$/, '');
   return base.endsWith('/api/v3') ? `${base.slice(0, -3)}/graphql` : `${base}/graphql`;
 };
 
@@ -103,7 +105,7 @@ export const scanBoard = async (
   tokens: readonly string[],
   projectId: string,
 ): Promise<{ readonly board?: BoardSnapshot; readonly itemsScanned: number }> => {
-  const timeoutMs = options.timeoutMs ?? 10_000;
+  const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
 
   for (const token of tokens.length > 0 ? tokens : [undefined]) {
     const first = await graphQl(fetchImpl, url, token, timeoutMs, BOARD_QUERY, { projectId, cursor: null });

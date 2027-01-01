@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { createLocalGitChangesetAdapter, resolveDefaultLocalBaseRef } from '#changeset/index.ts';
 import { resolveTransitiveSurfaceImpact } from '#pr/impact/transitiveSurfaceImpact.ts';
+import { CLI_DEFAULTS } from '#cli/core/cliDefaults.ts';
 import { getCsvFlag, getOptionalFlag } from '#cli/core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '#cli/core/types.ts';
@@ -24,11 +25,11 @@ const resolveChangedPaths = async (event: GovernanceCliEvent, rootDir: string): 
   if (explicitFiles) return explicitFiles;
 
   const baseFlag = getOptionalFlag(event.flags, 'base');
-  const headRef = getOptionalFlag(event.flags, 'head') ?? 'HEAD';
+  const headRef = getOptionalFlag(event.flags, 'head') ?? CLI_DEFAULTS.headRef;
   const gitState = baseFlag ? null : resolveDefaultLocalBaseRef(rootDir);
   if (gitState && !gitState.isGitRepo) return [];
 
-  const baseRef = baseFlag ?? gitState?.baseRef ?? 'origin/main';
+  const baseRef = baseFlag ?? gitState?.baseRef ?? CLI_DEFAULTS.baseRef;
   const adapter = createLocalGitChangesetAdapter({ cwd: rootDir, title: '', body: '' });
   const changeset = await adapter.getChangeset({ provider: 'local-git', baseRef, headRef });
   return (changeset.changedFiles ?? []).map((file) => file.path);

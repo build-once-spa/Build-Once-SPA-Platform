@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { isProtectedVcsRef } from './protectedRef.ts';
 import type { VcsPort } from './types.ts';
+import { VCS_DEFAULTS } from './vcsDefaults.ts';
 
 /** Command runner signature for executing git subcommands in a repository root. */
 export type GitVcsRunner = (args: readonly string[], cwd: string) => string | null;
@@ -20,15 +21,15 @@ const splitNonEmptyLines = (raw: string | null): readonly string[] =>
 export const createGitVcsAdapter = (runner: GitVcsRunner = defaultGitRunner): VcsPort => ({
   kind: 'git',
   resolveHeadSha: (rootDir) => {
-    const out = runner(['rev-parse', 'HEAD'], rootDir);
+    const out = runner(['rev-parse', VCS_DEFAULTS.headRef], rootDir);
     return out && out.length > 0 ? out : null;
   },
-  resolveTreeSha: (rootDir, ref = 'HEAD') => {
+  resolveTreeSha: (rootDir, ref = VCS_DEFAULTS.headRef) => {
     const out = runner(['rev-parse', `${ref}^{tree}`], rootDir);
     return out && out.length > 0 ? out : null;
   },
   resolveBranch: (rootDir) => {
-    const out = runner(['rev-parse', '--abbrev-ref', 'HEAD'], rootDir);
+    const out = runner(['rev-parse', '--abbrev-ref', VCS_DEFAULTS.headRef], rootDir);
     return out && out.length > 0 ? out : null;
   },
   isWorkingTreeClean: (rootDir) => {
@@ -37,13 +38,13 @@ export const createGitVcsAdapter = (runner: GitVcsRunner = defaultGitRunner): Vc
   },
   isProtectedRef: (rootDir, ref, protectedRefs) => {
     const branch = ref ?? (() => {
-      const out = runner(['rev-parse', '--abbrev-ref', 'HEAD'], rootDir);
+      const out = runner(['rev-parse', '--abbrev-ref', VCS_DEFAULTS.headRef], rootDir);
       return out && out.length > 0 ? out : null;
     })();
     return isProtectedVcsRef(branch, protectedRefs);
   },
   listChangedFiles: (rootDir, baseRef) => {
-    const args = baseRef ? ['diff', '--name-only', `${baseRef}...HEAD`] : ['diff', '--name-only', 'HEAD'];
+    const args = baseRef ? ['diff', '--name-only', `${baseRef}...${VCS_DEFAULTS.headRef}`] : ['diff', '--name-only', VCS_DEFAULTS.headRef];
     return splitNonEmptyLines(runner(args, rootDir));
   },
 });

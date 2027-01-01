@@ -1,3 +1,4 @@
+import { HTTP_DEFAULTS } from '../httpDefaults.ts';
 import { resolveProjectBoardTokens } from '../board/deliveryParityScan.ts';
 import type { ResolvedPriorityScorePolicy } from '../types/policy.ts';
 import type {
@@ -53,7 +54,7 @@ export const reconcilePriorityScore = async (
   const policy = options.policy ?? resolvePriorityScorePolicy();
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const url = resolveGraphqlUrl(options);
-  const timeoutMs = options.timeoutMs ?? 10_000;
+  const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
   const dryRun = Boolean(options.dryRun);
   const tokens = await resolveProjectBoardTokens({
     ...(options.token === undefined ? {} : { token: options.token }),

@@ -1,6 +1,8 @@
 import { syncIssueProjectV2Status } from '../board/deliveryProjectSync.ts';
 import { DELIVERY_LABEL_SPECS, DELIVERY_STATES } from '../delivery/deliveryConstants.ts';
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
+import { HTTP_DEFAULTS } from '../httpDefaults.ts';
+import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { DeliveryState } from '../types/delivery.ts';
 import type { GitHubTokenProvider, SubIssueNode, TrackerFetchLike } from '../types/tracker.ts';
 import { TRACKER_ISSUE_STATE } from './trackerIssueStateEnums.ts';
@@ -78,8 +80,8 @@ export const applyGitHubParentDeliveryMutation = async (
   auth: ParentRollupMutationAuth,
 ): Promise<{ readonly syncedProjects: number }> => {
   const fetchImpl: TrackerFetchLike = auth.fetchImpl ?? ((u, init) => fetch(u, init));
-  const apiBase = (auth.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
-  const timeoutMs = auth.timeoutMs ?? 10_000;
+  const apiBase = (auth.apiBaseUrl ?? PROVIDER_DEFAULTS.githubApiBaseUrl).replace(/\/+$/, '');
+  const timeoutMs = auth.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
 
   const repoSlug = `${parent.ref.owner}/${parent.ref.repo}`;
   const repoBase = `${apiBase}/repos/${repoSlug}`;

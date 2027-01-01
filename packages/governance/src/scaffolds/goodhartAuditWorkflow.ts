@@ -1,3 +1,5 @@
+import { SCAFFOLD_DEFAULTS } from './core/scaffoldDefaults.ts';
+
 /** Configuration options for rendering `.github/workflows/goodhart-audit.yml`. */
 export interface RepoGoodhartAuditScaffoldConfig {
   readonly manifestPath?: string;
@@ -10,7 +12,7 @@ export interface RepoGoodhartAuditScaffoldConfig {
 export const renderGoodhartAuditWorkflow = (cfg: RepoGoodhartAuditScaffoldConfig = {}): string => {
   const manifestPath = cfg.manifestPath ?? 'rules/rfc-manifest.json';
   const scheduleCron = cfg.scheduleCron ?? '0 9 * * 1';
-  const nodeVersionFile = cfg.nodeVersionFile ?? '.nvmrc';
+  const nodeVersionFile = cfg.nodeVersionFile ?? SCAFFOLD_DEFAULTS.nodeVersionFile;
   const govCli = cfg.govCli ?? 'node packages/governance/bin/cli.mjs';
 
   return [

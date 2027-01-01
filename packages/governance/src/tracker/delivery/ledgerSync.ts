@@ -1,3 +1,4 @@
+import { GOVERNANCE_DEFAULTS } from '../governanceDefaults.ts';
 import type { DeliveryEvent } from '../types/delivery.ts';
 import type { VerificationFloor, VerificationFloorEvaluation, VerificationStage, VerificationTier } from '../types/verification.ts';
 import { DEFAULT_VERIFICATION_LEDGER_MARKER, VERIFICATION_STATUS } from './deliveryConstants.ts';
@@ -59,7 +60,7 @@ export const resolveVerificationLedgerUpdate = async (
 
   const stage: VerificationStage = ctx.verificationStage ?? 'post-prod';
   const tier: VerificationTier = ctx.verificationTier ?? 'agentic';
-  const commitSha = ctx.commitSha ?? 'unknown';
+  const commitSha = ctx.commitSha ?? GOVERNANCE_DEFAULTS.unknownValue;
   const floor: VerificationFloor = ctx.verificationFloor ?? 'agentic';
   const evidenceUrl = ctx.liveUrl ?? ctx.runUrl;
 

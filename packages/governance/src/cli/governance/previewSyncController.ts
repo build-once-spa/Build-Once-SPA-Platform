@@ -1,5 +1,6 @@
 import { syncChangesetPreview, type SyncPreviewTarget } from '#pr/previewSync.ts';
 import { createGitHubAppTokenProvider } from '#tracker/index.ts';
+import { PROVIDER_DEFAULTS } from '#tracker/providerDefaults.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '../core/flagUtils.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
@@ -47,7 +48,7 @@ export const handleSyncPreview = async (event: GovernanceCliEvent): Promise<Gove
     }
 
     target = { provider: 'gitlab-mr', projectPath: projectFlag, iid: mrFlag };
-    apiBaseUrl = getOptionalFlag(event.flags, 'gitlab-url') ?? event.services.resolveEnv('CI_API_V4_URL') ?? 'https://gitlab.com/api/v4';
+    apiBaseUrl = getOptionalFlag(event.flags, 'gitlab-url') ?? event.services.resolveEnv('CI_API_V4_URL') ?? PROVIDER_DEFAULTS.gitlabApiBaseUrl;
     token = getOptionalFlag(event.flags, 'token') ?? event.services.resolveEnv('GITLAB_TOKEN') ?? event.services.resolveEnv('CI_JOB_TOKEN');
   } else {
     if (!repoFlag || prNum === undefined) {

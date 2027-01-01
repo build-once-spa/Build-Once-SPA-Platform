@@ -1,3 +1,5 @@
+import { HTTP_DEFAULTS } from '#tracker/httpDefaults.ts';
+import { PROVIDER_DEFAULTS } from '#tracker/providerDefaults.ts';
 import type { TrackerFetchLike } from '#tracker/types/tracker.ts';
 import {
   buildGithubPreviewHeaders,
@@ -24,8 +26,8 @@ export const syncGitHubPreview = async (
   marker: string,
 ): Promise<SyncChangesetPreviewResult> => {
   const fetchImpl: TrackerFetchLike = opts.fetchImpl ?? ((url, init) => fetch(url, init));
-  const timeoutMs = opts.timeoutMs ?? 10_000;
-  const baseUrl = (opts.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
+  const timeoutMs = opts.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
+  const baseUrl = (opts.apiBaseUrl ?? PROVIDER_DEFAULTS.githubApiBaseUrl).replace(/\/+$/, '');
   const primaryToken = opts.getToken ? await opts.getToken(target.owner) : opts.token;
   const headers = buildGithubPreviewHeaders(primaryToken);
 
@@ -72,8 +74,8 @@ export const syncGitLabPreview = async (
   marker: string,
 ): Promise<SyncChangesetPreviewResult> => {
   const fetchImpl: TrackerFetchLike = opts.fetchImpl ?? ((url, init) => fetch(url, init));
-  const timeoutMs = opts.timeoutMs ?? 10_000;
-  const baseUrl = (opts.apiBaseUrl ?? 'https://gitlab.com/api/v4').replace(/\/+$/, '');
+  const timeoutMs = opts.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
+  const baseUrl = (opts.apiBaseUrl ?? PROVIDER_DEFAULTS.gitlabApiBaseUrl).replace(/\/+$/, '');
   const encoded = encodeURIComponent(target.projectPath);
   const headers: Record<string, string> = { Accept: 'application/json', ...(opts.token ? { 'PRIVATE-TOKEN': opts.token } : {}) };
 

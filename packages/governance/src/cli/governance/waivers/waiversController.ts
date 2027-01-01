@@ -1,5 +1,6 @@
 import { formatWaiverRegistrySummary, loadWaiverRegistry } from '#waivers/index.ts';
 import type { WaiverRegistryResult } from '#waivers/types.ts';
+import { CLI_DEFAULTS } from '#cli/core/cliDefaults.ts';
 import { getOptionalFlag, getOptionalNumberFlag } from '#cli/core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '#cli/core/types.ts';
@@ -47,7 +48,7 @@ export const handleWaiversCommand = async (event: GovernanceCliEvent): Promise<G
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const waiversPath = getOptionalFlag(event.flags, 'waivers');
   const maxDays = getOptionalNumberFlag(event.flags, 'max-days');
-  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const format = getOptionalFlag(event.flags, 'format') ?? CLI_DEFAULTS.format;
 
   const result = loadWaiverRegistry({
     rootDir,

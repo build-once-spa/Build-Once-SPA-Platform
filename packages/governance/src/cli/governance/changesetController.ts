@@ -10,6 +10,8 @@ import {
 } from '#changeset/index.ts';
 import { validateConditionalBodySections } from '#pr/conditionalBodySections.ts';
 import { createGitHubAppTokenProvider } from '#tracker/index.ts';
+import { PROVIDER_DEFAULTS } from '#tracker/providerDefaults.ts';
+import { CLI_DEFAULTS } from '../core/cliDefaults.ts';
 import { formatCompactChangeset } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
@@ -42,8 +44,7 @@ const readInlineMetadata = (event: GovernanceCliEvent, rootDir: string): Changes
     ?? event.services.resolveEnv('PR_HEAD_BRANCH');
 
   return {
-    title,
-    body,
+    title, body,
     ...(author === undefined ? {} : { author }),
     ...(headBranch === undefined ? {} : { headBranch }),
     labels: getCsvFlag(event.flags, 'labels') ?? [],
@@ -93,7 +94,7 @@ export const handleCheckChangeset = async (event: GovernanceCliEvent): Promise<G
     }
 
     const token = getOptionalFlag(event.flags, 'token') ?? event.services.resolveEnv('GITLAB_TOKEN') ?? event.services.resolveEnv('CI_JOB_TOKEN');
-    const apiBaseUrl = getOptionalFlag(event.flags, 'gitlab-url') ?? event.services.resolveEnv('CI_API_V4_URL') ?? 'https://gitlab.com/api/v4';
+    const apiBaseUrl = getOptionalFlag(event.flags, 'gitlab-url') ?? event.services.resolveEnv('CI_API_V4_URL') ?? PROVIDER_DEFAULTS.gitlabApiBaseUrl;
     const adapter = createGitLabChangesetAdapter({ ...(token === undefined ? {} : { token }), apiBaseUrl });
     input = await adapter.getChangeset({ provider: 'gitlab-mr', projectPath: projectFlag, iid: mrFlag });
   } else if (provider === 'github-pr') {
@@ -127,7 +128,7 @@ export const handleCheckChangeset = async (event: GovernanceCliEvent): Promise<G
       ...(inline.author === undefined ? {} : { author: inline.author }),
       ...(inline.labels === undefined ? {} : { labels: inline.labels }),
     });
-    input = await adapter.getChangeset({ provider: 'local-git', baseRef: resolvedBaseRef ?? 'origin/main', headRef: getOptionalFlag(event.flags, 'head') ?? 'HEAD' });
+    input = await adapter.getChangeset({ provider: 'local-git', baseRef: resolvedBaseRef ?? CLI_DEFAULTS.baseRef, headRef: getOptionalFlag(event.flags, 'head') ?? CLI_DEFAULTS.headRef });
   } else {
     input = readInlineMetadata(event, rootDir);
   }

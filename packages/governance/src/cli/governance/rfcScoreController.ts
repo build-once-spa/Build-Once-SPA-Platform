@@ -3,6 +3,7 @@ import { isSupportedRuntimeForLanguage, resolveTargetSpec } from '#polyglot/targ
 import type { TargetLanguage, TargetSpec } from '#polyglot/types.ts';
 import { parseTypingStrictnessFlag } from '#polyglot/typingTopology.ts';
 import { formatRfcScoreMarkdown } from '#rfc/score/rfcScoreFormatters.ts';
+import { CLI_DEFAULTS } from '../core/cliDefaults.ts';
 import { formatCompactRfcScore } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
@@ -52,7 +53,7 @@ const resolveCliRuntimeTarget = (event: GovernanceCliEvent, fallback?: TargetSpe
 /** Handles `build-once-gov rfc-score`, including polyglot targeting, `[0, 1]` typing topology, and `--sarif-in`. */
 export const handleRfcScore = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
-  const format = getOptionalFlag(event.flags, 'format') ?? 'json';
+  const format = getOptionalFlag(event.flags, 'format') ?? CLI_DEFAULTS.format;
   const loaded = await event.services.loadGovernanceConfig(
     rootDir,
     getOptionalFlag(event.flags, 'config'),
@@ -131,18 +132,12 @@ export const handleRfcScore = async (event: GovernanceCliEvent): Promise<Governa
 
     return createGovSuccess(
       `RFC compliance ${report.status.toUpperCase()} (${report.score}/100)`,
-      report,
-      200,
-      rawText,
+      report, 200, rawText,
     );
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     return createGovFailure(
-      'RFC Score Configuration Error',
-      msg,
-      400,
-      undefined,
-      undefined,
+      'RFC Score Configuration Error', msg, 400, undefined, undefined,
       err instanceof Error ? err.cause : undefined,
     );
   }

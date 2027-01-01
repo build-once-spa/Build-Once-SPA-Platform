@@ -1,4 +1,5 @@
 import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
+import { HTTP_DEFAULTS } from '../httpDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 import { resolveBoardSyncPolicy } from './boardSyncPolicy.ts';
 import {
@@ -45,7 +46,7 @@ export const reconcileProjectV2BoardsById = async (
 ): Promise<ReconcileProjectV2BoardsResult> => {
   const fetchImpl: TrackerFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const url = resolveDirectGraphqlUrl(options);
-  const timeoutMs = options.timeoutMs ?? 10_000;
+  const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
   const policy = options.policy ?? resolveBoardSyncPolicy();
   const tokens = [
     ...new Set([options.token, options.fallbackToken, ...(options.tokenCandidates ?? [])].filter((t): t is string => Boolean(t))),
