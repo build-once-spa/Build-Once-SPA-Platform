@@ -4,6 +4,7 @@ import path from 'node:path';
 import { stageManifestWithoutSourceCondition } from './boundaryLint/sourceConditionStripper.ts';
 import { defaultCommandRunner } from './commandRunner.ts';
 import { resolvePublisherProcessEnv } from './config/defaults.ts';
+import { PUBLISH_ACTION, PUBLISH_RESULT_STATUS } from './config/publishEnums.ts';
 import { shouldEmitProvenanceForEntry } from './provenancePolicy.ts';
 import { renderNpmrc } from './registryConfig.ts';
 import type {
@@ -41,7 +42,7 @@ export const executePublishPlan = async (
       results.push({
         name: entry.name,
         version: entry.version,
-        status: entry.action === 'invalid' ? 'failed' : 'skipped',
+        status: entry.action === PUBLISH_ACTION.INVALID ? PUBLISH_RESULT_STATUS.FAILED : PUBLISH_RESULT_STATUS.SKIPPED,
         registryUrl: plan.registry.registryUrl,
         reason: entry.reason,
       });
@@ -50,7 +51,7 @@ export const executePublishPlan = async (
   }
 
   const hasAuthToken = Boolean(baseEnv[plan.registry.authTokenEnv]?.trim());
-  const needsNpmrc = hasAuthToken || plan.entries.some((e) => e.action === 'publish' && !shouldEmitProvenanceForEntry(plan.registry, e.provenance, dryRun));
+  const needsNpmrc = hasAuthToken || plan.entries.some((e) => e.action === PUBLISH_ACTION.PUBLISH && !shouldEmitProvenanceForEntry(plan.registry, e.provenance, dryRun));
   const tmpDir = needsNpmrc ? await fs.mkdtemp(path.join(os.tmpdir(), 'bosp-npm-publish-')) : null;
   const npmrcPath = tmpDir ? path.join(tmpDir, '.npmrc') : null;
   if (npmrcPath) await fs.writeFile(npmrcPath, renderNpmrc(plan.registry), 'utf8');
@@ -58,11 +59,11 @@ export const executePublishPlan = async (
   let allOk = true;
   try {
     for (const entry of plan.entries) {
-      if (entry.action === 'skip-existing') {
+      if (entry.action === PUBLISH_ACTION.SKIP_EXISTING) {
         results.push({
           name: entry.name,
           version: entry.version,
-          status: 'skipped',
+          status: PUBLISH_RESULT_STATUS.SKIPPED,
           registryUrl: plan.registry.registryUrl,
           reason: entry.reason,
         });
@@ -102,7 +103,7 @@ export const executePublishPlan = async (
           results.push({
             name: entry.name,
             version: entry.version,
-            status: 'skipped',
+            status: PUBLISH_RESULT_STATUS.SKIPPED,
             registryUrl: plan.registry.registryUrl,
             reason: `${entry.name}@${entry.version} already exists on write master (CDN read lag)`,
           });
@@ -113,7 +114,7 @@ export const executePublishPlan = async (
         results.push({
           name: entry.name,
           version: entry.version,
-          status: 'failed',
+          status: PUBLISH_RESULT_STATUS.FAILED,
           registryUrl: plan.registry.registryUrl,
           reason: execRes.stderr.trim() || `npm publish exited with code ${execRes.code}`,
         });
@@ -123,7 +124,7 @@ export const executePublishPlan = async (
       results.push({
         name: entry.name,
         version: entry.version,
-        status: dryRun ? 'dry-run' : 'published',
+        status: dryRun ? PUBLISH_RESULT_STATUS.DRY_RUN : PUBLISH_RESULT_STATUS.PUBLISHED,
         registryUrl: plan.registry.registryUrl,
       });
     }

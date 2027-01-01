@@ -1,3 +1,4 @@
+import { CONSUMER_SYNC_MODE, type ConsumerSyncMode } from './config/policyEnums.ts';
 import {
   checkPackageVersionExists,
   createRegistryConfig,
@@ -12,7 +13,7 @@ import type {
 /** Configuration for pinning published package versions (or local `file:` overrides) in consumer repos. */
 export interface SyncConsumerDependenciesOptions extends CreateRegistryConfigOptions {
   packages: ReadonlyArray<{ name: string; version: string; localPath?: string }>;
-  mode?: 'registry' | 'local-file';
+  mode?: ConsumerSyncMode;
   verifyOnRegistry?: boolean;
   rangePrefix?: '^' | '~' | '';
   fetchImpl?: FetchLike;
@@ -28,13 +29,13 @@ export const syncConsumerPackageDependencies = async (
   options: SyncConsumerDependenciesOptions,
 ): Promise<ConsumerDependencySyncReport> => {
   const registry = createRegistryConfig(options);
-  const mode = options.mode ?? 'registry';
+  const mode = options.mode ?? CONSUMER_SYNC_MODE.REGISTRY;
   const rangePrefix = options.rangePrefix ?? '^';
   const dependencies: Record<string, string> = {};
   const missingOnRegistry: string[] = [];
 
   for (const pkg of options.packages) {
-    if (mode === 'local-file' && pkg.localPath) {
+    if (mode === CONSUMER_SYNC_MODE.LOCAL_FILE && pkg.localPath) {
       dependencies[pkg.name] = `file:${pkg.localPath}`;
       continue;
     }

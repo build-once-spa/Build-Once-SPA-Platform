@@ -1,4 +1,6 @@
 import { resolvePublisherProcessEnv } from '../config/defaults.ts';
+import { PROVENANCE_MODE } from '../config/registryEnums.ts';
+import { PUBLISH_POLICY_ERROR_CODE } from '../config/policyEnums.ts';
 import { parseProvenanceMode } from '../provenancePolicy.ts';
 import type { ProvenanceMode } from '../types.ts';
 import type {
@@ -39,16 +41,16 @@ interface ChannelPolicyDefaults {
 }
 
 const CHANNEL_DEFAULTS: Readonly<Record<PublishChannel, ChannelPolicyDefaults>> = Object.freeze({
-  dev: { prereleaseSuffix: 'alpha', prereleaseTag: 'dev', releaseTag: 'dev', provenanceMode: 'never', signaturePolicy: 'none' },
-  stg: { prereleaseSuffix: 'beta', prereleaseTag: 'stg', releaseTag: 'stg', provenanceMode: 'auto', signaturePolicy: 'optional' },
-  prd: { prereleaseSuffix: 'rc', prereleaseTag: 'rc', releaseTag: 'latest', provenanceMode: 'always', signaturePolicy: 'required' },
+  dev: { prereleaseSuffix: 'alpha', prereleaseTag: 'dev', releaseTag: 'dev', provenanceMode: PROVENANCE_MODE.NEVER, signaturePolicy: 'none' },
+  stg: { prereleaseSuffix: 'beta', prereleaseTag: 'stg', releaseTag: 'stg', provenanceMode: PROVENANCE_MODE.AUTO, signaturePolicy: 'optional' },
+  prd: { prereleaseSuffix: 'rc', prereleaseTag: 'rc', releaseTag: 'latest', provenanceMode: PROVENANCE_MODE.ALWAYS, signaturePolicy: 'required' },
 });
 
 const parseProfileMode = (input?: string): PublishProfileMode => {
   const normalized = String(input ?? 'release').trim().toLowerCase();
   if (normalized === 'release' || normalized === 'prerelease') return normalized;
 
-  throw new PublishPolicyError('INVALID_POLICY_PROFILE', `Invalid publish profile "${input}". Expected "release" or "prerelease".`, {
+  throw new PublishPolicyError(PUBLISH_POLICY_ERROR_CODE.INVALID_POLICY_PROFILE, `Invalid publish profile "${input}". Expected "release" or "prerelease".`, {
     provided: input,
     allowed: ['release', 'prerelease'],
   });
@@ -58,7 +60,7 @@ const parseChannel = (input?: string): PublishChannel => {
   const normalized = String(input ?? 'prd').trim().toLowerCase();
   if (normalized === 'dev' || normalized === 'stg' || normalized === 'prd') return normalized;
 
-  throw new PublishPolicyError('INVALID_POLICY_CHANNEL', `Invalid publish channel "${input}". Expected "dev", "stg", or "prd".`, {
+  throw new PublishPolicyError(PUBLISH_POLICY_ERROR_CODE.INVALID_POLICY_CHANNEL, `Invalid publish channel "${input}". Expected "dev", "stg", or "prd".`, {
     provided: input,
     allowed: ['dev', 'stg', 'prd'],
   });

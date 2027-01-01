@@ -1,8 +1,22 @@
 export type {
-  ProvenanceMode, NpmRegistryConfig, CreateRegistryConfigOptions, PackageManifestLike, DiscoveredPackage,
+  ConsumerSyncMode, ProvenanceMode, NpmRegistryConfig, CreateRegistryConfigOptions, PackageManifestLike, DiscoveredPackage,
   PublishAction, PublishPlanEntry, PublishPlan, CommandRunnerResult, CommandRunner, FetchLike, PublishResultEntry,
-  PublishReport, ConsumerDependencySyncReport,
+  PublishResultStatus, PublishReport, ConsumerDependencySyncReport, RegistryAccess,
 } from './types.ts';
+export { API_SURFACE_ERROR_CODE, isApiSurfaceErrorCode } from './config/apiSurfaceEnums.ts';
+export {
+  PUBLISH_CLI_COMMAND, PUBLISH_CLI_RESPONSE_TYPE, isPublishCliCommand, isPublishCliResponseType,
+  type PublishCliCommand, type PublishCliResponseType,
+} from './config/cliEnums.ts';
+export {
+  CONSUMER_SYNC_MODE, PUBLISH_POLICY_ERROR_CODE, isConsumerSyncMode, isPublishPolicyErrorCode,
+} from './config/policyEnums.ts';
+export {
+  PUBLISH_ACTION, PUBLISH_RESULT_STATUS, isPublishAction, isPublishResultStatus,
+} from './config/publishEnums.ts';
+export {
+  PROVENANCE_MODE, REGISTRY_ACCESS, isProvenanceMode, isRegistryAccess,
+} from './config/registryEnums.ts';
 export {
   DEFAULT_NPM_REGISTRY_URL,
   checkPackageVersionExists,
@@ -65,6 +79,8 @@ export {
 } from './consumerIntegration.ts';
 export {
   dispatchPublishCliCommand,
+  type PublishCliEnvelopeBody,
+  type PublishCliEnvelopeType,
   type PublishCliResponse,
 } from './cli.ts';
 export type {

@@ -1,4 +1,7 @@
-import type { ProvenanceMode } from '../types.ts';
+import type { PublishPolicyErrorCode } from '../config/policyEnums.ts';
+import type { ProvenanceMode } from '../config/registryEnums.ts';
+
+export type { PublishPolicyErrorCode };
 
 /** Supported release lifecycle profile modes. */
 export type PublishProfileMode = 'release' | 'prerelease';
@@ -11,14 +14,6 @@ export type PrereleaseChannelSuffix = 'alpha' | 'beta' | 'rc';
 
 /** Signature enforcement policy for a resolved publish profile. */
 export type SignaturePolicyMode = 'none' | 'optional' | 'required';
-
-/** Stable typed error codes emitted by publish policy profile validation and gates. */
-export type PublishPolicyErrorCode =
-  | 'INVALID_POLICY_PROFILE'
-  | 'INVALID_POLICY_CHANNEL'
-  | 'INVALID_SEMVER_FOR_CHANNEL'
-  | 'LATEST_TAG_PROTECTED'
-  | 'SIGNATURE_REQUIRED';
 
 /** Caller/CLI input options for resolving a publish policy profile. */
 export interface PublishPolicyProfileInput {

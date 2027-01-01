@@ -4,6 +4,7 @@ import {
   DEFAULT_PUBLISH_TAG,
   resolvePublisherProcessEnv,
 } from './config/defaults.ts';
+import { REGISTRY_ACCESS } from './config/registryEnums.ts';
 import { parseProvenanceMode, resolveRegistryProvenance } from './provenancePolicy.ts';
 import type {
   CreateRegistryConfigOptions,
@@ -48,7 +49,7 @@ export const createRegistryConfig = (
   );
 
   const authTokenEnv = String(options.authTokenEnv || DEFAULT_AUTH_TOKEN_ENV).trim() || DEFAULT_AUTH_TOKEN_ENV;
-  const access = options.access === 'restricted' ? 'restricted' : 'public';
+  const access = options.access === REGISTRY_ACCESS.RESTRICTED ? REGISTRY_ACCESS.RESTRICTED : REGISTRY_ACCESS.PUBLIC;
   const tag = String(options.tag || env['NPM_PUBLISH_TAG'] || DEFAULT_PUBLISH_TAG).trim() || DEFAULT_PUBLISH_TAG;
   const provenanceMode = parseProvenanceMode(
     options.provenance !== undefined ? options.provenance : env['NPM_PUBLISH_PROVENANCE'],
