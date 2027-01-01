@@ -70,6 +70,21 @@
       "types": "./dist/backlog/index.d.ts",
       "import": "./dist/backlog/index.js"
     },
+    "./benchmark/abStudyContract": {
+      "@openclient/source": "./src/benchmark/abStudyContract.ts",
+      "types": "./dist/benchmark/abStudyContract.d.ts",
+      "import": "./dist/benchmark/abStudyContract.js"
+    },
+    "./benchmark/abWorktreeRunner": {
+      "@openclient/source": "./src/benchmark/abWorktreeRunner.ts",
+      "types": "./dist/benchmark/abWorktreeRunner.d.ts",
+      "import": "./dist/benchmark/abWorktreeRunner.js"
+    },
+    "./benchmark/abTrialStats": {
+      "@openclient/source": "./src/benchmark/abTrialStats.ts",
+      "types": "./dist/benchmark/abTrialStats.d.ts",
+      "import": "./dist/benchmark/abTrialStats.js"
+    },
     "./package.json": "./package.json"
   },
   "imports": {

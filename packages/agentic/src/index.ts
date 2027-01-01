@@ -137,3 +137,6 @@ export { BENCHMARK_SUITE_IDS, isBenchmarkSuiteId } from './benchmark/constants.t
 export type { BenchmarkSuiteId, ParityBenchmarkOptions, ParityScorecard, SuiteMetricResult } from './benchmark/types.ts';
 export { runParityBenchmark } from './benchmark/parityRunner.ts';
 export { formatParityScorecardMarkdown } from './benchmark/scorecardFormatter.ts';
+export type { AbArmId, AbArmOutcome, AbArmSpec, AbFrozenControlPack, AbOrderingMode, AbSingleRunMetrics, AbStudyArtifact, AbTrialExecutionInput, AbTrialExecutionPort, AbTrialOrder, AbTrialRecord, AbTrialStatsOptions, AbTrialStatsSummary, AbTrialTask, AbWorktreeGitPort, AbWorktreeStudyOptions, FirstPassGateSummary, PairedMetricSummary } from './benchmark/abStudyContract.ts';
+export { freezeAbControlPack, runAbWorktreeStudy } from './benchmark/abWorktreeRunner.ts';
+export { computePairedMetricSummary, summarizeAbStudyTrials } from './benchmark/abTrialStats.ts';
