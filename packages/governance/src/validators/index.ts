@@ -7,7 +7,11 @@ export type {
   BundleManifestChunk,
   BundleManifestLike,
 } from './types.ts';
-export { runPublishSafetyAudit } from './publishSafetyAudit.ts';
+export {
+  FORBIDDEN_OUTREACH_FILENAMES,
+  FORBIDDEN_PROMO_CONTENT_PATTERNS,
+  runPublishSafetyAudit,
+} from './publishSafetyAudit.ts';
 export type {
   DeterministicValidatorCategory,
   DeterministicValidatorEntry,
