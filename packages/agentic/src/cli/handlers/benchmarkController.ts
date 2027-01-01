@@ -1,0 +1,136 @@
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { isBenchmarkSuiteId } from '#agentic/benchmark/constants';
+import { runParityBenchmark } from '#agentic/benchmark/parityRunner';
+import { formatParityScorecardMarkdown } from '#agentic/benchmark/scorecardFormatter';
+import type { BenchmarkSuiteId } from '#agentic/benchmark/types';
+import {
+  isLlmApiStyle,
+  isLlmAuthMode,
+  isLlmEgressPolicy,
+} from '#agentic/llm/constants';
+import type { LlmEndpointConfig, LlmRoleModelAliases } from '#agentic/llm/types';
+import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
+
+const strFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
+  const val = flags[key];
+  return typeof val === 'string' && val.trim().length > 0 ? val.trim() : undefined;
+};
+
+const numFlag = (flags: AgenticCliFlags, key: string): number | undefined => {
+  const raw = strFlag(flags, key);
+  if (raw === undefined) return undefined;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+};
+
+const usageError = (message: string): AgenticCliResponse => ({
+  statusCode: 400,
+  ok: false,
+  exitCode: 2,
+  body: { code: 400, type: 'USAGE_ERROR', message },
+});
+
+/** Handles `build-once-agentic benchmark parity --base-url <url> [flags]`. */
+export const handleAgenticBenchmark = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
+  const subcommand = event.args?.[0] ?? 'parity';
+  if (subcommand !== 'parity') {
+    return usageError(`Unknown benchmark subcommand "${subcommand}" (expected: parity).`);
+  }
+
+  const baseUrl = strFlag(event.flags, 'base-url');
+  if (!baseUrl) {
+    return usageError('Missing required --base-url <url> for benchmark parity.');
+  }
+
+  const rawApiStyle = strFlag(event.flags, 'api-style') ?? 'openai-chat';
+  if (!isLlmApiStyle(rawApiStyle)) {
+    return usageError(`Invalid --api-style "${rawApiStyle}".`);
+  }
+
+  const rawAuthMode = strFlag(event.flags, 'auth-mode') ?? 'none';
+  if (!isLlmAuthMode(rawAuthMode)) {
+    return usageError(`Invalid --auth-mode "${rawAuthMode}".`);
+  }
+
+  const rawEgress = strFlag(event.flags, 'egress-policy') ?? 'local-only';
+  if (!isLlmEgressPolicy(rawEgress)) {
+    return usageError(`Invalid --egress-policy "${rawEgress}".`);
+  }
+
+  const rawSuites = strFlag(event.flags, 'suites');
+  let suites: BenchmarkSuiteId[] | undefined;
+  if (rawSuites) {
+    suites = [];
+    for (const item of rawSuites.split(',').map((s) => s.trim()).filter(Boolean)) {
+      if (!isBenchmarkSuiteId(item)) {
+        return usageError(`Invalid suite "${item}" in --suites.`);
+      }
+      suites.push(item);
+    }
+  }
+
+  const apiKey = strFlag(event.flags, 'api-key');
+  const defaultModel = strFlag(event.flags, 'model');
+  const plannerModel = strFlag(event.flags, 'planner-model');
+  const fimModel = strFlag(event.flags, 'fim-model');
+  const timeoutMs = numFlag(event.flags, 'timeout-ms');
+
+  const roleAliases: LlmRoleModelAliases = {
+    ...(plannerModel ? { planner: plannerModel } : {}),
+    ...(fimModel ? { fim: fimModel } : {}),
+  };
+
+  const endpoint: LlmEndpointConfig = {
+    baseUrl,
+    apiStyle: rawApiStyle,
+    authMode: rawAuthMode,
+    egressPolicy: rawEgress,
+    ...(apiKey ? { apiKey } : {}),
+    ...(defaultModel ? { defaultModel } : {}),
+    ...(Object.keys(roleAliases).length > 0 ? { roleAliases } : {}),
+    ...(timeoutMs !== undefined ? { timeoutMs } : {}),
+  };
+
+  const contextTokens = numFlag(event.flags, 'context-tokens');
+  const fimSamples = numFlag(event.flags, 'fim-samples');
+  const toolCallSamples = numFlag(event.flags, 'tool-samples');
+
+  try {
+    const scorecard = await runParityBenchmark({
+      endpoint,
+      ...(suites ? { suites } : {}),
+      ...(contextTokens !== undefined ? { contextTokens } : {}),
+      ...(fimSamples !== undefined ? { fimSamples } : {}),
+      ...(toolCallSamples !== undefined ? { toolCallSamples } : {}),
+    });
+
+    const format = event.flags['json'] ? 'json' : (strFlag(event.flags, 'format') ?? 'markdown');
+    const markdown = formatParityScorecardMarkdown(scorecard);
+    const outPath = strFlag(event.flags, 'out');
+    if (outPath) {
+      const content = format === 'json' ? `${JSON.stringify(scorecard, null, 2)}\n` : `${markdown}\n`;
+      writeFileSync(resolve(event.cwd, outPath), content, 'utf8');
+    }
+
+    return {
+      statusCode: scorecard.overallPassed ? 200 : 422,
+      ok: scorecard.overallPassed,
+      exitCode: scorecard.overallPassed ? 0 : 1,
+      ...(format === 'json' ? {} : { rawText: markdown }),
+      body: {
+        code: scorecard.overallPassed ? 200 : 422,
+        type: scorecard.overallPassed ? 'OK' : 'BENCHMARK_FAILED',
+        message: scorecard.overallPassed ? 'All parity benchmark suites passed.' : 'One or more parity suites failed.',
+        data: scorecard,
+      },
+    };
+  } catch (err: unknown) {
+    return {
+      statusCode: 400,
+      ok: false,
+      exitCode: 2,
+      body: { code: 400, type: 'BENCHMARK_ERROR', message: err instanceof Error ? err.message : String(err) },
+    };
+  }
+};

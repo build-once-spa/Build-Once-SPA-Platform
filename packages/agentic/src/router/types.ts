@@ -1,3 +1,5 @@
+import type { LlmEndpointConfig } from '../llm/types.ts';
+
 /** Model-agnostic agent execution role tier (`model-guide.md`). */
 export type AgentRoleTier = 'planner' | 'executor' | 'mechanical';
 
@@ -51,6 +53,7 @@ export interface AgentTargetSpec {
   readonly capabilityScore: number;
   readonly marginalUsdPerMtok: number;
   readonly cliHint: string;
+  readonly llmEndpoint?: LlmEndpointConfig;
 }
 
 /** Task-level requirements passed into `resolveAgentTarget`. */

@@ -18,5 +18,18 @@ describe('agentic router hardFilters', () => {
     const denied = evaluateHardFilters(freebuff, task, undefined, 0, effective, 1024);
     assert.equal(denied?.code, 'PRIVACY_EGRESS_DENIED');
     assert.equal(evaluateHardFilters(local, task, undefined, 0, effective, 1024), null);
+
+    const badLocalTarget = {
+      ...local,
+      llmEndpoint: {
+        baseUrl: 'https://api.openai.com',
+        apiStyle: 'openai-chat' as const,
+        authMode: 'bearer' as const,
+        apiKey: 'sk-test',
+        egressPolicy: 'local-only' as const,
+      },
+    };
+    const egressDenied = evaluateHardFilters(badLocalTarget, task, undefined, 0, effective, 1024);
+    assert.equal(egressDenied?.code, 'PRIVACY_EGRESS_DENIED');
   });
 });

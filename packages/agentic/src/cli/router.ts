@@ -1,5 +1,6 @@
 import { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import { handleAgenticAuditTooling } from './handlers/auditAgentToolingController.ts';
+import { handleAgenticBenchmark } from './handlers/benchmarkController.ts';
 import { handleAgenticBudget } from './handlers/budgetController.ts';
 import { handleAgenticConfig } from './handlers/configController.ts';
 import { handleAgenticDelegate } from './handlers/delegateController.ts';
@@ -40,6 +41,7 @@ export const AGENTIC_CLI_USAGE = [
   '  semantic-review [--list-rubrics] [--input <file>] [--target <ref>] [--rubric <id>] [--rubric-version <ver>] [--max-modules <n>] [--max-diff-chars <n>] [--min-gravity <n>] [--select-only] [--out <file>] [--dry-run] [--compact] [--json]',
   '  worklog-check --file <path> [--text <md>] [--mode strict|adaptive] [--require-checkpoint] [--require-prelude] [--expected-pr <csv>] [--compact] [--json]',
   '  metrics <capture [--root <path>] [--repo <path> ...] [--cmd "<script>"] [--dist-dir <path>] [--pack] [--json [<out.json>]] [--md [<out.md>]] | diff --before <before.json> --after <after.json> [--json [<out.json>]] [--md [<out.md>]]>',
+  '  benchmark parity --base-url <url> [--api-style <openai-chat|openai-responses|anthropic-messages>] [--auth-mode <bearer|api-key|none>] [--api-key <key>] [--egress-policy <local-only|hybrid-fallback>] [--model <id>] [--planner-model <id>] [--fim-model <id>] [--suites <a,b>] [--context-tokens <n>] [--timeout-ms <n>] [--format <json|markdown>] [--out <file>] [--json]',
   '  version | --version',
   '  help | --help',
 ].join('\n');
@@ -102,6 +104,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   eval: handleAgenticEval,
   'semantic-review': handleAgenticSemanticReview,
   metrics: handleAgenticMetrics,
+  benchmark: handleAgenticBenchmark,
   'worklog-check': handleAgenticWorklogCheck,
 };
 
