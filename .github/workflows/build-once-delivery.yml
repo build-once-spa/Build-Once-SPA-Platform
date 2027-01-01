@@ -103,7 +103,7 @@ jobs:
 
   shared-build:
     name: Demos
-    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') && (github.event_name != 'pull_request' || needs.changes.outputs.code == 'true') }}
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
     needs: [changes]
     uses: ./.github/workflows/reusable-shared-build.yml
     with:
