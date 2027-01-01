@@ -1,4 +1,5 @@
 import type * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
+import type { RuntimeConfigSigningAlgorithm } from './runtimeConfigEnums.ts';
 
 /** Inputs for building a signed, schema-versioned runtime-config overlay JSON artifact. */
 export interface CreateRuntimeConfigOverlayOptions {
@@ -15,7 +16,7 @@ export interface RuntimeConfigOverlayArtifact {
   readonly schemaVersion: string;
   readonly environment: string;
   readonly issuedAt: string;
-  readonly algorithm: 'hmac-sha256';
+  readonly algorithm: RuntimeConfigSigningAlgorithm;
   readonly keyId?: string;
   readonly values: Readonly<Record<string, string>>;
   readonly signature: string;

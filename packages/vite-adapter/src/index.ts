@@ -10,10 +10,9 @@ import {
   assertSafeIdentifier,
   createViteRuntimeBootstrapScript,
 } from './bootstrapScript.ts';
-import {
-  extractModulePreloadHrefs,
-  rewriteStaticPreloadTags,
-} from './htmlPreloadRewrite.ts';
+import { extractModulePreloadHrefs, rewriteStaticPreloadTags } from './htmlPreloadRewrite.ts';
+import { VITE_HOST_TYPE } from './viteHostEnums.ts';
+import { VITE_HTML_INJECT_TO, VITE_PLUGIN_ENFORCE } from './vitePluginEnums.ts';
 import type {
   BuildOnceSpaViteOptions,
   BuildOnceVitePluginOptions,
@@ -25,6 +24,9 @@ import type {
 } from './types.ts';
 
 export { createViteRuntimeBootstrapScript };
+export { MOUNT_PATTERN_KIND, isMountPatternKind, type MountPatternKind } from './mountPatternKind.ts';
+export { VITE_BUILT_URL_TYPE, VITE_HOST_TYPE, isViteBuiltUrlType, isViteHostType, type ViteBuiltUrlType, type ViteHostType } from './viteHostEnums.ts';
+export { VITE_HTML_INJECT_TO, VITE_PLUGIN_ENFORCE, isViteHtmlInjectTo, isVitePluginEnforce, type ViteHtmlInjectTo, type VitePluginEnforce } from './vitePluginEnums.ts';
 export type {
   BuildOnceSpaViteOptions,
   BuildOnceVitePluginOptions,
@@ -50,7 +52,7 @@ export const createRenderBuiltUrl = (
   );
 
   return (filename: string, context: ViteRenderBuiltUrlContext) => {
-    if (context.ssr || context.hostType === 'css' || context.hostType === 'html') {
+    if (context.ssr || context.hostType === VITE_HOST_TYPE.CSS || context.hostType === VITE_HOST_TYPE.HTML) {
       return { relative: true };
     }
     return {
@@ -74,7 +76,7 @@ export const buildOnceSpaVitePlugin = (
 
   return {
     name: 'build-once-spa-runtime-base-path',
-    enforce: 'post',
+    enforce: VITE_PLUGIN_ENFORCE.POST,
     config() {
       return {
         base: './',
@@ -95,7 +97,7 @@ export const buildOnceSpaVitePlugin = (
 
       return {
         html: rewriteStaticPreloadTags(nextHtml, resolverName),
-        tags: [{ tag: 'script', children: bootstrapScript, injectTo: 'head-prepend' }],
+        tags: [{ tag: 'script', children: bootstrapScript, injectTo: VITE_HTML_INJECT_TO.HEAD_PREPEND }],
       };
     },
   };

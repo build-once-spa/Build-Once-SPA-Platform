@@ -3,12 +3,14 @@ import type {
   BasePathPattern,
   ResolveBasePathOptions,
 } from '@build-once-spa/runtime-base-path';
+import type { ViteBuiltUrlType, ViteHostType } from './viteHostEnums.ts';
+import type { ViteHtmlInjectTo, VitePluginEnforce } from './vitePluginEnums.ts';
 
 /** Structural subset of Vite's `experimental.renderBuiltUrl` context passed during build emit. */
 export interface ViteRenderBuiltUrlContext {
   hostId: string;
-  hostType: 'js' | 'css' | 'html';
-  type: 'public' | 'asset';
+  hostType: ViteHostType;
+  type: ViteBuiltUrlType;
   ssr: boolean;
 }
 
@@ -20,15 +22,15 @@ export type ViteRenderBuiltUrlResult =
 /** Minimal Vite HTML tag descriptor injected by `transformIndexHtml` for bootstrap scripts. */
 export interface ViteHtmlTagDescriptor {
   tag: string;
-  attrs?: Record<string, string | boolean | undefined>;
+  attrs?: Readonly<Record<string, string | boolean | undefined>>;
   children?: string;
-  injectTo?: 'head' | 'body' | 'head-prepend' | 'body-prepend';
+  injectTo?: ViteHtmlInjectTo;
 }
 
 /** Zero-dependency Vite plugin contract implemented by `buildOnceSpaVitePlugin`. */
 export interface VitePluginLike {
   name: string;
-  enforce?: 'pre' | 'post';
+  enforce?: VitePluginEnforce;
   config: () => {
     base: string;
     experimental: {
