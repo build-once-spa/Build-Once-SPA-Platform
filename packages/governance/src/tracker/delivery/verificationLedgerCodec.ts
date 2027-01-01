@@ -8,7 +8,9 @@ import type {
 import {
   DEFAULT_VERIFICATION_LEDGER_MARKER,
   VERIFICATION_STAGES,
+  VERIFICATION_STATUS,
   VERIFICATION_TIERS,
+  isVerificationStatus,
 } from './deliveryConstants.ts';
 
 const LEDGER_JSON_REGEX = /<!--\s*bos-verification-ledger-json:(\{[\s\S]*?\})\s*-->/;
@@ -34,7 +36,7 @@ const parseVerificationRecord = (raw: unknown): VerificationRecord | null => {
   const evidenceUrl: unknown = Reflect.get(raw, 'evidenceUrl');
 
   if (!isVerificationStageValue(stage) || !isVerificationTierValue(tier)) return null;
-  if (status !== 'pass' && status !== 'fail') return null;
+  if (!isVerificationStatus(status)) return null;
   if (typeof commitSha !== 'string') return null;
 
   return {
@@ -61,7 +63,7 @@ export const serializeVerificationLedgerComment = (
 
   const rows = VERIFICATION_TIERS.map((tier) => {
     const rec = scoped.find((e) => e.tier === tier);
-    const box = rec?.status === 'pass' ? '[x]' : '[ ]';
+    const box = rec?.status === VERIFICATION_STATUS.PASS ? '[x]' : '[ ]';
     const detail = rec
       ? `${rec.status.toUpperCase()} by \`${rec.verifier}\` (${rec.recordedAt})${rec.evidenceUrl ? ` · ${rec.evidenceUrl}` : ''}`
       : 'pending';

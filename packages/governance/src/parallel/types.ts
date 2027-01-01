@@ -1,3 +1,5 @@
+import type { ParallelTaskStatus } from './parallelStatusEnums.ts';
+
 /** Classification of a resolved parallel execution target. */
 export type ParallelTaskKind = 'npm-script' | 'node-script' | 'executable';
 
@@ -18,7 +20,7 @@ export interface ParallelTaskResult {
   readonly label: string;
   readonly rawTarget: string;
   readonly kind: ParallelTaskKind;
-  readonly status: 'pass' | 'fail' | 'cancelled';
+  readonly status: ParallelTaskStatus;
   readonly exitCode: number | null;
   readonly signal: string | null;
   readonly durationMs: number;

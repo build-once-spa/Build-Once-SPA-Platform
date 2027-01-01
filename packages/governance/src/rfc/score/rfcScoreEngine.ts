@@ -14,6 +14,7 @@ import {
 } from '../rfcRuleEvaluator.ts';
 import { validateRfcRuleLifecycle } from '../rfcRuleLifecycle.ts';
 import { RFC_RULE_TIER } from './rfcRuleTierEnums.ts';
+import { createRfcFindingFromRule } from './rfcFindingFactory.ts';
 import type { RfcRuleSpec, RfcScoreFinding, RfcScoreOptions, RfcScoreReport, RfcScoreStatus } from '../types/score.ts';
 import { runRfcAiAdvisory } from './rfcAiAdvisory.ts';
 import { attachExampleRemediations } from './rfcExamplesRemediation.ts';
@@ -65,11 +66,9 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
       const rule = astKey ? astRuleMap.get(astKey) : undefined;
       if (!rule || !matchesGlobPatterns(loc.file, rule.appliesTo, rule.exclude)) continue;
 
-      findings.push({
-        ruleId: rule.id, rfc: rule.rfc, section: rule.section, tier: rule.tier, engine: 'ast',
-        blocking: !warnOnly && rule.tier === RFC_RULE_TIER.MUST, file: loc.file, line: loc.line,
-        message: loc.message, why: rule.why, fixSuggestion: rule.fixSuggestion, docUrl: rule.docUrl, penalty: rule.weight,
-      });
+      findings.push(
+        createRfcFindingFromRule({ rule, engine: 'ast', file: loc.file, line: loc.line, message: loc.message, warnOnly }),
+      );
     }
   }
 

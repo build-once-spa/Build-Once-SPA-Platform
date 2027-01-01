@@ -5,6 +5,7 @@ import { detectDependencyCycles } from '../rfcCycleCheck.ts';
 import { validateProductSpecContract } from '../rfcProductSpecCheck.ts';
 import { matchesGlobPatterns } from '../rfcRuleEvaluator.ts';
 import { formatRfcScoreMarkdown, formatRfcScoreSarif } from './rfcScoreFormatters.ts';
+import { createRfcFinding, createRfcFindingFromRule } from './rfcFindingFactory.ts';
 import { RFC_RULE_TIER } from './rfcRuleTierEnums.ts';
 import type { RfcBreakdownEntry, RfcRuleSpec, RfcScoreFinding, RfcScoreOptions, RfcScoreReport } from '../types/score.ts';
 
@@ -70,12 +71,16 @@ export const evaluateGraphCycleFindings = (
     return [];
   }
 
-  return detectDependencyCycles(options.rootDir, options.skipDirs).map((cycle) => ({
-    ruleId: graphRule.id, rfc: graphRule.rfc, section: graphRule.section, tier: graphRule.tier,
-    engine: 'graph', blocking: !warnOnly && graphRule.tier === RFC_RULE_TIER.MUST, file: cycle.file, line: 1,
-    message: `Circular ${cycle.scope} dependency detected: ${cycle.cycle.join(' -> ')}`,
-    why: graphRule.why, fixSuggestion: graphRule.fixSuggestion, docUrl: graphRule.docUrl, penalty: graphRule.weight,
-  }));
+  return detectDependencyCycles(options.rootDir, options.skipDirs).map((cycle) =>
+    createRfcFindingFromRule({
+      rule: graphRule,
+      engine: 'graph',
+      file: cycle.file,
+      line: 1,
+      message: `Circular ${cycle.scope} dependency detected: ${cycle.cycle.join(' -> ')}`,
+      warnOnly,
+    }),
+  );
 };
 
 /** Converts opt-in RFC-005 contract violations into deterministic `RfcScoreFinding` entries (0ms skip when absent). */
@@ -87,12 +92,14 @@ export const evaluateProductSpecFindings = (
   const result = validateProductSpecContract(rootDir, specPath ? { specPath } : undefined);
   if (result.skipped || result.ok) return [];
 
-  return result.violations.map((v) => ({
-    ruleId: v.ruleId, rfc: 'RFC-005', section: '§3.1', tier: RFC_RULE_TIER.MUST, engine: 'pattern', blocking: !warnOnly,
-    file: result.specPath, line: 1, message: v.message, penalty: 15, docUrl: RFC005_DOC_URL,
-    why: 'Opted-in RFC-005 thin product contracts must stay schema-valid and 1:1 bound to real executable tests.',
-    fixSuggestion: 'Fix spec/product-spec.json schemaVersion/invariants and ensure every blocking testFile contains its testTag.',
-  }));
+  return result.violations.map((v) =>
+    createRfcFinding({
+      ruleId: v.ruleId, rfc: 'RFC-005', section: '§3.1', tier: RFC_RULE_TIER.MUST, engine: 'pattern', blocking: !warnOnly,
+      file: result.specPath, line: 1, message: v.message, penalty: 15, docUrl: RFC005_DOC_URL,
+      why: 'Opted-in RFC-005 thin product contracts must stay schema-valid and 1:1 bound to real executable tests.',
+      fixSuggestion: 'Fix spec/product-spec.json schemaVersion/invariants and ensure every blocking testFile contains its testTag.',
+    }),
+  );
 };
 
 /** Writes optional Markdown and SARIF scorecard artifacts configured in `RfcScoreOptions`. */

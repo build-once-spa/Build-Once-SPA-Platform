@@ -13,6 +13,7 @@ import {
   DEFAULT_VERIFICATION_LEDGER_MARKER,
   VERIFICATION_FLOORS,
   VERIFICATION_STAGES,
+  VERIFICATION_STATUS,
   VERIFICATION_TIERS,
   VERIFICATION_TIER_RANK,
 } from './deliveryConstants.ts';
@@ -90,8 +91,8 @@ export const evaluateVerificationFloor = (
   const floor = options.floor ?? 'agentic';
   const requiredTiers = requiredTiersForFloor(floor);
   const scoped = ledger.entries.filter((e) => e.stage === options.stage && e.commitSha === options.commitSha);
-  const failedTiers = VERIFICATION_TIERS.filter((t) => scoped.some((e) => e.tier === t && e.status === 'fail'));
-  const passedTiers = VERIFICATION_TIERS.filter((t) => scoped.some((e) => e.tier === t && e.status === 'pass'));
+  const failedTiers = VERIFICATION_TIERS.filter((t) => scoped.some((e) => e.tier === t && e.status === VERIFICATION_STATUS.FAIL));
+  const passedTiers = VERIFICATION_TIERS.filter((t) => scoped.some((e) => e.tier === t && e.status === VERIFICATION_STATUS.PASS));
   const passedSet = new Set<VerificationTier>(passedTiers);
 
   let missingTiers: VerificationTier[];

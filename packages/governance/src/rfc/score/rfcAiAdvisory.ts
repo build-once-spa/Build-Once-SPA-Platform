@@ -1,6 +1,7 @@
 import { readGovernanceEnv } from '#config/defaults/envDefaults.ts';
 import { DEFAULT_RFC_SOURCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { matchesGlobPatterns } from '../rfcRuleEvaluator.ts';
+import { createRfcFindingFromRule } from './rfcFindingFactory.ts';
 import { RFC_RULE_TIER } from './rfcRuleTierEnums.ts';
 import type { RfcFetchLike, RfcRuleSpec, RfcScoreFinding, RfcScoreOptions } from '../types/score.ts';
 import { buildCompactAdvisoryPrompt, extractAdvisoryItems } from './rfcAiAdvisoryPrompt.ts';
@@ -94,21 +95,20 @@ export const runRfcAiAdvisory = async (
       const rule = item.ruleId ? ruleMap.get(item.ruleId) : undefined;
       if (!rule || !item.file || !item.message) continue;
 
-      findings.push({
-        ruleId: rule.id,
-        rfc: rule.rfc,
-        section: rule.section,
-        tier: RFC_RULE_TIER.SHOULD,
-        engine: 'semantic',
-        blocking: false,
-        file: item.file,
-        line: Math.max(1, Number(item.line ?? 1)),
-        message: `[Advisory] ${item.message}`,
-        why: rule.why,
-        fixSuggestion: item.fixSuggestion || rule.fixSuggestion,
-        docUrl: rule.docUrl,
-        penalty: 0,
-      });
+      findings.push(
+        createRfcFindingFromRule({
+          rule,
+          tier: RFC_RULE_TIER.SHOULD,
+          engine: 'semantic',
+          blocking: false,
+          file: item.file,
+          line: Math.max(1, Number(item.line ?? 1)),
+          message: `[Advisory] ${item.message}`,
+          fixSuggestion: item.fixSuggestion || rule.fixSuggestion,
+          penalty: 0,
+          warnOnly: true,
+        }),
+      );
     }
 
     return { findings };
