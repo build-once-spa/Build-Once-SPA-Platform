@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.47.1
+
+### Patch Changes
+
+- 0810b8d: Remove `'crunchyroll'` from `PROVIDER_LITERALS` in `uiProviderBranchCheck`.
+
 ## 0.47.0
 
 ### Minor Changes
