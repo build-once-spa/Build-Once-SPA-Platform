@@ -37,6 +37,39 @@ export { formatCaptureReportMarkdown, formatDiffReportMarkdown } from './repo/re
 export { collectPackageMetadataCompleteness, discoverRepoPackageDirs } from './repo/repoPackageMetaMetrics.ts';
 export { collectRepoTopologyMetrics } from './repo/repoTopologyMetrics.ts';
 export { analyzeRepoTopology } from './topoAnalyzer.ts';
+export { attributeSophistication } from './sophAttribution.ts';
+export {
+  DEFAULT_SOPH_ATTRIBUTION_CONFIG,
+  SophAttributionValidationError,
+  resolveSophAttributionConfig,
+} from './soph/sophConfig.ts';
+export { formatSophAttributionCsv, formatSophAttributionMarkdown } from './soph/sophFormatter.ts';
+export {
+  SOPH_ATTRIBUTION_ERROR_CODE,
+  SOPH_LANGUAGE,
+  isSophAttributionErrorCode,
+  isSophLanguage,
+} from './soph/sophLanguageRegistries.ts';
+export {
+  SOPH_ATTRIBUTION_KIND,
+  SOPH_ATTRIBUTION_SCHEMA_VERSION,
+  isSophAttributionKind,
+} from './soph/sophRegistries.ts';
+export { SOPH_ATTRIBUTION_REPORT_JSON_SCHEMA, validateSophAttributionInput } from './soph/sophSchema.ts';
+export { detectSophLanguage, scoreLanguageSophistication } from './soph/sophLanguagePatterns.ts';
+export type {
+  SophAttributionConfig,
+  SophAttributionErrorCode,
+  SophAttributionInput,
+  SophAttributionKind,
+  SophAttributionReport,
+  SophAttributionSchemaVersion,
+  SophAttributionTotals,
+  SophAuthorSummary,
+  SophChangeRecordInput,
+  SophFileAttribution,
+  SophLanguage,
+} from './soph/types.ts';
 export { extractModuleTopoGraphs } from './topoGraphBuilder.ts';
 export { summarizeGraphMetrics } from './topoTarjan.ts';
 export type {

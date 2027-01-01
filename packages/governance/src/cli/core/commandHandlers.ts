@@ -14,6 +14,7 @@ import { handleCheckQuality, handleCoverageGate, handleLint } from '../governanc
 import { handleInit } from '../governance/init/initController.ts';
 import { createMcpCommandHandler } from '../governance/mcpController.ts';
 import { handleAntiMetricsGuardrails } from '../governance/gate/antiMetricsController.ts';
+import { handleSophAttribution } from '../governance/gate/sophAttributionController.ts';
 import { buildMetricsAndGatesHandlers } from '../governance/metricsAndGatesController.ts';
 import { handleMetricsCommand } from '../governance/metricsController.ts';
 import { handleSyncPreview } from '../governance/previewSyncController.ts';
@@ -83,6 +84,7 @@ export const buildGovernanceCommandHandlers = (
     context: handleContext,
     metrics: handleMetricsCommand,
     'anti-metrics-guardrails': handleAntiMetricsGuardrails,
+    'soph-attribution': handleSophAttribution,
     mcp: createMcpCommandHandler(dispatch),
     ...createVerifyAndGateHandlers(),
     ...buildMetricsAndGatesHandlers(),
