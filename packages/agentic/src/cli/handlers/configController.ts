@@ -4,6 +4,14 @@ import { ensureHighVerbosity } from '#agentic/harnessConfig/ensureVerbosity';
 import { isVerbosityLevel } from '#agentic/harnessConfig/jsonFileIo';
 import { loadHarnessSetting, mineHarnessSettings, setHarnessSetting } from '#agentic/harnessConfig/operations';
 import type { EnsureVerbosityResult, HarnessConfigActor, HarnessConfigOptions, MinedHarnessSetting } from '#agentic/harnessConfig/types';
+import {
+  CLI_FILTER_SCOPES,
+  CLI_RESPONSE_TYPES,
+  createCliError,
+  createCliOk,
+  createCliUsageError,
+  isCliFilterScope,
+} from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const SUBCOMMANDS = ['adapters', 'mine', 'get', 'set', 'ensure-verbosity'] as const;
@@ -11,10 +19,6 @@ const SUBCOMMANDS = ['adapters', 'mine', 'get', 'set', 'ensure-verbosity'] as co
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
   const value = flags[key];
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
-};
-
-const usageErr = (message: string): AgenticCliResponse => {
-  return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
 };
 
 const resolveActor = (flags: AgenticCliFlags): HarnessConfigActor => {
@@ -33,7 +37,7 @@ const buildOptions = (event: AgenticCliEvent, actor: HarnessConfigActor): Harnes
   const homeArg = getFlag(event.flags, 'home');
   const configArg = getFlag(event.flags, 'config-path');
   const harnessArg = getFlag(event.flags, 'harness');
-  const harnesses = harnessArg && harnessArg !== 'all' ? harnessArg.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
+  const harnesses = harnessArg && !isCliFilterScope(harnessArg) ? harnessArg.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
   return {
     actor,
     ...(homeArg === undefined ? {} : { homeDir: path.resolve(event.cwd, homeArg) }),
@@ -53,15 +57,30 @@ const formatEnsure = (items: readonly EnsureVerbosityResult[], compact: boolean)
   return compact ? lines.join(' | ') : lines.join('\n');
 };
 
-const okResponse = <T>(message: string, data: T, json: boolean, rawText: string): AgenticCliResponse<T> => {
-  return { statusCode: 200, ok: true, exitCode: 0, ...(json ? {} : { rawText }), body: { code: 200, type: 'OK', message, data } };
+const okResponse = <T>(message: string, data: T, json: boolean, rawText: string): AgenticCliResponse<T> =>
+  createCliOk(message, data, { exitCode: 0, ...(json ? {} : { rawText }) });
+
+const harnessErrorResponse = (
+  harnessId: string,
+  action: 'read' | 'modified',
+  res: ReturnType<typeof loadHarnessSetting> | ReturnType<typeof setHarnessSetting>,
+  json: boolean,
+): AgenticCliResponse | undefined => {
+  if (res.status === 'protected-user-action-required') {
+    const msg = `Protected settings for "${harnessId}" cannot be ${action} in agent mode. ${res.userHint ?? ''}`.trim();
+    return createCliError(CLI_RESPONSE_TYPES.PROTECTED_HARNESS_SETTINGS, msg, { statusCode: 403, exitCode: 3, ...(json ? {} : { rawText: msg }), data: res });
+  }
+  if (res.status === 'invalid-json') {
+    return createCliError(CLI_RESPONSE_TYPES.INVALID_JSON, res.error ?? 'Invalid JSON config.', { statusCode: 422, exitCode: 1, data: res });
+  }
+  return undefined;
 };
 
 /** Handles `build-once-agentic config <adapters|mine|get|set|ensure-verbosity> [flags]`. */
 export const handleAgenticConfig = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const sub = event.args?.[0];
   if (!sub || !SUBCOMMANDS.some((item) => item === sub)) {
-    return usageErr(`Usage: build-once-agentic config <${SUBCOMMANDS.join('|')}> [flags]`);
+    return createCliUsageError(`Usage: build-once-agentic config <${SUBCOMMANDS.join('|')}> [flags]`);
   }
 
   const json = Boolean(event.flags['json']);
@@ -85,49 +104,46 @@ export const handleAgenticConfig = async (event: AgenticCliEvent): Promise<Agent
 
     if (sub === 'ensure-verbosity') {
       const targetRaw = getFlag(event.flags, 'target') ?? 'high';
-      if (!isVerbosityLevel(targetRaw)) return usageErr(`Invalid --target "${targetRaw}". Expected low, medium, or high.`);
+      if (!isVerbosityLevel(targetRaw)) return createCliUsageError(`Invalid --target "${targetRaw}". Expected low, medium, or high.`);
 
-      const harnessId = getFlag(event.flags, 'harness') ?? 'all';
+      const harnessId = getFlag(event.flags, 'harness') ?? CLI_FILTER_SCOPES.ALL;
       const results = ensureHighVerbosity({ ...opts, harnessId, targetVerbosity: targetRaw });
       const invalid = results.find((r) => r.status === 'invalid-json');
 
       if (invalid) {
-        return { statusCode: 422, ok: false, exitCode: 1, ...(json ? {} : { rawText: formatEnsure(results, compact) }), body: { code: 422, type: 'INVALID_JSON', message: invalid.error ?? 'Invalid JSON config.', data: { actor, results } } };
+        return createCliError(CLI_RESPONSE_TYPES.INVALID_JSON, invalid.error ?? 'Invalid JSON config.', {
+          statusCode: 422,
+          exitCode: 1,
+          ...(json ? {} : { rawText: formatEnsure(results, compact) }),
+          data: { actor, results },
+        });
       }
       return okResponse('Evaluated harness verbosity', { actor, target: targetRaw, results }, json, formatEnsure(results, compact));
     }
 
     const harnessId = getFlag(event.flags, 'harness');
     const key = getFlag(event.flags, 'key');
-    if (!harnessId || harnessId === 'all' || !key) {
-      return usageErr(`Subcommand "${sub}" requires --harness <id> (not "all") and --key <path>.`);
+    if (!harnessId || isCliFilterScope(harnessId) || !key) {
+      return createCliUsageError(`Subcommand "${sub}" requires --harness <id> (not "${CLI_FILTER_SCOPES.ALL}") and --key <path>.`);
     }
 
     if (sub === 'get') {
       const res = loadHarnessSetting(harnessId, key, opts);
-      if (res.status === 'protected-user-action-required') {
-        const msg = `Protected settings for "${harnessId}" cannot be read in agent mode. ${res.userHint ?? ''}`.trim();
-        return { statusCode: 403, ok: false, exitCode: 3, ...(json ? {} : { rawText: msg }), body: { code: 403, type: 'PROTECTED_HARNESS_SETTINGS', message: msg, data: res } };
-      }
-      if (res.status === 'invalid-json') {
-        return { statusCode: 422, ok: false, exitCode: 1, body: { code: 422, type: 'INVALID_JSON', message: res.error ?? 'Invalid JSON config.', data: res } };
-      }
+      const err = harnessErrorResponse(harnessId, 'read', res, json);
+      if (err) return err;
+
       return okResponse('Loaded harness setting', res, json, `${res.harness}.${res.resolvedKey}=${res.found ? JSON.stringify(res.value) : 'unset'}`);
     }
 
     const value = getFlag(event.flags, 'value');
-    if (value === undefined) return usageErr('Subcommand "set" requires --value <val>.');
+    if (value === undefined) return createCliUsageError('Subcommand "set" requires --value <val>.');
 
     const res = setHarnessSetting(harnessId, key, value, opts);
-    if (res.status === 'protected-user-action-required') {
-      const msg = `Protected settings for "${harnessId}" cannot be modified in agent mode. ${res.userHint ?? ''}`.trim();
-      return { statusCode: 403, ok: false, exitCode: 3, ...(json ? {} : { rawText: msg }), body: { code: 403, type: 'PROTECTED_HARNESS_SETTINGS', message: msg, data: res } };
-    }
-    if (res.status === 'invalid-json') {
-      return { statusCode: 422, ok: false, exitCode: 1, body: { code: 422, type: 'INVALID_JSON', message: res.error ?? 'Invalid JSON config.', data: res } };
-    }
+    const err = harnessErrorResponse(harnessId, 'modified', res, json);
+    if (err) return err;
+
     return okResponse('Updated harness setting', res, json, `${res.harness}.${res.resolvedKey}=${JSON.stringify(res.newValue)} (${res.status})`);
   } catch (err: unknown) {
-    return usageErr(err instanceof Error ? err.message : String(err));
+    return createCliUsageError(err instanceof Error ? err.message : String(err));
   }
 };

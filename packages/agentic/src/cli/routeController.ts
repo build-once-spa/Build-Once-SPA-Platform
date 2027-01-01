@@ -10,6 +10,12 @@ import {
   readJsonArgUnknown,
 } from './helpers/routeInputParsers.ts';
 import { parseRoutingPolicy } from './helpers/routePolicyParser.ts';
+import {
+  CLI_RESPONSE_TYPES,
+  createCliError,
+  createCliOk,
+  createCliUsageError,
+} from './contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const getStringFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -22,44 +28,24 @@ export const handleAgenticRoute = async (event: AgenticCliEvent): Promise<Agenti
   const role = getStringFlag(event.flags, 'role');
   const roleTier = parseRoleTier(role);
   if (!roleTier) {
-    return {
-      statusCode: 400,
-      ok: false,
-      exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: 'Missing or invalid --role (expected: planner | executor | mechanical).' },
-    };
+    return createCliUsageError('Missing or invalid --role (expected: planner | executor | mechanical).');
   }
 
   const dataClass = getStringFlag(event.flags, 'data');
   const dataClassification = parseDataClassification(dataClass);
   if (!dataClassification) {
-    return {
-      statusCode: 400,
-      ok: false,
-      exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: 'Missing or invalid --data (expected: public-oss | private-repo | restricted-local).' },
-    };
+    return createCliUsageError('Missing or invalid --data (expected: public-oss | private-repo | restricted-local).');
   }
 
   const minFreedom = parseFreedomFlag(getStringFlag(event.flags, 'min-freedom'));
   if (minFreedom === 'invalid') {
-    return {
-      statusCode: 400,
-      ok: false,
-      exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: 'Invalid --min-freedom (expected a number in [0, 1] or F0_HEAVILY_GATED..F3_SOVEREIGN_LOCAL).' },
-    };
+    return createCliUsageError('Invalid --min-freedom (expected a number in [0, 1] or F0_HEAVILY_GATED..F3_SOVEREIGN_LOCAL).');
   }
 
   const rawContextBytes = getStringFlag(event.flags, 'context-bytes');
   const contextBytesRequired = rawContextBytes ? Number(rawContextBytes) : undefined;
   if (contextBytesRequired !== undefined && (!Number.isFinite(contextBytesRequired) || contextBytesRequired < 0)) {
-    return {
-      statusCode: 400,
-      ok: false,
-      exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: 'Invalid --context-bytes (expected a non-negative number).' },
-    };
+    return createCliUsageError('Invalid --context-bytes (expected a non-negative number).');
   }
 
   try {
@@ -95,27 +81,16 @@ export const handleAgenticRoute = async (event: AgenticCliEvent): Promise<Agenti
     const rawText = json ? undefined : (compact ? formatCompactRouteText(route) : formatRouteText(route));
 
     if (!route.ok) {
-      return {
+      return createCliError(CLI_RESPONSE_TYPES.NO_ELIGIBLE_TARGET, route.rationale, {
         statusCode: 422,
-        ok: false,
         exitCode: 1,
         ...(rawText === undefined ? {} : { rawText }),
-        body: { code: 422, type: 'NO_ELIGIBLE_TARGET', message: route.rationale, data: route },
-      };
+        data: route,
+      });
     }
 
-    return {
-      statusCode: 200,
-      ok: true,
-      ...(rawText === undefined ? {} : { rawText }),
-      body: { code: 200, type: 'OK', message: route.rationale, data: route },
-    };
+    return createCliOk(route.rationale, route, rawText === undefined ? {} : { rawText });
   } catch (err: unknown) {
-    return {
-      statusCode: 400,
-      ok: false,
-      exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: err instanceof Error ? err.message : String(err) },
-    };
+    return createCliUsageError(err instanceof Error ? err.message : String(err));
   }
 };

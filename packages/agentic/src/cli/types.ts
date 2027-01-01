@@ -16,6 +16,18 @@ export interface AgenticCliServices {
   readonly semanticReviewer?: SemanticReviewerPort;
 }
 
+/** Options for building a structured CLI response envelope. */
+export interface CliEnvelopeOptions<T = unknown> {
+  readonly statusCode: number;
+  readonly ok: boolean;
+  readonly type: string;
+  readonly message: string;
+  readonly exitCode?: number;
+  readonly rawText?: string;
+  readonly cause?: string;
+  readonly data?: T;
+}
+
 /** Structured JSON payload emitted inside every agentic CLI response envelope. */
 export interface AgenticCliResponseBody<T = unknown> {
   readonly code: number;

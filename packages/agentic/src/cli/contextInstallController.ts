@@ -4,7 +4,7 @@ import path from 'node:path';
 import { applyContextInstallPlan, computeContextInstallDrift } from '@build-once-spa/governance/context';
 import { syncSkills } from '#agentic/skills/skillSyncEngine';
 import type { ContextInstallRoots, ResolvedAiContextInstallConfig } from '../context/types.ts';
-import { createErr, createOk } from './contextControllerHelpers.ts';
+import { CLI_FILTER_SCOPES, createErr, createOk, isCliFilterScope } from './contextControllerHelpers.ts';
 import { buildContextInstallPlan, expandInstallTargetPath } from './helpers/contextInstallPlan.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
@@ -12,7 +12,7 @@ import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 export const delegateContextSkillsSync = (event: AgenticCliEvent, rootDir: string, options: { readonly dryRun: boolean; readonly check?: boolean }) => {
   const [skillsFlag, homeArg, scope] = [event.flags['skills'], typeof event.flags['home'] === 'string' ? event.flags['home'].trim() : undefined, event.flags['scope'] === 'project' ? ('project' as const) : ('user' as const)];
   const hRaw = typeof event.flags['harnesses'] === 'string' ? event.flags['harnesses'].trim() : (typeof event.flags['harness'] === 'string' ? event.flags['harness'].trim() : undefined);
-  const harnesses = hRaw && hRaw !== 'all' ? hRaw.split(',').map((s) => s.trim()).filter(Boolean) : 'all';
+  const harnesses = hRaw && !isCliFilterScope(hRaw) ? hRaw.split(',').map((s) => s.trim()).filter(Boolean) : CLI_FILTER_SCOPES.ALL;
   const skills = typeof skillsFlag === 'string' ? skillsFlag.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
   return syncSkills({ rootDir, projectDir: rootDir, scope, harnesses, dryRun: options.dryRun, check: Boolean(options.check), ...(homeArg ? { homeDir: path.resolve(event.cwd, homeArg) } : {}), ...(skills?.length ? { skills } : {}) });
 };
@@ -34,7 +34,7 @@ export const handleContextInstallCommand = (
   const hasCfg = installCfg !== null && (installCfg.files.length > 0 || installCfg.directories.length > 0 || installCfg.pointers.length > 0 || installCfg.cleanupPaths.length > 0);
   if (!hasCfg && options.skills) {
     const scope = options.scope === 'project' ? 'project' : 'user';
-    const harnesses = options.harnesses && options.harnesses !== 'all' ? options.harnesses.split(',').map((s) => s.trim()).filter(Boolean) : 'all';
+    const harnesses = options.harnesses && !isCliFilterScope(options.harnesses) ? options.harnesses.split(',').map((s) => s.trim()).filter(Boolean) : CLI_FILTER_SCOPES.ALL;
     const skills = typeof options.skills === 'string' ? options.skills.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
     const res = syncSkills({ rootDir, projectDir: rootDir, scope, harnesses, ...(skills ? { skills } : {}), dryRun: options.dryRun, check: options.check });
     return res.ok ? createOk('Context skills synced', res, options.text(`skills sync: ok=${res.ok}`)) : createErr('Context skills drift detected', 422, 1, res);

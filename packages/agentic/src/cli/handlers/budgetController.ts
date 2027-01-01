@@ -1,6 +1,12 @@
 import { loadBudgetState, raiseBudgetWindow, resetBudgetState, resolveBudgetStatePath } from '#agentic/budget/budgetState';
 import { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from '#agentic/budget/circuitBreaker';
 import type { BudgetState, CircuitBreakerResult, EfficiencyCounters } from '#agentic/budget/types';
+import {
+  CLI_RESPONSE_TYPES,
+  createCliError,
+  createCliOk,
+  createCliUsageError,
+} from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const SUBCOMMANDS = ['status', 'check', 'raise', 'reset', 'hook'] as const;
@@ -56,15 +62,11 @@ const formatEvaluationText = (result: CircuitBreakerResult, compact: boolean): s
   return `${base}\n${result.stopAndAskPrompt}`;
 };
 
-const usageErr = (message: string): AgenticCliResponse => {
-  return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
-};
-
 /** Handles `build-once-agentic budget <status|check|raise|reset|hook> [flags]`. */
 export const handleAgenticBudget = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const sub = event.args?.[0];
   if (!sub || !SUBCOMMANDS.some((item) => item === sub)) {
-    return usageErr(`Usage: build-once-agentic budget <${SUBCOMMANDS.join('|')}> [flags]`);
+    return createCliUsageError(`Usage: build-once-agentic budget <${SUBCOMMANDS.join('|')}> [flags]`);
   }
 
   const json = Boolean(event.flags['json']);
@@ -76,7 +78,7 @@ export const handleAgenticBudget = async (event: AgenticCliEvent): Promise<Agent
     if (sub === 'reset') {
       const state = resetBudgetState(statePath, nowOpt);
       const rawText = json ? undefined : `Budget state reset -> ${statePath}`;
-      return { statusCode: 200, ok: true, exitCode: 0, ...(rawText === undefined ? {} : { rawText }), body: { code: 200, type: 'OK', message: 'Budget state reset', data: { statePath, state } } };
+      return createCliOk('Budget state reset', { statePath, state }, { exitCode: 0, ...(rawText === undefined ? {} : { rawText }) });
     }
 
     if (sub === 'raise') {
@@ -94,7 +96,7 @@ export const handleAgenticBudget = async (event: AgenticCliEvent): Promise<Agent
 
       const ext = state.windowExtension;
       const rawText = json ? undefined : `Budget raised: +tokens=${ext.extraTokens} +usd=$${ext.extraUsd} +calls=${ext.extraCalls}`;
-      return { statusCode: 200, ok: true, exitCode: 0, ...(rawText === undefined ? {} : { rawText }), body: { code: 200, type: 'OK', message: 'Budget window raised', data: { statePath, state } } };
+      return createCliOk('Budget window raised', { statePath, state }, { exitCode: 0, ...(rawText === undefined ? {} : { rawText }) });
     }
 
     const state = loadBudgetState(statePath, nowOpt);
@@ -107,28 +109,24 @@ export const handleAgenticBudget = async (event: AgenticCliEvent): Promise<Agent
 
     if (sub === 'status') {
       const rawText = json ? undefined : formatEvaluationText(evaluation, compact);
-      return { statusCode: 200, ok: true, exitCode: 0, ...(rawText === undefined ? {} : { rawText }), body: { code: 200, type: 'OK', message: 'Budget status', data: { statePath, state, evaluation } } };
+      return createCliOk('Budget status', { statePath, state, evaluation }, { exitCode: 0, ...(rawText === undefined ? {} : { rawText }) });
     }
 
     const rawText = json ? undefined : formatEvaluationText(evaluation, compact);
     if (evaluation.decision === 'block') {
-      return {
-        statusCode: 429,
-        ok: false,
-        exitCode: 2,
-        ...(rawText === undefined ? {} : { rawText }),
-        body: { code: 429, type: 'EFFICIENCY_THRESHOLD_EXCEEDED', message: evaluation.stopAndAskPrompt ?? 'Efficiency threshold exceeded.', data: evaluation },
-      };
+      return createCliError(
+        CLI_RESPONSE_TYPES.EFFICIENCY_THRESHOLD_EXCEEDED,
+        evaluation.stopAndAskPrompt ?? 'Efficiency threshold exceeded.',
+        { statusCode: 429, exitCode: 2, ...(rawText === undefined ? {} : { rawText }), data: evaluation },
+      );
     }
 
-    return {
-      statusCode: 200,
-      ok: true,
+    return createCliOk(evaluation.stopAndAskPrompt ?? 'Efficiency budget check passed.', evaluation, {
       exitCode: 0,
+      type: evaluation.code,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: 200, type: evaluation.code, message: evaluation.stopAndAskPrompt ?? 'Efficiency budget check passed.', data: evaluation },
-    };
+    });
   } catch (err: unknown) {
-    return usageErr(err instanceof Error ? err.message : String(err));
+    return createCliUsageError(err instanceof Error ? err.message : String(err));
   }
 };
