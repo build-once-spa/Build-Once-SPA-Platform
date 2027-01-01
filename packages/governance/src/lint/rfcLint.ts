@@ -31,8 +31,7 @@ import { checkZeroDepSharedContracts } from './zeroDepContracts/zeroDepSharedCon
 import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts'; import { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts'; import { checkClosedWorldEnums } from './closedWorldEnums/closedWorldEnumsCheck.ts';
 import { checkProdBundlePurity } from './prodBundlePurity/prodBundlePurityCheck.ts'; import { checkUxFloorStatic } from './uxFloor/uxFloorCheck.ts'; import { checkPortKernel } from './portKernel/portKernelCheck.ts';
 import { ORPHAN_DEFERRED_MODE } from '#config/defaults/orphanDeferredDefaults.ts'; import { checkOrphanDeferredModules } from './orphanDeferred/orphanDeferredCheck.ts'; import type { ResolvedLintOrphanDeferredConfig } from './orphanDeferred/types.ts';
-import { applyWaiversToLintViolations } from '#waivers/waiverLintBridge.ts';
-import type { WaiverTelemetry } from '#waivers/types.ts';
+import { checkEscapeHatchConfig } from './escapeHatch/escapeHatchLintCheck.ts'; import { applyWaiversToLintViolations } from '#waivers/waiverLintBridge.ts'; import type { WaiverTelemetry } from '#waivers/types.ts';
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
   readonly rootDir: string; readonly noFrameworks?: boolean; readonly skipDirs?: readonly string[];
@@ -143,6 +142,7 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
 
   const pkCfg = options.portKernel ?? DEFAULT_PORT_KERNEL_CONFIG; if (pkCfg.mode !== RULE_MODE.OFF) { const pk = checkPortKernel(tsMod, rootDir, pkCfg, skipDirs); warnings.push(...pk.warnings); violations.push(...pk.violations); }
   const orphanCfg = options.orphanDeferred ?? DEFAULT_ORPHAN_DEFERRED_CONFIG; if (orphanCfg.mode !== ORPHAN_DEFERRED_MODE.OFF) { const od = checkOrphanDeferredModules(tsMod, rootDir, orphanCfg, skipDirs, files); warnings.push(...od.warnings); violations.push(...od.violations); }
+  violations.push(...checkEscapeHatchConfig(tsMod, rootDir, { ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }), ...(options.waiverNow === undefined ? {} : { now: options.waiverNow }) }));
 
   const waived = applyWaiversToLintViolations({ rootDir, violations, ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }), ...(options.waiverNow === undefined ? {} : { now: options.waiverNow }), ...(options.skipWaivers === undefined ? {} : { skipWaivers: options.skipWaivers }) });
   return { ok: waived.violations.length === 0, filesScanned: files.length, violations: waived.violations, ...(warnings.length > 0 ? { warnings } : {}), ...(waived.waiverTelemetry === undefined ? {} : { waiverTelemetry: waived.waiverTelemetry }) };

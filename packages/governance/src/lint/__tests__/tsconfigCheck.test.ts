@@ -81,4 +81,30 @@ describe('checkStrictTsConfig (RFC-001-STRICT-TSCONFIG)', () => {
       assert.ok(hits.some((h) => h.includes('apps/web/tsconfig.json: strict compilerOptions.noUncheckedIndexedAccess cannot be downgraded to false')));
     });
   });
+
+  it('rejects standalone tsconfig.test.json with strict: false or exactOptionalPropertyTypes: false', () => {
+    withTempDir((dir) => {
+      fs.writeFileSync(
+        path.join(dir, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: {
+            strict: true,
+            noUncheckedIndexedAccess: true,
+            exactOptionalPropertyTypes: true,
+            noImplicitReturns: true,
+            noPropertyAccessFromIndexSignature: true,
+            verbatimModuleSyntax: true,
+          },
+        }),
+      );
+      fs.writeFileSync(
+        path.join(dir, 'tsconfig.test.json'),
+        JSON.stringify({ compilerOptions: { strict: false, exactOptionalPropertyTypes: false } }),
+      );
+
+      const hits = checkStrictTsConfig(ts, dir, { ...DEFAULT_STRUCTURE_CONFIG, mode: 'enforce' });
+      assert.ok(hits.some((h) => h.includes('tsconfig.test.json: strict compilerOptions.strict cannot be downgraded to false')));
+      assert.ok(hits.some((h) => h.includes('tsconfig.test.json: strict compilerOptions.exactOptionalPropertyTypes cannot be downgraded to false')));
+    });
+  });
 });
