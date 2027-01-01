@@ -49,6 +49,8 @@ export const handleLint = async (event: GovernanceCliEvent): Promise<GovernanceC
     prodBundlePurity: { ...cfg.prodBundlePurity, mode: resolveLintMode(cfg.prodBundlePurity.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
     uxFloor: { ...cfg.uxFloor, mode: resolveLintMode(cfg.uxFloor.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
     portKernel: { ...cfg.portKernel, mode: resolveLintMode(cfg.portKernel.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
+    inlineUiCopy: { ...cfg.inlineUiCopy, mode: resolveLintMode(cfg.inlineUiCopy.mode, 'off', 'warn', 'error', undefined, allFlag) },
+    configDefaults: { ...cfg.configDefaults, mode: resolveLintMode(cfg.configDefaults.mode, 'off', 'warn', 'error', undefined, allFlag) },
   });
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;

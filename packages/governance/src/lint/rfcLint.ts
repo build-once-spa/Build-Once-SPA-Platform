@@ -4,12 +4,10 @@ import {
   DEFAULT_EMPTY_DIRS_CONFIG, DEFAULT_INVARIANTS_V262_CONFIG, DEFAULT_LINT_CONFIG,
   DEFAULT_PROD_BUNDLE_PURITY_CONFIG, DEFAULT_SIBLING_PATHS_CONFIG, DEFAULT_UX_FLOOR_CONFIG,
   DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
-  DEFAULT_ATOMIC_HYDRATION_CONFIG, DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG, DEFAULT_CLOSED_WORLD_ENUMS_CONFIG, DEFAULT_PORT_KERNEL_CONFIG,
-  DEFAULT_ORPHAN_DEFERRED_CONFIG,
+  DEFAULT_ATOMIC_HYDRATION_CONFIG, DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG, DEFAULT_CLOSED_WORLD_ENUMS_CONFIG, DEFAULT_PORT_KERNEL_CONFIG, DEFAULT_ORPHAN_DEFERRED_CONFIG, DEFAULT_INLINE_UI_COPY_CONFIG, DEFAULT_CONFIG_DEFAULTS_CONFIG,
 } from '../config/defaults/lintDefaults.ts';
 import { RULE_MODE } from '../config/ruleModeEnums.ts';
-import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts';
-import type { ResolvedLintInvariantsV262Config } from './v262/types.ts'; import type { ResolvedLintStrictClosedParamsConfig } from './strictClosedParams/types.ts'; import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
+import type { LintBoundaryDirsConfig, ReadabilityConfig } from '../config/types/governance.ts'; import type { ResolvedLintInvariantsV262Config } from './v262/types.ts'; import type { ResolvedLintStrictClosedParamsConfig } from './strictClosedParams/types.ts'; import type { ResolvedLintZeroDepSharedContractsConfig } from './zeroDepContracts/types.ts';
 import type { ResolvedLintAtomicHydrationConfig } from './atomicHydration/types.ts'; import type { ResolvedLintTotalCoupledRegistriesConfig } from './totalCoupledRegistries/types.ts'; import type { ResolvedLintClosedWorldEnumsConfig } from './closedWorldEnums/types.ts';
 import type { ResolvedLintProdBundlePurityConfig } from './prodBundlePurity/types.ts'; import type { ResolvedLintUxFloorConfig } from './uxFloor/types.ts'; import type { ResolvedLintPortKernelConfig } from './portKernel/types.ts';
 import type {
@@ -17,9 +15,7 @@ import type {
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
 } from '../config/types/lintPolicy.ts';
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
-import { resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
-import { checkWorkspaceDependencyDepth } from './dependencyDepthCheck.ts';
-import { runEncapsulationChecks } from './encapsulation/encapsulationRunner.ts';
+import { resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts'; import { checkWorkspaceDependencyDepth } from './dependencyDepthCheck.ts'; import { runEncapsulationChecks } from './encapsulation/encapsulationRunner.ts';
 import { resolveNewlyAddedTsFiles } from './encapsulation/newFilesResolver.ts';
 import { runGranularImportsChecks } from './granularImports/granularImportsRunner.ts';
 import { runPlacementChecks } from './placement/placementRunner.ts';
@@ -31,6 +27,7 @@ import { checkZeroDepSharedContracts } from './zeroDepContracts/zeroDepSharedCon
 import { checkAtomicHydrationAndRouteCommit } from './atomicHydration/atomicHydrationCheck.ts'; import { checkTotalCoupledRegistries } from './totalCoupledRegistries/totalCoupledRegistriesCheck.ts'; import { checkClosedWorldEnums } from './closedWorldEnums/closedWorldEnumsCheck.ts';
 import { checkProdBundlePurity } from './prodBundlePurity/prodBundlePurityCheck.ts'; import { checkUxFloorStatic } from './uxFloor/uxFloorCheck.ts'; import { checkPortKernel } from './portKernel/portKernelCheck.ts';
 import { ORPHAN_DEFERRED_MODE } from '#config/defaults/orphanDeferredDefaults.ts'; import { checkOrphanDeferredModules } from './orphanDeferred/orphanDeferredCheck.ts'; import type { ResolvedLintOrphanDeferredConfig } from './orphanDeferred/types.ts';
+import { checkInlineUiCopy } from './uiCopy/inlineUiCopyCheck.ts'; import type { ResolvedLintInlineUiCopyConfig } from './uiCopy/types.ts'; import { checkRepeatedConfigDefaults } from './configDefaults/configDefaultsCheck.ts'; import type { ResolvedLintConfigDefaultsConfig } from './configDefaults/types.ts';
 import { checkEscapeHatchConfig } from './escapeHatch/escapeHatchLintCheck.ts'; import { applyWaiversToLintViolations } from '#waivers/waiverLintBridge.ts'; import type { WaiverTelemetry } from '#waivers/types.ts';
 /** Input configuration for running the parameterized RFC-001 TypeScript AST linter. */
 export interface RfcLintOptions {
@@ -42,7 +39,7 @@ export interface RfcLintOptions {
   readonly placement?: ResolvedLintPlacementConfig; readonly structure?: ResolvedLintStructureConfig;
   readonly invariants?: ResolvedLintInvariantsV262Config; readonly strictClosedParams?: ResolvedLintStrictClosedParamsConfig; readonly zeroDepSharedContracts?: ResolvedLintZeroDepSharedContractsConfig;
   readonly atomicHydrationAndRouteCommit?: ResolvedLintAtomicHydrationConfig; readonly totalCoupledRegistries?: ResolvedLintTotalCoupledRegistriesConfig; readonly closedWorldEnums?: ResolvedLintClosedWorldEnumsConfig;
-  readonly prodBundlePurity?: ResolvedLintProdBundlePurityConfig; readonly uxFloor?: ResolvedLintUxFloorConfig; readonly portKernel?: ResolvedLintPortKernelConfig; readonly orphanDeferred?: ResolvedLintOrphanDeferredConfig;
+  readonly prodBundlePurity?: ResolvedLintProdBundlePurityConfig; readonly uxFloor?: ResolvedLintUxFloorConfig; readonly portKernel?: ResolvedLintPortKernelConfig; readonly orphanDeferred?: ResolvedLintOrphanDeferredConfig; readonly inlineUiCopy?: ResolvedLintInlineUiCopyConfig; readonly configDefaults?: ResolvedLintConfigDefaultsConfig;
   readonly waiversPath?: string; readonly waiverNow?: Date; readonly skipWaivers?: boolean;
 }
 
@@ -142,6 +139,9 @@ export const runRfcLint = async (options: RfcLintOptions): Promise<RfcLintReport
 
   const pkCfg = options.portKernel ?? DEFAULT_PORT_KERNEL_CONFIG; if (pkCfg.mode !== RULE_MODE.OFF) { const pk = checkPortKernel(tsMod, rootDir, pkCfg, skipDirs); warnings.push(...pk.warnings); violations.push(...pk.violations); }
   const orphanCfg = options.orphanDeferred ?? DEFAULT_ORPHAN_DEFERRED_CONFIG; if (orphanCfg.mode !== ORPHAN_DEFERRED_MODE.OFF) { const od = checkOrphanDeferredModules(tsMod, rootDir, orphanCfg, skipDirs, files); warnings.push(...od.warnings); violations.push(...od.violations); }
+
+  const uiCopyCfg = options.inlineUiCopy ?? DEFAULT_INLINE_UI_COPY_CONFIG; if (uiCopyCfg.mode !== RULE_MODE.OFF) { const uc = checkInlineUiCopy(tsMod, rootDir, uiCopyCfg, skipDirs); warnings.push(...uc.warnings); violations.push(...uc.violations); }
+  const cfgDefCfg = options.configDefaults ?? DEFAULT_CONFIG_DEFAULTS_CONFIG; if (cfgDefCfg.mode !== RULE_MODE.OFF) { const cd = checkRepeatedConfigDefaults(tsMod, rootDir, cfgDefCfg, skipDirs); warnings.push(...cd.warnings); violations.push(...cd.violations); }
   violations.push(...checkEscapeHatchConfig(tsMod, rootDir, { ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }), ...(options.waiverNow === undefined ? {} : { now: options.waiverNow }) }));
 
   const waived = applyWaiversToLintViolations({ rootDir, violations, ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }), ...(options.waiverNow === undefined ? {} : { now: options.waiverNow }), ...(options.skipWaivers === undefined ? {} : { skipWaivers: options.skipWaivers }) });

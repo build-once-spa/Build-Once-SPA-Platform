@@ -9,6 +9,7 @@ import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/ty
 import type { LintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts'; import type { LintUxFloorConfig } from '#lint/uxFloor/types.ts';
 import type { LintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts'; import type { LintClosedWorldEnumsConfig } from '#lint/closedWorldEnums/types.ts'; import type { LintPortKernelConfig } from '#lint/portKernel/types.ts';
 import type { LintOrphanDeferredConfig } from '#lint/orphanDeferred/types.ts';
+import type { LintInlineUiCopyConfig } from '#lint/uiCopy/types.ts'; import type { LintConfigDefaultsConfig } from '#lint/configDefaults/types.ts';
 import type { LintEmptyDirsConfig, LintFunctionsConfig, LintPlacementConfig, LintSiblingPathsConfig, LintStrictHygieneConfig } from './lintPolicy.ts';
 import type { LintStructureConfig } from './structurePolicy.ts';
 import type { RepoHygieneConfig, TicketSyncConfig } from './ticketSync.ts';
@@ -48,6 +49,7 @@ export interface LintConfig {
   readonly prodBundlePurity?: LintProdBundlePurityConfig;
   readonly uxFloor?: LintUxFloorConfig; readonly portKernel?: LintPortKernelConfig;
   readonly orphanDeferred?: LintOrphanDeferredConfig;
+  readonly inlineUiCopy?: LintInlineUiCopyConfig; readonly configDefaults?: LintConfigDefaultsConfig;
 }
 
 /** Parameterized coverage floor and glob policy for Node's native coverage runner or polyglot reports. */

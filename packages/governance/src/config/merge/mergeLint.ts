@@ -21,7 +21,7 @@ import {
   mergeClosedWorldEnumsConfig,
   mergeUxFloorConfig,
   mergePortKernelConfig,
-  mergeOrphanDeferredConfig,
+  mergeOrphanDeferredConfig, mergeInlineUiCopyConfig, mergeConfigDefaultsConfig,
 } from './mergeLintPolicies.ts';
 import {
   mergeDependencyDepthConfig,
@@ -143,5 +143,6 @@ export const mergeLintConfig = (
     uxFloor: mergeUxFloorConfig(base.uxFloor, override.uxFloor),
     portKernel: mergePortKernelConfig(base.portKernel, override.portKernel),
     orphanDeferred: mergeOrphanDeferredConfig(base.orphanDeferred, override.orphanDeferred),
+    inlineUiCopy: mergeInlineUiCopyConfig(base.inlineUiCopy, override.inlineUiCopy), configDefaults: mergeConfigDefaultsConfig(base.configDefaults, override.configDefaults),
   };
 };
