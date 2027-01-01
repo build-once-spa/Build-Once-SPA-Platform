@@ -6,6 +6,7 @@ import type {
   PnlTickRow,
 } from '#pnl/shared/types';
 import { aggregateNaiveRows } from './naiveEngine.ts';
+import { DEFAULT_BENCHMARK_ITERATIONS } from './pnlDefaults.ts';
 import {
   CALIBRATION_BINS,
   INTRADAY_BUCKETS,
@@ -94,7 +95,7 @@ export const aggregateColumnarStore = (store: ColumnarPnlStore, filter?: Partial
 export const runLivePnlBenchmark = (
   rows: ReadonlyArray<PnlTickRow>,
   store: ColumnarPnlStore,
-  iterations: number = 8,
+  iterations: number = DEFAULT_BENCHMARK_ITERATIONS,
 ): BenchmarkComparison => {
   return runMeasuredBenchmark(rows, store, aggregateNaiveRows, aggregateColumnarStore, iterations);
 };

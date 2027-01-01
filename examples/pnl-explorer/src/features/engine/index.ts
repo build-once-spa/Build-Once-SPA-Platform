@@ -10,6 +10,11 @@ export {
   generatePnlDatasets,
   type GeneratedPnlBundle,
 } from './pnlDataset.ts';
+export {
+  DEFAULT_ASSET_CLASS_LABEL,
+  DEFAULT_BENCHMARK_ITERATIONS,
+  DEFAULT_REGION_LABEL,
+} from './pnlDefaults.ts';
 export { aggregateColumnarStore, runLivePnlBenchmark } from './pnlEngine.ts';
 export { buildFilteredSortedIndices, buildHierarchyPivot } from './pnlPivot.ts';
 export {

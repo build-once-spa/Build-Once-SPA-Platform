@@ -7,6 +7,7 @@ import type {
   PnlTickRow,
 } from '#pnl/shared/types';
 import { formatTradingMinute, TRADING_DAY_MINUTES } from './pnlDataset.ts';
+import { DEFAULT_BENCHMARK_ITERATIONS } from './pnlDefaults.ts';
 
 /** Intraday bucket count (20-minute intervals across 08:00..16:00). */
 export const INTRADAY_BUCKETS = 24;
@@ -86,7 +87,7 @@ export const runMeasuredBenchmark = (
   store: ColumnarPnlStore,
   runNaive: (r: ReadonlyArray<PnlTickRow>) => PnlAggregationResult,
   runColumnar: (s: ColumnarPnlStore) => PnlAggregationResult,
-  iterations: number = 8,
+  iterations: number = DEFAULT_BENCHMARK_ITERATIONS,
 ): BenchmarkComparison => {
   const safeIters = Math.max(1, Math.floor(iterations));
   const now = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());

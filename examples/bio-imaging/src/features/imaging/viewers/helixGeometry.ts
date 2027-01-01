@@ -1,3 +1,5 @@
+import { DEFAULT_DNA_BASE } from '#bio/shared/dnaEnums';
+
 /** Projected 3D line segment forming one rung or backbone link of the B-DNA helix. */
 export interface HelixSegment {
   readonly x1: number;
@@ -48,7 +50,7 @@ export const buildHelixSegments = (dna: string, highlightCodonIndex: number): He
   let prevB: readonly [number, number, number] | null = null;
 
   for (let i = 0; i < n; i += 1) {
-    const ch = dna[i] ?? 'A';
+    const ch = dna[i] ?? DEFAULT_DNA_BASE;
     const angle = i * 0.54;
     const y = ((i / (n - 1)) - 0.5) * 2.15;
 

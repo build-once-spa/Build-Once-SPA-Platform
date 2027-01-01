@@ -1,17 +1,10 @@
 import { SLICE_DEPTH_RANGE, WINDOW_LEVEL_RANGE, WINDOW_WIDTH_RANGE } from '#bio/shared/data/bioSliderSpecs';
 import { MUTATION_PRESETS } from '#bio/features/codec/index';
+import { isColormapLut } from '#bio/shared/imagingEnums';
 import type { ColormapLut, SliceViewerSettings } from '#bio/shared/types';
 
 const parseColormapLut = (raw: string | undefined): ColormapLut | null => {
-  switch (raw) {
-    case 'grayscale':
-    case 'viridis':
-    case 'thermal':
-    case 'sobel':
-      return raw;
-    default:
-      return null;
-  }
+  return raw !== undefined && isColormapLut(raw) ? raw : null;
 };
 
 const clampToRange = (value: number, range: { readonly min: number; readonly max: number; readonly fallback: number }): number => {
