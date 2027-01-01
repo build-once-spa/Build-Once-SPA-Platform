@@ -1,5 +1,18 @@
 # @build-once-spa/agentic
 
+## 0.31.0
+
+### Minor Changes
+
+- d73f121: feat(agentic): add worktree A/B control rig and paired-stats runner for engineering-rfcs#251
+- 1f17dc2: Add reusable `gh-pr-triage` skill (`packages/agentic/skills/gh-pr-triage/SKILL.md`) for GitHub PR check auditing, stalled-workflow diagnosis, and merge-queue triage.
+
+### Patch Changes
+
+- f3d8040: Consolidate Phase-4 config defaults (`AGENTIC_DEFAULTS`, `LLM_DEFAULTS`, `CANARY_DEFAULTS`) and extract router target labels into typed `targetCopy.ts` (`TARGET_LABEL_KEY`, `isTargetLabelKey`, `DEFAULT_TARGET_LABELS`, `resolveTargetLabel`).
+- Updated dependencies [17a57d8]
+  - @build-once-spa/governance@0.53.1
+
 ## 0.30.8
 
 ### Patch Changes

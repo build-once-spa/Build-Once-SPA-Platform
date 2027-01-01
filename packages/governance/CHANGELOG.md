@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.53.1
+
+### Patch Changes
+
+- 17a57d8: Consolidate repeated HTTP, provider, CLI, VCS, scaffold, and governance defaults into frozen domain-scoped `*Defaults.ts` modules.
+
 ## 0.53.0
 
 ### Minor Changes

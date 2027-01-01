@@ -1,5 +1,11 @@
 # @build-once-spa/cdk-spa-preview
 
+## 0.3.3
+
+### Patch Changes
+
+- f3d8040: Consolidate Phase-4 config defaults (`AGENTIC_DEFAULTS`, `LLM_DEFAULTS`, `CANARY_DEFAULTS`) and extract router target labels into typed `targetCopy.ts` (`TARGET_LABEL_KEY`, `isTargetLabelKey`, `DEFAULT_TARGET_LABELS`, `resolveTargetLabel`).
+
 ## 0.3.2
 
 ### Patch Changes
