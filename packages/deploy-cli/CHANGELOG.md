@@ -1,5 +1,12 @@
 # @build-once-spa/deploy-cli
 
+## 0.7.9
+
+### Patch Changes
+
+- Updated dependencies [e218726]
+  - @build-once-spa/k8s-paas@0.3.0
+
 ## 0.7.8
 
 ### Patch Changes
