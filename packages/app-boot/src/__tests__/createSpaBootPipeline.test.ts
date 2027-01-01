@@ -40,25 +40,36 @@ describe('app-boot createSpaBootPipeline', () => {
         return { apiUrl: 'https://api.example.test' };
       },
       prepare: ({ env, onDispose }) => {
-        order.push(`prepare:${env?.apiUrl ?? ''}`);
+        const apiUrl: string = env.apiUrl;
+        order.push(`prepare:${apiUrl}`);
         onDispose(() => { order.push('dispose:prepare'); });
         return { basePath: '/app' };
       },
       services: ({ env, prepared, onDispose }) => {
-        order.push(`services:${env?.apiUrl ?? ''}:${prepared?.basePath ?? ''}`);
+        const apiUrl: string = env.apiUrl;
+        const basePath: string = prepared.basePath;
+        order.push(`services:${apiUrl}:${basePath}`);
         onDispose(() => { order.push('dispose:services'); });
         return { client: 'ok' };
       },
       mount: ({ services, onDispose }) => {
-        order.push(`mount:${services?.client ?? ''}`);
+        const client: string = services.client;
+        order.push(`mount:${client}`);
         onDispose(() => { order.push('dispose:mount'); });
         return { rootId: 'app-root' };
       },
-      preloadRoute: ({ mounted }) => {
-        order.push(`preloadRoute:${mounted?.rootId ?? ''}`);
+      preloadRoute: ({ env, prepared, services, mounted }) => {
+        const check: [string, string, string, string] = [
+          env.apiUrl,
+          prepared.basePath,
+          services.client,
+          mounted.rootId,
+        ];
+        order.push(`preloadRoute:${check[3]}`);
       },
       start: ({ mounted }) => {
-        order.push(`start:${mounted?.rootId ?? ''}`);
+        const rootId: string = mounted.rootId;
+        order.push(`start:${rootId}`);
       },
       dispose: ({ mounted }) => {
         order.push(`dispose:hook:${mounted?.rootId ?? 'none'}`);
@@ -66,6 +77,16 @@ describe('app-boot createSpaBootPipeline', () => {
     });
 
     const handle = await pipeline.boot();
+    const handleEnv: string = handle.env.apiUrl;
+    const handlePrepared: string = handle.prepared.basePath;
+    const handleServices: string = handle.services.client;
+    const handleMounted: string = handle.mounted.rootId;
+    assert.deepEqual([handleEnv, handlePrepared, handleServices, handleMounted], [
+      'https://api.example.test',
+      '/app',
+      'ok',
+      'app-root',
+    ]);
     assert.deepEqual(order, [
       'env',
       'prepare:https://api.example.test',
@@ -195,9 +216,61 @@ describe('app-boot createSpaBootPipeline', () => {
     assert.equal(target.listenerCount(), 0);
   });
 
+  it('supports optional TEnv = Foo | undefined and preserves partial BootDisposeContext on early throw', async () => {
+    interface OptionalEnv {
+      readonly flag: boolean;
+    }
+
+    const seenDispose: Array<{
+      env: OptionalEnv | undefined;
+      prepared: { readonly step: number } | undefined;
+      services: undefined;
+      mounted: undefined;
+    }> = [];
+
+    const pipeline = createSpaBootPipeline<OptionalEnv | undefined, { readonly step: number }>({
+      env: () => undefined,
+      prepare: ({ env }) => {
+        const flag: boolean | undefined = env?.flag;
+        return { step: flag ? 1 : 0 };
+      },
+      services: () => {
+        throw new Error('boom before services');
+      },
+      dispose: (ctx) => {
+        seenDispose.push({
+          env: ctx.env,
+          prepared: ctx.prepared,
+          services: ctx.services,
+          mounted: ctx.mounted,
+        });
+      },
+    });
+
+    await assert.rejects(() => pipeline.boot(), /boom before services/);
+    assert.deepEqual(seenDispose, [
+      {
+        env: undefined,
+        prepared: { step: 0 },
+        services: undefined,
+        mounted: undefined,
+      },
+    ]);
+  });
+
   it('skips omitted phases cleanly in SSR/Node without document', async () => {
     const pipeline = createSpaBootPipeline();
     const handle = await pipeline.boot();
+    const emptyEnv: undefined = handle.env;
+    const emptyPrepared: undefined = handle.prepared;
+    const emptyServices: undefined = handle.services;
+    const emptyMounted: undefined = handle.mounted;
+    assert.deepEqual([emptyEnv, emptyPrepared, emptyServices, emptyMounted], [
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
     await handle.dispose();
 
     assert.deepEqual(

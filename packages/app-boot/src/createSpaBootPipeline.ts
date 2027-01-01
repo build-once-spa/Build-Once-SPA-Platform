@@ -11,11 +11,10 @@ import type {
   SpaBootPipelineOptions,
 } from './types.ts';
 
-const defaultNow = (): number => {
-  return typeof performance !== 'undefined' && typeof performance.now === 'function'
+const defaultNow = (): number =>
+  typeof performance !== 'undefined' && typeof performance.now === 'function'
     ? performance.now()
     : Date.now();
-};
 
 const isPersistedPageHideEvent = (event: unknown): boolean =>
   typeof event === 'object' &&
@@ -27,23 +26,27 @@ const isPersistedPageHideEvent = (event: unknown): boolean =>
  * Creates a deterministic 7-phase SPA boot pipeline (`env -> prepare -> services -> mount -> preloadRoute -> start -> dispose`)
  * with typed context passing, LIFO `onDispose` cleanup wired to `pagehide`, and structured `BootTraceEntry[]` reporting.
  */
-export const createSpaBootPipeline = <
+export function createSpaBootPipeline(): SpaBootPipeline<undefined, undefined, undefined, undefined>;
+export function createSpaBootPipeline<
   TEnv = undefined,
   TPrepared = undefined,
   TServices = undefined,
   TMounted = undefined,
 >(
-  options: SpaBootPipelineOptions<TEnv, TPrepared, TServices, TMounted> = {},
-): SpaBootPipeline<TEnv, TPrepared, TServices, TMounted> => {
+  options: SpaBootPipelineOptions<TEnv, TPrepared, TServices, TMounted>,
+): SpaBootPipeline<TEnv, TPrepared, TServices, TMounted>;
+export function createSpaBootPipeline(
+  options: SpaBootPipelineOptions<unknown, unknown, unknown, unknown> = {},
+): SpaBootPipeline<unknown, unknown, unknown, unknown> {
   const trace: BootTraceEntry[] = [];
   const stack = createDisposalStack();
   const phaseOpts = { trace, now: options.now ?? defaultNow, onPhase: options.onPhase };
   const helpers: BootStepHelpers = { onDispose: (fn) => stack.push(fn) };
 
-  let envVal: TEnv | undefined;
-  let preparedVal: TPrepared | undefined;
-  let servicesVal: TServices | undefined;
-  let mountedVal: TMounted | undefined;
+  let envVal: unknown;
+  let preparedVal: unknown;
+  let servicesVal: unknown;
+  let mountedVal: unknown;
 
   let disposed = false;
   let disposePromise: Promise<void> | undefined;
@@ -67,7 +70,7 @@ export const createSpaBootPipeline = <
     const hasCleanup = Boolean(disposeStep) || stack.size() > 0;
     const disposeFn = hasCleanup
       ? async (): Promise<void> => {
-          const ctx: BootDisposeContext<TEnv, TPrepared, TServices, TMounted> = {
+          const ctx: BootDisposeContext<unknown, unknown, unknown, unknown> = {
             env: envVal,
             prepared: preparedVal,
             services: servicesVal,
@@ -93,34 +96,20 @@ export const createSpaBootPipeline = <
     target.addEventListener('pagehide', pageHideListener);
   };
 
-  const boot = async (): Promise<SpaBootHandle<TEnv, TPrepared, TServices, TMounted>> => {
+  const boot = async (): Promise<SpaBootHandle<unknown, unknown, unknown, unknown>> => {
     attachPageHide();
     try {
       const { env: envStep, prepare: prepStep, services: svcStep, mount: mountStep } = options;
       const { preloadRoute: preloadStep, start: startStep } = options;
 
       envVal = await runBootPhase('env', envStep ? () => envStep(helpers) : undefined, undefined, phaseOpts);
+      const envCtx = { ...helpers, env: envVal };
+      preparedVal = await runBootPhase('prepare', prepStep ? () => prepStep(envCtx) : undefined, undefined, phaseOpts);
 
-      preparedVal = await runBootPhase(
-        'prepare',
-        prepStep ? () => prepStep({ ...helpers, env: envVal }) : undefined,
-        undefined,
-        phaseOpts,
-      );
-
-      servicesVal = await runBootPhase(
-        'services',
-        svcStep ? () => svcStep({ ...helpers, env: envVal, prepared: preparedVal }) : undefined,
-        undefined,
-        phaseOpts,
-      );
-
-      mountedVal = await runBootPhase(
-        'mount',
-        mountStep ? () => mountStep({ ...helpers, env: envVal, prepared: preparedVal, services: servicesVal }) : undefined,
-        undefined,
-        phaseOpts,
-      );
+      const prepCtx = { ...envCtx, prepared: preparedVal };
+      servicesVal = await runBootPhase('services', svcStep ? () => svcStep(prepCtx) : undefined, undefined, phaseOpts);
+      const svcCtx = { ...prepCtx, services: servicesVal };
+      mountedVal = await runBootPhase('mount', mountStep ? () => mountStep(svcCtx) : undefined, undefined, phaseOpts);
 
       const fullCtx = { ...helpers, env: envVal, prepared: preparedVal, services: servicesVal, mounted: mountedVal };
       await runBootPhase('preloadRoute', preloadStep ? () => preloadStep(fullCtx) : undefined, undefined, phaseOpts);
@@ -143,4 +132,4 @@ export const createSpaBootPipeline = <
   };
 
   return { boot, getBootTrace: () => [...trace], dispose };
-};
+}
