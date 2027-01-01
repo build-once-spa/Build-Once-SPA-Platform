@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.50.0
+
+### Minor Changes
+
+- f81adc5: Lift repeated governance rule mode/severity (`RULE_MODE`, `RULE_SEVERITY`), RFC normative tier (`RFC_RULE_TIER`), and tracker issue state (`TRACKER_ISSUE_STATE`) literals into frozen enum modules with runtime type guards (`RFC-001 §6.7`).
+
 ## 0.49.0
 
 ### Minor Changes

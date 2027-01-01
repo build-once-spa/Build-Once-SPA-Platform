@@ -1,5 +1,13 @@
 # @build-once-spa/agentic
 
+## 0.30.5
+
+### Patch Changes
+
+- df9389e: Lift CLI response/error type codes, filter scope (`all`), and shared CLI envelope builders to L0 frozen enum-objects with runtime guards in `packages/agentic/src/cli/`.
+- Updated dependencies [f81adc5]
+  - @build-once-spa/governance@0.50.0
+
 ## 0.30.4
 
 ### Patch Changes
