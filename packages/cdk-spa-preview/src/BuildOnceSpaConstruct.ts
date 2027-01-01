@@ -9,6 +9,11 @@ import { createSpaCachePolicies } from './construct/createCachePolicies.ts';
 import { attachDomainAliasRecords, resolveCustomDomain, type CustomDomainConfig } from './construct/createCustomDomain.ts';
 import { createSpaDistributionBehaviors } from './construct/createDistributionBehaviors.ts';
 import { createSpaCfnOutputs } from './construct/createOutputs.ts';
+import { resolveConstructSecurityHeaders } from './construct/createSecurityHeadersPolicy.ts';
+import type {
+  ResolvedSecurityDefaultsArtifact,
+  SecurityHeadersConfig,
+} from './construct/types.ts';
 import { createViewerRequestFunctionCode } from './viewerRequestSource.ts';
 import type {
   CanaryRoutingConfig,
@@ -30,6 +35,8 @@ export interface BuildOnceSpaConstructProps {
   readonly priceClass?: cloudfront.PriceClass;
   readonly previewAccessControl?: PreviewAccessControlConfig;
   readonly canary?: CanaryRoutingConfig;
+  readonly securityDefaults?: SecurityHeadersConfig;
+  readonly enableSecurityHeaders?: boolean;
   readonly additionalBehaviors?: Readonly<Record<string, cloudfront.BehaviorOptions>>;
 }
 
@@ -37,6 +44,8 @@ export class BuildOnceSpaConstruct extends Construct {
   public readonly bucket: s3.Bucket;
   public readonly distribution: cloudfront.Distribution;
   public readonly viewerRequestFunction: cloudfront.Function;
+  public readonly securityHeadersPolicy?: cloudfront.ResponseHeadersPolicy;
+  public readonly securityDefaults: ResolvedSecurityDefaultsArtifact;
   public readonly siteUrl: string;
 
   constructor(scope: Construct, id: string, props: BuildOnceSpaConstructProps) {
@@ -65,29 +74,34 @@ export class BuildOnceSpaConstruct extends Construct {
       removalPolicy,
     });
 
-    this.viewerRequestFunction = new cloudfront.Function(
-      this,
-      'SubpathSpaRouterFunction',
-      {
-        runtime: cloudfront.FunctionRuntime.JS_2_0,
-        comment: `${props.appName} (${props.environment}) subpath-aware SPA router, preview gate & canary controller`,
-        code: cloudfront.FunctionCode.fromInline(
-          createViewerRequestFunctionCode({
-            subpathRoots: [previewPrefix, releasePrefix],
-            previewPrefix,
-            previewAccessControl: props.previewAccessControl,
-            canary: props.canary,
-          }),
-        ),
-      },
-    );
+    this.viewerRequestFunction = new cloudfront.Function(this, 'SubpathSpaRouterFunction', {
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+      comment: `${props.appName} (${props.environment}) subpath-aware SPA router, preview gate & canary controller`,
+      code: cloudfront.FunctionCode.fromInline(
+        createViewerRequestFunctionCode({
+          subpathRoots: [previewPrefix, releasePrefix],
+          previewPrefix,
+          previewAccessControl: props.previewAccessControl,
+          canary: props.canary,
+        }),
+      ),
+    });
 
     const { assetCachePolicy, htmlEntryCachePolicy, previewNoIndexHeadersPolicy } =
-      createSpaCachePolicies(this, {
-        appName: props.appName,
-        environment: props.environment,
-        canary: props.canary,
-      });
+      createSpaCachePolicies(this, { appName: props.appName, environment: props.environment, canary: props.canary });
+
+    const { securityHeadersPolicy, previewHeadersPolicy, resolved } = resolveConstructSecurityHeaders(this, {
+      appName: props.appName,
+      environment: props.environment,
+      enableSecurityHeaders: props.enableSecurityHeaders,
+      securityDefaults: props.securityDefaults,
+      previewNoIndexHeadersPolicy,
+      canaryQueryParam: props.canary ? (props.canary.queryParamName ?? 'release') : undefined,
+      canaryCookieName: props.canary ? (props.canary.cookieName ?? 'spa_release_channel') : undefined,
+    });
+    this.securityHeadersPolicy = securityHeadersPolicy;
+    this.securityDefaults = resolved;
+
     const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(this.bucket);
     const { hostedZone, certificate } = resolveCustomDomain(this, props.domain);
 
@@ -96,7 +110,8 @@ export class BuildOnceSpaConstruct extends Construct {
       viewerRequestFunction: this.viewerRequestFunction,
       assetCachePolicy,
       htmlEntryCachePolicy,
-      previewNoIndexHeadersPolicy,
+      previewNoIndexHeadersPolicy: previewHeadersPolicy,
+      defaultResponseHeadersPolicy: this.securityHeadersPolicy,
       previewPrefix,
       additionalBehaviors: props.additionalBehaviors,
     });
