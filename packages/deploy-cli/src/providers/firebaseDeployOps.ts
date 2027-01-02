@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { evaluateFirebaseSparkQuotas } from './firebaseRestSupport.ts';
 import type { HostingFetchLike, StaticUploadFile } from './firebaseRestSupport.ts';
 import type { FirebaseApiJson } from './firebasePreviewChannels.ts';
@@ -54,14 +55,14 @@ export const createFirebaseDeployOps = (deps: DeployOpsDeps) => {
     if (!quota.ok) throw new Error(`Firebase Spark quota exceeded: ${quota.violations.join('; ')}`);
 
     const site = encodeURIComponent(siteId);
-    const ver = await apiJson('POST', `/v1beta1/sites/${site}/versions`, {
+    const ver = await apiJson(HTTP_METHOD.POST, `/v1beta1/sites/${site}/versions`, {
       config: { rewrites: [{ glob: '**', path: DEPLOY_ARTIFACT_PATHS.INDEX_HTML }] },
     });
     const versionName = getStr(ver, 'name') ?? '';
 
     const filesMap: Record<string, string> = {};
     for (const item of prepared) filesMap[item.path] = item.hash;
-    const pop = await apiJson('POST', `/v1beta1/${versionName}:populateFiles`, { files: filesMap });
+    const pop = await apiJson(HTTP_METHOD.POST, `/v1beta1/${versionName}:populateFiles`, { files: filesMap });
 
     let uploadedCount = 0;
     const required = new Set(getStringArray(pop, 'uploadRequiredHashes'));
@@ -74,19 +75,19 @@ export const createFirebaseDeployOps = (deps: DeployOpsDeps) => {
         if (token) headers['Authorization'] = `Bearer ${token}`;
 
         const up = await fetchImpl(`${uploadUrl}/${item.hash}`, {
-          method: 'POST', headers, body: new Uint8Array(item.gz), signal: AbortSignal.timeout(timeoutMs),
+          method: HTTP_METHOD.POST, headers, body: new Uint8Array(item.gz), signal: AbortSignal.timeout(timeoutMs),
         });
         if (!up.ok) throw new Error(`Upload failed for ${item.path} (${up.status}).`);
         uploadedCount += 1;
       }
     }
 
-    await apiJson('PATCH', `/v1beta1/${versionName}?update_mask=status`, { status: 'FINALIZED' });
+    await apiJson(HTTP_METHOD.PATCH, `/v1beta1/${versionName}?update_mask=status`, { status: 'FINALIZED' });
     const releaseBase = opts.channelId
       ? `/v1beta1/sites/${site}/channels/${encodeURIComponent(opts.channelId)}/releases`
       : `/v1beta1/sites/${site}/releases`;
     const rel = await apiJson(
-      'POST', `${releaseBase}?versionName=${encodeURIComponent(versionName)}`, opts.message ? { message: opts.message } : {},
+      HTTP_METHOD.POST, `${releaseBase}?versionName=${encodeURIComponent(versionName)}`, opts.message ? { message: opts.message } : {},
     );
 
     return { versionName, releaseName: getStr(rel, 'name') ?? '', uploadedCount };
@@ -101,7 +102,7 @@ export const createFirebaseDeployOps = (deps: DeployOpsDeps) => {
     const base = channelId === 'live'
       ? `/v1beta1/sites/${site}/releases`
       : `/v1beta1/sites/${site}/channels/${encodeURIComponent(channelId)}/releases`;
-    const list = await apiJson('GET', base);
+    const list = await apiJson(HTTP_METHOD.GET, base);
     const releasesRaw = getField(list, 'releases');
     const releases = Array.isArray(releasesRaw) ? releasesRaw : [];
 
@@ -117,7 +118,7 @@ export const createFirebaseDeployOps = (deps: DeployOpsDeps) => {
     if (!matchedVersionName) throw new Error(`No Firebase Hosting release found matching "${targetShaOrVersion}" on site "${siteId}".`);
 
     const rel = await apiJson(
-      'POST', `${base}?versionName=${encodeURIComponent(matchedVersionName)}`, { message: `rollback:${targetShaOrVersion}` },
+      HTTP_METHOD.POST, `${base}?versionName=${encodeURIComponent(matchedVersionName)}`, { message: `rollback:${targetShaOrVersion}` },
     );
     return { versionName: matchedVersionName, releaseName: getStr(rel, 'name') ?? '' };
   };

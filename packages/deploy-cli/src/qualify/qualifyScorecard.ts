@@ -1,9 +1,10 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import type { QualifyReport } from './types.ts';
 
 /** Formats a `QualifyReport` as a compact, human-readable Markdown scorecard. */
 export const formatQualifyMarkdown = (report: QualifyReport): string => {
   const lines: string[] = [
-    `# Release Qualification Scorecard — ${report.ok ? 'PASS' : 'FAIL'}`,
+    `# Release Qualification Scorecard — ${report.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL}`,
     '',
     `- **Target URL:** ${report.url}`,
     `- **Timestamp:** ${report.timestamp}`,
@@ -11,11 +12,11 @@ export const formatQualifyMarkdown = (report: QualifyReport): string => {
   ];
 
   if (report.shaCheck) {
-    lines.push(`- **Version SHA Check:** ${report.shaCheck.ok ? 'PASS' : 'FAIL'} — ${report.shaCheck.detail}`);
+    lines.push(`- **Version SHA Check:** ${report.shaCheck.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} — ${report.shaCheck.detail}`);
   }
   if (report.artifactPurity) {
     lines.push(
-      `- **Artifact Purity (${report.artifactPurity.scannedFiles} files):** ${report.artifactPurity.ok ? 'PASS' : `FAIL (${report.artifactPurity.findings.length} finding(s))`}`,
+      `- **Artifact Purity (${report.artifactPurity.scannedFiles} files):** ${report.artifactPurity.ok ? CHECK_STATUS.PASS : `${CHECK_STATUS.FAIL} (${report.artifactPurity.findings.length} finding(s))`}`,
     );
   }
 
@@ -25,7 +26,7 @@ export const formatQualifyMarkdown = (report: QualifyReport): string => {
     const m = r.metrics;
     const fb = m.inputFeedbackMs === null ? 'n/a' : `${m.inputFeedbackMs}ms`;
     lines.push(
-      `| ${r.route} | ${r.viewport} | ${r.ok ? 'PASS' : 'FAIL'} | ${m.cls.toFixed(3)} | ${m.horizontalOverflowPx}px | ${m.routeTransitionMs}ms | ${fb} | ${r.violations.length} |`,
+      `| ${r.route} | ${r.viewport} | ${r.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} | ${m.cls.toFixed(3)} | ${m.horizontalOverflowPx}px | ${m.routeTransitionMs}ms | ${fb} | ${r.violations.length} |`,
     );
   }
 

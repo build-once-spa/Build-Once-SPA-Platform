@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import { DEFAULT_RELEASE_PREFIX } from '@build-once-spa/contracts/env';
 import { buildPreviewSteps } from './deploy/previewPlan.ts';
 import { buildReleaseSteps } from './deploy/releasePlan.ts';
@@ -113,7 +114,7 @@ export const executeDeployPlan = (
       continue;
     }
 
-    const result = spawnSync(step.command, step.args, { stdio: 'inherit' });
+    const result = spawnSync(step.command, step.args, { stdio: STDIO_MODE.INHERIT });
     if (result.error) {
       throw new Error(`Failed to execute ${step.command}: ${result.error.message}`);
     }

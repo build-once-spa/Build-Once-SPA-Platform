@@ -1,3 +1,4 @@
+import { CONTENT_TYPE } from '@build-once-spa/contracts/http';
 import type { HostingFetchLike } from './firebaseRestClient.ts';
 import type { AutoRevertPrResult } from './rollbackOrchestrator.ts';
 
@@ -38,11 +39,11 @@ export const ghRequest = async (
   body?: Record<string, unknown>,
 ): Promise<{ readonly ok: boolean; readonly status: number; readonly data?: unknown }> => {
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
     'X-GitHub-Api-Version': '2022-11-28',
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
-  if (body) headers['Content-Type'] = 'application/json';
+  if (body) headers['Content-Type'] = CONTENT_TYPE.JSON;
 
   const res = await fetchImpl(url, {
     method,

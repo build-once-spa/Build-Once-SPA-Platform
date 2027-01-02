@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import type {
   DriftEntry,
   ScaffoldPlan,
@@ -99,7 +100,7 @@ export const runNpmInstall = (targetDir: string): Promise<void> => {
     const command = process.platform === 'win32' ? 'npm.cmd' : 'npm';
     const child = spawn(command, ['install'], {
       cwd: path.resolve(targetDir),
-      stdio: 'inherit',
+      stdio: STDIO_MODE.INHERIT,
       shell: false,
     });
 

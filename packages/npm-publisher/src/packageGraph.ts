@@ -1,11 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { FALLBACK_SEMVER } from '@build-once-spa/contracts/governance';
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import { parsePackageManifest } from './manifestParser.ts';
 import type { DiscoveredPackage, PackageManifestLike } from './types.ts';
 
 const readManifestIfPresent = async (dir: string): Promise<PackageManifestLike | null> => {
-  const manifestPath = path.join(dir, 'package.json');
+  const manifestPath = path.join(dir, PACKAGE_MANIFEST_FILENAME);
   try {
     const raw = await fs.readFile(manifestPath, 'utf8');
     return parsePackageManifest(raw);
@@ -56,7 +57,7 @@ export const discoverPublishablePackages = async (
         name,
         version,
         dir,
-        manifestPath: path.join(dir, 'package.json'),
+        manifestPath: path.join(dir, PACKAGE_MANIFEST_FILENAME),
         manifest,
         internalDependencies,
       });

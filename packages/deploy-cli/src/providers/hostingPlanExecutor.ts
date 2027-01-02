@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import { createAwsS3CloudFrontAdapter } from './awsS3CloudFrontAdapter.ts';
 import { HOSTING_PROVIDER_ID } from './constants.ts';
 import { createGcpFirebaseHostingAdapter } from './gcpFirebaseHostingAdapter.ts';
@@ -14,7 +15,7 @@ export const executeHostingPlan = (plan: HostingExecutionPlan, options: { readon
   for (const step of plan.steps) {
     if (options.dryRun) continue;
 
-    const result = spawnSync(step.command, [...step.args], { stdio: 'inherit' });
+    const result = spawnSync(step.command, [...step.args], { stdio: STDIO_MODE.INHERIT });
     if (result.error) throw new Error(`Failed to execute ${step.command}: ${result.error.message}`);
     if (result.status !== 0) throw new Error(`Step failed (${step.description}) with exit code ${result.status ?? 'unknown'}.`);
   }
