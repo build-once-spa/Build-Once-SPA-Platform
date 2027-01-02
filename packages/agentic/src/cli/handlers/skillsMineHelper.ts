@@ -11,7 +11,16 @@ const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
 };
 
 const usageErr = (message: string): AgenticCliResponse => {
-  return { statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message } };
+  return {
+    statusCode: HTTP_STATUS.BAD_REQUEST,
+    ok: false,
+    exitCode: 2,
+    body: {
+      code: HTTP_STATUS.BAD_REQUEST,
+      type: 'USAGE_ERROR',
+      message,
+    },
+  };
 };
 
 const parseMinOccurrences = (raw?: string): number | undefined => {
@@ -66,7 +75,12 @@ export const handleSkillsMineSubcommand = (event: AgenticCliEvent): AgenticCliRe
       ok: true,
       exitCode: 0,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Mined conversation skill candidates', data: report },
+      body: {
+        code: HTTP_STATUS.OK,
+        type: 'OK',
+        message: 'Mined conversation skill candidates',
+        data: report,
+      },
     };
   } catch (err: unknown) {
     return usageErr(err instanceof Error ? err.message : String(err));

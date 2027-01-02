@@ -12,7 +12,12 @@ describe('benchmark parityRunner', () => {
         apiStyle: 'openai-chat',
         authMode: 'none',
         egressPolicy: 'local-only',
-        roleAliases: { planner: 'p-model', executor: 'e-model', fim: 'fim-model', mechanical: 'm-model' },
+        roleAliases: {
+          planner: 'p-model',
+          executor: 'e-model',
+          fim: 'fim-model',
+          mechanical: 'm-model',
+        },
       },
       contextTokens: 256,
       fimSamples: 2,

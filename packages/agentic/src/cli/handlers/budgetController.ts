@@ -1,4 +1,9 @@
-import { loadBudgetState, raiseBudgetWindow, resetBudgetState, resolveBudgetStatePath } from '#agentic/budget/budgetState';
+import {
+  loadBudgetState,
+  raiseBudgetWindow,
+  resetBudgetState,
+  resolveBudgetStatePath,
+} from '#agentic/budget/budgetState';
 import { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from '#agentic/budget/circuitBreaker';
 import type { BudgetState, CircuitBreakerResult, EfficiencyCounters } from '#agentic/budget/types';
 import {
@@ -109,7 +114,11 @@ export const handleAgenticBudget = async (event: AgenticCliEvent): Promise<Agent
 
     if (sub === 'status') {
       const rawText = json ? undefined : formatEvaluationText(evaluation, compact);
-      return createCliOk('Budget status', { statePath, state, evaluation }, { exitCode: 0, ...(rawText === undefined ? {} : { rawText }) });
+      return createCliOk('Budget status', {
+        statePath,
+        state,
+        evaluation,
+      }, { exitCode: 0, ...(rawText === undefined ? {} : { rawText }) });
     }
 
     const rawText = json ? undefined : formatEvaluationText(evaluation, compact);
@@ -117,7 +126,12 @@ export const handleAgenticBudget = async (event: AgenticCliEvent): Promise<Agent
       return createCliError(
         CLI_RESPONSE_TYPES.EFFICIENCY_THRESHOLD_EXCEEDED,
         evaluation.stopAndAskPrompt ?? 'Efficiency threshold exceeded.',
-        { statusCode: 429, exitCode: 2, ...(rawText === undefined ? {} : { rawText }), data: evaluation },
+        {
+          statusCode: 429,
+          exitCode: 2,
+          ...(rawText === undefined ? {} : { rawText }),
+          data: evaluation,
+        },
       );
     }
 

@@ -16,7 +16,11 @@ describe('agentic cli watchChecksController', () => {
       cwd: process.cwd(),
       services: {
         loadGovernanceConfig,
-        ghRunner: async () => ({ exitCode: 0, stdout: JSON.stringify([{ name: 'ci', bucket: 'pass' }]), stderr: '' }),
+        ghRunner: async () => ({
+          exitCode: 0,
+          stdout: JSON.stringify([{ name: 'ci', bucket: 'pass' }]),
+          stderr: '',
+        }),
       },
     });
     assert.equal(pass.statusCode, 200);

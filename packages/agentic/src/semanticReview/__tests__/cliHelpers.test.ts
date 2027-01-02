@@ -5,7 +5,11 @@ import { DEFAULT_RUBRIC_REGISTRY } from '../rubricRegistry.ts';
 
 describe('semanticReview cliHelpers', () => {
   it('parses valid CLI flags, rejects invalid integers, and formats rubric list text', () => {
-    const parsed = parseSemanticReviewFlags({ 'list-rubrics': true, 'max-modules': '5', json: true });
+    const parsed = parseSemanticReviewFlags({
+      'list-rubrics': true,
+      'max-modules': '5',
+      json: true,
+    });
     assert.equal(parsed.listRubrics, true);
     assert.equal(parsed.selection.maxModules, 5);
     assert.throws(() => parseSemanticReviewFlags({ 'max-modules': '-1' }));

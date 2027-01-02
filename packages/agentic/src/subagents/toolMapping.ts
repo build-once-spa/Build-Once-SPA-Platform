@@ -16,22 +16,38 @@ export const validateExplicitSubagentTools = (
   taskClass: AgenticTaskClass,
 ): { readonly ok: boolean; readonly error?: string; readonly code?: 'ZONE_1_TOOL_FORBIDDEN' | 'TOOL_DENIED_BY_FLOOR' | 'EMPTY_TOOL_RESOLUTION' } => {
   if (tools.length === 0) {
-    return { ok: false, code: 'EMPTY_TOOL_RESOLUTION', error: 'Explicit tools list must not be empty.' };
+    return {
+      ok: false,
+      code: 'EMPTY_TOOL_RESOLUTION',
+      error: 'Explicit tools list must not be empty.',
+    };
   }
 
   for (const rawTool of tools) {
     const tool = rawTool.trim();
     if (!tool) {
-      return { ok: false, code: 'EMPTY_TOOL_RESOLUTION', error: 'Tool entry must be a non-empty string.' };
+      return {
+        ok: false,
+        code: 'EMPTY_TOOL_RESOLUTION',
+        error: 'Tool entry must be a non-empty string.',
+      };
     }
     if (isZone1ToolName(tool)) {
-      return { ok: false, code: 'ZONE_1_TOOL_FORBIDDEN', error: `Tool "${tool}" is a Zone 1 canonical mutation and is forbidden for subagents.` };
+      return {
+        ok: false,
+        code: 'ZONE_1_TOOL_FORBIDDEN',
+        error: `Tool "${tool}" is a Zone 1 canonical mutation and is forbidden for subagents.`,
+      };
     }
 
     const decision = evaluateMcpToolAccess({ name: tool }, taskClass, { killSwitchActive: false });
     if (!decision.allowed) {
       const code = decision.reason === 'ZONE_1_HUMAN_APPROVAL_REQUIRED' ? 'ZONE_1_TOOL_FORBIDDEN' : 'TOOL_DENIED_BY_FLOOR';
-      return { ok: false, code, error: `Tool "${tool}" denied for taskClass "${taskClass}" (${decision.reason}).` };
+      return {
+        ok: false,
+        code,
+        error: `Tool "${tool}" denied for taskClass "${taskClass}" (${decision.reason}).`,
+      };
     }
   }
 
@@ -46,7 +62,12 @@ const resolveWriteExecFlags = (taskClass: AgenticTaskClass): { readonly canWrite
   const profile = resolveToolFloorProfile(taskClass);
   return {
     canWrite: hasAnyCap(profile.allowedCapabilities, ['markdown-write', 'source-write']),
-    canExec: hasAnyCap(profile.allowedCapabilities, ['sandbox-build-test', 'iac-dry-run', 'origin-read-probe', 'origin-rollback']),
+    canExec: hasAnyCap(profile.allowedCapabilities, [
+      'sandbox-build-test',
+      'iac-dry-run',
+      'origin-read-probe',
+      'origin-rollback',
+    ]),
   };
 };
 

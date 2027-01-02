@@ -9,12 +9,12 @@ export type ToolCallEvent =
   | { readonly kind: 'file_write'; readonly toolName: string; readonly targetPath: string }
   | { readonly kind: 'subagent_spawn'; readonly toolName: string; readonly targetAgent?: string }
   | {
-      readonly kind: 'remote_vcs';
-      readonly toolName: string;
-      readonly action: string;
-      readonly labels?: readonly string[];
-      readonly branch?: string;
-    }
+    readonly kind: 'remote_vcs';
+    readonly toolName: string;
+    readonly action: string;
+    readonly labels?: readonly string[];
+    readonly branch?: string;
+  }
   | { readonly kind: 'other'; readonly toolName: string; readonly args?: Readonly<Record<string, unknown>> };
 
 /** Optional pre-push verification state passed into pure PreToolUse rules. */

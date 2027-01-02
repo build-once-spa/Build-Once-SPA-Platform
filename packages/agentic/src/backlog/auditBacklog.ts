@@ -12,7 +12,12 @@ import type {
   BacklogIssueInput,
 } from './types/audit.ts';
 
-const DEFAULT_ACTIVE_STATUSES = ['in progress', 'in review', 'delivery:in-progress', 'delivery:in-review'];
+const DEFAULT_ACTIVE_STATUSES = [
+  'in progress',
+  'in review',
+  'delivery:in-progress',
+  'delivery:in-review',
+];
 const DEFAULT_UNSTARTED_STATUSES = ['backlog', 'todo', 'ready', 'delivery:backlog'];
 
 const normalizeList = (values: readonly string[] | undefined, fallback: readonly string[]): Set<string> =>

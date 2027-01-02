@@ -76,9 +76,23 @@ describe('build-once-agentic context handoff artifact gate', () => {
   it('should support merge-queue-only and provenance-only requirement modes', async () => {
     const queueFile = tempFile('queue.md', VALID_QUEUE);
     try {
-      const mergeOnly = await dispatchAgenticCli(['context', 'handoff', '--check', queueFile, '--require', 'merge-queue']);
+      const mergeOnly = await dispatchAgenticCli([
+        'context',
+        'handoff',
+        '--check',
+        queueFile,
+        '--require',
+        'merge-queue',
+      ]);
       assert.equal(mergeOnly.ok, true);
-      const provenanceOnly = await dispatchAgenticCli(['context', 'handoff', '--check', queueFile, '--require', 'provenance']);
+      const provenanceOnly = await dispatchAgenticCli([
+        'context',
+        'handoff',
+        '--check',
+        queueFile,
+        '--require',
+        'provenance',
+      ]);
       assert.equal(provenanceOnly.ok, false);
     } finally {
       fs.rmSync(path.dirname(queueFile), { recursive: true, force: true });
@@ -86,11 +100,23 @@ describe('build-once-agentic context handoff artifact gate', () => {
   });
 
   it('should exit 2 for missing check file or invalid requirement', async () => {
-    const missing = await dispatchAgenticCli(['context', 'handoff', '--check', 'missing.md'], { cwd: os.tmpdir() });
+    const missing = await dispatchAgenticCli([
+      'context',
+      'handoff',
+      '--check',
+      'missing.md',
+    ], { cwd: os.tmpdir() });
     assert.equal(missing.exitCode, 2);
     const file = tempFile('report.md', 'ok');
     try {
-      const invalid = await dispatchAgenticCli(['context', 'handoff', '--check', file, '--require', 'bogus']);
+      const invalid = await dispatchAgenticCli([
+        'context',
+        'handoff',
+        '--check',
+        file,
+        '--require',
+        'bogus',
+      ]);
       assert.equal(invalid.exitCode, 2);
     } finally {
       fs.rmSync(path.dirname(file), { recursive: true, force: true });

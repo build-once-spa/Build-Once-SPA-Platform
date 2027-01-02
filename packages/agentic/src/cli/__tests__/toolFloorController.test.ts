@@ -6,7 +6,12 @@ import { handleAgenticToolFloor } from '../toolFloorController.ts';
 describe('agentic cli toolFloorController', () => {
   it('evaluates --check-tool and filters --tools-json under active task class and kill switch', async () => {
     const services = { loadGovernanceConfig };
-    const bad = await handleAgenticToolFloor({ command: 'tool-floor', flags: {}, cwd: process.cwd(), services });
+    const bad = await handleAgenticToolFloor({
+      command: 'tool-floor',
+      flags: {},
+      cwd: process.cwd(),
+      services,
+    });
     assert.equal(bad.statusCode, 400);
 
     const denied = await handleAgenticToolFloor({

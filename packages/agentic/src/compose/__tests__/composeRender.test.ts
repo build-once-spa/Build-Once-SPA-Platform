@@ -8,7 +8,14 @@ describe('composeRender', () => {
     const resolved = resolveComposeConfig({ rootDir: '/tmp/compose-render' });
     const md = renderComposedMarkdown(
       resolved,
-      [{ record: { path: '.ai/core.md', bytes: 7, sha256: 'a'.repeat(64), kind: 'core' }, body: '# Core\n' }],
+      [{
+        record: {
+          path: '.ai/core.md',
+          bytes: 7,
+          sha256: 'a'.repeat(64),
+          kind: 'core',
+        }, body: '# Core\n'
+      }],
       [
         {
           id: 'GLOB-1',
@@ -31,7 +38,13 @@ describe('composeRender', () => {
           location: 'manifest:v2.49',
         },
       ],
-      { sources: 1, registryRules: 1, rfcActiveRules: 0, rfcAliases: 1, resolvedTotal: 2 },
+      {
+        sources: 1,
+        registryRules: 1,
+        rfcActiveRules: 0,
+        rfcAliases: 1,
+        resolvedTotal: 2,
+      },
     );
 
     assert.match(md, /<!-- BEGIN VERBATIM SOURCE path="\.ai\/core\.md" bytes=7 sha256=a{64} -->/);

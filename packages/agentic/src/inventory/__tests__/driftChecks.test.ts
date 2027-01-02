@@ -20,7 +20,12 @@ describe('inventory driftChecks', () => {
     const suppressed = runInventoryDriftChecks(inventory, {
       severity: 'enforce',
       canonicalPins: { manifest: 'v2.49' },
-      exemptions: [{ target: 's1', owner: '@bbcawodu', reason: 'migrating', expiry: '2027-01-30' }],
+      exemptions: [{
+        target: 's1',
+        owner: '@bbcawodu',
+        reason: 'migrating',
+        expiry: '2027-01-30',
+      }],
     }, () => new Date('2026-12-28T00:00:00Z'));
     assert.equal(suppressed.findings.length, 0);
     assert.equal(suppressed.exemptedFindings.length, 1);
@@ -28,7 +33,12 @@ describe('inventory driftChecks', () => {
     const expired = runInventoryDriftChecks(inventory, {
       severity: 'enforce',
       canonicalPins: { manifest: 'v2.49' },
-      exemptions: [{ target: 's1', owner: '@bbcawodu', reason: 'migrating', expiry: '2026-12-01' }],
+      exemptions: [{
+        target: 's1',
+        owner: '@bbcawodu',
+        reason: 'migrating',
+        expiry: '2026-12-01',
+      }],
     }, () => new Date('2026-12-28T00:00:00Z'));
     assert.equal(expired.findings.some((f) => f.code === 'EXPIRED_EXEMPTION'), true);
     assert.equal(expired.findings.some((f) => f.code === 'STALE_PIN'), true);

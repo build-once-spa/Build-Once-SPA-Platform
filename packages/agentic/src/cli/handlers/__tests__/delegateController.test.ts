@@ -16,7 +16,17 @@ describe('cli/handlers/delegateController (#138 Slice 2)', () => {
           subagents: {
             auditor: { description: 'Read-only auditor', taskClass: 'read-only-audit' },
           },
-          delegation: { maxDepth: 1, maxParallel: 2, adapters: ['agy', 'opencode', 'claude', 'codex', 'copilot'] },
+          delegation: {
+            maxDepth: 1,
+            maxParallel: 2,
+            adapters: [
+              'agy',
+              'opencode',
+              'claude',
+              'codex',
+              'copilot',
+            ],
+          },
         }),
         'utf8',
       );
@@ -38,14 +48,39 @@ describe('cli/handlers/delegateController (#138 Slice 2)', () => {
       assert.equal(dryRes.rawText?.includes('DELEGATE DRY_RUN subagent=auditor harness=codex'), true);
 
       const depthDeny = await dispatchAgenticCli(
-        ['delegate', '--subagent', 'auditor', '--objective', 'Audit', '--depth', '2', '--root', tmp, '--config', cfgPath, '--dry-run'],
+        [
+          'delegate',
+          '--subagent',
+          'auditor',
+          '--objective',
+          'Audit',
+          '--depth',
+          '2',
+          '--root',
+          tmp,
+          '--config',
+          cfgPath,
+          '--dry-run',
+        ],
         { cwd: tmp },
       );
       assert.equal(depthDeny.ok, false);
       assert.equal(depthDeny.exitCode, 1);
 
       const zone1Deny = await dispatchAgenticCli(
-        ['delegate', '--subagent', 'auditor', '--objective', 'Merge', '--zone1-requested', '--root', tmp, '--config', cfgPath, '--dry-run'],
+        [
+          'delegate',
+          '--subagent',
+          'auditor',
+          '--objective',
+          'Merge',
+          '--zone1-requested',
+          '--root',
+          tmp,
+          '--config',
+          cfgPath,
+          '--dry-run',
+        ],
         { cwd: tmp },
       );
       assert.equal(zone1Deny.ok, false);

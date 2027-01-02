@@ -54,15 +54,52 @@ const buildFrontmatter = (harness: Exclude<SubagentHarnessId, 'codex'>, spec: Re
   const desc = JSON.stringify(spec.description);
 
   if (harness === 'opencode') {
-    return ['---', `description: ${desc}`, 'mode: subagent', 'permissions:', ...tools.map((p) => `  - ${p}`), `steps: ${spec.maxSteps}`, '---'].join('\n');
+    return [
+      '---',
+      `description: ${desc}`,
+      'mode: subagent',
+      'permissions:',
+      ...tools.map((p) => `  - ${p}`),
+      `steps: ${spec.maxSteps}`,
+      '---',
+    ].join('\n');
   }
+
   if (harness === 'claude') {
-    return ['---', `name: ${spec.id}`, `description: ${desc}`, `tools: ${tools.join(', ')}`, ...(spec.skills.length > 0 ? [`skills: ${spec.skills.join(', ')}`] : []), `maxTurns: ${spec.maxSteps}`, '---'].join('\n');
+    return [
+      '---',
+      `name: ${spec.id}`,
+      `description: ${desc}`,
+      `tools: ${tools.join(', ')}`,
+      ...(spec.skills.length > 0 ? [`skills: ${spec.skills.join(', ')}`] : []),
+      `maxTurns: ${spec.maxSteps}`,
+      '---',
+    ].join('\n');
   }
+
   if (harness === 'copilot') {
-    return ['---', `description: ${desc}`, 'tools:', ...tools.map((t) => `  - ${t}`), 'include-custom-instructions: true', '---'].join('\n');
+    return [
+      '---',
+      `description: ${desc}`,
+      'tools:',
+      ...tools.map((t) => `  - ${t}`),
+      'include-custom-instructions: true',
+      '---',
+    ].join('\n');
   }
-  return ['---', `name: ${spec.id}`, `description: ${desc}`, 'tools:', ...tools.map((t) => `  - ${t}`), ...(spec.skills.length > 0 ? ['skills:', ...spec.skills.map((s) => `  - ${s}`)] : []), `taskClass: ${spec.taskClass}`, 'canDelegate: false', 'maxDepth: 1', '---'].join('\n');
+
+  return [
+    '---',
+    `name: ${spec.id}`,
+    `description: ${desc}`,
+    'tools:',
+    ...tools.map((t) => `  - ${t}`),
+    ...(spec.skills.length > 0 ? ['skills:', ...spec.skills.map((s) => `  - ${s}`)] : []),
+    `taskClass: ${spec.taskClass}`,
+    'canDelegate: false',
+    'maxDepth: 1',
+    '---',
+  ].join('\n');
 };
 
 /** Generates a single harness subagent adapter artifact (`agy`, `opencode`, `claude`, `codex`, or `copilot`). */
@@ -78,7 +115,11 @@ export const generateSubagentAdapter = (
       harness,
       id: spec.id,
       relativePath,
-      content: serializeCodexAgentToml({ name: spec.id, description: spec.description, developer_instructions: body.trim() }),
+      content: serializeCodexAgentToml({
+        name: spec.id,
+        description: spec.description,
+        developer_instructions: body.trim(),
+      }),
     };
   }
 

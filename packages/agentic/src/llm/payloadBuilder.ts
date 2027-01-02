@@ -55,10 +55,10 @@ const buildOpenAiChatPayload = (
   const messages = req.prompt !== undefined
     ? [{ role: 'user' as const, content: req.suffix !== undefined ? `${req.prompt}<FIM_SUFFIX>${req.suffix}` : req.prompt }]
     : req.messages.map((m) => ({
-        role: m.role,
-        content: m.content,
-        ...(m.toolCallId !== undefined ? { tool_call_id: m.toolCallId } : {}),
-      }));
+      role: m.role,
+      content: m.content,
+      ...(m.toolCallId !== undefined ? { tool_call_id: m.toolCallId } : {}),
+    }));
 
   return {
     model,
@@ -67,17 +67,17 @@ const buildOpenAiChatPayload = (
     ...(req.parallelToolCalls !== undefined ? { parallel_tool_calls: req.parallelToolCalls } : {}),
     ...(req.responseFormat
       ? {
-          response_format: req.responseFormat.type === 'json_schema' && req.responseFormat.jsonSchema
-            ? {
-                type: 'json_schema',
-                json_schema: {
-                  name: req.responseFormat.schemaName ?? 'structured_output',
-                  strict: true,
-                  schema: req.responseFormat.jsonSchema,
-                },
-              }
-            : { type: 'json_object' },
-        }
+        response_format: req.responseFormat.type === 'json_schema' && req.responseFormat.jsonSchema
+          ? {
+            type: 'json_schema',
+            json_schema: {
+              name: req.responseFormat.schemaName ?? 'structured_output',
+              strict: true,
+              schema: req.responseFormat.jsonSchema,
+            },
+          }
+          : { type: 'json_object' },
+      }
       : {}),
     ...(req.maxTokens !== undefined ? { max_tokens: req.maxTokens } : {}),
     ...(req.temperature !== undefined ? { temperature: req.temperature } : {}),
@@ -92,13 +92,13 @@ const buildOpenAiResponsesPayload = (
   input: req.prompt ?? req.messages.map((m) => ({ role: m.role, content: m.content })),
   ...(req.tools && req.tools.length > 0
     ? {
-        tools: req.tools.map((t) => ({
-          type: 'function' as const,
-          name: t.name,
-          description: t.description,
-          parameters: t.parameters,
-        })),
-      }
+      tools: req.tools.map((t) => ({
+        type: 'function' as const,
+        name: t.name,
+        description: t.description,
+        parameters: t.parameters,
+      })),
+    }
     : {}),
   ...(req.parallelToolCalls !== undefined ? { parallel_tool_calls: req.parallelToolCalls } : {}),
   ...(req.maxTokens !== undefined ? { max_output_tokens: req.maxTokens } : {}),
@@ -113,9 +113,9 @@ const buildAnthropicPayload = (
   const nonSystem = req.messages.filter((m) => m.role !== 'system');
   const messages = nonSystem.length > 0
     ? nonSystem.map((m) => ({
-        role: m.role === 'assistant' ? ('assistant' as const) : ('user' as const),
-        content: m.content,
-      }))
+      role: m.role === 'assistant' ? ('assistant' as const) : ('user' as const),
+      content: m.content,
+    }))
     : [{ role: 'user' as const, content: req.prompt ?? '' }];
 
   return {

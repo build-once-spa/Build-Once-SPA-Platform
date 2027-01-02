@@ -50,6 +50,11 @@ export const WORKFLOW_SIGNATURES: readonly WorkflowSignature[] = [
     effortDays: 1.5,
     rationale: 'Reusable headless Chromium CDP screenshot, resize-matrix, and contrast audit recipe.',
     coveredBySkills: ['live-cdp-visual-qa', 'oss-docs-and-demos'],
-    keywords: [/\be2eVisual\b/i, /\brunChromeCdpSmoke\b/i, /\bchrome-?cdp\b/i, /\bvisual regression\b/i],
+    keywords: [
+      /\be2eVisual\b/i,
+      /\brunChromeCdpSmoke\b/i,
+      /\bchrome-?cdp\b/i,
+      /\bvisual regression\b/i,
+    ],
   },
 ];

@@ -64,7 +64,12 @@ describe('semanticReview evidenceSelector', () => {
       (err: unknown) => isSemanticReviewError(err) && err.code === 'INVALID_EVIDENCE_INPUT',
     );
     assert.throws(
-      () => selectDeterministicEvidence('HEAD', [{ path: 'src/bad.ts', loc: -1, churn: 0, exportedSymbols: 0 }]),
+      () => selectDeterministicEvidence('HEAD', [{
+        path: 'src/bad.ts',
+        loc: -1,
+        churn: 0,
+        exportedSymbols: 0,
+      }]),
       (err: unknown) => isSemanticReviewError(err) && err.code === 'INVALID_EVIDENCE_INPUT',
     );
   });

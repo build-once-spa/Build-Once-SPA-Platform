@@ -39,7 +39,11 @@ function makeMultiModuleRepo(extraDocBytes = 0): string {
   );
   fs.writeFileSync(
     path.join(dir, 'manifest.json'),
-    JSON.stringify({ schemaVersion: '1.0', version: 'v2.28', rules: [{ id: 'R1', rfc: 'RFC-007' }] }),
+    JSON.stringify({
+      schemaVersion: '1.0',
+      version: 'v2.28',
+      rules: [{ id: 'R1', rfc: 'RFC-007' }],
+    }),
   );
   fs.writeFileSync(
     path.join(dir, 'build-once-spa.config.json'),
@@ -80,12 +84,24 @@ describe('Focused context profiles (#65, RFC-007 §2)', () => {
     try {
       await dispatchAgenticCli(['context', 'sync'], opts);
 
-      const report = await dispatchAgenticCli(['context', 'check', '--report', '--profile', 'docs-only'], opts);
+      const report = await dispatchAgenticCli([
+        'context',
+        'check',
+        '--report',
+        '--profile',
+        'docs-only',
+      ], opts);
       assert.equal(report.ok, true);
       assert.match(report.rawText ?? '', /docs-only/);
       assert.match(report.rawText ?? '', /saved ~\d+ tok/);
 
-      const invalid = await dispatchAgenticCli(['context', 'check', '--report', '--profile', 'bogus'], opts);
+      const invalid = await dispatchAgenticCli([
+        'context',
+        'check',
+        '--report',
+        '--profile',
+        'bogus',
+      ], opts);
       assert.equal(invalid.ok, false);
       assert.equal(invalid.exitCode, 2);
     } finally {
@@ -96,7 +112,13 @@ describe('Focused context profiles (#65, RFC-007 §2)', () => {
     const hugeOpts = { cwd: hugeDir, serviceOverrides: { now: () => NOW } };
     try {
       await dispatchAgenticCli(['context', 'sync'], hugeOpts);
-      const overBudget = await dispatchAgenticCli(['context', 'check', '--report', '--profile', 'docs-only'], hugeOpts);
+      const overBudget = await dispatchAgenticCli([
+        'context',
+        'check',
+        '--report',
+        '--profile',
+        'docs-only',
+      ], hugeOpts);
       assert.equal(overBudget.ok, false);
       assert.equal(overBudget.exitCode, 1);
       assert.match(overBudget.rawText ?? '', /OVER BUDGET/);

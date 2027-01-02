@@ -6,7 +6,12 @@ describe('workspace workspaceGenerator', () => {
   it('should generate deterministic core and module markdown within default budgets', () => {
     const config = {
       name: 'Demo',
-      repos: [{ id: 'core', name: 'Core', path: 'packages/core', role: 'Core package' }],
+      repos: [{
+        id: 'core',
+        name: 'Core',
+        path: 'packages/core',
+        role: 'Core package',
+      }],
     };
     const res = generateWorkspaceContext(config);
     assert.equal(res.ok, true);

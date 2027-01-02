@@ -16,7 +16,11 @@ describe('usageAndInstallChecks', () => {
 
       const findings = checkInstallTargetDrift(dir, [
         { harness: 'codex', sourceDir: 'src-skills', targetDir: 'dst-skills' },
-        { harness: 'agy', sourceDir: 'src-skills', targetDir: path.join(dir, '.gemini/antigravity/settings.json') },
+        {
+          harness: 'agy',
+          sourceDir: 'src-skills',
+          targetDir: path.join(dir, '.gemini/antigravity/settings.json'),
+        },
       ], 'error');
 
       assert.equal(findings.length, 1);

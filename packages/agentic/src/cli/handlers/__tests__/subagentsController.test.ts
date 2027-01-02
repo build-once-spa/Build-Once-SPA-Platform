@@ -14,18 +14,46 @@ describe('cli/handlers/subagentsController (#138)', () => {
         cfgPath,
         JSON.stringify({
           subagents: {
-            verifier: { description: 'Runs unit tests and lint', taskClass: 'code-and-unit-test', skills: ['multi-repo-verify'] },
+            verifier: {
+              description: 'Runs unit tests and lint',
+              taskClass: 'code-and-unit-test',
+              skills: ['multi-repo-verify'],
+            },
           },
-          delegation: { maxDepth: 1, maxParallel: 2, adapters: ['agy', 'opencode', 'claude', 'codex', 'copilot'] },
+          delegation: {
+            maxDepth: 1,
+            maxParallel: 2,
+            adapters: [
+              'agy',
+              'opencode',
+              'claude',
+              'codex',
+              'copilot',
+            ],
+          },
         }),
         'utf8',
       );
 
-      const checkMissing = await dispatchAgenticCli(['subagents', 'check', '--root', tmp, '--config', cfgPath], { cwd: tmp });
+      const checkMissing = await dispatchAgenticCli([
+        'subagents',
+        'check',
+        '--root',
+        tmp,
+        '--config',
+        cfgPath,
+      ], { cwd: tmp });
       assert.equal(checkMissing.ok, false);
       assert.equal(checkMissing.exitCode, 1);
 
-      const syncRes = await dispatchAgenticCli(['subagents', 'sync', '--root', tmp, '--config', cfgPath], { cwd: tmp });
+      const syncRes = await dispatchAgenticCli([
+        'subagents',
+        'sync',
+        '--root',
+        tmp,
+        '--config',
+        cfgPath,
+      ], { cwd: tmp });
       assert.equal(syncRes.ok, true);
       assert.equal(fs.existsSync(path.join(tmp, '.agents/agents/verifier.md')), true);
       assert.equal(fs.existsSync(path.join(tmp, '.opencode/agents/verifier.md')), true);
@@ -33,7 +61,14 @@ describe('cli/handlers/subagentsController (#138)', () => {
       assert.equal(fs.existsSync(path.join(tmp, '.codex/agents/verifier.toml')), true);
       assert.equal(fs.existsSync(path.join(tmp, '.github/agents/verifier.agent.md')), true);
 
-      const checkClean = await dispatchAgenticCli(['subagents', 'check', '--root', tmp, '--config', cfgPath], { cwd: tmp });
+      const checkClean = await dispatchAgenticCli([
+        'subagents',
+        'check',
+        '--root',
+        tmp,
+        '--config',
+        cfgPath,
+      ], { cwd: tmp });
       assert.equal(checkClean.ok, true);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });

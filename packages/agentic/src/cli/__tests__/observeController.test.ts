@@ -11,7 +11,13 @@ describe('agentic cli observeController', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-obs-'));
     try {
       const services = { loadGovernanceConfig };
-      const usage = await handleAgenticObserve({ command: 'observe', args: ['bogus'], flags: {}, cwd: dir, services });
+      const usage = await handleAgenticObserve({
+        command: 'observe',
+        args: ['bogus'],
+        flags: {},
+        cwd: dir,
+        services,
+      });
       assert.equal(usage.statusCode, 400);
 
       const rec = await handleAgenticObserve({

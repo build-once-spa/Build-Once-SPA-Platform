@@ -17,7 +17,11 @@ describe('provenance/provenanceLedger', () => {
     assert.equal(parsedEquiv.entries.length, 1);
 
     const md = renderPromptCorrectionsTemplate([
-      { date: '2026-12-28', paraphrase: 'Always validate provenance schemas', status: 'covered -> provenance/types.ts' },
+      {
+        date: '2026-12-28',
+        paraphrase: 'Always validate provenance schemas',
+        status: 'covered -> provenance/types.ts',
+      },
     ]);
     const rows = validatePromptCorrectionsMarkdown(md);
     assert.equal(rows.length, 1);

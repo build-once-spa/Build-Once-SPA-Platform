@@ -27,7 +27,12 @@ const cleanRelTarget = (raw: string): string | null => {
 export const parseSkillFrontmatter = (content: string): ParsedSkillFrontmatter => {
   const match = FRONTMATTER_RE.exec(content);
   if (!match) {
-    return { valid: false, fields: {}, missingFields: ['frontmatter', 'name', 'description'], body: content };
+    return {
+      valid: false,
+      fields: {},
+      missingFields: ['frontmatter', 'name', 'description'],
+      body: content,
+    };
   }
 
   const fields: Record<string, string> = {};

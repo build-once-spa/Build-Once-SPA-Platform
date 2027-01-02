@@ -11,7 +11,15 @@ describe('semanticReview schema', () => {
     const res = validateReviewerResponse(
       {
         modelId: 'm1',
-        findings: [{ evidenceId: 'ev-1', path: 'a.ts', criterionId: 'c1', severity: 'bogus', summary: 's', recommendation: 'r', confidence: 2 }],
+        findings: [{
+          evidenceId: 'ev-1',
+          path: 'a.ts',
+          criterionId: 'c1',
+          severity: 'bogus',
+          summary: 's',
+          recommendation: 'r',
+          confidence: 2,
+        }],
       },
       new Set(['ev-1']),
       new Set(['c1']),

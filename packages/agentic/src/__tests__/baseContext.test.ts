@@ -91,7 +91,13 @@ describe('bundled base context pack', () => {
   it('should keep private markers, hand-typed pins, and duplicate anchors out of the pack', () => {
     const dir = resolveAgenticBaseContextDir();
     const manifest = readManifest(dir);
-    const privateMarkers = ['@bbcawodu', '/Users/', 'Build-Once SPA', 'ComputerScienceGuide', 'best-media-software-system-ever'];
+    const privateMarkers = [
+      '@bbcawodu',
+      '/Users/',
+      'Build-Once SPA',
+      'ComputerScienceGuide',
+      'best-media-software-system-ever',
+    ];
     const anchors = new Set<string>();
     const text = manifest.files.map((rel) => fs.readFileSync(path.join(dir, rel), 'utf8')).join('\n');
 

@@ -22,11 +22,17 @@ export const handleHandoffArtifactAction = (
     const template = renderHandoffArtifactTemplate(workLog);
     const templateResult = validateHandoffArtifacts(template);
     const raw = text(template);
+
     return {
       statusCode: HTTP_STATUS.OK,
       ok: true,
       ...(raw === undefined ? {} : { rawText: raw }),
-      body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Handoff artifact template', data: { template, ok: templateResult.ok } },
+      body: {
+        code: HTTP_STATUS.OK,
+        type: 'OK',
+        message: 'Handoff artifact template',
+        data: { template, ok: templateResult.ok },
+      },
     };
   }
 
@@ -35,12 +41,30 @@ export const handleHandoffArtifactAction = (
 
   const checkPath = path.resolve(rootDir, checkTarget);
   if (!fs.existsSync(checkPath)) {
-    return { statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message: `Handoff check file not found: ${checkTarget}` } };
+    return {
+      statusCode: HTTP_STATUS.BAD_REQUEST,
+      ok: false,
+      exitCode: 2,
+      body: {
+        code: HTTP_STATUS.BAD_REQUEST,
+        type: 'USAGE_ERROR',
+        message: `Handoff check file not found: ${checkTarget}`,
+      },
+    };
   }
 
   const requireRaw = getOptionalFlag(event.flags, 'require') ?? 'all';
   if (requireRaw !== 'all' && requireRaw !== 'merge-queue' && requireRaw !== 'provenance') {
-    return { statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message: '--require must be one of all|merge-queue|provenance' } };
+    return {
+      statusCode: HTTP_STATUS.BAD_REQUEST,
+      ok: false,
+      exitCode: 2,
+      body: {
+        code: HTTP_STATUS.BAD_REQUEST,
+        type: 'USAGE_ERROR',
+        message: '--require must be one of all|merge-queue|provenance',
+      },
+    };
   }
 
   const requireMode: HandoffArtifactRequirement = requireRaw;
@@ -59,13 +83,23 @@ export const handleHandoffArtifactAction = (
       ok: false,
       exitCode: 1,
       ...(raw === undefined ? {} : { rawText: raw }),
-      body: { code: HTTP_STATUS.UNPROCESSABLE_ENTITY, type: 'FINDINGS', message: 'Handoff artifact gate failed', data: { file: checkPath, ...result } },
+      body: {
+        code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
+        type: 'FINDINGS',
+        message: 'Handoff artifact gate failed',
+        data: { file: checkPath, ...result },
+      },
     };
   }
   return {
     statusCode: HTTP_STATUS.OK,
     ok: true,
     ...(raw === undefined ? {} : { rawText: raw }),
-    body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Handoff artifact gate passed', data: { file: checkPath, ...result } },
+    body: {
+      code: HTTP_STATUS.OK,
+      type: 'OK',
+      message: 'Handoff artifact gate passed',
+      data: { file: checkPath, ...result },
+    },
   };
 };

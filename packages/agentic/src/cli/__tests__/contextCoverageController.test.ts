@@ -26,7 +26,11 @@ describe('agentic cli contextCoverageController', () => {
 
       const res = handleContextCoverageCommand(
         dir,
-        { sourceDirs: ['docs'], sourceExtensions: ['.md'], archives: [{ name: 'arch', file: 'ARCHIVE.md' }] },
+        {
+          sourceDirs: ['docs'],
+          sourceExtensions: ['.md'],
+          archives: [{ name: 'arch', file: 'ARCHIVE.md' }],
+        },
         text,
       );
       assert.equal(res.statusCode, 200);

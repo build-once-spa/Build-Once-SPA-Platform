@@ -80,5 +80,13 @@ export const parseFindingItem = (
     return undefined;
   }
 
-  return { evidenceId, path: pathVal, criterionId, severity, summary, recommendation, confidence };
+  return {
+    evidenceId,
+    path: pathVal,
+    criterionId,
+    severity,
+    summary,
+    recommendation,
+    confidence,
+  };
 };

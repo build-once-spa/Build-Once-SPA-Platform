@@ -5,7 +5,11 @@ import { validateSubagentsConfig } from '#agentic/subagents/subagentConfig';
 
 describe('subagents/delegationGuards (#138 Slice 2)', () => {
   const validation = validateSubagentsConfig({
-    auditor: { description: 'Read-only auditor', taskClass: 'read-only-audit', parentAllowlist: ['coordinator'] },
+    auditor: {
+      description: 'Read-only auditor',
+      taskClass: 'read-only-audit',
+      parentAllowlist: ['coordinator'],
+    },
   });
   const spec = validation.subagents[0];
   assert.ok(spec);

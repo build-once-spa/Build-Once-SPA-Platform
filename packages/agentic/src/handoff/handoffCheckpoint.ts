@@ -118,7 +118,16 @@ export const runHandoffCheckpoint = (input: HandoffCheckpointInput): HandoffChec
     ...(input.summary === undefined ? {} : { summary: input.summary }),
   });
 
-  const base = { schemaVersion: '1.0' as const, dryRun, handoffPath, pdfPath, updatedAt, worktreeCount: worktrees.length, prCount: prs.length, markdown };
+  const base = {
+    schemaVersion: '1.0' as const,
+    dryRun,
+    handoffPath,
+    pdfPath,
+    updatedAt,
+    worktreeCount: worktrees.length,
+    prCount: prs.length,
+    markdown,
+  };
   if (dryRun) return { ...base, ok: true, pdfGenerated: false };
 
   fs.mkdirSync(path.dirname(handoffPath), { recursive: true });
@@ -127,7 +136,12 @@ export const runHandoffCheckpoint = (input: HandoffCheckpointInput): HandoffChec
 
   const renderer = input.pdfRenderer ?? createDefaultHandoffPdfRenderer(input.mdToPdfScript);
   const pdfOutcome = renderer(handoffPath, pdfPath);
-  if (!pdfOutcome.ok) return { ...base, ok: false, pdfGenerated: false, error: pdfOutcome.error ?? 'PDF generation failed.' };
+  if (!pdfOutcome.ok) return {
+    ...base,
+    ok: false,
+    pdfGenerated: false,
+    error: pdfOutcome.error ?? 'PDF generation failed.',
+  };
 
   return { ...base, ok: true, pdfGenerated: true };
 };

@@ -33,15 +33,35 @@ describe('composeRules', () => {
       rfcScoreRef: 'v2.49',
       sources: {
         core: '# Core\n',
-        modules: [{ name: 'mod', description: 'desc', body: '<!-- rule:ANCHOR-1 -->\n<!-- rule:ANCHOR-1B -->\nRule body 1\n<!-- rule:ANCHOR-2 -->\nRule body 2\n' }],
+        modules: [{
+          name: 'mod',
+          description: 'desc',
+          body: '<!-- rule:ANCHOR-1 -->\n<!-- rule:ANCHOR-1B -->\nRule body 1\n<!-- rule:ANCHOR-2 -->\nRule body 2\n',
+        }],
         environment: [],
         ruleRegistry: {
           path: 'rules.json',
           raw: JSON.stringify({
             schemaVersion: '1.0',
             rules: [
-              { id: 'GLOB-1', scope: 'global', tier: 'MUST', title: 'Global rule', cues: ['ALWAYS'], module: 'mod', anchor: 'ANCHOR-1' },
-              { id: 'WS-1', scope: 'workspace', tier: 'SHOULD', title: 'Workspace rule', cues: ['ALWAYS'], module: 'mod', anchor: 'ANCHOR-2' },
+              {
+                id: 'GLOB-1',
+                scope: 'global',
+                tier: 'MUST',
+                title: 'Global rule',
+                cues: ['ALWAYS'],
+                module: 'mod',
+                anchor: 'ANCHOR-1',
+              },
+              {
+                id: 'WS-1',
+                scope: 'workspace',
+                tier: 'SHOULD',
+                title: 'Workspace rule',
+                cues: ['ALWAYS'],
+                module: 'mod',
+                anchor: 'ANCHOR-2',
+              },
             ],
           }),
         },
@@ -89,10 +109,21 @@ describe('composeRules', () => {
 
     assert.equal(outcome.ok, true);
     if (!outcome.ok) return;
-    assert.deepEqual(outcome.expectedCounts, { registryRules: 2, rfcActiveRules: 1, rfcAliases: 1 });
+    assert.deepEqual(outcome.expectedCounts, {
+      registryRules: 2,
+      rfcActiveRules: 1,
+      rfcAliases: 1,
+    });
     const md = renderComposedMarkdown(
       resolved,
-      [{ record: { path: '.ai/core.md', bytes: 7, sha256: 'a'.repeat(64), kind: 'core' }, body: '# Core\n' }],
+      [{
+        record: {
+          path: '.ai/core.md',
+          bytes: 7,
+          sha256: 'a'.repeat(64),
+          kind: 'core',
+        }, body: '# Core\n'
+      }],
       outcome.entries,
       { sources: 1, ...outcome.expectedCounts, resolvedTotal: outcome.entries.length },
     );

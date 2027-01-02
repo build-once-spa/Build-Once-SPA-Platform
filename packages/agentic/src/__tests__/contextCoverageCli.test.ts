@@ -73,7 +73,12 @@ describe('agentic context check-coverage CLI', () => {
       assert.equal(json.rawText, undefined);
       assert.equal((json.body.data as { ok: boolean }).ok, true);
     } finally {
-      for (const dir of [clean, failing, missing, empty]) fs.rmSync(dir, { recursive: true, force: true });
+      for (const dir of [
+        clean,
+        failing,
+        missing,
+        empty,
+      ]) fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 });

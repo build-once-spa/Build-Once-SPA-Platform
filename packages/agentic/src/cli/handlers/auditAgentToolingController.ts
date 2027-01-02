@@ -15,7 +15,12 @@ const errRes = (statusCode: number, exitCode: number, type: string, message: str
   statusCode,
   ok: false,
   exitCode,
-  body: { code: statusCode, type, message, ...(data === undefined ? {} : { data }) },
+  body: {
+    code: statusCode,
+    type,
+    message,
+    ...(data === undefined ? {} : { data }),
+  },
 });
 
 const parseSeverityFlag = (raw?: string): AgentToolingSeverity | undefined => {
@@ -118,7 +123,12 @@ export const handleAgenticAuditTooling = async (event: AgenticCliEvent): Promise
       ok: true,
       exitCode: 0,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Agent tooling audit passed.', data: report },
+      body: {
+        code: HTTP_STATUS.OK,
+        type: 'OK',
+        message: 'Agent tooling audit passed.',
+        data: report,
+      },
     };
   } catch (err: unknown) {
     return errRes(HTTP_STATUS.BAD_REQUEST, 2, 'USAGE_ERROR', err instanceof Error ? err.message : String(err));

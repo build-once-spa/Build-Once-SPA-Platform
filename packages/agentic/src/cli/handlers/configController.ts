@@ -4,8 +4,20 @@ import { DEFAULT_HARNESS_CONFIG_REGISTRY } from '#agentic/harnessConfig/adapters
 import { ensureHighVerbosity } from '#agentic/harnessConfig/ensureVerbosity';
 import { isVerbosityLevel } from '#agentic/harnessConfig/jsonFileIo';
 import { loadHarnessSetting, mineHarnessSettings, setHarnessSetting } from '#agentic/harnessConfig/operations';
-import type { EnsureVerbosityResult, HarnessConfigActor, HarnessConfigOptions, MinedHarnessSetting } from '#agentic/harnessConfig/types';
-import { CLI_FILTER_SCOPES, CLI_RESPONSE_TYPES, createCliError, createCliOk, createCliUsageError, isCliFilterScope } from '../contextControllerHelpers.ts';
+import type {
+  EnsureVerbosityResult,
+  HarnessConfigActor,
+  HarnessConfigOptions,
+  MinedHarnessSetting,
+} from '#agentic/harnessConfig/types';
+import {
+  CLI_FILTER_SCOPES,
+  CLI_RESPONSE_TYPES,
+  createCliError,
+  createCliOk,
+  createCliUsageError,
+  isCliFilterScope,
+} from '../contextControllerHelpers.ts';
 import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
@@ -63,10 +75,19 @@ const harnessErrorResponse = (
 ): AgenticCliResponse | undefined => {
   if (res.status === 'protected-user-action-required') {
     const msg = `Protected settings for "${harnessId}" cannot be ${action} in agent mode. ${res.userHint ?? ''}`.trim();
-    return createCliError(CLI_RESPONSE_TYPES.PROTECTED_HARNESS_SETTINGS, msg, { statusCode: HTTP_STATUS.FORBIDDEN, exitCode: 3, ...(json ? {} : { rawText: msg }), data: res });
+    return createCliError(CLI_RESPONSE_TYPES.PROTECTED_HARNESS_SETTINGS, msg, {
+      statusCode: HTTP_STATUS.FORBIDDEN,
+      exitCode: 3,
+      ...(json ? {} : { rawText: msg }),
+      data: res,
+    });
   }
   if (res.status === 'invalid-json') {
-    return createCliError(CLI_RESPONSE_TYPES.INVALID_JSON, res.error ?? 'Invalid JSON config.', { statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY, exitCode: 1, data: res });
+    return createCliError(CLI_RESPONSE_TYPES.INVALID_JSON, res.error ?? 'Invalid JSON config.', {
+      statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
+      exitCode: 1,
+      data: res,
+    });
   }
   return undefined;
 };
@@ -113,7 +134,11 @@ export const handleAgenticConfig = async (event: AgenticCliEvent): Promise<Agent
           data: { actor, results },
         });
       }
-      return okResponse('Evaluated harness verbosity', { actor, target: targetRaw, results }, json, formatEnsure(results, compact));
+      return okResponse('Evaluated harness verbosity', {
+        actor,
+        target: targetRaw,
+        results,
+      }, json, formatEnsure(results, compact));
     }
 
     const harnessId = getFlag(event.flags, AGENTIC_CLI_FLAGS.HARNESS);

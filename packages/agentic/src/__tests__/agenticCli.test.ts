@@ -21,7 +21,11 @@ function makeTempRepo(): string {
   );
   fs.writeFileSync(
     path.join(dir, 'manifest.json'),
-    JSON.stringify({ schemaVersion: '1.0', version: 'v2.25', rules: [{ id: 'R1', rfc: 'RFC-001' }] }),
+    JSON.stringify({
+      schemaVersion: '1.0',
+      version: 'v2.25',
+      rules: [{ id: 'R1', rfc: 'RFC-001' }],
+    }),
   );
   fs.writeFileSync(
     path.join(dir, 'build-once-spa.config.json'),
@@ -78,7 +82,12 @@ describe('build-once-agentic CLI', () => {
       assert.equal(init.ok, true);
       assert.equal(fs.existsSync(path.join(dir, '.ai', 'core.md')), true);
 
-      const probe = { currentBranch: () => 'feat/test', headSha: () => 'abc1234', isDirty: () => false, listOpenPrs: () => [] };
+      const probe = {
+        currentBranch: () => 'feat/test',
+        headSha: () => 'abc1234',
+        isDirty: () => false,
+        listOpenPrs: () => [],
+      };
       const handoff = await dispatchAgenticCli(['context', 'handoff'], {
         cwd: dir,
         serviceOverrides: { now: () => NOW, handoffProbe: probe },
@@ -86,7 +95,12 @@ describe('build-once-agentic CLI', () => {
       assert.equal(handoff.ok, true);
       assert.match(fs.readFileSync(path.join(dir, '.ai', 'handoff.md'), 'utf8'), /feat\/test/);
 
-      const missingNotes = await dispatchAgenticCli(['context', 'handoff', '--notes', 'missing.md'], { cwd: dir });
+      const missingNotes = await dispatchAgenticCli([
+        'context',
+        'handoff',
+        '--notes',
+        'missing.md',
+      ], { cwd: dir });
       assert.equal(missingNotes.ok, false);
       assert.equal(missingNotes.exitCode, 2);
     } finally {

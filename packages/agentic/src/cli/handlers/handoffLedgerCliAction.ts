@@ -87,7 +87,12 @@ export const handleHandoffCheckAction = (event: AgenticCliEvent): AgenticCliResp
     ok: true,
     exitCode: 0,
     ...(rawText === undefined ? {} : { rawText }),
-    body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Handoff ledger check passed.', data: report },
+    body: {
+      code: HTTP_STATUS.OK,
+      type: 'OK',
+      message: 'Handoff ledger check passed.',
+      data: report,
+    },
   };
 };
 
@@ -127,7 +132,12 @@ export const handleHandoffCheckpointAction = (event: AgenticCliEvent): AgenticCl
       ok: false,
       exitCode: 1,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: HTTP_STATUS.UNPROCESSABLE_ENTITY, type: 'HANDOFF_CHECKPOINT_FAILED', message: result.error ?? 'Handoff checkpoint failed.', data: result },
+      body: {
+        code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
+        type: 'HANDOFF_CHECKPOINT_FAILED',
+        message: result.error ?? 'Handoff checkpoint failed.',
+        data: result,
+      },
     };
   }
 
@@ -136,6 +146,11 @@ export const handleHandoffCheckpointAction = (event: AgenticCliEvent): AgenticCl
     ok: true,
     exitCode: 0,
     ...(rawText === undefined ? {} : { rawText }),
-    body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Handoff checkpoint updated.', data: result },
+    body: {
+      code: HTTP_STATUS.OK,
+      type: 'OK',
+      message: 'Handoff checkpoint updated.',
+      data: result,
+    },
   };
 };

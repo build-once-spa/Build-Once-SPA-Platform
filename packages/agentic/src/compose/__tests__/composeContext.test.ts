@@ -16,7 +16,16 @@ describe('composeContext', () => {
       fs.mkdirSync(path.join(dir, '.ai', 'modules'), { recursive: true });
       fs.writeFileSync(path.join(dir, '.ai', 'core.md'), `# Core\nPath ref: ${sampleUserPath}\n`, 'utf8');
       fs.writeFileSync(path.join(dir, '.ai', 'modules', 'm1.md'), '---\ndescription: Mod 1\n---\n<!-- rule:RFC-001-A -->\nRule A text\n', 'utf8');
-      fs.writeFileSync(path.join(dir, 'build-once-spa.config.json'), JSON.stringify({ aiContext: { compose: { output: outFile, manifest: manFile, resolveRegistryRules: false, resolveRfcManifest: false } } }), 'utf8');
+      fs.writeFileSync(path.join(dir, 'build-once-spa.config.json'), JSON.stringify({
+        aiContext: {
+          compose: {
+            output: outFile,
+            manifest: manFile,
+            resolveRegistryRules: false,
+            resolveRfcManifest: false,
+          }
+        }
+      }), 'utf8');
 
       assert.equal(sanitizeWorkstationPaths(`x ${sampleUserPath}/a`), 'x ~/repo/a');
       const r1 = await composeContext({ rootDir: dir });

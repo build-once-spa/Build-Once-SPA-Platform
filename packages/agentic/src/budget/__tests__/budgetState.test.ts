@@ -24,7 +24,12 @@ describe('budget/budgetState (#422)', () => {
       const loaded = loadBudgetState(statePath);
       assert.equal(loaded.counters.toolCalls, 0);
 
-      const raised = raiseBudgetWindow(statePath, { extraCalls: 10, extraUsd: 2, extraTokens: 10000, reason: 'Phase 2' });
+      const raised = raiseBudgetWindow(statePath, {
+        extraCalls: 10,
+        extraUsd: 2,
+        extraTokens: 10000,
+        reason: 'Phase 2',
+      });
       assert.equal(raised.windowExtension.extraCalls, 10);
       assert.equal(raised.windowExtension.extraUsd, 2);
       assert.equal(raised.windowExtension.extraTokens, 10000);

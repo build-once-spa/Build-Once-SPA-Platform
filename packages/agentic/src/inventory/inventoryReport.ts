@@ -74,7 +74,12 @@ export const auditAgentTooling = (options: AuditAgentToolingOptions): AgentTooli
   const inventory = scanAgentToolingInventory(options.rootDir, options.config, now);
   const drift = runInventoryDriftChecks(inventory, options.config, now);
 
-  const countsByKind: Record<AgentToolingKind, number> = { skill: 0, tool: 0, task: 0, workflow: 0 };
+  const countsByKind: Record<AgentToolingKind, number> = {
+    skill: 0,
+    tool: 0,
+    task: 0,
+    workflow: 0,
+  };
   for (const record of inventory.records) countsByKind[record.kind] += 1;
 
   const ok = !(drift.severity === 'enforce' && drift.findings.some((f) => f.severity === 'error'));

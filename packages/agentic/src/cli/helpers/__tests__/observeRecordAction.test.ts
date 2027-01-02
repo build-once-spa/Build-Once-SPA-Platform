@@ -10,7 +10,12 @@ describe('agentic cli helpers observeRecordAction', () => {
     assert.throws(() => parseOptionalNonNegNumber({ usd: '-1' }, 'usd'), /Invalid --usd/);
 
     const bad = handleObserveRecordSubcommand(
-      { command: 'observe', flags: {}, cwd: process.cwd(), services: { loadGovernanceConfig } },
+      {
+        command: 'observe',
+        flags: {},
+        cwd: process.cwd(),
+        services: { loadGovernanceConfig },
+      },
       '.ai/telemetry/sessions.jsonl',
       false,
     );

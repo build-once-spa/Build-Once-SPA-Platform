@@ -54,12 +54,18 @@ export const parseTargetSpec = (raw: unknown): AgentTargetSpec | null => {
 
   const rolesRaw = m.get('supportedRoles');
   const supportedRoles = Array.isArray(rolesRaw)
-    ? rolesRaw.flatMap((r) => { const p = typeof r === 'string' ? parseRoleTier(r) : null; return p ? [p] : []; })
+    ? rolesRaw.flatMap((r) => {
+      const p = typeof r === 'string' ? parseRoleTier(r) : null;
+      return p ? [p] : [];
+    })
     : [];
 
   const dataRaw = m.get('safeDataClasses');
   const safeDataClasses = Array.isArray(dataRaw)
-    ? dataRaw.flatMap((d) => { const p = typeof d === 'string' ? parseDataClassification(d) : null; return p ? [p] : []; })
+    ? dataRaw.flatMap((d) => {
+      const p = typeof d === 'string' ? parseDataClassification(d) : null;
+      return p ? [p] : [];
+    })
     : [];
   const blockedRegions = parseStringList(m.get('blockedRegions'));
 

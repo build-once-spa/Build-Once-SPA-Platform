@@ -22,7 +22,15 @@ describe('agentic cli worklogCheckController (#282)', () => {
       assert.match(failRes.rawText ?? '', /INLINE_HEREDOC_IN_RUNNING/);
 
       const shortRes = await dispatchAgenticCli(
-        ['worklog-check', '--text', 'All checks passed.', '--mode', 'adaptive', '--require-checkpoint', '--json'],
+        [
+          'worklog-check',
+          '--text',
+          'All checks passed.',
+          '--mode',
+          'adaptive',
+          '--require-checkpoint',
+          '--json',
+        ],
         { cwd: dir },
       );
       assert.equal(shortRes.statusCode, 200);
@@ -41,7 +49,13 @@ describe('agentic cli worklogCheckController (#282)', () => {
       assert.equal(jsonlRes.statusCode, 200);
       assert.match(jsonlRes.rawText ?? '', /WORKLOG PASS mode=strict violations=0/);
 
-      const badMode = await dispatchAgenticCli(['worklog-check', '--text', 'hi', '--mode', 'bogus'], { cwd: dir });
+      const badMode = await dispatchAgenticCli([
+        'worklog-check',
+        '--text',
+        'hi',
+        '--mode',
+        'bogus',
+      ], { cwd: dir });
       assert.equal(badMode.statusCode, 400);
       assert.equal(badMode.exitCode, 2);
     } finally {

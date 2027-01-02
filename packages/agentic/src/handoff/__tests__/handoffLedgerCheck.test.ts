@@ -68,7 +68,13 @@ describe('#650 handoffLedgerCheck', () => {
       fs.writeFileSync(path.join(repoDir, 'README.md'), '# Repo\n', 'utf8');
       execFileSync('git', ['add', 'README.md'], { cwd: repoDir, stdio: 'ignore' });
       execFileSync('git', ['commit', '-m', 'init'], { cwd: repoDir, stdio: 'ignore' });
-      execFileSync('git', ['worktree', 'add', '-b', 'feat/unrecorded', wtDir], { cwd: repoDir, stdio: 'ignore' });
+      execFileSync('git', [
+        'worktree',
+        'add',
+        '-b',
+        'feat/unrecorded',
+        wtDir,
+      ], { cwd: repoDir, stdio: 'ignore' });
 
       const worktrees = createDefaultHandoffLedgerProbe().listWorktrees(repoDir);
       assert.equal(worktrees.length, 2);
@@ -86,13 +92,23 @@ describe('#650 handoffLedgerCheck', () => {
         latestMutationMs: () => Date.parse('2026-12-31T02:05:00.000Z'),
       };
 
-      const nonStrict = checkHandoffLedger({ rootDir: tmpBase, maxLagMinutes: 15, strict: false, probe });
+      const nonStrict = checkHandoffLedger({
+        rootDir: tmpBase,
+        maxLagMinutes: 15,
+        strict: false,
+        probe,
+      });
       assert.equal(nonStrict.ok, true);
       assert.equal(nonStrict.unrecordedWorktrees.length, 1);
       assert.equal(nonStrict.findings[0]?.code, 'HANDOFF_UNRECORDED_WORKTREE');
       assert.equal(nonStrict.findings[0]?.severity, 'warn');
 
-      const strictRes = checkHandoffLedger({ rootDir: tmpBase, maxLagMinutes: 15, strict: true, probe });
+      const strictRes = checkHandoffLedger({
+        rootDir: tmpBase,
+        maxLagMinutes: 15,
+        strict: true,
+        probe,
+      });
       assert.equal(strictRes.ok, false);
       assert.equal(strictRes.exitCode, 1);
       assert.equal(strictRes.findings[0]?.severity, 'error');
@@ -158,7 +174,13 @@ describe('#650 handoffLedgerCheck', () => {
       fs.writeFileSync(path.join(repoDir, 'README.md'), '# Repo\n', 'utf8');
       execFileSync('git', ['add', 'README.md'], { cwd: repoDir, stdio: 'ignore' });
       execFileSync('git', ['commit', '-m', 'init'], { cwd: repoDir, stdio: 'ignore' });
-      execFileSync('git', ['worktree', 'add', '-b', 'feat/linked', wtDir], { cwd: repoDir, stdio: 'ignore' });
+      execFileSync('git', [
+        'worktree',
+        'add',
+        '-b',
+        'feat/linked',
+        wtDir,
+      ], { cwd: repoDir, stdio: 'ignore' });
 
       const checkpointRes = runHandoffCheckpoint({
         rootDir: tmpBase,

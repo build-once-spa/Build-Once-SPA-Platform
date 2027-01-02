@@ -10,7 +10,12 @@ describe('agentic cli handoffArtifactAction', () => {
   it('renders valid handoff artifact template and checks artifact files', async () => {
     const text = (v: string) => v;
     const tplRes = handleHandoffArtifactAction(
-      { command: 'context', flags: { template: true }, cwd: process.cwd(), services: { loadGovernanceConfig } },
+      {
+        command: 'context',
+        flags: { template: true },
+        cwd: process.cwd(),
+        services: { loadGovernanceConfig },
+      },
       process.cwd(),
       text,
     );
@@ -19,7 +24,12 @@ describe('agentic cli handoffArtifactAction', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-ha-'));
     try {
       const missing = handleHandoffArtifactAction(
-        { command: 'context', flags: { check: 'missing.md' }, cwd: dir, services: { loadGovernanceConfig } },
+        {
+          command: 'context',
+          flags: { check: 'missing.md' },
+          cwd: dir,
+          services: { loadGovernanceConfig },
+        },
         dir,
         text,
       );
@@ -27,7 +37,12 @@ describe('agentic cli handoffArtifactAction', () => {
 
       fs.writeFileSync(path.join(dir, 'empty.md'), '# Empty\n');
       const fail = handleHandoffArtifactAction(
-        { command: 'context', flags: { check: 'empty.md', require: 'merge-queue' }, cwd: dir, services: { loadGovernanceConfig } },
+        {
+          command: 'context',
+          flags: { check: 'empty.md', require: 'merge-queue' },
+          cwd: dir,
+          services: { loadGovernanceConfig },
+        },
         dir,
         text,
       );

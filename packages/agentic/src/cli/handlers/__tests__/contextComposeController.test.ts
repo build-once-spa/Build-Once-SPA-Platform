@@ -11,7 +11,13 @@ describe('contextComposeController', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'compose-ctrl-'));
     try {
       const badFlag = await handleContextComposeCommand(
-        { command: 'context', args: ['compose'], flags: { out: true }, cwd: dir, services: createAgenticServices() },
+        {
+          command: 'context',
+          args: ['compose'],
+          flags: { out: true },
+          cwd: dir,
+          services: createAgenticServices(),
+        },
         dir,
       );
       assert.equal(badFlag.ok, false);
@@ -22,7 +28,13 @@ describe('contextComposeController', () => {
       fs.writeFileSync(path.join(dir, 'build-once-spa.config.json'), JSON.stringify({ aiContext: { compose: { resolveRegistryRules: false, resolveRfcManifest: false } } }), 'utf8');
 
       const dry = await handleContextComposeCommand(
-        { command: 'context', args: ['compose'], flags: { 'dry-run': true, compact: true }, cwd: dir, services: createAgenticServices() },
+        {
+          command: 'context',
+          args: ['compose'],
+          flags: { 'dry-run': true, compact: true },
+          cwd: dir,
+          services: createAgenticServices(),
+        },
         dir,
       );
       assert.equal(dry.ok, true, dry.body.message);

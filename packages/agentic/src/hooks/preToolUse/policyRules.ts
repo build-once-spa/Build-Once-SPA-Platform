@@ -33,8 +33,18 @@ const ZONE1_PATTERNS: readonly { readonly pattern: RegExp; readonly action: stri
   { pattern: /\b(?:node\s+scripts\/install\.ts|npm\s+run\s+install:local)\b(?![^\n]*--dry-run)/i, action: 'installing local hooks/adapters' },
 ];
 
-const deny = (ruleId: string, code: string, reason: string): PreToolUseRuleOutcome => ({ decision: 'deny', code, reason, ruleId });
-const warn = (ruleId: string, code: string, reason: string): PreToolUseRuleOutcome => ({ decision: 'warn', code, reason, ruleId });
+const deny = (ruleId: string, code: string, reason: string): PreToolUseRuleOutcome => ({
+  decision: 'deny',
+  code,
+  reason,
+  ruleId,
+});
+const warn = (ruleId: string, code: string, reason: string): PreToolUseRuleOutcome => ({
+  decision: 'warn',
+  code,
+  reason,
+  ruleId,
+});
 
 /** Denies `--no-verify`, unverified VCS pushes, and flags raw forge PR/MR creation without pre-submit validation. */
 export const prepushAndPrGateRule: PreToolUseRule = {
@@ -70,7 +80,12 @@ export const zone1ApprovalGateRule: PreToolUseRule = {
   id: 'zone1-approval-gate',
   description: 'Blocks Zone 1 external mutations (merges, publishes, releases, protected pushes) at the approval boundary.',
   evaluate: (request: PreToolUseRequest): PreToolUseRuleOutcome | null => {
-    if (request.event.kind === 'remote_vcs' && ['merge_pr', 'push_protected', 'release_create', 'repo_mutate'].includes(request.event.action)) {
+    if (request.event.kind === 'remote_vcs' && [
+      'merge_pr',
+      'push_protected',
+      'release_create',
+      'repo_mutate',
+    ].includes(request.event.action)) {
       return deny('zone1-approval-gate', 'ZONE1_APPROVAL_REQUIRED', `Zone 1 action blocked (${request.event.action}). Requires explicit user approval.`);
     }
 

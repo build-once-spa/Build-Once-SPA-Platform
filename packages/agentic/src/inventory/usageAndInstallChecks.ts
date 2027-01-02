@@ -107,7 +107,14 @@ export const consumeObserveLedgerUsage = (
   ];
 
   return {
-    usage: { status: 'available', ledgerPath: resolvedLedger, sessionCount: sessions.length, toolUsageCounts: counts, repeatedTools, unusedSkills },
+    usage: {
+      status: 'available',
+      ledgerPath: resolvedLedger,
+      sessionCount: sessions.length,
+      toolUsageCounts: counts,
+      repeatedTools,
+      unusedSkills,
+    },
     findings,
   };
 };

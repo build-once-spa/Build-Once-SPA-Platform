@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
-import { buildHandoff, loadContextSources, resolveRfcPin, writeHandoff } from '@build-once-spa/governance/context';
+import {
+  buildHandoff,
+  loadContextSources,
+  resolveRfcPin,
+  writeHandoff,
+} from '@build-once-spa/governance/context';
 import { buildMultiToolHandoff } from '../handoff/multiToolHandoff.ts';
 import { HANDOFF_TOOL_ALIASES, isHandoffToolAlias } from '../handoff/toolSpecs.ts';
 import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/constants.ts';
@@ -19,7 +24,16 @@ const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
 };
 
 const usageErr = (message: string): AgenticCliResponse => {
-  return { statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message } };
+  return {
+    statusCode: HTTP_STATUS.BAD_REQUEST,
+    ok: false,
+    exitCode: 2,
+    body: {
+      code: HTTP_STATUS.BAD_REQUEST,
+      type: 'USAGE_ERROR',
+      message,
+    },
+  };
 };
 
 /** Handles `build-once-agentic handoff <check|checkpoint|--to ...>` (`#60`, `#650`, `RFC-006`). */
@@ -109,7 +123,12 @@ export const handleAgenticHandoff = async (event: AgenticCliEvent): Promise<Agen
       ok: false,
       exitCode: 1,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: HTTP_STATUS.FORBIDDEN, type: packet.errorCode, message: packet.message, data: packet },
+      body: {
+        code: HTTP_STATUS.FORBIDDEN,
+        type: packet.errorCode,
+        message: packet.message,
+        data: packet,
+      },
     };
   }
 
@@ -130,6 +149,11 @@ export const handleAgenticHandoff = async (event: AgenticCliEvent): Promise<Agen
     statusCode: HTTP_STATUS.OK,
     ok: true,
     ...(rawText === undefined ? {} : { rawText }),
-    body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Multi-tool handoff prepared', data: { ...packet, dryRun } },
+    body: {
+      code: HTTP_STATUS.OK,
+      type: 'OK',
+      message: 'Multi-tool handoff prepared',
+      data: { ...packet, dryRun },
+    },
   };
 };

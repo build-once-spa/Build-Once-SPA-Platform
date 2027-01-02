@@ -16,7 +16,12 @@ const SAMPLE_SOURCES: ContextSources = {
 const SAMPLE_TOOLS: readonly McpToolDescriptor[] = [
   { name: 'read_file', capability: 'file-read', mutating: false },
   { name: 'write_file', capability: 'source-write', mutating: true },
-  { name: 'merge_pr', capability: 'zone-1-canonical-mutation', mutating: true, zone1Canonical: true },
+  {
+    name: 'merge_pr',
+    capability: 'zone-1-canonical-mutation',
+    mutating: true,
+    zone1Canonical: true,
+  },
 ];
 
 describe('profileScoping', () => {

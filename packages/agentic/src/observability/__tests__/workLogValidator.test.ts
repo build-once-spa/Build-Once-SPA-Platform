@@ -150,7 +150,11 @@ describe('agentic observability workLogValidator (#282 regressions)', () => {
   it('supports mode: adaptive to exempt short single-turn responses and native checklists while enforcing multi-step checkpoints', () => {
     const shortReply = 'All unit tests pass (12/12).';
     assert.equal(validateVisibleWorkLog(shortReply, { mode: 'strict', requireCheckpoint: true }).ok, false);
-    assert.equal(validateVisibleWorkLog(shortReply, { mode: 'adaptive', requireCheckpoint: true, requireRunningPrelude: true }).ok, true);
+    assert.equal(validateVisibleWorkLog(shortReply, {
+      mode: 'adaptive',
+      requireCheckpoint: true,
+      requireRunningPrelude: true,
+    }).ok, true);
 
     const nativeChecklist = [
       'Progress checklist:',

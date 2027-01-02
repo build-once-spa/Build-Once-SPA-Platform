@@ -13,7 +13,12 @@ export const checkpointGateRule: PreToolUseRule = {
       toolCalls: request.toolCalls ?? [request.event.toolName],
     });
     return result.decision === 'deny'
-      ? { decision: 'deny', code: result.code, reason: result.reason, ruleId: 'checkpoint-gate' }
+      ? {
+        decision: 'deny',
+        code: result.code,
+        reason: result.reason,
+        ruleId: 'checkpoint-gate',
+      }
       : null;
   },
 };

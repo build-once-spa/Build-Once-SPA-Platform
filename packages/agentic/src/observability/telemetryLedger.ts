@@ -68,7 +68,12 @@ export const readSessionTelemetryLedger = (ledgerPath: string): readonly Session
 export const summarizeSessionTelemetry = (
   records: readonly SessionTelemetryRecord[],
 ): SessionTelemetrySummary => {
-  const byCostClass: Record<TelemetryCostClass, number> = { C0: 0, C1: 0, C2: 0, C3: 0 };
+  const byCostClass: Record<TelemetryCostClass, number> = {
+    C0: 0,
+    C1: 0,
+    C2: 0,
+    C3: 0,
+  };
   let totalFilesTouched = 0;
   let totalCommandsRun = 0;
   let totalHandbacks = 0;

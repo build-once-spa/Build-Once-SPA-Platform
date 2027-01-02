@@ -13,11 +13,26 @@ describe('agentic cli metricsController', () => {
       fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'ag-mc-demo', type: 'module' }));
       fs.writeFileSync(path.join(dir, 'src', 'index.ts'), 'export const ok = () => true;\n');
 
-      const cap = await dispatchAgenticCli(['metrics', 'capture', '--root', dir, '--json', 'snap.json'], { cwd: dir });
+      const cap = await dispatchAgenticCli([
+        'metrics',
+        'capture',
+        '--root',
+        dir,
+        '--json',
+        'snap.json',
+      ], { cwd: dir });
       assert.equal(cap.ok, true);
       assert.equal(fs.existsSync(path.join(dir, 'snap.json')), true);
 
-      const diff = await dispatchAgenticCli(['metrics', 'diff', '--before', 'snap.json', '--after', 'snap.json', '--json'], { cwd: dir });
+      const diff = await dispatchAgenticCli([
+        'metrics',
+        'diff',
+        '--before',
+        'snap.json',
+        '--after',
+        'snap.json',
+        '--json',
+      ], { cwd: dir });
       assert.equal(diff.ok, true);
       assert.equal(diff.rawText, undefined);
     } finally {

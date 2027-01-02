@@ -22,7 +22,11 @@ describe('preToolUse guardRules', () => {
 
   it('enforces protectedPathRule on file_write events', () => {
     const denied = protectedPathRule.evaluate({
-      event: { kind: 'file_write', toolName: 'write_file', targetPath: '/Users/dev/.gemini/antigravity-cli/settings.json' },
+      event: {
+        kind: 'file_write',
+        toolName: 'write_file',
+        targetPath: '/Users/dev/.gemini/antigravity-cli/settings.json',
+      },
     });
     assert.equal(denied?.decision, 'deny');
     assert.equal(denied?.code, 'PROTECTED_PATH_FORBIDDEN');

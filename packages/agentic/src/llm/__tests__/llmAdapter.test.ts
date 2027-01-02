@@ -56,7 +56,12 @@ describe('llmAdapter', () => {
     assert.deepEqual(r1.toolCalls[0]?.arguments, { path: 'a.ts' });
 
     const anthropic = createLlmAdapter(
-      { baseUrl: 'http://127.0.0.1:4000', apiStyle: 'anthropic-messages', authMode: 'api-key', apiKey: 'local-key' },
+      {
+        baseUrl: 'http://127.0.0.1:4000',
+        apiStyle: 'anthropic-messages',
+        authMode: 'api-key',
+        apiKey: 'local-key',
+      },
       {
         fetch: async (_url, init) => {
           const headers = init.headers as Record<string, string>;
@@ -64,7 +69,12 @@ describe('llmAdapter', () => {
           return new Response(
             JSON.stringify({
               model: 'local-claude-compat',
-              content: [{ type: 'tool_use', id: 'tu1', name: 'search_code', input: { query: 'foo' } }],
+              content: [{
+                type: 'tool_use',
+                id: 'tu1',
+                name: 'search_code',
+                input: { query: 'foo' },
+              }],
             }),
             { status: 200 },
           );

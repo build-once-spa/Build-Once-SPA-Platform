@@ -19,7 +19,12 @@ const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
 };
 
 const errRes = (statusCode: number, exitCode: number, type: string, message: string): AgenticCliResponse => {
-  return { statusCode, ok: false, exitCode, body: { code: statusCode, type, message } };
+  return {
+    statusCode,
+    ok: false,
+    exitCode,
+    body: { code: statusCode, type, message },
+  };
 };
 
 /** Handles `build-once-agentic observe <record|summary|pr-summary> [flags]`. */
@@ -56,12 +61,26 @@ export const handleAgenticObserve = async (event: AgenticCliEvent): Promise<Agen
       const baseLine = compact
         ? `OBSERVE sessions=${summary.sessionCount} usd=$${summary.totalEstimatedUsd.toFixed(4)} files=${summary.totalFilesTouched} handbacks=${summary.totalHandbacks}${advLine}`
         : [
-            `Sessions: ${summary.sessionCount} · USD: $${summary.totalEstimatedUsd.toFixed(4)} · Files: ${summary.totalFilesTouched} · Handbacks: ${summary.totalHandbacks}`,
-            ...advisories.map((a) => `ADVISORY [${a.code}]: ${a.evidence} ${a.recommendation}`),
-          ].join('\n');
+          `Sessions: ${summary.sessionCount} · USD: $${summary.totalEstimatedUsd.toFixed(4)} · Files: ${summary.totalFilesTouched} · Handbacks: ${summary.totalHandbacks}`,
+          ...advisories.map((a) => `ADVISORY [${a.code}]: ${a.evidence} ${a.recommendation}`),
+        ].join('\n');
       const rawText = json ? undefined : baseLine;
 
-      return { statusCode: HTTP_STATUS.OK, ok: true, ...(rawText === undefined ? {} : { rawText }), body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Telemetry summary', data: { ledgerPath, summary, advisories } } };
+      return {
+        statusCode: HTTP_STATUS.OK,
+        ok: true,
+        ...(rawText === undefined ? {} : { rawText }),
+        body: {
+          code: HTTP_STATUS.OK,
+          type: 'OK',
+          message: 'Telemetry summary',
+          data: {
+            ledgerPath,
+            summary,
+            advisories,
+          },
+        },
+      };
     }
 
     const sessionId = getFlag(event.flags, 'session-id');
@@ -72,7 +91,17 @@ export const handleAgenticObserve = async (event: AgenticCliEvent): Promise<Agen
     }
 
     const markdown = renderSessionPrSummary(selected);
-    return { statusCode: HTTP_STATUS.OK, ok: true, ...(json ? {} : { rawText: markdown }), body: { code: HTTP_STATUS.OK, type: 'OK', message: 'PR summary rendered', data: { markdown, sessions: selected } } };
+    return {
+      statusCode: HTTP_STATUS.OK,
+      ok: true,
+      ...(json ? {} : { rawText: markdown }),
+      body: {
+        code: HTTP_STATUS.OK,
+        type: 'OK',
+        message: 'PR summary rendered',
+        data: { markdown, sessions: selected },
+      },
+    };
   } catch (err: unknown) {
     if (err instanceof TelemetryValidationError) return errRes(HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, err.code, err.message);
     return errRes(HTTP_STATUS.BAD_REQUEST, 2, 'USAGE_ERROR', err instanceof Error ? err.message : String(err));

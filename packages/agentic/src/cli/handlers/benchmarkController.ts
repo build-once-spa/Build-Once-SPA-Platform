@@ -132,7 +132,11 @@ export const handleAgenticBenchmark = async (event: AgenticCliEvent): Promise<Ag
       statusCode: HTTP_STATUS.BAD_REQUEST,
       ok: false,
       exitCode: 2,
-      body: { code: HTTP_STATUS.BAD_REQUEST, type: 'BENCHMARK_ERROR', message: err instanceof Error ? err.message : String(err) },
+      body: {
+        code: HTTP_STATUS.BAD_REQUEST,
+        type: 'BENCHMARK_ERROR',
+        message: err instanceof Error ? err.message : String(err),
+      },
     };
   }
 };

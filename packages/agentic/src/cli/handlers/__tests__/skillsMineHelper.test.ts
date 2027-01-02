@@ -26,7 +26,12 @@ describe('cli/handlers/skillsMineHelper', () => {
       const mdRes = handleSkillsMineSubcommand({
         command: 'skills',
         args: ['mine'],
-        flags: { 'agy-dir': agyDir, 'min-occurrences': '2', format: 'markdown', out: outMd },
+        flags: {
+          'agy-dir': agyDir,
+          'min-occurrences': '2',
+          format: 'markdown',
+          out: outMd,
+        },
         cwd: tmp,
         services,
       });

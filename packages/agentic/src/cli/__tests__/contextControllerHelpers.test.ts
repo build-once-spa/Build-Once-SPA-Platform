@@ -29,7 +29,12 @@ describe('agentic cli contextControllerHelpers', () => {
     assert.equal(err.exitCode, 2);
 
     assert.equal(formatContextFindings([]), 'context check: 0 findings, 0 drift.');
-    assert.match(formatContextFindings([{ severity: 'error', code: 'DRIFT', path: 'AGENTS.md', message: 'stale' }]), /ERROR DRIFT AGENTS\.md: stale/);
+    assert.match(formatContextFindings([{
+      severity: 'error',
+      code: 'DRIFT',
+      path: 'AGENTS.md',
+      message: 'stale',
+    }]), /ERROR DRIFT AGENTS\.md: stale/);
   });
 
   it('exposes frozen CLI response/filter enums, runtime guards, and envelope builders', () => {
@@ -47,7 +52,12 @@ describe('agentic cli contextControllerHelpers', () => {
       ok: true,
       exitCode: 0,
       rawText: 'ok',
-      body: { code: 200, type: 'OK', message: 'Passed', data: { items: [1] } },
+      body: {
+        code: 200,
+        type: 'OK',
+        message: 'Passed',
+        data: { items: [1] },
+      },
     });
 
     const usage = createCliUsageError('Missing flag');
@@ -58,12 +68,21 @@ describe('agentic cli contextControllerHelpers', () => {
       body: { code: 400, type: 'USAGE_ERROR', message: 'Missing flag' },
     });
 
-    const customErr = createCliError(CLI_RESPONSE_TYPES.EVAL_FAILED, 'Failed', { statusCode: 422, exitCode: 1, data: { n: 2 } });
+    const customErr = createCliError(CLI_RESPONSE_TYPES.EVAL_FAILED, 'Failed', {
+      statusCode: 422,
+      exitCode: 1,
+      data: { n: 2 },
+    });
     assert.deepEqual(customErr, {
       statusCode: 422,
       ok: false,
       exitCode: 1,
-      body: { code: 422, type: 'EVAL_FAILED', message: 'Failed', data: { n: 2 } },
+      body: {
+        code: 422,
+        type: 'EVAL_FAILED',
+        message: 'Failed',
+        data: { n: 2 },
+      },
     });
   });
 });

@@ -76,14 +76,22 @@ export const validateRenderedTemplate = (
     findings.push({ code: 'workstation-path', severity: 'error', message: finding.message });
   }
   if (/\/home\/[A-Za-z0-9._-]+/.test(markdown)) {
-    findings.push({ code: 'workstation-path', severity: 'error', message: `Contains a local Linux workstation path in ${options.label}.` });
+    findings.push({
+      code: 'workstation-path',
+      severity: 'error',
+      message: `Contains a local Linux workstation path in ${options.label}.`,
+    });
   }
 
   for (const finding of scanSecrets(options.label, markdown)) {
     findings.push({ code: 'unsafe-secret', severity: 'error', message: finding.message });
   }
   if (EXTRA_SECRET_RE.test(markdown)) {
-    findings.push({ code: 'unsafe-secret', severity: 'error', message: `Contains a secret-like token pattern in ${options.label}.` });
+    findings.push({
+      code: 'unsafe-secret',
+      severity: 'error',
+      message: `Contains a secret-like token pattern in ${options.label}.`,
+    });
   }
 
   const bytes = Buffer.byteLength(markdown, 'utf8');
@@ -117,5 +125,10 @@ export const checkTemplateDrift = (
     });
   }
 
-  return { ok: deterministic && !drifted && first.ok, drifted, deterministic, findings };
+  return {
+    ok: deterministic && !drifted && first.ok,
+    drifted,
+    deterministic,
+    findings,
+  };
 };

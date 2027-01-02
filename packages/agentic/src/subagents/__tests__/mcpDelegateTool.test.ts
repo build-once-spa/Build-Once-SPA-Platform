@@ -28,7 +28,12 @@ describe('subagents/mcpDelegateTool (#138 Slice 2)', () => {
       method: 'tools/call',
       params: {
         name: 'delegate_task',
-        arguments: { subagentId: 'verifier', objective: 'Run tests', harness: 'opencode', dryRun: true },
+        arguments: {
+          subagentId: 'verifier',
+          objective: 'Run tests',
+          harness: 'opencode',
+          dryRun: true,
+        },
       },
     });
     const dryResult = dryCall.result as { readonly ok: boolean; readonly dryRun: boolean };
@@ -41,7 +46,12 @@ describe('subagents/mcpDelegateTool (#138 Slice 2)', () => {
       method: 'tools/call',
       params: {
         name: 'delegate_task',
-        arguments: { subagentId: 'verifier', objective: 'Run tests', depth: 2, dryRun: true },
+        arguments: {
+          subagentId: 'verifier',
+          objective: 'Run tests',
+          depth: 2,
+          dryRun: true,
+        },
       },
     });
     const deniedResult = deniedDepth.result as { readonly ok: boolean; readonly code: string };

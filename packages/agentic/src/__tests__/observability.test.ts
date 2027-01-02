@@ -129,7 +129,12 @@ describe('Structured session observability (#64, RFC-007 Chapter 02 §4)', () =>
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-obs-cli-'));
     const ledger = path.join(dir, 'sessions.jsonl');
     try {
-      const emptyPr = await dispatchAgenticCli(['observe', 'pr-summary', '--ledger', ledger], { cwd: dir });
+      const emptyPr = await dispatchAgenticCli([
+        'observe',
+        'pr-summary',
+        '--ledger',
+        ledger,
+      ], { cwd: dir });
       assert.equal(emptyPr.ok, false);
       assert.equal(emptyPr.exitCode, 1);
 
@@ -157,11 +162,21 @@ describe('Structured session observability (#64, RFC-007 Chapter 02 §4)', () =>
       );
       assert.equal(rec.ok, true);
 
-      const sum = await dispatchAgenticCli(['observe', 'summary', '--ledger', ledger], { cwd: dir });
+      const sum = await dispatchAgenticCli([
+        'observe',
+        'summary',
+        '--ledger',
+        ledger,
+      ], { cwd: dir });
       assert.equal(sum.ok, true);
       assert.match(sum.rawText ?? '', /Sessions: 1/);
 
-      const pr = await dispatchAgenticCli(['observe', 'pr-summary', '--ledger', ledger], { cwd: dir });
+      const pr = await dispatchAgenticCli([
+        'observe',
+        'pr-summary',
+        '--ledger',
+        ledger,
+      ], { cwd: dir });
       assert.equal(pr.ok, true);
       assert.match(pr.rawText ?? '', /Agent Session Telemetry/);
       assert.match(pr.rawText ?? '', /2500 tok \(measured\)/);

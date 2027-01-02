@@ -13,9 +13,22 @@ import type {
 
 export { DEFAULT_TOOL_FLOOR_PROFILES };
 
-const ZONE_1_GLOBS: readonly string[] = ['*merge_pr*', '*publish_package*', '*push_main*', '*force_push*', '*delete_repo*', '*delete_ruleset*'];
+const ZONE_1_GLOBS: readonly string[] = [
+  '*merge_pr*',
+  '*publish_package*',
+  '*push_main*',
+  '*force_push*',
+  '*delete_repo*',
+  '*delete_ruleset*',
+];
 const KILL_SWITCH_CAPABILITIES: readonly ToolCapability[] = ['zone-2-pr-and-ticket', 'origin-rollback', 'cloud-prod-deploy'];
-const KILL_SWITCH_GLOBS: readonly string[] = ['*push*', '*pr_create*', '*rollback*', '*ticket_write*', '*gist*'];
+const KILL_SWITCH_GLOBS: readonly string[] = [
+  '*push*',
+  '*pr_create*',
+  '*rollback*',
+  '*ticket_write*',
+  '*gist*',
+];
 
 const matchesAnyGlob = (name: string, globs: readonly string[]): boolean => {
   const lower = name.toLowerCase();
@@ -102,5 +115,11 @@ export const filterMcpToolsForTaskClass = (
     }
   }
 
-  return { taskClass, killSwitchActive, exposedTools, blockedTools, parkedSkillPacks: profile.parkedSkillPacks };
+  return {
+    taskClass,
+    killSwitchActive,
+    exposedTools,
+    blockedTools,
+    parkedSkillPacks: profile.parkedSkillPacks,
+  };
 };

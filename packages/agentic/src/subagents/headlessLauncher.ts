@@ -1,7 +1,12 @@
 import { execFile } from 'node:child_process';
 import { resolveHarnessToolsForTaskClass } from './toolMapping.ts';
 import type { ResolvedSubagentSpec, SubagentHarnessId } from './types/config.ts';
-import type { DelegationEnvelope, HeadlessExecutionResult, HeadlessLaunchCommand, HeadlessLauncherExecutor } from './types/delegation.ts';
+import type {
+  DelegationEnvelope,
+  HeadlessExecutionResult,
+  HeadlessLaunchCommand,
+  HeadlessLauncherExecutor,
+} from './types/delegation.ts';
 
 /** Builds the deterministic prompt delivered to a headless child subagent. */
 export const buildDelegationPrompt = (spec: ResolvedSubagentSpec, envelope: DelegationEnvelope): string => {
@@ -45,7 +50,14 @@ export const buildHeadlessLaunchCommand = (input: {
     return {
       harness: 'claude',
       bin: 'claude',
-      args: ['-p', prompt, '--agent', input.spec.id, '--allowedTools', tools.join(',')],
+      args: [
+        '-p',
+        prompt,
+        '--agent',
+        input.spec.id,
+        '--allowedTools',
+        tools.join(','),
+      ],
       prompt,
       cwd: input.cwd,
     };

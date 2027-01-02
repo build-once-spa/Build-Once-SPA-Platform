@@ -35,7 +35,15 @@ describe('build-once-agentic watch-checks', () => {
     });
 
     const res = await dispatchAgenticCli(
-      ['watch-checks', '--repo', 'org/repo', '--pr', '42', '--fail-fast', '--json'],
+      [
+        'watch-checks',
+        '--repo',
+        'org/repo',
+        '--pr',
+        '42',
+        '--fail-fast',
+        '--json',
+      ],
       { serviceOverrides: { ghRunner: runner } },
     );
 
@@ -72,7 +80,15 @@ describe('build-once-agentic watch-checks', () => {
     });
 
     const res = await dispatchAgenticCli(
-      ['watch-checks', '--repo', 'org/repo', '--pr', '42', '--fail-fast', '--compact'],
+      [
+        'watch-checks',
+        '--repo',
+        'org/repo',
+        '--pr',
+        '42',
+        '--fail-fast',
+        '--compact',
+      ],
       { serviceOverrides: { ghRunner: runner } },
     );
 
@@ -116,7 +132,14 @@ describe('build-once-agentic watch-checks', () => {
     });
 
     const res = await dispatchAgenticCli(
-      ['watch-checks', '--repo', 'org/repo', '--pr', '42', '--fail-fast'],
+      [
+        'watch-checks',
+        '--repo',
+        'org/repo',
+        '--pr',
+        '42',
+        '--fail-fast',
+      ],
       { serviceOverrides: { ghRunner: runner } },
     );
 
@@ -186,7 +209,15 @@ describe('build-once-agentic watch-checks', () => {
     });
 
     const res = await dispatchAgenticCli(
-      ['watch-checks', '--repo', 'org/repo', '--pr', '99', '--adaptive', '--json'],
+      [
+        'watch-checks',
+        '--repo',
+        'org/repo',
+        '--pr',
+        '99',
+        '--adaptive',
+        '--json',
+      ],
       {
         serviceOverrides: {
           ghRunner: async () => ({
@@ -234,7 +265,7 @@ describe('build-once-agentic watch-checks', () => {
         stderr: '',
       }),
       now: () => 0,
-      sleep: async () => {},
+      sleep: async () => { },
     });
     assert.equal(capped.ok, false);
     assert.equal(capped.classification, 'runner-error');

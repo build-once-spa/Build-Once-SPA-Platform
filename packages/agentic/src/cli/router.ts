@@ -18,7 +18,12 @@ import { handleAgenticObserve } from './observeController.ts';
 import { handleAgenticRoute } from './routeController.ts';
 import { handleAgenticToolFloor } from './toolFloorController.ts';
 import { handleAgenticWatchChecks } from './watchChecksController.ts';
-import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse, AgenticCliServices } from './types.ts';
+import type {
+  AgenticCliEvent,
+  AgenticCliFlags,
+  AgenticCliResponse,
+  AgenticCliServices,
+} from './types.ts';
 
 /** Canonical usage banner printed by `build-once-agentic help`. */
 export const AGENTIC_CLI_USAGE = [
@@ -82,7 +87,17 @@ export const createAgenticServices = (overrides: Partial<AgenticCliServices> = {
 type CommandHandler = (event: AgenticCliEvent) => Promise<AgenticCliResponse>;
 
 const staticRes = (rawText: string, message: string, data: Record<string, string>): CommandHandler =>
-  async () => ({ statusCode: HTTP_STATUS.OK, ok: true, rawText, body: { code: HTTP_STATUS.OK, type: 'OK', message, data } });
+  async () => ({
+    statusCode: HTTP_STATUS.OK,
+    ok: true,
+    rawText,
+    body: {
+      code: HTTP_STATUS.OK,
+      type: 'OK',
+      message,
+      data,
+    },
+  });
 
 const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   help: staticRes(AGENTIC_CLI_USAGE, 'Usage', { usage: AGENTIC_CLI_USAGE }),

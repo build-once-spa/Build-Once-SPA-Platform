@@ -8,7 +8,11 @@ import { handleContextInstallCommand } from '../contextInstallController.ts';
 describe('agentic cli contextInstallController', () => {
   it('installs configured context files, checks drift, and cleans up stale targets', () => {
     const text = (v: string) => v;
-    assert.equal(handleContextInstallCommand(process.cwd(), null, { check: false, dryRun: false, text }).statusCode, 400);
+    assert.equal(handleContextInstallCommand(process.cwd(), null, {
+      check: false,
+      dryRun: false,
+      text,
+    }).statusCode, 400);
 
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-inst-'));
     try {
@@ -24,7 +28,11 @@ describe('agentic cli contextInstallController', () => {
         cleanupPaths: ['../stale.md'],
       };
 
-      const checkDrift = handleContextInstallCommand(root, cfg, { check: true, dryRun: false, text });
+      const checkDrift = handleContextInstallCommand(root, cfg, {
+        check: true,
+        dryRun: false,
+        text,
+      });
       assert.equal(checkDrift.statusCode, 422);
 
       const applied = handleContextInstallCommand(root, cfg, { check: false, dryRun: false, text });

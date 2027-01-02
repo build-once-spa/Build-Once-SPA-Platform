@@ -185,7 +185,13 @@ describe('build-once-agentic route CLI', () => {
     assert.equal(impossible.exitCode, 1);
     assert.equal(impossible.rawText, undefined);
 
-    const badRole = await dispatchAgenticCli(['route', '--role', 'invalid', '--data', 'public-oss']);
+    const badRole = await dispatchAgenticCli([
+      'route',
+      '--role',
+      'invalid',
+      '--data',
+      'public-oss',
+    ]);
     assert.equal(badRole.ok, false);
     assert.equal(badRole.exitCode, 2);
 
@@ -194,7 +200,15 @@ describe('build-once-agentic route CLI', () => {
       const poolsPath = path.join(tmpDir, 'pools.json');
       fs.writeFileSync(poolsPath, JSON.stringify({ now: NOW, pools: { 'agy-gemini': { remainingPct: 0 } } }));
       const fromFile = await dispatchAgenticCli(
-        ['route', '--role', 'planner', '--data', 'private-repo', '--pools-json', poolsPath],
+        [
+          'route',
+          '--role',
+          'planner',
+          '--data',
+          'private-repo',
+          '--pools-json',
+          poolsPath,
+        ],
         { cwd: tmpDir },
       );
       assert.equal(fromFile.ok, true);

@@ -28,7 +28,11 @@ describe('agentic watch watchChecks', () => {
         }
         return {
           exitCode: 0,
-          stdout: JSON.stringify([{ name: 'check-pr', bucket: 'fail', link: 'https://github.com/org/repo/actions/runs/99' }]),
+          stdout: JSON.stringify([{
+            name: 'check-pr',
+            bucket: 'fail',
+            link: 'https://github.com/org/repo/actions/runs/99',
+          }]),
           stderr: '',
         };
       },
@@ -43,7 +47,11 @@ describe('agentic watch watchChecks', () => {
       adaptive: true,
       runner: async () => ({
         exitCode: 0,
-        stdout: JSON.stringify([{ name: 'PR Policy', bucket: 'fail', link: 'https://github.com/org/repo/actions/runs/100' }]),
+        stdout: JSON.stringify([{
+          name: 'PR Policy',
+          bucket: 'fail',
+          link: 'https://github.com/org/repo/actions/runs/100',
+        }]),
         stderr: '',
       }),
     });

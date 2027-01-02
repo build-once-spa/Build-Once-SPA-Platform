@@ -45,7 +45,12 @@ export const runNonceSmokeProbe = async (options: {
 
     if (!res.available) {
       unavailableReason = sanitizeDiagnostic(res.stderr || 'Headless harness or model unavailable.');
-      trials.push({ trialIndex: i, status: 'unavailable', echoedNonce: false, diagnostic: unavailableReason });
+      trials.push({
+        trialIndex: i,
+        status: 'unavailable',
+        echoedNonce: false,
+        diagnostic: unavailableReason,
+      });
       continue;
     }
 

@@ -9,7 +9,11 @@ describe('subagents/delegationEnvelope (#138 Slice 2)', () => {
     assert.equal(mapHarnessToHandoffAlias('agy'), 'agy');
 
     const validation = validateSubagentsConfig({
-      auditor: { description: 'Read-only auditor', taskClass: 'read-only-audit', skills: ['rfc-001-audit'] },
+      auditor: {
+        description: 'Read-only auditor',
+        taskClass: 'read-only-audit',
+        skills: ['rfc-001-audit'],
+      },
     });
     const spec = validation.subagents[0];
     assert.ok(spec);

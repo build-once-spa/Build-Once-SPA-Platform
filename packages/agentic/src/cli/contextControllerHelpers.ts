@@ -80,7 +80,13 @@ export const createCliOk = <T = unknown>(
 
 /** Builds a structured CLI usage error (`400 USAGE_ERROR`, `exitCode: 2`) response envelope. */
 export const createCliUsageError = (message: string): AgenticCliResponse =>
-  createCliResponse({ statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, type: CLI_RESPONSE_TYPES.USAGE_ERROR, message });
+  createCliResponse({
+    statusCode: HTTP_STATUS.BAD_REQUEST,
+    ok: false,
+    exitCode: 2,
+    type: CLI_RESPONSE_TYPES.USAGE_ERROR,
+    message,
+  });
 
 /** Builds a structured CLI error response envelope with explicit status, type, and exit code. */
 export const createCliError = <T = unknown>(
@@ -112,7 +118,11 @@ export const createOk = <T>(message: string, data: T, rawText?: string): Agentic
 /** Creates a structured CLI error response with HTTP-style status and process exit code. */
 export const createErr = (message: string, statusCode: number, exitCode: number, data?: unknown): AgenticCliResponse => {
   const type = statusCode === HTTP_STATUS.BAD_REQUEST ? CLI_RESPONSE_TYPES.USAGE_ERROR : CLI_RESPONSE_TYPES.FINDINGS;
-  return createCliError(type, message, { statusCode, exitCode, ...(data === undefined ? {} : { data }) });
+  return createCliError(type, message, {
+    statusCode,
+    exitCode,
+    ...(data === undefined ? {} : { data }),
+  });
 };
 
 /** Builds the context size/budget report for `context check --report` / profile evaluation. */

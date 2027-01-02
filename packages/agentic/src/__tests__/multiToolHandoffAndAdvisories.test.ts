@@ -25,7 +25,12 @@ describe('@build-once-spa/agentic — multi-tool catalog, handoff echo & telemet
   it('exposes all 11 sanctioned multi-tool targets across C0-C3', () => {
     assert.equal(DEFAULT_AGENT_TARGETS.length, 11);
     const ids = new Set(DEFAULT_AGENT_TARGETS.map((t) => t.id));
-    for (const id of ['gemini-cli-free', 'claude-code-subscription', 'codex-cli-subscription', 'cursor-agent-pool']) {
+    for (const id of [
+      'gemini-cli-free',
+      'claude-code-subscription',
+      'codex-cli-subscription',
+      'cursor-agent-pool',
+    ]) {
       assert.ok(ids.has(id), `Expected target ${id}`);
     }
   });
@@ -53,7 +58,17 @@ describe('@build-once-spa/agentic — multi-tool catalog, handoff echo & telemet
   it('generates deterministic Turn-1 CONTEXT_ECHO digest and verifies matching/mismatching echoes', async () => {
     const dir = makeTempWorkspace();
     const res = await dispatchAgenticCli(
-      ['handoff', '--to', 'freebuff', '--task-class', 'code-and-unit-test', '--data', 'public-oss', '--dry-run', '--compact'],
+      [
+        'handoff',
+        '--to',
+        'freebuff',
+        '--task-class',
+        'code-and-unit-test',
+        '--data',
+        'public-oss',
+        '--dry-run',
+        '--compact',
+      ],
       { cwd: dir },
     );
 
@@ -69,13 +84,26 @@ describe('@build-once-spa/agentic — multi-tool catalog, handoff echo & telemet
     assert.equal(pass.ok, true);
 
     const cliVerifyPass = await dispatchAgenticCli(
-      ['handoff', '--verify-echo', `CONTEXT_ECHO: ${data.contextEchoDigest}`, '--expected-digest', data.contextEchoDigest, '--compact'],
+      [
+        'handoff',
+        '--verify-echo',
+        `CONTEXT_ECHO: ${data.contextEchoDigest}`,
+        '--expected-digest',
+        data.contextEchoDigest,
+        '--compact',
+      ],
       { cwd: dir },
     );
     assert.equal(cliVerifyPass.ok, true);
 
     const cliVerifyFail = await dispatchAgenticCli(
-      ['handoff', '--verify-echo', 'CONTEXT_ECHO: 000000000000', '--expected-digest', data.contextEchoDigest],
+      [
+        'handoff',
+        '--verify-echo',
+        'CONTEXT_ECHO: 000000000000',
+        '--expected-digest',
+        data.contextEchoDigest,
+      ],
       { cwd: dir },
     );
     assert.equal(cliVerifyFail.ok, false);
@@ -130,12 +158,24 @@ describe('@build-once-spa/agentic — multi-tool catalog, handoff echo & telemet
   });
 
   it('supports --compact on route and tool-floor', async () => {
-    const routeRes = await dispatchAgenticCli(['route', '--role', 'executor', '--data', 'public-oss', '--compact']);
+    const routeRes = await dispatchAgenticCli([
+      'route',
+      '--role',
+      'executor',
+      '--data',
+      'public-oss',
+      '--compact',
+    ]);
     assert.equal(routeRes.ok, true);
     assert.ok(routeRes.rawText?.startsWith('ROUTE '));
     assert.equal(routeRes.rawText?.includes('\n'), false);
 
-    const floorRes = await dispatchAgenticCli(['tool-floor', '--task-class', 'read-only-audit', '--compact']);
+    const floorRes = await dispatchAgenticCli([
+      'tool-floor',
+      '--task-class',
+      'read-only-audit',
+      '--compact',
+    ]);
     assert.equal(floorRes.ok, true);
     assert.ok(floorRes.rawText?.startsWith('TOOL_FLOOR read-only-audit'));
     assert.equal(floorRes.rawText?.includes('\n'), false);

@@ -10,7 +10,12 @@ describe('llm responseParser', () => {
       model: 'gpt-local',
       output: [
         { type: 'message', content: [{ text: 'hello' }] },
-        { type: 'function_call', call_id: 'fc1', name: 'read_file', arguments: '{"path":"a.ts"}' },
+        {
+          type: 'function_call',
+          call_id: 'fc1',
+          name: 'read_file',
+          arguments: '{"path":"a.ts"}',
+        },
       ],
     });
     assert.equal(parsed.model, 'gpt-local');

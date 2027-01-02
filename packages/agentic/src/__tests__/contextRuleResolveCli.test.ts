@@ -42,7 +42,11 @@ function writeFixture(): string {
       ],
     }),
   );
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ schemaVersion: '1.0', version: 'v1.0', rules: [] }));
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({
+    schemaVersion: '1.0',
+    version: 'v1.0',
+    rules: [],
+  }));
   fs.writeFileSync(
     path.join(dir, 'build-once-spa.config.json'),
     JSON.stringify({ aiContext: { rfc: { manifestPath: 'manifest.json' }, rules: { registryPath: 'rules/registry.json' } } }),
@@ -54,44 +58,86 @@ describe('build-once-agentic context rule resolve', () => {
   it('should resolve registry symbols through the agentic context wrapper', async () => {
     const dir = writeFixture();
     try {
-      const ok = await dispatchAgenticCli(['context', 'rule', 'resolve', 'CORE-TEST-01'], { cwd: dir });
+      const ok = await dispatchAgenticCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-TEST-01',
+      ], { cwd: dir });
       assert.equal(ok.ok, true);
       assert.equal(ok.exitCode, undefined);
       assert.match(ok.rawText ?? '', /Resolved CORE-TEST-01/);
       assert.match(ok.rawText ?? '', /Core rule text\./);
       assert.doesNotMatch(ok.rawText ?? '', /Counter-Example \(Bad\)/);
 
-      const json = await dispatchAgenticCli(['context', 'rule', 'resolve', 'CORE-TEST-01', '--json'], { cwd: dir });
+      const json = await dispatchAgenticCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-TEST-01',
+        '--json',
+      ], { cwd: dir });
       assert.equal(json.rawText, undefined);
       const data = json.body.data as { canonicalId: string; source: string; examples?: unknown } | undefined;
       assert.equal(data?.canonicalId, 'CORE-TEST-01');
       assert.equal(data?.source, 'registry');
       assert.equal(data?.examples, undefined);
 
-      const withEx = await dispatchAgenticCli(['context', 'rule', 'resolve', 'CORE-TEST-01', '--examples'], { cwd: dir });
+      const withEx = await dispatchAgenticCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-TEST-01',
+        '--examples',
+      ], { cwd: dir });
       assert.equal(withEx.ok, true);
       assert.match(withEx.rawText ?? '', /Examples \(examples\/rfc-001\.md#core-test-01\):/);
       assert.match(withEx.rawText ?? '', /Counter-Example \(Bad\)/);
       assert.match(withEx.rawText ?? '', /Example \(Good\)/);
 
-      const withExJson = await dispatchAgenticCli(['context', 'rule', 'resolve', 'CORE-TEST-01', '--examples', '--json'], { cwd: dir });
+      const withExJson = await dispatchAgenticCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-TEST-01',
+        '--examples',
+        '--json',
+      ], { cwd: dir });
       assert.equal(withExJson.rawText, undefined);
       const exData = withExJson.body.data as { examples?: { ok: boolean; badSnippet?: string; goodSnippet?: string } } | undefined;
       assert.equal(exData?.examples?.ok, true);
       assert.match(exData?.examples?.badSnippet ?? '', /const x: any = 1/);
       assert.match(exData?.examples?.goodSnippet ?? '', /const x: unknown = 1/);
 
-      const missingAnchor = await dispatchAgenticCli(['context', 'rule', 'resolve', 'CORE-MISSING-ANCHOR', '--examples'], { cwd: dir });
+      const missingAnchor = await dispatchAgenticCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-MISSING-ANCHOR',
+        '--examples',
+      ], { cwd: dir });
       assert.equal(missingAnchor.ok, true);
       assert.match(missingAnchor.rawText ?? '', /unavailable/);
 
-      const missingFile = await dispatchAgenticCli(['context', 'rule', 'resolve', 'CORE-MISSING-FILE', '--examples', '--json'], { cwd: dir });
+      const missingFile = await dispatchAgenticCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-MISSING-FILE',
+        '--examples',
+        '--json',
+      ], { cwd: dir });
       assert.equal(missingFile.ok, true);
       const missingData = missingFile.body.data as { examples?: { ok: boolean; reason?: string } } | undefined;
       assert.equal(missingData?.examples?.ok, false);
       assert.equal(missingData?.examples?.reason, 'missing-file');
 
-      const unknown = await dispatchAgenticCli(['context', 'rule', 'resolve', 'CORE-NOPE'], { cwd: dir });
+      const unknown = await dispatchAgenticCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-NOPE',
+      ], { cwd: dir });
       assert.equal(unknown.ok, false);
       assert.equal(unknown.exitCode, 1);
 

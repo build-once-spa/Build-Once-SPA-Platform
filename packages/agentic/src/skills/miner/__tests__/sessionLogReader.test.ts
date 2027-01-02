@@ -27,7 +27,11 @@ describe('skills/miner/sessionLogReader', () => {
       );
       fs.writeFileSync(
         path.join(agyDir, 'brain', 'sess-1', 'transcript.jsonl'),
-        JSON.stringify({ role: 'assistant', text: 'Re-run waiting for status check', createdAt: '2026-12-28T00:00:00Z' }),
+        JSON.stringify({
+          role: 'assistant',
+          text: 'Re-run waiting for status check',
+          createdAt: '2026-12-28T00:00:00Z',
+        }),
         'utf8',
       );
       fs.writeFileSync(

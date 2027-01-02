@@ -124,7 +124,12 @@ export const renderTaskRunbookTemplate = (config: TaskRunbookTemplateConfig = {}
   })];
 
   for (const id of merged.unknownOverrides) {
-    findings.push({ code: 'invalid-template-input', severity: 'error', field: `commandOverrides.${id}`, message: `commandOverrides references unknown task id "${id}".` });
+    findings.push({
+      code: 'invalid-template-input',
+      severity: 'error',
+      field: `commandOverrides.${id}`,
+      message: `commandOverrides references unknown task id "${id}".`,
+    });
   }
 
   return {

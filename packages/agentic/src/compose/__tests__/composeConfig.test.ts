@@ -21,7 +21,12 @@ describe('composeConfig', () => {
 
     const prec = resolveComposeConfig({
       rootDir: repoDir,
-      bundleFallback: { output: 'dist/b.md', header: 'b-hdr', title: 'BundleTitle', sections: [{ kind: 'file', path: 'a.md' }] },
+      bundleFallback: {
+        output: 'dist/b.md',
+        header: 'b-hdr',
+        title: 'BundleTitle',
+        sections: [{ kind: 'file', path: 'a.md' }],
+      },
       rawCompose: { title: 'ConfigTitle', output: 'out/cfg.md', resolveRfcManifest: false },
       override: { title: 'OverrideTitle' },
       outFlag: 'cli/final.md',

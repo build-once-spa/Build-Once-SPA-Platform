@@ -128,7 +128,12 @@ describe('subagents/delegationEngine (#138 Slice 2)', () => {
   it('denies depth > 1, kill switch, Zone 1, unknown subagent, bad tool floor, and bad parent', async () => {
     const specs = makeSpecs();
 
-    const depthDeny = await delegateTask({ subagentId: 'verifier', objective: 'x', depth: 2, dryRun: true }, { subagents: specs });
+    const depthDeny = await delegateTask({
+      subagentId: 'verifier',
+      objective: 'x',
+      depth: 2,
+      dryRun: true,
+    }, { subagents: specs });
     assert.equal(depthDeny.ok, false);
     assert.equal(depthDeny.code, 'MAX_DEPTH_EXCEEDED');
 
@@ -140,25 +145,44 @@ describe('subagents/delegationEngine (#138 Slice 2)', () => {
     assert.equal(killDeny.code, 'KILL_SWITCH_ACTIVE');
 
     const zone1Deny = await delegateTask(
-      { subagentId: 'verifier', objective: 'x', zone1Requested: true, dryRun: true },
+      {
+        subagentId: 'verifier',
+        objective: 'x',
+        zone1Requested: true,
+        dryRun: true,
+      },
       { subagents: specs },
     );
     assert.equal(zone1Deny.ok, false);
     assert.equal(zone1Deny.code, 'ZONE_1_FORBIDDEN');
 
-    const unknownDeny = await delegateTask({ subagentId: 'missing', objective: 'x', dryRun: true }, { subagents: specs });
+    const unknownDeny = await delegateTask({
+      subagentId: 'missing',
+      objective: 'x',
+      dryRun: true,
+    }, { subagents: specs });
     assert.equal(unknownDeny.ok, false);
     assert.equal(unknownDeny.code, 'UNKNOWN_SUBAGENT');
 
     const floorDeny = await delegateTask(
-      { subagentId: 'auditor', objective: 'x', requestedTools: ['write_file'], dryRun: true },
+      {
+        subagentId: 'auditor',
+        objective: 'x',
+        requestedTools: ['write_file'],
+        dryRun: true,
+      },
       { subagents: specs },
     );
     assert.equal(floorDeny.ok, false);
     assert.equal(floorDeny.code, 'TOOL_FLOOR_DENIED');
 
     const parentDeny = await delegateTask(
-      { subagentId: 'auditor', objective: 'x', parentSubagentId: 'rogue', dryRun: true },
+      {
+        subagentId: 'auditor',
+        objective: 'x',
+        parentSubagentId: 'rogue',
+        dryRun: true,
+      },
       { subagents: specs },
     );
     assert.equal(parentDeny.ok, false);
@@ -184,7 +208,13 @@ describe('subagents/delegationEngine (#138 Slice 2)', () => {
               filesTouched: [],
               zone1Requested: true,
               followUps: [],
-              provenance: { subagentId: 'verifier', harness: 'opencode', modelId: 'm1', taskClass: 'code-and-unit-test', contextEchoDigest: match?.[1] ?? '' },
+              provenance: {
+                subagentId: 'verifier',
+                harness: 'opencode',
+                modelId: 'm1',
+                taskClass: 'code-and-unit-test',
+                contextEchoDigest: match?.[1] ?? '',
+              },
             }),
           };
         },
@@ -208,7 +238,13 @@ describe('subagents/delegationEngine (#138 Slice 2)', () => {
             filesTouched: [],
             zone1Requested: false,
             followUps: [],
-            provenance: { subagentId: 'verifier', harness: 'opencode', modelId: 'm1', taskClass: 'code-and-unit-test', contextEchoDigest: '000000000000' },
+            provenance: {
+              subagentId: 'verifier',
+              harness: 'opencode',
+              modelId: 'm1',
+              taskClass: 'code-and-unit-test',
+              contextEchoDigest: '000000000000',
+            },
           }),
         }),
       },
