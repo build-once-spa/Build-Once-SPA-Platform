@@ -1,5 +1,22 @@
 import type { QualifyThresholds, QualifyViewport, QualifyViewportName } from './types.ts';
 
+/** Canonical viewport preset identifiers for release qualification crawls. */
+export const QUALIFY_VIEWPORT_NAME = /*#__PURE__*/ Object.freeze({
+  DESKTOP_DARK: 'desktop-dark',
+  DESKTOP_LIGHT: 'desktop-light',
+  MOBILE: 'mobile',
+  TV_10FT: 'tv-10ft',
+} as const);
+
+/** Canonical five-state UI coverage categories checked via declarative selectors. */
+export const QUALIFY_STATE_KIND = /*#__PURE__*/ Object.freeze({
+  IDEAL: 'ideal',
+  LOADING: 'loading',
+  EMPTY: 'empty',
+  OVERFLOW: 'overflow',
+  ERROR: 'error',
+} as const);
+
 /** Default production UI/UX quality floor thresholds. */
 export const DEFAULT_QUALIFY_THRESHOLDS: QualifyThresholds = {
   maxInputFeedbackMs: 100,

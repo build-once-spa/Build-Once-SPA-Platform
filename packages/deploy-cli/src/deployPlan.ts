@@ -5,7 +5,13 @@ import { buildPreviewSteps } from './deploy/previewPlan.ts';
 import { buildReleaseSteps } from './deploy/releasePlan.ts';
 import { AWS_CLI_SERVICES } from './providers/constants.ts';
 
-export type DeployMode = 'preview' | 'release';
+/** Canonical deployment plan modes supported by `buildDeployPlan`. */
+export const DEPLOY_MODE = /*#__PURE__*/ Object.freeze({
+  PREVIEW: 'preview',
+  RELEASE: 'release',
+} as const);
+
+export type DeployMode = (typeof DEPLOY_MODE)[keyof typeof DEPLOY_MODE];
 
 /** Input parameters describing the target bucket, artifact directory, and preview/release mode. */
 export interface DeployPlanOptions {

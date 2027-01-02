@@ -46,3 +46,30 @@ export const SEMVER_BUMP = /*#__PURE__*/ Object.freeze({
   PATCH: 'patch',
   NONE: 'none',
 } as const);
+
+/** Frozen runtime enum-object for declaration export kinds extracted from `.d.ts` entrypoints. */
+export const API_EXPORT_KIND = /*#__PURE__*/ Object.freeze({
+  FUNCTION: 'function',
+  CLASS: 'class',
+  INTERFACE: 'interface',
+  TYPE: 'type',
+  CONST: 'const',
+  ENUM: 'enum',
+} as const);
+
+/** Frozen runtime enum-object for granular API surface change classifications. */
+export const API_CHANGE_KIND = /*#__PURE__*/ Object.freeze({
+  REMOVED_EXPORT: 'removed-export',
+  ADDED_EXPORT: 'added-export',
+  KIND_CHANGED: 'kind-changed',
+  MEMBER_REMOVED: 'member-removed',
+  MEMBER_ADDED: 'member-added',
+  MEMBER_TYPE_CHANGED: 'member-type-changed',
+  PARAMETER_ADDED_REQUIRED: 'parameter-added-required',
+  PARAMETER_ADDED_OPTIONAL: 'parameter-added-optional',
+  PARAMETER_REMOVED: 'parameter-removed',
+  PARAMETER_TYPE_CHANGED: 'parameter-type-changed',
+  RETURN_TYPE_CHANGED: 'return-type-changed',
+  READONLY_CHANGED: 'readonly-changed',
+  TYPE_CHANGED: 'type-changed',
+} as const);

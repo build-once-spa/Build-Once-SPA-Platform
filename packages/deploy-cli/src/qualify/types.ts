@@ -1,5 +1,7 @@
+import type { QUALIFY_STATE_KIND, QUALIFY_VIEWPORT_NAME } from './qualifyDefaults.ts';
+
 /** Supported viewport presets for release qualification crawls. */
-export type QualifyViewportName = 'desktop-dark' | 'desktop-light' | 'mobile' | 'tv-10ft';
+export type QualifyViewportName = (typeof QUALIFY_VIEWPORT_NAME)[keyof typeof QUALIFY_VIEWPORT_NAME];
 
 /** Viewport dimensions, color scheme, and ergonomic target floor. */
 export interface QualifyViewport {
@@ -18,7 +20,7 @@ export interface QualifyThresholds {
 }
 
 /** Five-state UI coverage categories checked via declarative selectors. */
-export type QualifyStateKind = 'ideal' | 'loading' | 'empty' | 'overflow' | 'error';
+export type QualifyStateKind = (typeof QUALIFY_STATE_KIND)[keyof typeof QUALIFY_STATE_KIND];
 
 /** Declarative state marker probe evaluated on a route. */
 export interface QualifyRouteStateProbe { readonly state: QualifyStateKind; readonly selector: string }

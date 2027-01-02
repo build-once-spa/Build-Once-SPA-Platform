@@ -1,10 +1,7 @@
+import type { VERIFY_PLATFORM } from './platforms.ts';
+
 /** Supported target hosting platform profiles for live post-deploy verification probes. */
-export type VerifyPlatform =
-  | 'cloudfront'
-  | 'github-pages'
-  | 'cloudflare-pages'
-  | 'netlify'
-  | 'firebase-hosting';
+export type VerifyPlatform = (typeof VERIFY_PLATFORM)[keyof typeof VERIFY_PLATFORM];
 
 /** Parameters for verifying ephemeral preview token cookie bootstrap and redirect stripping. */
 export interface PreviewTokenBootstrapInput {

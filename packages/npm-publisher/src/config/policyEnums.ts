@@ -13,6 +13,33 @@ export type ConsumerSyncMode = (typeof CONSUMER_SYNC_MODE)[keyof typeof CONSUMER
 export const isConsumerSyncMode: (value: unknown) => value is ConsumerSyncMode =
   createEnumGuard(CONSUMER_SYNC_MODE);
 
+/** Frozen runtime enum-object for release lifecycle profile modes. */
+export const PUBLISH_PROFILE_MODE = /*#__PURE__*/ Object.freeze({
+  RELEASE: 'release',
+  PRERELEASE: 'prerelease',
+} as const);
+
+/** Frozen runtime enum-object for deployment/publish promotion channels. */
+export const PUBLISH_CHANNEL = /*#__PURE__*/ Object.freeze({
+  DEV: 'dev',
+  STG: 'stg',
+  PRD: 'prd',
+} as const);
+
+/** Frozen runtime enum-object for deterministic prerelease suffixes mapped from channels. */
+export const PRERELEASE_CHANNEL_SUFFIX = /*#__PURE__*/ Object.freeze({
+  ALPHA: 'alpha',
+  BETA: 'beta',
+  RC: 'rc',
+} as const);
+
+/** Frozen runtime enum-object for signature enforcement policy modes. */
+export const SIGNATURE_POLICY_MODE = /*#__PURE__*/ Object.freeze({
+  NONE: 'none',
+  OPTIONAL: 'optional',
+  REQUIRED: 'required',
+} as const);
+
 /** Frozen runtime enum-object for publish policy profile validation error codes. */
 export const PUBLISH_POLICY_ERROR_CODE = /*#__PURE__*/ Object.freeze({
   INVALID_POLICY_PROFILE: 'INVALID_POLICY_PROFILE',
