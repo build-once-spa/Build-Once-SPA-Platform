@@ -61,12 +61,23 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(content.includes("inputs.artifact-name != ''"));
     assert.ok(content.includes('@build-once-spa/deploy-cli@0.5.10'));
     assert.ok(content.includes('@build-once-spa/governance@0.34.0'));
-    assert.ok(content.includes('GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")'));
+    assert.ok(
+      content.includes('GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")'),
+    );
     assert.ok(content.includes('SYNC_OK=0'));
     assert.match(
       content,
       /action == 'closed' \|\| github\.event\.action == 'edited' \|\| github\.event\.action == 'labeled' \|\| github\.event\.action == 'unlabeled'/,
     );
+    const [deployBlock, syncBlock] = content.split(/\n  sync-delivery-tickets:\n/);
+    assert.ok(deployBlock, 'Expected firebase-deploy job block');
+    assert.ok(syncBlock, 'Expected sync-delivery-tickets job in reusable-firebase-hosting-deploy.yml');
+    assert.match(deployBlock, /live-url:\s*\$\{\{\s*steps\.fb-deploy\.outputs\.url\s*\}\}/);
+    assert.match(deployBlock, /live-verify-outcome:\s*\$\{\{\s*steps\.live-verify\.outcome\s*\}\}/);
+    assert.doesNotMatch(deployBlock, /Transition linked delivery tickets on live verification outcome/);
+    assert.match(syncBlock, /^\s+name:\s*Ticket Delivery Sync/m);
+    assert.match(syncBlock, /^\s+needs:\s*\[firebase-deploy\]/m);
+    assert.ok(syncBlock.includes('Transition linked delivery tickets on live verification outcome'));
   });
 
   it('reusable-static-deploy supports pre-built artifact download, subpaths, stamp-version, and exposes page-url output', () => {
@@ -102,6 +113,15 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.ok(verifyLiveBlock.includes("needs.build-and-deploy.result != 'success'"));
     assert.ok(verifyLiveBlock.includes('needs.build-and-deploy.outputs.page-url'));
     assert.ok(verifyLiveBlock.includes('GITHUB_STEP_SUMMARY'));
+
+    const [verifyOnlyBlock, syncBlock] = verifyLiveBlock.split(/\n  sync-delivery-tickets:\n/);
+    assert.ok(verifyOnlyBlock, 'Expected verify-live job block');
+    assert.ok(syncBlock, 'Expected sync-delivery-tickets job in reusable-static-deploy.yml');
+    assert.match(verifyOnlyBlock, /live-verify-outcome:\s*\$\{\{\s*steps\.live-verify\.outcome\s*\}\}/);
+    assert.doesNotMatch(verifyOnlyBlock, /Transition linked delivery tickets on live verification outcome/);
+    assert.match(syncBlock, /^\s+name:\s*Ticket Delivery Sync/m);
+    assert.match(syncBlock, /^\s+needs:\s*\[build-and-deploy,\s*verify-live\]/m);
+    assert.ok(syncBlock.includes('Transition linked delivery tickets on live verification outcome'));
   });
 
   it('reusable-ticket-sync exposes resolve-closing-prs and delegates safely from ticket-sync.yml and pr-fast-gates.yml', () => {
@@ -150,7 +170,7 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     const fastGates = readWorkflow('pr-fast-gates.yml');
 
     assert.match(dag, /types:\s*\[opened,\s*synchronize,\s*reopened,\s*ready_for_review,\s*closed\]/);
-    assert.match(dag, /^name: CI$/m);
+    assert.match(dag, /^name: CI & Deploy$/m);
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-firebase-hosting-deploy.yml'));
     assert.ok(dag.includes('uses: ./.github/workflows/reusable-static-deploy.yml'));
     assert.ok(dag.includes('artifact-name: platform-demos-dist-${{ github.sha }}'));

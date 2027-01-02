@@ -187,6 +187,8 @@ jobs:
     needs: build-and-deploy
     if: always() && needs.build-and-deploy.result != 'skipped'
     runs-on: ubuntu-latest
+    outputs:
+      live-verify-outcome: ${{ steps.live-verify.outcome }}
     steps:
       - name: Fail if build-and-deploy did not succeed
         if: needs.build-and-deploy.result != 'success'
@@ -242,8 +244,45 @@ jobs:
               run_deploy_cli "${SUB_ARGS[@]}"
             done
           fi
+      - name: Write deployment verification summary
+        if: always()
+        env:
+          BUILD_RESULT: ${{ needs.build-and-deploy.result }}
+          DEPLOYED_URL: ${{ inputs.verify-live-url || needs.build-and-deploy.outputs.page-url }}
+          COMMIT_SHA: ${{ inputs.commit-sha || github.sha }}
+          LIVE_VERIFY_OUTCOME: ${{ steps.live-verify.outcome }}
+        run: |
+          {
+            echo "### Static Deployment Verification"
+            echo ""
+            echo "- **build-and-deploy:** \`${BUILD_RESULT}\`"
+            echo "- **Deployed URL:** ${DEPLOYED_URL:-_none_}"
+            echo "- **Commit SHA:** \`${COMMIT_SHA}\`"
+            echo "- **Live verification:** \`${LIVE_VERIFY_OUTCOME:-skipped}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Enforce post-deploy live regression outcome
+        if: steps.live-verify.outcome == 'failure'
+        run: exit 1
+
+  sync-delivery-tickets:
+    name: Ticket Delivery Sync
+    needs: [build-and-deploy, verify-live]
+    if: always() && (inputs.track-delivery-issues != '' || inputs.auto-discover-delivery-issues == true) && (needs.verify-live.outputs.live-verify-outcome == 'success' || needs.verify-live.outputs.live-verify-outcome == 'failure')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - if: inputs.artifact-name == ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+          cache: npm
+      - if: inputs.artifact-name != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+      - if: inputs.artifact-name == ''
+        run: npm ci
       - name: Transition linked delivery tickets on live verification outcome
-        if: (inputs.track-delivery-issues != '' || inputs.auto-discover-delivery-issues == true) && (steps.live-verify.outcome == 'success' || steps.live-verify.outcome == 'failure')
         env:
           GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
           GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
@@ -252,7 +291,7 @@ jobs:
           LIVE_URL: ${{ inputs.verify-live-url || needs.build-and-deploy.outputs.page-url }}
           EXPECTED_SHA: ${{ inputs.commit-sha || github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          DELIVERY_EVENT: ${{ steps.live-verify.outcome == 'success' && 'live-verified' || 'verification-failed' }}
+          DELIVERY_EVENT: ${{ needs.verify-live.outputs.live-verify-outcome == 'success' && 'live-verified' || 'verification-failed' }}
         run: |
           GOV_ROOT_ARGS=()
           if [ -n "${{ inputs.artifact-name }}" ]; then
@@ -274,22 +313,3 @@ jobs:
           else
             ${{ inputs.gov-cli }} "${ARGS[@]}"
           fi
-      - name: Write deployment verification summary
-        if: always()
-        env:
-          BUILD_RESULT: ${{ needs.build-and-deploy.result }}
-          DEPLOYED_URL: ${{ inputs.verify-live-url || needs.build-and-deploy.outputs.page-url }}
-          COMMIT_SHA: ${{ inputs.commit-sha || github.sha }}
-          LIVE_VERIFY_OUTCOME: ${{ steps.live-verify.outcome }}
-        run: |
-          {
-            echo "### Static Deployment Verification"
-            echo ""
-            echo "- **build-and-deploy:** \`${BUILD_RESULT}\`"
-            echo "- **Deployed URL:** ${DEPLOYED_URL:-_none_}"
-            echo "- **Commit SHA:** \`${COMMIT_SHA}\`"
-            echo "- **Live verification:** \`${LIVE_VERIFY_OUTCOME:-skipped}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Enforce post-deploy live regression outcome
-        if: steps.live-verify.outcome == 'failure'
-        run: exit 1
