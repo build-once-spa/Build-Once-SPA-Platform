@@ -1,5 +1,18 @@
 # @build-once-spa/governance
 
+## 0.57.0
+
+### Minor Changes
+
+- fdc61b4: Add `build-once-gov audit-literals` repeatable 100% TypeScript AST literal census command and modular `literalCensus` engine (`LITERAL_CENSUS_CLASS`, `LITERAL_CLASS_REGISTRY`, `classifyLiteralNode`, `runLiteralCensus`, and JSON/Markdown formatters).
+- 602cc05: Complete `regexDiscipline` CLI & matcher wiring, replace raw mode literals with `RULE_MODE.*`, and add `errorCodeRegistryCheck` and `computedEnumKeysCheck` guards (default `warn`).
+
+### Patch Changes
+
+- 2e75e6c: Couple `ContextBundleErrorCode`, `SOPH_ATTRIBUTION_ERROR_CODE`, `UiGateErrorCode`, and `WaiverValidationErrorCode` into frozen `Readonly<Record<ErrorCode, Descriptor>>` registries and wire their error constructors and builders.
+- Updated dependencies [55574ce]
+  - @build-once-spa/contracts@0.8.0
+
 ## 0.56.0
 
 ### Minor Changes

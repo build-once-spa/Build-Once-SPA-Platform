@@ -1,5 +1,11 @@
 # @build-once-spa/contracts
 
+## 0.8.0
+
+### Minor Changes
+
+- 55574ce: Hoist stateless regex/glob escaping helpers (`escapeRegExp`, `escapeGlobLiteral`, `globToRegExp`) into `@build-once-spa/contracts/regex` and couple all 8 non-governance error-code families into frozen `{ code, message, ... }` descriptor registries.
+
 ## 0.7.0
 
 ### Minor Changes
