@@ -1,4 +1,5 @@
 import type { WaiverEntry, WaiverValidationError } from './types.ts';
+import { createWaiverValidationError } from './waiverErrors.ts';
 
 /** Default maximum allowed waiver lifetime in days. */
 export const DEFAULT_WAIVER_MAX_DAYS = 90;
@@ -33,7 +34,7 @@ export const validateWaiverEntry = (
   maxDays: number,
 ): { readonly waiver?: WaiverEntry; readonly errors: readonly WaiverValidationError[]; readonly expired: boolean } => {
   if (!isRecord(raw)) {
-    return { errors: [{ index, code: 'INVALID_SCHEMA', message: `Waiver[${index}] must be a JSON object.` }], expired: false };
+    return { errors: [createWaiverValidationError(index, 'INVALID_SCHEMA', `Waiver[${index}] must be a JSON object.`)], expired: false };
   }
 
   const ruleId = readNonEmptyString(raw, 'ruleId');
@@ -49,32 +50,32 @@ export const validateWaiverEntry = (
   const label = ruleId || `#${index}`;
 
   for (const [field, val] of [['ruleId', ruleId], ['scope', scope], ['owner', owner], ['reason', reason], ['issueUrl', issueUrl], ['expiresAt', expiresAt]] as const) {
-    if (!val) errors.push({ index, ...(ruleId ? { ruleId } : {}), code: 'MISSING_FIELD', message: `Waiver[${index}] (${label}) missing required "${field}".` });
+    if (!val) errors.push(createWaiverValidationError(index, 'MISSING_FIELD', `Waiver[${index}] (${label}) missing required "${field}".`, ruleId || undefined));
   }
   if (owner && PLACEHOLDER_RE.test(owner)) {
-    errors.push({ index, ...(ruleId ? { ruleId } : {}), code: 'INVALID_OWNER', message: `Waiver[${index}] (${label}) owner "${owner}" cannot be a placeholder.` });
+    errors.push(createWaiverValidationError(index, 'INVALID_OWNER', `Waiver[${index}] (${label}) owner "${owner}" cannot be a placeholder.`, ruleId || undefined));
   }
   if (issueUrl && !HTTP_URL_RE.test(issueUrl) && !ISSUE_ID_RE.test(issueUrl)) {
-    errors.push({ index, ...(ruleId ? { ruleId } : {}), code: 'INVALID_ISSUE_URL', message: `Waiver[${index}] (${label}) issueUrl "${issueUrl}" must be a valid URL or issue ID.` });
+    errors.push(createWaiverValidationError(index, 'INVALID_ISSUE_URL', `Waiver[${index}] (${label}) issueUrl "${issueUrl}" must be a valid URL or issue ID.`, ruleId || undefined));
   }
 
   const expiresMs = expiresAt ? parseIsoMs(expiresAt) : undefined;
   if (expiresAt && expiresMs === undefined) {
-    errors.push({ index, ...(ruleId ? { ruleId } : {}), code: 'INVALID_EXPIRES_AT', message: `Waiver[${index}] (${label}) expiresAt "${expiresAt}" must be a valid ISO-8601 date.` });
+    errors.push(createWaiverValidationError(index, 'INVALID_EXPIRES_AT', `Waiver[${index}] (${label}) expiresAt "${expiresAt}" must be a valid ISO-8601 date.`, ruleId || undefined));
   }
   const createdMs = createdAt ? parseIsoMs(createdAt) : undefined;
   if (createdAt && createdMs === undefined) {
-    errors.push({ index, ...(ruleId ? { ruleId } : {}), code: 'INVALID_EXPIRES_AT', message: `Waiver[${index}] (${label}) createdAt "${createdAt}" must be a valid ISO-8601 date.` });
+    errors.push(createWaiverValidationError(index, 'INVALID_EXPIRES_AT', `Waiver[${index}] (${label}) createdAt "${createdAt}" must be a valid ISO-8601 date.`, ruleId || undefined));
   }
 
   let expired = false;
   if (expiresMs !== undefined) {
     if (expiresMs - (createdMs ?? nowMs) > maxDays * MS_PER_DAY) {
-      errors.push({ index, ...(ruleId ? { ruleId } : {}), code: 'EXCEEDS_MAX_DAYS', message: `Waiver[${index}] (${label}) expiresAt "${expiresAt}" exceeds ${maxDays}-day ceiling.` });
+      errors.push(createWaiverValidationError(index, 'EXCEEDS_MAX_DAYS', `Waiver[${index}] (${label}) expiresAt "${expiresAt}" exceeds ${maxDays}-day ceiling.`, ruleId || undefined));
     }
     if (nowMs > expiresMs) {
       expired = true;
-      errors.push({ index, ...(ruleId ? { ruleId } : {}), code: 'EXPIRED', message: `Waiver[${index}] (${label}) expired at ${expiresAt} (owner: ${owner || 'unknown'}, issue: ${issueUrl || 'none'}).` });
+      errors.push(createWaiverValidationError(index, 'EXPIRED', `Waiver[${index}] (${label}) expired at ${expiresAt} (owner: ${owner || 'unknown'}, issue: ${issueUrl || 'none'}).`, ruleId || undefined));
     }
   }
 

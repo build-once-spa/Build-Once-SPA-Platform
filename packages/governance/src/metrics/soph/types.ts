@@ -1,5 +1,7 @@
-import type { SOPH_ATTRIBUTION_ERROR_CODE, SOPH_LANGUAGE } from './sophLanguageRegistries.ts';
+import type { SOPH_LANGUAGE, SophAttributionErrorCode } from './sophLanguageRegistries.ts';
 import type { SOPH_ATTRIBUTION_KIND, SOPH_ATTRIBUTION_SCHEMA_VERSION } from './sophRegistries.ts';
+
+export type { SophAttributionErrorCode };
 
 /** Supported schema version literal for sophistication attribution contracts. */
 export type SophAttributionSchemaVersion = typeof SOPH_ATTRIBUTION_SCHEMA_VERSION;
@@ -10,10 +12,6 @@ export type SophAttributionKind =
 
 /** Supported language union for language-aware sophistication scoring. */
 export type SophLanguage = (typeof SOPH_LANGUAGE)[keyof typeof SOPH_LANGUAGE];
-
-/** Typed error code union for sophistication attribution failures. */
-export type SophAttributionErrorCode =
-  (typeof SOPH_ATTRIBUTION_ERROR_CODE)[keyof typeof SOPH_ATTRIBUTION_ERROR_CODE];
 
 /** Policy configuration controlling attribution rates and strictness. */
 export interface SophAttributionConfig {

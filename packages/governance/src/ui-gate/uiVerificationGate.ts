@@ -14,13 +14,9 @@ import {
   buildCdpPointerDragSequence,
   buildMediaEmulationParams,
 } from './uiVerificationCdp.ts';
+import { UI_GATE_ERROR_REGISTRY, UiGateError } from './uiGateErrors.ts';
 
-const KNOWN_CODES: readonly UiGateErrorCode[] = [
-  'INVALID_COLOR_INPUT',
-  'TIER4_CONTRAST_FAILED',
-  'INVALID_SPEC',
-  'TIER2_BOUNDARY_FAILED',
-];
+const KNOWN_CODES: readonly UiGateErrorCode[] = Object.values(UI_GATE_ERROR_REGISTRY).map((d) => d.code);
 
 const checkSpec = (spec: FourTierUiGateSpec): string | null => {
   if (spec.schemaVersion !== '1.0') return 'schemaVersion!=1.0';
@@ -46,10 +42,14 @@ const execCheck = async (
 ): Promise<void> => {
   try {
     const r = await fn();
-    findings.push(r.ok ? { tier, id, ok: true, detail: r.detail ?? 'ok' } : { tier, id, ok: false, code: failCode, detail: r.detail ?? 'failed' });
+    findings.push(
+      r.ok
+        ? { tier, id, ok: true, detail: r.detail ?? 'ok' }
+        : { tier, id, ok: false, code: failCode, detail: r.detail ?? UI_GATE_ERROR_REGISTRY[failCode].defaultMessage },
+    );
   } catch (err: unknown) {
     const detail = err instanceof Error ? err.message : String(err);
-    const code = KNOWN_CODES.find((c) => detail.startsWith(`${c}:`)) ?? catchCode;
+    const code = err instanceof UiGateError ? err.code : (KNOWN_CODES.find((c) => detail.startsWith(`${c}:`)) ?? catchCode);
     findings.push({ tier, id, ok: false, code, detail });
   }
 };

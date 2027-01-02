@@ -8,6 +8,7 @@ import type {
   WaiverValidationError,
 } from './types.ts';
 import { DEFAULT_WAIVER_MAX_DAYS, parseIsoMs, validateWaiverEntry } from './waiverValidation.ts';
+import { createWaiverValidationError } from './waiverErrors.ts';
 
 /** Default relative path to the time-boxed waiver registry. */
 export const DEFAULT_WAIVERS_PATH = '.build-once/waivers.json';
@@ -50,13 +51,13 @@ export const loadWaiverRegistry = (options: WaiverLoadOptions): WaiverRegistryRe
     parsed = JSON.parse(fs.readFileSync(waiversPath, 'utf8'));
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    const errors: WaiverValidationError[] = [{ index: -1, code: 'INVALID_JSON', message: `Invalid JSON in ${waiversPath}: ${msg}` }];
+    const errors: WaiverValidationError[] = [createWaiverValidationError(-1, 'INVALID_JSON', `Invalid JSON in ${waiversPath}: ${msg}`)];
     return { ok: false, exists: true, waiversPath, activeWaivers: [], expiredWaivers: [], errors, telemetry: buildTelemetry([], [], errors) };
   }
 
   const rawEntries = Array.isArray(parsed) ? parsed : isRecord(parsed) && Array.isArray(parsed['waivers']) ? parsed['waivers'] : undefined;
   if (!rawEntries) {
-    const errors: WaiverValidationError[] = [{ index: -1, code: 'INVALID_SCHEMA', message: `${waiversPath} must be an array or { "waivers": [...] }.` }];
+    const errors: WaiverValidationError[] = [createWaiverValidationError(-1, 'INVALID_SCHEMA', `${waiversPath} must be an array or { "waivers": [...] }.`)];
     return { ok: false, exists: true, waiversPath, activeWaivers: [], expiredWaivers: [], errors, telemetry: buildTelemetry([], [], errors) };
   }
 

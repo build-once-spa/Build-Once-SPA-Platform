@@ -32,3 +32,40 @@ export const isSophAttributionErrorCode = (
   value: unknown,
 ): value is (typeof SOPH_ATTRIBUTION_ERROR_CODE)[keyof typeof SOPH_ATTRIBUTION_ERROR_CODE] =>
   typeof value === 'string' && ERROR_CODE_SET.has(value);
+
+/** Typed error code union for sophistication attribution failures. */
+export type SophAttributionErrorCode =
+  (typeof SOPH_ATTRIBUTION_ERROR_CODE)[keyof typeof SOPH_ATTRIBUTION_ERROR_CODE];
+
+/** Metadata descriptor coupled to each `SophAttributionErrorCode`. */
+export interface SophAttributionErrorDescriptor {
+  readonly code: SophAttributionErrorCode;
+  readonly title: string;
+  readonly defaultMessage: string;
+}
+
+/** Exhaustive frozen descriptor registry for `SophAttributionErrorCode`. */
+export const SOPH_ATTRIBUTION_ERROR_REGISTRY: Readonly<
+  Record<SophAttributionErrorCode, SophAttributionErrorDescriptor>
+> = Object.freeze({
+  INVALID_INPUT: Object.freeze({
+    code: SOPH_ATTRIBUTION_ERROR_CODE.INVALID_INPUT,
+    title: 'Invalid Attribution Input',
+    defaultMessage: 'Sophistication attribution input payload is malformed.',
+  }),
+  INVALID_CONFIG: Object.freeze({
+    code: SOPH_ATTRIBUTION_ERROR_CODE.INVALID_CONFIG,
+    title: 'Invalid Attribution Config',
+    defaultMessage: 'Sophistication attribution policy configuration is invalid.',
+  }),
+  UNSUPPORTED_SCHEMA: Object.freeze({
+    code: SOPH_ATTRIBUTION_ERROR_CODE.UNSUPPORTED_SCHEMA,
+    title: 'Unsupported Attribution Schema',
+    defaultMessage: 'Sophistication attribution schemaVersion is unsupported.',
+  }),
+  MISSING_FIRST_AUTHOR: Object.freeze({
+    code: SOPH_ATTRIBUTION_ERROR_CODE.MISSING_FIRST_AUTHOR,
+    title: 'Missing First Author',
+    defaultMessage: 'Modified file is missing a first-author attribution entry.',
+  }),
+});

@@ -4,10 +4,12 @@ import type {
   ContrastCheckResult,
   Tier2BoundarySpec,
   Tier4ContrastSample,
+  UiGateErrorCode,
 } from './types.ts';
+import { UiGateError } from './uiGateErrors.ts';
 
-const fail = (code: string, msg: string): never => {
-  throw new Error(`${code}: ${msg}`);
+const fail = (code: UiGateErrorCode, msg: string): never => {
+  throw new UiGateError(code, msg);
 };
 
 const step = (

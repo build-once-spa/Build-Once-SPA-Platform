@@ -5,6 +5,11 @@ export type {
   FourTierUiGateReport,
 } from './types.ts';
 export {
+  UI_GATE_ERROR_REGISTRY,
+  UiGateError,
+  type UiGateErrorDescriptor,
+} from './uiGateErrors.ts';
+export {
   assertLightDarkShadowContrast,
   buildCdpPointerDragSequence,
   buildMediaEmulationParams,
