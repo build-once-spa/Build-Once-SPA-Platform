@@ -46,10 +46,12 @@ export {
 export { formatSophAttributionCsv, formatSophAttributionMarkdown } from './soph/sophFormatter.ts';
 export {
   SOPH_ATTRIBUTION_ERROR_CODE,
+  SOPH_ATTRIBUTION_ERROR_REGISTRY,
   SOPH_LANGUAGE,
   isSophAttributionErrorCode,
   isSophLanguage,
 } from './soph/sophLanguageRegistries.ts';
+export type { SophAttributionErrorDescriptor } from './soph/sophLanguageRegistries.ts';
 export {
   SOPH_ATTRIBUTION_KIND,
   SOPH_ATTRIBUTION_SCHEMA_VERSION,

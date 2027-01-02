@@ -1,14 +1,24 @@
-import { SOPH_ATTRIBUTION_ERROR_CODE } from './sophLanguageRegistries.ts';
+import {
+  SOPH_ATTRIBUTION_ERROR_CODE,
+  SOPH_ATTRIBUTION_ERROR_REGISTRY,
+  type SophAttributionErrorDescriptor,
+} from './sophLanguageRegistries.ts';
 import type { SophAttributionConfig, SophAttributionErrorCode } from './types.ts';
 
 /** Typed validation error thrown on malformed sophistication attribution inputs or config. */
 export class SophAttributionValidationError extends Error {
   readonly code: SophAttributionErrorCode;
+  readonly descriptor: SophAttributionErrorDescriptor;
 
-  constructor(message: string, code: SophAttributionErrorCode = SOPH_ATTRIBUTION_ERROR_CODE.INVALID_INPUT) {
-    super(message);
+  constructor(
+    message?: string,
+    code: SophAttributionErrorCode = SOPH_ATTRIBUTION_ERROR_CODE.INVALID_INPUT,
+  ) {
+    const descriptor = SOPH_ATTRIBUTION_ERROR_REGISTRY[code];
+    super(message && message.length > 0 ? message : descriptor.defaultMessage);
     this.name = 'SophAttributionValidationError';
     this.code = code;
+    this.descriptor = descriptor;
   }
 }
 

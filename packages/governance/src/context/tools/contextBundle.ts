@@ -2,6 +2,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { scanAbsolutePaths, scanSecrets } from '../contextFindings.ts';
 import type { AiContextSettings } from '../types.ts';
+import {
+  CONTEXT_BUNDLE_ERROR_REGISTRY,
+  ContextBundleError,
+  type ContextBundleErrorCode,
+  type ContextBundleErrorDescriptor,
+} from './contextBundleErrors.ts';
+
+export {
+  CONTEXT_BUNDLE_ERROR_REGISTRY,
+  ContextBundleError,
+  type ContextBundleErrorCode,
+  type ContextBundleErrorDescriptor,
+};
 
 /** Resolved optional portable bundle configuration (`aiContext.bundle`). */
 export type ContextBundleSettings = NonNullable<AiContextSettings['bundle']>;
@@ -11,20 +24,6 @@ export interface ContextBundleEntry { readonly path: string; readonly heading?: 
 export interface ContextBundleResult { readonly output: string; readonly bytes: number; readonly entries: readonly ContextBundleEntry[]; readonly sections: number }
 /** Result of writing (or dry-running) a portable context bundle. */
 export interface ContextBundleWriteResult extends ContextBundleResult { readonly outputPath: string; readonly written: boolean }
-/** Stable failure codes for portable bundle generation. */
-export type ContextBundleErrorCode = 'source-missing' | 'unsafe-output';
-
-/** Deterministic failure raised when bundle inputs or output violate the contract. */
-export class ContextBundleError extends Error {
-  readonly code: ContextBundleErrorCode;
-  readonly path: string;
-  constructor(code: ContextBundleErrorCode, targetPath: string, message: string) {
-    super(message);
-    this.name = 'ContextBundleError';
-    this.code = code;
-    this.path = targetPath;
-  }
-}
 
 const WORKSTATION_PATH = /(?:\/Users\/[A-Za-z0-9._-]+|[A-Za-z]:\\Users\\[A-Za-z0-9._-]+)/g;
 const codepoint = (a: { name: string }, b: { name: string }): number => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);

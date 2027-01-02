@@ -73,13 +73,14 @@ export type {
 export { resolveContextRule } from './rules/contextRuleResolve.ts';
 export { evaluateRuleRegistry, renderRuleDigest } from './rules/contextRules.ts';
 export type { ContextRuleResolveOutcome, ContextRuleResolveRequest } from './rules/contextRuleResolve.ts';
-export { ContextBundleError, buildContextBundle, writeContextBundle } from './tools/contextBundle.ts';
+export { CONTEXT_BUNDLE_ERROR_REGISTRY, ContextBundleError, buildContextBundle, writeContextBundle } from './tools/contextBundle.ts';
 export { evaluateContextCoverage, formatContextCoverageReport } from './tools/contextCoverage.ts';
 export { analyzeContextDuplicates, formatContextDuplicateReport } from './tools/contextDuplicates.ts';
 export { formatContextHooksReport, validateContextHooks } from './tools/contextHooks.ts';
 export type {
   ContextBundleEntry,
   ContextBundleErrorCode,
+  ContextBundleErrorDescriptor,
   ContextBundleResult,
   ContextBundleSettings,
   ContextBundleWriteResult,
