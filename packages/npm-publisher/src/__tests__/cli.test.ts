@@ -47,7 +47,12 @@ describe('npm-publisher cli', () => {
         {
           runner: async (_cmd, args) => {
             seenArgs.push([...args]);
-            return { ok: true, code: 0, stdout: 'dry-run ok', stderr: '' };
+            return {
+              ok: true,
+              code: 0,
+              stdout: 'dry-run ok',
+              stderr: '',
+            };
           },
         },
       );
@@ -61,7 +66,12 @@ describe('npm-publisher cli', () => {
         {
           runner: async (_cmd, args) => {
             seenArgs.push([...args]);
-            return { ok: true, code: 0, stdout: 'ok', stderr: '' };
+            return {
+              ok: true,
+              code: 0,
+              stdout: 'ok',
+              stderr: '',
+            };
           },
         },
       );

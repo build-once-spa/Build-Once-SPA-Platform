@@ -26,8 +26,22 @@ describe('npm-publisher packageGraph', () => {
 
       assert.throws(
         () => topologicalSortPackages([
-          { name: 'x', version: '1.0.0', dir: root, manifestPath: '', manifest: {}, internalDependencies: ['y'] },
-          { name: 'y', version: '1.0.0', dir: root, manifestPath: '', manifest: {}, internalDependencies: ['x'] },
+          {
+            name: 'x',
+            version: '1.0.0',
+            dir: root,
+            manifestPath: '',
+            manifest: {},
+            internalDependencies: ['y'],
+          },
+          {
+            name: 'y',
+            version: '1.0.0',
+            dir: root,
+            manifestPath: '',
+            manifest: {},
+            internalDependencies: ['x'],
+          },
         ]),
         /Circular dependency/,
       );

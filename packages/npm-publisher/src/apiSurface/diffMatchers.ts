@@ -80,18 +80,56 @@ export const diffMembers = (
     const bm = beforeMap.get(name);
     const am = afterMap.get(name);
     if (bm && !am) {
-      changes.push({ symbol, kind: 'member-removed', bump: 'major', breaking: true, message: `Removed member "${name}" from ${symbol}`, before: bm.type });
+      changes.push({
+        symbol,
+        kind: 'member-removed',
+        bump: 'major',
+        breaking: true,
+        message: `Removed member "${name}" from ${symbol}`,
+        before: bm.type,
+      });
     } else if (!bm && am) {
       const breaking = !am.optional;
-      changes.push({ symbol, kind: breaking ? 'member-added' : 'member-added', bump: breaking ? 'major' : 'minor', breaking, message: `Added ${breaking ? 'required' : 'optional'} member "${name}" to ${symbol}`, after: am.type });
+      changes.push({
+        symbol,
+        kind: breaking ? 'member-added' : 'member-added',
+        bump: breaking ? 'major' : 'minor',
+        breaking,
+        message: `Added ${breaking ? 'required' : 'optional'} member "${name}" to ${symbol}`,
+        after: am.type,
+      });
     } else if (bm && am) {
       if (bm.readonly !== am.readonly) {
-        changes.push({ symbol, kind: 'readonly-changed', bump: 'major', breaking: true, message: `Changed readonly modifier on "${symbol}.${name}"`, before: bm.readonly ? 'readonly' : 'mutable', after: am.readonly ? 'readonly' : 'mutable' });
+        changes.push({
+          symbol,
+          kind: 'readonly-changed',
+          bump: 'major',
+          breaking: true,
+          message: `Changed readonly modifier on "${symbol}.${name}"`,
+          before: bm.readonly ? 'readonly' : 'mutable',
+          after: am.readonly ? 'readonly' : 'mutable',
+        });
       }
       if (bm.type !== am.type || (bm.optional && !am.optional)) {
-        changes.push({ symbol, kind: 'member-type-changed', bump: 'major', breaking: true, message: `Incompatible member "${symbol}.${name}" type change`, before: `${bm.optional ? '?' : ''}${bm.type}`, after: `${am.optional ? '?' : ''}${am.type}` });
+        changes.push({
+          symbol,
+          kind: 'member-type-changed',
+          bump: 'major',
+          breaking: true,
+          message: `Incompatible member "${symbol}.${name}" type change`,
+          before: `${bm.optional ? '?' : ''}${bm.type}`,
+          after: `${am.optional ? '?' : ''}${am.type}`,
+        });
       } else if (!bm.optional && am.optional) {
-        changes.push({ symbol, kind: 'member-type-changed', bump: 'minor', breaking: false, message: `Made member "${symbol}.${name}" optional`, before: bm.type, after: `?${am.type}` });
+        changes.push({
+          symbol,
+          kind: 'member-type-changed',
+          bump: 'minor',
+          breaking: false,
+          message: `Made member "${symbol}.${name}" optional`,
+          before: bm.type,
+          after: `?${am.type}`,
+        });
       }
     }
   }

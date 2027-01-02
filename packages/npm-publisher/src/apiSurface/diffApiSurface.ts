@@ -76,10 +76,24 @@ export const diffApiSurface = (before: ApiSurfaceSnapshot, after: ApiSurfaceSnap
 
     if (b && !a) {
       removed += 1;
-      changes.push({ symbol, kind: 'removed-export', bump: 'major', breaking: true, message: `Removed public export "${symbol}"`, before: b.signature });
+      changes.push({
+        symbol,
+        kind: 'removed-export',
+        bump: 'major',
+        breaking: true,
+        message: `Removed public export "${symbol}"`,
+        before: b.signature,
+      });
     } else if (!b && a) {
       added += 1;
-      changes.push({ symbol, kind: 'added-export', bump: 'minor', breaking: false, message: `Added public export "${symbol}"`, after: a.signature });
+      changes.push({
+        symbol,
+        kind: 'added-export',
+        bump: 'minor',
+        breaking: false,
+        message: `Added public export "${symbol}"`,
+        after: a.signature,
+      });
     } else if (b && a) {
       const itemChanges = diffMatchedExport(b, a);
       if (itemChanges.length > 0) changed += 1;
@@ -100,7 +114,12 @@ export const diffApiSurface = (before: ApiSurfaceSnapshot, after: ApiSurfaceSnap
     schemaVersion: API_SURFACE_SCHEMA_VERSION,
     recommendedBump,
     breaking: breakingCount > 0,
-    summary: { added, removed, changed, breaking: breakingCount },
+    summary: {
+      added,
+      removed,
+      changed,
+      breaking: breakingCount,
+    },
     changes,
     deprecations,
   };

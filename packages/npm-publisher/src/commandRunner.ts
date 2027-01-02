@@ -28,9 +28,19 @@ export const defaultCommandRunner: CommandRunner = async (command, args, options
       cwd: options.cwd,
       env: options.env,
     });
-    return { ok: true, code: 0, stdout: String(stdout), stderr: String(stderr) };
+    return {
+      ok: true,
+      code: 0,
+      stdout: String(stdout),
+      stderr: String(stderr),
+    };
   } catch (error: unknown) {
     const { code, stdout, stderr } = readExecError(error);
-    return { ok: false, code, stdout, stderr };
+    return {
+      ok: false,
+      code,
+      stdout,
+      stderr,
+    };
   }
 };

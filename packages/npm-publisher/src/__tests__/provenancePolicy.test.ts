@@ -87,7 +87,11 @@ describe('npm-publisher provenancePolicy', () => {
     assert.equal(resolveEntryProvenance({ registry: autoOidc, dryRun: false }), true);
     assert.equal(resolveEntryProvenance({ registry: autoOidc, dryRun: true }), false);
     assert.equal(
-      resolveEntryProvenance({ registry: autoOidc, manifest: { publishConfig: { provenance: false } }, dryRun: false }),
+      resolveEntryProvenance({
+        registry: autoOidc,
+        manifest: { publishConfig: { provenance: false } },
+        dryRun: false,
+      }),
       false,
     );
 
@@ -97,7 +101,11 @@ describe('npm-publisher provenancePolicy', () => {
     });
     assert.equal(resolveEntryProvenance({ registry: autoPrivate, dryRun: false }), false);
     assert.equal(
-      resolveEntryProvenance({ registry: autoPrivate, manifest: { publishConfig: { provenance: true } }, dryRun: false }),
+      resolveEntryProvenance({
+        registry: autoPrivate,
+        manifest: { publishConfig: { provenance: true } },
+        dryRun: false,
+      }),
       true,
     );
 
@@ -108,7 +116,11 @@ describe('npm-publisher provenancePolicy', () => {
     });
     assert.equal(forcedNever.provenanceMode, 'never');
     assert.equal(
-      resolveEntryProvenance({ registry: forcedNever, manifest: { publishConfig: { provenance: true } }, dryRun: false }),
+      resolveEntryProvenance({
+        registry: forcedNever,
+        manifest: { publishConfig: { provenance: true } },
+        dryRun: false,
+      }),
       false,
     );
 
@@ -118,7 +130,11 @@ describe('npm-publisher provenancePolicy', () => {
     });
     assert.equal(resolveEntryProvenance({ registry: forcedAlways, dryRun: true }), true);
     assert.equal(
-      resolveEntryProvenance({ registry: forcedAlways, manifest: { publishConfig: { provenance: false } }, dryRun: false }),
+      resolveEntryProvenance({
+        registry: forcedAlways,
+        manifest: { publishConfig: { provenance: false } },
+        dryRun: false,
+      }),
       false,
     );
     assert.equal(shouldEmitProvenanceForEntry(autoOidc, true, true), false);

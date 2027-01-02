@@ -17,7 +17,13 @@ const createFixturePackage = async (rootDir: string, name: string, version: stri
   await fs.writeFile(path.join(pkgDir, 'dist', 'index.d.ts'), 'export declare const ok: boolean;\n', 'utf8');
   await fs.writeFile(
     path.join(pkgDir, 'package.json'),
-    JSON.stringify({ name, version, license: 'MIT', main: './dist/index.js', types: './dist/index.d.ts' }, null, 2),
+    JSON.stringify({
+      name,
+      version,
+      license: 'MIT',
+      main: './dist/index.js',
+      types: './dist/index.d.ts',
+    }, null, 2),
     'utf8',
   );
   return pkgDir;
@@ -25,26 +31,57 @@ const createFixturePackage = async (rootDir: string, name: string, version: stri
 
 describe('npm-publisher policy evaluator', () => {
   it('blocks latest-tag overwrite for prereleases and downgrades unless forceLatestTag is set', () => {
-    const pre = resolvePublishPolicyProfile({ profile: 'prerelease', channel: 'stg', tag: 'latest' }, {});
+    const pre = resolvePublishPolicyProfile({
+      profile: 'prerelease',
+      channel: 'stg',
+      tag: 'latest',
+    }, {});
     assert.match(
-      evaluateLatestTagProtection({ packageName: '@acme/pkg', effectiveVersion: '1.0.0-beta.0', distTag: 'latest', policy: pre }) ?? '',
+      evaluateLatestTagProtection({
+        packageName: '@acme/pkg',
+        effectiveVersion: '1.0.0-beta.0',
+        distTag: 'latest',
+        policy: pre,
+      }) ?? '',
       /Blocked: prerelease channel/,
     );
 
-    const forcedPre = resolvePublishPolicyProfile({ profile: 'prerelease', channel: 'stg', tag: 'latest', forceLatestTag: true }, {});
+    const forcedPre = resolvePublishPolicyProfile({
+      profile: 'prerelease',
+      channel: 'stg',
+      tag: 'latest',
+      forceLatestTag: true,
+    }, {});
     assert.equal(
-      evaluateLatestTagProtection({ packageName: '@acme/pkg', effectiveVersion: '1.0.0-beta.0', distTag: 'latest', policy: forcedPre }),
+      evaluateLatestTagProtection({
+        packageName: '@acme/pkg',
+        effectiveVersion: '1.0.0-beta.0',
+        distTag: 'latest',
+        policy: forcedPre,
+      }),
       null,
     );
 
     const rel = resolvePublishPolicyProfile({ profile: 'release', channel: 'prd' }, {});
     assert.equal(compareSemver('1.2.4', '1.2.3'), 1);
     assert.equal(
-      evaluateLatestTagProtection({ packageName: '@acme/pkg', effectiveVersion: '1.2.4', distTag: 'latest', policy: rel, registryLatestVersion: '1.2.3' }),
+      evaluateLatestTagProtection({
+        packageName: '@acme/pkg',
+        effectiveVersion: '1.2.4',
+        distTag: 'latest',
+        policy: rel,
+        registryLatestVersion: '1.2.3',
+      }),
       null,
     );
     assert.match(
-      evaluateLatestTagProtection({ packageName: '@acme/pkg', effectiveVersion: '1.2.2', distTag: 'latest', policy: rel, registryLatestVersion: '1.2.3' }) ?? '',
+      evaluateLatestTagProtection({
+        packageName: '@acme/pkg',
+        effectiveVersion: '1.2.2',
+        distTag: 'latest',
+        policy: rel,
+        registryLatestVersion: '1.2.3',
+      }) ?? '',
       /overwrite\/downgrade existing latest/,
     );
   });

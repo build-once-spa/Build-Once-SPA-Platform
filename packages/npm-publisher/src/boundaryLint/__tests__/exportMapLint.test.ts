@@ -28,7 +28,11 @@ describe('exportMapLint', () => {
           name: '@openclient/demo',
           version: '1.0.0',
           exports: {
-            '.': { '@openclient/source': './src/index.ts', types: './dist/index.d.ts', import: './dist/index.js' },
+            '.': {
+              '@openclient/source': './src/index.ts',
+              types: './dist/index.d.ts',
+              import: './dist/index.js',
+            },
             './*': { import: './dist/*.js' },
           },
         },
@@ -49,7 +53,13 @@ describe('exportMapLint', () => {
         ...wildcardPkg,
         manifest: {
           name: '@openclient/demo',
-          exports: { '.': { '@openclient/source': './src/index.ts', types: './dist/index.d.ts', import: './dist/index.js' } },
+          exports: {
+            '.': {
+              '@openclient/source': './src/index.ts',
+              types: './dist/index.d.ts',
+              import: './dist/index.js',
+            }
+          },
         },
       });
       assert.equal(clean.ok, true);

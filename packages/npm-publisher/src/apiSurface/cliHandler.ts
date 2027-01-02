@@ -33,7 +33,11 @@ export const handleApiSurfaceCliCommand = async (
   if (!beforePath || !afterPath) {
     return {
       ok: false,
-      body: { code: 400, type: PUBLISH_CLI_RESPONSE_TYPE.INVALID_CLI_ARGS, message: `${command} requires --before <dts> and --after <dts>.` },
+      body: {
+        code: 400,
+        type: PUBLISH_CLI_RESPONSE_TYPE.INVALID_CLI_ARGS,
+        message: `${command} requires --before <dts> and --after <dts>.`,
+      },
     };
   }
 
@@ -43,8 +47,18 @@ export const handleApiSurfaceCliCommand = async (
       readFile(path.resolve(cwd, afterPath), 'utf8'),
     ]);
     const packageName = getStr(flags, 'package-name');
-    const beforeSnap = extractApiSurface({ dtsContent: beforeDts, entryFile: beforePath, ...(packageName ? { packageName } : {}) });
-    const afterSnap = extractApiSurface({ dtsContent: afterDts, entryFile: afterPath, ...(packageName ? { packageName } : {}) });
+
+    const beforeSnap = extractApiSurface({
+      dtsContent: beforeDts,
+      entryFile: beforePath,
+      ...(packageName ? { packageName } : {}),
+    });
+    const afterSnap = extractApiSurface({
+      dtsContent: afterDts,
+      entryFile: afterPath,
+      ...(packageName ? { packageName } : {}),
+    });
+
     const diff = diffApiSurface(beforeSnap, afterSnap);
 
     if (command === PUBLISH_CLI_COMMAND.API_DIFF) {
@@ -64,7 +78,11 @@ export const handleApiSurfaceCliCommand = async (
     if (!baseVersion) {
       return {
         ok: false,
-        body: { code: 400, type: PUBLISH_CLI_RESPONSE_TYPE.INVALID_CLI_ARGS, message: 'check-semver requires --base-version <semver>.' },
+        body: {
+          code: 400,
+          type: PUBLISH_CLI_RESPONSE_TYPE.INVALID_CLI_ARGS,
+          message: 'check-semver requires --base-version <semver>.',
+        },
       };
     }
 
@@ -89,7 +107,14 @@ export const handleApiSurfaceCliCommand = async (
     };
   } catch (err) {
     if (err instanceof ApiSurfaceError) {
-      return { ok: false, body: { code: 422, type: err.code, message: err.message, data: err.details } };
+      return {
+        ok: false, body: {
+          code: 422,
+          type: err.code,
+          message: err.message,
+          data: err.details,
+        }
+      };
     }
     throw err;
   }

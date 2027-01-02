@@ -179,7 +179,12 @@ describe('npm-publisher CLI routing and publish executor', () => {
             cwd: dir,
             runner: async (cmd, args, opts) => {
               calls.push({ cmd, args, cwd: opts.cwd });
-              return { ok: true, code: 0, stdout: 'dry-run ok', stderr: '' };
+              return {
+                ok: true,
+                code: 0,
+                stdout: 'dry-run ok',
+                stderr: '',
+              };
             },
           },
         );
@@ -224,7 +229,12 @@ describe('npm-publisher CLI routing and publish executor', () => {
             fetchImpl: mockFetch,
             runner: async (cmd, args, opts) => {
               calls.push({ cmd, args, cwd: opts.cwd });
-              return { ok: true, code: 0, stdout: 'ok', stderr: '' };
+              return {
+                ok: true,
+                code: 0,
+                stdout: 'ok',
+                stderr: '',
+              };
             },
           },
         );
@@ -255,7 +265,12 @@ describe('npm-publisher CLI routing and publish executor', () => {
             cwd: dir,
             runner: async () => {
               invocations += 1;
-              return { ok: false, code: 1, stdout: '', stderr: 'E403 forbidden' };
+              return {
+                ok: false,
+                code: 1,
+                stdout: '',
+                stderr: 'E403 forbidden',
+              };
             },
           },
         );
@@ -286,7 +301,12 @@ describe('npm-publisher CLI routing and publish executor', () => {
         const report = await executePublishPlan(plan, {
           runner: async () => {
             runnerCalled = true;
-            return { ok: true, code: 0, stdout: '', stderr: '' };
+            return {
+              ok: true,
+              code: 0,
+              stdout: '',
+              stderr: '',
+            };
           },
         });
 
@@ -310,13 +330,23 @@ describe('npm-publisher CLI routing and publish executor', () => {
       const oidcArgs: string[][] = [];
 
       try {
-        const plan = await buildPublishPlan({ packagesDir: dir, skipRegistryCheck: true, provenance: 'never', env: { NPM_TOKEN: 'tok' } });
+        const plan = await buildPublishPlan({
+          packagesDir: dir,
+          skipRegistryCheck: true,
+          provenance: 'never',
+          env: { NPM_TOKEN: 'tok' },
+        });
         const report = await executePublishPlan(plan, {
           env: { NPM_TOKEN: 'tok' },
           runner: async (_cmd, args) => {
             const idx = args.indexOf('--userconfig');
             capturedNpmrcPath = idx >= 0 ? (args[idx + 1] ?? null) : null;
-            return { ok: false, code: 42, stdout: '', stderr: '   ' };
+            return {
+              ok: false,
+              code: 42,
+              stdout: '',
+              stderr: '   ',
+            };
           },
         });
 
@@ -326,8 +356,20 @@ describe('npm-publisher CLI routing and publish executor', () => {
         const npmrcPath = capturedNpmrcPath;
         await assert.rejects(() => fs.access(npmrcPath));
 
-        const oidcPlan = await buildPublishPlan({ packagesDir: dir, skipRegistryCheck: true, provenance: 'auto', env: { ACTIONS_ID_TOKEN_REQUEST_URL: 'https://oidc.test' } });
-        const oidcReport = await executePublishPlan(oidcPlan, { env: {}, runner: async (_c, args) => (oidcArgs.push([...args]), { ok: true, code: 0, stdout: '', stderr: '' }) });
+        const oidcPlan = await buildPublishPlan({
+          packagesDir: dir,
+          skipRegistryCheck: true,
+          provenance: 'auto',
+          env: { ACTIONS_ID_TOKEN_REQUEST_URL: 'https://oidc.test' },
+        });
+        const oidcReport = await executePublishPlan(oidcPlan, {
+          env: {}, runner: async (_c, args) => (oidcArgs.push([...args]), {
+            ok: true,
+            code: 0,
+            stdout: '',
+            stderr: '',
+          })
+        });
         assert.equal(oidcReport.ok, true);
         assert.ok(oidcArgs[0]?.includes('--provenance') && !oidcArgs[0]?.includes('--userconfig'));
       } finally {
@@ -366,7 +408,14 @@ describe('npm-publisher CLI routing and publish executor', () => {
       let callCount = 0;
       try {
         const res = await dispatchPublishCliCommand(
-          ['publish', '--packages-dir', dir, '--registry', 'https://registry.npmjs.org/', '--skip-registry-check'],
+          [
+            'publish',
+            '--packages-dir',
+            dir,
+            '--registry',
+            'https://registry.npmjs.org/',
+            '--skip-registry-check',
+          ],
           {
             cwd: dir,
             runner: async () => {
@@ -379,7 +428,12 @@ describe('npm-publisher CLI routing and publish executor', () => {
                   stderr: 'npm error 403 Forbidden - PUT https://registry.npmjs.org/@openclient%2fcore - You cannot publish over the previously published versions: 1.0.0.',
                 };
               }
-              return { ok: true, code: 0, stdout: '+ @openclient/ui@1.0.0', stderr: '' };
+              return {
+                ok: true,
+                code: 0,
+                stdout: '+ @openclient/ui@1.0.0',
+                stderr: '',
+              };
             },
           },
         );

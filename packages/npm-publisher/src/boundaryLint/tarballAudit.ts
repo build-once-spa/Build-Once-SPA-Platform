@@ -74,7 +74,14 @@ export const auditPackageTarball = async (
 
   if (!packRes.ok) {
     errors.push(`${pkg.name || path.basename(pkg.dir)}: npm pack --dry-run failed: ${packRes.stderr.trim() || `exit ${packRes.code}`}`);
-    return { ok: false, packageName: pkg.name, fileCount: 0, unpackedBytes: 0, leaks, errors };
+    return {
+      ok: false,
+      packageName: pkg.name,
+      fileCount: 0,
+      unpackedBytes: 0,
+      leaks,
+      errors,
+    };
   }
 
   let fileCount = 0;

@@ -21,7 +21,12 @@ describe('npm-publisher publishExecutor', () => {
         name: '@o/bad', version: '1.0.0', dir: '.', action: 'invalid', reason: 'Missing license',
         internalDependencies: [], validationErrors: ['Missing license'],
       }],
-      counts: { total: 1, publish: 0, skipExisting: 0, invalid: 1 },
+      counts: {
+        total: 1,
+        publish: 0,
+        skipExisting: 0,
+        invalid: 1,
+      },
     });
     assert.equal(invalidReport.ok, false);
     assert.equal(invalidReport.results[0]?.status, 'failed');
@@ -33,11 +38,21 @@ describe('npm-publisher publishExecutor', () => {
         name: '@o/pkg', version: '1.0.0', dir: '.', action: 'publish', reason: 'ready',
         internalDependencies: [], validationErrors: [],
       }],
-      counts: { total: 1, publish: 1, skipExisting: 0, invalid: 0 },
+      counts: {
+        total: 1,
+        publish: 1,
+        skipExisting: 0,
+        invalid: 0,
+      },
     };
     const conflictReport = await executePublishPlan(conflictPlan, {
       env: { NPM_TOKEN: 'tok' },
-      runner: async () => ({ ok: false, code: 1, stdout: '', stderr: 'EPUBLISHCONFLICT' }),
+      runner: async () => ({
+        ok: false,
+        code: 1,
+        stdout: '',
+        stderr: 'EPUBLISHCONFLICT',
+      }),
     });
     assert.equal(conflictReport.ok, true);
     assert.equal(conflictReport.results[0]?.status, 'skipped');

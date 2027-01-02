@@ -44,9 +44,27 @@ interface ChannelPolicyDefaults {
 }
 
 const CHANNEL_DEFAULTS: Readonly<Record<PublishChannel, ChannelPolicyDefaults>> = Object.freeze({
-  dev: { prereleaseSuffix: 'alpha', prereleaseTag: 'dev', releaseTag: 'dev', provenanceMode: PROVENANCE_MODE.NEVER, signaturePolicy: 'none' },
-  stg: { prereleaseSuffix: 'beta', prereleaseTag: 'stg', releaseTag: 'stg', provenanceMode: PROVENANCE_MODE.AUTO, signaturePolicy: 'optional' },
-  prd: { prereleaseSuffix: 'rc', prereleaseTag: 'rc', releaseTag: 'latest', provenanceMode: PROVENANCE_MODE.ALWAYS, signaturePolicy: 'required' },
+  dev: {
+    prereleaseSuffix: 'alpha',
+    prereleaseTag: 'dev',
+    releaseTag: 'dev',
+    provenanceMode: PROVENANCE_MODE.NEVER,
+    signaturePolicy: 'none',
+  },
+  stg: {
+    prereleaseSuffix: 'beta',
+    prereleaseTag: 'stg',
+    releaseTag: 'stg',
+    provenanceMode: PROVENANCE_MODE.AUTO,
+    signaturePolicy: 'optional',
+  },
+  prd: {
+    prereleaseSuffix: 'rc',
+    prereleaseTag: 'rc',
+    releaseTag: 'latest',
+    provenanceMode: PROVENANCE_MODE.ALWAYS,
+    signaturePolicy: 'required',
+  },
 });
 
 const parseProfileMode = (input?: string): PublishProfileMode => {

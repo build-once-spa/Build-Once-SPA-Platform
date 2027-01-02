@@ -80,7 +80,12 @@ export const parseParameters = (rawParams: string): ReadonlyArray<ApiParameterSn
     const optional = rawName.endsWith('?') || rest;
     const name = rawName.endsWith('?') ? rawName.slice(0, -1).trim() : rawName;
 
-    return { name, optional, rest, type: normalizeDeclText(rawType) };
+    return {
+      name,
+      optional,
+      rest,
+      type: normalizeDeclText(rawType),
+    };
   });
 };
 
@@ -98,13 +103,23 @@ export const parseObjectMembers = (body: string): ReadonlyArray<ApiMemberSnapsho
     const methodMatch = /^([A-Za-z_$][\w$]*)(\??)\s*(\([^)]*\)\s*:\s*.+)$/.exec(afterReadonly);
 
     if (methodMatch) {
-      members.push({ name: methodMatch[1] ?? '', optional: methodMatch[2] === '?', readonly, type: normalizeDeclText(methodMatch[3] ?? 'unknown') });
+      members.push({
+        name: methodMatch[1] ?? '',
+        optional: methodMatch[2] === '?',
+        readonly,
+        type: normalizeDeclText(methodMatch[3] ?? 'unknown'),
+      });
       continue;
     }
 
     const propMatch = /^([A-Za-z_$][\w$]*)(\??)\s*:\s*(.+)$/.exec(afterReadonly);
     if (propMatch) {
-      members.push({ name: propMatch[1] ?? '', optional: propMatch[2] === '?', readonly, type: normalizeDeclText(propMatch[3] ?? 'unknown') });
+      members.push({
+        name: propMatch[1] ?? '',
+        optional: propMatch[2] === '?',
+        readonly,
+        type: normalizeDeclText(propMatch[3] ?? 'unknown'),
+      });
     }
   }
 
@@ -116,7 +131,12 @@ export const parseEnumMembers = (body: string): ReadonlyArray<ApiMemberSnapshot>
   splitTopLevel(body, ',')
     .map((item) => {
       const [rawName, rawVal] = item.split('=').map((s) => s.trim());
-      return { name: rawName ?? item, optional: false, readonly: true, type: rawVal ?? rawName ?? item };
+      return {
+        name: rawName ?? item,
+        optional: false,
+        readonly: true,
+        type: rawVal ?? rawName ?? item,
+      };
     })
     .filter((m) => m.name.length > 0)
     .sort((a, b) => compareAscii(a.name, b.name));
