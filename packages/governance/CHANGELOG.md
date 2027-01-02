@@ -1,5 +1,12 @@
 # @build-once-spa/governance
 
+## 0.58.1
+
+### Patch Changes
+
+- ddf2eea: Tighten `maxActiveRules` default from 125 to 100 and support `maxLineLength: 0` to disable line-length checks while enforcing structural `antiGolf` rules at `error`.
+- 4d8486b: Format `packages/governance` and split `>150` effective LOC modules into cohesive helpers (`Refs #842`).
+
 ## 0.58.0
 
 ### Minor Changes
