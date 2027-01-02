@@ -117,7 +117,7 @@ export type { PackageSubpathIndex, SubpathLookupCache } from './granularImports/
 export { checkWorkflowStageDag } from './workflowDagCheck.ts';
 export { checkPackageMetadataHygiene } from './v253/packageMetadataCheck.ts';
 export { checkRuntimeEngines } from './v257/runtimeEngineCheck.ts';
-export { classifyPackageRuntime, type PackageRuntimeClass, type PackageRuntimeClassification } from './v257/runtimeEngineClassifier.ts';
+export { classifyPackageRuntime, type PackageRuntimeClass, type PackageRuntimeClassification } from './v257/runtimeEngineClassifier.ts'; export { checkCrossPackageSeamDuplicates } from './closedWorldEnums/crossPackageSeamCheck.ts';
 export { checkContractSourceAst, collectContractSourceFiles } from './zeroDepContracts/contractAstChecks.ts';
 export { checkContractPackageManifest, discoverContractPackages, type ContractPackageDescriptor } from './zeroDepContracts/contractPackageDiscovery.ts';
 export { checkZeroDepSharedContracts, type ZeroDepContractsCheckResult } from './zeroDepContracts/zeroDepSharedContractsCheck.ts';

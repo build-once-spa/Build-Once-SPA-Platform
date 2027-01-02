@@ -105,6 +105,11 @@
       "types": "./dist/waivers/index.d.ts",
       "import": "./dist/waivers/index.js"
     },
+    "./workspace": {
+      "@openclient/source": "./src/workspace/index.ts",
+      "types": "./dist/workspace/index.d.ts",
+      "import": "./dist/workspace/index.js"
+    },
     "./package.json": "./package.json"
   },
   "imports": {
