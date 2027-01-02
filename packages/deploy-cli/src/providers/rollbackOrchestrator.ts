@@ -1,3 +1,4 @@
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import {
   DEFAULT_GITHUB_API_BASE_URL,
   isAgenticKillSwitchEnv,
@@ -53,7 +54,7 @@ export const resolveLastLiveVerifiedSha = async (options: ResolveLastVerifiedOpt
   const fetchImpl: HostingFetchLike = options.fetchImpl ?? ((u, init) => fetch(u, init));
   const listUrl = `${apiBase}/repos/${options.repo}/issues?state=closed&labels=delivery:live-verified&sort=updated&direction=desc&per_page=20`;
 
-  const listRes = await ghRequest(fetchImpl, listUrl, 'GET', token);
+  const listRes = await ghRequest(fetchImpl, listUrl, HTTP_METHOD.GET, token);
   if (!listRes.ok || !Array.isArray(listRes.data)) return null;
 
   for (const issue of listRes.data) {
@@ -61,7 +62,7 @@ export const resolveLastLiveVerifiedSha = async (options: ResolveLastVerifiedOpt
     if (issueNumber === undefined) continue;
 
     const commentsRes = await ghRequest(
-      fetchImpl, `${apiBase}/repos/${options.repo}/issues/${issueNumber}/comments?per_page=30`, 'GET', token,
+      fetchImpl, `${apiBase}/repos/${options.repo}/issues/${issueNumber}/comments?per_page=30`, HTTP_METHOD.GET, token,
     );
     const comments = Array.isArray(commentsRes.data) ? [...commentsRes.data].reverse() : [];
     for (const comment of comments) {
@@ -93,7 +94,7 @@ export const openAutoRevertPullRequest = async (options: OpenAutoRevertPrOptions
   const branchName = `revert/sha-${shortSha}`;
 
   const commitRes = await ghRequest(
-    fetchImpl, `${apiBase}/repos/${options.repo}/commits/${encodeURIComponent(options.failedSha)}`, 'GET', token,
+    fetchImpl, `${apiBase}/repos/${options.repo}/commits/${encodeURIComponent(options.failedSha)}`, HTTP_METHOD.GET, token,
   );
   if (!commitRes.ok) return failOrPermission(commitRes.status, `read commit ${shortSha}`);
 
@@ -103,26 +104,26 @@ export const openAutoRevertPullRequest = async (options: OpenAutoRevertPrOptions
   if (!parentSha) return { ok: false, reason: `Commit ${shortSha} has no parent commit to revert to.` };
 
   const [parentGit, headRef] = await Promise.all([
-    ghRequest(fetchImpl, `${apiBase}/repos/${options.repo}/git/commits/${parentSha}`, 'GET', token),
-    ghRequest(fetchImpl, `${apiBase}/repos/${options.repo}/git/ref/heads/${encodeURIComponent(baseBranch)}`, 'GET', token),
+    ghRequest(fetchImpl, `${apiBase}/repos/${options.repo}/git/commits/${parentSha}`, HTTP_METHOD.GET, token),
+    ghRequest(fetchImpl, `${apiBase}/repos/${options.repo}/git/ref/heads/${encodeURIComponent(baseBranch)}`, HTTP_METHOD.GET, token),
   ]);
   const parentTreeSha = getStrField(getObjField(parentGit.data, 'tree'), 'sha');
   const headSha = getStrField(getObjField(headRef.data, 'object'), 'sha');
   if (!parentTreeSha || !headSha) return { ok: false, reason: 'Unable to resolve parent tree or base branch HEAD.' };
 
-  const newCommit = await ghRequest(fetchImpl, `${apiBase}/repos/${options.repo}/git/commits`, 'POST', token, {
+  const newCommit = await ghRequest(fetchImpl, `${apiBase}/repos/${options.repo}/git/commits`, HTTP_METHOD.POST, token, {
     message: `revert: restore parent of ${shortSha} after verification failure`, tree: parentTreeSha, parents: [headSha],
   });
   const revertCommitSha = getStrField(newCommit.data, 'sha');
   if (!newCommit.ok || !revertCommitSha) return failOrPermission(newCommit.status, 'create revert commit');
 
-  const refRes = await ghRequest(fetchImpl, `${apiBase}/repos/${options.repo}/git/refs`, 'POST', token, {
+  const refRes = await ghRequest(fetchImpl, `${apiBase}/repos/${options.repo}/git/refs`, HTTP_METHOD.POST, token, {
     ref: `refs/heads/${branchName}`, sha: revertCommitSha,
   });
   if (!refRes.ok && refRes.status !== 422) return failOrPermission(refRes.status, `create branch ${branchName}`);
 
   const prRes = await ghRequest(
-    fetchImpl, `${apiBase}/repos/${options.repo}/pulls`, 'POST', token, {
+    fetchImpl, `${apiBase}/repos/${options.repo}/pulls`, HTTP_METHOD.POST, token, {
     title: `revert: rollback ${shortSha} after verification failure`, head: branchName, base: baseBranch,
     body: buildRevertPrBody(options.failedSha, options.reason ?? 'Post-deploy live verification failed', options.issues ?? []),
   },

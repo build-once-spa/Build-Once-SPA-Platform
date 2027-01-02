@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import type { DiscoveredPackage } from '../types.ts';
 import type { ExportMapLintOptions, ExportMapLintResult } from './types.ts';
 
@@ -36,7 +37,7 @@ const collectSrcFiles = async (dir: string, out: string[]): Promise<void> => {
     if (ent.name === 'node_modules' || ent.name === '__tests__' || ent.name === '__fixtures__') continue;
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) await collectSrcFiles(full, out);
-    else if (/\.(?:[cm]?ts|[cm]?js)$/.test(ent.name) && !ent.name.endsWith('.d.ts') && !/\.(?:test|spec)\./.test(ent.name)) {
+    else if (/\.(?:[cm]?ts|[cm]?js)$/.test(ent.name) && !ent.name.endsWith(DTS_EXTENSION) && !/\.(?:test|spec)\./.test(ent.name)) {
       out.push(full);
     }
   }

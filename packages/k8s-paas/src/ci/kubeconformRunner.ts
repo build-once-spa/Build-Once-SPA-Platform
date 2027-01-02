@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import type {
   CiCommandRequest,
   CiCommandResult,
@@ -51,7 +52,7 @@ export const createNodeCommandRunner = (): CiCommandRunner => async (
   new Promise((resolve, reject) => {
     const child = spawn(request.command, [...request.args], {
       cwd: request.cwd,
-      stdio: ['pipe', 'pipe', 'pipe'],
+      stdio: [STDIO_MODE.PIPE, STDIO_MODE.PIPE, STDIO_MODE.PIPE],
     });
 
     let stdout = '';

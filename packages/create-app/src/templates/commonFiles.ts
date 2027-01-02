@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import { DEFAULT_REUSABLE_GATE_REF, SPA_BUNDLER } from '#create-app/config';
 import { buildPackageJson } from '#create-app/templates/packageJsonBuilder';
 import { buildPrTemplate } from '#create-app/templates/prTemplateBuilder';
@@ -115,7 +116,7 @@ export const buildCommonFiles = (config: ResolvedScaffoldConfig): PlannedFile[] 
     { path: '.nvmrc', content: '22.18.0\n' },
     { path: 'README.md', content: buildReadme(config) },
     { path: 'build-once-spa.config.ts', content: buildGovernanceConfig(config) },
-    { path: 'package.json', content: buildPackageJson(config) },
+    { path: PACKAGE_MANIFEST_FILENAME, content: buildPackageJson(config) },
     { path: 'tsconfig.json', content: buildTsConfig(config) },
     {
       path: 'version.json',

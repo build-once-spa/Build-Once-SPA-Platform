@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import type { StagedManifestHandle } from './types.ts';
 
 /** Condition key stripped from `exports` / `imports` when staging packages for npm publish. */
@@ -70,7 +71,7 @@ export const stageManifestWithoutSourceCondition = async (
   pkgDir: string,
   effectiveVersion?: string,
 ): Promise<StagedManifestHandle> => {
-  const manifestPath = path.join(pkgDir, 'package.json');
+  const manifestPath = path.join(pkgDir, PACKAGE_MANIFEST_FILENAME);
   let originalBytes: Buffer;
   try {
     originalBytes = await fs.readFile(manifestPath);

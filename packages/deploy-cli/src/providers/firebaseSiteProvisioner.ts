@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { resolveFirebaseEnvDefaults } from '../config/defaults.ts';
 import type { HostingFetchLike } from './firebaseRestClient.ts';
 
@@ -48,14 +49,14 @@ export const ensureFirebaseHostingSite = async (
   const timeoutMs = options.timeoutMs ?? 15_000;
   const fetchImpl: HostingFetchLike = options.fetchImpl ?? ((url, init) => fetch(url, init));
 
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: CONTENT_TYPE.JSON };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const encodedProj = encodeURIComponent(projectId);
   const encodedSite = encodeURIComponent(siteId);
   const getUrl = `${apiBase}/v1beta1/projects/${encodedProj}/sites/${encodedSite}`;
   const getRes = await fetchImpl(getUrl, {
-    method: 'GET',
+    method: HTTP_METHOD.GET,
     headers,
     signal: AbortSignal.timeout(timeoutMs),
   });
@@ -77,8 +78,8 @@ export const ensureFirebaseHostingSite = async (
 
   const createUrl = `${apiBase}/v1beta1/projects/${encodedProj}/sites?siteId=${encodedSite}`;
   const createRes = await fetchImpl(createUrl, {
-    method: 'POST',
-    headers: { ...headers, 'Content-Type': 'application/json' },
+    method: HTTP_METHOD.POST,
+    headers: { ...headers, 'Content-Type': CONTENT_TYPE.JSON },
     body: '{}',
     signal: AbortSignal.timeout(timeoutMs),
   });

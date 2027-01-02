@@ -1,3 +1,4 @@
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { FIREBASE_SPARK_QUOTAS } from './constants.ts';
 import {
   isQuotaExceeded,
@@ -37,7 +38,7 @@ export const createPreviewChannelOps = (apiJson: FirebaseApiJson) => {
 
     do {
       const query = pageToken ? `?pageSize=100&pageToken=${encodeURIComponent(pageToken)}` : '?pageSize=100';
-      const page = await apiJson('GET', `/v1beta1/sites/${site}/channels${query}`);
+      const page = await apiJson(HTTP_METHOD.GET, `/v1beta1/sites/${site}/channels${query}`);
       const rawList = getField(page, 'channels');
 
       if (Array.isArray(rawList)) {
@@ -75,7 +76,7 @@ export const createPreviewChannelOps = (apiJson: FirebaseApiJson) => {
     const chan = encodeURIComponent(channelId);
     const body = { ttl: `${ttlSeconds}s` };
     const createChannel = async () =>
-      parseChannelRef(await apiJson('POST', `/v1beta1/sites/${site}/channels?channelId=${chan}`, body));
+      parseChannelRef(await apiJson(HTTP_METHOD.POST, `/v1beta1/sites/${site}/channels?channelId=${chan}`, body));
 
     try {
       const created = await createChannel();
@@ -83,7 +84,7 @@ export const createPreviewChannelOps = (apiJson: FirebaseApiJson) => {
     } catch (err) {
       if (!isQuotaExceeded(err)) {
         const existing = parseChannelRef(
-          await apiJson('PATCH', `/v1beta1/sites/${site}/channels/${chan}?updateMask=ttl`, body),
+          await apiJson(HTTP_METHOD.PATCH, `/v1beta1/sites/${site}/channels/${chan}?updateMask=ttl`, body),
         );
         return { ...existing, evictedChannelIds: [] };
       }
@@ -95,7 +96,7 @@ export const createPreviewChannelOps = (apiJson: FirebaseApiJson) => {
 
     for (const candidate of candidates) {
       if (evictedChannelIds.length >= maxEvictions) break;
-      await apiJson('DELETE', `/v1beta1/sites/${site}/channels/${encodeURIComponent(candidate.channelId)}`);
+      await apiJson(HTTP_METHOD.DELETE, `/v1beta1/sites/${site}/channels/${encodeURIComponent(candidate.channelId)}`);
       evictedChannelIds.push(candidate.channelId);
       options.onEvict?.(candidate.channelId);
 
@@ -125,7 +126,7 @@ export const createPreviewChannelOps = (apiJson: FirebaseApiJson) => {
   };
 
   const deletePreviewChannel = async (siteId: string, channelId: string): Promise<void> => {
-    await apiJson('DELETE', `/v1beta1/sites/${encodeURIComponent(siteId)}/channels/${encodeURIComponent(channelId)}`);
+    await apiJson(HTTP_METHOD.DELETE, `/v1beta1/sites/${encodeURIComponent(siteId)}/channels/${encodeURIComponent(channelId)}`);
   };
 
   return {

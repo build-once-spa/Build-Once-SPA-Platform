@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 
 /** Active headless Chrome process and its resolved DevTools HTTP endpoint. */
 export interface ChromeLaunchSession {
@@ -123,7 +124,7 @@ export const launchChromeCdp = async (
         `--user-data-dir=${userDataDir}`,
         'about:blank',
       ],
-      { stdio: ['ignore', 'ignore', 'pipe'] },
+      { stdio: [STDIO_MODE.IGNORE, STDIO_MODE.IGNORE, STDIO_MODE.PIPE] },
     );
 
     try {

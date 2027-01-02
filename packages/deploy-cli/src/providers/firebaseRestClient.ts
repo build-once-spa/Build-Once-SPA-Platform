@@ -1,3 +1,4 @@
+import { CONTENT_TYPE } from '@build-once-spa/contracts/http';
 import { resolveFirebaseEnvDefaults } from '../config/defaults.ts';
 import { FirebaseHostingApiError } from './firebaseRestSupport.ts';
 import type { FirebaseRestClientOptions, HostingFetchLike } from './firebaseRestSupport.ts';
@@ -23,9 +24,9 @@ export const createFirebaseHostingRestClient = (options: FirebaseRestClientOptio
   const fetchImpl: HostingFetchLike = options.fetchImpl ?? ((url, init) => fetch(url, init));
 
   const apiJson = async (method: string, endpoint: string, body?: Record<string, unknown>): Promise<unknown> => {
-    const headers: Record<string, string> = { Accept: 'application/json' };
+    const headers: Record<string, string> = { Accept: CONTENT_TYPE.JSON };
     if (token) headers['Authorization'] = `Bearer ${token}`;
-    if (body) headers['Content-Type'] = 'application/json';
+    if (body) headers['Content-Type'] = CONTENT_TYPE.JSON;
 
     const res = await fetchImpl(`${apiBase}${endpoint}`, {
       method,

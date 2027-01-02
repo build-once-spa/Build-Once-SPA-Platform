@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import { API_SURFACE_ERROR_CODE } from '../config/apiSurfaceEnums.ts';
 import { PUBLISH_CLI_COMMAND, PUBLISH_CLI_RESPONSE_TYPE } from '../config/cliEnums.ts';
 import { diffApiSurface } from './diffApiSurface.ts';
@@ -14,10 +15,10 @@ const getStr = (flags: Record<string, string | boolean>, key: string): string | 
 };
 
 const readProposedVersionFromPkg = async (pkgDir: string): Promise<string> => {
-  const raw = await readFile(path.join(pkgDir, 'package.json'), 'utf8');
+  const raw = await readFile(path.join(pkgDir, PACKAGE_MANIFEST_FILENAME), 'utf8');
   const parsed: unknown = JSON.parse(raw);
   if (typeof parsed !== 'object' || parsed === null || !('version' in parsed) || typeof parsed.version !== 'string') {
-    throw new ApiSurfaceError(API_SURFACE_ERROR_CODE.INVALID_SEMVER_VERSION, `Missing string "version" in ${path.join(pkgDir, 'package.json')}.`);
+    throw new ApiSurfaceError(API_SURFACE_ERROR_CODE.INVALID_SEMVER_VERSION, `Missing string "version" in ${path.join(pkgDir, PACKAGE_MANIFEST_FILENAME)}.`);
   }
   return parsed.version;
 };
