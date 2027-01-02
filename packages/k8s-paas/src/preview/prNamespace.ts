@@ -54,7 +54,12 @@ const resolveExpiresAt = (ttlSeconds: number | undefined, now: Date | string | u
 
 const canonicalizeManifest = (resource: K8sManifestObject): K8sManifestObject => {
   const canonical = canonicalizeValue(resource);
-  return { ...(isPlainRecord(canonical) ? canonical : {}), apiVersion: resource.apiVersion, kind: resource.kind, metadata: resource.metadata };
+  return {
+    ...(isPlainRecord(canonical) ? canonical : {}),
+    apiVersion: resource.apiVersion,
+    kind: resource.kind,
+    metadata: resource.metadata,
+  };
 };
 
 /**
@@ -82,7 +87,11 @@ export const buildEphemeralPrNamespaceBundle = (options: EphemeralPrNamespaceOpt
         'pod-security.kubernetes.io/warn': 'restricted',
         'pod-security.kubernetes.io/warn-version': 'latest',
       },
-      annotations: { ...options.annotations, [PR_NAMESPACE_METADATA.expiresAtAnnotation]: expiresAt, [PR_NAMESPACE_METADATA.prNumberAnnotation]: String(options.prNumber) },
+      annotations: {
+        ...options.annotations,
+        [PR_NAMESPACE_METADATA.expiresAtAnnotation]: expiresAt,
+        [PR_NAMESPACE_METADATA.prNumberAnnotation]: String(options.prNumber),
+      },
     },
   });
 
@@ -90,7 +99,11 @@ export const buildEphemeralPrNamespaceBundle = (options: EphemeralPrNamespaceOpt
   const resourceQuota = canonicalizeManifest({
     apiVersion: 'v1',
     kind: 'ResourceQuota',
-    metadata: { name: 'pr-preview-quota', namespace: namespaceName, labels: { 'app.kubernetes.io/managed-by': PR_NAMESPACE_METADATA.managedByLabel, [PR_NAMESPACE_METADATA.previewLabel]: 'true' } },
+    metadata: {
+      name: 'pr-preview-quota',
+      namespace: namespaceName,
+      labels: { 'app.kubernetes.io/managed-by': PR_NAMESPACE_METADATA.managedByLabel, [PR_NAMESPACE_METADATA.previewLabel]: 'true' },
+    },
     spec: {
       hard: {
         'requests.cpu': q.cpuRequests ?? '2',
@@ -108,7 +121,11 @@ export const buildEphemeralPrNamespaceBundle = (options: EphemeralPrNamespaceOpt
   const limitRange = canonicalizeManifest({
     apiVersion: 'v1',
     kind: 'LimitRange',
-    metadata: { name: 'pr-preview-limits', namespace: namespaceName, labels: { 'app.kubernetes.io/managed-by': PR_NAMESPACE_METADATA.managedByLabel, [PR_NAMESPACE_METADATA.previewLabel]: 'true' } },
+    metadata: {
+      name: 'pr-preview-limits',
+      namespace: namespaceName,
+      labels: { 'app.kubernetes.io/managed-by': PR_NAMESPACE_METADATA.managedByLabel, [PR_NAMESPACE_METADATA.previewLabel]: 'true' },
+    },
     spec: {
       limits: [{
         type: 'Container',
@@ -119,7 +136,16 @@ export const buildEphemeralPrNamespaceBundle = (options: EphemeralPrNamespaceOpt
     },
   });
 
-  return { namespaceName, prNumber: options.prNumber, slug, expiresAt, namespace, resourceQuota, limitRange, resources: [namespace, resourceQuota, limitRange] };
+  return {
+    namespaceName,
+    prNumber: options.prNumber,
+    slug,
+    expiresAt,
+    namespace,
+    resourceQuota,
+    limitRange,
+    resources: [namespace, resourceQuota, limitRange],
+  };
 };
 
 /** Provisions an ephemeral PR namespace bundle via Kubernetes Server-Side Apply (SSA). */

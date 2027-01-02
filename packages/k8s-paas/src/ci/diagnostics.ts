@@ -16,19 +16,50 @@ const buildProbes = (namespace: string, context?: string): readonly DiagnosticPr
   return [
     {
       title: 'Pods',
-      args: [...ctxArgs, 'get', 'pods', '-n', namespace, '-o', 'wide'],
+      args: [
+        ...ctxArgs,
+        'get',
+        'pods',
+        '-n',
+        namespace,
+        '-o',
+        'wide',
+      ],
     },
     {
       title: 'Events',
-      args: [...ctxArgs, 'get', 'events', '-n', namespace, '--sort-by=.lastTimestamp'],
+      args: [
+        ...ctxArgs,
+        'get',
+        'events',
+        '-n',
+        namespace,
+        '--sort-by=.lastTimestamp',
+      ],
     },
     {
       title: 'HTTPRoutes',
-      args: [...ctxArgs, 'get', 'httproute', '-n', namespace, '-o', 'yaml'],
+      args: [
+        ...ctxArgs,
+        'get',
+        'httproute',
+        '-n',
+        namespace,
+        '-o',
+        'yaml',
+      ],
     },
     {
       title: 'Workloads & Services',
-      args: [...ctxArgs, 'get', 'deployment,service,networkpolicy', '-n', namespace, '-o', 'wide'],
+      args: [
+        ...ctxArgs,
+        'get',
+        'deployment,service,networkpolicy',
+        '-n',
+        namespace,
+        '-o',
+        'wide',
+      ],
     },
   ];
 };

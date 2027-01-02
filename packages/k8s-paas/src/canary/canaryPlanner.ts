@@ -101,7 +101,11 @@ export const planCanaryWeightShift = (
   const baseRoute = compiled.byKind['HTTPRoute']?.[0];
   if (!baseRoute) {
     throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'Canary weight-shift planning requires spec.route to be defined.', [
-      { code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'route', message: 'spec.route is required to emit HTTPRoute canary steps.' },
+      {
+        code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+        path: 'route',
+        message: 'spec.route is required to emit HTTPRoute canary steps.',
+      },
     ]);
   }
 
@@ -113,8 +117,20 @@ export const planCanaryWeightShift = (
   const steps: CanaryWeightStep[] = validatedSteps.map((canaryWeight, index) => {
     const pair = validateCanaryWeightPair(canaryWeight, 100 - canaryWeight);
     const backendRefs: readonly CanaryBackendRef[] = [
-      { group: '', kind: 'Service', name: canaryServiceName, port, weight: pair.canaryWeight },
-      { group: '', kind: 'Service', name: stableServiceName, port, weight: pair.stableWeight },
+      {
+        group: '',
+        kind: 'Service',
+        name: canaryServiceName,
+        port,
+        weight: pair.canaryWeight,
+      },
+      {
+        group: '',
+        kind: 'Service',
+        name: stableServiceName,
+        port,
+        weight: pair.stableWeight,
+      },
     ];
 
     const httpRoute = buildStepHttpRoute(baseRoute, backendRefs, index, validatedSteps.length);

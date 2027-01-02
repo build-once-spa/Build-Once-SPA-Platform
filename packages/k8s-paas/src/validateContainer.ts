@@ -1,6 +1,11 @@
 import type { WorkloadContainerSpec, WorkloadDiagnostic } from './types.ts';
 import { WORKLOAD_ERROR_CODE } from './workloadErrorCode.ts';
-import { isNonEmptyString, isPlainRecord, isValidDnsLabel, validateStringMap } from './validatePrimitives.ts';
+import {
+  isNonEmptyString,
+  isPlainRecord,
+  isValidDnsLabel,
+  validateStringMap,
+} from './validatePrimitives.ts';
 import { validateProbe } from './validateProbe.ts';
 
 /** Validates a single `WorkloadSpec.containers[name]` entry against compute, probe, and secret-leak rules. */
@@ -12,13 +17,21 @@ const validateContainer = (
   const path = `containers.${name}`;
 
   if (!isPlainRecord(raw) || !isNonEmptyString(raw['image'])) {
-    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `${path}.image`, message: `Container "${name}" requires a non-empty "image".` });
+    errors.push({
+      code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+      path: `${path}.image`,
+      message: `Container "${name}" requires a non-empty "image".`,
+    });
     return undefined;
   }
 
   const res = raw['resources'];
   if (!isPlainRecord(res) || !isPlainRecord(res['requests']) || !isPlainRecord(res['limits'])) {
-    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `${path}.resources`, message: `Container "${name}" requires bounded requests and limits.` });
+    errors.push({
+      code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+      path: `${path}.resources`,
+      message: `Container "${name}" requires bounded requests and limits.`,
+    });
     return undefined;
   }
 
@@ -26,7 +39,11 @@ const validateContainer = (
   const lim = res['limits'];
 
   if (!isNonEmptyString(req['cpu']) || !isNonEmptyString(req['memory']) || !isNonEmptyString(lim['cpu']) || !isNonEmptyString(lim['memory'])) {
-    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `${path}.resources`, message: `Container "${name}" requires cpu and memory in requests & limits.` });
+    errors.push({
+      code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+      path: `${path}.resources`,
+      message: `Container "${name}" requires cpu and memory in requests & limits.`,
+    });
     return undefined;
   }
 
@@ -58,13 +75,21 @@ export const validateContainersMap = (
   const containers: Record<string, WorkloadContainerSpec> = {};
 
   if (!isPlainRecord(rawContainers) || Object.keys(rawContainers).length === 0) {
-    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'containers', message: '"containers" must be a non-empty object.' });
+    errors.push({
+      code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+      path: 'containers',
+      message: '"containers" must be a non-empty object.',
+    });
     return containers;
   }
 
   for (const key of Object.keys(rawContainers).sort()) {
     if (!isValidDnsLabel(key)) {
-      errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `containers.${key}`, message: `Container name "${key}" must be a DNS label.` });
+      errors.push({
+        code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+        path: `containers.${key}`,
+        message: `Container name "${key}" must be a DNS label.`,
+      });
       continue;
     }
 

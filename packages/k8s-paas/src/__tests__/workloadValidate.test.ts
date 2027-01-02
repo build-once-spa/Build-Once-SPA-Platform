@@ -30,7 +30,12 @@ const makeValidSpec = (): WorkloadSpec => ({
   service: { ports: { http: { port: 80, targetPort: 8080, protocol: 'TCP' } } },
   resources: { db: { type: 'postgres', class: 'small' } },
   variables: { APP_MODE: 'spa' },
-  route: { host: 'app.example.com', pathPrefix: '/', tls: true, splitCacheHeaders: true },
+  route: {
+    host: 'app.example.com',
+    pathPrefix: '/',
+    tls: true,
+    splitCacheHeaders: true,
+  },
   autoscaling: { minReplicas: 2, maxReplicas: 10, targetCpuUtilization: 70 },
   rollout: { maxSurge: '25%', maxUnavailable: 0 },
 });
@@ -64,7 +69,11 @@ describe('validateWorkloadSpec', () => {
     assert.ok(res.errors.some((e) => e.code === 'UNKNOWN_KEY' && e.path === 'podSpec'));
 
     assert.throws(
-      () => assertValidWorkloadSpec({ apiVersion: 'score.dev/v1b1', metadata: { name: 'bad' }, containers: {} }),
+      () => assertValidWorkloadSpec({
+        apiVersion: 'score.dev/v1b1',
+        metadata: { name: 'bad' },
+        containers: {},
+      }),
       (err: unknown) => err instanceof WorkloadSpecError && err.code === 'INVALID_SCHEMA',
     );
   });

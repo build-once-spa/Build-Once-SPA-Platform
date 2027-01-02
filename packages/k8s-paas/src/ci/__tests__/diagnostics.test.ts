@@ -35,7 +35,12 @@ describe('diagnostics', () => {
   it('formats empty output cleanly when kubectl returns nothing', () => {
     const formatted = formatK8sDiagnosticsReport(
       'pr-561-ci-e2e',
-      [{ title: 'Pods', command: 'kubectl get pods', exitCode: 1, output: '' }],
+      [{
+        title: 'Pods',
+        command: 'kubectl get pods',
+        exitCode: 1,
+        output: '',
+      }],
       '2026-01-01T00:00:00.000Z',
     );
 

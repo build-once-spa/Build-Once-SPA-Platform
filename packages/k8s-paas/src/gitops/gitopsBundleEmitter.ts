@@ -8,7 +8,12 @@ import { isNonEmptyString } from '../validatePrimitives.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
 import { buildArgoCdApplication } from './argocdEmitter.ts';
 import { buildFluxKustomization } from './fluxEmitter.ts';
-import { GITOPS_PROVIDER, GITOPS_SYNC_MODE, isGitOpsProvider, isGitOpsSyncMode } from './gitopsValidation.ts';
+import {
+  GITOPS_PROVIDER,
+  GITOPS_SYNC_MODE,
+  isGitOpsProvider,
+  isGitOpsSyncMode,
+} from './gitopsValidation.ts';
 import type {
   GitOpsBundle,
   GitOpsBundleFile,
@@ -41,20 +46,32 @@ const buildKustomizeConfigManifest = (
 const validateGitOpsOptions = (options: GitOpsBundleOptions): GitOpsSyncMode => {
   if (!isGitOpsProvider(options.provider)) {
     throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'GitOps provider must be "argocd" or "flux".', [
-      { code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'gitops.provider', message: 'Expected "argocd" or "flux".' },
+      {
+        code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+        path: 'gitops.provider',
+        message: 'Expected "argocd" or "flux".',
+      },
     ]);
   }
 
   if (!isNonEmptyString(options.repoUrl)) {
     throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'GitOps repoUrl must be a non-empty string.', [
-      { code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'gitops.repoUrl', message: 'repoUrl is required.' },
+      {
+        code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+        path: 'gitops.repoUrl',
+        message: 'repoUrl is required.',
+      },
     ]);
   }
 
   const syncMode = options.syncMode ?? GITOPS_SYNC_MODE.AUTOMATED;
   if (!isGitOpsSyncMode(syncMode)) {
     throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'GitOps syncMode must be "automated" or "manual".', [
-      { code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'gitops.syncMode', message: 'Expected "automated" or "manual".' },
+      {
+        code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+        path: 'gitops.syncMode',
+        message: 'Expected "automated" or "manual".',
+      },
     ]);
   }
 
@@ -76,7 +93,11 @@ export const emitGitOpsBundle = (
   const basePath = sanitizePathSegment(rawBasePath);
   if (!basePath) {
     throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'GitOps basePath must resolve to a non-empty relative path.', [
-      { code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'gitops.basePath', message: 'basePath cannot be empty.' },
+      {
+        code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+        path: 'gitops.basePath',
+        message: 'basePath cannot be empty.',
+      },
     ]);
   }
 

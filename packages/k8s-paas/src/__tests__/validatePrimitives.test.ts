@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { WorkloadDiagnostic } from '../types.ts';
-import { isNonEmptyString, isPlainRecord, isValidDnsLabel, validateStringMap } from '../validatePrimitives.ts';
+import {
+  isNonEmptyString,
+  isPlainRecord,
+  isValidDnsLabel,
+  validateStringMap,
+} from '../validatePrimitives.ts';
 
 describe('validatePrimitives', () => {
   it('checks plain records, non-empty strings, DNS labels, and secret-free string maps', () => {

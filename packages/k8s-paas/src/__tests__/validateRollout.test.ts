@@ -6,7 +6,11 @@ import { validatePreview, validateRollout } from '../validateRollout.ts';
 describe('validateRollout', () => {
   it('validates rollout and preview blocks', () => {
     const errors: WorkloadDiagnostic[] = [];
-    const rollout = validateRollout({ maxSurge: '25%', maxUnavailable: 0, canaryWeight: 10 }, errors);
+    const rollout = validateRollout({
+      maxSurge: '25%',
+      maxUnavailable: 0,
+      canaryWeight: 10,
+    }, errors);
     const preview = validatePreview({ ttlSeconds: 3600, robotsNoIndex: true }, errors);
 
     assert.equal(errors.length, 0);
