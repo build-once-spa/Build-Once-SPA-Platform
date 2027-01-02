@@ -74,9 +74,7 @@ const checkCrossPackageDeepImports = async (
     const raw = await fs.readFile(file, 'utf8');
     const rel = path.relative(pkg.dir, file).replace(/\\/g, '/');
 
-    IMPORT_SPEC_RE.lastIndex = 0;
-    let match = IMPORT_SPEC_RE.exec(raw);
-    while (match) {
+    for (const match of raw.matchAll(IMPORT_SPEC_RE)) {
       const spec = match[1] ?? '';
 
       if (/^@[^/]+\/[^/]+\/(?:src|dist)\//.test(spec)) {
@@ -88,7 +86,6 @@ const checkCrossPackageDeepImports = async (
           }
         }
       }
-      match = IMPORT_SPEC_RE.exec(raw);
     }
   }
 };

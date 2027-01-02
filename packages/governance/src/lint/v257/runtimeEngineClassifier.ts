@@ -33,13 +33,9 @@ const stripComments = (source: string): string =>
 
 const scanFileForNodeImports = (filePath: string, found: Set<string>): void => {
   const cleaned = stripComments(fs.readFileSync(filePath, 'utf8'));
-  NODE_SPECIFIER_RE.lastIndex = 0;
-
-  let match = NODE_SPECIFIER_RE.exec(cleaned);
-  while (match !== null) {
+  for (const match of cleaned.matchAll(NODE_SPECIFIER_RE)) {
     const spec = match[1];
     if (spec) found.add(spec);
-    match = NODE_SPECIFIER_RE.exec(cleaned);
   }
 };
 

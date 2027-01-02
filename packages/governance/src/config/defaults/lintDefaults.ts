@@ -14,6 +14,7 @@ import type { ResolvedLintPortKernelConfig } from '#lint/portKernel/types.ts';
 import { ORPHAN_DEFERRED_DEFAULTS, ORPHAN_DEFERRED_MODE } from './orphanDeferredDefaults.ts';
 import type { ResolvedLintOrphanDeferredConfig } from '#lint/orphanDeferred/types.ts';
 import type { ResolvedLintInlineUiCopyConfig } from '#lint/uiCopy/types.ts'; import type { ResolvedLintConfigDefaultsConfig } from '#lint/configDefaults/types.ts';
+import type { ResolvedLintRegexDisciplineConfig } from '#lint/regexDiscipline/types.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
 import { DEFAULT_STRUCTURE_CONFIG } from './structureDefaults.ts';
 
@@ -119,6 +120,8 @@ export const DEFAULT_INVARIANTS_V262_CONFIG: ResolvedLintInvariantsV262Config = 
 /** Default `orphanDeferred` AST/graph policy (`warn` default). */ export const DEFAULT_ORPHAN_DEFERRED_CONFIG: ResolvedLintOrphanDeferredConfig = /*#__PURE__*/ Object.freeze({ mode: ORPHAN_DEFERRED_MODE.WARN, deferredDirNames: ORPHAN_DEFERRED_DEFAULTS.deferredDirNames, deferredSubpathPrefixes: ORPHAN_DEFERRED_DEFAULTS.deferredSubpathPrefixes, flagGenericDeferredBucket: true, allowedFiles: Object.freeze([]) });
 /** Default `inlineUiCopy` policy (`warn` default). */ export const DEFAULT_INLINE_UI_COPY_CONFIG: ResolvedLintInlineUiCopyConfig = /*#__PURE__*/ Object.freeze({ mode: 'warn', allowedFiles: Object.freeze([]) });
 /** Default `configDefaults` policy (`warn` default). */ export const DEFAULT_CONFIG_DEFAULTS_CONFIG: ResolvedLintConfigDefaultsConfig = /*#__PURE__*/ Object.freeze({ mode: 'warn', allowedFiles: Object.freeze([]) });
+/** Default `regexDiscipline` policy (`error` for stateful `/g`/`/y` hazards, `warn` for repeated cross-file regexes). */
+export const DEFAULT_REGEX_DISCIPLINE_CONFIG: ResolvedLintRegexDisciplineConfig = /*#__PURE__*/ Object.freeze({ statefulMode: 'error', repeatedMode: 'warn', allowedFiles: Object.freeze([]) });
 
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */
 export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
@@ -133,5 +136,5 @@ export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {
   invariants: DEFAULT_INVARIANTS_V262_CONFIG, zeroDepSharedContracts: DEFAULT_ZERO_DEP_SHARED_CONTRACTS_CONFIG,
   atomicHydrationAndRouteCommit: DEFAULT_ATOMIC_HYDRATION_CONFIG, totalCoupledRegistries: DEFAULT_TOTAL_COUPLED_REGISTRIES_CONFIG,
   closedWorldEnums: DEFAULT_CLOSED_WORLD_ENUMS_CONFIG,
-  prodBundlePurity: DEFAULT_PROD_BUNDLE_PURITY_CONFIG, uxFloor: DEFAULT_UX_FLOOR_CONFIG, portKernel: DEFAULT_PORT_KERNEL_CONFIG, orphanDeferred: DEFAULT_ORPHAN_DEFERRED_CONFIG, inlineUiCopy: DEFAULT_INLINE_UI_COPY_CONFIG, configDefaults: DEFAULT_CONFIG_DEFAULTS_CONFIG,
+  prodBundlePurity: DEFAULT_PROD_BUNDLE_PURITY_CONFIG, uxFloor: DEFAULT_UX_FLOOR_CONFIG, portKernel: DEFAULT_PORT_KERNEL_CONFIG, orphanDeferred: DEFAULT_ORPHAN_DEFERRED_CONFIG, inlineUiCopy: DEFAULT_INLINE_UI_COPY_CONFIG, configDefaults: DEFAULT_CONFIG_DEFAULTS_CONFIG, regexDiscipline: DEFAULT_REGEX_DISCIPLINE_CONFIG,
 };
