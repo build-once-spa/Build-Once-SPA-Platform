@@ -1,10 +1,8 @@
 import type { EnforcementSeverity } from '@build-once-spa/contracts/governance';
+import type { AgentToolingKind, AgentToolingStatus } from './inventoryEnums.ts';
 
-/** Kind of normalized artifact tracked by the agent tooling inventory. */
-export type AgentToolingKind = 'skill' | 'tool' | 'task' | 'workflow';
-
-/** Lifecycle status of an inventoried skill, tool, task, or workflow. */
-export type AgentToolingStatus = 'active' | 'deprecated' | 'exempt';
+/** Kind of normalized artifact and lifecycle status tracked by the agent tooling inventory. */
+export type { AgentToolingKind, AgentToolingStatus };
 
 /** Configurable enforcement severity for `audit-agent-tooling`. */
 export type AgentToolingSeverity = EnforcementSeverity;

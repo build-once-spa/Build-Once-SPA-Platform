@@ -1,6 +1,7 @@
 export { DEFAULT_BUDGET_STATE_REL_PATH, createEmptyBudgetState, loadBudgetState, raiseBudgetWindow, resetBudgetState, resolveBudgetStatePath, saveBudgetState } from './budget/budgetState.ts';
 export { auditBacklog, detectBacklogDrift, detectCrossRepoDuplicates, detectTitleBodyMismatches, reconcileBacklogPriorityScores } from './backlog/index.ts';
 export type { AuditBacklogOptions, BackfillAction, BacklogAuditFinding, BacklogAuditFindingCode, BacklogAuditPolicy, BacklogAuditReport, BacklogDriftReport, BacklogIssueInput, CrossRepoDuplicateGroup, DetectDriftOptions, DuplicateIssueRef, PriorityRankEntry, PriorityReconcileItem, PriorityReconcileReport, ReconcilePriorityOptions, TitleBodyMismatchFinding } from './backlog/index.ts';
+export { CIRCUIT_BREAKER_DECISION } from './budget/budgetEnums.ts';
 export { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from './budget/circuitBreaker.ts';
 export { DEFAULT_MODEL_TIER, MODEL_TIER_USD_PER_MILLION_TOKENS, estimateTranscriptUsage, resolveModelTierRate } from './budget/estimator.ts';
 export type { BudgetState, BudgetWindowExtension, BudgetWindowGrant, CircuitBreakerCode, CircuitBreakerDecision, CircuitBreakerOptions, CircuitBreakerResult, EfficiencyBreach, EfficiencyBudget, EfficiencyCounters, EfficiencyDimension, EfficiencyThresholdPair, TranscriptUsageEstimate, TranscriptUsageInput } from './budget/types.ts';
@@ -74,6 +75,8 @@ export { renderPromptCorrectionsTemplate, renderSemanticEquivalencesTemplate, va
 export { DEFAULT_RULE_SIGNALS, mineSignalsFromJsonl } from './provenance/signalMiner.ts';
 export type { PromptCorrectionEntry, SemanticEquivalenceEntry, SemanticEquivalencesLedger, SignalCandidate, SignalMiningOptions, SignalMiningReport } from './provenance/types.ts';
 export { COST_CLASS_RANK, DEFAULT_AGENT_TARGETS, DEFAULT_ROUTING_POLICY, FREEDOM_TIER_FLOORS, ROLE_CAPABILITY_FLOORS, normalizeFreedomFloor } from './router/defaultTargets.ts';
+export { AGENT_ROLE_TIER, DATA_CLASSIFICATION } from './router/routerEnums.ts';
+export { COST_CLASS, FREEDOM_TIER } from './router/routerTierEnums.ts';
 export { matchesSimpleGlob, resolveEffectivePolicy, type EffectiveRoutingPolicy } from './router/policyResolver.ts';
 export { resolveAgentTarget } from './router/resolveAgentTarget.ts';
 export type { AgentRoleTier, AgentTargetSpec, CostClass, DataClassification, FreedomInput, FreedomTier, OptimizationAdvisory, PoolQuotaStatus, QuotaPoolSnapshot, RejectedCandidateReason, RejectionCode, ResolvedAgentRoute, RoutingPolicy, RoutingPolicyOverride, TaskProfile } from './router/types.ts';
@@ -99,6 +102,7 @@ export { buildDelegationPrompt, buildHeadlessLaunchCommand, createDefaultHeadles
 export { DELEGATE_TASK_MCP_INPUT_SCHEMA, DELEGATE_TASK_MCP_TOOL, createDelegateMcpServer, createDelegateTaskMcpHandler } from './subagents/mcpDelegateTool.ts';
 export { SubagentConfigError, readRawSubagentsConfig } from './subagents/readSubagentConfig.ts';
 export { SUBAGENT_HARNESS_IDS, normalizeSubagentHarnessId, validateSubagentsConfig } from './subagents/subagentConfig.ts';
+export { SUBAGENT_HARNESS_ID, isSubagentHarnessId } from './subagents/subagentEnums.ts';
 export { checkSubagents, syncSubagents, type SubagentSyncOptions } from './subagents/syncEngine.ts';
 export { formatTomlBasicString, formatTomlMultilineString, parseSimpleToml, serializeCodexAgentToml } from './subagents/toml.ts';
 export { AGY_VALID_TOOLS, CLAUDE_VALID_TOOLS, COPILOT_VALID_TOOL_ALIASES } from './subagents/toolConstants.ts';
@@ -120,6 +124,7 @@ export type { AiContextWorkspaceConfig, NormalizedWorkspaceConfig, WorkspaceByte
 export { checkWorkspaceDeterminism, generateWorkspaceContext } from './workspace/workspaceGenerator.ts';
 export { DEFAULT_WORKSPACE_L0_MAX_BYTES, DEFAULT_WORKSPACE_MODULE_MAX_BYTES, normalizeWorkspaceConfig, validateWorkspaceConfig } from './workspace/workspaceSchema.ts';
 export { SemanticReviewError, isSemanticReviewError } from './semanticReview/errors.ts';
+export { SEMANTIC_REVIEW_SEVERITY } from './semanticReview/severityEnums.ts';
 export { DEFAULT_EVIDENCE_SELECTION, computeModuleGravityScore, selectDeterministicEvidence } from './semanticReview/evidenceSelector.ts';
 export { SEMANTIC_EVIDENCE_PACKET_JSON_SCHEMA, SEMANTIC_REVIEW_RESULT_JSON_SCHEMA, SEMANTIC_REVIEW_SCHEMA_VERSION } from './semanticReview/jsonSchema.ts';
 export { DEFAULT_RUBRIC_REGISTRY, DEFAULT_SEMANTIC_RUBRICS, DEFAULT_SEMANTIC_RUBRIC_ID, createRubricRegistry } from './semanticReview/rubricRegistry.ts';

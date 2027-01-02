@@ -1,5 +1,14 @@
 import type { HandoffToolAlias, HandoffToolDescriptor } from './types/multiTool.ts';
 
+/** Closed-world severity levels for a handoff ledger check finding. */
+export const HANDOFF_CHECK_SEVERITY = /*#__PURE__*/ Object.freeze({
+  ERROR: 'error',
+  WARN: 'warn',
+} as const);
+
+/** Severity level for a handoff ledger check finding. */
+export type HandoffCheckSeverity = (typeof HANDOFF_CHECK_SEVERITY)[keyof typeof HANDOFF_CHECK_SEVERITY];
+
 /** Canonical multi-tool aliases accepted by `build-once-agentic handoff --to <tool>`. */
 export const HANDOFF_TOOL_ALIASES: readonly HandoffToolAlias[] = [
   'agy',

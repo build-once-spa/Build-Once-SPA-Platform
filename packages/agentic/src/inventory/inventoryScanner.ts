@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { AGENT_TOOLING_STATUS, isAgentToolingStatus } from './inventoryEnums.ts';
 import {
   extractCliCommandsFromText,
   extractPathsFromText,
@@ -32,7 +33,7 @@ const toRelPosix = (rootDir: string, absPath: string): string => relative(rootDi
 const slugify = (text: string): string =>
   text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'item';
 const parseStatus = (raw?: string): AgentToolingStatus =>
-  raw === 'deprecated' || raw === 'exempt' ? raw : 'active';
+  isAgentToolingStatus(raw) ? raw : AGENT_TOOLING_STATUS.ACTIVE;
 
 const scanSkillDirs = (rootDir: string, config: AgentToolingAuditConfig, records: AgentToolingRecord[]): void => {
   const dirs = config.skillsDirs ?? ['skills', '.ai/skills', 'packages/agentic/skills'];

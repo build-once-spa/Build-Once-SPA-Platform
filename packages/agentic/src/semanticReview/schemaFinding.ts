@@ -1,4 +1,5 @@
-import type { SemanticReviewFinding, SemanticReviewSeverity } from './types.ts';
+import { isSemanticReviewSeverity } from './severityEnums.ts';
+import type { SemanticReviewFinding } from './types.ts';
 
 const SENSITIVE_LEAK_RE =
   /(?:\/Users\/[^\s"'`]+|\/home\/[^\s"'`]+|[A-Za-z]:\\Users\\[^\s"'`]+|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16})/;
@@ -8,19 +9,6 @@ export const containsSensitiveLeak = (text: string): boolean => SENSITIVE_LEAK_R
 
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
-
-const toSeverity = (value: unknown): SemanticReviewSeverity | undefined => {
-  switch (value) {
-    case 'info':
-    case 'low':
-    case 'medium':
-    case 'high':
-    case 'critical':
-      return value;
-    default:
-      return undefined;
-  }
-};
 
 /** Parses and validates a single semantic review finding item. */
 export const parseFindingItem = (
@@ -39,7 +27,8 @@ export const parseFindingItem = (
   const evidenceId = fields.get('evidenceId');
   const pathVal = fields.get('path');
   const criterionId = fields.get('criterionId');
-  const severity = toSeverity(fields.get('severity'));
+  const rawSeverity = fields.get('severity');
+  const severity = isSemanticReviewSeverity(rawSeverity) ? rawSeverity : undefined;
 
   const summary = fields.get('summary');
   const recommendation = fields.get('recommendation');

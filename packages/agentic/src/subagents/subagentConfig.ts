@@ -1,4 +1,3 @@
-import { HANDOFF_TOOL_SPECS } from '../handoff/toolSpecs.ts';
 import { isAgenticTaskClass } from '../profiles/constants.ts';
 import { resolveToolFloorProfile } from '../toolFloor/toolFloorPolicy.ts';
 import {
@@ -6,36 +5,17 @@ import {
   resolveSubagentPromptText,
   validateDelegationPolicy,
 } from './delegation/subagentConfigHelpers.ts';
+import { SUBAGENT_HARNESS_IDS, normalizeSubagentHarnessId } from './subagentEnums.ts';
 import { resolveHarnessToolsForTaskClass, validateExplicitSubagentTools } from './toolMapping.ts';
 import type {
   DelegationPolicyConfig,
   ResolvedSubagentSpec,
   SubagentConfigEntry,
-  SubagentHarnessId,
   SubagentValidationIssue,
   SubagentValidationResult,
 } from './types/config.ts';
 
-/** Canonical 5-harness adapter identifiers for subagent generation. */
-export const SUBAGENT_HARNESS_IDS: readonly SubagentHarnessId[] = [
-  'agy',
-  HANDOFF_TOOL_SPECS.opencode.alias,
-  'claude',
-  'codex',
-  'copilot',
-];
-
-/** Normalizes harness aliases (e.g. `antigravity` -> `agy`, `claude-code` -> `claude`). */
-export const normalizeSubagentHarnessId = (raw: string): SubagentHarnessId | null => {
-  const n = raw.trim().toLowerCase();
-  if (n === 'agy' || n === 'antigravity') return 'agy';
-  if (n === HANDOFF_TOOL_SPECS.opencode.alias) return HANDOFF_TOOL_SPECS.opencode.alias;
-
-  if (n === 'claude' || n === 'claude-code') return 'claude';
-  if (n === 'codex') return 'codex';
-  if (n === 'copilot' || n === 'github-copilot') return 'copilot';
-  return null;
-};
+export { SUBAGENT_HARNESS_IDS, normalizeSubagentHarnessId };
 
 const KEBAB_CASE_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const VALID_ROLES = new Set(['planner', 'executor', 'mechanical']);

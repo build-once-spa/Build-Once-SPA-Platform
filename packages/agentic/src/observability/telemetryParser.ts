@@ -1,4 +1,5 @@
 import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/constants.ts';
+import { isTelemetryGateStatus, isTelemetryTokenEvidence } from './telemetryErrorRegistry.ts';
 import { TelemetryValidationError, normalizeTelemetryCostClass } from './telemetryValidator.ts';
 import type {
   SessionTelemetryInput,
@@ -24,7 +25,7 @@ const parseGateOutcomes = (raw: unknown): Readonly<Record<string, TelemetryGateS
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {};
   const out: Record<string, TelemetryGateStatus> = {};
   for (const [key, val] of Object.entries(raw)) {
-    if (val === 'pass' || val === 'fail' || val === 'skip') {
+    if (isTelemetryGateStatus(val)) {
       out[key] = val;
     } else {
       throw new TelemetryValidationError('INVALID_TELEMETRY_FIELD', `Invalid gate status "${String(val)}" for "${key}".`);
@@ -35,7 +36,7 @@ const parseGateOutcomes = (raw: unknown): Readonly<Record<string, TelemetryGateS
 
 const parseTokenEvidence = (raw: unknown): TelemetryTokenEvidence | undefined => {
   if (raw === undefined) return undefined;
-  if (raw === 'measured' || raw === 'estimated') return raw;
+  if (isTelemetryTokenEvidence(raw)) return raw;
   throw new TelemetryValidationError('INVALID_TELEMETRY_FIELD', `Invalid tokenEvidence "${String(raw)}".`);
 };
 

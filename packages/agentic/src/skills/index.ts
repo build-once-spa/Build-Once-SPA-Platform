@@ -6,4 +6,5 @@ export { installBundledSkills } from './installSkills.ts';
 export { formatSkillMiningMarkdown, mineConversationSkills } from './miner/skillMiner.ts';
 export { createSkillProvider, createSkillRegistry, discoverSkills, resolveSkillStoreDir } from './skillRegistry.ts';
 export { bootstrapSkillStore, exposeSkills, runSkillsDoctor, syncSkills } from './skillSyncEngine.ts';
+export { SKILL_EXPOSE_SCOPE, SKILL_SOURCE_KIND } from './skillEnums.ts';
 export type { BundledSkillEntry, BundledSkillsManifest, DefaultSkillPackEntry, DiscoveredSkill, InstallBundledSkillsOptions, InstallBundledSkillsReport, SkillBootstrapOptions, SkillBootstrapResult, SkillCommandResult, SkillCommandRunner, SkillCompatibilityContext, SkillCompatibilitySpec, SkillDoctorIssue, SkillDoctorReport, SkillExposeMode, SkillExposeOptions, SkillExposeReport, SkillExposeScope, SkillExposeSkipped, SkillExposeTargetReport, SkillFrontmatter, SkillFrontmatterParseResult, SkillProvider, SkillRegistry, SkillRegistryOptions, SkillSourceKind, SkillSyncOptions, SkillSyncReport } from './types.ts';
