@@ -1,5 +1,15 @@
 # @build-once-spa/agentic
 
+## 0.32.3
+
+### Patch Changes
+
+- faaa8c6: Sync bundled `base-context` pack, offline fallback `rfcRef` defaults, and `build-once-spa.config.ts` to the finalized `113`-rule `v2.91` `engineering-rfcs` manifest (`Closes #826`).
+- Updated dependencies [904f6b2]
+- Updated dependencies [26e55b0]
+- Updated dependencies [faaa8c6]
+  - @build-once-spa/governance@0.57.1
+
 ## 0.32.2
 
 ### Patch Changes

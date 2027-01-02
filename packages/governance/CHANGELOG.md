@@ -1,5 +1,13 @@
 # @build-once-spa/governance
 
+## 0.57.1
+
+### Patch Changes
+
+- 904f6b2: Fail closed in `resolveLiveManifestForSync`, `syncContext`, and `checkContext` when offline fallback resolves a stale manifest version (unless `allowOfflineFallback: true` is explicitly passed), and verify every active `RFC-*` rule from a live/local manifest exists in the compiled/merged rule registry.
+- 26e55b0: Calibrate Goodhart audit-rules version-delta calculation, lint remediation rule IDs, and literal-census `LANGUAGE_PRIMITIVE` / `PROTOCOL_TRANSPORT` classification parity (`§6.10` + `§6.7.8`).
+- faaa8c6: Sync bundled `base-context` pack, offline fallback `rfcRef` defaults, and `build-once-spa.config.ts` to the finalized `113`-rule `v2.91` `engineering-rfcs` manifest (`Closes #826`).
+
 ## 0.57.0
 
 ### Minor Changes
