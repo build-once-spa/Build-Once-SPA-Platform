@@ -1,3 +1,4 @@
+import { API_SURFACE_ERROR_REGISTRY } from '../config/apiSurfaceEnums.ts';
 import type { ApiSurfaceErrorCode } from './types.ts';
 
 /** Schema version for all API surface snapshot, diff, and compliance artifacts. */
@@ -10,10 +11,10 @@ export class ApiSurfaceError extends Error {
 
   public constructor(
     code: ApiSurfaceErrorCode,
-    message: string,
+    message?: string,
     details?: Readonly<Record<string, unknown>>,
   ) {
-    super(message);
+    super(message ?? API_SURFACE_ERROR_REGISTRY[code].message);
     this.name = 'ApiSurfaceError';
     this.code = code;
     if (details !== undefined) this.details = details;

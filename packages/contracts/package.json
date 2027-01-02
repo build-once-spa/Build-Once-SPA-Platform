@@ -72,6 +72,11 @@
       "types": "./dist/cli/index.d.ts",
       "import": "./dist/cli/index.js"
     },
+    "./regex": {
+      "@openclient/source": "./src/regex/index.ts",
+      "types": "./dist/regex/index.d.ts",
+      "import": "./dist/regex/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

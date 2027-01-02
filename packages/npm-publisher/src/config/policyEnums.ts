@@ -29,3 +29,35 @@ export type PublishPolicyErrorCode =
 /** Runtime type guard validating whether an unknown value is a `PublishPolicyErrorCode`. */
 export const isPublishPolicyErrorCode: (value: unknown) => value is PublishPolicyErrorCode =
   createEnumGuard(PUBLISH_POLICY_ERROR_CODE);
+
+/** Descriptor metadata for a `PublishPolicyErrorCode` entry. */
+export interface PublishPolicyErrorDescriptor {
+  readonly code: PublishPolicyErrorCode;
+  readonly message: string;
+}
+
+/** Exhaustive frozen descriptor registry for `PublishPolicyErrorCode`. */
+export const PUBLISH_POLICY_ERROR_REGISTRY: Readonly<
+  Record<PublishPolicyErrorCode, PublishPolicyErrorDescriptor>
+> = Object.freeze({
+  INVALID_POLICY_PROFILE: Object.freeze({
+    code: 'INVALID_POLICY_PROFILE',
+    message: 'Publish policy profile configuration is invalid.',
+  }),
+  INVALID_POLICY_CHANNEL: Object.freeze({
+    code: 'INVALID_POLICY_CHANNEL',
+    message: 'Publish policy channel is invalid or unsupported.',
+  }),
+  INVALID_SEMVER_FOR_CHANNEL: Object.freeze({
+    code: 'INVALID_SEMVER_FOR_CHANNEL',
+    message: 'Package SemVer version does not match the target publish channel.',
+  }),
+  LATEST_TAG_PROTECTED: Object.freeze({
+    code: 'LATEST_TAG_PROTECTED',
+    message: 'Publishing to the protected "latest" dist-tag is forbidden by policy.',
+  }),
+  SIGNATURE_REQUIRED: Object.freeze({
+    code: 'SIGNATURE_REQUIRED',
+    message: 'Package provenance or signature is required by publish policy.',
+  }),
+});

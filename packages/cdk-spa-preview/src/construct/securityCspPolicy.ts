@@ -1,5 +1,6 @@
 import {
   SECURITY_DEFAULTS_ERROR_CODE,
+  SECURITY_DEFAULTS_ERROR_REGISTRY,
   SECURITY_PROFILE,
 } from './securityProfileEnums.ts';
 import type {
@@ -15,8 +16,8 @@ export class CdkSecurityDefaultsError extends Error {
   public readonly code: SecurityDefaultsErrorCode;
   public readonly field?: string;
 
-  constructor(code: SecurityDefaultsErrorCode, message: string, field?: string) {
-    super(message);
+  constructor(code: SecurityDefaultsErrorCode, message?: string, field?: string) {
+    super(message ?? SECURITY_DEFAULTS_ERROR_REGISTRY[code].message);
     this.name = 'CdkSecurityDefaultsError';
     this.code = code;
     if (field !== undefined) {

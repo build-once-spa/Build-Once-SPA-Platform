@@ -1,3 +1,4 @@
+import { globToRegExp } from '@build-once-spa/contracts/regex';
 import {
   DEFAULT_AGENT_TARGETS,
   DEFAULT_ROUTING_POLICY,
@@ -27,15 +28,7 @@ export interface EffectiveRoutingPolicy {
 /** Evaluates a simple POSIX-style glob (`**`, `*`, `?`) against a forward-slash file path. */
 export const matchesSimpleGlob = (filePath: string, pattern: string): boolean => {
   const normalizedPath = filePath.replace(/\\/g, '/').replace(/^\.\//, '');
-  const normalizedPattern = pattern.replace(/\\/g, '/').replace(/^\.\//, '');
-  const escaped = normalizedPattern
-    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-    .replace(/\*\*/g, ':::DOUBLE_STAR:::')
-    .replace(/\*/g, '[^/]*')
-    .replace(/\?/g, '[^/]')
-    .replace(/:::DOUBLE_STAR:::/g, '.*');
-
-  return new RegExp(`^${escaped}$`).test(normalizedPath);
+  return globToRegExp(pattern).test(normalizedPath);
 };
 
 const overrideMatchesTask = (override: RoutingPolicyOverride, task: TaskProfile): boolean => {

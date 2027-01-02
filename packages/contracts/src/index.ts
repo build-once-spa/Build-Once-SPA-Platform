@@ -73,3 +73,5 @@ export type {
   SpanCoverageMismatch,
   SpanCoverageResult,
 } from './span/index.ts';
+export { escapeGlobLiteral, escapeRegExp, globToRegExp } from './regex/index.ts';
+export type { GlobToRegExpOptions } from './regex/index.ts';

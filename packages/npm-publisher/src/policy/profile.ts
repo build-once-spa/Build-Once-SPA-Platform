@@ -1,6 +1,9 @@
 import { resolvePublisherProcessEnv } from '../config/defaults.ts';
 import { PROVENANCE_MODE } from '../config/registryEnums.ts';
-import { PUBLISH_POLICY_ERROR_CODE } from '../config/policyEnums.ts';
+import {
+  PUBLISH_POLICY_ERROR_CODE,
+  PUBLISH_POLICY_ERROR_REGISTRY,
+} from '../config/policyEnums.ts';
 import { parseProvenanceMode } from '../provenancePolicy.ts';
 import type { ProvenanceMode } from '../types.ts';
 import type {
@@ -21,8 +24,8 @@ export class PublishPolicyError extends Error {
   readonly code: PublishPolicyErrorCode;
   readonly details?: Readonly<Record<string, unknown>>;
 
-  constructor(code: PublishPolicyErrorCode, message: string, details?: Readonly<Record<string, unknown>>) {
-    super(message);
+  constructor(code: PublishPolicyErrorCode, message?: string, details?: Readonly<Record<string, unknown>>) {
+    super(message ?? PUBLISH_POLICY_ERROR_REGISTRY[code].message);
     this.name = 'PublishPolicyError';
     this.code = code;
 

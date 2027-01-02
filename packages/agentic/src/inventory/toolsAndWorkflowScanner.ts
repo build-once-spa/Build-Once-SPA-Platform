@@ -1,3 +1,4 @@
+import { globToRegExp } from '@build-once-spa/contracts/regex';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 import { extractCliCommandsFromText, extractPathsFromText, extractPinsFromText } from './scanHelpers.ts';
@@ -8,10 +9,13 @@ const toRelPosix = (rootDir: string, absPath: string): string =>
 
 const matchesWorkflowPattern = (relPosix: string, globs: readonly string[]): boolean => {
   if (globs.length === 0) return /^\.github\/workflows\/[^/]+\.(?:ya?ml)$/.test(relPosix);
-  return globs.some((pat) => {
-    const escaped = pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '.*').replace(/\*/g, '[^/]*');
-    return new RegExp(`^${escaped}$`).test(relPosix);
-  });
+  return globs.some((pat) =>
+    globToRegExp(pat, {
+      normalizeBackslashes: false,
+      stripLeadingDotSlash: false,
+      supportQuestionMark: false,
+    }).test(relPosix),
+  );
 };
 
 const collectWorkflowFiles = (rootDir: string, workflowGlobs: readonly string[]): string[] => {

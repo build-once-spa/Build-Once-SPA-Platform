@@ -1,3 +1,4 @@
+import { escapeRegExp } from '@build-once-spa/contracts/regex';
 import { buildSessionTelemetryRecord } from '../observability/telemetryValidator.ts';
 import type { SessionTelemetryRecord, TelemetryCostClassInput } from '../observability/types.ts';
 import { validateVisibleWorkLog } from '../observability/workLogValidator.ts';
@@ -12,8 +13,6 @@ import type {
 
 export const RAW_SYMBOL_RE = /\b(?:BASE|CORE|WS|RFC-\d{3})-[A-Z0-9-]+\b/g;
 const PRIVATE_PATH_OR_SECRET_RE = /(?:\/Users\/|\/home\/|[A-Za-z]:\\Users\\|gh[pousr]_[A-Za-z0-9_]{16,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16})/;
-
-const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Extracts raw rule-symbol IDs (`BASE|CORE|WS|RFC-NNN-*` plus any arbitrary registered IDs) from markdown. */
 export const extractRawRuleSymbols = (
