@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   formatRubricListText,
   formatSemanticReviewText,
@@ -13,10 +14,10 @@ import { runSemanticReviewPass } from '#agentic/semanticReview/runSemanticReview
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 
 const usageErr = (message: string): AgenticCliResponse => ({
-  statusCode: 400,
+  statusCode: HTTP_STATUS.BAD_REQUEST,
   ok: false,
   exitCode: 2,
-  body: { code: 400, type: 'USAGE_ERROR', message },
+  body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message },
 });
 
 const writeOutputFile = (cwd: string, outPath: string, data: unknown): void => {
@@ -34,11 +35,11 @@ export const handleAgenticSemanticReview = async (event: AgenticCliEvent): Promi
       const rubrics = DEFAULT_RUBRIC_REGISTRY.list();
       const rawText = parsed.json ? undefined : formatRubricListText(rubrics, parsed.compact);
       return {
-        statusCode: 200,
+        statusCode: HTTP_STATUS.OK,
         ok: true,
         exitCode: 0,
         ...(rawText === undefined ? {} : { rawText }),
-        body: { code: 200, type: 'OK', message: 'Registered semantic review rubrics', data: { rubrics } },
+        body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Registered semantic review rubrics', data: { rubrics } },
       };
     }
 
@@ -56,11 +57,11 @@ export const handleAgenticSemanticReview = async (event: AgenticCliEvent): Promi
       if (parsed.outPath && !parsed.dryRun) writeOutputFile(event.cwd, parsed.outPath, packet);
       const rawText = parsed.json ? undefined : formatSemanticReviewText(packet, parsed.compact);
       return {
-        statusCode: 200,
+        statusCode: HTTP_STATUS.OK,
         ok: true,
         exitCode: 0,
         ...(rawText === undefined ? {} : { rawText }),
-        body: { code: 200, type: 'OK', message: 'Deterministic evidence packet selected', data: packet },
+        body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Deterministic evidence packet selected', data: packet },
       };
     }
 
@@ -77,19 +78,19 @@ export const handleAgenticSemanticReview = async (event: AgenticCliEvent): Promi
     if (parsed.outPath && !parsed.dryRun) writeOutputFile(event.cwd, parsed.outPath, result);
     const rawText = parsed.json ? undefined : formatSemanticReviewText(result, parsed.compact);
     return {
-      statusCode: 200,
+      statusCode: HTTP_STATUS.OK,
       ok: true,
       exitCode: 0,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: 200, type: 'OK', message: 'Semantic review pass completed', data: result },
+      body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Semantic review pass completed', data: result },
     };
   } catch (err: unknown) {
     if (isSemanticReviewError(err)) {
       return {
-        statusCode: 422,
+        statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         ok: false,
         exitCode: 1,
-        body: { code: 422, type: err.code, message: err.message, ...(err.details.length > 0 ? { data: { details: err.details } } : {}) },
+        body: { code: HTTP_STATUS.UNPROCESSABLE_ENTITY, type: err.code, message: err.message, ...(err.details.length > 0 ? { data: { details: err.details } } : {}) },
       };
     }
     return usageErr(err instanceof Error ? err.message : String(err));

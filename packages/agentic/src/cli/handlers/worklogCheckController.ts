@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   validateVisibleWorkLog,
   type WorkLogValidationMode,
   type WorkLogValidationResult,
 } from '#agentic/observability/workLogValidator';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -61,10 +63,10 @@ const formatWorklogText = (result: WorkLogValidationResult, mode: WorkLogValidat
 };
 
 const usageErr = (message: string): AgenticCliResponse => ({
-  statusCode: 400,
+  statusCode: HTTP_STATUS.BAD_REQUEST,
   ok: false,
   exitCode: 2,
-  body: { code: 400, type: 'USAGE_ERROR', message },
+  body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message },
 });
 
 /** Handles `build-once-agentic worklog-check [--file <path> | --text <md>] [--mode strict|adaptive] [flags]`. */
@@ -81,8 +83,8 @@ export const handleAgenticWorklogCheck = async (event: AgenticCliEvent): Promise
   }
   const mode: WorkLogValidationMode = modeRaw;
 
-  const json = Boolean(event.flags['json']);
-  const compact = Boolean(event.flags['compact']);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
+  const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
   const expectedPrRaw = getFlag(event.flags, 'expected-pr');
   const expectedPrUrls = expectedPrRaw ? expectedPrRaw.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
 
@@ -102,14 +104,15 @@ export const handleAgenticWorklogCheck = async (event: AgenticCliEvent): Promise
       ...(expectedPrUrls === undefined ? {} : { expectedPrUrls }),
     });
 
+    const statusCode = result.ok ? HTTP_STATUS.OK : HTTP_STATUS.UNPROCESSABLE_ENTITY;
     const rawText = json ? undefined : formatWorklogText(result, mode, compact);
     return {
-      statusCode: result.ok ? 200 : 422,
+      statusCode,
       ok: result.ok,
       exitCode: result.ok ? 0 : 1,
       ...(rawText === undefined ? {} : { rawText }),
       body: {
-        code: result.ok ? 200 : 422,
+        code: statusCode,
         type: result.ok ? 'OK' : 'WORKLOG_VIOLATION',
         message: result.ok ? 'Work-log passed' : `Found ${result.violations.length} work-log violation(s)`,
         data: { mode, ...result },

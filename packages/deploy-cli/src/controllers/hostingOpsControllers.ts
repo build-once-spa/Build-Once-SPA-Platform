@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import { HOSTING_PROVIDERS, isHostingProviderId } from '../providers/constants.ts';
 import { createFirebaseHostingRestClient } from '../providers/firebaseRestClient.ts';
@@ -6,26 +7,26 @@ import { isAgenticKillSwitchActive, openAutoRevertPullRequest, resolveLastLiveVe
 import type { AutoRevertPrResult } from '../providers/rollbackOrchestrator.ts';
 import type { HostingProviderId } from '../providers/types.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
-import { getOptionalFlag } from './flagUtils.ts';
+import { DEPLOY_CLI_FLAGS, getOptionalFlag } from './flagUtils.ts';
 
 const resolveProviderFromFlags = (event: CliCommandEventWithDeps): HostingProviderId | null => {
-  const explicit = getOptionalFlag(event.flags, 'provider');
+  const explicit = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.PROVIDER);
   if (explicit) return isHostingProviderId(explicit) ? explicit : null;
-  if (getOptionalFlag(event.flags, 'site') || getOptionalFlag(event.flags, 'project')) {
+  if (getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.SITE) || getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.PROJECT)) {
     return 'gcp-firebase-hosting';
   }
   return 'aws-s3-cloudfront';
 };
 
 const buildProviderOptions = (event: CliCommandEventWithDeps) => {
-  const siteId = getOptionalFlag(event.flags, 'site');
+  const siteId = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.SITE);
   const siteUrl = getOptionalFlag(event.flags, 'site-url');
-  const bucketName = getOptionalFlag(event.flags, 'bucket');
+  const bucketName = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.BUCKET);
   const distributionId = getOptionalFlag(event.flags, 'distribution-id');
 
   const releasePrefix = getOptionalFlag(event.flags, 'release-prefix');
   const previewPrefix = getOptionalFlag(event.flags, 'preview-prefix');
-  const projectId = getOptionalFlag(event.flags, 'project');
+  const projectId = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.PROJECT);
 
   return {
     ...(siteUrl !== undefined ? { siteUrl } : {}),
@@ -41,58 +42,61 @@ const buildProviderOptions = (event: CliCommandEventWithDeps) => {
 /** Handles `build-once-spa preview-cleanup` across AWS S3 and GCP Firebase Hosting preview channels. */
 export const previewCleanupController = async (event: CliCommandEventWithDeps): Promise<CliResponseEnvelope> => {
   const provider = resolveProviderFromFlags(event);
-  if (!provider) return createFailedResponse('Invalid Provider', `--provider must be one of ${HOSTING_PROVIDERS.join('|')}.`, 400);
+  if (!provider) return createFailedResponse('Invalid Provider', `--provider must be one of ${HOSTING_PROVIDERS.join('|')}.`, HTTP_STATUS.BAD_REQUEST);
 
-  const prNumber = typeof event.flags['pr'] === 'string' ? Number(event.flags['pr']) : NaN;
+  const prRaw = event.flags[DEPLOY_CLI_FLAGS.PR];
+  const prNumber = typeof prRaw === 'string' ? Number(prRaw) : NaN;
   if (!Number.isInteger(prNumber) || prNumber <= 0) {
-    return createFailedResponse('Invalid Request', 'preview-cleanup requires a positive integer --pr <num>.', 400);
+    return createFailedResponse('Invalid Request', 'preview-cleanup requires a positive integer --pr <num>.', HTTP_STATUS.BAD_REQUEST);
   }
 
+  const dryRun = Boolean(event.flags[DEPLOY_CLI_FLAGS.DRY_RUN]);
   const plan = resolveHostingProviderAdapter(provider).planPreviewCleanup({ prNumber, ...buildProviderOptions(event) });
-  if (!event.flags['dry-run']) executeHostingPlan(plan);
-  return createSuccessfulResponse(event.flags['dry-run'] ? 'Preview cleanup plan generated' : 'Preview cleanup executed', plan, 200);
+  if (!dryRun) executeHostingPlan(plan);
+  return createSuccessfulResponse(dryRun ? 'Preview cleanup plan generated' : 'Preview cleanup executed', plan, HTTP_STATUS.OK);
 };
 
 /** Handles `build-once-spa rollback` with optional auto-discovery, Firebase REST execution, kill-switch, and auto-revert PR. */
 export const rollbackController = async (
   event: CliCommandEventWithDeps,
 ): Promise<CliResponseEnvelope> => {
-  if (!event.flags['dry-run'] && isAgenticKillSwitchActive()) {
-    return createFailedResponse('Kill Switch Active', 'AGENTIC_KILL_SWITCH is active; rollback execution halted.', 409);
+  const dryRun = Boolean(event.flags[DEPLOY_CLI_FLAGS.DRY_RUN]);
+  if (!dryRun && isAgenticKillSwitchActive()) {
+    return createFailedResponse('Kill Switch Active', 'AGENTIC_KILL_SWITCH is active; rollback execution halted.', HTTP_STATUS.CONFLICT);
   }
 
   const provider = resolveProviderFromFlags(event);
   if (!provider) {
-    return createFailedResponse('Invalid Provider', `--provider must be one of ${HOSTING_PROVIDERS.join('|')}.`, 400);
+    return createFailedResponse('Invalid Provider', `--provider must be one of ${HOSTING_PROVIDERS.join('|')}.`, HTTP_STATUS.BAD_REQUEST);
   }
 
-  const repo = getOptionalFlag(event.flags, 'repo');
-  const failedSha = getOptionalFlag(event.flags, 'failed-sha');
-  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url');
+  const repo = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.REPO);
+  const failedSha = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.FAILED_SHA);
+  const apiBaseUrl = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.API_BASE_URL);
   let targetReleaseId = getOptionalFlag(event.flags, 'target-release') ?? getOptionalFlag(event.flags, 'target-sha');
   let resolvedFromIssue: number | undefined;
 
   if (!targetReleaseId && event.flags['auto-last-verified']) {
-    if (!repo) return createFailedResponse('Invalid Request', '--auto-last-verified requires --repo <owner/repo>.', 400);
+    if (!repo) return createFailedResponse('Invalid Request', '--auto-last-verified requires --repo <owner/repo>.', HTTP_STATUS.BAD_REQUEST);
     const found = await resolveLastLiveVerifiedSha({
       repo,
       ...(failedSha !== undefined ? { failedSha } : {}),
       ...(apiBaseUrl !== undefined ? { apiBaseUrl } : {}),
     });
-    if (!found) return createFailedResponse('Not Found', `No prior delivery:live-verified SHA found in ${repo}.`, 404);
+    if (!found) return createFailedResponse('Not Found', `No prior delivery:live-verified SHA found in ${repo}.`, HTTP_STATUS.NOT_FOUND);
     targetReleaseId = found.sha;
     resolvedFromIssue = found.issueNumber;
   }
 
   if (!targetReleaseId) {
-    return createFailedResponse('Invalid Request', 'rollback requires --target-release <id>, --target-sha <sha>, or --auto-last-verified.', 400);
+    return createFailedResponse('Invalid Request', 'rollback requires --target-release <id>, --target-sha <sha>, or --auto-last-verified.', HTTP_STATUS.BAD_REQUEST);
   }
 
-  const siteId = getOptionalFlag(event.flags, 'site');
+  const siteId = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.SITE);
   const plan = resolveHostingProviderAdapter(provider).planRollback({ targetReleaseId, ...buildProviderOptions(event) });
 
   let restRollback: { readonly versionName: string; readonly releaseName: string } | undefined;
-  if (!event.flags['dry-run']) {
+  if (!dryRun) {
     if (event.flags['execute-rest'] && provider === 'gcp-firebase-hosting' && siteId) {
       const firebaseApiUrl = getOptionalFlag(event.flags, 'firebase-api-url');
       const client = createFirebaseHostingRestClient(firebaseApiUrl !== undefined ? { apiBaseUrl: firebaseApiUrl } : {});
@@ -104,7 +108,7 @@ export const rollbackController = async (
 
   const verifyUrl = getOptionalFlag(event.flags, 'verify-url');
   let verification: Awaited<ReturnType<typeof event.dependencies.verifyLiveDeployment>> | undefined;
-  if (!event.flags['dry-run'] && verifyUrl) {
+  if (!dryRun && verifyUrl) {
     verification = await event.dependencies.verifyLiveDeployment({
       url: verifyUrl,
       platform: provider === 'gcp-firebase-hosting' ? 'firebase-hosting' : 'cloudfront',
@@ -113,12 +117,12 @@ export const rollbackController = async (
       retryDelayMs: 5000,
     });
     if (!verification.ok) {
-      return createFailedResponse('Rollback Verification Failed', `Post-rollback origin ${verifyUrl} did not match expected SHA ${targetReleaseId}.`, 422);
+      return createFailedResponse('Rollback Verification Failed', `Post-rollback origin ${verifyUrl} did not match expected SHA ${targetReleaseId}.`, HTTP_STATUS.UNPROCESSABLE_ENTITY);
     }
   }
 
   let revertPr: AutoRevertPrResult | undefined;
-  if (!event.flags['dry-run'] && event.flags['open-revert-pr'] && repo && failedSha) {
+  if (!dryRun && event.flags['open-revert-pr'] && repo && failedSha) {
     const rawIssues = getOptionalFlag(event.flags, 'issues');
     const issues = rawIssues ? rawIssues.split(',').map((s) => s.trim()).filter(Boolean) : [];
     const baseBranch = getOptionalFlag(event.flags, 'base-branch');
@@ -135,8 +139,8 @@ export const rollbackController = async (
   }
 
   return createSuccessfulResponse(
-    event.flags['dry-run'] ? 'Rollback plan generated' : 'Rollback executed',
+    dryRun ? 'Rollback plan generated' : 'Rollback executed',
     { ...plan, targetReleaseId, resolvedFromIssue, restRollback, verification, revertPr },
-    200,
+    HTTP_STATUS.OK,
   );
 };

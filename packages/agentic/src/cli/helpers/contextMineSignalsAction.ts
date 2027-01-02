@@ -1,6 +1,8 @@
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { mineSignalsFromJsonl } from '#agentic/provenance/signalMiner';
 import { createErr, createOk, getOptionalFlag } from '../contextControllerHelpers.ts';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 
 const parseSignalsCsv = (raw?: string): readonly string[] | undefined => {
@@ -15,15 +17,15 @@ export const handleContextMineSignals = (event: AgenticCliEvent): AgenticCliResp
   if (!inputArg) {
     return createErr(
       'Usage: build-once-agentic context mine-signals --input <file> [--signals <a,b>] [--out <file>] [--compact] [--json]',
-      400,
+      HTTP_STATUS.BAD_REQUEST,
       2,
     );
   }
 
   const outArg = getOptionalFlag(event.flags, 'out');
   const signals = parseSignalsCsv(getOptionalFlag(event.flags, 'signals'));
-  const json = Boolean(event.flags['json']);
-  const compact = Boolean(event.flags['compact']);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
+  const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
 
   try {
     const report = mineSignalsFromJsonl({
@@ -38,6 +40,6 @@ export const handleContextMineSignals = (event: AgenticCliEvent): AgenticCliResp
 
     return createOk('Mined rule signals from JSONL history', report, rawText);
   } catch (err: unknown) {
-    return createErr(err instanceof Error ? err.message : String(err), 400, 2);
+    return createErr(err instanceof Error ? err.message : String(err), HTTP_STATUS.BAD_REQUEST, 2);
   }
 };

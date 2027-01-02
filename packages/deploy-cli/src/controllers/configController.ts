@@ -1,10 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { resolveEnvConfigFromAllowlist, scanAmbientProcessEnv, validateEnvConfigPayload } from '../config/configSecretsLoader.ts';
 import { resolveDeployProcessEnv } from '../config/defaults.ts';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
-import { getOptionalFlag } from './flagUtils.ts';
+import { DEPLOY_CLI_FLAGS, getOptionalFlag } from './flagUtils.ts';
 
 const parseCsvList = (raw: string | undefined): string[] => {
   if (!raw) return [];
@@ -40,7 +41,7 @@ const toStringEnvMap = (raw: unknown): Record<string, string | undefined> => {
 
 const handleValidate = async (event: CliCommandEventWithDeps): Promise<CliResponseEnvelope> => {
   const fileFlag = getOptionalFlag(event.flags, 'file');
-  const jsonFlag = getOptionalFlag(event.flags, 'json');
+  const jsonFlag = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.JSON);
   const allowedKeys = parseCsvList(getOptionalFlag(event.flags, 'allowlist'));
   const requireSchemaVersion = event.flags['require-schema-version'] === true;
 
@@ -51,7 +52,7 @@ const handleValidate = async (event: CliCommandEventWithDeps): Promise<CliRespon
   });
 
   if (!result.valid) {
-    return createFailedResponse('ConfigValidationError', result.errors.join('; '), 400);
+    return createFailedResponse('ConfigValidationError', result.errors.join('; '), HTTP_STATUS.BAD_REQUEST);
   }
   return createSuccessfulResponse('Validated runtime config payload', result);
 };
@@ -59,7 +60,7 @@ const handleValidate = async (event: CliCommandEventWithDeps): Promise<CliRespon
 const handleResolve = async (event: CliCommandEventWithDeps): Promise<CliResponseEnvelope> => {
   const allowlist = parseCsvList(getOptionalFlag(event.flags, 'allowlist'));
   if (allowlist.length === 0) {
-    return createFailedResponse('ValidationError', 'config resolve requires --allowlist <k1,k2>.', 400);
+    return createFailedResponse('ValidationError', 'config resolve requires --allowlist <k1,k2>.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const envFile = getOptionalFlag(event.flags, 'env-file');
@@ -113,10 +114,10 @@ export const configController = async (
     return createFailedResponse(
       'ValidationError',
       'config requires subcommand "validate" or "resolve".',
-      400,
+      HTTP_STATUS.BAD_REQUEST,
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return createFailedResponse('ConfigError', message, 400, err instanceof Error ? err.cause : undefined);
+    return createFailedResponse('ConfigError', message, HTTP_STATUS.BAD_REQUEST, err instanceof Error ? err.cause : undefined);
   }
 };

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
@@ -11,10 +12,10 @@ export const lintController = async (
 
   if (!report.ok) {
     return {
-      statusCode: 422,
+      statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
       ok: false,
       body: {
-        code: 422,
+        code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         type: 'RFC Lint Failed',
         message: `RFC-001 AST lint failed (${report.violations.length} violations).`,
         data: report,
@@ -22,5 +23,5 @@ export const lintController = async (
     };
   }
 
-  return createSuccessfulResponse('RFC-001 AST lint passed', report, 200);
+  return createSuccessfulResponse('RFC-001 AST lint passed', report, HTTP_STATUS.OK);
 };

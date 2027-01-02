@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import { handleAgenticAuditTooling } from './handlers/auditAgentToolingController.ts';
 import { handleAgenticBenchmark } from './handlers/benchmarkController.ts';
@@ -81,7 +82,7 @@ export const createAgenticServices = (overrides: Partial<AgenticCliServices> = {
 type CommandHandler = (event: AgenticCliEvent) => Promise<AgenticCliResponse>;
 
 const staticRes = (rawText: string, message: string, data: Record<string, string>): CommandHandler =>
-  async () => ({ statusCode: 200, ok: true, rawText, body: { code: 200, type: 'OK', message, data } });
+  async () => ({ statusCode: HTTP_STATUS.OK, ok: true, rawText, body: { code: HTTP_STATUS.OK, type: 'OK', message, data } });
 
 const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
   help: staticRes(AGENTIC_CLI_USAGE, 'Usage', { usage: AGENTIC_CLI_USAGE }),
@@ -118,11 +119,11 @@ export const dispatchAgenticCli = async (
 
   if (!handler) {
     return {
-      statusCode: 404,
+      statusCode: HTTP_STATUS.NOT_FOUND,
       ok: false,
       exitCode: 2,
       body: {
-        code: 404,
+        code: HTTP_STATUS.NOT_FOUND,
         type: 'UNKNOWN_COMMAND',
         message: `Unknown command "${command}". Run "build-once-agentic help" for usage.`,
       },

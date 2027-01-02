@@ -1,4 +1,5 @@
 import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { formatRfcScoreMarkdown } from '@build-once-spa/governance/rfc';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
@@ -54,11 +55,11 @@ export const rfcScoreController = async (
     const rawText = format === CLI_OUTPUT_FORMAT.MARKDOWN ? formatRfcScoreMarkdown(report) : undefined;
     if (!report.ok) {
       return {
-        statusCode: 422,
+        statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         ok: false,
         ...(rawText !== undefined ? { rawText } : {}),
         body: {
-          code: 422,
+          code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
           type: 'RFC Compliance Failed',
           message: `RFC compliance score ${report.score}/100 failed gate (MUST=${report.mustFindings}, threshold=${report.failUnder}).`,
           data: report,
@@ -69,11 +70,11 @@ export const rfcScoreController = async (
     const res = createSuccessfulResponse(
       `RFC compliance ${report.status.toUpperCase()} (${report.score}/100)`,
       report,
-      200,
+      HTTP_STATUS.OK,
     );
     return rawText ? { ...res, rawText } : res;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return createFailedResponse('RFC Score Configuration Error', msg, 400, err instanceof Error ? err.cause : undefined);
+    return createFailedResponse('RFC Score Configuration Error', msg, HTTP_STATUS.BAD_REQUEST, err instanceof Error ? err.cause : undefined);
   }
 };

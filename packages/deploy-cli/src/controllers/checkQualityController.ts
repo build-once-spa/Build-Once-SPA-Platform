@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
@@ -9,10 +10,10 @@ export const checkQualityController = async (
   const result = await event.dependencies.checkRepoQualityContract(root);
   if (!result.ok) {
     return {
-      statusCode: 422,
+      statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
       ok: false,
       body: {
-        code: 422,
+        code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         type: 'Quality Contract Failed',
         message: 'Repository quality contract validation failed.',
         data: result,
@@ -20,5 +21,5 @@ export const checkQualityController = async (
     };
   }
 
-  return createSuccessfulResponse('Quality contract verified', result, 200);
+  return createSuccessfulResponse('Quality contract verified', result, HTTP_STATUS.OK);
 };

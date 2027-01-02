@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { buildHandoff, checkContext, formatContextReport, initContext, loadContextSources, resolveRfcPin, syncContext, writeHandoff } from '@build-once-spa/governance/context';
 import type { EvaluatedContextProfile } from '#agentic/profiles/types';
 import { checkContextSubagents } from './contextCheckSubagents.ts';
@@ -14,6 +15,7 @@ import { delegateContextSkillsSync } from '../contextInstallController.ts';
 import { measureL0Bytes, resolveProfileReports } from '../contextProfileHelper.ts';
 import { handleHandoffArtifactAction } from '../handoffArtifactAction.ts';
 import { handleHandoffCompactAction } from './contextHandoffCompactAction.ts';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 
 type LoadedGovernance = Awaited<ReturnType<AgenticCliEvent['services']['loadGovernanceConfig']>>;
@@ -41,16 +43,16 @@ export const handleContextLifecycleSubcommand = async (options: {
   const refs = { rootDir, settings, rfcScoreRef: loaded.config.rfcScore.rfcRef };
   const profileFlag = getOptionalFlag(event.flags, 'profile');
 
-  const report = event.flags['report'] || profileFlag ? await buildContextReportForCli(event, rootDir, loaded) : null;
+  const report = event.flags[AGENTIC_CLI_FLAGS.REPORT] || profileFlag ? await buildContextReportForCli(event, rootDir, loaded) : null;
   let profileReports: readonly EvaluatedContextProfile[] | null = null;
   let profileText = '';
 
-  if (report && (event.flags['report'] || profileFlag)) {
+  if (report && (event.flags[AGENTIC_CLI_FLAGS.REPORT] || profileFlag)) {
     const sources = loadContextSources(rootDir, settings);
     if (sources) {
       const pin = await resolveRfcPin(rootDir, settings, loaded.config.rfcScore.rfcRef, event.services.contextManifestLoader);
       const evaluated = resolveProfileReports(sources, measureL0Bytes(sources, pin, settings.rules), profileFlag);
-      if (!evaluated.ok) return createErr(evaluated.error, 400, 2);
+      if (!evaluated.ok) return createErr(evaluated.error, HTTP_STATUS.BAD_REQUEST, 2);
       profileReports = evaluated.profiles;
       profileText = `\n${evaluated.text}`;
     }
@@ -62,10 +64,10 @@ export const handleContextLifecycleSubcommand = async (options: {
   if (sub === 'init') {
     const unmanaged = scaffold ? null : findUnmanagedAdapter(rootDir, settings.targets);
     if (unmanaged) {
-      return createErr(`Existing ${unmanaged} detected; refusing silent overwrite unless --scaffold is passed.`, 422, 1, { path: unmanaged });
+      return createErr(`Existing ${unmanaged} detected; refusing silent overwrite unless --scaffold is passed.`, HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, { path: unmanaged });
     }
 
-    const actions = initContext({ rootDir, settings, force: Boolean(event.flags['force']), dryRun });
+    const actions = initContext({ rootDir, settings, force: Boolean(event.flags[AGENTIC_CLI_FLAGS.FORCE]), dryRun });
     return createOk('Context scaffold', { actions, dryRun }, text(actions.map((a) => `${a.status} ${a.path}`).join('\n')));
   }
 
@@ -81,15 +83,15 @@ export const handleContextLifecycleSubcommand = async (options: {
         : {}),
     });
 
-    if (result.sourceMissing) return createErr('No .ai/core.md found; run `build-once-agentic context init` first.', 400, 2);
+    if (result.sourceMissing) return createErr('No .ai/core.md found; run `build-once-agentic context init` first.', HTTP_STATUS.BAD_REQUEST, 2);
     const manualBlock = result.findings.find((finding) => finding.code === 'manual-adapter-exists');
-    if (manualBlock) return createErr(manualBlock.message, 422, 1, { ...result, report, profileReports });
+    if (manualBlock) return createErr(manualBlock.message, HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, { ...result, report, profileReports });
     if (result.findings.some((finding) => finding.severity === 'error')) {
-      return createErr('Context rule registry invalid; sync aborted.', 422, 1, { ...result, report, profileReports });
+      return createErr('Context rule registry invalid; sync aborted.', HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, { ...result, report, profileReports });
     }
 
     const lines = result.entries.map((e) => `${e.status} ${e.path}`).join('\n');
-    if (!event.flags['skills']) return createOk('Context synced', { ...result, report, profileReports }, text(`${lines}${reportText}`));
+    if (!event.flags[AGENTIC_CLI_FLAGS.SKILLS]) return createOk('Context synced', { ...result, report, profileReports }, text(`${lines}${reportText}`));
     const skillsSync = delegateContextSkillsSync(event, rootDir, { dryRun });
     return createOk('Context synced', { ...result, report, profileReports, skillsSync }, text(`${lines}${reportText}\nskills sync: ok=${skillsSync.ok} targets=${skillsSync.expose.targets.length}`));
   }
@@ -102,7 +104,7 @@ export const handleContextLifecycleSubcommand = async (options: {
       ...(now !== undefined ? { now } : {}),
     });
 
-    const compact = Boolean(event.flags['compact']);
+    const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
     const profileList = profileReports ?? [];
     const overBudgetList = profileList.filter((p) => !p.withinBudget);
     const overBudget = Boolean(profileFlag && profileFlag !== 'all' && overBudgetList.length > 0);
@@ -114,18 +116,18 @@ export const handleContextLifecycleSubcommand = async (options: {
     const raw = text(compact ? (result.ok && !overBudget && subagentErrors.length === 0 ? compactPass : compactFail) : `${formatContextFindings(result.findings)}${subagentErrors.length > 0 ? `\n${subagentErrors.join('\n')}` : ''}${reportText}`);
     const payload = { ...result, report, profileReports, ...(subagentsReport ? { subagents: subagentsReport } : {}) };
 
-    if (result.findings.some((f) => f.code === 'source-missing')) return { ...createErr('No .ai/core.md found; run `build-once-agentic context init`.', 400, 2, payload), ...(raw === undefined ? {} : { rawText: raw }) };
-    if (!result.ok || overBudget || subagentErrors.length > 0) return { ...createErr('Context check failed', 422, 1, payload), ...(raw === undefined ? {} : { rawText: raw }) };
+    if (result.findings.some((f) => f.code === 'source-missing')) return { ...createErr('No .ai/core.md found; run `build-once-agentic context init`.', HTTP_STATUS.BAD_REQUEST, 2, payload), ...(raw === undefined ? {} : { rawText: raw }) };
+    if (!result.ok || overBudget || subagentErrors.length > 0) return { ...createErr('Context check failed', HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, payload), ...(raw === undefined ? {} : { rawText: raw }) };
     return createOk('Context check passed', payload, raw);
   }
 
   const artifactAction = handleHandoffArtifactAction(event, rootDir, text, loaded.config.workLog);
   if (artifactAction !== null) return artifactAction;
-  if (Boolean(event.flags['compact'])) return handleHandoffCompactAction(event, rootDir, settings, dryRun, text);
+  if (Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT])) return handleHandoffCompactAction(event, rootDir, settings, dryRun, text);
 
   const notesFlag = getOptionalFlag(event.flags, 'notes');
   const notesPath = notesFlag ? path.resolve(rootDir, notesFlag) : undefined;
-  if (notesPath && !fs.existsSync(notesPath)) return createErr(`Notes file not found: ${notesFlag}`, 400, 2);
+  if (notesPath && !fs.existsSync(notesPath)) return createErr(`Notes file not found: ${notesFlag}`, HTTP_STATUS.BAD_REQUEST, 2);
 
   const now = event.services.now?.();
   const markdown = await buildHandoff({

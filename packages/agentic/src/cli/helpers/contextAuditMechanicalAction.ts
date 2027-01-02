@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   auditMechanicalRuleCoverage,
   formatMechanicalCoverageReport,
@@ -54,7 +55,7 @@ export const handleContextAuditMechanical = async (
   const raw = text(`${formatMechanicalCoverageReport(mechanical)}\n${formatSpecBudgetReport(specBudget)}`);
 
   if (!ok) {
-    const failure = createErr('Mechanical or spec-budget audit failed', 422, 1, data);
+    const failure = createErr('Mechanical or spec-budget audit failed', HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, data);
     return raw === undefined ? failure : { ...failure, rawText: raw };
   }
 

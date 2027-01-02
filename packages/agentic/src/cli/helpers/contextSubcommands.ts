@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   ContextBundleError,
   analyzeContextDuplicates,
@@ -16,10 +17,10 @@ export const handleBundleSubcommand = (
   text: (v: string) => string | undefined,
 ): AgenticCliResponse => {
   if (settings.bundle === null) {
-    return createErr('aiContext.bundle not configured; add { sections: [...] } to build a portable bundle.', 400, 2);
+    return createErr('aiContext.bundle not configured; add { sections: [...] } to build a portable bundle.', HTTP_STATUS.BAD_REQUEST, 2);
   }
   if (settings.bundle.sections.length === 0) {
-    return createErr('aiContext.bundle.sections must contain at least one section.', 400, 2);
+    return createErr('aiContext.bundle.sections must contain at least one section.', HTTP_STATUS.BAD_REQUEST, 2);
   }
   try {
     const result = writeContextBundle(rootDir, settings.bundle, { dryRun });
@@ -40,7 +41,7 @@ export const handleBundleSubcommand = (
     );
   } catch (err: unknown) {
     if (err instanceof ContextBundleError) {
-      return createErr(err.message, 422, 1, { code: err.code, path: err.path });
+      return createErr(err.message, HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, { code: err.code, path: err.path });
     }
     throw err;
   }
@@ -53,22 +54,22 @@ export const handleCheckDuplicatesSubcommand = (
   text: (v: string) => string | undefined,
 ): AgenticCliResponse => {
   if (settings.duplicates === null) {
-    return createErr('aiContext.duplicates not configured; add { roots: [...] } to run the duplicate gate.', 400, 2);
+    return createErr('aiContext.duplicates not configured; add { roots: [...] } to run the duplicate gate.', HTTP_STATUS.BAD_REQUEST, 2);
   }
   if (settings.duplicates.roots.length === 0) {
-    return createErr('aiContext.duplicates.roots must contain at least one root.', 400, 2);
+    return createErr('aiContext.duplicates.roots must contain at least one root.', HTTP_STATUS.BAD_REQUEST, 2);
   }
   try {
     const report = analyzeContextDuplicates(rootDir, settings.duplicates);
     const verbose = Boolean(event.flags['verbose']) || Boolean(event.flags['v']);
     const raw = text(formatContextDuplicateReport(report, { verbose }));
     if (!report.ok) {
-      const failure = createErr('Duplicate content found', 422, 1, report);
+      const failure = createErr('Duplicate content found', HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, report);
       return raw === undefined ? failure : { ...failure, rawText: raw };
     }
     return createOk('No duplicate content found', report, raw);
   } catch (err: unknown) {
-    if (err instanceof RangeError) return createErr(err.message, 400, 2);
+    if (err instanceof RangeError) return createErr(err.message, HTTP_STATUS.BAD_REQUEST, 2);
     throw err;
   }
 };

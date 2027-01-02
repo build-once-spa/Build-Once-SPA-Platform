@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag, getRequiredFlag } from './flagUtils.ts';
@@ -12,7 +13,7 @@ export const stampController = async (
     return createFailedResponse(
       'Invalid Request',
       'stamp requires --dist, --sha, and --ref flags.',
-      400,
+      HTTP_STATUS.BAD_REQUEST,
     );
   }
 
@@ -25,5 +26,5 @@ export const stampController = async (
     ...(appName !== undefined ? { appName } : {}),
   });
 
-  return createSuccessfulResponse('Version manifest stamped', result, 201);
+  return createSuccessfulResponse('Version manifest stamped', result, HTTP_STATUS.CREATED);
 };

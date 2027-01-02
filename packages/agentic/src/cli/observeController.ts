@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { evaluateTelemetryAdvisories } from '#agentic/observability/telemetryAdvisories';
 import {
   readSessionTelemetryLedger,
@@ -7,6 +8,7 @@ import {
 } from '#agentic/observability/telemetryLedger';
 import { TelemetryValidationError } from '#agentic/observability/telemetryValidator';
 import { handleObserveRecordSubcommand, parseOptionalNonNegNumber } from './helpers/observeRecordAction.ts';
+import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const SUBCOMMANDS = ['record', 'summary', 'pr-summary'] as const;
@@ -24,10 +26,10 @@ const errRes = (statusCode: number, exitCode: number, type: string, message: str
 export const handleAgenticObserve = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const sub = event.args?.[0];
   if (!sub || !SUBCOMMANDS.some((item) => item === sub)) {
-    return errRes(400, 2, 'USAGE_ERROR', `Usage: build-once-agentic observe <${SUBCOMMANDS.join('|')}> [flags]`);
+    return errRes(HTTP_STATUS.BAD_REQUEST, 2, 'USAGE_ERROR', `Usage: build-once-agentic observe <${SUBCOMMANDS.join('|')}> [flags]`);
   }
 
-  const json = Boolean(event.flags['json']);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
   const ledgerPath = resolveTelemetryLedgerPath(event.cwd, getFlag(event.flags, 'ledger'));
 
   try {
@@ -46,7 +48,7 @@ export const handleAgenticObserve = async (event: AgenticCliEvent): Promise<Agen
         ...(agyRemainingPct === undefined ? {} : { agyRemainingPct }),
       });
 
-      const compact = Boolean(event.flags['compact']);
+      const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
       const advLine = advisories.length > 0
         ? ` | ADV[${advisories.length}]: ${advisories.map((a) => `${a.code} (${a.evidence}) -> ${a.recommendation}`).join(' ; ')}`
         : '';
@@ -59,20 +61,20 @@ export const handleAgenticObserve = async (event: AgenticCliEvent): Promise<Agen
           ].join('\n');
       const rawText = json ? undefined : baseLine;
 
-      return { statusCode: 200, ok: true, ...(rawText === undefined ? {} : { rawText }), body: { code: 200, type: 'OK', message: 'Telemetry summary', data: { ledgerPath, summary, advisories } } };
+      return { statusCode: HTTP_STATUS.OK, ok: true, ...(rawText === undefined ? {} : { rawText }), body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Telemetry summary', data: { ledgerPath, summary, advisories } } };
     }
 
     const sessionId = getFlag(event.flags, 'session-id');
     const lastN = parseOptionalNonNegNumber(event.flags, 'last');
     const selected = sessionId ? records.filter((r) => r.sessionId === sessionId) : records.slice(-(lastN ?? 1));
     if (selected.length === 0) {
-      return errRes(404, 1, 'NO_SESSIONS_FOUND', 'No matching session telemetry records found.');
+      return errRes(HTTP_STATUS.NOT_FOUND, 1, 'NO_SESSIONS_FOUND', 'No matching session telemetry records found.');
     }
 
     const markdown = renderSessionPrSummary(selected);
-    return { statusCode: 200, ok: true, ...(json ? {} : { rawText: markdown }), body: { code: 200, type: 'OK', message: 'PR summary rendered', data: { markdown, sessions: selected } } };
+    return { statusCode: HTTP_STATUS.OK, ok: true, ...(json ? {} : { rawText: markdown }), body: { code: HTTP_STATUS.OK, type: 'OK', message: 'PR summary rendered', data: { markdown, sessions: selected } } };
   } catch (err: unknown) {
-    if (err instanceof TelemetryValidationError) return errRes(422, 1, err.code, err.message);
-    return errRes(400, 2, 'USAGE_ERROR', err instanceof Error ? err.message : String(err));
+    if (err instanceof TelemetryValidationError) return errRes(HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, err.code, err.message);
+    return errRes(HTTP_STATUS.BAD_REQUEST, 2, 'USAGE_ERROR', err instanceof Error ? err.message : String(err));
   }
 };
