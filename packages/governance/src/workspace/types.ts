@@ -58,3 +58,52 @@ export interface WorkspaceSyncReport {
   readonly skipped: readonly WorkspaceSkippedItem[];
   readonly warnings: readonly string[];
 }
+
+/** Target repository or package root to inspect for uniform governance/RFC lens parity. */
+export interface UniformLensTargetInput {
+  readonly name?: string;
+  readonly rootDir: string;
+}
+
+/** Options for `checkUniformLensParity`. */
+export interface UniformLensParityOptions {
+  readonly targets: readonly UniformLensTargetInput[];
+  readonly governancePackageName?: string;
+  readonly expectedGovernanceVersion?: string;
+  readonly expectedRfcManifestPin?: string;
+  readonly contextFiles?: readonly string[];
+}
+
+/** Observed governance package version and RFC manifest pins for a single target. */
+export interface UniformLensTargetSnapshot {
+  readonly name: string;
+  readonly rootDir: string;
+  readonly governanceVersion: string | null;
+  readonly rfcManifestPins: Readonly<Record<string, string>>;
+}
+
+/** Finding codes emitted by `checkUniformLensParity`. */
+export type UniformLensFindingCode =
+  | 'GOVERNANCE_VERSION_MISMATCH'
+  | 'RFC_PIN_MISMATCH'
+  | 'INTRA_TARGET_RFC_PIN_DRIFT';
+
+/** Structured parity finding returned by `checkUniformLensParity`. */
+export interface UniformLensFinding {
+  readonly code: UniformLensFindingCode;
+  readonly target: string;
+  readonly file: string;
+  readonly actual: string;
+  readonly expected: string;
+  readonly message: string;
+}
+
+/** Structured report returned by `checkUniformLensParity`. */
+export interface UniformLensParityReport {
+  readonly ok: boolean;
+  readonly governancePackageName: string;
+  readonly expectedGovernanceVersion: string | null;
+  readonly expectedRfcManifestPin: string | null;
+  readonly targets: readonly UniformLensTargetSnapshot[];
+  readonly findings: readonly UniformLensFinding[];
+}
