@@ -1,0 +1,89 @@
+import type * as TsModule from 'typescript';
+
+const UPPER_SNAKE_RE = /^[A-Z][A-Z0-9_]*$/;
+const HTTP_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']);
+const TYPEOF_RESULTS = new Set(['string', 'number', 'boolean', 'object', 'undefined', 'function', 'symbol', 'bigint']);
+const HTTP_STATUS_CODES = new Set([200, 201, 202, 204, 301, 302, 304, 400, 401, 403, 404, 409, 422, 429, 500, 502, 503, 504]);
+const DOM_CALLS = new Set([
+  'querySelector', 'querySelectorAll', 'getElementById', 'getElementsByClassName', 'getElementsByTagName',
+  'closest', 'matches', 'createElement', 'createElementNS', 'getAttribute', 'setAttribute', 'removeAttribute',
+  'hasAttribute', 'addEventListener', 'removeEventListener', 'dispatchEvent', 'setProperty', 'define',
+]);
+const DOM_EVENTS = new Set([
+  'click', 'dblclick', 'keydown', 'keyup', 'keypress', 'input', 'change', 'submit', 'focus', 'blur',
+  'pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'resize', 'scroll', 'load', 'error', 'DOMContentLoaded',
+]);
+
+const getEnclosingCallName = (ts: typeof TsModule, node: TsModule.Node): string | undefined => {
+  const parent = node.parent;
+  if (!parent || !ts.isCallExpression(parent) || !parent.arguments.some((arg) => arg === node)) {
+    return undefined;
+  }
+
+  const callee = parent.expression;
+  if (ts.isIdentifier(callee)) return callee.text;
+  if (ts.isPropertyAccessExpression(callee)) return callee.name.text;
+  return undefined;
+};
+
+/** Returns true if `node` is a module specifier or type-level / SSOT constant literal. */
+export const isStructuralOrSsot = (ts: typeof TsModule, node: TsModule.Node): boolean => {
+  const parent = node.parent;
+  if (!parent) return false;
+  if ((ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent)) && parent.moduleSpecifier === node) return true;
+  if (ts.isExternalModuleReference(parent) && parent.expression === node) return true;
+
+  if (ts.isCallExpression(parent) && (parent.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(parent.expression) && parent.expression.text === 'require'))) {
+    return parent.arguments[0] === node;
+  }
+  if (ts.isLiteralTypeNode(parent) || ts.isEnumMember(parent)) return true;
+
+  let cur: TsModule.Node | undefined = parent;
+  while (cur) {
+    if (ts.isTypeNode(cur)) return true;
+    if (ts.isVariableDeclaration(cur) && ts.isIdentifier(cur.name) && UPPER_SNAKE_RE.test(cur.name.text)) return true;
+    if (ts.isFunctionLike(cur) || ts.isClassLike(cur) || ts.isSourceFile(cur)) break;
+    cur = cur.parent;
+  }
+  return false;
+};
+
+/** Returns true for empty/whitespace strings, `typeof` strings, or sentinel numbers `0`, `1`, `-1`. */
+export const isLanguagePrimitive = (ts: typeof TsModule, node: TsModule.Node, rawValue: string): boolean => {
+  if (ts.isNumericLiteral(node)) {
+    if (rawValue === '0' || rawValue === '1') return true;
+    return rawValue === '1' && Boolean(node.parent && ts.isPrefixUnaryExpression(node.parent) && node.parent.operator === ts.SyntaxKind.MinusToken);
+  }
+  if (rawValue === '' || rawValue === ' ' || rawValue === '\n' || rawValue === '\r\n' || rawValue === '\t') return true;
+  return TYPEOF_RESULTS.has(rawValue) && Boolean(node.parent && ts.isBinaryExpression(node.parent));
+};
+
+/** Returns true for HTTP/API/URL/ARN/header transport literals. */
+export const isProtocolTransport = (ts: typeof TsModule, node: TsModule.Node, rawValue: string): boolean => {
+  if (ts.isNumericLiteral(node)) {
+    if (!HTTP_STATUS_CODES.has(Number(rawValue))) return false;
+    const parent = node.parent;
+    if (parent && ts.isPropertyAssignment(parent) && ts.isIdentifier(parent.name) && /status|code/i.test(parent.name.text)) return true;
+
+    const callName = getEnclosingCallName(ts, node);
+    return callName !== undefined && /status|createGov(Success|Failure)|json|send/i.test(callName);
+  }
+
+  if (HTTP_METHODS.has(rawValue)) return true;
+  if (/^(https?|wss?|mailto|file|data):\/\//i.test(rawValue) || /^arn:aws:/i.test(rawValue)) return true;
+  if (/^(application|text|multipart|image|audio|video)\/[a-z0-9.+-]+/i.test(rawValue)) return true;
+  if (/^(content-type|authorization|accept|cache-control|user-agent|x-[a-z0-9-]+)$/i.test(rawValue)) return true;
+
+  return /^\/(api|v\d+|health|auth|oauth|graphql|assets)(\/|$)/i.test(rawValue);
+};
+
+/** Returns true for DOM selectors, custom-element tags, ARIA/data attributes, or DOM event names. */
+export const isUiDomInteraction = (ts: typeof TsModule, node: TsModule.Node, rawValue: string): boolean => {
+  if (ts.isNumericLiteral(node)) return false;
+
+  const callName = getEnclosingCallName(ts, node);
+  if (callName && (DOM_CALLS.has(callName) || callName === 'CustomEvent')) return true;
+  if (DOM_EVENTS.has(rawValue) && callName && (callName.includes('Listener') || callName === 'emit' || callName === 'on')) return true;
+
+  return /^(aria-|data-|sbc-)/.test(rawValue) || /^(\.|#)[a-zA-Z][\w-]*$/.test(rawValue) || /^--[a-z0-9-]+$/.test(rawValue);
+};
