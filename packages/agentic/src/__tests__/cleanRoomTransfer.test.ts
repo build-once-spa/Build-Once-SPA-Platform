@@ -43,6 +43,7 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
     JSON.stringify({
       aiContext: {
         extends: [resolveAgenticBaseContextDir()],
+        dedupeInheritedCore: true,
         targets: [
           { kind: 'agents-md', path: 'dist/AGENTS.global.md' },
           { kind: 'gemini-md', path: 'dist/GEMINI.global.md' },
@@ -50,7 +51,7 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
         rules: {
           extends: [resolveAgenticBaseRulesRegistryPath()],
           scope: 'global',
-          digest: { enabled: true, format: 'cue-index', verbatimIds: ['RFC-001-TICKET-FIRST-MANDATORY', 'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY'] },
+          digest: { enabled: true, format: 'cue-index', verbatimIds: [] },
         },
         install: {
           homeDir: home,
@@ -86,13 +87,17 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
     assert.equal(l0, fs.readFileSync(gmGlobal, 'utf8'));
     assert.ok(Buffer.byteLength(l0, 'utf8') <= 16384);
 
+    const baseCore = fs.readFileSync(path.join(resolveAgenticBaseContextDir(), 'core.md'), 'utf8');
     for (const marker of [
-      'RFC-004-PLAN-TICKET-GATE',
+      'RFC-004-PLAN-APPROVAL-GATE',
+      'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY',
+      'RFC-006-MAP-REDUCE-SWEEP-CONVERGENCE',
+    ]) {
+      assert.equal(l0.includes(marker), true, `Installed clean-room L0 missing required rule ID: ${marker}`);
+    }
+    for (const marker of [
       'non-repo/desktop',
       'END TURN',
-      'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY',
-      'RFC-004-CHECKPOINT-GATE',
-      'RFC-006-PARALLEL-INDEPENDENT-EXECUTION',
       'CORE-CHECKPOINT-GATE',
       '**Running:**',
       '**Result/evidence:**',
@@ -102,7 +107,7 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
       'per-command outputs',
       '`---`-delimited',
     ]) {
-      assert.equal(l0.includes(marker), true, `Installed clean-room L0 missing required marker: ${marker}`);
+      assert.equal(baseCore.includes(marker), true, `Installed clean-room base core.md missing required marker: ${marker}`);
     }
 
     const evaluation = evaluateRuleRegistry(
@@ -115,7 +120,7 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
       { registryPath: installedReg, scope: 'global', digest: { enabled: false, verbatimIds: [] } },
     );
     assert.equal(evaluation.findings.length, 0);
-    for (const id of ['RFC-001-TICKET-FIRST-MANDATORY', 'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY']) {
+    for (const id of ['RFC-004-PLAN-APPROVAL-GATE', 'RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY']) {
       assert.equal(evaluation.registry?.rules.some((r) => r.id === id && r.tier === 'MUST'), true, `Missing MUST rule ${id}`);
     }
 

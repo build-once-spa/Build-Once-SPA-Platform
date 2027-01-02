@@ -82,7 +82,7 @@ const renderRfcGateSteps = (govCli: string, cfg: RepoPrFastGatesScaffoldConfig):
     '        env:',
     '          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
     '        run: |',
-    `          ${govCli} rfc-score --root . --rfc-repo "${cfg.rfcRepo ?? DEFAULT_RFC_SOURCE_CONFIG.repo}" --ref "${cfg.rfcRef ?? 'v2.49'}" --base "origin/\${{ github.base_ref || 'main' }}" --fail-under "${cfg.failUnder ?? 85}" --warn-under "${cfg.warnUnder ?? 95}" --markdown-out rfc-scorecard.md --sarif-out rfc-scorecard.sarif${extraPart}`,
+    `          ${govCli} rfc-score --root . --rfc-repo "${cfg.rfcRepo ?? DEFAULT_RFC_SOURCE_CONFIG.repo}" --ref "${cfg.rfcRef ?? DEFAULT_RFC_SOURCE_CONFIG.ref}" --base "origin/\${{ github.base_ref || 'main' }}" --fail-under "${cfg.failUnder ?? 85}" --warn-under "${cfg.warnUnder ?? 95}" --markdown-out rfc-scorecard.md --sarif-out rfc-scorecard.sarif${extraPart}`,
     '      - name: RFC Gate — Publish PR Scorecard Comment',
     `        if: \${{ github.event_name == 'pull_request' && (${rfcCondition}) && always() && hashFiles('rfc-scorecard.md') != '' }}`,
     '        uses: actions/github-script@v7',
