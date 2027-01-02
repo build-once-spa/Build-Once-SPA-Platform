@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { checkCopyKeyTuples } from './copyKeyTupleCheck.ts';
 import { isHumanUiCopyText, isNavRouteTabProperty, isUiCopyTargetFile, stripCssBlocks } from './uiCopyPredicates.ts';
 import type { InlineUiCopyCheckResult, ResolvedLintInlineUiCopyConfig } from './types.ts';
 
@@ -129,7 +130,11 @@ export const checkInlineUiCopy = (
     hits.push(...scanFileAst(ts, sf, relPath));
   }
 
-  return config.mode === 'warn'
-    ? { warnings: hits, violations: [], filesChecked: files.length }
-    : { warnings: [], violations: hits, filesChecked: files.length };
+  const tupleRes = checkCopyKeyTuples(ts, rootDir, config, skipDirs);
+  const warnings = [...tupleRes.warnings];
+  const violations = [...tupleRes.violations];
+  if (config.mode === 'warn') warnings.push(...hits);
+  else violations.push(...hits);
+
+  return { warnings, violations, filesChecked: files.length };
 };

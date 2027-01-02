@@ -4,12 +4,14 @@ export type InlineUiCopyMode = 'off' | 'warn' | 'error';
 /** Optional user override for `lint.inlineUiCopy`. */
 export interface LintInlineUiCopyConfig {
   readonly mode?: InlineUiCopyMode;
+  readonly copyKeyTupleMode?: InlineUiCopyMode;
   readonly allowedFiles?: readonly string[];
 }
 
 /** Resolved configuration for `lint.inlineUiCopy`. */
 export interface ResolvedLintInlineUiCopyConfig {
   readonly mode: InlineUiCopyMode;
+  readonly copyKeyTupleMode?: InlineUiCopyMode;
   readonly allowedFiles: readonly string[];
 }
 
