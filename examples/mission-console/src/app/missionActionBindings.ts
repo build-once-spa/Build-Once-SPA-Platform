@@ -53,7 +53,13 @@ export const bindMissionEnclaveActions = (
   });
 
   const runAllAudit = (triggerId: string): void => {
-    void runMissionEnclaveAudit({ rootEl, state, render, triggerId, scrollSelector: '#enclave-audit-results' });
+    void runMissionEnclaveAudit({
+      rootEl,
+      state,
+      render,
+      triggerId,
+      scrollSelector: '#enclave-audit-results',
+    });
   };
 
   rootEl.querySelector('#btn-audit-all-enclaves')?.addEventListener('click', () => runAllAudit('btn-audit-all-enclaves'));

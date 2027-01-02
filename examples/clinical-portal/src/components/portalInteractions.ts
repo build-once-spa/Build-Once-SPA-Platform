@@ -70,7 +70,7 @@ export const bindMobileDrawer = (rootEl: HTMLElement): () => void => {
   const closeBtn = rootEl.querySelector<HTMLButtonElement>('#btn-close-drawer');
   const drawer = rootEl.querySelector<HTMLElement>('#mobile-nav-drawer');
   const backdrop = rootEl.querySelector<HTMLElement>('#mobile-nav-backdrop');
-  if (!openBtn || !drawer || !backdrop) return () => {};
+  if (!openBtn || !drawer || !backdrop) return () => { };
 
   const setOpen = (open: boolean, restoreFocus: boolean): void => {
     drawer.hidden = !open;

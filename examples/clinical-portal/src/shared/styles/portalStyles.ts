@@ -1,4 +1,9 @@
-import { ACTION_FEEDBACK_STYLES, DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '#shared';
+import {
+  ACTION_FEEDBACK_STYLES,
+  DEMO_LIGHT_THEME_STYLES,
+  DISPLAY_MATRIX_STYLES,
+  LAYOUT_DOGFOOD_STYLES,
+} from '#shared';
 import { CLINICAL_BASE_STYLES } from './portalBaseStyles.ts';
 
 /** Linear/Stripe-grade obsidian enterprise stylesheet for the regulated Clinical Portal demo. */

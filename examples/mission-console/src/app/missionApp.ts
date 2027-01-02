@@ -55,18 +55,26 @@ export const mountMissionConsole = (rootEl: HTMLElement | null): void => {
   let lastTickMs = 0;
 
   let pendingFocusSelector = '';
-  let cleanupDrawer: () => void = () => {};
-  let cleanupDogfood: () => void = () => {};
-  let cleanupDevTools: () => void = () => {};
-  let cleanupFmvHud: () => void = () => {};
-  let cleanupTheme: () => void = () => {};
+  let cleanupDrawer: () => void = () => { };
+  let cleanupDogfood: () => void = () => { };
+  let cleanupDevTools: () => void = () => { };
+  let cleanupFmvHud: () => void = () => { };
+  let cleanupTheme: () => void = () => { };
 
   let networkProof: MissionNetworkProof = createInitialMissionProof();
 
-  const stopLoop = (): void => { if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId); rafId = 0; };
+  const stopLoop = (): void => {
+    if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+    rafId = 0;
+  };
 
   const render = (): void => {
-    stopLoop(); cleanupDrawer(); cleanupDogfood(); cleanupDevTools(); cleanupFmvHud(); cleanupTheme();
+    stopLoop();
+    cleanupDrawer();
+    cleanupDogfood();
+    cleanupDevTools();
+    cleanupFmvHud();
+    cleanupTheme();
 
     rootEl.innerHTML = renderMissionConsoleHtml(buildMissionViewModel({
       state, realBasePath, networkProof, activeRole, rolePerspectiveOpen, layout: displayCtrl.getLayout(), dogfood, tour, router,
@@ -115,7 +123,10 @@ export const mountMissionConsole = (rootEl: HTMLElement | null): void => {
     bindRoiCalculator(rootEl, state);
     bindGuidedTourBar(rootEl, tour, render);
 
-    bindRolePerspectiveTabs(rootEl, (nextRole) => { activeRole = nextRole; render(); }, (sel) => { pendingFocusSelector = sel; }, (open) => { rolePerspectiveOpen = open; });
+    bindRolePerspectiveTabs(rootEl, (nextRole) => {
+      activeRole = nextRole;
+      render();
+    }, (sel) => { pendingFocusSelector = sel; }, (open) => { rolePerspectiveOpen = open; });
     bindInPageSectionNav(rootEl);
     attachDemoGlossary(rootEl, MISSION_GLOSSARY_DICT);
     bindMissionRovingTablists(rootEl, (sel) => { pendingFocusSelector = sel; });
@@ -138,6 +149,12 @@ export const mountMissionConsole = (rootEl: HTMLElement | null): void => {
 
   ensureInitialEnclaveRoute(realBasePath, state.enclave.id, router);
   render();
-  void runMissionNetworkProbe(realBasePath).then((p) => { networkProof = p; render(); });
-  fetchMissionVersionSha(realBasePath, (sha) => { state.versionSha = sha; render(); });
+  void runMissionNetworkProbe(realBasePath).then((p) => {
+    networkProof = p;
+    render();
+  });
+  fetchMissionVersionSha(realBasePath, (sha) => {
+    state.versionSha = sha;
+    render();
+  });
 };

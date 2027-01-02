@@ -36,7 +36,7 @@ export const bindMissionHudController = (
   const viewport = rootEl.querySelector<HTMLElement>('#fmv-viewport');
   const hud = rootEl.querySelector<HTMLElement>('.fmv-hud');
   const fsBtn = rootEl.querySelector<HTMLButtonElement>('#btn-fs');
-  if (!viewport) return () => {};
+  if (!viewport) return () => { };
 
   let idleTimer = 0;
   let hoveringHud = false;
@@ -80,8 +80,14 @@ export const bindMissionHudController = (
   viewport.addEventListener('pointermove', wakeHud);
   viewport.addEventListener('pointerdown', wakeHud);
   viewport.addEventListener('focusin', wakeHud);
-  hud?.addEventListener('pointerenter', () => { hoveringHud = true; wakeHud(); });
-  hud?.addEventListener('pointerleave', () => { hoveringHud = false; wakeHud(); });
+  hud?.addEventListener('pointerenter', () => {
+    hoveringHud = true;
+    wakeHud();
+  });
+  hud?.addEventListener('pointerleave', () => {
+    hoveringHud = false;
+    wakeHud();
+  });
 
   viewport.addEventListener('dragover', (e) => {
     e.preventDefault();

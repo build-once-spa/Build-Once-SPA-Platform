@@ -91,15 +91,15 @@ export const renderSubpathProofSection = (
         <p class="problem-note"><strong>Watch your browser address bar change:</strong> Clicking any tenant below calls <code>history.pushState()</code> to mount this live page under that institutional prefix (currently <code>${escapePortalHtml(browserPathname)}</code>) and executes real <code>fetch()</code> probes comparing a hardcoded SPA path against runtime base-path resolution.</p>
         <div class="btn-row" role="tablist" aria-label="${resolvePortalLabel(PORTAL_LABEL_KEY.ENVIRONMENTS_TABLIST_ARIA, tPortal)}">
           ${INSTITUTION_MOUNTS.map((m) => {
-            const on = m.id === activeMount.id;
-            return `<button type="button" role="tab" aria-selected="${on}" class="${on ? 'active' : ''}" tabindex="${on ? '0' : '-1'}" data-mount-id="${escapePortalHtml(m.id)}">${escapePortalHtml(m.name)} (${escapePortalHtml(m.mountPrefix)})</button>`;
-          }).join('')}
+    const on = m.id === activeMount.id;
+    return `<button type="button" role="tab" aria-selected="${on}" class="${on ? 'active' : ''}" tabindex="${on ? '0' : '-1'}" data-mount-id="${escapePortalHtml(m.id)}">${escapePortalHtml(m.name)} (${escapePortalHtml(m.mountPrefix)})</button>`;
+  }).join('')}
         </div>
         ${blockedByGate
-          ? `<div class="gate-box"><div><strong>HTTP 403 Preview Gate Active:</strong> Ephemeral preview <code>${escapePortalHtml(activeMount.mountPrefix)}</code> blocks unauthenticated viewers at the CDN edge until a signed <code>?preview_token</code> sets an <code>HttpOnly; Secure</code> cookie.</div><button type="button" class="primary" id="btn-unlock-preview">${resolvePortalLabel(PORTAL_LABEL_KEY.UNLOCK_PREVIEW_BTN, tPortal)}</button></div>`
-          : activeMount.previewTokenRequired && previewUnlocked
-            ? `<div class="gate-box pass-banner" id="preview-unlocked-banner" role="status" aria-live="polite"><div><strong>HTTP 302 → 200 Preview Gate Unlocked:</strong> Edge Function verified <code>?preview_token=clinical-qa-2026</code>, set <code>HttpOnly; Secure; SameSite=Lax</code> cookie <code>preview_session</code>, stripped the token from the URL, and unlocked <code>${escapePortalHtml(activeMount.mountPrefix)}</code>.</div><button type="button" id="btn-lock-preview">${resolvePortalLabel(PORTAL_LABEL_KEY.LOCK_PREVIEW_BTN, tPortal)}</button></div>`
-            : ''}
+      ? `<div class="gate-box"><div><strong>HTTP 403 Preview Gate Active:</strong> Ephemeral preview <code>${escapePortalHtml(activeMount.mountPrefix)}</code> blocks unauthenticated viewers at the CDN edge until a signed <code>?preview_token</code> sets an <code>HttpOnly; Secure</code> cookie.</div><button type="button" class="primary" id="btn-unlock-preview">${resolvePortalLabel(PORTAL_LABEL_KEY.UNLOCK_PREVIEW_BTN, tPortal)}</button></div>`
+      : activeMount.previewTokenRequired && previewUnlocked
+        ? `<div class="gate-box pass-banner" id="preview-unlocked-banner" role="status" aria-live="polite"><div><strong>HTTP 302 → 200 Preview Gate Unlocked:</strong> Edge Function verified <code>?preview_token=clinical-qa-2026</code>, set <code>HttpOnly; Secure; SameSite=Lax</code> cookie <code>preview_session</code>, stripped the token from the URL, and unlocked <code>${escapePortalHtml(activeMount.mountPrefix)}</code>.</div><button type="button" id="btn-lock-preview">${resolvePortalLabel(PORTAL_LABEL_KEY.LOCK_PREVIEW_BTN, tPortal)}</button></div>`
+        : ''}
         <div class="diff-grid">
           <div class="diff-card diff-fail">
             <span class="diff-title">${PORTAL_ICONS['xCircle']}<span>${resolvePortalLabel(PORTAL_LABEL_KEY.PROBE_FAIL_TITLE, tPortal)}</span></span>

@@ -73,9 +73,9 @@ export const parseStackConfig = (
   const previewAccessControl: PreviewAccessControlConfig | undefined =
     allowedTokens.length > 0 || allowedIps.length > 0
       ? {
-          ...(allowedTokens.length > 0 ? { allowedTokens } : {}),
-          ...(allowedIps.length > 0 ? { allowedIps } : {}),
-        }
+        ...(allowedTokens.length > 0 ? { allowedTokens } : {}),
+        ...(allowedIps.length > 0 ? { allowedIps } : {}),
+      }
       : undefined;
 
   let canary: CanaryRoutingConfig | undefined;

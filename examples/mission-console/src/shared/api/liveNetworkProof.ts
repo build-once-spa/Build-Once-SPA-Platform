@@ -49,5 +49,11 @@ export const runMissionNetworkProbe = async (realBasePath: string): Promise<Miss
     liveHttpStatus = 'offline-file-runtime';
   }
 
-  return { brokenUrl, brokenHttpStatus, liveHttpStatus, liveBytes, liveSha256 };
+  return {
+    brokenUrl,
+    brokenHttpStatus,
+    liveHttpStatus,
+    liveBytes,
+    liveSha256,
+  };
 };

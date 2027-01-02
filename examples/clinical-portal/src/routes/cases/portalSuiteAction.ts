@@ -60,8 +60,16 @@ export const runPortalBoundarySuite = (options: PortalSuiteRunOptions): Promise<
   const runOptions = {
     state: state.suiteRunState,
     buttons: [
-      { button: button('btn-cold-start-proof'), idleLabel: idleFor('btn-cold-start-proof'), busyLabel: 'Running 7-probe proof…' },
-      { button: button('btn-run-boundary-suite'), idleLabel: idleFor('btn-run-boundary-suite'), busyLabel: 'Running 7-probe proof…' },
+      {
+        button: button('btn-cold-start-proof'),
+        idleLabel: idleFor('btn-cold-start-proof'),
+        busyLabel: 'Running 7-probe proof…',
+      },
+      {
+        button: button('btn-run-boundary-suite'),
+        idleLabel: idleFor('btn-run-boundary-suite'),
+        busyLabel: 'Running 7-probe proof…',
+      },
     ],
     status: () => rootEl.querySelector('#abac-suite-status'),
     busyStatusText: 'Running 7-probe boundary verification…',

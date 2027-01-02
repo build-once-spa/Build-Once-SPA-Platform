@@ -40,9 +40,9 @@ export const renderFmvConsoleSection = (vm: FmvConsoleViewModel, t?: FmvTranslat
       <h2>2. Flight-Test / FMV Video &amp; Synchronized Telemetry Console (Zero Iframe · 100% Offline Capable)</h2>
       <div class="btn-row" role="tablist" aria-label="${resolveFmvLabel(FMV_LABEL_KEY.SENSOR_TABLIST_ARIA, t)}">
         ${FMV_SOURCE_TABS.map((t) => {
-          const on = t.id === vm.activeSourceId;
-          return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-fmv-source="${esc(t.id)}">${esc(t.label)}</button>`;
-        }).join('')}
+    const on = t.id === vm.activeSourceId;
+    return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-fmv-source="${esc(t.id)}">${esc(t.label)}</button>`;
+  }).join('')}
         <button type="button" class="secondary-cta" id="btn-local-fmv">${resolveFmvLabel(FMV_LABEL_KEY.BROWSE_LOCAL_BTN, t)}</button>
         <input id="fmv-file-input" type="file" accept="video/*,.mkv,.mp4,.webm,.mov" style="display:none;" />
       </div>
@@ -51,11 +51,10 @@ export const renderFmvConsoleSection = (vm: FmvConsoleViewModel, t?: FmvTranslat
           <div id="fmv-viewport" class="viewport" tabindex="0" aria-label="${resolveFmvLabel(FMV_LABEL_KEY.VIEWPORT_ARIA, t)}">
             <canvas id="fmv-canvas" width="640" height="360" class="${isLocal ? 'hidden' : ''}"></canvas>
             <video id="fmv-video" playsinline class="${isLocal ? '' : 'hidden'}"></video>
-            ${
-              isLocalEmpty
-                ? '<div id="fmv-empty-state" class="fmv-empty-state" role="status"><strong>No local flight-test video loaded</strong><span>Click <em>Browse Local File</em> above or drop an <code>.mp4 / .webm / .mov / .mkv</code> onto this viewport (100% offline, zero upload).</span></div>'
-                : ''
-            }
+            ${isLocalEmpty
+      ? '<div id="fmv-empty-state" class="fmv-empty-state" role="status"><strong>No local flight-test video loaded</strong><span>Click <em>Browse Local File</em> above or drop an <code>.mp4 / .webm / .mov / .mkv</code> onto this viewport (100% offline, zero upload).</span></div>'
+      : ''
+    }
             <div class="fmv-top-pill">
               <span class="fmv-top-badge"><span class="fmv-live-dot" aria-hidden="true"></span><span>${esc(vm.activeClipLabel)}</span></span>
               <span class="fmv-kbd-hint">Space · ←/→ · ,/. · F</span>

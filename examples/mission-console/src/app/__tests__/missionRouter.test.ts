@@ -10,7 +10,11 @@ describe('examples/mission-console missionRouter', () => {
 
     const router = createMissionRouter({
       runtimeGlobal: {
-        location: { protocol: 'https:', pathname: '/defense/', hash: '#/enclave/govcloud-stg?mode=audit' },
+        location: {
+          protocol: 'https:',
+          pathname: '/defense/',
+          hash: '#/enclave/govcloud-stg?mode=audit',
+        },
       },
     });
     assert.equal(router.historyMode, 'hash');

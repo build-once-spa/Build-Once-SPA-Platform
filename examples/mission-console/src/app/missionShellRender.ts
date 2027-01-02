@@ -24,9 +24,24 @@ import {
 
 /** Guided walkthrough steps for the Air-Gapped GovCloud & Flight-Test FMV Console. */
 export const MISSION_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
-  { id: 'audit-enclaves', prompt: 'Click "Run 4-Enclave Audit Now"', why: 'Proves one SHA-256 bundle passes NIPR, Sovereign HTTP 403 locks, SCIF 0-egress, and offline file:// checks.', targetSelector: '#btn-cold-start-audit' },
-  { id: 'promote-enclave', prompt: 'Promote the same bundle to the next enclave', why: 'Watch the live URL switch enclaves while keeping the exact same cryptographic file fingerprint.', targetSelector: '#btn-promote-next' },
-  { id: 'switch-sensor', prompt: 'Switch camera to FLIR Thermal', why: 'Inspect offline darkroom infrared telemetry with zero internet connections or iframes.', targetSelector: '#fmv-console' },
+  {
+    id: 'audit-enclaves',
+    prompt: 'Click "Run 4-Enclave Audit Now"',
+    why: 'Proves one SHA-256 bundle passes NIPR, Sovereign HTTP 403 locks, SCIF 0-egress, and offline file:// checks.',
+    targetSelector: '#btn-cold-start-audit',
+  },
+  {
+    id: 'promote-enclave',
+    prompt: 'Promote the same bundle to the next enclave',
+    why: 'Watch the live URL switch enclaves while keeping the exact same cryptographic file fingerprint.',
+    targetSelector: '#btn-promote-next',
+  },
+  {
+    id: 'switch-sensor',
+    prompt: 'Switch camera to FLIR Thermal',
+    why: 'Inspect offline darkroom infrared telemetry with zero internet connections or iframes.',
+    targetSelector: '#fmv-console',
+  },
 ]);
 
 /** Renders the Mission Console topbar and mobile navigation drawer. */
@@ -106,9 +121,9 @@ export const renderEnclavePromotionSection = (
         ${isSkyHigh ? renderSkyHighEnclaveMatrix(vm) : ''}
         <div class="btn-row" role="tablist" aria-label="${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.ENCLAVE_STAGES_TABLIST_ARIA, tMission)}">
           ${ENCLAVE_PROFILES.map((p) => {
-            const on = p.id === vm.enclave.id;
-            return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-enclave-id="${escapeMissionHtml(p.id)}">${escapeMissionHtml(p.label)}</button>`;
-          }).join('')}
+    const on = p.id === vm.enclave.id;
+    return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-enclave-id="${escapeMissionHtml(p.id)}">${escapeMissionHtml(p.label)}</button>`;
+  }).join('')}
         </div>
         ${gated ? `<div class="gate-banner"><div><strong>HTTP 403 Sovereign Preview Gate:</strong> Internal preview <code>${escapeMissionHtml(vm.enclave.pathname)}</code> requires a signed <code>?preview_token</code> HttpOnly cookie before serving UI assets.</div><button type="button" class="primary" id="btn-unlock-gov">${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.UNLOCK_GOV_BTN, tMission)}</button></div>` : ''}
         ${renderBoundaryVerdicts(vm.boundaryVerdicts, vm.networkProof.liveSha256)}

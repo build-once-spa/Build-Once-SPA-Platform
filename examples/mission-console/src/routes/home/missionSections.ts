@@ -21,8 +21,8 @@ export const renderSkyHighEnclaveMatrix = (vm: MissionConsoleModel): string => {
   return `
     <div class="matrix-grid">
       ${ENCLAVE_PROFILES.map((p) => {
-        const isCurrent = p.id === vm.enclave.id;
-        return `<div class="matrix-card ${isCurrent ? 'matrix-active' : ''}">
+    const isCurrent = p.id === vm.enclave.id;
+    return `<div class="matrix-card ${isCurrent ? 'matrix-active' : ''}">
           <div class="panel-head">
             <strong>${escapeMissionHtml(p.label)}</strong>
             <span class="badge-chip">${escapeMissionHtml(p.previewGate ? 'Edge 403 Gated' : p.protocol === 'file:' ? 'Offline file://' : 'Same SHA · 200')}</span>
@@ -32,7 +32,7 @@ export const renderSkyHighEnclaveMatrix = (vm: MissionConsoleModel): string => {
           <div class="matrix-meta">Artifact SHA-256: <code>${escapeMissionHtml(vm.networkProof.liveSha256)}</code> (0 rebuilds)</div>
           <button type="button" class="${isCurrent ? 'active' : ''}" data-enclave-id="${escapeMissionHtml(p.id)}">${resolveMissionLabel('mission.inspectEnclaveBtn')}</button>
         </div>`;
-      }).join('')}
+  }).join('')}
     </div>
   `;
 };
@@ -111,13 +111,13 @@ export const renderRoiSection = (vm: MissionConsoleModel): string => {
         </div>
       </div>
       ${DEFENSE_COST_ROWS.map(
-        (r) => `<div class="cost-row">
+    (r) => `<div class="cost-row">
           <div><strong>${escapeMissionHtml(r.painPoint)}</strong></div>
           <div><span class="kv-label">Before</span>${escapeMissionHtml(r.beforeCost)}</div>
           <div><span class="kv-label">With This Architecture</span>${escapeMissionHtml(r.afterSolution)}</div>
           <div><span class="kv-label">Est. Impact</span><span class="save-txt">${escapeMissionHtml(r.annualSavings)}</span></div>
         </div>`,
-      ).join('')}
+  ).join('')}
       <div class="kv-box">
         <span class="kv-label">Architect &amp; Source Code</span>
         <span class="kv-val">Built by <a href="${DEFAULT_ARCHITECT_SITE_URL}" target="_blank" rel="noopener">${resolveMissionLabel('mission.architectLink')}</a> · <a href="${DEFAULT_PLATFORM_REPO_URL}" target="_blank" rel="noopener">${resolveMissionLabel('mission.platformRepoLink')}</a> · <a href="${DEFAULT_SECURITY_PLANE_REPO_URL}" target="_blank" rel="noopener">${resolveMissionLabel('mission.securityPlaneLink')}</a></span>

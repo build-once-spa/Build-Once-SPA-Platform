@@ -52,7 +52,12 @@ describe('examples/mission-console missionAppHelpers', () => {
 
   it('stamps the initial enclave route through the shared hash router only when missing', () => {
     const replaced: Array<string | URL | null | undefined> = [];
-    const location = { protocol: 'https:', pathname: '/defense/', search: '', hash: '' };
+    const location = {
+      protocol: 'https:',
+      pathname: '/defense/',
+      search: '',
+      hash: '',
+    };
     const router = createMissionRouter({
       runtimeGlobal: {
         __BUILD_ONCE_BASE_PATH__: '/defense',
