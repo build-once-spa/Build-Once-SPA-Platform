@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -18,7 +19,7 @@ const collectFiles = (dir: string, rootDir: string, skipDirs: ReadonlySet<string
     if (entry.isDirectory()) {
       if (!includeTests && entry.name === '__tests__') continue;
       collectFiles(full, rootDir, skipDirs, includeTests, out);
-    } else if ((entry.name.endsWith('.ts') || entry.name.endsWith('.mts')) && !entry.name.endsWith('.d.ts')) {
+    } else if ((entry.name.endsWith('.ts') || entry.name.endsWith('.mts')) && !entry.name.endsWith(DTS_EXTENSION)) {
       if (!includeTests && isTestFileName(entry.name)) continue;
       out.push(path.relative(rootDir, full).replace(/\\/g, '/'));
     }

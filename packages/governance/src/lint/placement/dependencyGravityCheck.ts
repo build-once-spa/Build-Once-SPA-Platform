@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -91,7 +92,7 @@ export const checkDependencyGravity = (ts: typeof TsModule, rootDir: string, tsF
   for (const filePath of tsFiles) {
     const absPath = path.resolve(resolvedRoot, filePath);
     const base = path.basename(absPath);
-    if (absPath.endsWith('.d.ts') || base.endsWith('.config.ts') || isTestFileName(base) || /(?:^|\/)(?:__tests__|__fixtures__)(?:\/|$)/.test(absPath)) continue;
+    if (absPath.endsWith(DTS_EXTENSION) || base.endsWith('.config.ts') || isTestFileName(base) || /(?:^|\/)(?:__tests__|__fixtures__)(?:\/|$)/.test(absPath)) continue;
     const owner = findOwningPlacementPackage(absPath, pkgList);
     if (owner && owner.dependencies.length >= 2 && owner.depth >= 2) filesByPkg.set(owner.dir, [...(filesByPkg.get(owner.dir) ?? []), absPath]);
   }

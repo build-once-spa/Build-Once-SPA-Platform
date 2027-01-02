@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isAllowedLintFile } from '#lint/lintPathUtils.ts';
@@ -20,8 +21,8 @@ const readJsonRecord = (filePath: string): Record<string, unknown> | null => {
 };
 
 const checkRootManifest = (rootDir: string, allowedFiles: ReadonlySet<string>, hits: string[]): void => {
-  const pkgPath = path.join(rootDir, 'package.json');
-  if (!fs.existsSync(pkgPath) || isAllowedLintFile('package.json', allowedFiles)) return;
+  const pkgPath = path.join(rootDir, PACKAGE_MANIFEST_FILENAME);
+  if (!fs.existsSync(pkgPath) || isAllowedLintFile(PACKAGE_MANIFEST_FILENAME, allowedFiles)) return;
 
   const pkg = readJsonRecord(pkgPath);
   if (!pkg) return;
@@ -89,7 +90,7 @@ export const checkPackageMetadataHygiene = (
   const entries = fs.readdirSync(pkgsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
   for (const ent of entries) {
     if (!ent.isDirectory()) continue;
-    const pkgPath = path.join(pkgsDir, ent.name, 'package.json');
+    const pkgPath = path.join(pkgsDir, ent.name, PACKAGE_MANIFEST_FILENAME);
     const relPkg = path.relative(resolvedRoot, pkgPath).replace(/\\/g, '/');
     if (!fs.existsSync(pkgPath) || isAllowedLintFile(relPkg, allowedFiles)) continue;
 

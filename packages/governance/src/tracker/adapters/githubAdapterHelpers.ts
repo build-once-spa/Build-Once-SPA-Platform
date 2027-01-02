@@ -1,3 +1,4 @@
+import { CONTENT_TYPE } from '@build-once-spa/contracts/http';
 import type {
   GitHubTokenProvider,
   IssueRef,
@@ -102,14 +103,14 @@ export const createGitHubJsonRequester = (
 ): (method: string, endpointPath: string, body?: Record<string, unknown>) => Promise<{ status: number; data: unknown }> => {
   return async (method, endpointPath, body) => {
     const headers: Record<string, string> = {
-      accept: 'application/vnd.github+json',
+      accept: CONTENT_TYPE.GITHUB_JSON,
       'x-github-api-version': '2022-11-28',
     };
     const repoMatch = /^\/repos\/([^/]+\/[^/]+)/.exec(endpointPath);
     const bearer = options.getToken && repoMatch?.[1] ? await options.getToken(repoMatch[1]) : options.token;
 
     if (bearer) headers['authorization'] = `Bearer ${bearer}`;
-    if (body) headers['content-type'] = 'application/json';
+    if (body) headers['content-type'] = CONTENT_TYPE.JSON;
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);

@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -45,7 +46,7 @@ export interface PackageImportsInfo {
 }
 
 const readPackageImports = (pkgDir: string): PackageImportsInfo | null => {
-  const pkgPath = path.join(pkgDir, 'package.json');
+  const pkgPath = path.join(pkgDir, PACKAGE_MANIFEST_FILENAME);
   if (!fs.existsSync(pkgPath)) return null;
 
   try {

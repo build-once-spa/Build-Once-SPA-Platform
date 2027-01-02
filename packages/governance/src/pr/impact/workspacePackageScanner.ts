@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -38,7 +39,7 @@ export const scanWorkspacePackages = (rootDir: string): WorkspacePackageManifest
 
     for (const entry of fs.readdirSync(absGroup, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
-      const pkgJsonPath = path.join(absGroup, entry.name, 'package.json');
+      const pkgJsonPath = path.join(absGroup, entry.name, PACKAGE_MANIFEST_FILENAME);
       if (!fs.existsSync(pkgJsonPath)) continue;
 
       try {

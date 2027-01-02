@@ -1,3 +1,4 @@
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { GITHUB_ISSUE_STATE } from '../audit/trackerIssueStateEnums.ts';
 import { resolveBoardSyncPolicy } from '../board/boardSyncPolicy.ts';
 import { resolveProjectBoardTokens } from '../board/deliveryParityScan.ts';
@@ -65,7 +66,7 @@ export const applyDeliveryTransitionToGithub = async (
   });
 
   for (const issueNumber of issueNumbers) {
-    const issueRes = await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}`, 'GET', token, timeoutMs);
+    const issueRes = await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}`, HTTP_METHOD.GET, token, timeoutMs);
     if (issueRes.status >= 400) {
       throw new Error(`Failed to fetch issue #${issueNumber} from ${options.owner}/${options.repo} (HTTP ${issueRes.status}).`);
     }
@@ -73,7 +74,7 @@ export const applyDeliveryTransitionToGithub = async (
     const { state: issueState, labelNames } = parseGithubIssueMeta(issueRes.json);
     const ledgerUpdate = isTieredLedgerActive(options.event, options)
       ? await resolveVerificationLedgerUpdate(options.event, options, async () => {
-        const res = await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/comments`, 'GET', token, timeoutMs);
+        const res = await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/comments`, HTTP_METHOD.GET, token, timeoutMs);
         return parseGithubComments(res.json);
       })
       : undefined;

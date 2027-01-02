@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { syncIssueProjectV2Status } from '../board/deliveryProjectSync.ts';
 import { DELIVERY_LABEL_SPECS, DELIVERY_STATES } from '../delivery/deliveryConstants.ts';
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
@@ -59,10 +60,10 @@ const ghReq = async (
   body?: unknown,
 ): Promise<number> => {
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
     'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    ...(body !== undefined ? { 'Content-Type': CONTENT_TYPE.JSON } : {}),
   };
   const res = await fetchImpl(url, {
     method,
@@ -90,17 +91,17 @@ export const applyGitHubParentDeliveryMutation = async (
 
   if (decision.deliveryState) {
     const spec = DELIVERY_LABEL_SPECS[decision.deliveryState];
-    await ghReq(fetchImpl, `${repoBase}/labels`, 'POST', token, timeoutMs, spec);
+    await ghReq(fetchImpl, `${repoBase}/labels`, HTTP_METHOD.POST, token, timeoutMs, spec);
   }
 
   for (const stale of DELIVERY_STATES) {
     if (stale !== decision.deliveryState && currentLabels.includes(stale)) {
-      await ghReq(fetchImpl, `${repoBase}/issues/${parent.ref.number}/labels/${encodeURIComponent(stale)}`, 'DELETE', token, timeoutMs);
+      await ghReq(fetchImpl, `${repoBase}/issues/${parent.ref.number}/labels/${encodeURIComponent(stale)}`, HTTP_METHOD.DELETE, token, timeoutMs);
     }
   }
 
   if (decision.deliveryState && !currentLabels.includes(decision.deliveryState)) {
-    await ghReq(fetchImpl, `${repoBase}/issues/${parent.ref.number}/labels`, 'POST', token, timeoutMs, { labels: [decision.deliveryState] });
+    await ghReq(fetchImpl, `${repoBase}/issues/${parent.ref.number}/labels`, HTTP_METHOD.POST, token, timeoutMs, { labels: [decision.deliveryState] });
   }
 
   const fallbackToken = auth.fallbackToken ?? auth.token;

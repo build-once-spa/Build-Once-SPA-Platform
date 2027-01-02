@@ -1,8 +1,9 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import type { AntiMetricsGuardrailReport } from './types.ts';
 
 /** Formats an `AntiMetricsGuardrailReport` as deterministic GitHub-Flavored Markdown. */
 export const formatAntiMetricsReportMarkdown = (report: AntiMetricsGuardrailReport): string => {
-  const status = !report.enabled ? 'DISABLED' : report.ok ? 'PASS' : 'FAIL';
+  const status = !report.enabled ? 'DISABLED' : report.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL;
   const lines: string[] = [
     `## Anti-Metrics & Fairness Guardrails (${status})`,
     '',

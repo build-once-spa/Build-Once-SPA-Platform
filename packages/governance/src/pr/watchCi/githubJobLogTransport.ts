@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { USER_AGENT } from '#tracker/httpDefaults.ts';
 
 const JOB_ID_PATTERNS: readonly RegExp[] = [/\/actions\/runs\/\d+\/job\/(\d+)/, /\/jobs\/(\d+)/];
@@ -22,7 +23,7 @@ export const fetchFailedJobLogTail = async (options: {
   readonly token?: string;
 }): Promise<readonly string[]> => {
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
     'User-Agent': USER_AGENT,
     ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
   };
@@ -30,7 +31,7 @@ export const fetchFailedJobLogTail = async (options: {
   try {
     const url = `${options.apiBase}/repos/${options.owner}/${options.repo}/actions/jobs/${options.jobId}/logs`;
     const res = await options.fetchImpl(url, {
-      method: 'GET',
+      method: HTTP_METHOD.GET,
       headers,
       signal: AbortSignal.timeout(15_000),
     });

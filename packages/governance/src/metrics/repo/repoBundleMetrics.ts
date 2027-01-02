@@ -1,4 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -46,7 +48,7 @@ const measureDistDir = (rootDir: string, absDir: string): DistDirMetric => {
 };
 
 const defaultPackRunner = (pkgDir: string): PackTarballMetric | null => {
-  const pkgPath = path.join(pkgDir, 'package.json');
+  const pkgPath = path.join(pkgDir, PACKAGE_MANIFEST_FILENAME);
   if (!fs.existsSync(pkgPath)) return null;
   let parsed: unknown;
   try {
@@ -58,7 +60,7 @@ const defaultPackRunner = (pkgDir: string): PackTarballMetric | null => {
 
   try {
     const raw = execFileSync('npm', ['pack', '--dry-run', '--json'], {
-      cwd: pkgDir, encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
+      cwd: pkgDir, encoding: 'utf8', timeout: 30_000, stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.PIPE],
     });
     const arr: unknown = JSON.parse(raw);
 
@@ -139,7 +141,7 @@ export const runTimedCommands = (
     const res = spawnSync(command, {
       cwd: rootDir,
       shell: true,
-      stdio: 'pipe',
+      stdio: STDIO_MODE.PIPE,
       encoding: 'utf8',
     });
 

@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import { DEFAULT_RETRY_DELAY_MS } from '@build-once-spa/contracts/governance';
 import { PARALLEL_TASK_STATUS } from './parallelStatusEnums.ts';
 import type { ParallelRunnerOptions, ParallelTaskResult, ResolvedParallelTask } from './types.ts';
@@ -106,7 +107,7 @@ export const runOneTask = (
     const child = spawn(task.command, [...task.args], {
       cwd: task.cwd,
       shell: false,
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.PIPE],
     });
     activeChildren.add(child);
     attachTaskListeners(task, child, activeChildren, options, resolve);

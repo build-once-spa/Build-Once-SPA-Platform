@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type {
@@ -123,7 +124,7 @@ export const checkDirectoryLandingReadmes = (
       if (!pkg.isDirectory() || skipDirs.has(pkg.name) || allowedDirs.has(relPkg) || hasExemption(relPkg, config.exemptions)) continue;
       const pkgDir = path.join(packagesDir, pkg.name);
       if (
-        fs.existsSync(path.join(pkgDir, 'package.json')) &&
+        fs.existsSync(path.join(pkgDir, PACKAGE_MANIFEST_FILENAME)) &&
         !fs.existsSync(path.join(pkgDir, 'README.md')) &&
         !isAllowedLintFile(`${relPkg}/README.md`, allowedFiles)
       ) {

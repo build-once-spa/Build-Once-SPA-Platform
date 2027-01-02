@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -48,7 +49,7 @@ export const buildWorkspacePackageMap = (rootDir: string): ReadonlyMap<string, W
   }
 
   for (const pkgDir of dirs) {
-    const pkgMap = readJsonMap(path.join(pkgDir, 'package.json'));
+    const pkgMap = readJsonMap(path.join(pkgDir, PACKAGE_MANIFEST_FILENAME));
     const name = pkgMap?.get('name');
     if (pkgMap && typeof name === 'string') map.set(name, { name, pkgDir, pkgMap });
   }
@@ -95,7 +96,7 @@ export const resolveImportSpecifier = (
     const stop = path.resolve(rootDir);
 
     while (cur.startsWith(stop)) {
-      const importsMap = toObjectMap(readJsonMap(path.join(cur, 'package.json'))?.get('imports'));
+      const importsMap = toObjectMap(readJsonMap(path.join(cur, PACKAGE_MANIFEST_FILENAME))?.get('imports'));
       const mapped = importsMap ? matchSubpathPattern(importsMap, specifier) : null;
       if (mapped) return resolveFileCandidate(cur, mapped);
       if (cur === stop) break;

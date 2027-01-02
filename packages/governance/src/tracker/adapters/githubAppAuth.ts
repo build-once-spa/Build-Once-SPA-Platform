@@ -1,3 +1,4 @@
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
 import type { GitHubAppAuthOptions, GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 import { createGitHubAppJwt, normalizePrivateKeyPem, requestAppJson } from './githubAppJwt.ts';
@@ -31,14 +32,14 @@ const requestOwnerInstallationId = async (
   jwt: string,
 ): Promise<number> => {
   if (repo) {
-    const install = await fetchJson('GET', `/repos/${owner}/${repo}/installation`, jwt);
+    const install = await fetchJson(HTTP_METHOD.GET, `/repos/${owner}/${repo}/installation`, jwt);
     const id = readNumericField(install, 'id');
     if (id !== undefined) return id;
   }
 
   for (const endpointPath of [`/users/${owner}/installation`, `/orgs/${owner}/installation`]) {
     try {
-      const install = await fetchJson('GET', endpointPath, jwt);
+      const install = await fetchJson(HTTP_METHOD.GET, endpointPath, jwt);
       const id = readNumericField(install, 'id');
       if (id !== undefined) return id;
     } catch (err) {
@@ -78,7 +79,7 @@ export const createGitHubAppTokenProvider = (options: GitHubAppAuthOptions): Git
 
     const jwt = createGitHubAppJwt(options.appId, options.privateKeyPem, Math.floor(currentMs / 1000));
     const installationId = await requestOwnerInstallationId(fetchJson, owner, repo, jwt);
-    const minted = await fetchJson('POST', `/app/installations/${installationId}/access_tokens`, jwt);
+    const minted = await fetchJson(HTTP_METHOD.POST, `/app/installations/${installationId}/access_tokens`, jwt);
     const token = readStringField(minted, 'token');
     if (!token) throw new Error('GitHub App installation token response missing token string.');
 

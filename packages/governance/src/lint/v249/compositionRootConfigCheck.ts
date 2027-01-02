@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -132,7 +133,7 @@ export const checkCompositionRootDefaults = (
     const absPath = path.isAbsolute(fileEntry) ? fileEntry : path.join(rootDir, fileEntry);
     const relPath = path.relative(rootDir, absPath).replace(/\\/g, '/');
 
-    if (!relPath.endsWith('.ts') || relPath.endsWith('.d.ts')) continue;
+    if (!relPath.endsWith('.ts') || relPath.endsWith(DTS_EXTENSION)) continue;
     if (isTestPath(relPath) || isAllowedLintFile(relPath, allowedFiles)) continue;
 
     const checkEnv = !matchesGlobPatterns(relPath, envAllowedGlobs);

@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { USER_AGENT } from '../httpDefaults.ts';
 import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { ParityGraphQlPayload, ProjectParityNode, ReconcileDeliveryParityOptions } from '../types/deliveryParity.ts';
@@ -47,14 +48,14 @@ export const graphQl = async (
   variables: Record<string, unknown>,
 ): Promise<{ readonly status: number; readonly payload: ParityGraphQlPayload }> => {
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
-    'Content-Type': 'application/json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
+    'Content-Type': CONTENT_TYPE.JSON,
     'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 
   const res = await fetchImpl(url, {
-    method: 'POST', headers, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(timeoutMs),
+    method: HTTP_METHOD.POST, headers, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(timeoutMs),
   });
 
   const text = await res.text();
@@ -71,10 +72,10 @@ export const rest = async (
   body?: unknown,
 ): Promise<number> => {
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
     'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    ...(body !== undefined ? { 'Content-Type': CONTENT_TYPE.JSON } : {}),
   };
   const res = await fetchImpl(url, {
     method,

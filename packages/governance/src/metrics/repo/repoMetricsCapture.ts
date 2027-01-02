@@ -1,7 +1,9 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import { FALLBACK_SEMVER } from '@build-once-spa/contracts/governance';
 import { DEFAULT_LINT_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { collectTsFiles } from '#lint/lintPathUtils.ts';
@@ -35,7 +37,7 @@ const resolveGitCommitSha = (rootDir: string): string | null => {
     const sha = execFileSync('git', ['rev-parse', 'HEAD'], {
       cwd: rootDir,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.IGNORE],
     }).trim();
     return sha.length > 0 ? sha : null;
   } catch {
@@ -44,7 +46,7 @@ const resolveGitCommitSha = (rootDir: string): string | null => {
 };
 
 const resolveRepoName = (rootDir: string): string => {
-  const pkgPath = path.join(rootDir, 'package.json');
+  const pkgPath = path.join(rootDir, PACKAGE_MANIFEST_FILENAME);
   if (fs.existsSync(pkgPath)) {
     try {
       const parsed: unknown = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));

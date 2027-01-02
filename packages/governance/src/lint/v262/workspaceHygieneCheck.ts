@@ -1,3 +1,4 @@
+import { DTS_EXTENSION, PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -40,7 +41,7 @@ const collectPackageTsFiles = (dir: string, skipDirs: ReadonlySet<string>, out: 
       }
       continue;
     }
-    if (TS_FILE_RE.test(entry.name) && !entry.name.endsWith('.d.ts')) {
+    if (TS_FILE_RE.test(entry.name) && !entry.name.endsWith(DTS_EXTENSION)) {
       out.push(path.join(dir, entry.name));
     }
   }
@@ -62,7 +63,7 @@ export const checkWorkspaceDepAndDirHygiene = (
   for (const entry of fs.readdirSync(packagesRoot, { withFileTypes: true })) {
     if (!entry.isDirectory() || entry.name.startsWith('.') || skipDirs.has(entry.name)) continue;
     const pkgDir = path.join(packagesRoot, entry.name);
-    const pkgJsonPath = path.join(pkgDir, 'package.json');
+    const pkgJsonPath = path.join(pkgDir, PACKAGE_MANIFEST_FILENAME);
     if (!fs.existsSync(pkgJsonPath)) {
       if (!allowedGhostDirs.has(entry.name) && !allowedGhostDirs.has(`packages/${entry.name}`)) {
         hits.push(

@@ -1,3 +1,4 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import type {
   FourTierUiGateReport,
   FourTierUiGateRunner,
@@ -64,10 +65,10 @@ export const runFourTierUiVerificationGate = async (
 
 /** Formats a `FourTierUiGateReport` into deterministic Markdown for PR checks and CI logs. */
 export const formatFourTierUiGateMarkdown = (report: FourTierUiGateReport): string => {
-  const rows = report.findings.map((f) => `| Tier ${f.tier} | \`${f.id}\` | ${f.ok ? 'PASS' : 'FAIL'} | ${f.code ?? '-'} | ${f.detail} |`);
+  const rows = report.findings.map((f) => `| Tier ${f.tier} | \`${f.id}\` | ${f.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} | ${f.code ?? '-'} | ${f.detail} |`);
 
   return [
-    `## 4-Tier UI Verification Gate: ${report.ok ? 'PASS' : 'FAIL'} (exit ${report.exitCode})`,
+    `## 4-Tier UI Verification Gate: ${report.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} (exit ${report.exitCode})`,
     `- Schema: \`${report.schemaVersion}\` | Target: ${report.targetUrl} | Passed: ${report.summary.passed}/${report.summary.total} | Errors: ${report.errorCodes.join(', ') || 'none'}`,
     '| Tier | Check | Status | Code | Detail |',
     '| :--- | :--- | :--- | :--- | :--- |',

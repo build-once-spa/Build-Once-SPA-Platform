@@ -1,4 +1,5 @@
 import { DEFAULT_RETRY_DELAY_MS } from '@build-once-spa/contracts/governance';
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { resolveDirectGraphqlUrl } from '../board/projectBoardDirectGraphql.ts';
 import { HTTP_DEFAULTS, USER_AGENT } from '../httpDefaults.ts';
 import type { BoardGraphQlContext, DiscoverRepositoriesOptions } from './types.ts';
@@ -59,13 +60,13 @@ export const runBoardGraphQl = async (
   contextLabel: string,
 ): Promise<{ readonly ok: boolean; readonly data?: Record<string, unknown>; readonly error?: string }> => {
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json', 'Content-Type': 'application/json',
+    Accept: CONTENT_TYPE.GITHUB_JSON, 'Content-Type': CONTENT_TYPE.JSON,
     'User-Agent': USER_AGENT, ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 
   for (let attempt = 0; attempt <= ctx.maxRetries; attempt += 1) {
     const res = await ctx.fetchImpl(ctx.url, {
-      method: 'POST',
+      method: HTTP_METHOD.POST,
       headers,
       body: JSON.stringify({ query, variables }),
       signal: AbortSignal.timeout(ctx.timeoutMs),

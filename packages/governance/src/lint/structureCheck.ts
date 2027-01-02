@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -48,7 +49,7 @@ const checkDirectoryStructure = (
   for (const { dir, relDir, isRoot } of dirs) {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     const tsFiles = entries.filter(
-      (e) => e.isFile() && e.name.endsWith(TS_SOURCE_EXT) && !e.name.endsWith('.d.ts') && !isTestFileName(e.name),
+      (e) => e.isFile() && e.name.endsWith(TS_SOURCE_EXT) && !e.name.endsWith(DTS_EXTENSION) && !isTestFileName(e.name),
     );
     const subdirs = entries.filter(
       (e) => e.isDirectory() && !skipDirs.has(e.name) && !e.name.startsWith('__'),

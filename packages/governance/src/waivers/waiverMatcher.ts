@@ -1,3 +1,4 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import { matchesGlobPatterns } from '#rfc/rfcRuleMatcher.ts';
 import type { WaiverEntry, WaiverRegistryResult } from './types.ts';
 
@@ -39,7 +40,7 @@ export const formatWaiverRegistrySummary = (result: WaiverRegistryResult): strin
   const { telemetry } = result;
   if (!result.exists) return 'No waiver registry found (.build-once/waivers.json absent).';
 
-  const status = result.ok ? 'PASS' : 'FAIL';
+  const status = result.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL;
   const nearest = telemetry.nearestExpiry ? `, nearestExpiry=${telemetry.nearestExpiry}` : '';
   const owners = telemetry.owners.length > 0 ? `, owners=[${telemetry.owners.join(', ')}]` : '';
   const header = `${status} waivers: active=${telemetry.activeCount}, expired=${telemetry.expiredCount}, errors=${telemetry.errorCount}${nearest}${owners}`;

@@ -1,3 +1,4 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import type { ChangesetReport } from '#changeset/index.ts';
 import type { CoverageGateReport } from '#coverage-gate/coverageGate.ts';
 import type { RfcLintReport } from '#lint/rfcLint.ts';
@@ -30,7 +31,7 @@ export const formatCompactRfcScore = (report: RfcScoreReport): string => {
   const waiverSuffix = wt && wt.activeCount > 0
     ? `, waivers=${wt.activeCount} (suppressed=${wt.suppressedCount ?? 0}${wt.nearestExpiry ? `, nearest=${wt.nearestExpiry}` : ''})`
     : '';
-  const header = `${report.ok ? 'PASS' : 'FAIL'} rfc-score: ${report.score}/100 (MUST=${report.mustFindings}, SHOULD=${report.shouldFindings}, files=${report.filesEvaluated}${mech}${waiverSuffix})`;
+  const header = `${report.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} rfc-score: ${report.score}/100 (MUST=${report.mustFindings}, SHOULD=${report.shouldFindings}, files=${report.filesEvaluated}${mech}${waiverSuffix})`;
   if (report.ok) return header;
 
   const items = report.findings
@@ -71,7 +72,7 @@ export const formatCompactCoverage = (report: CoverageGateReport): string => {
   const stats = t
     ? `lines=${t.linesPct.toFixed(1)}% branches=${t.branchesPct.toFixed(1)}% funcs=${t.funcsPct.toFixed(1)}%`
     : 'totals=unavailable';
-  const line = `${report.ok ? 'PASS' : 'FAIL'} coverage-gate: ${stats}`;
+  const line = `${report.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} coverage-gate: ${stats}`;
   if (report.ok) return line;
 
   return `${line}\n${report.failures.map((f) => `- ${f}`).join('\n')}`;

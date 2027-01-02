@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 /**
  * Default glob patterns for contended singleton files that frequently cause
  * parallel-branch merge conflicts when edited concurrently by multiple agents.
@@ -8,7 +9,7 @@ export const DEFAULT_CONTENDED_SINGLETONS: readonly string[] = Object.freeze([
   'hooks/hooks.json',
   '**/registry.ts',
   '**/sbcTags.ts',
-  'package.json',
+  PACKAGE_MANIFEST_FILENAME,
 ]);
 
 /** Changed file list for a single candidate branch. */

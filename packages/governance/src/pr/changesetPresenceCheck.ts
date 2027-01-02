@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ChangesetFileDiff, ChangesetFinding } from '../changeset/types.ts';
@@ -49,7 +50,7 @@ const isChangesetEntryFile = (filePath: string): boolean => {
 };
 
 const readPackageManifest = (rootDir: string, packageDir: string): { isPrivate: boolean; name: string | null } | null => {
-  const manifestPath = path.join(rootDir, 'packages', packageDir, 'package.json');
+  const manifestPath = path.join(rootDir, 'packages', packageDir, PACKAGE_MANIFEST_FILENAME);
   if (!fs.existsSync(manifestPath)) return null;
   try {
     const raw: unknown = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));

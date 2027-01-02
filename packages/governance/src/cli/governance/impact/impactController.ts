@@ -1,3 +1,4 @@
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { spawnSync } from 'node:child_process';
 import { createLocalGitChangesetAdapter, resolveDefaultLocalBaseRef } from '#changeset/index.ts';
@@ -15,7 +16,7 @@ interface RegressionExecutionResult {
 }
 
 const runRegressionCommand = (command: string, cwd: string): RegressionExecutionResult => {
-  const res = spawnSync('sh', ['-c', command], { cwd, encoding: 'utf8', stdio: 'pipe' });
+  const res = spawnSync('sh', ['-c', command], { cwd, encoding: 'utf8', stdio: STDIO_MODE.PIPE });
   const exitCode = res.status ?? 1;
   const output = `${res.stdout ?? ''}${res.stderr ?? ''}`.trim();
   return {

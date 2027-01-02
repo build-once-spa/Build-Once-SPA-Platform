@@ -1,3 +1,4 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import type {
   MetricNumericDelta,
   RepoMetricsCaptureReport,
@@ -56,7 +57,7 @@ const renderSnapshotSection = (snap: RepoMetricsSnapshot): string[] => {
   if (snap.commands.length > 0) {
     lines.push('', '| Command | Status | Duration |', '| :--- | :---: | ---: |');
     for (const cmd of snap.commands) {
-      lines.push(`| \`${cmd.command}\` | ${cmd.ok ? 'PASS' : 'FAIL'} | ${cmd.durationMs} ms |`);
+      lines.push(`| \`${cmd.command}\` | ${cmd.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} | ${cmd.durationMs} ms |`);
     }
   }
   return lines;

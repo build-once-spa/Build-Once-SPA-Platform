@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import { isProtectedVcsRef } from './protectedRef.ts';
 import type { VcsPort } from './types.ts';
 import { VCS_DEFAULTS } from './vcsDefaults.ts';
@@ -11,7 +12,7 @@ const defaultGitRunner: GitVcsRunner = (args, cwd) => {
     return execFileSync('git', [...args], {
       cwd,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.PIPE],
     }).trim();
   } catch {
     return null;

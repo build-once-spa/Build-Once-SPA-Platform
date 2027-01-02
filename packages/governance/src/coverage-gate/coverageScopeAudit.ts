@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_LINT_CONFIG } from '../config/defaults/lintDefaults.ts';
@@ -66,7 +67,7 @@ const collectBehavioralDirFiles = (dir: string, relDir: string): string[] => {
       (entry) =>
         entry.isFile() &&
         entry.name.endsWith(TS_SOURCE_EXT) &&
-        !entry.name.endsWith('.d.ts') &&
+        !entry.name.endsWith(DTS_EXTENSION) &&
         !isTestFileName(entry.name) &&
         !NON_BEHAVIORAL_BASENAMES.has(entry.name),
     )

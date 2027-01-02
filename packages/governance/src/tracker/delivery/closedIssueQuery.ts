@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { GOVERNANCE_DEFAULTS } from '../governanceDefaults.ts';
 import { HTTP_DEFAULTS, USER_AGENT } from '../httpDefaults.ts';
 import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
@@ -68,14 +69,14 @@ export const resolveClosingPullRequestsForIssue = async (
   const timeoutMs = options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs;
   const token = await resolveToken(options);
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
-    'Content-Type': 'application/json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
+    'Content-Type': CONTENT_TYPE.JSON,
     'User-Agent': USER_AGENT,
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const res = await fetchImpl(resolveGraphqlUrl(options), {
-    method: 'POST',
+    method: HTTP_METHOD.POST,
     headers,
     body: JSON.stringify({
       query: CLOSED_ISSUE_QUERY,

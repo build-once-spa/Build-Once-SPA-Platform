@@ -1,3 +1,4 @@
+import { CONTENT_TYPE } from '@build-once-spa/contracts/http';
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
 import type { KeyedWorkItemRef, WorkItemNode, WorkItemRef } from '../types/taskTracker.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
@@ -107,9 +108,9 @@ export const createJiraRequester = (
   fetchImpl: TrackerFetchLike,
 ): (method: string, endpointPath: string, body?: Record<string, unknown>) => Promise<unknown> => {
   return async (method, endpointPath, body) => {
-    const headers: Record<string, string> = { Accept: 'application/json' };
+    const headers: Record<string, string> = { Accept: CONTENT_TYPE.JSON };
     if (authHeader) headers['Authorization'] = authHeader;
-    if (body) headers['Content-Type'] = 'application/json';
+    if (body) headers['Content-Type'] = CONTENT_TYPE.JSON;
 
     const res = await fetchImpl(`${baseUrl}${endpointPath}`, {
       method,

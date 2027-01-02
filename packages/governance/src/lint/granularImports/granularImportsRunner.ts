@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -45,7 +46,7 @@ export const runGranularImportsChecks = (
 
   for (const absPath of targets) {
     const relPath = path.relative(resolvedRoot, absPath).replace(/\\/g, '/');
-    if (relPath.endsWith('.d.ts') || isAllowlisted(relPath, policy.allowlist)) continue;
+    if (relPath.endsWith(DTS_EXTENSION) || isAllowlisted(relPath, policy.allowlist)) continue;
 
     if (policy.checkNoUndeclaredBarrelFile) {
       hits.push(...checkUndeclaredBarrelFile(absPath, relPath, resolvedRoot, ownerCache));

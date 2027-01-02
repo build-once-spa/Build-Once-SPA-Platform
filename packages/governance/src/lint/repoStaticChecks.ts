@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
@@ -27,7 +28,7 @@ export const checkRuntimeVersionFloor = (
 ): string[] => {
   if (!policy.runtimeVersionFloor) return [];
 
-  const pkgPath = path.join(rootDir, 'package.json');
+  const pkgPath = path.join(rootDir, PACKAGE_MANIFEST_FILENAME);
   if (!fs.existsSync(pkgPath)) return [];
 
   const nvmrcPath = path.join(rootDir, '.nvmrc');
@@ -43,7 +44,7 @@ export const checkRuntimeVersionFloor = (
   const engineMajor = engineNode ? /(\d+)/.exec(engineNode)?.[1] : undefined;
 
   if (!nvmrcMajor || engineMajor !== nvmrcMajor) {
-    if (isAllowedLintFile('package.json', allowedFiles)) return [];
+    if (isAllowedLintFile(PACKAGE_MANIFEST_FILENAME, allowedFiles)) return [];
     return [`package.json:1: engines.node runtime floor must align with .nvmrc (${nvmrcRaw}) (RFC-001-RUNTIME-VERSION-FLOOR-AND-LATEST)`];
   }
 

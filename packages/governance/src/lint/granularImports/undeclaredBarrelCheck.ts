@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -48,7 +49,7 @@ const resolveOwningPackageExports = (
   while (cur.startsWith(stop)) {
     if (cache.has(cur)) return cache.get(cur) ?? null;
 
-    const pkgJson = path.join(cur, 'package.json');
+    const pkgJson = path.join(cur, PACKAGE_MANIFEST_FILENAME);
     if (fs.existsSync(pkgJson)) {
       const map = readJsonMap(pkgJson);
       const declaredFiles = new Set<string>();

@@ -1,3 +1,4 @@
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import type {
   DriftCandidateSet,
   TaskTrackerAdapter,
@@ -49,14 +50,14 @@ export const createJiraTaskTrackerAdapter = (options: JiraTaskTrackerAdapterOpti
     async getWorkItemHierarchy(ref: WorkItemRef): Promise<WorkItemHierarchy> {
       const jiraRef = assertJiraRef(ref);
       const raw = parseRawJiraIssue(
-        await jiraRequest('GET', `/rest/api/3/issue/${encodeURIComponent(jiraRef.key)}?fields=summary,status,labels,parent,subtasks`),
+        await jiraRequest(HTTP_METHOD.GET, `/rest/api/3/issue/${encodeURIComponent(jiraRef.key)}?fields=summary,status,labels,parent,subtasks`),
       );
       if (!raw) throw new Error(`Jira issue ${jiraRef.key} not found.`);
 
       if (!raw.parentKey) return { item: toJiraNode(raw, baseUrl), parent: null };
 
       const parentRaw = parseRawJiraIssue(
-        await jiraRequest('GET', `/rest/api/3/issue/${encodeURIComponent(raw.parentKey)}?fields=summary,status,labels,subtasks`),
+        await jiraRequest(HTTP_METHOD.GET, `/rest/api/3/issue/${encodeURIComponent(raw.parentKey)}?fields=summary,status,labels,subtasks`),
       );
       const parentNode = parentRaw ? toJiraNode(parentRaw, baseUrl) : null;
       const children = (parentRaw?.subtasks ?? []).map((sub) => toJiraNode(sub, baseUrl));
@@ -69,15 +70,15 @@ export const createJiraTaskTrackerAdapter = (options: JiraTaskTrackerAdapterOpti
 
     async upsertIdempotentComment(ref: WorkItemRef, marker: string, body: string): Promise<void> {
       const key = encodeURIComponent(assertJiraRef(ref).key);
-      const comments = parseJiraComments(await jiraRequest('GET', `/rest/api/3/issue/${key}/comment`));
+      const comments = parseJiraComments(await jiraRequest(HTTP_METHOD.GET, `/rest/api/3/issue/${key}/comment`));
       const existing = comments.find((c) => c.body.includes(marker));
 
       if (existing) {
-        await jiraRequest('PUT', `/rest/api/3/issue/${key}/comment/${encodeURIComponent(existing.id)}`, { body: textToAdf(body) });
+        await jiraRequest(HTTP_METHOD.PUT, `/rest/api/3/issue/${key}/comment/${encodeURIComponent(existing.id)}`, { body: textToAdf(body) });
         return;
       }
 
-      await jiraRequest('POST', `/rest/api/3/issue/${key}/comment`, { body: textToAdf(body) });
+      await jiraRequest(HTTP_METHOD.POST, `/rest/api/3/issue/${key}/comment`, { body: textToAdf(body) });
     },
 
     async syncBoardFields(): Promise<number> { return 0; },
@@ -85,7 +86,7 @@ export const createJiraTaskTrackerAdapter = (options: JiraTaskTrackerAdapterOpti
     async listDriftCandidates(scope: string, sinceIso: string): Promise<DriftCandidateSet> {
       const safeScope = scope.replace(/[^A-Z0-9_]/gi, '');
       const issues = parseJiraSearchIssues(
-        await jiraRequest('POST', '/rest/api/3/search/jql', {
+        await jiraRequest(HTTP_METHOD.POST, '/rest/api/3/search/jql', {
           jql: `project = "${safeScope}" AND statusCategory != Done`,
           fields: ['summary', 'status', 'labels', 'subtasks'],
         }),

@@ -1,4 +1,4 @@
-import { HTTP_STATUS } from '@build-once-spa/contracts/http';
+import { CONTENT_TYPE, HTTP_METHOD, HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { DEFAULT_TIMEOUT_SECONDS } from '@build-once-spa/contracts/governance';
 import {
   getCsvFlag,
@@ -63,10 +63,14 @@ const fetchGithubJson = async (
   url: string,
   token: string | undefined,
 ): Promise<{ readonly status: number; readonly json: unknown }> => {
-  const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': USER_AGENT };
+  const headers: Record<string, string> = { Accept: CONTENT_TYPE.GITHUB_JSON, 'User-Agent': USER_AGENT };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  const res = await fetchImpl(url, { method: 'GET', headers, signal: AbortSignal.timeout(15_000) });
+  const res = await fetchImpl(url, {
+    method: HTTP_METHOD.GET,
+    headers,
+    signal: AbortSignal.timeout(15_000),
+  });
   const text = await res.text();
   return { status: res.status, json: text ? JSON.parse(text) : {} };
 };

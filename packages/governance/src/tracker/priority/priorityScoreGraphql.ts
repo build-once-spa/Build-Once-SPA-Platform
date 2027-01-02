@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import type {
   BoardItem,
   BoardSnapshot,
@@ -57,14 +58,14 @@ export const graphQl = async (
   variables: Record<string, unknown>,
 ): Promise<{ readonly status: number; readonly payload: PriorityGraphQlPayload }> => {
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
-    'Content-Type': 'application/json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
+    'Content-Type': CONTENT_TYPE.JSON,
     'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 
   const res = await fetchImpl(url, {
-    method: 'POST', headers, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(timeoutMs),
+    method: HTTP_METHOD.POST, headers, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(timeoutMs),
   });
 
   const text = await res.text();

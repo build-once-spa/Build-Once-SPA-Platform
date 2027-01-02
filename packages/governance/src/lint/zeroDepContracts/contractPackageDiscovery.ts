@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -56,7 +57,7 @@ export const discoverContractPackages = (
 
   for (const entry of entries) {
     const pkgDir = path.join(packagesDir, entry.name);
-    const manifestPath = path.join(pkgDir, 'package.json');
+    const manifestPath = path.join(pkgDir, PACKAGE_MANIFEST_FILENAME);
     if (!fs.existsSync(manifestPath)) continue;
 
     const manifest = readJsonRecord(manifestPath);

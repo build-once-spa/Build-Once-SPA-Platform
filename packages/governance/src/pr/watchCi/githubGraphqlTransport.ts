@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { USER_AGENT } from '#tracker/httpDefaults.ts';
 import { WATCH_CI_DEFAULTS } from '#config/defaults/watchCiCliDefaults.ts';
 import { fetchFailedJobLogTail } from './githubJobLogTransport.ts';
@@ -17,8 +18,8 @@ export const createGithubWatchCiTransport = (options: {
 }): WatchCiTransport => {
   const apiBase = (options.apiBase ?? WATCH_CI_DEFAULTS.API_BASE_URL).replace(/\/+$/, '');
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
-    'Content-Type': 'application/json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
+    'Content-Type': CONTENT_TYPE.JSON,
     'User-Agent': USER_AGENT,
     ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
   };
@@ -27,7 +28,7 @@ export const createGithubWatchCiTransport = (options: {
     fetchOpenPrs: async (targets) => {
       if (targets.length === 0) return [];
       const res = await options.fetchImpl(`${apiBase}/graphql`, {
-        method: 'POST',
+        method: HTTP_METHOD.POST,
         headers,
         body: JSON.stringify({ query: buildBatchedWatchQuery(targets) }),
         signal: AbortSignal.timeout(15_000),

@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -58,7 +59,7 @@ export const detectWorkspacePackageCycles = (rootDir: string): DependencyCycleFi
   for (const entry of fs.readdirSync(packagesDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
 
-    const pkgFile = path.join(packagesDir, entry.name, 'package.json');
+    const pkgFile = path.join(packagesDir, entry.name, PACKAGE_MANIFEST_FILENAME);
     if (!fs.existsSync(pkgFile)) continue;
 
     try {

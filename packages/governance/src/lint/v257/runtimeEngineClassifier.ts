@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isTestFileName } from '#lint/lintPathUtils.ts';
@@ -48,7 +49,7 @@ const walkSourceDir = (dir: string, found: Set<string>): void => {
       continue;
     }
 
-    if (!entry.isFile() || entry.name.endsWith('.d.ts') || isTestFileName(entry.name)) continue;
+    if (!entry.isFile() || entry.name.endsWith(DTS_EXTENSION) || isTestFileName(entry.name)) continue;
     if (SOURCE_FILE_EXT_RE.test(entry.name)) scanFileForNodeImports(path.join(dir, entry.name), found);
   }
 };

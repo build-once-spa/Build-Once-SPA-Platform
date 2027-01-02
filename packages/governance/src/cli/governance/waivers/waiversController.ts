@@ -1,3 +1,4 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { formatWaiverRegistrySummary, loadWaiverRegistry } from '#waivers/index.ts';
 import type { WaiverRegistryResult } from '#waivers/types.ts';
@@ -8,7 +9,7 @@ import type { GovernanceCliEvent, GovernanceCliResponse } from '#cli/core/types.
 
 const formatWaiversMarkdown = (result: WaiverRegistryResult): string => {
   const lines = [
-    `## Waiver Registry Audit (${result.ok ? 'PASS' : 'FAIL'})`,
+    `## Waiver Registry Audit (${result.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL})`,
     '',
     `- **Path:** \`${result.waiversPath}\``,
     `- **Active:** ${result.telemetry.activeCount}`,

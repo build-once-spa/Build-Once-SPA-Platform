@@ -1,3 +1,4 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { syncWorkspace } from '#workspace/workspaceSync.ts';
 import { getOptionalFlag } from '#cli/core/flagUtils.ts';
@@ -27,7 +28,7 @@ export const handleWorkspaceCommand = async (
   const report = syncWorkspace(rootDir, { mode });
 
   const rawText = compact
-    ? `${report.ok ? 'PASS' : 'FAIL'} workspace sync (${report.mode}): pruned=${report.mode === 'apply' ? report.prunedBranches.length : report.plannedPruneBranches.length} skipped=${report.skipped.length}`
+    ? `${report.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} workspace sync (${report.mode}): pruned=${report.mode === 'apply' ? report.prunedBranches.length : report.plannedPruneBranches.length} skipped=${report.skipped.length}`
     : undefined;
 
   if (!report.ok) {

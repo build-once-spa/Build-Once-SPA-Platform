@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -8,7 +9,7 @@ const FORBIDDEN_DOM_GLOBALS: ReadonlySet<string> = new Set([
 ]);
 
 const isExcludedSourceFile = (relToPkg: string): boolean =>
-  relToPkg.includes('__tests__/') || relToPkg.endsWith('.test.ts') || relToPkg.endsWith('.d.ts') || !relToPkg.endsWith('.ts');
+  relToPkg.includes('__tests__/') || relToPkg.endsWith('.test.ts') || relToPkg.endsWith(DTS_EXTENSION) || !relToPkg.endsWith('.ts');
 
 /** Collects TypeScript source files under `src/` for a contract package, excluding tests and `.d.ts` files. */
 export const collectContractSourceFiles = (pkgDir: string): readonly string[] => {

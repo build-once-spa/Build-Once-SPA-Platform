@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, type HttpMethod } from '@build-once-spa/contracts/http';
 import { USER_AGENT } from '#tracker/httpDefaults.ts';
 import type { TrackerFetchLike } from '#tracker/types/tracker.ts';
 
@@ -74,7 +75,7 @@ export const readStringField = (rawJson: string, field: string): string => {
 export const sendPreviewRequest = async (
   fetchImpl: TrackerFetchLike,
   url: string,
-  method: 'GET' | 'POST' | 'PATCH' | 'PUT',
+  method: HttpMethod,
   headers: Record<string, string>,
   timeoutMs: number,
   body?: unknown,
@@ -85,7 +86,7 @@ export const sendPreviewRequest = async (
   try {
     const res = await fetchImpl(url, {
       method,
-      headers: body === undefined ? headers : { ...headers, 'Content-Type': 'application/json' },
+      headers: body === undefined ? headers : { ...headers, 'Content-Type': CONTENT_TYPE.JSON },
       signal: controller.signal,
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
@@ -98,7 +99,7 @@ export const sendPreviewRequest = async (
 /** Builds GitHub REST headers for preview sync requests. */
 export const buildGithubPreviewHeaders = (token?: string): Record<string, string> => {
   return {
-    Accept: 'application/vnd.github+json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
     'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };

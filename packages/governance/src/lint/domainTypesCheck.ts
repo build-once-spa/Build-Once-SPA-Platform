@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -47,7 +48,7 @@ export const checkDomainTypeModuleFile = (
   policy: ResolvedLintStructureConfig,
 ): string[] => {
   const norm = relPath.replace(/\\/g, '/');
-  if (norm.endsWith('.d.ts')) return [];
+  if (norm.endsWith(DTS_EXTENSION)) return [];
 
   const hits: string[] = [];
   const baseName = path.basename(norm);

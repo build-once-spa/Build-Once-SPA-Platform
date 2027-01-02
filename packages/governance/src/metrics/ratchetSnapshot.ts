@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -40,7 +41,7 @@ export const captureRatchetSnapshot = (
   const typeSuppressions: string[] = [];
 
   for (const rel of graphs.nodes) {
-    if (isTestFileName(path.basename(rel)) || rel.endsWith('.d.ts')) continue;
+    if (isTestFileName(path.basename(rel)) || rel.endsWith(DTS_EXTENSION)) continue;
     const absPath = path.join(resolvedRoot, rel);
     const lines = fs.readFileSync(absPath, 'utf8').split('\n');
 

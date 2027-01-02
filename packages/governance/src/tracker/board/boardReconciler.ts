@@ -1,3 +1,4 @@
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
 import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { createGitHubTrackerAdapter } from '../adapters/githubAdapter.ts';
@@ -110,9 +111,9 @@ export const reconcileRepositoryTicketsAndBoards = async (
       if (plan.labelToAdd && !issue.labels.includes(plan.labelToAdd)) {
         driftItems += 1;
         if (!dryRun) {
-          const ensured = await boardRestCall(fetchImpl, `${repoBase}/labels`, 'POST', repoToken, timeoutMs, DELIVERY_LABEL_SPECS[plan.labelToAdd]);
+          const ensured = await boardRestCall(fetchImpl, `${repoBase}/labels`, HTTP_METHOD.POST, repoToken, timeoutMs, DELIVERY_LABEL_SPECS[plan.labelToAdd]);
           const added = ensured === 201 || ensured === 422
-            ? await boardRestCall(fetchImpl, `${repoBase}/issues/${issue.number}/labels`, 'POST', repoToken, timeoutMs, { labels: [plan.labelToAdd] })
+            ? await boardRestCall(fetchImpl, `${repoBase}/issues/${issue.number}/labels`, HTTP_METHOD.POST, repoToken, timeoutMs, { labels: [plan.labelToAdd] })
             : ensured;
           if (added >= 200 && added < 300) labelsAdded += 1;
         }
@@ -121,7 +122,7 @@ export const reconcileRepositoryTicketsAndBoards = async (
       if (plan.issueStateDrift && boardPolicy.enforceIssueState) {
         driftItems += 1;
         if (!dryRun) {
-          const status = await boardRestCall(fetchImpl, `${repoBase}/issues/${issue.number}`, 'PATCH', repoToken, timeoutMs, { state: plan.targetIssueState });
+          const status = await boardRestCall(fetchImpl, `${repoBase}/issues/${issue.number}`, HTTP_METHOD.PATCH, repoToken, timeoutMs, { state: plan.targetIssueState });
           if (status >= 200 && status < 300) {
             if (plan.targetIssueState === 'closed') issuesClosed += 1;
             else issuesReopened += 1;

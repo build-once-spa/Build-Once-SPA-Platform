@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -66,7 +67,7 @@ const readPackageJsonConfig = (rootDir: string): {
   config: GovernanceConfig;
   sourcePath: string;
 } | null => {
-  const pkgPath = path.join(rootDir, 'package.json');
+  const pkgPath = path.join(rootDir, PACKAGE_MANIFEST_FILENAME);
   if (!fs.existsSync(pkgPath)) return null;
 
   const parsed: unknown = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));

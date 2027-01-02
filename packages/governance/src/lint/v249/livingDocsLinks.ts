@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isAllowedLintFile } from '../lintPathUtils.ts';
@@ -23,7 +24,7 @@ export const collectMarkdownUnderDir = (dir: string, skipDirs: ReadonlySet<strin
 
 /** Collects root and `packages/*` directories containing both `package.json` and `README.md`. */
 export const collectPackageRoots = (rootDir: string, skipDirs: ReadonlySet<string>): string[] => {
-  const hasPkgFiles = (d: string): boolean => fs.existsSync(path.join(d, 'package.json')) && fs.existsSync(path.join(d, 'README.md'));
+  const hasPkgFiles = (d: string): boolean => fs.existsSync(path.join(d, PACKAGE_MANIFEST_FILENAME)) && fs.existsSync(path.join(d, 'README.md'));
   const roots = hasPkgFiles(rootDir) ? [rootDir] : [];
   const pkgsDir = path.join(rootDir, 'packages');
   if (!fs.existsSync(pkgsDir) || !fs.statSync(pkgsDir).isDirectory()) return roots;

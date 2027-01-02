@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import path from 'node:path';
 import { toObjectMap } from '#lint/encapsulation/specifierHelpers.ts';
 import { collectDeclaredDependencyRanges } from './exportsCheckHelpers.ts';
@@ -21,7 +22,7 @@ export const readGitBaselineManifest = (
     const raw = execFileSync('git', ['show', `${baseRef}:${normalizedRel}`], {
       cwd: rootDir,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.IGNORE],
     });
     const parsed = toObjectMap(JSON.parse(raw));
     if (!parsed) return null;

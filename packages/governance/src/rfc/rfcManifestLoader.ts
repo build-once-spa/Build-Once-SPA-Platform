@@ -1,3 +1,4 @@
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readGovernanceEnv } from '#config/defaults/envDefaults.ts';
@@ -32,7 +33,7 @@ const fetchRemoteText = async (
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await fetchImpl(url, { method: 'GET', signal: controller.signal });
+    const res = await fetchImpl(url, { method: HTTP_METHOD.GET, signal: controller.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
     return await res.text();
   } finally {

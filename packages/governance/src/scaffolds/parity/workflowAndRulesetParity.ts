@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import { collectDeclaredCheckContexts, parseWorkflowFile, type ParsedWorkflow } from './workflowYamlParser.ts';
@@ -31,7 +32,7 @@ const SEMVER_EXTRACT_PATTERN = /(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/;
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 const readDeclaredGovernanceVersion = (rootDir: string): string | undefined => {
-  const pkgPath = path.join(rootDir, 'package.json');
+  const pkgPath = path.join(rootDir, PACKAGE_MANIFEST_FILENAME);
   if (!fs.existsSync(pkgPath)) return undefined;
 
   let parsed: unknown;

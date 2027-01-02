@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isAllowedLintFile } from '../lintPathUtils.ts';
@@ -25,7 +26,7 @@ const API_SECTION_RE = /^#{1,6}\s+.*(?:api|exports?|reference|public\s+symbols?|
 
 const readPackageMeta = (pkgDir: string): { name: string; isPrivate: boolean; subpaths: string[] } | null => {
   try {
-    const parsed: unknown = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));
+    const parsed: unknown = JSON.parse(fs.readFileSync(path.join(pkgDir, PACKAGE_MANIFEST_FILENAME), 'utf8'));
     if (typeof parsed !== 'object' || parsed === null) return null;
 
     const nameVal = Reflect.get(parsed, 'name');

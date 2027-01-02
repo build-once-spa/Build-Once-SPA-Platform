@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import path from 'node:path';
 import type {
   ChangedLineAddition,
@@ -67,7 +68,7 @@ export const evaluateChangedLinesTypeGate = (
   const violations: string[] = [];
 
   for (const add of additions) {
-    if (!/\.(?:ts|tsx|mts)$/.test(add.file) || add.file.endsWith('.d.ts') || isTestPath(add.file)) continue;
+    if (!/\.(?:ts|tsx|mts)$/.test(add.file) || add.file.endsWith(DTS_EXTENSION) || isTestPath(add.file)) continue;
     const hasTicket = TICKET_REF_RE.test(add.text) || TICKET_REF_RE.test(add.prevText ?? '');
 
     if (EXPLICIT_ANY_RE.test(add.text) && !hasTicket) {
@@ -88,7 +89,7 @@ export const evaluateChangedLinesTypeGate = (
   }
 
   const sourceFiles = [...changedSet]
-    .filter((f) => /\.(?:ts|tsx|mts)$/.test(f) && !f.endsWith('.d.ts') && !isTestPath(f) && path.basename(f) !== 'types.ts')
+    .filter((f) => /\.(?:ts|tsx|mts)$/.test(f) && !f.endsWith(DTS_EXTENSION) && !isTestPath(f) && path.basename(f) !== 'types.ts')
     .sort();
   const testPool = new Set([...(options.existingTestFiles ?? []), ...[...changedSet].filter(isTestPath)]);
 

@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -110,7 +111,7 @@ export const resolveOwningPackage = (
       return cached;
     }
     visited.push(cur);
-    const pkgJson = path.join(cur, 'package.json');
+    const pkgJson = path.join(cur, PACKAGE_MANIFEST_FILENAME);
 
     if (fs.existsSync(pkgJson)) {
       let pkgLabel = path.relative(rootDir, cur).replace(/\\/g, '/') || path.basename(rootDir);

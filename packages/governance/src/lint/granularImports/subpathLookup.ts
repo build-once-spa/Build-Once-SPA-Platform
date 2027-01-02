@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -35,13 +36,13 @@ const locatePackageDir = (
 
   while (cur.startsWith(stop)) {
     const candidate = path.join(cur, 'node_modules', ...pkgParts);
-    if (fs.existsSync(path.join(candidate, 'package.json'))) return candidate;
+    if (fs.existsSync(path.join(candidate, PACKAGE_MANIFEST_FILENAME))) return candidate;
     if (cur === stop) break;
     cur = path.dirname(cur);
   }
 
   const rootFallback = path.join(stop, 'node_modules', ...pkgParts);
-  return fs.existsSync(path.join(rootFallback, 'package.json')) ? rootFallback : null;
+  return fs.existsSync(path.join(rootFallback, PACKAGE_MANIFEST_FILENAME)) ? rootFallback : null;
 };
 
 /** Builds or returns a cached `PackageSubpathIndex` for `pkgName` from workspace or `node_modules`. */
@@ -59,7 +60,7 @@ export const getPackageSubpathIndex = (
   const pkgDir = fs.existsSync(rawDir) ? fs.realpathSync(rawDir) : rawDir;
   if (cache.has(pkgDir)) return cache.get(pkgDir) ?? null;
 
-  const pkgMap = readJsonMap(path.join(pkgDir, 'package.json'));
+  const pkgMap = readJsonMap(path.join(pkgDir, PACKAGE_MANIFEST_FILENAME));
   const expMap = toObjectMap(pkgMap?.get('exports'));
   if (!expMap) {
     cache.set(pkgDir, null);

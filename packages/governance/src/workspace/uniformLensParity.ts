@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import path from 'node:path';
 import type {
   UniformLensFinding,
@@ -27,7 +28,7 @@ const collectTargetFindings = (
     findings.push({
       code: 'GOVERNANCE_VERSION_MISMATCH',
       target: snap.name,
-      file: 'package.json',
+      file: PACKAGE_MANIFEST_FILENAME,
       actual: snap.governanceVersion,
       expected: expectedGovernanceVersion,
       message: `${snap.name} pins ${governancePackageName}@${snap.governanceVersion} in package.json; expected uniform cohort ${expectedGovernanceVersion}.`,

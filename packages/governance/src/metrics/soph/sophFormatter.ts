@@ -1,8 +1,9 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import type { SophAttributionReport } from './types.ts';
 
 /** Formats a `SophAttributionReport` as deterministic GitHub-Flavored Markdown. */
 export const formatSophAttributionMarkdown = (report: SophAttributionReport): string => {
-  const status = !report.enabled ? 'DISABLED' : report.ok ? 'PASS' : 'REGRESSION';
+  const status = !report.enabled ? 'DISABLED' : report.ok ? CHECK_STATUS.PASS : 'REGRESSION';
   const lines: string[] = [
     `## Sophistication Attribution Report (${status})`,
     '',

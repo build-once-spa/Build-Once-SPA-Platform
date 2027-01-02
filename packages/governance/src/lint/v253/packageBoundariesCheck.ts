@@ -1,3 +1,4 @@
+import { DTS_EXTENSION, PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -11,7 +12,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
 
 const collectPackageManifestPaths = (rootDir: string): string[] => {
   const out: string[] = [];
-  const rootPkg = path.join(rootDir, 'package.json');
+  const rootPkg = path.join(rootDir, PACKAGE_MANIFEST_FILENAME);
   if (fs.existsSync(rootPkg)) out.push(rootPkg);
 
   const pkgsDir = path.join(rootDir, 'packages');
@@ -19,7 +20,7 @@ const collectPackageManifestPaths = (rootDir: string): string[] => {
 
   for (const ent of fs.readdirSync(pkgsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (!ent.isDirectory()) continue;
-    const p = path.join(pkgsDir, ent.name, 'package.json');
+    const p = path.join(pkgsDir, ent.name, PACKAGE_MANIFEST_FILENAME);
     if (fs.existsSync(p)) out.push(p);
   }
   return out;
@@ -59,7 +60,7 @@ export const checkExplicitPackageBoundaries = (
   }
 
   for (const relFile of relTsFiles) {
-    if (isAllowedLintFile(relFile, allowedFiles) || relFile.endsWith('.d.ts')) continue;
+    if (isAllowedLintFile(relFile, allowedFiles) || relFile.endsWith(DTS_EXTENSION)) continue;
     const absFile = path.resolve(resolvedRoot, relFile);
     const sf = ts.createSourceFile(absFile, fs.readFileSync(absFile, 'utf8'), ts.ScriptTarget.Latest, true);
     for (const st of sf.statements) {

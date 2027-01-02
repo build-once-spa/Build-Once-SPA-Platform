@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -32,7 +33,7 @@ const findNearestPackageImports = (
   cache: Map<string, Record<string, unknown> | null>,
 ): Record<string, unknown> | null => {
   for (let cur = fileDir; ; cur = path.dirname(cur)) {
-    const pkgPath = path.join(cur, 'package.json');
+    const pkgPath = path.join(cur, PACKAGE_MANIFEST_FILENAME);
     if (fs.existsSync(pkgPath)) {
       if (cache.has(pkgPath)) return cache.get(pkgPath) ?? null;
       let parsed: Record<string, unknown> | null = null;

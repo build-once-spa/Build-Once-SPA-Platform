@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 import { DEFAULT_LINT_CONFIG } from '#config/defaults/lintDefaults.ts';
@@ -46,7 +47,7 @@ const getBaseline = (pkg: WorkspacePackageEntry, rootDir: string, options: Works
   const injected = options.baselineByPkgName?.get(pkg.name);
   if (injected) return injected;
   if (!options.baseRef) return null;
-  return readGitBaselineManifest(rootDir, options.baseRef, path.relative(rootDir, path.join(pkg.pkgDir, 'package.json')).replace(/\\/g, '/'));
+  return readGitBaselineManifest(rootDir, options.baseRef, path.relative(rootDir, path.join(pkg.pkgDir, PACKAGE_MANIFEST_FILENAME)).replace(/\\/g, '/'));
 };
 
 const validateConsumerImports = (
@@ -73,7 +74,7 @@ const validateConsumerImports = (
       used.add(parsed.subpath);
       importedSubpathsByTarget.set(target.name, used);
 
-      const targetRelPkgJson = path.relative(rootDir, path.join(target.pkgDir, 'package.json')).replace(/\\/g, '/');
+      const targetRelPkgJson = path.relative(rootDir, path.join(target.pkgDir, PACKAGE_MANIFEST_FILENAME)).replace(/\\/g, '/');
       const expMap = toObjectMap(target.pkgMap.get('exports'));
       if (!expMap) {
         if (parsed.subpath !== '.') {
@@ -105,7 +106,7 @@ export const checkWorkspaceSubpathExports = (
     const res = validateConsumerImports(ts, resolvedRoot, consumer, workspacePkgs, skipDirs, violations);
     importsChecked += res.importsChecked;
 
-    const consumerRelPkgJson = path.relative(resolvedRoot, path.join(consumer.pkgDir, 'package.json')).replace(/\\/g, '/');
+    const consumerRelPkgJson = path.relative(resolvedRoot, path.join(consumer.pkgDir, PACKAGE_MANIFEST_FILENAME)).replace(/\\/g, '/');
     const consumerBaseline = getBaseline(consumer, resolvedRoot, options);
 
     for (const [depName, declaredRange] of collectDeclaredDependencyRanges(consumer.pkgMap).entries()) {

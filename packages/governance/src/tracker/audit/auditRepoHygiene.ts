@@ -1,3 +1,4 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 import {
@@ -41,7 +42,7 @@ export const auditRepoHygiene = async (
 
 /** Formats a `RepoHygieneAuditReport` as a concise Markdown summary table. */
 export const formatRepoHygieneMarkdown = (report: RepoHygieneAuditReport): string => {
-  const header = `## Repo Hygiene Audit (${report.ok ? 'PASS' : 'FAIL'} — ${report.reposChecked} repos, ${report.findingCount} findings)\n`;
+  const header = `## Repo Hygiene Audit (${report.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} — ${report.reposChecked} repos, ${report.findingCount} findings)\n`;
   const rows = report.results.map(
     (r) => `- ${r.repo}: delete_branch_on_merge=${String(r.deleteBranchOnMerge)} | ruleset=${r.rulesetStatus}${r.findings.length > 0 ? ` | findings=${r.findings.join('; ')}` : ''}`,
   );

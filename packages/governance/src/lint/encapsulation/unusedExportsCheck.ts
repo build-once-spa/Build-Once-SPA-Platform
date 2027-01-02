@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -16,7 +17,7 @@ export { collectDeclaredExports, type DeclaredExportSymbol };
 
 const shouldSkipExportTarget = (relPath: string, absPath: string, entrypoints: ReadonlySet<string>, policy: ResolvedLintUnusedSymbolsConfig): boolean => {
   const base = path.basename(relPath);
-  if (relPath.endsWith('.d.ts') || relPath.includes('__tests__') || relPath.startsWith('tests/') || relPath.includes('.test.')) return true;
+  if (relPath.endsWith(DTS_EXTENSION) || relPath.includes('__tests__') || relPath.startsWith('tests/') || relPath.includes('.test.')) return true;
   if (policy.excludeBarrels && (base === BARREL_INDEX_FILE || base === 'index.mts')) return true;
 
   if (base === 'main.ts' || base === 'cli.ts' || relPath.endsWith('.config.ts')) return true;
