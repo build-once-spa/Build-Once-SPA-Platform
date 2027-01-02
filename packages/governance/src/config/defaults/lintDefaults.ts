@@ -1,5 +1,6 @@
 import { AUTHOR_SIBLING_REPOS } from './authorOrgDefaults.ts';
 import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,
   ResolvedLintSiblingPathsConfig, ResolvedLintStrictHygieneConfig,
@@ -121,7 +122,7 @@ export const DEFAULT_INVARIANTS_V262_CONFIG: ResolvedLintInvariantsV262Config = 
 /** Default `inlineUiCopy` policy (`warn` default). */ export const DEFAULT_INLINE_UI_COPY_CONFIG: ResolvedLintInlineUiCopyConfig = /*#__PURE__*/ Object.freeze({ mode: 'warn', allowedFiles: Object.freeze([]) });
 /** Default `configDefaults` policy (`warn` default). */ export const DEFAULT_CONFIG_DEFAULTS_CONFIG: ResolvedLintConfigDefaultsConfig = /*#__PURE__*/ Object.freeze({ mode: 'warn', allowedFiles: Object.freeze([]) });
 /** Default `regexDiscipline` policy (`error` for stateful `/g`/`/y` hazards, `warn` for repeated cross-file regexes). */
-export const DEFAULT_REGEX_DISCIPLINE_CONFIG: ResolvedLintRegexDisciplineConfig = /*#__PURE__*/ Object.freeze({ statefulMode: 'error', repeatedMode: 'warn', allowedFiles: Object.freeze([]) });
+export const DEFAULT_REGEX_DISCIPLINE_CONFIG: ResolvedLintRegexDisciplineConfig = /*#__PURE__*/ Object.freeze({ statefulMode: RULE_MODE.ERROR, repeatedMode: RULE_MODE.WARN, allowedFiles: Object.freeze([]) });
 
 /** Default directory exclusions, readability thresholds, and architectural boundary folders for AST lint. */
 export const DEFAULT_LINT_CONFIG: ResolvedGovernanceConfig['lint'] = {

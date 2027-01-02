@@ -3,6 +3,7 @@ import path from 'node:path';
 import type * as TsModule from 'typescript';
 import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import { checkClosedWorldDispatch } from './closedWorldDispatchCheck.ts';
+import { checkErrorCodeRegistries, type ErrorCodeParsedFile } from './errorCodeRegistryCheck.ts';
 import { checkUncoupledPairedRegistries } from './pairedRegistryCheck.ts';
 import { checkSilentFallbackResolvers } from './silentFallbackCheck.ts';
 import type { ResolvedLintTotalCoupledRegistriesConfig, TotalCoupledRegistriesCheckResult } from './types.ts';
@@ -43,16 +44,20 @@ export const checkTotalCoupledRegistries = (
   }
 
   const tsFiles = collectTargetTsFiles(rootDir, skipDirs);
+  const parsedFiles: ErrorCodeParsedFile[] = [];
   const hits: string[] = [];
 
   for (const filePath of tsFiles) {
     const relPath = path.relative(rootDir, filePath).replace(/\\/g, '/');
     const text = fs.readFileSync(filePath, 'utf8');
     const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
+    parsedFiles.push({ relPath, sf });
+
     hits.push(...checkUncoupledPairedRegistries(ts, sf, relPath));
     hits.push(...checkSilentFallbackResolvers(ts, sf, relPath));
     hits.push(...checkClosedWorldDispatch(ts, sf, relPath));
   }
+  hits.push(...checkErrorCodeRegistries(ts, parsedFiles));
 
   return config.mode === RULE_MODE.WARN
     ? { warnings: hits, violations: [], filesChecked: tsFiles.length }

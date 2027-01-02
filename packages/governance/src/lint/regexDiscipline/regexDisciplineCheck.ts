@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import { collectNonTrivialRegexLiterals, isRegexDisciplineTargetFile, scanStatefulRegexHazards } from './regexScanner.ts';
 import type { RegexDisciplineCheckResult, RegexDisciplineMode, ResolvedLintRegexDisciplineConfig } from './types.ts';
 
@@ -32,8 +33,8 @@ const collectFiles = (rootDir: string, skipDirs: ReadonlySet<string>): string[] 
 };
 
 const pushByMode = (mode: RegexDisciplineMode, items: readonly string[], warnings: string[], violations: string[]): void => {
-  if (mode === 'warn') warnings.push(...items);
-  else if (mode === 'error') violations.push(...items);
+  if (mode === RULE_MODE.WARN) warnings.push(...items);
+  else if (mode === RULE_MODE.ERROR) violations.push(...items);
 };
 
 /** Checks for stateful `/g`/`/y` regex `.test()`/`.exec()` hazards and repeated cross-file non-trivial regex literals (`regex-discipline`). */
@@ -43,7 +44,7 @@ export const checkRegexDiscipline = (
   config: ResolvedLintRegexDisciplineConfig,
   skipDirs: ReadonlySet<string> = DEFAULT_SKIP_DIRS,
 ): RegexDisciplineCheckResult => {
-  if (config.statefulMode === 'off' && config.repeatedMode === 'off') {
+  if (config.statefulMode === RULE_MODE.OFF && config.repeatedMode === RULE_MODE.OFF) {
     return { warnings: [], violations: [], filesChecked: 0 };
   }
 
@@ -57,11 +58,11 @@ export const checkRegexDiscipline = (
     const relPath = path.relative(rootDir, filePath).replace(/\\/g, '/');
     const sf = ts.createSourceFile(filePath, fs.readFileSync(filePath, 'utf8'), ts.ScriptTarget.Latest, true);
 
-    if (config.statefulMode !== 'off') {
+    if (config.statefulMode !== RULE_MODE.OFF) {
       pushByMode(config.statefulMode, scanStatefulRegexHazards(ts, sf, relPath), warnings, violations);
     }
 
-    if (config.repeatedMode !== 'off') {
+    if (config.repeatedMode !== RULE_MODE.OFF) {
       for (const occ of collectNonTrivialRegexLiterals(ts, sf)) {
         let byFile = repeatedMap.get(occ.literal);
         if (!byFile) {
@@ -73,7 +74,7 @@ export const checkRegexDiscipline = (
     }
   }
 
-  if (config.repeatedMode !== 'off') {
+  if (config.repeatedMode !== RULE_MODE.OFF) {
     const repeatedHits: string[] = [];
     for (const [literal, byFile] of repeatedMap.entries()) {
       if (byFile.size < 2) continue;

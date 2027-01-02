@@ -20,6 +20,21 @@ describe('governanceControllers', () => {
     assert.equal(lintFail.statusCode, 422);
     assert.match(lintFail.rawText ?? '', /^FAIL lint:/);
 
+    let capturedRegexCfg: unknown;
+    await handleLint({
+      command: 'lint',
+      flags: { 'strict-all': 'warn' },
+      cwd: '.',
+      services: createGovernanceServices({
+        loadGovernanceConfig: defaultCfg,
+        runRfcLint: async (opts) => {
+          capturedRegexCfg = opts.regexDiscipline;
+          return { ok: true, filesScanned: 1, violations: [] };
+        },
+      }),
+    });
+    assert.deepEqual(capturedRegexCfg, { statefulMode: 'warn', repeatedMode: 'warn', allowedFiles: [] });
+
     const covMissing = await handleCoverageGate({
       command: 'coverage-gate',
       flags: {},

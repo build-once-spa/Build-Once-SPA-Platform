@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import type { InlineUiCopyCheckResult, ResolvedLintInlineUiCopyConfig } from './types.ts';
 
 const DEFAULT_SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage']);
@@ -75,7 +76,7 @@ export const checkCopyKeyTuples = (
   skipDirs: ReadonlySet<string> = DEFAULT_SKIP_DIRS,
 ): InlineUiCopyCheckResult => {
   const effectiveMode = config.copyKeyTupleMode ?? config.mode;
-  if (effectiveMode === 'off') return { warnings: [], violations: [], filesChecked: 0 };
+  if (effectiveMode === RULE_MODE.OFF) return { warnings: [], violations: [], filesChecked: 0 };
 
   const allowed = new Set(config.allowedFiles.map((f) => f.replace(/\\/g, '/')));
   const files = collectFiles(rootDir, skipDirs).filter((f) => !allowed.has(path.relative(rootDir, f).replace(/\\/g, '/')));
@@ -87,7 +88,7 @@ export const checkCopyKeyTuples = (
     hits.push(...scanCopyKeyTuplesInFile(ts, sf, relPath));
   }
 
-  return effectiveMode === 'warn'
+  return effectiveMode === RULE_MODE.WARN
     ? { warnings: hits, violations: [], filesChecked: files.length }
     : { warnings: [], violations: hits, filesChecked: files.length };
 };

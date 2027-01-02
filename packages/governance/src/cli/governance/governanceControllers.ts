@@ -1,4 +1,5 @@
 import { mergeInvariantsV262Config } from '#config/merge/mergeLintPolicies.ts';
+import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import { runCoverageGate } from '#coverage-gate/coverageGate.ts';
 import { runCoverageGateAsync } from '#coverage-gate/pooledCoverageGate.ts';
 import { evaluatePolyglotCoverageGate } from '#polyglot/ingest/coverageLoader.ts';
@@ -51,6 +52,11 @@ export const handleLint = async (event: GovernanceCliEvent): Promise<GovernanceC
     portKernel: { ...cfg.portKernel, mode: resolveLintMode(cfg.portKernel.mode, 'off', 'warn', 'enforce', undefined, allFlag) },
     inlineUiCopy: { ...cfg.inlineUiCopy, mode: resolveLintMode(cfg.inlineUiCopy.mode, 'off', 'warn', 'error', undefined, allFlag) },
     configDefaults: { ...cfg.configDefaults, mode: resolveLintMode(cfg.configDefaults.mode, 'off', 'warn', 'error', undefined, allFlag) },
+    regexDiscipline: {
+      ...cfg.regexDiscipline,
+      statefulMode: resolveLintMode(cfg.regexDiscipline.statefulMode, RULE_MODE.OFF, RULE_MODE.WARN, RULE_MODE.ERROR, undefined, allFlag),
+      repeatedMode: resolveLintMode(cfg.regexDiscipline.repeatedMode, RULE_MODE.OFF, RULE_MODE.WARN, RULE_MODE.ERROR, undefined, allFlag),
+    },
   });
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;
