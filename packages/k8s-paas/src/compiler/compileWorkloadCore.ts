@@ -24,7 +24,11 @@ const buildContainerEntry = (name: string, container: WorkloadContainerSpec, ctx
     ...(container.command ? { command: [...container.command] } : {}),
     ...(container.args ? { args: [...container.args] } : {}),
     ...(env.length > 0 ? { env } : {}),
-    ports: ctx.containerPorts.map((p) => ({ name: p.name, containerPort: p.port, protocol: p.protocol })),
+    ports: ctx.containerPorts.map((p) => ({
+      name: p.name,
+      containerPort: p.port,
+      protocol: p.protocol,
+    })),
     resources: container.resources,
     livenessProbe: buildHttpProbe(container.livenessProbe),
     readinessProbe: buildHttpProbe(container.readinessProbe),

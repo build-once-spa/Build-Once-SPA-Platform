@@ -4,27 +4,27 @@ import type { K8sCompileContext, K8sManifestObject } from './types.ts';
 export const buildServiceManifest = (ctx: K8sCompileContext): K8sManifestObject => {
   const ports = ctx.spec.service
     ? Object.keys(ctx.spec.service.ports)
-        .sort()
-        .flatMap((name) => {
-          const entry = ctx.spec.service?.ports[name];
-          if (!entry) return [];
-          return [
-            {
-              name,
-              port: entry.port,
-              targetPort: entry.targetPort ?? entry.port,
-              protocol: entry.protocol ?? 'TCP',
-            },
-          ];
-        })
+      .sort()
+      .flatMap((name) => {
+        const entry = ctx.spec.service?.ports[name];
+        if (!entry) return [];
+        return [
+          {
+            name,
+            port: entry.port,
+            targetPort: entry.targetPort ?? entry.port,
+            protocol: entry.protocol ?? 'TCP',
+          },
+        ];
+      })
     : [
-        {
-          name: 'http',
-          port: ctx.primaryPort,
-          targetPort: ctx.primaryPort,
-          protocol: 'TCP',
-        },
-      ];
+      {
+        name: 'http',
+        port: ctx.primaryPort,
+        targetPort: ctx.primaryPort,
+        protocol: 'TCP',
+      },
+    ];
 
   return {
     apiVersion: 'v1',

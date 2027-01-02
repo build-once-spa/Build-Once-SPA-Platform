@@ -23,7 +23,11 @@ describe('ttlReaper', () => {
     const client = createMockReaperClient([
       { name: 'kube-system', annotations: { [PR_NAMESPACE_METADATA.expiresAtAnnotation]: '2020-01-01T00:00:00.000Z' } },
       { name: 'default', annotations: { [PR_NAMESPACE_METADATA.expiresAtAnnotation]: '2020-01-01T00:00:00.000Z' } },
-      { name: 'prod-app', labels: { [PR_NAMESPACE_METADATA.previewLabel]: 'true' }, annotations: { [PR_NAMESPACE_METADATA.expiresAtAnnotation]: '2020-01-01T00:00:00.000Z' } },
+      {
+        name: 'prod-app',
+        labels: { [PR_NAMESPACE_METADATA.previewLabel]: 'true' },
+        annotations: { [PR_NAMESPACE_METADATA.expiresAtAnnotation]: '2020-01-01T00:00:00.000Z' },
+      },
       {
         name: 'pr-101-expired',
         labels: { [PR_NAMESPACE_METADATA.previewLabel]: 'true' },

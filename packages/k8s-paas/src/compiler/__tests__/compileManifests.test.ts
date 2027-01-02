@@ -14,7 +14,15 @@ describe('compileK8sManifests', () => {
     assert.equal(first.json, second.json);
     assert.deepEqual(
       first.resources.map((r) => r.kind),
-      ['Namespace', 'Deployment', 'Service', 'HTTPRoute', 'HorizontalPodAutoscaler', 'PodDisruptionBudget', 'NetworkPolicy'],
+      [
+        'Namespace',
+        'Deployment',
+        'Service',
+        'HTTPRoute',
+        'HorizontalPodAutoscaler',
+        'PodDisruptionBudget',
+        'NetworkPolicy',
+      ],
     );
     assert.equal(
       first.yaml.slice(0, GOLDEN_NAMESPACE_AND_DEPLOYMENT_YAML.length),

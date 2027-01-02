@@ -36,7 +36,11 @@ export const validateCanaryWeightPair = (canaryWeight: number, stableWeight: num
     throw new WorkloadSpecError(
       WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
       `Canary (${String(canaryWeight)}) and stable (${String(stableWeight)}) weights must be integers in [0, 100] summing to 100.`,
-      [{ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'canary.weights', message: 'Weights must be integers summing to 100.' }],
+      [{
+        code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+        path: 'canary.weights',
+        message: 'Weights must be integers summing to 100.',
+      }],
     );
   }
 
@@ -47,7 +51,11 @@ export const validateCanaryWeightPair = (canaryWeight: number, stableWeight: num
 export const validateCanarySteps = (steps: readonly number[]): readonly number[] => {
   if (steps.length === 0) {
     throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'Canary plan requires at least one weight step.', [
-      { code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: 'canary.steps', message: 'steps must not be empty.' },
+      {
+        code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+        path: 'canary.steps',
+        message: 'steps must not be empty.',
+      },
     ]);
   }
 
@@ -58,13 +66,21 @@ export const validateCanarySteps = (steps: readonly number[]): readonly number[]
 
     if (weight === undefined || !Number.isInteger(weight) || weight < 0 || weight > 100) {
       throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, `Canary weight step [${String(i)}] must be an integer in [0, 100].`, [
-        { code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `canary.steps[${String(i)}]`, message: 'Expected integer in [0, 100].' },
+        {
+          code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+          path: `canary.steps[${String(i)}]`,
+          message: 'Expected integer in [0, 100].',
+        },
       ]);
     }
 
     if (weight < previous) {
       throw new WorkloadSpecError(WORKLOAD_ERROR_CODE.INVALID_SCHEMA, 'Canary weight steps must be monotonically non-decreasing.', [
-        { code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `canary.steps[${String(i)}]`, message: 'Weight cannot decrease.' },
+        {
+          code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+          path: `canary.steps[${String(i)}]`,
+          message: 'Weight cannot decrease.',
+        },
       ]);
     }
 

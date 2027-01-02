@@ -1,4 +1,9 @@
-import type { WorkloadApiVersion, WorkloadServiceProtocol, WorkloadSpec, WorkloadStringMap } from '../types.ts';
+import type {
+  WorkloadApiVersion,
+  WorkloadServiceProtocol,
+  WorkloadSpec,
+  WorkloadStringMap,
+} from '../types.ts';
 
 /** Canonical Kubernetes resource metadata block. */
 export interface K8sResourceMetadata {

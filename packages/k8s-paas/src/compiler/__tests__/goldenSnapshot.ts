@@ -19,7 +19,12 @@ export const createSampleWorkloadSpec = (): WorkloadSpec => ({
     },
   },
   service: { ports: { http: { port: 80, targetPort: 8080, protocol: 'TCP' } } },
-  route: { host: 'media.example.com', pathPrefix: '/', tls: true, canaryWeight: 100 },
+  route: {
+    host: 'media.example.com',
+    pathPrefix: '/',
+    tls: true,
+    canaryWeight: 100,
+  },
   autoscaling: { minReplicas: 2, maxReplicas: 8, targetCpuUtilization: 75 },
   rollout: { maxSurge: '25%', maxUnavailable: 0 },
 });

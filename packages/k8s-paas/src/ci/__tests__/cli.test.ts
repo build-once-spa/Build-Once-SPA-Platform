@@ -7,7 +7,15 @@ import { parseCiCliArgs, runCiCli } from '#k8s-paas/ci/cli';
 
 describe('ci cli', () => {
   it('parses emit, validate, and diagnostics subcommands and rejects invalid flags', () => {
-    const emitParsed = parseCiCliArgs(['emit', '--out', '/tmp/out', '--pr', '561', '--ttl', '300']);
+    const emitParsed = parseCiCliArgs([
+      'emit',
+      '--out',
+      '/tmp/out',
+      '--pr',
+      '561',
+      '--ttl',
+      '300',
+    ]);
     assert.equal(emitParsed.subcommand, 'emit');
     assert.equal(emitParsed.prNumber, 561);
 
@@ -26,7 +34,13 @@ describe('ci cli', () => {
     const tempDir = await mkdtemp(join(tmpdir(), 'k8s-paas-cli-'));
 
     try {
-      const emitCode = await runCiCli(['emit', '--out', tempDir, '--pr', '561'], undefined, (line) => {
+      const emitCode = await runCiCli([
+        'emit',
+        '--out',
+        tempDir,
+        '--pr',
+        '561',
+      ], undefined, (line) => {
         lines.push(line);
       });
       assert.equal(emitCode, 0);

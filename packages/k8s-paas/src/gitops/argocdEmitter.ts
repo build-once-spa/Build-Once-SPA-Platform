@@ -19,11 +19,11 @@ export const buildArgoCdApplication = (
     syncOptions: ['CreateNamespace=false', 'ServerSideApply=true'],
     ...(syncMode === GITOPS_SYNC_MODE.AUTOMATED
       ? {
-          automated: {
-            prune,
-            selfHeal,
-          },
-        }
+        automated: {
+          prune,
+          selfHeal,
+        },
+      }
       : {}),
   };
 

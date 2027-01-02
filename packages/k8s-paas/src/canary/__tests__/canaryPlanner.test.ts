@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createCiSmokeWorkloadSpec } from '#k8s-paas/ci/fixtureEmitter';
 import { DEFAULT_CANARY_WEIGHT_STEPS, planCanaryWeightShift } from '../canaryPlanner.ts';
-import { CANARY_GATE_KIND, isCanaryGateKind, validateCanarySteps, validateCanaryWeightPair } from '../canaryValidation.ts';
+import {
+  CANARY_GATE_KIND,
+  isCanaryGateKind,
+  validateCanarySteps,
+  validateCanaryWeightPair,
+} from '../canaryValidation.ts';
 
 describe('canaryPlanner', () => {
   it('validates canary gate kinds and weight pairs summing to 100', () => {

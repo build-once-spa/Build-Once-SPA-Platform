@@ -1,7 +1,12 @@
 import type { K8sManifestObject } from '../compiler/types.ts';
 import { isPlainRecord } from '../validatePrimitives.ts';
 import { K8S_SSA_APPLY_STATUS } from './ssaEnums.ts';
-import type { K8sSsaApplyOutcome, K8sSsaApplyRequest, K8sSsaClient, K8sSsaConflict } from './types.ts';
+import type {
+  K8sSsaApplyOutcome,
+  K8sSsaApplyRequest,
+  K8sSsaClient,
+  K8sSsaConflict,
+} from './types.ts';
 
 interface StoredObjectEntry {
   resource: K8sManifestObject;
@@ -39,7 +44,11 @@ export const createInMemorySsaClient = (
     for (const field of flattenFields(entry.resource).keys()) {
       if (field !== 'apiVersion' && field !== 'kind') owners.set(field, entry.manager);
     }
-    store.set(resourceKey(entry.resource), { resource: entry.resource, fieldOwners: owners, version: 1 });
+    store.set(resourceKey(entry.resource), {
+      resource: entry.resource,
+      fieldOwners: owners,
+      version: 1,
+    });
   }
 
   return {
@@ -83,11 +92,19 @@ export const createInMemorySsaClient = (
       }
 
       if (conflicts.length > 0) {
-        return { status: K8S_SSA_APPLY_STATUS.CONFLICT, conflicts, message: `${conflicts.length} SSA field conflict(s) detected.` };
+        return {
+          status: K8S_SSA_APPLY_STATUS.CONFLICT,
+          conflicts,
+          message: `${conflicts.length} SSA field conflict(s) detected.`,
+        };
       }
 
       if (!changed) {
-        return { status: K8S_SSA_APPLY_STATUS.UNCHANGED, resourceVersion: String(existing.version), generation: existing.version };
+        return {
+          status: K8S_SSA_APPLY_STATUS.UNCHANGED,
+          resourceVersion: String(existing.version),
+          generation: existing.version,
+        };
       }
 
       const nextVersion = existing.version + 1;
@@ -96,9 +113,17 @@ export const createInMemorySsaClient = (
         for (const field of incomingFields.keys()) {
           if (field !== 'apiVersion' && field !== 'kind') nextOwners.set(field, request.fieldManager);
         }
-        store.set(key, { resource: request.resource, fieldOwners: nextOwners, version: nextVersion });
+        store.set(key, {
+          resource: request.resource,
+          fieldOwners: nextOwners,
+          version: nextVersion,
+        });
       }
-      return { status: K8S_SSA_APPLY_STATUS.APPLIED, resourceVersion: String(nextVersion), generation: nextVersion };
+      return {
+        status: K8S_SSA_APPLY_STATUS.APPLIED,
+        resourceVersion: String(nextVersion),
+        generation: nextVersion,
+      };
     },
   };
 };

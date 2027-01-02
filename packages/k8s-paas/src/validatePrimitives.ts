@@ -30,7 +30,11 @@ export const validateStringMap = (
   if (raw === undefined) return undefined;
 
   if (!isPlainRecord(raw)) {
-    errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path, message: `"${path}" must be a string map.` });
+    errors.push({
+      code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+      path,
+      message: `"${path}" must be a string map.`,
+    });
     return undefined;
   }
 
@@ -40,7 +44,11 @@ export const validateStringMap = (
     const val = raw[key];
 
     if (typeof val !== 'string') {
-      errors.push({ code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA, path: `${path}.${key}`, message: `"${path}.${key}" must be a string.` });
+      errors.push({
+        code: WORKLOAD_ERROR_CODE.INVALID_SCHEMA,
+        path: `${path}.${key}`,
+        message: `"${path}.${key}" must be a string.`,
+      });
       continue;
     }
 
