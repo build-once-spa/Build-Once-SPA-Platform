@@ -77,7 +77,8 @@ export default defineGovernanceConfig({
       subpathAbsoluteImports: true, compositionRootDefaults: true, livingDocsSync: true, workflowStageDag: true,
       handoffFreshness: false, assignAtStart: true, clickableReferences: true, explicitMergeQueues: true, livingVisualDocs: true,
       explicitPackageBoundaries: true, cleanNpmTarball: true, packageMetadataHygiene: true, runtimeEngines: true, noUnnecessaryJsFiles: true,
-      jsFileAllowlist: ['eslint.config.mjs', 'examples/*/webpack.config.js', 'packages/*/bin/cli.mjs', 'tools/local-edge-server/server.mjs', 'tools/local-edge-server/fixture/**'],
+      // Retained .js/.mjs exceptions (RFC-001-NO-UNNECESSARY-JS-FILES); see CODEBASE_TOUR.md for per-entry rationale
+      jsFileAllowlist: ['eslint.config.mjs', 'examples/*/webpack.config.js', 'packages/*/bin/cli.mjs', 'tools/local-edge-server/fixture/**'],
     },
   },
   coverage: {

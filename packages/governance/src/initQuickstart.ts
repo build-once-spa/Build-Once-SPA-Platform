@@ -1,6 +1,7 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
-import ts from 'typescript';
+import type * as TsModule from 'typescript';
 import { CONFIG_FILE_CANDIDATES } from './config/loader.ts';
 import type { RatchetSnapshot } from './metrics/ratchet.ts';
 import { captureRatchetSnapshot, RATCHET_BASELINE_REL_PATH, writeRatchetSnapshot } from './metrics/ratchetSnapshot.ts';
@@ -27,6 +28,20 @@ export interface InitQuickstartResult {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isTypeScriptModule = (value: unknown): value is typeof TsModule =>
+  typeof value === 'object' && value !== null && 'createSourceFile' in value && typeof value.createSourceFile === 'function';
+
+const loadTypeScript = (): typeof TsModule => {
+  try {
+    const loaded: unknown = createRequire(import.meta.url)('typescript');
+    if (!isTypeScriptModule(loaded)) throw new Error('Loaded "typescript" module does not expose createSourceFile().');
+    return loaded;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`The "typescript" peer dependency is required when running init --brownfield: ${reason}`);
+  }
+};
 
 const hasWorkspacePackages = (dirPath: string): boolean => {
   if (!fs.existsSync(dirPath) || !fs.statSync(dirPath).isDirectory()) return false;
@@ -82,10 +97,7 @@ export const renderPortableGovernanceConfig = (
   const lintExtras = options?.brownfield
     ? [
       "    placement: { mode: 'warn', genericBuckets: false },",
-      '    structure: {',
-      "      mode: 'audit',",
-      "      directoryLandingReadmes: { enabled: false, mode: 'off' },",
-      "      spaSrcTopology: { mode: 'off' },",
+      "    structure: { mode: 'audit', directoryLandingReadmes: { enabled: false, mode: 'off' }, spaSrcTopology: { mode: 'off' },",
       depDepthLine,
       '    },',
     ]
@@ -93,14 +105,7 @@ export const renderPortableGovernanceConfig = (
 
   return [
     "/** @type {import('@build-once-spa/governance').GovernanceConfig} */",
-    'export default {',
-    presetsLine,
-    '  lint: {',
-    "    functions: { mode: 'audit' },",
-    ...lintExtras,
-    '  },',
-    '};',
-    '',
+    'export default {', presetsLine, '  lint: {', "    functions: { mode: 'audit' },", ...lintExtras, '  },', '};', '',
   ].join('\n');
 };
 
@@ -129,7 +134,7 @@ export const runInitQuickstart = (options: InitQuickstartOptions): InitQuickstar
     };
   }
 
-  const ratchetSnapshot = brownfield ? captureRatchetSnapshot(ts, { rootDir: profile.rootDir, targetSubdir: '.' }) : null;
+  const ratchetSnapshot = brownfield ? captureRatchetSnapshot(loadTypeScript(), { rootDir: profile.rootDir, targetSubdir: '.' }) : null;
   const ratchetSnapshotPath = brownfield ? path.join(profile.rootDir, RATCHET_BASELINE_REL_PATH) : null;
 
   if (!dryRun) {

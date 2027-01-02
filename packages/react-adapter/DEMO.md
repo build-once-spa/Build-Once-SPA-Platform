@@ -90,7 +90,7 @@ npm run build --workspace=@build-once-spa/react
 npm run build --workspace=@build-once-spa/example-react-webpack
 
 # Mount the compiled React dist/ on the local edge server (both / and /previews/pr-142/)
-node tools/local-edge-server/server.mjs --dist examples/react-webpack/dist
+node tools/local-edge-server/server.ts --dist examples/react-webpack/dist
 # Open http://127.0.0.1:4173/ and http://127.0.0.1:4173/previews/pr-142/items/99
 ```
 
