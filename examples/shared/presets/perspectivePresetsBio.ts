@@ -1,11 +1,11 @@
 import type { RolePerspectiveTab } from '../layout-dogfood/index.ts';
-import { resolveRolePerspectiveLabel } from './presetsCopy.ts';
+import { ROLE_PERSPECTIVE_LABEL_KEY, resolveRolePerspectiveLabel } from './presetsCopy.ts';
 
 /** Domain-tailored 6-role deep-dive perspectives for the WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench. */
 export const BIO_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   {
     id: 'designer',
-    label: resolveRolePerspectiveLabel('designer'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.DESIGNER),
     focusTag: 'Interactive Science · Middle-Schooler UX',
     headline: 'Complex Medical Imaging & Genomics Made Effortlessly Visual in < 30 Seconds',
     bullets: [
@@ -22,7 +22,7 @@ export const BIO_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'staff',
-    label: resolveRolePerspectiveLabel('staff'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.STAFF),
     focusTag: 'Pure GLSL · 2-Bit Packed Uint8Array',
     headline: 'Custom GLSL Medical Imaging Shaders + Exact 4.00× Lossless 2-Bit DNA Bit-Packing',
     bullets: [
@@ -39,7 +39,7 @@ export const BIO_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'em-pm',
-    label: resolveRolePerspectiveLabel('em-pm'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.EM_PM),
     focusTag: 'Rapid Scientific UX · Zero Cloud Cost',
     headline: 'Ship Interactive Bio-Imaging & Genomics Tools to Wet-Lab Teams With Zero Server Latency',
     bullets: [
@@ -56,7 +56,7 @@ export const BIO_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'cto',
-    label: resolveRolePerspectiveLabel('cto'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.CTO),
     focusTag: 'Polyglot Bio/ML Stack · Zero Bloat',
     headline: 'Unify Python ML Pipelines, C++ Imaging Engines & WebGL Portals Under One Governance Plane',
     bullets: [
@@ -73,7 +73,7 @@ export const BIO_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'founder-ceo',
-    label: resolveRolePerspectiveLabel('founder-ceo'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.FOUNDER_CEO),
     focusTag: 'Biotech Investor Demos · Capital Efficiency',
     headline: 'Turn Abstract Biotech Algorithms Into Unforgettable Live Visual Demos for Investors & Partners',
     bullets: [
@@ -90,7 +90,7 @@ export const BIO_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'academic-researcher',
-    label: resolveRolePerspectiveLabel('academic-researcher'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.ACADEMIC_RESEARCHER),
     focusTag: 'Information Theory · GPU Image Processing',
     headline: 'Shannon-Optimal 2-Bit Alphabet Encoding, GPU Convolution & Codon Information Maps',
     bullets: [

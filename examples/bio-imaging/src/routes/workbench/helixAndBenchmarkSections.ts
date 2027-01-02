@@ -3,7 +3,7 @@ import { BIO_ICONS } from '#bio/components/bioInteractions';
 import { MUTATION_PRESETS, transcribeToMrna, translateMrna } from '#bio/features/codec/index';
 import type { BioNetworkProof, Dna2BitBenchmarkResult, PointMutationReport } from '#bio/shared/types';
 import { escapeBioHtml } from '#bio/features/imaging/index';
-import { resolveBioLabLabel } from './bioCopy.ts';
+import { BIO_LAB_LABEL_KEY, resolveBioLabLabel } from './bioCopy.ts';
 
 /** Renders Section 2: Interactive 3D B-DNA Double Helix + Point-Mutation Lab. */
 export const renderHelixAndMutationSection = (
@@ -18,16 +18,16 @@ export const renderHelixAndMutationSection = (
       : `${mutation.kind.toUpperCase()} MUTATION`;
 
   return `
-    <section class="panel" id="dna-helix-lab" aria-label="${resolveBioLabLabel('bio.helixLabAria')}">
+    <section class="panel" id="dna-helix-lab" aria-label="${resolveBioLabLabel(BIO_LAB_LABEL_KEY.HELIX_LAB_ARIA)}">
       <div class="subhead-row">
-        <h2>${resolveBioLabLabel('bio.helixLabHeading')}</h2>
+        <h2>${resolveBioLabLabel(BIO_LAB_LABEL_KEY.HELIX_LAB_HEADING)}</h2>
         <span class="http-pill" id="helix-backend-pill">${helixBackend === 'webgl' ? 'WebGL 3D Helix' : 'Canvas 2D 3D-Projection'} · Drag to Orbit</span>
       </div>
       <p class="problem-note"><strong>Plain-English Intuition:</strong> Cells read DNA in 3-letter words called <strong>codons</strong> (64 combinations mapping to 20 amino acids + STOP). Click any <strong>Mutate 1 DNA Letter</strong> button to see how changing a single letter can be harmless (<strong>Silent</strong>), swap an amino acid (<strong>Missense</strong>), or cut a protein short (<strong>Nonsense</strong>).</p>
       <div class="bio-split-grid">
         <div class="bio-card">
           <div class="canvas-frame">
-            <canvas id="canvas-dna-helix" class="helix-canvas" aria-label="${resolveBioLabLabel('bio.helixCanvasAria')}"></canvas>
+            <canvas id="canvas-dna-helix" class="helix-canvas" aria-label="${resolveBioLabLabel(BIO_LAB_LABEL_KEY.HELIX_CANVAS_ARIA)}"></canvas>
           </div>
           <div class="legend-row">
             <span><span class="legend-dot" style="background:#38bdf8"></span>A–T Pair</span>
@@ -37,7 +37,7 @@ export const renderHelixAndMutationSection = (
         </div>
         <div class="bio-card">
           <div class="control-group-label">${BIO_ICONS['dna']}<span>Mutate 1 DNA Letter</span></div>
-          <div class="btn-row" role="tablist" aria-label="${resolveBioLabLabel('bio.mutationPresetsAria')}">
+          <div class="btn-row" role="tablist" aria-label="${resolveBioLabLabel(BIO_LAB_LABEL_KEY.MUTATION_PRESETS_ARIA)}">
             ${MUTATION_PRESETS.map((preset) => {
               const on = activePresetId === preset.id;
               return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="btn mutation-btn${on ? ' active' : ''}" data-mutation-preset="${preset.id}">${escapeBioHtml(preset.label)}</button>`;
@@ -46,7 +46,7 @@ export const renderHelixAndMutationSection = (
           <div id="mutation-verdict" class="mutation-banner ${mutation.kind}" role="status" aria-live="polite">
             <strong>${badgeLabel}:</strong> ${escapeBioHtml(mutation.explanation)}
           </div>
-          <div class="codon-strip" aria-label="${resolveBioLabLabel('bio.codonStripAria')}">
+          <div class="codon-strip" aria-label="${resolveBioLabLabel(BIO_LAB_LABEL_KEY.CODON_STRIP_ARIA)}">
             ${codons.map((c) => {
               const cls = c.index === mutation.codonIndex ? (c.isStop ? 'stop' : 'mutated') : c.isStop ? 'stop' : '';
               return `
@@ -87,9 +87,9 @@ export const renderBenchmarkAndProofSection = (
   const benchmarkStatus = actionStatusView(benchmarkRunStamp);
 
   return `
-    <section class="panel" id="dna-benchmark" aria-label="${resolveBioLabLabel('bio.benchmarkAria')}">
+    <section class="panel" id="dna-benchmark" aria-label="${resolveBioLabLabel(BIO_LAB_LABEL_KEY.BENCHMARK_ARIA)}">
       <div class="subhead-row">
-        <h2>${resolveBioLabLabel('bio.benchmarkHeading')}</h2>
+        <h2>${resolveBioLabLabel(BIO_LAB_LABEL_KEY.BENCHMARK_HEADING)}</h2>
         <button type="button" class="btn primary race-btn" id="btn-run-dna-race">${BIO_ICONS['play']}<span data-action-label>${rerun ? 'Re-Run 100,000-Base Speed &amp; Memory Race' : 'Run 100,000-Base Speed &amp; Memory Race'}</span></button>
       </div>
       ${renderActionStatus('dna-benchmark-status', benchmarkStatus)}

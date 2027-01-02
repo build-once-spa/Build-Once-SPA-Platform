@@ -3,7 +3,7 @@ export { BIO_PERSPECTIVES } from './perspectivePresetsBio.ts';
 export { FINANCE_PERSPECTIVES } from './perspectivePresetsFinance.ts';
 export {
   DEFAULT_ROLE_PERSPECTIVE_LABELS,
-  ROLE_PERSPECTIVE_LABEL_KEYS,
+  ROLE_PERSPECTIVE_LABEL_KEY,
   isRolePerspectiveLabelKey,
   resolveRolePerspectiveLabel,
   type RolePerspectiveLabelKey,

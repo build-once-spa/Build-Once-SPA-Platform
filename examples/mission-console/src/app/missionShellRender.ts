@@ -3,6 +3,7 @@ import {
   renderActionStatus,
   renderDemoThemeToggleButton,
   renderDogfoodTriggerButton,
+  SHELL_NAV_LABEL_KEY,
   resolveShellNavLabel,
   type GuidedTourStep,
   type ShellNavTranslator,
@@ -10,6 +11,7 @@ import {
 import { ENCLAVE_PROFILES } from '../shared/data/missionData.ts';
 import { MISSION_ICONS } from '../components/missionInteractions.ts';
 import {
+  MISSION_SHELL_LABEL_KEY,
   resolveMissionShellLabel,
   type MissionShellTranslator,
 } from './missionCopy.ts';
@@ -34,12 +36,12 @@ export const renderMissionTopbar = (
   tMission?: MissionShellTranslator,
 ): string => {
   return `
-    <a class="skip-link" href="#top">${resolveShellNavLabel('shell.skipToMain', tShell)}</a>
-    <nav class="topbar" aria-label="${resolveShellNavLabel('shell.primaryNavAria', tShell)}">
+    <a class="skip-link" href="#top">${resolveShellNavLabel(SHELL_NAV_LABEL_KEY.SKIP_TO_MAIN, tShell)}</a>
+    <nav class="topbar" aria-label="${resolveShellNavLabel(SHELL_NAV_LABEL_KEY.PRIMARY_NAV_ARIA, tShell)}">
       <div class="topbar-inner">
         <a class="brand" href="#top">
           <span class="brand-mark" aria-hidden="true">${MISSION_ICONS['layers']}</span>
-          <span>${resolveMissionShellLabel('mission.brandTitle', tMission)}</span>
+          <span>${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.BRAND_TITLE, tMission)}</span>
         </a>
         <div class="topnav">
           <a href="#enclave-promotion">Enclaves</a>
@@ -54,17 +56,17 @@ export const renderMissionTopbar = (
           <span class="status-pill">0 PaaS · 0 <abbr title="Fixed-cost VPC network routers (~$32+/mo each) avoided by serverless object storage and edge CDNs">NAT Gateways</abbr></span>
           ${renderDemoThemeToggleButton()}
           ${renderDogfoodTriggerButton(dogfoodOpen)}
-          <button type="button" class="nav-toggle" id="btn-mobile-nav" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="${resolveShellNavLabel('shell.openMenuAria', tShell)}">${MISSION_ICONS['menu']}</button>
+          <button type="button" class="nav-toggle" id="btn-mobile-nav" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="${resolveShellNavLabel(SHELL_NAV_LABEL_KEY.OPEN_MENU_ARIA, tShell)}">${MISSION_ICONS['menu']}</button>
         </div>
       </div>
     </nav>
     <div id="mobile-nav-backdrop" class="drawer-backdrop" hidden></div>
-    <aside id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="${resolveShellNavLabel('shell.drawerAria', tShell)}" hidden>
+    <aside id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="${resolveShellNavLabel(SHELL_NAV_LABEL_KEY.DRAWER_ARIA, tShell)}" hidden>
       <div class="drawer-head">
-        <strong>${resolveShellNavLabel('shell.drawerTitle', tShell)}</strong>
-        <button type="button" id="btn-close-drawer" aria-label="${resolveShellNavLabel('shell.closeMenuAria', tShell)}">${MISSION_ICONS['close']}</button>
+        <strong>${resolveShellNavLabel(SHELL_NAV_LABEL_KEY.DRAWER_TITLE, tShell)}</strong>
+        <button type="button" id="btn-close-drawer" aria-label="${resolveShellNavLabel(SHELL_NAV_LABEL_KEY.CLOSE_MENU_ARIA, tShell)}">${MISSION_ICONS['close']}</button>
       </div>
-      <nav class="drawer-nav" aria-label="${resolveShellNavLabel('shell.mobileNavAria', tShell)}">
+      <nav class="drawer-nav" aria-label="${resolveShellNavLabel(SHELL_NAV_LABEL_KEY.MOBILE_NAV_ARIA, tShell)}">
         <a href="#enclave-promotion">Enclave Promotion</a>
         <a href="#fmv-console">Flight-Test FMV Console</a>
         <a href="#enclave-roi">Enclave ROI Model</a>
@@ -86,38 +88,38 @@ export const renderEnclavePromotionSection = (
   const auditStatus = actionStatusView(vm.auditRunStamp);
 
   return `
-      <section class="panel" id="enclave-promotion" aria-label="${resolveMissionShellLabel('mission.enclaveSectionAria', tMission)}">
+      <section class="panel" id="enclave-promotion" aria-label="${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.ENCLAVE_SECTION_ARIA, tMission)}">
         <div class="panel-head">
           <h2>1. Air-Gapped Low-to-High Enclave Promotion (Sky-High Overview → Isolated Probe)</h2>
-          <div class="btn-row" role="tablist" aria-label="${resolveMissionShellLabel('mission.enclaveViewTablistAria', tMission)}">
-            <button type="button" role="tab" tabindex="${isSkyHigh ? '0' : '-1'}" aria-selected="${isSkyHigh}" class="${isSkyHigh ? 'active' : ''}" data-enclave-view="sky-high-matrix">${resolveMissionShellLabel('mission.enclaveViewSkyHigh', tMission)}</button>
-            <button type="button" role="tab" tabindex="${!isSkyHigh ? '0' : '-1'}" aria-selected="${!isSkyHigh}" class="${!isSkyHigh ? 'active' : ''}" data-enclave-view="single-enclave">${resolveMissionShellLabel('mission.enclaveViewSingle', tMission)}</button>
+          <div class="btn-row" role="tablist" aria-label="${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.ENCLAVE_VIEW_TABLIST_ARIA, tMission)}">
+            <button type="button" role="tab" tabindex="${isSkyHigh ? '0' : '-1'}" aria-selected="${isSkyHigh}" class="${isSkyHigh ? 'active' : ''}" data-enclave-view="sky-high-matrix">${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.ENCLAVE_VIEW_SKY_HIGH, tMission)}</button>
+            <button type="button" role="tab" tabindex="${!isSkyHigh ? '0' : '-1'}" aria-selected="${!isSkyHigh}" class="${!isSkyHigh ? 'active' : ''}" data-enclave-view="single-enclave">${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.ENCLAVE_VIEW_SINGLE, tMission)}</button>
           </div>
         </div>
         <p class="problem-note"><strong>Why this matters:</strong> Standard web apps hardcode <code>/assets/</code> at compile time, forcing 4 separate CI rebuilds and invalidating ATO hashes on the high side. Use the Sky-High Matrix to inspect all 4 enclaves at once, or click any enclave below to verify live <code>fetch()</code> + Web Crypto <code>SHA-256</code> parity.</p>
         <div class="btn-row">
-          <button type="button" class="primary" id="btn-audit-all-enclaves">${MISSION_ICONS['play']}<span data-action-label>${resolveMissionShellLabel('mission.auditAllBtn', tMission)}</span></button>
-          <button type="button" class="secondary-cta" id="btn-promote-next">${resolveMissionShellLabel('mission.promoteNextBtn', tMission)}</button>
-          <button type="button" id="btn-probe-enclave-boundary">${resolveMissionShellLabel('mission.probeBoundaryBtn', tMission)}</button>
+          <button type="button" class="primary" id="btn-audit-all-enclaves">${MISSION_ICONS['play']}<span data-action-label>${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.AUDIT_ALL_BTN, tMission)}</span></button>
+          <button type="button" class="secondary-cta" id="btn-promote-next">${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.PROMOTE_NEXT_BTN, tMission)}</button>
+          <button type="button" id="btn-probe-enclave-boundary">${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.PROBE_BOUNDARY_BTN, tMission)}</button>
         </div>
         ${renderActionStatus('enclave-audit-status', auditStatus)}
         ${isSkyHigh ? renderSkyHighEnclaveMatrix(vm) : ''}
-        <div class="btn-row" role="tablist" aria-label="${resolveMissionShellLabel('mission.enclaveStagesTablistAria', tMission)}">
+        <div class="btn-row" role="tablist" aria-label="${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.ENCLAVE_STAGES_TABLIST_ARIA, tMission)}">
           ${ENCLAVE_PROFILES.map((p) => {
             const on = p.id === vm.enclave.id;
             return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-enclave-id="${escapeMissionHtml(p.id)}">${escapeMissionHtml(p.label)}</button>`;
           }).join('')}
         </div>
-        ${gated ? `<div class="gate-banner"><div><strong>HTTP 403 Sovereign Preview Gate:</strong> Internal preview <code>${escapeMissionHtml(vm.enclave.pathname)}</code> requires a signed <code>?preview_token</code> HttpOnly cookie before serving UI assets.</div><button type="button" class="primary" id="btn-unlock-gov">${resolveMissionShellLabel('mission.unlockGovBtn', tMission)}</button></div>` : ''}
+        ${gated ? `<div class="gate-banner"><div><strong>HTTP 403 Sovereign Preview Gate:</strong> Internal preview <code>${escapeMissionHtml(vm.enclave.pathname)}</code> requires a signed <code>?preview_token</code> HttpOnly cookie before serving UI assets.</div><button type="button" class="primary" id="btn-unlock-gov">${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.UNLOCK_GOV_BTN, tMission)}</button></div>` : ''}
         ${renderBoundaryVerdicts(vm.boundaryVerdicts, vm.networkProof.liveSha256)}
         <div class="diff-grid">
           <div class="diff-card diff-fail">
-            <span class="diff-title">${MISSION_ICONS['xCircle']}<span>${resolveMissionShellLabel('mission.probeFailTitle', tMission)}</span></span>
+            <span class="diff-title">${MISSION_ICONS['xCircle']}<span>${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.PROBE_FAIL_TITLE, tMission)}</span></span>
             <div class="diff-code">fetch("${escapeMissionHtml(vm.networkProof.brokenUrl)}") → ${escapeMissionHtml(vm.networkProof.brokenHttpStatus)}</div>
             <div>${escapeMissionHtml(vm.enclave.standardSpaFailure)}</div>
           </div>
           <div class="diff-card diff-pass">
-            <span class="diff-title">${MISSION_ICONS['check']}<span>${resolveMissionShellLabel('mission.probePassTitle', tMission)}</span></span>
+            <span class="diff-title">${MISSION_ICONS['check']}<span>${resolveMissionShellLabel(MISSION_SHELL_LABEL_KEY.PROBE_PASS_TITLE, tMission)}</span></span>
             <div class="diff-code">fetch(resolvedBundle) → ${escapeMissionHtml(vm.networkProof.liveHttpStatus)} · ${(vm.networkProof.liveBytes / 1024).toFixed(1)} KB · SHA-256: ${escapeMissionHtml(vm.networkProof.liveSha256)}</div>
             <div>${escapeMissionHtml(vm.enclave.buildOnceProof)} · Live URL: <code>${escapeMissionHtml(vm.browserPathname)}</code></div>
           </div>

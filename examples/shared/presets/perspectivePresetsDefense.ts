@@ -1,11 +1,11 @@
 import type { RolePerspectiveTab } from '../layout-dogfood/index.ts';
-import { resolveRolePerspectiveLabel } from './presetsCopy.ts';
+import { ROLE_PERSPECTIVE_LABEL_KEY, resolveRolePerspectiveLabel } from './presetsCopy.ts';
 
 /** Domain-tailored 6-role deep-dive perspectives for the Air-Gapped GovCloud & Defense FMV Console. */
 export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   {
     id: 'designer',
-    label: resolveRolePerspectiveLabel('designer'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.DESIGNER),
     focusTag: 'Tactical Ergonomics · Offline HUD',
     headline: 'Glanceable Tactical Telemetry & Low-Glare Darkroom Video Ergonomics',
     bullets: [
@@ -22,7 +22,7 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'staff',
-    label: resolveRolePerspectiveLabel('staff'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.STAFF),
     focusTag: 'Low-to-High ATO · file:// Parity',
     headline: 'One Cryptographic SHA Promoted From NIPR → Sovereign IL4/5 → SCIF → file:// Rig',
     bullets: [
@@ -39,7 +39,7 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'em-pm',
-    label: resolveRolePerspectiveLabel('em-pm'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.EM_PM),
     focusTag: 'ATO Velocity · 4-Enclave Audit',
     headline: 'Cut Enclave Promotion Friction & Ship Verifiable Mission Evidence Faster',
     bullets: [
@@ -56,7 +56,7 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'cto',
-    label: resolveRolePerspectiveLabel('cto'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.CTO),
     focusTag: 'Sovereign Economics · Zero Vendor Lock',
     headline: 'Sovereign Cloud-Agnostic Architecture Without SaaS Lock-In or NAT Bloat',
     bullets: [
@@ -73,7 +73,7 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'founder-ceo',
-    label: resolveRolePerspectiveLabel('founder-ceo'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.FOUNDER_CEO),
     focusTag: 'GovTech Readiness · SBIR / ATO Speed',
     headline: 'Demo Air-Gapped & Sovereign Readiness in Live Buyer Meetings Without Months of Re-Engineering',
     bullets: [
@@ -90,7 +90,7 @@ export const DEFENSE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'academic-researcher',
-    label: resolveRolePerspectiveLabel('academic-researcher'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.ACADEMIC_RESEARCHER),
     focusTag: 'Supply-Chain Determinism · Zero Egress',
     headline: 'Verifiable Low-to-High Artifact Invariance & Deterministic Sensor Rendering',
     bullets: [

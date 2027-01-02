@@ -1,11 +1,11 @@
 import type { RolePerspectiveTab } from '../layout-dogfood/index.ts';
-import { resolveRolePerspectiveLabel } from './presetsCopy.ts';
+import { ROLE_PERSPECTIVE_LABEL_KEY, resolveRolePerspectiveLabel } from './presetsCopy.ts';
 
 /** Domain-tailored 6-role deep-dive perspectives for the Regulated Clinical & HIPAA ABAC Portal. */
 export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   {
     id: 'designer',
-    label: resolveRolePerspectiveLabel('designer'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.DESIGNER),
     focusTag: 'Cold-Start UX · RFC-005 §2.5',
     headline: 'Calm, Audit-Ready Clinical Ergonomics Across Desktop, Tablet & Mobile',
     bullets: [
@@ -22,7 +22,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'staff',
-    label: resolveRolePerspectiveLabel('staff'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.STAFF),
     focusTag: 'Zero-Rebuild SHA · Row-Prefix ABAC',
     headline: 'Cryptographic Build-Once Parity Paired with Engine-Level Tenant Isolation',
     bullets: [
@@ -39,7 +39,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'em-pm',
-    label: resolveRolePerspectiveLabel('em-pm'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.EM_PM),
     focusTag: 'Release Velocity · Audit Evidence',
     headline: 'Eliminate Shared Staging Collisions & Manual HIPAA Release Paperwork',
     bullets: [
@@ -56,7 +56,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'cto',
-    label: resolveRolePerspectiveLabel('cto'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.CTO),
     focusTag: 'Private Cloud Residency · Unit Economics',
     headline: '100% In-Account HIPAA Residency at $0–$1.50/mo Instead of $30K–$54K/yr PaaS',
     bullets: [
@@ -73,7 +73,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'founder-ceo',
-    label: resolveRolePerspectiveLabel('founder-ceo'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.FOUNDER_CEO),
     focusTag: 'Enterprise Deals · Runway Preservation',
     headline: 'Pass Hospital Security Questionnaires on Day 1 Without Burning Seed Runway',
     bullets: [
@@ -90,7 +90,7 @@ export const CLINICAL_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'academic-researcher',
-    label: resolveRolePerspectiveLabel('academic-researcher'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.ACADEMIC_RESEARCHER),
     focusTag: 'Formal Invariants · Monotone Lattices',
     headline: 'Executable Formal Contracts: ABAC Predicates, SHA Provenance & Monotone Rule Lattices',
     bullets: [

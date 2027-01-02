@@ -1,5 +1,5 @@
 import { escapeHtml } from '#shared';
-import { resolvePnlExplorerLabel } from './pnlCopy.ts';
+import { PNL_EXPLORER_LABEL_KEY, resolvePnlExplorerLabel } from './pnlCopy.ts';
 import type {
   ChartViewMode,
   HierarchyDeskSummary,
@@ -18,15 +18,15 @@ export const formatUsd = (val: number): string => {
 };
 
 const GRID_COLUMNS: ReadonlyArray<{ readonly key: PnlSortKey; readonly label: string }> = [
-  { key: 'tickId', label: resolvePnlExplorerLabel('pnl.colTick') },
-  { key: 'region', label: resolvePnlExplorerLabel('pnl.colRegion') },
-  { key: 'assetClass', label: resolvePnlExplorerLabel('pnl.colAsset') },
-  { key: 'desk', label: resolvePnlExplorerLabel('pnl.colDesk') },
-  { key: 'minuteSlot', label: resolvePnlExplorerLabel('pnl.colTime') },
-  { key: 'notionalM', label: resolvePnlExplorerLabel('pnl.colNotional') },
-  { key: 'pnlUsd', label: resolvePnlExplorerLabel('pnl.colPnl') },
-  { key: 'forecastProb', label: resolvePnlExplorerLabel('pnl.colPredP') },
-  { key: 'realized', label: resolvePnlExplorerLabel('pnl.colOutcome') },
+  { key: 'tickId', label: resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.COL_TICK) },
+  { key: 'region', label: resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.COL_REGION) },
+  { key: 'assetClass', label: resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.COL_ASSET) },
+  { key: 'desk', label: resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.COL_DESK) },
+  { key: 'minuteSlot', label: resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.COL_TIME) },
+  { key: 'notionalM', label: resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.COL_NOTIONAL) },
+  { key: 'pnlUsd', label: resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.COL_PNL) },
+  { key: 'forecastProb', label: resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.COL_PRED_P) },
+  { key: 'realized', label: resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.COL_OUTCOME) },
 ];
 
 /** Renders the Desk-level hierarchy cards filtered by active Region & Asset Class. */
@@ -41,7 +41,7 @@ export const renderDeskPivotCards = (
   );
 
   return `
-    <div class="pivot-grid" aria-label="${resolvePnlExplorerLabel('pnl.deskRollupAria')}">
+    <div class="pivot-grid" aria-label="${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.DESK_ROLLUP_ARIA)}">
       ${visible.map((item) => {
         const selected = filter.desk === item.desk.name;
         const pnlCls = item.pnlUsd >= 0 ? 'pnl-pos' : 'pnl-neg';
@@ -60,7 +60,7 @@ export const renderDeskPivotCards = (
 /** Renders the sticky sortable header + empty virtualized scroll container hydrated by pnlVirtualGrid.ts. */
 export const renderVirtualGridShell = (filter: PnlFilterState): string => {
   return `
-    <div class="vgrid-shell" role="grid" aria-label="${resolvePnlExplorerLabel('pnl.gridAria')}">
+    <div class="vgrid-shell" role="grid" aria-label="${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.GRID_ARIA)}">
       <div class="vgrid-inner">
         <div class="vgrid-head" role="row">
           ${GRID_COLUMNS.map((col) => {
@@ -69,7 +69,7 @@ export const renderVirtualGridShell = (filter: PnlFilterState): string => {
             return `<button type="button" class="vgrid-sort-btn ${active ? 'active-sort' : ''}" data-sort-key="${col.key}">${col.label}${arrow}</button>`;
           }).join('')}
         </div>
-        <div id="vgrid-viewport" class="vgrid-viewport" tabindex="0" aria-label="${resolvePnlExplorerLabel('pnl.gridViewportAria')}">
+        <div id="vgrid-viewport" class="vgrid-viewport" tabindex="0" aria-label="${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.GRID_VIEWPORT_ARIA)}">
           <div id="vgrid-spacer" class="vgrid-spacer">
             <div id="vgrid-rows" class="vgrid-rows-layer"></div>
           </div>
@@ -84,13 +84,13 @@ export const renderChartsSection = (agg: PnlAggregationResult, chartMode: ChartV
   const showCal = chartMode === 'split' || chartMode === 'calibration';
 
   return `
-    <section class="panel" id="pnl-charts" aria-label="${resolvePnlExplorerLabel('pnl.chartsSectionAria')}">
+    <section class="panel" id="pnl-charts" aria-label="${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.CHARTS_SECTION_ARIA)}">
       <div class="subhead-row">
-        <h2>${resolvePnlExplorerLabel('pnl.chartsSectionHeading')}</h2>
-        <div class="btn-row" role="tablist" aria-label="${resolvePnlExplorerLabel('pnl.chartViewTablistAria')}">
-          <button type="button" role="tab" tabindex="${chartMode === 'split' ? '0' : '-1'}" aria-selected="${chartMode === 'split'}" class="${chartMode === 'split' ? 'active' : ''}" data-chart-mode="split">${resolvePnlExplorerLabel('pnl.chartTabSplit')}</button>
-          <button type="button" role="tab" tabindex="${chartMode === 'pnl' ? '0' : '-1'}" aria-selected="${chartMode === 'pnl'}" class="${chartMode === 'pnl' ? 'active' : ''}" data-chart-mode="pnl">${resolvePnlExplorerLabel('pnl.chartTabPnl')}</button>
-          <button type="button" role="tab" tabindex="${chartMode === 'calibration' ? '0' : '-1'}" aria-selected="${chartMode === 'calibration'}" class="${chartMode === 'calibration' ? 'active' : ''}" data-chart-mode="calibration">${resolvePnlExplorerLabel('pnl.chartTabCalibration')}</button>
+        <h2>${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.CHARTS_SECTION_HEADING)}</h2>
+        <div class="btn-row" role="tablist" aria-label="${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.CHART_VIEW_TABLIST_ARIA)}">
+          <button type="button" role="tab" tabindex="${chartMode === 'split' ? '0' : '-1'}" aria-selected="${chartMode === 'split'}" class="${chartMode === 'split' ? 'active' : ''}" data-chart-mode="split">${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.CHART_TAB_SPLIT)}</button>
+          <button type="button" role="tab" tabindex="${chartMode === 'pnl' ? '0' : '-1'}" aria-selected="${chartMode === 'pnl'}" class="${chartMode === 'pnl' ? 'active' : ''}" data-chart-mode="pnl">${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.CHART_TAB_PNL)}</button>
+          <button type="button" role="tab" tabindex="${chartMode === 'calibration' ? '0' : '-1'}" aria-selected="${chartMode === 'calibration'}" class="${chartMode === 'calibration' ? 'active' : ''}" data-chart-mode="calibration">${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.CHART_TAB_CALIBRATION)}</button>
         </div>
       </div>
       <div class="kv-grid">
@@ -104,7 +104,7 @@ export const renderChartsSection = (agg: PnlAggregationResult, chartMode: ChartV
           <div class="chart-card">
             <div class="subhead-row"><strong>Intraday Cumulative Multi-Region PnL (08:00–16:00)</strong><span class="http-pill">${agg.matchedRows.toLocaleString()} ticks</span></div>
             <div class="chart-caption">X: 24 × 20-minute buckets (08:00→16:00) · Y: cumulative PnL (USD)</div>
-            <canvas id="canvas-intraday-pnl" class="chart-canvas" aria-label="${resolvePnlExplorerLabel('pnl.intradayChartAria')}"></canvas>
+            <canvas id="canvas-intraday-pnl" class="chart-canvas" aria-label="${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.INTRADAY_CHART_ARIA)}"></canvas>
             <div class="chart-legend">
               <span><span class="legend-dot" style="background:#f8fafc"></span>Total</span>
               <span><span class="legend-dot" style="background:#10b981"></span>Americas</span>
@@ -116,7 +116,7 @@ export const renderChartsSection = (agg: PnlAggregationResult, chartMode: ChartV
           <div class="chart-card">
             <div class="subhead-row"><strong>Probabilistic Forecast Calibration (10 Deciles)</strong><span class="http-pill">vs. y = x Ideal</span></div>
             <div class="chart-caption">X: mean predicted probability (0–100%) · Y: realized frequency (0–100%) · 10% bins (0–10% … 90–100%)</div>
-            <canvas id="canvas-calibration" class="chart-canvas" aria-label="${resolvePnlExplorerLabel('pnl.calibrationChartAria')}"></canvas>
+            <canvas id="canvas-calibration" class="chart-canvas" aria-label="${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.CALIBRATION_CHART_ARIA)}"></canvas>
             <div class="chart-legend">
               <span><span class="legend-dot" style="background:#10b981"></span>Observed Decile Rate</span>
               <span><span class="legend-dot" style="background:#94a3b8"></span>Perfect Calibration Diagonal</span>
