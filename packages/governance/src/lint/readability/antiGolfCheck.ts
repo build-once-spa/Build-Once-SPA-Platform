@@ -104,12 +104,14 @@ export const checkAntiGolf = (
     pushHit(hits, rel, line, 'MULTI_STMT_LINE', 'JSDoc comment shares a line with executable code');
   }
 
-  for (let i = 0; i < lines.length; i += 1) {
-    const lineText = lines[i] ?? '';
-    if (lineText.length <= maxLineLength) continue;
-    if (ctx.commentOnlyLines.has(i) || ctx.exemptLiteralLines.has(i) || ctx.singleStringLines.has(i)) continue;
-    if (/https?:\/\//.test(lineText)) continue;
-    pushHit(hits, rel, i + 1, 'MAX_LINE_LENGTH', `line length ${lineText.length} exceeds ${maxLineLength} characters`);
+  if (maxLineLength > 0) {
+    for (let i = 0; i < lines.length; i += 1) {
+      const lineText = lines[i] ?? '';
+      if (lineText.length <= maxLineLength) continue;
+      if (ctx.commentOnlyLines.has(i) || ctx.exemptLiteralLines.has(i) || ctx.singleStringLines.has(i)) continue;
+      if (/https?:\/\//.test(lineText)) continue;
+      pushHit(hits, rel, i + 1, 'MAX_LINE_LENGTH', `line length ${lineText.length} exceeds ${maxLineLength} characters`);
+    }
   }
 
   checkStatementsList(sf, sf.statements, rel, hits);

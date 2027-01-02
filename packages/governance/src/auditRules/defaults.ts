@@ -2,7 +2,7 @@ import type { AuditRulesThresholds } from './types.ts';
 
 /** Default multi-signal thresholds for `build-once-gov audit-rules`. */
 export const DEFAULT_AUDIT_RULES_THRESHOLDS: AuditRulesThresholds = {
-  maxActiveRules: 125,
+  maxActiveRules: 100,
   maxTotalRubricWords: 5500,
   maxSingleRubricWords: 120,
   maxManifestBytes: 160_000,

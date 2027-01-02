@@ -42,6 +42,8 @@
     "context:sync": "node --conditions=@openclient/source packages/agentic/bin/cli.mjs context sync --root .",
     "context:check": "node --conditions=@openclient/source packages/agentic/bin/cli.mjs context check --root . --report",
     "lint": "node packages/governance/bin/cli.mjs lint --root .",
+    "format": "node packages/governance/bin/cli.mjs format --write --root .",
+    "format:check": "node packages/governance/bin/cli.mjs format --check --root .",
     "lint:stage2": "npm run build --workspace=@build-once-spa/contracts --workspace=@build-once-spa/math --workspace=@build-once-spa/governance && node packages/governance/bin/cli.mjs lint --root packages/governance/src --compact",
     "rfc:score": "node packages/governance/bin/cli.mjs rfc-score --root . --ref v2.86 --base origin/main --format markdown",
     "docs:pdf": "node tools/render-docs-pdf.ts",

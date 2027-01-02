@@ -57,6 +57,9 @@ describe('antiGolfCheck', () => {
 
     const offHits = checkAntiGolf(ts, sf, text, 'src/long.ts', { mode: 'off', maxLineLength: 140 });
     assert.deepEqual(offHits, []);
+
+    const noMaxLenHits = checkAntiGolf(ts, sf, text, 'src/long.ts', { mode: 'error', maxLineLength: 0 });
+    assert.deepEqual(noMaxLenHits, []);
   });
 
   it('does not misclassify `/**` inside template or regex literals as inline JSDoc comments', () => {

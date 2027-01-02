@@ -26,6 +26,7 @@ export default defineGovernanceConfig({
   lint: {
     skipDirs: 'node_modules dist dist-lib dist-legacy dist-packages dist-workbench .git cdk.out coverage base-context'.split(' '),
     allowedCastFiles: ['playwrightRunner.ts', 'getSafeRuntimeGlobal.ts'],
+    readability: { antiGolf: { mode: 'error', maxLineLength: 0 } },
     strictHygiene: { mode: 'enforce', themeFilePatterns: ['theme', 'token', 'palette', 'styles'] },
     functions: {
       mode: 'enforce',
