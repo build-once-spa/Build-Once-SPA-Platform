@@ -22,7 +22,7 @@ import type {
 } from '#tracker/index.ts';
 import { getCsvFlag, getOptionalFlag, parseRepoSlug } from '../core/flagUtils.ts';
 import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
-import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import { CLI_ERROR_TYPE, createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 import { createTaskTrackerFromCli } from './taskTrackerFactory.ts';
 
@@ -105,7 +105,7 @@ export const handleWorkItemDelivery = async (
     refs.push(parsed);
   }
   if (flags.sourceText) refs.push(...extractDeliveryWorkItemRefs(flags.sourceText, flags.parsedRepo ?? undefined));
-  if (refs.length === 0) return createGovFailure('Missing Required Flag', 'ticket-delivery requires --work-items <PROJ-123,#42> or --text.', HTTP_STATUS.BAD_REQUEST);
+  if (refs.length === 0) return createGovFailure(CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG, 'ticket-delivery requires --work-items <PROJ-123,#42> or --text.', HTTP_STATUS.BAD_REQUEST);
 
   const provider: TaskTrackerProvider =
     trackerFlag === TRACKER_NAME.JIRA || trackerFlag === TRACKER_NAME.GITHUB ? trackerFlag : jiraUrlFlag || refs.some((r) => r.provider === TRACKER_NAME.JIRA) ? TRACKER_NAME.JIRA : TRACKER_NAME.GITHUB;

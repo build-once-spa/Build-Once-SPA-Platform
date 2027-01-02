@@ -1,3 +1,4 @@
+import { USER_AGENT } from '../httpDefaults.ts';
 import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
 import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
@@ -86,7 +87,7 @@ export const runDirectGraphQl = async (
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'Content-Type': 'application/json',
-    'User-Agent': 'build-once-spa-governance',
+    'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 

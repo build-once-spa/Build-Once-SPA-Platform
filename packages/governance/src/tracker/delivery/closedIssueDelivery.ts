@@ -1,3 +1,4 @@
+import { GITHUB_ISSUE_STATE } from '../audit/trackerIssueStateEnums.ts';
 import type { ApplyDeliveryTransitionReport } from '../types/delivery.ts';
 import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
 import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
@@ -65,7 +66,7 @@ export const applyClosedIssueDeliveryTransition = async (
     ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
   });
 
-  if (resolved.state !== 'closed') return { ok: true, skipped: 'issue-not-closed' };
+  if (resolved.state !== GITHUB_ISSUE_STATE.CLOSED) return { ok: true, skipped: 'issue-not-closed' };
   if (resolved.stateReason?.toUpperCase() === 'NOT_PLANNED') return { ok: true, skipped: 'closed-as-not-planned' };
 
   const activeLabels = new Set([

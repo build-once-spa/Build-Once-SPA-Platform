@@ -1,3 +1,4 @@
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -17,11 +18,11 @@ import type {
 
 /** Evaluates a built SPA `dist/` directory for eager-boot gzip budget, lazy-module isolation, and modulepreload tags. */
 export const evaluateBundleGate = async (options: BundleGateOptions): Promise<BundleGateReport> => {
-  const mode = options.mode ?? 'error';
+  const mode = options.mode ?? INVARIANT_RATCHET_MODE.ERROR;
   const distRel = options.distDir ?? 'dist';
   const distPath = path.resolve(options.rootDir, distRel);
   const maxEagerGzipKb = options.maxEagerGzipKb ?? 55;
-  if (mode === 'off') {
+  if (mode === INVARIANT_RATCHET_MODE.OFF) {
     return {
       ok: true, mode, distDir: distRel, entry: options.entry ?? '', maxEagerGzipKb,
       eagerRawBytes: 0, eagerGzipBytes: 0, eagerGzipKb: 0, eagerChunks: [], preloadedHrefs: [], violations: [], warnings: [],
@@ -105,10 +106,10 @@ export const evaluateBundleGate = async (options: BundleGateOptions): Promise<Bu
   }
 
   return {
-    ok: mode === 'warn' ? true : issues.length === 0,
+    ok: mode === INVARIANT_RATCHET_MODE.WARN ? true : issues.length === 0,
     mode, distDir: distRel, entry, maxEagerGzipKb, eagerRawBytes, eagerGzipBytes, eagerGzipKb,
     eagerChunks, preloadedHrefs,
-    violations: mode === 'error' ? issues : [],
-    warnings: mode === 'warn' ? issues : [],
+    violations: mode === INVARIANT_RATCHET_MODE.ERROR ? issues : [],
+    warnings: mode === INVARIANT_RATCHET_MODE.WARN ? issues : [],
   };
 };

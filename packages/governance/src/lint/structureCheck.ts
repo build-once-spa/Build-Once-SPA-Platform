@@ -4,7 +4,13 @@ import type * as TsModule from 'typescript';
 import { RULE_MODE } from '../config/ruleModeEnums.ts';
 import type { ResolvedLintStructureConfig } from '../config/types/structurePolicy.ts';
 import { checkTypeBarrelReExports } from './domainTypesCheck.ts';
-import { findSourceDirectories, isAllowedLintFile, isTestFileName } from './lintPathUtils.ts';
+import {
+  BARREL_INDEX_FILE,
+  findSourceDirectories,
+  isAllowedLintFile,
+  isTestFileName,
+  TS_SOURCE_EXT,
+} from './lintPathUtils.ts';
 import { resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
 import { checkDirectoryLandingReadmes, runRepoStaticChecks } from './repoStaticChecks.ts';
 import { checkSpaSrcTopology } from './spaTopologyCheck.ts';
@@ -42,26 +48,26 @@ const checkDirectoryStructure = (
   for (const { dir, relDir, isRoot } of dirs) {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     const tsFiles = entries.filter(
-      (e) => e.isFile() && e.name.endsWith('.ts') && !e.name.endsWith('.d.ts') && !isTestFileName(e.name),
+      (e) => e.isFile() && e.name.endsWith(TS_SOURCE_EXT) && !e.name.endsWith('.d.ts') && !isTestFileName(e.name),
     );
     const subdirs = entries.filter(
       (e) => e.isDirectory() && !skipDirs.has(e.name) && !e.name.startsWith('__'),
     );
 
     const banInternalBarrels = policy.granularImports.mode !== RULE_MODE.OFF && policy.granularImports.checkNoUndeclaredBarrelFile;
-    if (!isRoot && policy.requireBarrels && !banInternalBarrels && tsFiles.length > 0 && !tsFiles.some((e) => e.name === 'index.ts')) {
+    if (!isRoot && policy.requireBarrels && !banInternalBarrels && tsFiles.length > 0 && !tsFiles.some((e) => e.name === BARREL_INDEX_FILE)) {
       hits.push(`${relDir}: missing barrel index.ts (RFC-001-BARREL-EXPORTS)`);
     }
 
     if (policy.noSiblingShims) {
       for (const sub of subdirs) {
-        if (sub.name !== 'index' && tsFiles.some((e) => e.name === `${sub.name}.ts`)) {
+        if (sub.name !== 'index' && tsFiles.some((e) => e.name === `${sub.name}${TS_SOURCE_EXT}`)) {
           hits.push(`${relDir}/${sub.name}.ts: duplicate sibling shim alongside ${relDir}/${sub.name}/ (RFC-001-NO-SIBLING-SHIMS)`);
         }
       }
     }
 
-    const nonIndexCount = tsFiles.filter((e) => e.name !== 'index.ts').length;
+    const nonIndexCount = tsFiles.filter((e) => e.name !== BARREL_INDEX_FILE).length;
     if (policy.maxFilesPerDir > 0 && nonIndexCount > policy.maxFilesPerDir) {
       hits.push(`${relDir}: flat directory sprawl (${nonIndexCount} non-test .ts files exceeds ${policy.maxFilesPerDir}; RFC-001-COHESIVE-DIR-BOUNDARIES)`);
     }

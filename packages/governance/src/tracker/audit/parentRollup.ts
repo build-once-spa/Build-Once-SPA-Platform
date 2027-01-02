@@ -1,6 +1,6 @@
 import { DELIVERY_STATE_TO_PROJECT_STATUS } from '../board/deliveryProjectSync.ts';
 import type { DeliveryEvent, DeliveryState } from '../types/delivery.ts';
-import { TRACKER_ISSUE_STATE, type TrackerIssueState } from './trackerIssueStateEnums.ts';
+import { GITHUB_ISSUE_STATE, TRACKER_ISSUE_STATE, type TrackerIssueState } from './trackerIssueStateEnums.ts';
 import {
   applyGitHubParentDeliveryMutation,
   renderParentRollupComment,
@@ -31,7 +31,7 @@ export const computeParentDeliveryRollup = (
     return {
       deliveryState: undefined,
       boardColumn: 'Backlog',
-      issueState: 'open',
+      issueState: GITHUB_ISSUE_STATE.OPEN,
       completedCount: 0,
       activeCount: 0,
       totalCount: 0,
@@ -42,7 +42,7 @@ export const computeParentDeliveryRollup = (
     return {
       deliveryState: 'delivery:verification-failed',
       boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:verification-failed'],
-      issueState: 'open',
+      issueState: GITHUB_ISSUE_STATE.OPEN,
       completedCount,
       activeCount,
       totalCount,
@@ -53,7 +53,7 @@ export const computeParentDeliveryRollup = (
     return {
       deliveryState: 'delivery:remediating',
       boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:remediating'],
-      issueState: 'open',
+      issueState: GITHUB_ISSUE_STATE.OPEN,
       completedCount,
       activeCount,
       totalCount,
@@ -65,7 +65,7 @@ export const computeParentDeliveryRollup = (
     return {
       deliveryState: 'delivery:live-verified',
       boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:live-verified'],
-      issueState: 'closed',
+      issueState: GITHUB_ISSUE_STATE.CLOSED,
       completedCount,
       activeCount,
       totalCount,
@@ -79,7 +79,7 @@ export const computeParentDeliveryRollup = (
     return {
       deliveryState: 'delivery:merged-pending-prod',
       boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:merged-pending-prod'],
-      issueState: 'open',
+      issueState: GITHUB_ISSUE_STATE.OPEN,
       completedCount,
       activeCount,
       totalCount,
@@ -90,7 +90,7 @@ export const computeParentDeliveryRollup = (
     return {
       deliveryState: 'delivery:in-progress',
       boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:in-progress'],
-      issueState: 'open',
+      issueState: GITHUB_ISSUE_STATE.OPEN,
       completedCount,
       activeCount,
       totalCount,

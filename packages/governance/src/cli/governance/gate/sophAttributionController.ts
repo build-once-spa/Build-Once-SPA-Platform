@@ -1,3 +1,4 @@
+import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -63,7 +64,7 @@ export const handleSophAttribution = async (
     if (csvOut) writeArtifact(event.cwd, csvOut, `${csv}\n`);
 
     const format = getOptionalFlag(event.flags, 'format');
-    const rawText = format === 'json' ? undefined : format === 'csv' ? csv : md;
+    const rawText = format === CLI_OUTPUT_FORMAT.JSON ? undefined : format === 'csv' ? csv : md;
 
     return report.ok
       ? createGovSuccess('Sophistication attribution complete', report, HTTP_STATUS.OK, rawText)

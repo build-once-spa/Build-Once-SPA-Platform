@@ -1,3 +1,4 @@
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -89,7 +90,7 @@ export const checkSpaSrcTopology = (
   policy: ResolvedLintSpaSrcTopologyConfig,
   options: SpaTopologyCheckOptions = {},
 ): string[] => {
-  if (policy.mode === 'off') return [];
+  if (policy.mode === INVARIANT_RATCHET_MODE.OFF) return [];
   const skipDirs = options.skipDirs ?? new Set<string>();
   const allowedFiles = options.allowedFiles ?? new Set<string>();
   const allowedDirs = new Set([...(options.allowedDirs ?? [])].map(normalizeRel));

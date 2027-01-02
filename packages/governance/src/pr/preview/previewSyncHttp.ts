@@ -1,3 +1,4 @@
+import { USER_AGENT } from '#tracker/httpDefaults.ts';
 import type { TrackerFetchLike } from '#tracker/types/tracker.ts';
 
 /** Provider-agnostic target identifying a GitHub PR or GitLab MR to sync preview metadata onto. */
@@ -98,7 +99,7 @@ export const sendPreviewRequest = async (
 export const buildGithubPreviewHeaders = (token?: string): Record<string, string> => {
   return {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'build-once-spa-governance',
+    'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 };

@@ -1,6 +1,8 @@
+import { GOV_ENV_VAR } from '#config/defaults/envDefaults.ts';
 import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { createGitHubAppTokenProvider, resolveBoardSyncPolicy } from '#tracker/index.ts';
 import { getOptionalFlag } from '../core/flagUtils.ts';
+import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
 import type { GovernanceCliEvent } from '../core/types.ts';
 
 /** Parses and validates a comma-separated list of positive issue numbers. */
@@ -24,10 +26,10 @@ export const resolveDeliveryGithubContext = (
   loadedConfig: ResolvedGovernanceConfig,
 ) => {
   const cfg = loadedConfig.ticketSync;
-  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? cfg.apiBaseUrl;
-  const explicitToken = getOptionalFlag(event.flags, 'token');
-  const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
-  const appPrivateKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+  const apiBaseUrl = getOptionalFlag(event.flags, GOV_CLI_FLAG.API_BASE_URL) ?? cfg.apiBaseUrl;
+  const explicitToken = getOptionalFlag(event.flags, GOV_CLI_FLAG.TOKEN);
+  const appId = getOptionalFlag(event.flags, GOV_CLI_FLAG.APP_ID) ?? event.services.resolveEnv(GOV_ENV_VAR.APP_ID);
+  const appPrivateKey = event.services.resolveEnv(GOV_ENV_VAR.APP_PRIVATE_KEY);
 
   const getToken = !explicitToken && appId && appPrivateKey
     ? createGitHubAppTokenProvider({

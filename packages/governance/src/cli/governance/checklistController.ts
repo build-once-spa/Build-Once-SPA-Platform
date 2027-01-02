@@ -4,6 +4,7 @@ import { renderConditionalBodySectionsMarkdown, resolveConditionalBodySections }
 import { renderOperationalChecklistMarkdown, resolveOperationalChecklist } from '#pr/operationalChecklist.ts';
 import { collectComplianceFiles } from '#rfc/rfcRuleEvaluator.ts';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
+import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
 import { createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
@@ -11,15 +12,15 @@ import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts
 export const handleRenderChecklist = async (
   event: GovernanceCliEvent,
 ): Promise<GovernanceCliResponse> => {
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const rootDir = getOptionalFlag(event.flags, GOV_CLI_FLAG.ROOT) ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(
     rootDir,
-    getOptionalFlag(event.flags, 'config'),
+    getOptionalFlag(event.flags, GOV_CLI_FLAG.CONFIG),
   );
 
   const explicitFiles = getCsvFlag(event.flags, 'files');
-  const labels = getCsvFlag(event.flags, 'labels') ?? [];
-  const baseRef = getOptionalFlag(event.flags, 'base') ?? loaded.config.rfcScore.baseRef;
+  const labels = getCsvFlag(event.flags, GOV_CLI_FLAG.LABELS) ?? [];
+  const baseRef = getOptionalFlag(event.flags, GOV_CLI_FLAG.BASE) ?? loaded.config.rfcScore.baseRef;
   const changedPaths =
     explicitFiles ?? collectComplianceFiles({ rootDir, baseRef });
   const sectionInput = { changedPaths, labels };
@@ -38,7 +39,7 @@ export const handleRenderChecklist = async (
 
   const markdown = [conditionalMarkdown, checklistMarkdown].filter(Boolean).join('\n\n');
   const format = getOptionalFlag(event.flags, 'format') ?? CLI_OUTPUT_FORMAT.MARKDOWN;
-  const rawText = format === 'json' ? undefined : markdown;
+  const rawText = format === CLI_OUTPUT_FORMAT.JSON ? undefined : markdown;
 
   return createGovSuccess(
     'Rendered operational readiness checklist',

@@ -1,4 +1,5 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
+import { GOV_ENV_VAR } from '#config/defaults/envDefaults.ts';
 import {
   createGitHubChangesetAdapter,
   createGitLabChangesetAdapter,
@@ -78,8 +79,8 @@ export const handleCheckChangeset = async (event: GovernanceCliEvent): Promise<G
 
     const apiBaseUrl = getOptionalFlag(event.flags, GOV_CLI_FLAG.API_BASE_URL) ?? loaded.config.ticketSync.apiBaseUrl;
     const explicitToken = getOptionalFlag(event.flags, GOV_CLI_FLAG.TOKEN);
-    const appId = getOptionalFlag(event.flags, GOV_CLI_FLAG.APP_ID) ?? event.services.resolveEnv('GOV_APP_ID');
-    const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+    const appId = getOptionalFlag(event.flags, GOV_CLI_FLAG.APP_ID) ?? event.services.resolveEnv(GOV_ENV_VAR.APP_ID);
+    const appKey = event.services.resolveEnv(GOV_ENV_VAR.APP_PRIVATE_KEY);
 
     const getToken = !explicitToken && appId && appKey ? createGitHubAppTokenProvider({
       appId,

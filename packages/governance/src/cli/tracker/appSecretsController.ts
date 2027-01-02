@@ -1,7 +1,8 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
+import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
-import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import { CLI_ERROR_TYPE, createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
 /** CLI controller provisioning validated GitHub App secrets across orgs and repos. */
@@ -11,10 +12,10 @@ export const handleSetupAppSecrets = async (
   const blocked = checkGovernanceKillSwitch(event, 'setup-app-secrets');
   if (blocked) return blocked;
 
-  const appId = getOptionalFlag(event.flags, 'app-id');
+  const appId = getOptionalFlag(event.flags, GOV_CLI_FLAG.APP_ID);
   if (!appId) {
     return createGovFailure(
-      'Missing Required Flag',
+      CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG,
       'setup-app-secrets requires --app-id <id> and at least one --orgs or --repos target.',
       HTTP_STATUS.BAD_REQUEST,
     );

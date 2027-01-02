@@ -1,8 +1,10 @@
+import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { runAuditRules } from '#auditRules/auditRulesEngine.ts';
 import { formatAuditRulesMarkdown } from '#auditRules/proposalGenerator.ts';
 import type { AuditRulesThresholds } from '#auditRules/types.ts';
 import { getOptionalFlag, getOptionalNumberFlag } from '#cli/core/flagUtils.ts';
+import { GOV_CLI_FLAG } from '#cli/core/govCliFlagEnums.ts';
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '#cli/core/types.ts';
 
@@ -31,7 +33,7 @@ const buildThresholdsOverride = (flags: GovernanceCliEvent['flags']): Partial<Au
 /** Handles `build-once-gov audit-rules` for Goodhart & anti-ceremony rule auditing. */
 export const handleAuditRules = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const flags = event.flags;
-  const rootDir = getOptionalFlag(flags, 'root') ?? event.cwd;
+  const rootDir = getOptionalFlag(flags, GOV_CLI_FLAG.ROOT) ?? event.cwd;
   const manifestPath = getOptionalFlag(flags, 'manifest');
   const waiversPath = getOptionalFlag(flags, 'waivers');
 
@@ -40,7 +42,7 @@ export const handleAuditRules = async (event: GovernanceCliEvent): Promise<Gover
   const updatesSinceLastAudit = getOptionalNumberFlag(flags, 'updates-since-last-audit');
   const failOnTrigger = Boolean(flags['fail-on-trigger']);
   const format = getOptionalFlag(flags, 'format');
-  const asJson = Boolean(flags['json']) || format === 'json';
+  const asJson = Boolean(flags['json']) || format === CLI_OUTPUT_FORMAT.JSON;
 
   try {
     const report = await runAuditRules({

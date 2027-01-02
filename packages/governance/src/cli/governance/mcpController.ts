@@ -1,3 +1,4 @@
+import { CLI_RESPONSE_TYPE } from '@build-once-spa/contracts/cli';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import readline from 'node:readline';
 import { handleGovMcpMessage, type GovMcpDispatcher, type JsonRpcRequest } from '#mcp/govMcpServer.ts';
@@ -101,7 +102,11 @@ export const createMcpCommandHandler = (dispatch: GovMcpDispatcher) => {
     return {
       statusCode: HTTP_STATUS.OK,
       ok: true,
-      body: { code: HTTP_STATUS.OK, type: 'OK', message: 'MCP stdio session ended' },
+      body: {
+        code: HTTP_STATUS.OK,
+        type: CLI_RESPONSE_TYPE.OK,
+        message: 'MCP stdio session ended',
+      },
     };
   };
 };

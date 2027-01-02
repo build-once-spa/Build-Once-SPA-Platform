@@ -1,3 +1,4 @@
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -61,7 +62,11 @@ export const checkRepeatedConfigDefaults = (
   config: ResolvedLintConfigDefaultsConfig,
   skipDirs: ReadonlySet<string> = DEFAULT_SKIP_DIRS,
 ): ConfigDefaultsCheckResult => {
-  if (config.mode === 'off') return { warnings: [], violations: [], filesChecked: 0 };
+  if (config.mode === INVARIANT_RATCHET_MODE.OFF) return {
+    warnings: [],
+    violations: [],
+    filesChecked: 0,
+  };
 
   const allowed = new Set(config.allowedFiles.map((f) => f.replace(/\\/g, '/')));
   const files = collectFiles(rootDir, skipDirs).filter((f) => !allowed.has(path.relative(rootDir, f).replace(/\\/g, '/')));
@@ -104,7 +109,7 @@ export const checkRepeatedConfigDefaults = (
     );
   }
 
-  return config.mode === 'warn'
+  return config.mode === INVARIANT_RATCHET_MODE.WARN
     ? { warnings: hits, violations: [], filesChecked: files.length }
     : { warnings: [], violations: hits, filesChecked: files.length };
 };

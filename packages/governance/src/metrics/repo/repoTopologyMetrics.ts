@@ -1,3 +1,4 @@
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import type * as TsModule from 'typescript';
 import { DEFAULT_PLACEMENT_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { loadGovernanceConfig } from '#config/loader.ts';
@@ -35,7 +36,7 @@ const resolveRepoPolicies = async (
 }> => {
   const fallbackPlacement: ResolvedLintPlacementConfig = {
     ...DEFAULT_PLACEMENT_CONFIG,
-    mode: 'warn',
+    mode: INVARIANT_RATCHET_MODE.WARN,
     checkDisconnectedIslands: true,
     checkLifecycleBoundaries: true,
     checkDependencyGravity: true,
@@ -45,13 +46,13 @@ const resolveRepoPolicies = async (
     const loaded = await loadGovernanceConfig(rootDir);
     const configuredPlacement = loaded.config.lint.placement;
     const placement: ResolvedLintPlacementConfig =
-      configuredPlacement.mode === 'off' ? fallbackPlacement : configuredPlacement;
+      configuredPlacement.mode === INVARIANT_RATCHET_MODE.OFF ? fallbackPlacement : configuredPlacement;
     return {
       placement,
-      dependencyDepth: { ...loaded.config.lint.structure.dependencyDepth, mode: 'warn' },
+      dependencyDepth: { ...loaded.config.lint.structure.dependencyDepth, mode: INVARIANT_RATCHET_MODE.WARN },
     };
   } catch {
-    return { placement: fallbackPlacement, dependencyDepth: { mode: 'warn' } };
+    return { placement: fallbackPlacement, dependencyDepth: { mode: INVARIANT_RATCHET_MODE.WARN } };
   }
 };
 

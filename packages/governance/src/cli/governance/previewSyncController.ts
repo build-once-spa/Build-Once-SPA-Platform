@@ -1,4 +1,5 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
+import { GOV_ENV_VAR } from '#config/defaults/envDefaults.ts';
 import { syncChangesetPreview, type SyncPreviewTarget } from '#pr/previewSync.ts';
 import { createGitHubAppTokenProvider } from '#tracker/index.ts';
 import { PROVIDER_DEFAULTS } from '#tracker/providerDefaults.ts';
@@ -8,6 +9,7 @@ import {
   getOptionalNumberFlag,
   parseRepoSlug,
 } from '../core/flagUtils.ts';
+import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
@@ -17,8 +19,8 @@ export const handleSyncPreview = async (event: GovernanceCliEvent): Promise<Gove
   const blocked = checkGovernanceKillSwitch(event, 'sync-preview');
   if (blocked) return blocked;
 
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
-  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+  const rootDir = getOptionalFlag(event.flags, GOV_CLI_FLAG.ROOT) ?? event.cwd;
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, GOV_CLI_FLAG.CONFIG));
   const previewUrl = getOptionalFlag(event.flags, 'preview-url')?.trim();
   const commitSha = getOptionalFlag(event.flags, 'sha')?.trim();
 
@@ -55,7 +57,7 @@ export const handleSyncPreview = async (event: GovernanceCliEvent): Promise<Gove
 
     target = { provider: 'gitlab-mr', projectPath: projectFlag, iid: mrFlag };
     apiBaseUrl = getOptionalFlag(event.flags, 'gitlab-url') ?? event.services.resolveEnv('CI_API_V4_URL') ?? PROVIDER_DEFAULTS.gitlabApiBaseUrl;
-    token = getOptionalFlag(event.flags, 'token') ?? event.services.resolveEnv('GITLAB_TOKEN') ?? event.services.resolveEnv('CI_JOB_TOKEN');
+    token = getOptionalFlag(event.flags, GOV_CLI_FLAG.TOKEN) ?? event.services.resolveEnv('GITLAB_TOKEN') ?? event.services.resolveEnv('CI_JOB_TOKEN');
   } else {
     if (!repoFlag || prNum === undefined) {
       return createGovFailure('Missing GitHub Flags', 'sync-preview with github-pr requires --repo <owner/repo> and --pr <num>.', HTTP_STATUS.BAD_REQUEST);
@@ -70,10 +72,10 @@ export const handleSyncPreview = async (event: GovernanceCliEvent): Promise<Gove
       repo: parsed.repo,
       number: prNum,
     };
-    apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? loaded.config.ticketSync.apiBaseUrl;
-    const explicitToken = getOptionalFlag(event.flags, 'token');
-    const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
-    const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+    apiBaseUrl = getOptionalFlag(event.flags, GOV_CLI_FLAG.API_BASE_URL) ?? loaded.config.ticketSync.apiBaseUrl;
+    const explicitToken = getOptionalFlag(event.flags, GOV_CLI_FLAG.TOKEN);
+    const appId = getOptionalFlag(event.flags, GOV_CLI_FLAG.APP_ID) ?? event.services.resolveEnv(GOV_ENV_VAR.APP_ID);
+    const appKey = event.services.resolveEnv(GOV_ENV_VAR.APP_PRIVATE_KEY);
 
     getToken = !explicitToken && appId && appKey ? createGitHubAppTokenProvider({
       appId,

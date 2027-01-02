@@ -1,4 +1,5 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
+import { GOV_ENV_VAR } from '#config/defaults/envDefaults.ts';
 import {
   createGitHubAppTokenProvider,
   formatDriftAuditMarkdown,
@@ -6,7 +7,8 @@ import {
 } from '#tracker/index.ts';
 import { CLI_DEFAULTS } from '../core/cliDefaults.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
-import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
+import { CLI_ERROR_TYPE, createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 import { buildTrackerAdapter } from './prCheckController.ts';
 
@@ -14,15 +16,15 @@ import { buildTrackerAdapter } from './prCheckController.ts';
 export const handleAuditTicketDrift = async (
   event: GovernanceCliEvent,
 ): Promise<GovernanceCliResponse> => {
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const rootDir = getOptionalFlag(event.flags, GOV_CLI_FLAG.ROOT) ?? event.cwd;
   const repos = getCsvFlag(event.flags, 'repos') ?? [];
   if (repos.length === 0) {
-    return createGovFailure('Missing Required Flag', 'audit-ticket-drift requires --repos <owner/repo,...>.', HTTP_STATUS.BAD_REQUEST);
+    return createGovFailure(CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG, 'audit-ticket-drift requires --repos <owner/repo,...>.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const loaded = await event.services.loadGovernanceConfig(
     rootDir,
-    getOptionalFlag(event.flags, 'config'),
+    getOptionalFlag(event.flags, GOV_CLI_FLAG.CONFIG),
   );
   const lookbackDays =
     getOptionalNumberFlag(event.flags, 'lookback-days') ??
@@ -56,17 +58,17 @@ export const handleAuditTicketDrift = async (
 export const handleAuditRepoHygiene = async (
   event: GovernanceCliEvent,
 ): Promise<GovernanceCliResponse> => {
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const rootDir = getOptionalFlag(event.flags, GOV_CLI_FLAG.ROOT) ?? event.cwd;
   const repos = getCsvFlag(event.flags, 'repos') ?? [];
   if (repos.length === 0) {
-    return createGovFailure('Missing Required Flag', 'audit-repo-hygiene requires --repos <owner/repo,...>.', HTTP_STATUS.BAD_REQUEST);
+    return createGovFailure(CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG, 'audit-repo-hygiene requires --repos <owner/repo,...>.', HTTP_STATUS.BAD_REQUEST);
   }
 
-  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
-  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? loaded.config.ticketSync.apiBaseUrl;
-  const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
-  const appPrivateKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
-  const explicitToken = getOptionalFlag(event.flags, 'token');
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, GOV_CLI_FLAG.CONFIG));
+  const apiBaseUrl = getOptionalFlag(event.flags, GOV_CLI_FLAG.API_BASE_URL) ?? loaded.config.ticketSync.apiBaseUrl;
+  const appId = getOptionalFlag(event.flags, GOV_CLI_FLAG.APP_ID) ?? event.services.resolveEnv(GOV_ENV_VAR.APP_ID);
+  const appPrivateKey = event.services.resolveEnv(GOV_ENV_VAR.APP_PRIVATE_KEY);
+  const explicitToken = getOptionalFlag(event.flags, GOV_CLI_FLAG.TOKEN);
 
   const getToken =
     !explicitToken && appId && appPrivateKey

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
 import type { GovernanceCliResponse } from '#cli/core/types.ts';
 import { captureRepoMetrics } from './repoMetricsCapture.ts';
@@ -64,7 +65,7 @@ export const executeMetricsCli = async (
     const md = formatCaptureReportMarkdown(report);
     if (parsed.jsonOut) writeOutFile(cwd, parsed.jsonOut, `${JSON.stringify(report, null, 2)}\n`);
     if (parsed.mdOut) writeOutFile(cwd, parsed.mdOut, `${md}\n`);
-    return createGovSuccess('Repository metrics capture complete', report, 200, parsed.jsonStdout ? undefined : md);
+    return createGovSuccess('Repository metrics capture complete', report, HTTP_STATUS.OK, parsed.jsonStdout ? undefined : md);
   }
 
   if (parsed.subcommand === 'diff') {
@@ -76,7 +77,7 @@ export const executeMetricsCli = async (
       const md = formatDiffReportMarkdown(report);
       if (parsed.jsonOut) writeOutFile(cwd, parsed.jsonOut, `${JSON.stringify(report, null, 2)}\n`);
       if (parsed.mdOut) writeOutFile(cwd, parsed.mdOut, `${md}\n`);
-      return createGovSuccess('Repository metrics diff complete', report, 200, parsed.jsonStdout ? undefined : md);
+      return createGovSuccess('Repository metrics diff complete', report, HTTP_STATUS.OK, parsed.jsonStdout ? undefined : md);
     } catch (err) {
       return usageError(err instanceof Error ? err.message : String(err));
     }

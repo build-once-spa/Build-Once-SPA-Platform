@@ -1,3 +1,4 @@
+import { GITHUB_ISSUE_STATE } from '../audit/trackerIssueStateEnums.ts';
 import { resolveBoardSyncPolicy } from '../board/boardSyncPolicy.ts';
 import { resolveProjectBoardTokens } from '../board/deliveryParityScan.ts';
 import { reconcileProjectV2BoardsById } from '../board/projectBoardDirectSync.ts';
@@ -81,7 +82,7 @@ export const applyDeliveryTransitionToGithub = async (
     const plan = computeDeliveryTransition({
       ...(currentState === undefined ? {} : { currentState }),
       event: options.event,
-      issueWasClosed: issueState === 'closed',
+      issueWasClosed: issueState === GITHUB_ISSUE_STATE.CLOSED,
       ...(options.commitSha === undefined ? {} : { commitSha: options.commitSha }),
       ...(options.runUrl === undefined ? {} : { runUrl: options.runUrl }),
       ...(options.liveUrl === undefined ? {} : { liveUrl: options.liveUrl }),

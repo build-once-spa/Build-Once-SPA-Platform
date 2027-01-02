@@ -1,4 +1,5 @@
-const USER_AGENT = 'build-once-spa-governance';
+import { USER_AGENT } from '#tracker/httpDefaults.ts';
+
 const JOB_ID_PATTERNS: readonly RegExp[] = [/\/actions\/runs\/\d+\/job\/(\d+)/, /\/jobs\/(\d+)/];
 
 /** Extracts a GitHub Actions job ID from a check-run `detailsUrl` when present. */

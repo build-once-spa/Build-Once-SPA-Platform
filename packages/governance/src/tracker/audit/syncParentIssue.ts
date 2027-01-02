@@ -2,7 +2,7 @@ import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.
 import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
 import type { IssueRef, IssueTrackerAdapter, ParentSyncResult } from '../types/tracker.ts';
-import { TRACKER_ISSUE_STATE } from './trackerIssueStateEnums.ts';
+import { GITHUB_ISSUE_STATE, TRACKER_ISSUE_STATE } from './trackerIssueStateEnums.ts';
 import {
   applyGitHubParentDeliveryMutation,
   computeParentDeliveryRollup,
@@ -48,8 +48,8 @@ export const syncParentIssue = async (
   const closedCount = decision.completedCount;
   const totalCount = decision.totalCount;
 
-  const shouldClose = decision.issueState === 'closed' && policy.autoCloseParent && parent.state !== TRACKER_ISSUE_STATE.CLOSED;
-  const shouldReopen = decision.issueState === 'open' && policy.autoCloseParent && parent.state === TRACKER_ISSUE_STATE.CLOSED;
+  const shouldClose = decision.issueState === GITHUB_ISSUE_STATE.CLOSED && policy.autoCloseParent && parent.state !== TRACKER_ISSUE_STATE.CLOSED;
+  const shouldReopen = decision.issueState === GITHUB_ISSUE_STATE.OPEN && policy.autoCloseParent && parent.state === TRACKER_ISSUE_STATE.CLOSED;
   const parentRefLabel = formatRef(parent.ref);
 
   let updatedComment = false;
@@ -61,10 +61,10 @@ export const syncParentIssue = async (
 
   let closedParent = false;
   if (shouldClose && !dryRun) {
-    await adapter.updateIssueState(parent.ref, 'closed');
+    await adapter.updateIssueState(parent.ref, GITHUB_ISSUE_STATE.CLOSED);
     closedParent = true;
   } else if (shouldReopen && !dryRun) {
-    await adapter.updateIssueState(parent.ref, 'open');
+    await adapter.updateIssueState(parent.ref, GITHUB_ISSUE_STATE.OPEN);
   }
 
   let syncedProjects: number | undefined;

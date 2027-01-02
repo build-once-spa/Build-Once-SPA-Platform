@@ -1,6 +1,7 @@
 import { DEFAULT_TICKET_SYNC_POLICY } from '#config/defaults/governanceDefaults.ts';
 import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import { computeParentDeliveryRollup, rollupDeliveryStateToEvent } from '../audit/parentRollup.ts';
+import { GITHUB_ISSUE_STATE } from '../audit/trackerIssueStateEnums.ts';
 import type { DeliveryEvent } from '../types/delivery.ts';
 import type {
   TaskTrackerAdapter,
@@ -84,7 +85,7 @@ export const syncParentWorkItem = async (
   );
   const closedCount = decision.completedCount;
   const totalCount = decision.totalCount;
-  const allClosed = decision.issueState === 'closed';
+  const allClosed = decision.issueState === GITHUB_ISSUE_STATE.CLOSED;
   const parentRefLabel = formatWorkItemRef(parent.ref);
 
   let updatedComment = false;
@@ -98,12 +99,12 @@ export const syncParentWorkItem = async (
   let syncedProjects: number | undefined;
   if (!dryRun && decision.deliveryState) {
     const shouldTransition =
-      (decision.issueState === 'closed' && policy.autoCloseParent && parent.state !== 'CLOSED') ||
+      (decision.issueState === GITHUB_ISSUE_STATE.CLOSED && policy.autoCloseParent && parent.state !== 'CLOSED') ||
       parent.deliveryState !== decision.deliveryState;
     if (shouldTransition) {
       const event = rollupDeliveryStateToEvent(decision.deliveryState);
       await adapter.transitionDeliveryState(parent.ref, event, { commitSha: 'sub-items-rollup' });
-      if (decision.issueState === 'closed') closedParent = true;
+      if (decision.issueState === GITHUB_ISSUE_STATE.CLOSED) closedParent = true;
     }
     if (adapter.capabilities.boardSync) {
       syncedProjects = await adapter.syncBoardFields(parent.ref, decision.deliveryState);

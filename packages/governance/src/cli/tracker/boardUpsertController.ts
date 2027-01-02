@@ -7,10 +7,12 @@ import {
   type BoardUpsertReport,
   type IssueStateFilter,
 } from '#tracker/index.ts';
+import { GOV_ENV_VAR } from '#config/defaults/envDefaults.ts';
 import { CLI_DEFAULTS } from '../core/cliDefaults.ts';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
+import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
-import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import { CLI_ERROR_TYPE, createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
 const parseStates = (rawStates: readonly string[] | undefined): readonly IssueStateFilter[] | null => {
@@ -46,15 +48,15 @@ export const handleBoardUpsert = async (event: GovernanceCliEvent): Promise<Gove
   const blocked = checkGovernanceKillSwitch(event, 'board-upsert');
   if (blocked) return blocked;
 
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
-  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+  const rootDir = getOptionalFlag(event.flags, GOV_CLI_FLAG.ROOT) ?? event.cwd;
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, GOV_CLI_FLAG.CONFIG));
   const cfg = loaded.config.ticketSync;
   const boardPolicy = resolveBoardSyncPolicy(cfg.projectBoard);
 
   const envProjectIds = (event.services.resolveEnv('GOV_PROJECT_IDS') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const projectIds = getCsvFlag(event.flags, 'project-ids') ?? (envProjectIds.length > 0 ? envProjectIds : boardPolicy.projectIds);
   if (projectIds.length === 0) {
-    return createGovFailure('Missing Required Flag', 'board-upsert requires --project-ids <PVT_...>, GOV_PROJECT_IDS, or ticketSync.projectBoard.projectIds.', HTTP_STATUS.BAD_REQUEST);
+    return createGovFailure(CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG, 'board-upsert requires --project-ids <PVT_...>, GOV_PROJECT_IDS, or ticketSync.projectBoard.projectIds.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const states = parseStates(getCsvFlag(event.flags, 'states'));
@@ -67,10 +69,10 @@ export const handleBoardUpsert = async (event: GovernanceCliEvent): Promise<Gove
   const explicitOwners = getCsvFlag(event.flags, 'owners') ?? (envOwners.length > 0 ? envOwners : undefined);
   const owners = explicitOwners ?? (repos && repos.length > 0 ? undefined : (boardPolicy.ownerLogins.length > 0 ? boardPolicy.ownerLogins : DEFAULT_BOARD_UPSERT_OWNERS));
 
-  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? cfg.apiBaseUrl;
-  const explicitToken = getOptionalFlag(event.flags, 'token');
-  const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
-  const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+  const apiBaseUrl = getOptionalFlag(event.flags, GOV_CLI_FLAG.API_BASE_URL) ?? cfg.apiBaseUrl;
+  const explicitToken = getOptionalFlag(event.flags, GOV_CLI_FLAG.TOKEN);
+  const appId = getOptionalFlag(event.flags, GOV_CLI_FLAG.APP_ID) ?? event.services.resolveEnv(GOV_ENV_VAR.APP_ID);
+  const appKey = event.services.resolveEnv(GOV_ENV_VAR.APP_PRIVATE_KEY);
 
   const getToken = !explicitToken && appId && appKey
     ? createGitHubAppTokenProvider({

@@ -1,4 +1,5 @@
 import type { ProjectBoardSyncConfig } from '#config/types/ticketSync.ts';
+import { GITHUB_ISSUE_STATE } from '../audit/trackerIssueStateEnums.ts';
 import { DELIVERY_STATES } from '../delivery/deliveryConstants.ts';
 import type { DeliveryState } from '../types/delivery.ts';
 import type { BoardParityMode, DeliveryParityPlan, ResolvedBoardSyncPolicy } from '../types/policy.ts';
@@ -45,7 +46,7 @@ export const planDeliveryParity = (
 ): DeliveryParityPlan => {
   const labels = new Set(input.labels);
   const deliveryLabels = DELIVERY_STATES.filter((state) => labels.has(state));
-  const issueState = input.state.toUpperCase() === 'CLOSED' ? 'closed' : 'open';
+  const issueState = input.state.toUpperCase() === 'CLOSED' ? GITHUB_ISSUE_STATE.CLOSED : GITHUB_ISSUE_STATE.OPEN;
 
   if (deliveryLabels.length > 1) {
     return {
@@ -59,7 +60,7 @@ export const planDeliveryParity = (
 
   const current = deliveryLabels[0];
   if (current) {
-    if (issueState === 'closed' && current !== 'delivery:live-verified' && input.closedByMergedPr === true) {
+    if (issueState === GITHUB_ISSUE_STATE.CLOSED && current !== 'delivery:live-verified' && input.closedByMergedPr === true) {
       const liveState: DeliveryState = 'delivery:live-verified';
       return {
         deliveryLabels,
@@ -67,13 +68,13 @@ export const planDeliveryParity = (
         canonicalState: liveState,
         labelToAdd: liveState,
         labelsToRemove: [current],
-        targetIssueState: 'closed',
+        targetIssueState: GITHUB_ISSUE_STATE.CLOSED,
         issueStateDrift: false,
         targetColumn: policy.statusMapping[liveState],
       };
     }
 
-    const targetIssueState = current === 'delivery:live-verified' ? 'closed' : 'open';
+    const targetIssueState = current === 'delivery:live-verified' ? GITHUB_ISSUE_STATE.CLOSED : GITHUB_ISSUE_STATE.OPEN;
     return {
       deliveryLabels,
       ambiguous: false,
@@ -85,7 +86,7 @@ export const planDeliveryParity = (
     };
   }
 
-  if (issueState === 'closed') {
+  if (issueState === GITHUB_ISSUE_STATE.CLOSED) {
     const liveState: DeliveryState = 'delivery:live-verified';
     return {
       deliveryLabels,
@@ -93,7 +94,7 @@ export const planDeliveryParity = (
       canonicalState: liveState,
       ...(policy.normalizeLegacyClosedIssues ? { labelToAdd: liveState } : {}),
       labelsToRemove: [],
-      targetIssueState: 'closed',
+      targetIssueState: GITHUB_ISSUE_STATE.CLOSED,
       issueStateDrift: false,
       targetColumn: policy.statusMapping[liveState],
     };

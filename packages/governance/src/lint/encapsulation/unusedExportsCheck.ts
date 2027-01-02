@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 import type { ResolvedLintUnusedSymbolsConfig } from '#config/types/encapsulationPolicy.ts';
+import { BARREL_INDEX_FILE } from '#lint/lintPathUtils.ts';
 import { ENCAPSULATION_MODES, ENCAPSULATION_RULE_IDS } from './constants.ts';
 import { resolveTargetTsFiles } from './newFilesResolver.ts';
 import { buildWorkspacePackageMap, collectPackageEntrypoints } from './specifierResolver.ts';
@@ -16,7 +17,7 @@ export { collectDeclaredExports, type DeclaredExportSymbol };
 const shouldSkipExportTarget = (relPath: string, absPath: string, entrypoints: ReadonlySet<string>, policy: ResolvedLintUnusedSymbolsConfig): boolean => {
   const base = path.basename(relPath);
   if (relPath.endsWith('.d.ts') || relPath.includes('__tests__') || relPath.startsWith('tests/') || relPath.includes('.test.')) return true;
-  if (policy.excludeBarrels && (base === 'index.ts' || base === 'index.mts')) return true;
+  if (policy.excludeBarrels && (base === BARREL_INDEX_FILE || base === 'index.mts')) return true;
 
   if (base === 'main.ts' || base === 'cli.ts' || relPath.endsWith('.config.ts')) return true;
   if (policy.excludeEntrypoints && entrypoints.has(absPath)) return true;

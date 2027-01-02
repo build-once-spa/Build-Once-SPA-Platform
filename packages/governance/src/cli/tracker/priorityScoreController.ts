@@ -1,4 +1,6 @@
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
+import { GOV_ENV_VAR } from '#config/defaults/envDefaults.ts';
 import {
   createGitHubAppTokenProvider,
   formatPriorityScoreMarkdown,
@@ -9,8 +11,9 @@ import {
 import type { ResolvedBoardSyncPolicy } from '#tracker/index.ts';
 import { CLI_DEFAULTS } from '../core/cliDefaults.ts';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
+import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
-import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import { CLI_ERROR_TYPE, createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
 const resolveProjectIds = (event: GovernanceCliEvent, policy: ResolvedBoardSyncPolicy): readonly string[] => {
@@ -35,8 +38,8 @@ export const handleReconcilePriorityScore = async (event: GovernanceCliEvent): P
   const blocked = checkGovernanceKillSwitch(event, 'reconcile-priority-score');
   if (blocked) return blocked;
 
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
-  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+  const rootDir = getOptionalFlag(event.flags, GOV_CLI_FLAG.ROOT) ?? event.cwd;
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, GOV_CLI_FLAG.CONFIG));
   const cfg = loaded.config.ticketSync;
   const baseBoardPolicy = resolveBoardSyncPolicy(cfg.projectBoard);
   const policy = resolvePriorityScorePolicy(cfg.priorityScore);
@@ -44,19 +47,19 @@ export const handleReconcilePriorityScore = async (event: GovernanceCliEvent): P
 
   if (projectIds.length === 0) {
     return createGovFailure(
-      'Missing Required Flag',
+      CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG,
       'reconcile-priority-score requires --project-ids <PVT_...>, GOV_PROJECT_IDS, or ticketSync.projectBoard.projectIds/projectId.',
       HTTP_STATUS.BAD_REQUEST,
     );
   }
-  if (policy.mode === 'off') {
-    return createGovSuccess('Priority Score reconciliation disabled (mode=off)', { mode: 'off' });
+  if (policy.mode === INVARIANT_RATCHET_MODE.OFF) {
+    return createGovSuccess('Priority Score reconciliation disabled (mode=off)', { mode: INVARIANT_RATCHET_MODE.OFF });
   }
 
-  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? cfg.apiBaseUrl;
-  const explicitToken = getOptionalFlag(event.flags, 'token');
-  const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
-  const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+  const apiBaseUrl = getOptionalFlag(event.flags, GOV_CLI_FLAG.API_BASE_URL) ?? cfg.apiBaseUrl;
+  const explicitToken = getOptionalFlag(event.flags, GOV_CLI_FLAG.TOKEN);
+  const appId = getOptionalFlag(event.flags, GOV_CLI_FLAG.APP_ID) ?? event.services.resolveEnv(GOV_ENV_VAR.APP_ID);
+  const appKey = event.services.resolveEnv(GOV_ENV_VAR.APP_PRIVATE_KEY);
 
   const getToken = !explicitToken && appId && appKey
     ? createGitHubAppTokenProvider({

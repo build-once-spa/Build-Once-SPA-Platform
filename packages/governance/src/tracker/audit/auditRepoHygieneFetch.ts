@@ -1,3 +1,4 @@
+import { USER_AGENT } from '../httpDefaults.ts';
 import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 
 /** Per-repository hygiene compliance record returned by `auditRepoHygiene` (`PM-004`, `RFC-001 §10.4`). */
@@ -84,7 +85,7 @@ const auditAboutMetadata = (
 
 const resolveHeaders = async (repo: string, options: AuditRepoHygieneOptions): Promise<Record<string, string>> => {
   const token = options.getToken ? await options.getToken(repo) : options.token;
-  const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': 'build-once-spa-governance' };
+  const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': USER_AGENT };
   if (token?.trim()) headers['Authorization'] = `Bearer ${token.trim()}`;
   return headers;
 };

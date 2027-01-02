@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_LINT_CONFIG } from '../config/defaults/lintDefaults.ts';
-import { findSourceDirectories, isTestFileName } from '../lint/lintPathUtils.ts';
+import {
+  BARREL_INDEX_FILE,
+  findSourceDirectories,
+  isTestFileName,
+  TS_SOURCE_EXT,
+} from '../lint/lintPathUtils.ts';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
 
 /** Input options for auditing `coverage.includes` completeness against active source directories. */
@@ -24,7 +29,7 @@ export interface CoverageScopeAuditResult {
   readonly violations: readonly string[];
 }
 
-const NON_BEHAVIORAL_BASENAMES: ReadonlySet<string> = new Set(['index.ts', 'types.ts']);
+const NON_BEHAVIORAL_BASENAMES: ReadonlySet<string> = new Set([BARREL_INDEX_FILE, 'types.ts']);
 const NON_BEHAVIORAL_DIR_SEGMENTS: ReadonlySet<string> = new Set(['tests', '__tests__', 'types']);
 
 const normalizeGlob = (glob: string): string => {
@@ -60,7 +65,7 @@ const collectBehavioralDirFiles = (dir: string, relDir: string): string[] => {
     .filter(
       (entry) =>
         entry.isFile() &&
-        entry.name.endsWith('.ts') &&
+        entry.name.endsWith(TS_SOURCE_EXT) &&
         !entry.name.endsWith('.d.ts') &&
         !isTestFileName(entry.name) &&
         !NON_BEHAVIORAL_BASENAMES.has(entry.name),

@@ -9,6 +9,7 @@ import {
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '#cli/core/types.ts';
 import { CI_COMPLETENESS_CLI_FLAG } from '#config/defaults/ciCompletenessCliDefaults.ts';
+import { USER_AGENT } from '#tracker/httpDefaults.ts';
 import { CHECK_RUN_STATUS, isCheckRunConclusion, isCheckRunStatus } from '#pr/ciCompleteness/checkRunEnums.ts';
 import { CI_COMPLETENESS_STATE } from '#pr/ciCompleteness/enums.ts';
 import { evaluateCiCompleteness } from '#pr/ciCompleteness/evaluateCiCompleteness.ts';
@@ -62,7 +63,7 @@ const fetchGithubJson = async (
   url: string,
   token: string | undefined,
 ): Promise<{ readonly status: number; readonly json: unknown }> => {
-  const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': 'build-once-spa-governance' };
+  const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': USER_AGENT };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const res = await fetchImpl(url, { method: 'GET', headers, signal: AbortSignal.timeout(15_000) });

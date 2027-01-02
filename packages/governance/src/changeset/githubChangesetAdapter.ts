@@ -1,4 +1,4 @@
-import { HTTP_DEFAULTS } from '../tracker/httpDefaults.ts';
+import { HTTP_DEFAULTS, USER_AGENT } from '../tracker/httpDefaults.ts';
 import { PROVIDER_DEFAULTS } from '../tracker/providerDefaults.ts';
 import type { TrackerFetchLike } from '../tracker/types/tracker.ts';
 import { parseGitHubFiles, parseGitHubPr } from './githubChangesetParser.ts';
@@ -57,7 +57,7 @@ export const createGitHubChangesetAdapter = (
       const token = options.getToken ? await options.getToken(ref.owner) : options.token;
       const headers: Record<string, string> = {
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'build-once-spa-governance',
+        'User-Agent': USER_AGENT,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       };
 
