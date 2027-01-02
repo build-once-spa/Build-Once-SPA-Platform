@@ -4,20 +4,29 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
   computePairedMetricSummary,
+  summarizeAbStudyTrials,
+} from '@build-once-spa/agentic/benchmark/abTrialStats';
+import {
   freezeAbControlPack,
   runAbWorktreeStudy,
-  summarizeAbStudyTrials,
-} from '../../index.ts';
+} from '@build-once-spa/agentic/benchmark/abWorktreeRunner';
 
 describe('benchmark public exports', () => {
-  it('re-exports A/B study helpers from package root index', () => {
+  it('re-exports A/B study helpers from ./benchmark/* subpaths and root', async () => {
     assert.equal(typeof freezeAbControlPack, 'function');
     assert.equal(typeof runAbWorktreeStudy, 'function');
     assert.equal(typeof computePairedMetricSummary, 'function');
     assert.equal(typeof summarizeAbStudyTrials, 'function');
+
+    const rootPkgName = '@build-once-spa/agentic';
+    const rootMod = (await import(rootPkgName)) as Record<string, unknown>;
+    assert.equal(rootMod['freezeAbControlPack'], freezeAbControlPack);
+    assert.equal(rootMod['runAbWorktreeStudy'], runAbWorktreeStudy);
+    assert.equal(rootMod['computePairedMetricSummary'], computePairedMetricSummary);
+    assert.equal(rootMod['summarizeAbStudyTrials'], summarizeAbStudyTrials);
   });
 
-  it('resolves ./benchmark/* subpath exports from package.json', async () => {
+  it('declares ./benchmark/* subpath exports in package.json', () => {
     const pkgJsonPath = path.resolve(import.meta.dirname, '../../../package.json');
     const pkgJson = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8')) as {
       exports: Record<string, Record<string, string>>;
@@ -30,12 +39,5 @@ describe('benchmark public exports', () => {
     ]) {
       assert.ok(pkgJson.exports[subpath], `Missing ${subpath} in package.json exports`);
     }
-
-    const runnerMod = await import('@build-once-spa/agentic/benchmark/abWorktreeRunner');
-    const statsMod = await import('@build-once-spa/agentic/benchmark/abTrialStats');
-    assert.equal(runnerMod.freezeAbControlPack, freezeAbControlPack);
-    assert.equal(runnerMod.runAbWorktreeStudy, runAbWorktreeStudy);
-    assert.equal(statsMod.computePairedMetricSummary, computePairedMetricSummary);
-    assert.equal(statsMod.summarizeAbStudyTrials, summarizeAbStudyTrials);
   });
 });
