@@ -11,11 +11,15 @@ import type {
 } from '../types/verification.ts';
 import {
   DEFAULT_VERIFICATION_LEDGER_MARKER,
+  VERIFICATION_FLOOR,
   VERIFICATION_FLOORS,
   VERIFICATION_STAGES,
   VERIFICATION_STATUS,
+  VERIFICATION_TIER,
   VERIFICATION_TIERS,
   VERIFICATION_TIER_RANK,
+  isVerificationFloor,
+  isVerificationTier,
 } from './deliveryConstants.ts';
 import {
   formatVerificationBoardOption,
@@ -25,11 +29,15 @@ import {
 
 export {
   DEFAULT_VERIFICATION_LEDGER_MARKER,
+  VERIFICATION_FLOOR,
   VERIFICATION_FLOORS,
   VERIFICATION_STAGES,
+  VERIFICATION_TIER,
   VERIFICATION_TIERS,
   VERIFICATION_TIER_RANK,
   formatVerificationBoardOption,
+  isVerificationFloor,
+  isVerificationTier,
   parseVerificationLedgerComment,
   serializeVerificationLedgerComment,
 };
@@ -45,16 +53,6 @@ export type {
   VerificationTier,
 };
 
-/** Type guard for valid `VerificationTier` strings. */
-export const isVerificationTier = (value: string): value is VerificationTier => {
-  return VERIFICATION_TIERS.some((t) => t === value);
-};
-
-/** Type guard for valid `VerificationFloor` strings. */
-export const isVerificationFloor = (value: string): value is VerificationFloor => {
-  return VERIFICATION_FLOORS.some((f) => f === value);
-};
-
 /** Type guard for valid `VerificationStage` strings. */
 export const isVerificationStage = (value: string): value is VerificationStage => {
   return VERIFICATION_STAGES.some((s) => s === value);
@@ -62,9 +60,9 @@ export const isVerificationStage = (value: string): value is VerificationStage =
 
 /** Returns the ordered required verification tiers for a configured floor policy. */
 export const requiredTiersForFloor = (floor: VerificationFloor): readonly VerificationTier[] => {
-  if (floor === 'agentic') return ['agentic'];
-  if (floor === 'dev') return ['agentic', 'dev'];
-  return ['agentic', 'dev', 'qa'];
+  if (floor === VERIFICATION_FLOOR.AGENTIC) return [VERIFICATION_TIER.AGENTIC];
+  if (floor === VERIFICATION_FLOOR.DEV) return [VERIFICATION_TIER.AGENTIC, VERIFICATION_TIER.DEV];
+  return [VERIFICATION_TIER.AGENTIC, VERIFICATION_TIER.DEV, VERIFICATION_TIER.QA];
 };
 
 /** Idempotently upserts a verification record keyed by `(commitSha, stage, tier)`. */

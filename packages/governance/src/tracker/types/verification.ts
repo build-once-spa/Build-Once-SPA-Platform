@@ -1,8 +1,10 @@
+import type { VERIFICATION_FLOOR, VERIFICATION_TIER } from '../delivery/deliveryConstants.ts';
+
 /** Union of supported verification tiers ranked by fidelity trust (`qa > dev > agentic`). */
-export type VerificationTier = 'agentic' | 'dev' | 'qa';
+export type VerificationTier = (typeof VERIFICATION_TIER)[keyof typeof VERIFICATION_TIER];
 
 /** Configurable minimum verification floor (`'agentic'` default; `'all'`/`'qa'` gold standard). */
-export type VerificationFloor = 'agentic' | 'dev' | 'qa' | 'all';
+export type VerificationFloor = (typeof VERIFICATION_FLOOR)[keyof typeof VERIFICATION_FLOOR];
 
 /** Lifecycle verification stage (`pre-prod` promotion gate vs `post-prod` completion gate). */
 export type VerificationStage = 'pre-prod' | 'post-prod';

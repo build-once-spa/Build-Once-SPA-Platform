@@ -1,4 +1,6 @@
-type AntiGolfMode = 'warn' | 'error' | 'off';
+import type { InvariantRatchetMode } from '@build-once-spa/contracts/governance';
+
+type AntiGolfMode = InvariantRatchetMode;
 
 /** Configuration for the deterministic anti-golfing AST check (`lint.readability.antiGolf`). */
 export interface AntiGolfConfig {

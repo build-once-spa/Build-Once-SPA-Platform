@@ -1,7 +1,8 @@
+import type { InvariantRatchetMode } from '@build-once-spa/contracts/governance';
 import type * as TsModule from 'typescript';
 
 /** Enforcement mode for `lint.closedWorldEnums` AST checks. */
-export type ClosedWorldEnumsMode = 'off' | 'warn' | 'error';
+export type ClosedWorldEnumsMode = InvariantRatchetMode;
 
 /** Configuration for `lint.closedWorldEnums` static enforcement. */
 export interface LintClosedWorldEnumsConfig {

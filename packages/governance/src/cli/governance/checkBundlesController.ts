@@ -1,3 +1,4 @@
+import { INVARIANT_RATCHET_MODE, isInvariantRatchetMode } from '@build-once-spa/contracts/governance';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { evaluateBundleGate } from '#validators/bundleGate.ts';
 import type { BundleGateMode, BundleGateReport } from '#validators/types.ts';
@@ -7,8 +8,8 @@ import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts
 
 const parseMode = (raw: string | undefined): { readonly mode?: BundleGateMode; readonly error?: string } => {
   if (raw === undefined) return {};
-  if (raw === 'off' || raw === 'warn' || raw === 'error') return { mode: raw };
-  return { error: '--mode must be one of: off, warn, error.' };
+  if (isInvariantRatchetMode(raw)) return { mode: raw };
+  return { error: `--mode must be one of: ${Object.values(INVARIANT_RATCHET_MODE).join(', ')}.` };
 };
 
 const parseBudgetKb = (raw: string | undefined): number | string | undefined => {

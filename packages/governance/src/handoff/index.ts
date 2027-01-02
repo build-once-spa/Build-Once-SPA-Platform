@@ -1,5 +1,7 @@
 export {
+  HANDOFF_ARTIFACT_REQUIREMENT,
   HANDOFF_ARTIFACT_TEMPLATE,
+  isHandoffArtifactRequirement,
   validateHandoffArtifacts,
 } from './artifactGate.ts';
 export { checkHandoffFreshness } from './handoffFreshness.ts';

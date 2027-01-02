@@ -1,4 +1,4 @@
-import { RULE_MODE, RULE_SEVERITY } from '#config/ruleModeEnums.ts';
+import { RULE_SEVERITY } from '#config/ruleModeEnums.ts';
 import { resolveRequiredProjectMemberships } from './projectMapping.ts';
 import { evaluateTaskSoftCap } from './taskSoftCap.ts';
 import {
@@ -6,6 +6,7 @@ import {
   checkTicketBodySections,
   checkTicketLabels,
 } from './ticketCreationChecks.ts';
+import { TICKET_CREATION_FLOOR } from './ticketCreationFloor.ts';
 import type {
   TicketCreationFinding,
   TicketCreationFloor,
@@ -27,10 +28,10 @@ export const validateTicketCreation = (
   input: TicketCreationInput,
   policy: TicketCreationPolicy = {},
 ): TicketCreationValidationReport => {
-  const floor: TicketCreationFloor = policy.floor ?? 'all';
+  const floor: TicketCreationFloor = policy.floor ?? TICKET_CREATION_FLOOR.ALL;
   const findings: TicketCreationFinding[] = [];
 
-  if (floor === RULE_MODE.OFF) {
+  if (floor === TICKET_CREATION_FLOOR.OFF) {
     return {
       ok: true,
       floor,
@@ -59,10 +60,15 @@ export const validateTicketCreation = (
 
   const prefixes = policy.requiredLabelPrefixes ?? DEFAULT_TICKET_LABEL_PREFIXES;
   const labelCats: ReadonlyArray<'type' | 'priority' | 'effort' | 'track'> =
-    floor === 'minimal' ? ['type', 'priority'] : ['type', 'priority', 'effort', 'track'];
+    floor === TICKET_CREATION_FLOOR.MINIMAL ? ['type', 'priority'] : [
+      'type',
+      'priority',
+      'effort',
+      'track',
+    ];
   checkTicketLabels(input.labels, prefixes, labelCats, findings);
 
-  if (floor === 'minimal') {
+  if (floor === TICKET_CREATION_FLOOR.MINIMAL) {
     if (!input.body.trim()) findings.push({
       code: 'EMPTY_TICKET_BODY',
       severity: RULE_SEVERITY.ERROR,
@@ -106,7 +112,7 @@ export const validateTicketCreation = (
     });
   }
 
-  const computedPriorityScore = floor === 'all'
+  const computedPriorityScore = floor === TICKET_CREATION_FLOOR.ALL
     ? checkTicketBoardFields(input.boardFields, policy.expectedStatus ?? 'Backlog', policy.decimals ?? 2, findings)
     : undefined;
   findings.push(...evaluateTaskSoftCap(input, policy.softCap));
