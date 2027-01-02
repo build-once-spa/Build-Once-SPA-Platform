@@ -14,8 +14,11 @@ const defaultRunner: SkillCommandRunner = (cmd, args, cwd) => {
   try { return { status: 0, stdout: execFileSync(cmd, [...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), stderr: '' }; }
   catch (err: unknown) { return { status: 1, stdout: '', stderr: err instanceof Error ? err.message : String(err) }; }
 };
+const isIgnoredSkillEntry = (name: string): boolean => name === '__pycache__' || name === '.DS_Store' || name.endsWith('.pyc');
+const isIgnoredSkillPath = (filePath: string): boolean =>
+  filePath.split(path.sep).some((segment) => segment === '__pycache__' || segment === '.DS_Store') || path.basename(filePath).endsWith('.pyc');
 const collectRelFiles = (dir: string, rel = ''): string[] => existsSync(dir)
-  ? readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap((e) => (e.name === '__pycache__' || e.name === '.DS_Store') ? [] : e.isDirectory() ? collectRelFiles(path.join(dir, e.name), rel ? path.join(rel, e.name) : e.name) : e.isFile() ? [rel ? path.join(rel, e.name) : e.name] : []) : [];
+  ? readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap((e) => isIgnoredSkillEntry(e.name) ? [] : e.isDirectory() ? collectRelFiles(path.join(dir, e.name), rel ? path.join(rel, e.name) : e.name) : e.isFile() ? [rel ? path.join(rel, e.name) : e.name] : []) : [];
 const dirsEqual = (src: string, dest: string): boolean => {
   if (!existsSync(dest) || lstatSync(dest).isSymbolicLink()) return false;
   const [a, b] = [collectRelFiles(src), collectRelFiles(dest)];
@@ -53,7 +56,7 @@ const exposeOneTarget = (target: { readonly harness: string; readonly targetDir:
     const dest = path.join(targetDir, skill.name);
     if (mode === 'symlink' ? symlinkMatches(dest, skill.dir) : dirsEqual(skill.dir, dest)) { upToDate.push(skill.name); continue; }
     if (check) { drifted.push(skill.name); continue; }
-    if (!dryRun) { mkdirSync(targetDir, { recursive: true }); rmSync(dest, { recursive: true, force: true }); if (mode === 'symlink') symlinkSync(skill.dir, dest, 'dir'); else cpSync(skill.dir, dest, { recursive: true }); }
+    if (!dryRun) { mkdirSync(targetDir, { recursive: true }); rmSync(dest, { recursive: true, force: true }); if (mode === 'symlink') symlinkSync(skill.dir, dest, 'dir'); else cpSync(skill.dir, dest, { recursive: true, filter: (src) => !isIgnoredSkillPath(src) }); }
     exposed.push(skill.name);
   }
 

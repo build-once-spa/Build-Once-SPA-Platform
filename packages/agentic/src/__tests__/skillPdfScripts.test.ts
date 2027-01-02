@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -22,13 +23,14 @@ test('bundled markdown-to-pdf-docs Python scripts exist, compile cleanly, and co
       /\/Users\/|\/home\/|Brads Playground|bradley|awodu|shared-browser|best-media|build-once-spa-platform/i,
     );
 
+    const pycacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-pdf-pycompile-'));
     try {
       execFileSync('python3', ['-B', '-m', 'py_compile', full], {
         encoding: 'utf8',
-        env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
+        env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONPYCACHEPREFIX: pycacheDir },
       });
     } finally {
-      fs.rmSync(path.join(path.dirname(full), '__pycache__'), { recursive: true, force: true });
+      fs.rmSync(pycacheDir, { recursive: true, force: true });
     }
   }
 });
