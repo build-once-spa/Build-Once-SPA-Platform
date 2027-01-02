@@ -1,5 +1,14 @@
 # @build-once-spa/deploy-cli
 
+## 0.7.20
+
+### Patch Changes
+
+- Updated dependencies [1ec20af]
+  - @build-once-spa/contracts@0.9.0
+  - @build-once-spa/governance@0.57.2
+  - @build-once-spa/k8s-paas@0.3.4
+
 ## 0.7.19
 
 ### Patch Changes

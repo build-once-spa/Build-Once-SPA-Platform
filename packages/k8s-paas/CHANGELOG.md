@@ -1,5 +1,12 @@
 # @build-once-spa/k8s-paas
 
+## 0.3.4
+
+### Patch Changes
+
+- Updated dependencies [1ec20af]
+  - @build-once-spa/contracts@0.9.0
+
 ## 0.3.3
 
 ### Patch Changes
