@@ -22,6 +22,7 @@ import type {
 export interface LiveManifestSyncOutcome {
   readonly pin: RfcPin;
   readonly sourceMode: 'local' | 'remote' | 'fallback';
+  readonly manifest: RfcManifest;
   readonly registry: ContextRuleRegistry | null;
   readonly sources: ContextSources;
   readonly diagnostics: readonly ContextFinding[];
@@ -51,9 +52,31 @@ export const compileRuleRegistryFromManifest = (manifest: RfcManifest): ContextR
   return { schemaVersion: '1.0', version: manifest.version, rules };
 };
 
+/** Verifies every active non-deprecated `RFC-*` rule in `manifest` exists in `registry`. */
+export const findMissingManifestRfcRules = (
+  manifest: RfcManifest,
+  registry: ContextRuleRegistry | null,
+  reportPath: string,
+): ContextFinding[] => {
+  const activeIds = manifest.rules
+    .filter((rule) => rule.lifecycle !== 'deprecated' && rule.id.startsWith('RFC-'))
+    .map((rule) => rule.id);
+  if (activeIds.length === 0) return [];
+
+  const registeredIds = new Set((registry?.rules ?? []).map((rule) => rule.id));
+  const missing = activeIds.filter((id) => !registeredIds.has(id));
+  if (missing.length === 0) return [];
+  return [{
+    code: 'rule-manifest-missing',
+    severity: 'error',
+    path: reportPath,
+    message: `Compiled/merged rule registry is missing ${missing.length} active RFC rule(s): ${missing.join(', ')}.`,
+  }];
+};
+
 /**
  * Resolves pinned `rfc.ref` (or explicit `fromManifest`) rules directly for `context sync`.
- * Falls back cleanly to bundled `base-context` when offline (`sourceMode === 'fallback'`).
+ * Fails closed on stale offline fallback unless `allowOfflineFallback: true` is explicitly passed.
  */
 export const resolveLiveManifestForSync = async (input: {
   readonly rootDir: string;
@@ -62,6 +85,7 @@ export const resolveLiveManifestForSync = async (input: {
   readonly sources: ContextSources;
   readonly fromManifest?: string;
   readonly loadManifest?: ManifestLoader;
+  readonly allowOfflineFallback?: boolean;
 }): Promise<LiveManifestSyncOutcome> => {
   const ref = input.settings.rfc.ref ?? input.rfcScoreRef;
   const loader = input.loadManifest ?? loadRfcManifest;
@@ -77,16 +101,16 @@ export const resolveLiveManifestForSync = async (input: {
 
   const diagnostics: ContextFinding[] = [];
   if (loaded.sourceMode === 'fallback') {
-    const fallbackPin = { manifestVersion: ref, rfcs: pinFromManifest(loaded.manifest, ref).rfcs };
+    const fallbackPin = { manifestVersion: loaded.manifest.version, rfcs: pinFromManifest(loaded.manifest, loaded.manifest.version).rfcs };
     if (loaded.manifest.version !== ref) {
       diagnostics.push({
         code: 'pin-stale',
-        severity: 'warning',
+        severity: input.allowOfflineFallback === true ? 'warning' : 'error',
         path: input.settings.sourceDir,
-        message: `Live manifest sync offline fallback: pinned ref "${ref}" differs from bundled fallback "${loaded.manifest.version}".`,
+        message: `Live manifest sync offline fallback: pinned rfcRef "${ref}" fell back to "${loaded.manifest.version}"; refusing silent pin forgery.`,
       });
     }
-    return { pin: fallbackPin, sourceMode: 'fallback', registry: null, sources: input.sources, diagnostics };
+    return { pin: fallbackPin, sourceMode: 'fallback', manifest: loaded.manifest, registry: null, sources: input.sources, diagnostics };
   }
 
   const pin = pinFromManifest(loaded.manifest, ref);
@@ -114,5 +138,5 @@ export const resolveLiveManifestForSync = async (input: {
     extendedRuleRegistries: [overlayEntry, ...existingExtended],
   };
 
-  return { pin, sourceMode: loaded.sourceMode, registry, sources: nextSources, diagnostics };
+  return { pin, sourceMode: loaded.sourceMode, manifest: loaded.manifest, registry, sources: nextSources, diagnostics };
 };
