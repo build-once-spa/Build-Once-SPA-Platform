@@ -1,5 +1,16 @@
 # @build-once-spa/deploy-cli
 
+## 0.7.23
+
+### Patch Changes
+
+- 336576b: Format `packages/deploy-cli` and extract `uxFloorEvalExpression` helper without behavioral changes.
+- Updated dependencies [ddf2eea]
+- Updated dependencies [4d8486b]
+- Updated dependencies [f099f2c]
+  - @build-once-spa/governance@0.58.1
+  - @build-once-spa/k8s-paas@0.3.5
+
 ## 0.7.22
 
 ### Patch Changes

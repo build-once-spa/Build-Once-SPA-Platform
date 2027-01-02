@@ -1,5 +1,11 @@
 # @build-once-spa/k8s-paas
 
+## 0.3.5
+
+### Patch Changes
+
+- f099f2c: Format `packages/k8s-paas` and split `ttlReaper` and `validateSections` into cohesive helper modules with zero behavioral changes.
+
 ## 0.3.4
 
 ### Patch Changes

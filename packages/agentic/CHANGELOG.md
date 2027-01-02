@@ -1,5 +1,14 @@
 # @build-once-spa/agentic
 
+## 0.32.7
+
+### Patch Changes
+
+- 4c87833: Format `packages/agentic` and split `>150 LOC` modules for `RFC-001` compliance (Refs #842).
+- Updated dependencies [ddf2eea]
+- Updated dependencies [4d8486b]
+  - @build-once-spa/governance@0.58.1
+
 ## 0.32.6
 
 ### Patch Changes
