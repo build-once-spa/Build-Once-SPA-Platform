@@ -4,6 +4,7 @@ import { STALE_BASE_CLI_COMMAND } from '#config/defaults/staleBaseCliDefaults.ts
 import { WATCH_CI_CLI_COMMAND } from '#config/defaults/watchCiCliDefaults.ts';
 import type { GovMcpDispatcher } from '#mcp/govMcpServer.ts';
 import { handleContext } from '../context/contextController.ts';
+import { handleFormat } from '../format/formatController.ts';
 import { handleCheckChangeset } from '../governance/changesetController.ts';
 import { handleCheckCiCompleteness } from '../governance/gate/ciCompletenessController.ts';
 import { handleCheckStaleBase } from '../governance/gate/staleBaseController.ts';
@@ -54,6 +55,7 @@ export const buildGovernanceCommandHandlers = (
     '--help': async () => createGovSuccess('Usage', { usage: GOVERNANCE_CLI_USAGE }, HTTP_STATUS.OK, GOVERNANCE_CLI_USAGE),
     init: handleInit,
     lint: handleLint,
+    format: handleFormat,
     'check-bundles': handleCheckBundles,
     'check-deps': handleCheckDeps,
     'coverage-gate': handleCoverageGate,

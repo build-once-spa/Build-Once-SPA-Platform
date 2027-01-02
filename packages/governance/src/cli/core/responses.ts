@@ -6,6 +6,7 @@ export const GOVERNANCE_CLI_USAGE = `build-once-gov <command> [options]
 Commands:
   init               [--root <dir>] [--brownfield] [--force] [--dry-run] [--json]
   lint               [--root <dir>] [--config <path>] [--no-frameworks]
+  format             [--check | --write] [--root <dir>] [--config <path>] [paths...]
   check-bundles      [--root <dir>] [--dist <dir>] [--entry <path>] [--manifest <path>] [--max-eager-gzip-kb <n>] [--forbid-eager <a,b>] [--require-preload <a,b>] [--mode <off|warn|error>] [--json] [--compact]
   check-deps         [--root <dir>] [--config <path>] [--packages-dir <dir>] [--scope <@scope/>] [--warn-depth <n>] [--max-depth <n>] [--mode <off|warn|error>] [--exclude <a,b>] [--json] [--markdown]
   coverage-gate      [--root <dir>] [--config <path>] [--tests <globs>] [--coverage <lcov|jacoco|cobertura>:<path>] [--min-lines 80] [--min-branches 75] [--min-funcs 80] [--include <globs>] [--exclude <globs>]

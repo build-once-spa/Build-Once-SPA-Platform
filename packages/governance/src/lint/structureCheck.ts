@@ -6,9 +6,12 @@ import type { ResolvedLintStructureConfig } from '../config/types/structurePolic
 import { checkTypeBarrelReExports } from './domainTypesCheck.ts';
 import { findSourceDirectories, isAllowedLintFile, isTestFileName } from './lintPathUtils.ts';
 import { resolveDirectoryLandingReadmesMode } from './v250/directoryLandingReadmeCheck.ts';
-import { checkDirectoryLandingReadmes, runRepoStaticChecks } from './repoStaticChecks.ts'; import { checkSpaSrcTopology } from './spaTopologyCheck.ts';
-import { checkWorkflowStageDag } from './workflowDagCheck.ts'; import { runV249StructureChecks } from './v249/v249Checks.ts';
-import { checkStrictTsConfig } from './tsconfigCheck.ts'; import { checkWorkspaceSourceConditions } from './workspaceTsconfigCheck.ts';
+import { checkDirectoryLandingReadmes, runRepoStaticChecks } from './repoStaticChecks.ts';
+import { checkSpaSrcTopology } from './spaTopologyCheck.ts';
+import { checkWorkflowStageDag } from './workflowDagCheck.ts';
+import { runV249StructureChecks } from './v249/v249Checks.ts';
+import { checkStrictTsConfig } from './tsconfigCheck.ts';
+import { checkWorkspaceSourceConditions } from './workspaceTsconfigCheck.ts';
 import { runV253StructureChecks } from './v253/v253Checks.ts';
 import { checkRuntimeEngines } from './v257/runtimeEngineCheck.ts';
 
@@ -17,6 +20,10 @@ export interface FileStructureMetric {
   readonly relPath: string;
   readonly isTest: boolean;
   readonly loc: number;
+  readonly rawLoc?: number;
+  readonly modularLoc?: number;
+  readonly logicalAstLoc?: number;
+  readonly effectiveLoc?: number;
   readonly exportedClasses: number;
   readonly domainTypeHits?: readonly string[];
 }
@@ -118,10 +125,16 @@ export const checkRepoStructure = (
   if (structureActive) {
     for (const m of metrics) {
       if (m.isTest || isAllowedLintFile(m.relPath, allowedFiles)) continue;
-      if (policy.hardMaxLoc > 0 && m.loc > policy.hardMaxLoc) {
-        hits.push(`${m.relPath}:1: file has ${m.loc} LOC (exceeds ${policy.hardMaxLoc} LOC hard ceiling; RFC-001-MODULARITY-CEILING)`);
-      } else if (policy.softMaxLoc > 0 && m.loc > policy.softMaxLoc) {
-        hits.push(`${m.relPath}:1: file has ${m.loc} LOC (exceeds ${policy.softMaxLoc} LOC target; RFC-001-MODULARITY-TARGET)`);
+      const effectiveLoc = m.effectiveLoc ?? m.loc;
+      const locSummary =
+        m.rawLoc !== undefined && m.rawLoc !== effectiveLoc
+          ? `${effectiveLoc} effective LOC (raw ${m.rawLoc})`
+          : `${effectiveLoc} LOC`;
+
+      if (policy.hardMaxLoc > 0 && effectiveLoc > policy.hardMaxLoc) {
+        hits.push(`${m.relPath}:1: file has ${locSummary} (exceeds ${policy.hardMaxLoc} LOC hard ceiling; RFC-001-MODULARITY-CEILING)`);
+      } else if (policy.softMaxLoc > 0 && effectiveLoc > policy.softMaxLoc) {
+        hits.push(`${m.relPath}:1: file has ${locSummary} (exceeds ${policy.softMaxLoc} LOC target; RFC-001-MODULARITY-TARGET)`);
       }
       if (policy.oneClassPerFile && m.exportedClasses > 1) {
         hits.push(`${m.relPath}:1: file exports ${m.exportedClasses} classes (max 1 per file; RFC-001-ONE-CLASS-PER-FILE)`);
