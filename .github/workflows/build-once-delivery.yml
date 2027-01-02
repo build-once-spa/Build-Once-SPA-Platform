@@ -94,6 +94,9 @@ jobs:
       - name: Strict TypeScript check
         if: ${{ github.event_name != 'pull_request' || needs.changes.outputs.code == 'true' }}
         run: npm run typecheck:only
+      - name: Verify deterministic code formatting
+        if: ${{ github.event_name != 'pull_request' || needs.changes.outputs.code == 'true' }}
+        run: npm run format:check
       - name: Run static lint, quality, context, and release checks in parallel
         if: ${{ github.event_name != 'pull_request' || needs.changes.outputs.code == 'true' }}
         run: node packages/governance/bin/cli.mjs run-parallel lint quality:check context:check release:check --compact
