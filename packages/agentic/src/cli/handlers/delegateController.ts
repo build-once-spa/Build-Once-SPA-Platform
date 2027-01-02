@@ -1,9 +1,11 @@
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { delegateTask } from '#agentic/subagents/delegationEngine';
 import { readRawSubagentsConfig } from '#agentic/subagents/readSubagentConfig';
 import { normalizeSubagentHarnessId, validateSubagentsConfig } from '#agentic/subagents/subagentConfig';
 import type { DelegateTaskResult } from '#agentic/subagents/types/delegation';
 import { createErr, createOk, getOptionalFlag } from '../contextControllerHelpers.ts';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 
 const USAGE =
@@ -38,27 +40,27 @@ export const handleAgenticDelegate = async (event: AgenticCliEvent): Promise<Age
   const subagentId = getOptionalFlag(event.flags, 'subagent');
   const objective = getOptionalFlag(event.flags, 'objective');
   if (!subagentId || !objective) {
-    return createErr(USAGE, 400, 2);
+    return createErr(USAGE, HTTP_STATUS.BAD_REQUEST, 2);
   }
 
-  const rootArg = getOptionalFlag(event.flags, 'root');
+  const rootArg = getOptionalFlag(event.flags, AGENTIC_CLI_FLAGS.ROOT);
   const rootDir = rootArg ? path.resolve(event.cwd, rootArg) : event.cwd;
   const configPath = getOptionalFlag(event.flags, 'config');
 
-  const dryRun = Boolean(event.flags['dry-run']);
-  const json = Boolean(event.flags['json']);
-  const compact = Boolean(event.flags['compact']);
+  const dryRun = Boolean(event.flags[AGENTIC_CLI_FLAGS.DRY_RUN]);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
+  const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
 
-  const rawHarness = getOptionalFlag(event.flags, 'harness');
+  const rawHarness = getOptionalFlag(event.flags, AGENTIC_CLI_FLAGS.HARNESS);
   const harness = rawHarness ? normalizeSubagentHarnessId(rawHarness) : undefined;
   if (rawHarness && !harness) {
-    return createErr(`Unsupported --harness "${rawHarness}". Expected: agy, opencode, claude, codex, copilot.`, 400, 2);
+    return createErr(`Unsupported --harness "${rawHarness}". Expected: agy, opencode, claude, codex, copilot.`, HTTP_STATUS.BAD_REQUEST, 2);
   }
 
   const depthRaw = getOptionalFlag(event.flags, 'depth');
   const depth = depthRaw !== undefined ? Number(depthRaw) : undefined;
   if (depthRaw !== undefined && (!Number.isInteger(depth) || (depth ?? 0) < 0)) {
-    return createErr(`Invalid --depth "${depthRaw}". Expected a non-negative integer.`, 400, 2);
+    return createErr(`Invalid --depth "${depthRaw}". Expected a non-negative integer.`, HTTP_STATUS.BAD_REQUEST, 2);
   }
 
   try {
@@ -66,7 +68,7 @@ export const handleAgenticDelegate = async (event: AgenticCliEvent): Promise<Age
     const raw = await readRawSubagentsConfig(loaded.sourcePath);
     const validation = validateSubagentsConfig(raw.subagents, raw.delegation, { rootDir });
     if (!validation.ok) {
-      return createErr('Subagent config validation failed', 422, 1, validation);
+      return createErr('Subagent config validation failed', HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, validation);
     }
 
     const parentSessionId = getOptionalFlag(event.flags, 'parent-session');
@@ -107,12 +109,12 @@ export const handleAgenticDelegate = async (event: AgenticCliEvent): Promise<Age
 
     const rendered = json ? undefined : formatResult(result, compact);
     if (!result.ok) {
-      const err = createErr(result.message, 403, 1, result);
+      const err = createErr(result.message, HTTP_STATUS.FORBIDDEN, 1, result);
       return rendered === undefined ? err : { ...err, rawText: rendered };
     }
 
     return createOk(result.message, result, rendered);
   } catch (err: unknown) {
-    return createErr(err instanceof Error ? err.message : String(err), 400, 2);
+    return createErr(err instanceof Error ? err.message : String(err), HTTP_STATUS.BAD_REQUEST, 2);
   }
 };

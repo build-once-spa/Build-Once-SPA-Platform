@@ -1,0 +1,20 @@
+/** Canonical CLI flag names shared across `@build-once-spa/agentic` controllers. */
+export const AGENTIC_CLI_FLAGS = Object.freeze({
+  JSON: 'json',
+  COMPACT: 'compact',
+  DRY_RUN: 'dry-run',
+  ROOT: 'root',
+  HOME: 'home',
+  STORE_DIR: 'store-dir',
+  CHECK: 'check',
+  FORCE: 'force',
+  REPORT: 'report',
+  SKILLS: 'skills',
+  HARNESS: 'harness',
+  HARNESSES: 'harnesses',
+  SCOPE: 'scope',
+  MODE: 'mode',
+  REGISTRY: 'registry',
+  PACKAGES: 'packages',
+  TARGET_DIR: 'target-dir',
+} as const);

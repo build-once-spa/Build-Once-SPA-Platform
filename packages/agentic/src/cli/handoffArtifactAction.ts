@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { renderHandoffArtifactTemplate, validateHandoffArtifacts } from '@build-once-spa/governance/handoff';
 import type { HandoffArtifactRequirement, ResolvedWorkLogConfig } from '../context/types.ts';
+import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
 const getOptionalFlag = (flags: AgenticCliEvent['flags'], key: string): string | undefined => {
@@ -21,24 +23,24 @@ export const handleHandoffArtifactAction = (
     const templateResult = validateHandoffArtifacts(template);
     const raw = text(template);
     return {
-      statusCode: 200,
+      statusCode: HTTP_STATUS.OK,
       ok: true,
       ...(raw === undefined ? {} : { rawText: raw }),
-      body: { code: 200, type: 'OK', message: 'Handoff artifact template', data: { template, ok: templateResult.ok } },
+      body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Handoff artifact template', data: { template, ok: templateResult.ok } },
     };
   }
 
-  const checkTarget = getOptionalFlag(event.flags, 'check');
+  const checkTarget = getOptionalFlag(event.flags, AGENTIC_CLI_FLAGS.CHECK);
   if (!checkTarget) return null;
 
   const checkPath = path.resolve(rootDir, checkTarget);
   if (!fs.existsSync(checkPath)) {
-    return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message: `Handoff check file not found: ${checkTarget}` } };
+    return { statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message: `Handoff check file not found: ${checkTarget}` } };
   }
 
   const requireRaw = getOptionalFlag(event.flags, 'require') ?? 'all';
   if (requireRaw !== 'all' && requireRaw !== 'merge-queue' && requireRaw !== 'provenance') {
-    return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message: '--require must be one of all|merge-queue|provenance' } };
+    return { statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message: '--require must be one of all|merge-queue|provenance' } };
   }
 
   const requireMode: HandoffArtifactRequirement = requireRaw;
@@ -53,17 +55,17 @@ export const handleHandoffArtifactAction = (
 
   if (!result.ok) {
     return {
-      statusCode: 422,
+      statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
       ok: false,
       exitCode: 1,
       ...(raw === undefined ? {} : { rawText: raw }),
-      body: { code: 422, type: 'FINDINGS', message: 'Handoff artifact gate failed', data: { file: checkPath, ...result } },
+      body: { code: HTTP_STATUS.UNPROCESSABLE_ENTITY, type: 'FINDINGS', message: 'Handoff artifact gate failed', data: { file: checkPath, ...result } },
     };
   }
   return {
-    statusCode: 200,
+    statusCode: HTTP_STATUS.OK,
     ok: true,
     ...(raw === undefined ? {} : { rawText: raw }),
-    body: { code: 200, type: 'OK', message: 'Handoff artifact gate passed', data: { file: checkPath, ...result } },
+    body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Handoff artifact gate passed', data: { file: checkPath, ...result } },
   };
 };

@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { auditAgentTooling, formatAgentToolingReport, parseAgentToolingConfig } from '#agentic/inventory/inventoryReport';
 import type { AgentToolingAuditConfig, AgentToolingSeverity } from '#agentic/inventory/types';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -65,18 +67,18 @@ const loadConfigForCli = async (
 
 /** Handles `build-once-agentic audit-agent-tooling [--root <dir>] [--config <path>] [--format json|markdown] [--compact] [--dry-run]`. */
 export const handleAgenticAuditTooling = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
-  const rootArg = getFlag(event.flags, 'root');
+  const rootArg = getFlag(event.flags, AGENTIC_CLI_FLAGS.ROOT);
   const rootDir = rootArg ? resolve(event.cwd, rootArg) : event.cwd;
   const formatArg = getFlag(event.flags, 'format');
-  const jsonFlag = Boolean(event.flags['json']);
+  const jsonFlag = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
 
   if (formatArg !== undefined && formatArg !== 'json' && formatArg !== 'markdown') {
-    return errRes(400, 2, 'USAGE_ERROR', `Invalid --format "${formatArg}"; expected json or markdown.`);
+    return errRes(HTTP_STATUS.BAD_REQUEST, 2, 'USAGE_ERROR', `Invalid --format "${formatArg}"; expected json or markdown.`);
   }
 
   const format: 'json' | 'markdown' = jsonFlag || formatArg === 'json' ? 'json' : 'markdown';
-  const compact = Boolean(event.flags['compact']);
-  const dryRun = event.flags['dry-run'] === undefined ? true : Boolean(event.flags['dry-run']);
+  const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
+  const dryRun = event.flags[AGENTIC_CLI_FLAGS.DRY_RUN] === undefined ? true : Boolean(event.flags[AGENTIC_CLI_FLAGS.DRY_RUN]);
 
   try {
     const baseConfig = await loadConfigForCli(event, rootDir, getFlag(event.flags, 'config'));
@@ -98,12 +100,12 @@ export const handleAgenticAuditTooling = async (event: AgenticCliEvent): Promise
 
     if (!report.ok) {
       return {
-        statusCode: 422,
+        statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         ok: false,
         exitCode: 1,
         ...(rawText === undefined ? {} : { rawText }),
         body: {
-          code: 422,
+          code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
           type: 'AGENT_TOOLING_DRIFT',
           message: `Agent tooling audit found ${report.findings.length} issue(s).`,
           data: report,
@@ -112,13 +114,13 @@ export const handleAgenticAuditTooling = async (event: AgenticCliEvent): Promise
     }
 
     return {
-      statusCode: 200,
+      statusCode: HTTP_STATUS.OK,
       ok: true,
       exitCode: 0,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: 200, type: 'OK', message: 'Agent tooling audit passed.', data: report },
+      body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Agent tooling audit passed.', data: report },
     };
   } catch (err: unknown) {
-    return errRes(400, 2, 'USAGE_ERROR', err instanceof Error ? err.message : String(err));
+    return errRes(HTTP_STATUS.BAD_REQUEST, 2, 'USAGE_ERROR', err instanceof Error ? err.message : String(err));
   }
 };

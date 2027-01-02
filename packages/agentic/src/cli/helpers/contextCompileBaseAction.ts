@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   compileBaseContextFromManifest,
   type RfcManifestInput,
@@ -42,7 +43,7 @@ export const handleContextCompileBase = async (
   if (!manifestArg) {
     return createErr(
       'Usage: build-once-agentic context compile-base --manifest <path|url> [--out <dir>] [--dry-run] [--json]',
-      400,
+      HTTP_STATUS.BAD_REQUEST,
       2,
     );
   }
@@ -51,7 +52,7 @@ export const handleContextCompileBase = async (
   const outDir = outFlag ? path.resolve(rootDir, outFlag) : resolveAgenticBaseContextDir();
   const payload = await loadManifestPayload(rootDir, manifestArg);
   if (!isRfcManifestInput(payload)) {
-    return createErr('Invalid rfc-manifest.json: expected `version` string and `rules` array.', 422, 1);
+    return createErr('Invalid rfc-manifest.json: expected `version` string and `rules` array.', HTTP_STATUS.UNPROCESSABLE_ENTITY, 1);
   }
 
   const result = compileBaseContextFromManifest({ manifest: payload, outDir, dryRun });

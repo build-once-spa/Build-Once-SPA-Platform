@@ -1,6 +1,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { formatSkillMiningMarkdown, mineConversationSkills } from '#agentic/skills/miner/skillMiner';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -9,7 +11,7 @@ const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
 };
 
 const usageErr = (message: string): AgenticCliResponse => {
-  return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
+  return { statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message } };
 };
 
 const parseMinOccurrences = (raw?: string): number | undefined => {
@@ -29,8 +31,8 @@ export const handleSkillsMineSubcommand = (event: AgenticCliEvent): AgenticCliRe
 
   const outArg = getFlag(event.flags, 'out');
   const formatArg = getFlag(event.flags, 'format');
-  const json = Boolean(event.flags['json']) || formatArg === 'json';
-  const compact = Boolean(event.flags['compact']);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]) || formatArg === 'json';
+  const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
 
   if (formatArg !== undefined && formatArg !== 'json' && formatArg !== 'markdown') {
     return usageErr(`Invalid --format "${formatArg}". Expected "json" or "markdown".`);
@@ -56,15 +58,15 @@ export const handleSkillsMineSubcommand = (event: AgenticCliEvent): AgenticCliRe
     }
 
     const rawText = json
-      ? (formatArg === 'json' && !Boolean(event.flags['json']) ? outputPayload.trimEnd() : undefined)
+      ? (formatArg === 'json' && !Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]) ? outputPayload.trimEnd() : undefined)
       : (compact ? compactText : markdown.trimEnd());
 
     return {
-      statusCode: 200,
+      statusCode: HTTP_STATUS.OK,
       ok: true,
       exitCode: 0,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: 200, type: 'OK', message: 'Mined conversation skill candidates', data: report },
+      body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Mined conversation skill candidates', data: report },
     };
   } catch (err: unknown) {
     return usageErr(err instanceof Error ? err.message : String(err));

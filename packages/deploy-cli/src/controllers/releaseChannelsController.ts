@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { RELEASE_CHANNEL_ERROR_CODE } from '../config/releaseChannelEnums.ts';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import {
@@ -7,7 +8,7 @@ import {
   emitChannelManifests,
 } from '../releaseChannels.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
-import { getOptionalFlag } from './flagUtils.ts';
+import { DEPLOY_CLI_FLAGS, getOptionalFlag } from './flagUtils.ts';
 
 const readOverlayConfigInput = async (
   cwd: string,
@@ -55,12 +56,12 @@ export const releaseChannelsController = async (
 ): Promise<CliResponseEnvelope> => {
   try {
     const configFlag = getOptionalFlag(event.flags, 'config') ?? getOptionalFlag(event.flags, 'file');
-    const jsonFlag = event.flags['json'];
-    const channelFlag = getOptionalFlag(event.flags, 'channel');
+    const jsonFlag = event.flags[DEPLOY_CLI_FLAGS.JSON];
+    const channelFlag = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.CHANNEL);
 
     const envFlag = getOptionalFlag(event.flags, 'env');
     const outDirFlag = getOptionalFlag(event.flags, 'out-dir');
-    const dryRun = event.flags['dry-run'] === true;
+    const dryRun = event.flags[DEPLOY_CLI_FLAGS.DRY_RUN] === true;
 
     const rawConfig = await readOverlayConfigInput(event.cwd, configFlag, jsonFlag);
     const lockfileFingerprint = getOptionalFlag(event.flags, 'lockfile-fingerprint');
@@ -79,7 +80,7 @@ export const releaseChannelsController = async (
       dryRun,
     });
 
-    const response = createSuccessfulResponse('Release-channel manifests resolved', result, 200);
+    const response = createSuccessfulResponse('Release-channel manifests resolved', result, HTTP_STATUS.OK);
     if (jsonFlag === true) {
       return { ...response, rawText: JSON.stringify(result, null, 2) };
     }
@@ -87,9 +88,9 @@ export const releaseChannelsController = async (
   } catch (err) {
     const cause = err instanceof Error ? err.cause : undefined;
     if (err instanceof ReleaseChannelConfigError) {
-      return createFailedResponse(err.code, err.message, 400, cause);
+      return createFailedResponse(err.code, err.message, HTTP_STATUS.BAD_REQUEST, cause);
     }
     const message = err instanceof Error ? err.message : String(err);
-    return createFailedResponse('ReleaseChannelError', message, 400, cause);
+    return createFailedResponse('ReleaseChannelError', message, HTTP_STATUS.BAD_REQUEST, cause);
   }
 };

@@ -1,7 +1,9 @@
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import type { EfficiencyCounters } from '#agentic/budget/types';
 import { AGENTIC_HOOK_KINDS, isAgenticHookKind, runAgenticHook } from '#agentic/hooks/hookRunner';
 import type { AgenticHookReport } from '#agentic/hooks/types';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const SUBCOMMANDS = ['run', 'check'] as const;
@@ -62,7 +64,7 @@ const formatHookReport = (report: AgenticHookReport, compact: boolean): string =
 };
 
 const usageErr = (message: string): AgenticCliResponse => {
-  return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
+  return { statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message } };
 };
 
 /** Handles `build-once-agentic hooks <run|check> [--kind <pre-commit|pre-push|pre-tool|pr-check>] [flags]`. */
@@ -77,9 +79,9 @@ export const handleAgenticHooks = async (event: AgenticCliEvent): Promise<Agenti
     return usageErr(`Missing or invalid --kind "${kindRaw ?? ''}". Expected one of: ${AGENTIC_HOOK_KINDS.join(', ')}.`);
   }
 
-  const json = Boolean(event.flags['json']);
-  const compact = Boolean(event.flags['compact']);
-  const rootArg = getFlag(event.flags, 'root');
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
+  const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
+  const rootArg = getFlag(event.flags, AGENTIC_CLI_FLAGS.ROOT);
   const rootDir = rootArg ? path.resolve(event.cwd, rootArg) : event.cwd;
 
   const toolName = getFlag(event.flags, 'tool');
@@ -114,7 +116,7 @@ export const handleAgenticHooks = async (event: AgenticCliEvent): Promise<Agenti
     const rawText = json ? undefined : formatHookReport(report, compact);
     if (!report.ok) {
       const blocked = report.circuitBreaker?.decision === 'block';
-      const statusCode = blocked ? 429 : 422;
+      const statusCode = blocked ? HTTP_STATUS.TOO_MANY_REQUESTS : HTTP_STATUS.UNPROCESSABLE_ENTITY;
       const type = blocked ? 'EFFICIENCY_THRESHOLD_EXCEEDED' : 'HOOK_FAILED';
       const message = blocked
         ? (report.circuitBreaker?.stopAndAskPrompt ?? 'Efficiency threshold exceeded.')
@@ -130,11 +132,11 @@ export const handleAgenticHooks = async (event: AgenticCliEvent): Promise<Agenti
     }
 
     return {
-      statusCode: 200,
+      statusCode: HTTP_STATUS.OK,
       ok: true,
       exitCode: 0,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: 200, type: 'OK', message: `Agentic hook "${kindRaw}" passed.`, data: report },
+      body: { code: HTTP_STATUS.OK, type: 'OK', message: `Agentic hook "${kindRaw}" passed.`, data: report },
     };
   } catch (err: unknown) {
     return usageErr(err instanceof Error ? err.message : String(err));

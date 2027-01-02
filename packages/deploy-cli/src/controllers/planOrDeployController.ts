@@ -1,21 +1,22 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import { HOSTING_PROVIDERS, isHostingProviderId } from '../providers/constants.ts';
 import { executeHostingPlan, resolveHostingProviderAdapter } from '../providers/hostingPlanExecutor.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
-import { getOptionalFlag, getRequiredFlag } from './flagUtils.ts';
+import { DEPLOY_CLI_FLAGS, getOptionalFlag, getRequiredFlag } from './flagUtils.ts';
 
 export const planOrDeployController = async (
   event: CliCommandEventWithDeps,
 ): Promise<CliResponseEnvelope> => {
   const mode = getRequiredFlag(event.flags, 'mode');
   const distDir = getRequiredFlag(event.flags, 'dist');
-  const providerFlag = getOptionalFlag(event.flags, 'provider');
-  const projectId = getOptionalFlag(event.flags, 'project');
-  const siteId = getOptionalFlag(event.flags, 'site');
-  const bucketName = getOptionalFlag(event.flags, 'bucket');
+  const providerFlag = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.PROVIDER);
+  const projectId = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.PROJECT);
+  const siteId = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.SITE);
+  const bucketName = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.BUCKET);
 
   if (providerFlag && !isHostingProviderId(providerFlag)) {
-    return createFailedResponse('Invalid Provider', `--provider must be one of ${HOSTING_PROVIDERS.join('|')}.`, 400);
+    return createFailedResponse('Invalid Provider', `--provider must be one of ${HOSTING_PROVIDERS.join('|')}.`, HTTP_STATUS.BAD_REQUEST);
   }
 
   const useFirebase = providerFlag === 'gcp-firebase-hosting' || (!providerFlag && !bucketName && Boolean(projectId || siteId));
@@ -24,11 +25,11 @@ export const planOrDeployController = async (
     const msg = useFirebase
       ? `${event.command} requires --mode and --dist flags.`
       : `${event.command} requires --mode, --dist, and --bucket flags.`;
-    return createFailedResponse('Invalid Request', msg, 400);
+    return createFailedResponse('Invalid Request', msg, HTTP_STATUS.BAD_REQUEST);
   }
 
   if (mode !== 'preview' && mode !== 'release') {
-    return createFailedResponse('Invalid Request', '--mode must be "preview" or "release".', 400);
+    return createFailedResponse('Invalid Request', '--mode must be "preview" or "release".', HTTP_STATUS.BAD_REQUEST);
   }
 
   const siteUrl = getOptionalFlag(event.flags, 'site-url');
@@ -38,17 +39,18 @@ export const planOrDeployController = async (
 
   const previewPrefix = getOptionalFlag(event.flags, 'preview-prefix');
   const releasePrefix = getOptionalFlag(event.flags, 'release-prefix');
-  const prNumber = typeof event.flags['pr'] === 'string' ? Number(event.flags['pr']) : undefined;
+  const prRaw = event.flags[DEPLOY_CLI_FLAGS.PR];
+  const prNumber = typeof prRaw === 'string' ? Number(prRaw) : undefined;
 
   if (useFirebase) {
     if (!projectId || !siteId) {
-      return createFailedResponse('Invalid Request', 'gcp-firebase-hosting requires --project <gcpProjectId> and --site <siteId>.', 400);
+      return createFailedResponse('Invalid Request', 'gcp-firebase-hosting requires --project <gcpProjectId> and --site <siteId>.', HTTP_STATUS.BAD_REQUEST);
     }
 
     const adapter = resolveHostingProviderAdapter('gcp-firebase-hosting');
     const plan = mode === 'preview'
       ? adapter.planPreview({
-          distDir, projectId, siteId, prNumber: Number(event.flags['pr']),
+          distDir, projectId, siteId, prNumber: Number(prRaw),
           ...(siteUrl !== undefined ? { siteUrl } : {}),
           ...(expires !== undefined ? { expires } : {}),
         })
@@ -57,16 +59,16 @@ export const planOrDeployController = async (
           ...(siteUrl !== undefined ? { siteUrl } : {}),
         });
 
-    if (event.command === 'plan' || event.flags['dry-run']) {
-      return createSuccessfulResponse('Deploy plan generated', plan, 200);
+    if (event.command === 'plan' || event.flags[DEPLOY_CLI_FLAGS.DRY_RUN]) {
+      return createSuccessfulResponse('Deploy plan generated', plan, HTTP_STATUS.OK);
     }
 
     executeHostingPlan(plan);
-    return createSuccessfulResponse('Deploy plan executed', plan, 200);
+    return createSuccessfulResponse('Deploy plan executed', plan, HTTP_STATUS.OK);
   }
 
   if (!bucketName) {
-    return createFailedResponse('Invalid Request', `${event.command} requires --bucket flag.`, 400);
+    return createFailedResponse('Invalid Request', `${event.command} requires --bucket flag.`, HTTP_STATUS.BAD_REQUEST);
   }
 
   const plan = event.dependencies.buildDeployPlan({
@@ -79,10 +81,10 @@ export const planOrDeployController = async (
     ...(releasePrefix !== undefined ? { releasePrefix } : {}),
   });
 
-  if (event.command === 'plan' || event.flags['dry-run']) {
-    return createSuccessfulResponse('Deploy plan generated', plan, 200);
+  if (event.command === 'plan' || event.flags[DEPLOY_CLI_FLAGS.DRY_RUN]) {
+    return createSuccessfulResponse('Deploy plan generated', plan, HTTP_STATUS.OK);
   }
 
   event.dependencies.executeDeployPlan(plan);
-  return createSuccessfulResponse('Deploy plan executed', plan, 200);
+  return createSuccessfulResponse('Deploy plan executed', plan, HTTP_STATUS.OK);
 };

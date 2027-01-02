@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   buildContextReport,
   loadContextSources,
@@ -68,7 +69,7 @@ export const createCliOk = <T = unknown>(
   options: { readonly rawText?: string; readonly exitCode?: number; readonly type?: string } = {},
 ): AgenticCliResponse<T> =>
   createCliResponse({
-    statusCode: 200,
+    statusCode: HTTP_STATUS.OK,
     ok: true,
     type: options.type ?? CLI_RESPONSE_TYPES.OK,
     message,
@@ -79,7 +80,7 @@ export const createCliOk = <T = unknown>(
 
 /** Builds a structured CLI usage error (`400 USAGE_ERROR`, `exitCode: 2`) response envelope. */
 export const createCliUsageError = (message: string): AgenticCliResponse =>
-  createCliResponse({ statusCode: 400, ok: false, exitCode: 2, type: CLI_RESPONSE_TYPES.USAGE_ERROR, message });
+  createCliResponse({ statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, type: CLI_RESPONSE_TYPES.USAGE_ERROR, message });
 
 /** Builds a structured CLI error response envelope with explicit status, type, and exit code. */
 export const createCliError = <T = unknown>(
@@ -88,7 +89,7 @@ export const createCliError = <T = unknown>(
   options: { readonly statusCode?: number; readonly exitCode?: number; readonly rawText?: string; readonly data?: T } = {},
 ): AgenticCliResponse<T> =>
   createCliResponse({
-    statusCode: options.statusCode ?? 422,
+    statusCode: options.statusCode ?? HTTP_STATUS.UNPROCESSABLE_ENTITY,
     ok: false,
     exitCode: options.exitCode ?? 1,
     type,
@@ -110,7 +111,7 @@ export const createOk = <T>(message: string, data: T, rawText?: string): Agentic
 
 /** Creates a structured CLI error response with HTTP-style status and process exit code. */
 export const createErr = (message: string, statusCode: number, exitCode: number, data?: unknown): AgenticCliResponse => {
-  const type = statusCode === 400 ? CLI_RESPONSE_TYPES.USAGE_ERROR : CLI_RESPONSE_TYPES.FINDINGS;
+  const type = statusCode === HTTP_STATUS.BAD_REQUEST ? CLI_RESPONSE_TYPES.USAGE_ERROR : CLI_RESPONSE_TYPES.FINDINGS;
   return createCliError(type, message, { statusCode, exitCode, ...(data === undefined ? {} : { data }) });
 };
 

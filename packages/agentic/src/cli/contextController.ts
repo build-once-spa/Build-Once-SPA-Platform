@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { resolveContextRule } from '@build-once-spa/governance/context';
 import {
   createErr,
@@ -15,6 +16,7 @@ import { handleContextLifecycleSubcommand } from './helpers/contextCheckAction.t
 import { handleContextRuleList } from './helpers/contextRuleListAction.ts';
 import { handleBundleSubcommand, handleCheckDuplicatesSubcommand } from './helpers/contextSubcommands.ts';
 import { handleContextMineSignals } from './helpers/contextMineSignalsAction.ts';
+import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
 const SUBCOMMANDS = ['init', 'sync', 'check', 'install', 'handoff', 'render-profile', 'bundle', 'compose', 'check-duplicates', 'check-coverage', 'check-hooks', 'mine-signals', 'rule', 'compile-base', 'audit-mechanical'] as const;
@@ -25,14 +27,14 @@ export const handleAgenticContext = async (event: AgenticCliEvent): Promise<Agen
   if (!sub || !SUBCOMMANDS.some((item) => item === sub)) {
     return createErr(
       `Usage: build-once-agentic context <${SUBCOMMANDS.join('|')}> [--root <dir>] [--config <path>] [--dry-run] [--report] [--json]`,
-      400,
+      HTTP_STATUS.BAD_REQUEST,
       2,
     );
   }
 
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
-  const json = Boolean(event.flags['json']);
-  const dryRun = Boolean(event.flags['dry-run']);
+  const rootDir = getOptionalFlag(event.flags, AGENTIC_CLI_FLAGS.ROOT) ?? event.cwd;
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
+  const dryRun = Boolean(event.flags[AGENTIC_CLI_FLAGS.DRY_RUN]);
 
   if (sub === 'mine-signals') {
     return handleContextMineSignals(event);
@@ -58,7 +60,7 @@ export const handleAgenticContext = async (event: AgenticCliEvent): Promise<Agen
       }
       const requestedId = event.args?.[2] ?? getOptionalFlag(event.flags, 'id');
       if (action !== 'resolve' || !requestedId) {
-        return createErr('Usage: build-once-agentic context rule <resolve <ID>|list [--cue <CUE>] [--tier <MUST|SHOULD>]> [--root <dir>] [--config <path>] [--examples] [--compact] [--json]', 400, 2);
+        return createErr('Usage: build-once-agentic context rule <resolve <ID>|list [--cue <CUE>] [--tier <MUST|SHOULD>]> [--root <dir>] [--config <path>] [--examples] [--compact] [--json]', HTTP_STATUS.BAD_REQUEST, 2);
       }
 
       const outcome = await resolveContextRule({
@@ -66,7 +68,7 @@ export const handleAgenticContext = async (event: AgenticCliEvent): Promise<Agen
         settings,
         rfcScoreRef: loaded.config.rfcScore.rfcRef,
         requestedId,
-        compact: Boolean(event.flags['compact']),
+        compact: Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]),
         examples: Boolean(event.flags['examples']),
         ...(event.services.contextManifestLoader !== undefined
           ? { loadManifest: event.services.contextManifestLoader }
@@ -89,13 +91,15 @@ export const handleAgenticContext = async (event: AgenticCliEvent): Promise<Agen
     }
 
     if (sub === 'install') {
+      const harnesses = getOptionalFlag(event.flags, AGENTIC_CLI_FLAGS.HARNESSES);
+      const scope = getOptionalFlag(event.flags, AGENTIC_CLI_FLAGS.SCOPE);
       return handleContextInstallCommand(rootDir, settings.install, {
-        check: Boolean(event.flags['check']),
+        check: Boolean(event.flags[AGENTIC_CLI_FLAGS.CHECK]),
         dryRun,
         text,
-        ...(event.flags['skills'] ? { skills: event.flags['skills'] } : {}),
-        ...(typeof event.flags['harnesses'] === 'string' ? { harnesses: event.flags['harnesses'] } : {}),
-        ...(typeof event.flags['scope'] === 'string' ? { scope: event.flags['scope'] } : {}),
+        ...(event.flags[AGENTIC_CLI_FLAGS.SKILLS] ? { skills: event.flags[AGENTIC_CLI_FLAGS.SKILLS] } : {}),
+        ...(harnesses !== undefined ? { harnesses } : {}),
+        ...(scope !== undefined ? { scope } : {}),
       });
     }
 
@@ -115,8 +119,8 @@ export const handleAgenticContext = async (event: AgenticCliEvent): Promise<Agen
       return await handleContextLifecycleSubcommand({ sub, event, rootDir, loaded, dryRun, text });
     }
 
-    return createErr(`Usage: build-once-agentic context <${SUBCOMMANDS.join('|')}> [--root <dir>] [--config <path>]`, 400, 2);
+    return createErr(`Usage: build-once-agentic context <${SUBCOMMANDS.join('|')}> [--root <dir>] [--config <path>]`, HTTP_STATUS.BAD_REQUEST, 2);
   } catch (err: unknown) {
-    return createErr(err instanceof Error ? err.message : String(err), 400, 2);
+    return createErr(err instanceof Error ? err.message : String(err), HTTP_STATUS.BAD_REQUEST, 2);
   }
 };

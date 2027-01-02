@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import type { BrowserSmokeEngine } from '../browserSmoke.ts';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
@@ -47,7 +48,7 @@ export const verifyController = async (
 ): Promise<CliResponseEnvelope> => {
   const url = getRequiredFlag(event.flags, 'url');
   if (!url) {
-    return createFailedResponse('Invalid Request', 'verify requires --url flag.', 400);
+    return createFailedResponse('Invalid Request', 'verify requires --url flag.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const platformFlag = getOptionalFlag(event.flags, 'platform');
@@ -58,7 +59,7 @@ export const verifyController = async (
       return createFailedResponse(
         'Invalid Request',
         `Invalid --platform "${platformFlag}". Expected one of: ${VERIFY_PLATFORMS.join(', ')}.`,
-        400,
+        HTTP_STATUS.BAD_REQUEST,
       );
     }
     platform = platformFlag;
@@ -71,7 +72,7 @@ export const verifyController = async (
     MAX_VERIFY_RETRY_ATTEMPTS,
   );
   if (!attemptsParsed.ok) {
-    return createFailedResponse('Invalid Request', attemptsParsed.message, 400);
+    return createFailedResponse('Invalid Request', attemptsParsed.message, HTTP_STATUS.BAD_REQUEST);
   }
 
   const delayParsed = parseBoundedIntFlag(
@@ -80,7 +81,7 @@ export const verifyController = async (
     0,
   );
   if (!delayParsed.ok) {
-    return createFailedResponse('Invalid Request', delayParsed.message, 400);
+    return createFailedResponse('Invalid Request', delayParsed.message, HTTP_STATUS.BAD_REQUEST);
   }
 
   const ignoreUrlPatternRaw = getOptionalFlag(event.flags, 'ignore-url-pattern');
@@ -91,7 +92,7 @@ export const verifyController = async (
   const rawEngine = getOptionalFlag(event.flags, 'browser-engine');
   const browserEngine = parseBrowserEngine(rawEngine);
   if (event.flags['browser'] && browserEngine === null) {
-    return createFailedResponse('Invalid Request', `Invalid --browser-engine "${rawEngine}". Expected one of: auto, playwright, chrome.`, 400);
+    return createFailedResponse('Invalid Request', `Invalid --browser-engine "${rawEngine}". Expected one of: auto, playwright, chrome.`, HTTP_STATUS.BAD_REQUEST);
   }
 
   const expectSelector = getOptionalFlag(event.flags, 'expect-selector');
@@ -122,10 +123,10 @@ export const verifyController = async (
 
   if (!report.ok) {
     return {
-      statusCode: 422,
+      statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
       ok: false,
       body: {
-        code: 422,
+        code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         type: 'Verification Failed',
         message: 'One or more deployment verification checks failed.',
         data: report,
@@ -133,5 +134,5 @@ export const verifyController = async (
     };
   }
 
-  return createSuccessfulResponse('Deployment verification succeeded', report, 200);
+  return createSuccessfulResponse('Deployment verification succeeded', report, HTTP_STATUS.OK);
 };

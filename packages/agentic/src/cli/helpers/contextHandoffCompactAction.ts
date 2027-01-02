@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { compactHandoffLedger, type AiContextSettings } from '@build-once-spa/governance/context';
 import { createErr, createOk, getOptionalFlag } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
@@ -13,7 +14,7 @@ export const handleHandoffCompactAction = (
   const maxBytesRaw = getOptionalFlag(event.flags, 'max-bytes');
   const maxBytes = maxBytesRaw ? Number(maxBytesRaw) : undefined;
   if (maxBytes !== undefined && (!Number.isFinite(maxBytes) || maxBytes <= 0)) {
-    return createErr('Invalid --max-bytes value; expected a positive integer.', 400, 2);
+    return createErr('Invalid --max-bytes value; expected a positive integer.', HTTP_STATUS.BAD_REQUEST, 2);
   }
 
   const result = compactHandoffLedger({

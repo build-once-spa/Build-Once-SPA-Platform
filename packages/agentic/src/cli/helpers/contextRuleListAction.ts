@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   evaluateRuleRegistry,
   loadContextSources,
@@ -24,17 +25,17 @@ export const handleContextRuleList = (
   const cueFilter = getOptionalFlag(event.flags, 'cue')?.trim().toUpperCase();
   const tierFilter = parseTierFlag(getOptionalFlag(event.flags, 'tier'));
   if (tierFilter === null) {
-    return createErr('Invalid --tier value; expected MUST or SHOULD.', 400, 2);
+    return createErr('Invalid --tier value; expected MUST or SHOULD.', HTTP_STATUS.BAD_REQUEST, 2);
   }
 
   const sources = loadContextSources(rootDir, settings);
   if (!sources) {
-    return createErr('No .ai/core.md found; run `build-once-agentic context init` first.', 400, 2);
+    return createErr('No .ai/core.md found; run `build-once-agentic context init` first.', HTTP_STATUS.BAD_REQUEST, 2);
   }
 
   const { registry, findings } = evaluateRuleRegistry(sources, settings.rules);
   if (!registry) {
-    return createErr('Rule registry invalid or missing.', 422, 1, { findings });
+    return createErr('Rule registry invalid or missing.', HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, { findings });
   }
 
   const rules = registry.rules

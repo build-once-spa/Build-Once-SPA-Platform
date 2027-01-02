@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { buildHandoff, loadContextSources, resolveRfcPin, writeHandoff } from '@build-once-spa/governance/context';
 import { buildMultiToolHandoff } from '../handoff/multiToolHandoff.ts';
 import { HANDOFF_TOOL_ALIASES, isHandoffToolAlias } from '../handoff/toolSpecs.ts';
@@ -9,6 +10,7 @@ import { measureL0Bytes } from './contextProfileHelper.ts';
 import { handleHandoffVerifyEcho } from './helpers/handoffEchoAction.ts';
 import { handleHandoffCheckAction, handleHandoffCheckpointAction } from './handlers/handoffLedgerCliAction.ts';
 import { parseDataClassification, parseRoleTier } from './helpers/routeInputParsers.ts';
+import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -17,7 +19,7 @@ const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
 };
 
 const usageErr = (message: string): AgenticCliResponse => {
-  return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
+  return { statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message } };
 };
 
 /** Handles `build-once-agentic handoff <check|checkpoint|--to ...>` (`#60`, `#650`, `RFC-006`). */
@@ -28,8 +30,8 @@ export const handleAgenticHandoff = async (event: AgenticCliEvent): Promise<Agen
 
   const verifyEcho = getFlag(event.flags, 'verify-echo');
   const expectedDigest = getFlag(event.flags, 'expected-digest');
-  const json = Boolean(event.flags['json']);
-  const compact = Boolean(event.flags['compact']);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
+  const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
 
   if (verifyEcho !== undefined) {
     return handleHandoffVerifyEcho(verifyEcho, expectedDigest, json, compact);
@@ -57,8 +59,8 @@ export const handleAgenticHandoff = async (event: AgenticCliEvent): Promise<Agen
     return usageErr(`Invalid --data "${dataFlag}". Expected: public-oss, private-repo, restricted-local.`);
   }
 
-  const rootDir = getFlag(event.flags, 'root') ?? event.cwd;
-  const dryRun = Boolean(event.flags['dry-run']);
+  const rootDir = getFlag(event.flags, AGENTIC_CLI_FLAGS.ROOT) ?? event.cwd;
+  const dryRun = Boolean(event.flags[AGENTIC_CLI_FLAGS.DRY_RUN]);
   const loaded = await event.services.loadGovernanceConfig(rootDir, getFlag(event.flags, 'config'));
   const settings = loaded.config.aiContext;
   const sources = loadContextSources(rootDir, settings);
@@ -103,11 +105,11 @@ export const handleAgenticHandoff = async (event: AgenticCliEvent): Promise<Agen
   if (!packet.ok) {
     const rawText = json ? undefined : (compact ? `BLOCKED ${toFlag} (${dataFlag}) -> ${packet.recommendedFailover?.id ?? 'none'}` : packet.message);
     return {
-      statusCode: 403,
+      statusCode: HTTP_STATUS.FORBIDDEN,
       ok: false,
       exitCode: 1,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: 403, type: packet.errorCode, message: packet.message, data: packet },
+      body: { code: HTTP_STATUS.FORBIDDEN, type: packet.errorCode, message: packet.message, data: packet },
     };
   }
 
@@ -125,9 +127,9 @@ export const handleAgenticHandoff = async (event: AgenticCliEvent): Promise<Agen
   const rawText = json ? undefined : (compact ? compactLine : packet.resumePrompt);
 
   return {
-    statusCode: 200,
+    statusCode: HTTP_STATUS.OK,
     ok: true,
     ...(rawText === undefined ? {} : { rawText }),
-    body: { code: 200, type: 'OK', message: 'Multi-tool handoff prepared', data: { ...packet, dryRun } },
+    body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Multi-tool handoff prepared', data: { ...packet, dryRun } },
   };
 };

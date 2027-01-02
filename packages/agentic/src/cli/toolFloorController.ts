@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/constants.ts';
 import { renderToolFloorAdapterSection } from '../toolFloor/focusedAdapter.ts';
 import { evaluateMcpToolAccess, filterMcpToolsForTaskClass, resolveToolFloorProfile } from '../toolFloor/toolFloorPolicy.ts';
 import type { McpToolDescriptor } from '../toolFloor/types.ts';
+import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -28,7 +30,7 @@ const loadToolsJson = (raw: string, cwd: string): readonly McpToolDescriptor[] =
 };
 
 const usageError = (message: string): AgenticCliResponse => {
-  return { statusCode: 400, ok: false, exitCode: 2, body: { code: 400, type: 'USAGE_ERROR', message } };
+  return { statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message } };
 };
 
 /** Handles `build-once-agentic tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--json]`. */
@@ -38,7 +40,7 @@ export const handleAgenticToolFloor = async (event: AgenticCliEvent): Promise<Ag
     return usageError(`Missing or invalid --task-class. Expected one of: ${CANONICAL_TASK_CLASSES.join(', ')}.`);
   }
 
-  const json = Boolean(event.flags['json']);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
   const killSwitchActive = Boolean(event.flags['kill-switch']) || process.env['AGENTIC_KILL_SWITCH'] === '1';
 
   try {
@@ -50,25 +52,25 @@ export const handleAgenticToolFloor = async (event: AgenticCliEvent): Promise<Ag
       const rawText = json ? undefined : `${decision.allowed ? 'ALLOWED' : 'DENIED'} ${checkTool} (${taskClass}): ${decision.reason}`;
       if (!decision.allowed) {
         return {
-          statusCode: 403,
+          statusCode: HTTP_STATUS.FORBIDDEN,
           ok: false,
           exitCode: 1,
           ...(rawText === undefined ? {} : { rawText }),
-          body: { code: 403, type: 'TOOL_DENIED', message: decision.reason, data: { taskClass, tool: checkTool, killSwitchActive, ...decision } },
+          body: { code: HTTP_STATUS.FORBIDDEN, type: 'TOOL_DENIED', message: decision.reason, data: { taskClass, tool: checkTool, killSwitchActive, ...decision } },
         };
       }
 
       return {
-        statusCode: 200,
+        statusCode: HTTP_STATUS.OK,
         ok: true,
         ...(rawText === undefined ? {} : { rawText }),
-        body: { code: 200, type: 'OK', message: decision.reason, data: { taskClass, tool: checkTool, killSwitchActive, ...decision } },
+        body: { code: HTTP_STATUS.OK, type: 'OK', message: decision.reason, data: { taskClass, tool: checkTool, killSwitchActive, ...decision } },
       };
     }
 
     const toolsArg = getFlag(event.flags, 'tools-json');
     const filtered = toolsArg ? filterMcpToolsForTaskClass(loadToolsJson(toolsArg, event.cwd), taskClass, { killSwitchActive }) : null;
-    const compact = Boolean(event.flags['compact']);
+    const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
     const adapterMarkdown = event.flags['render-adapter'] ? renderToolFloorAdapterSection(taskClass) : undefined;
 
     const compactLine = filtered
@@ -83,11 +85,11 @@ export const handleAgenticToolFloor = async (event: AgenticCliEvent): Promise<Ag
           : renderToolFloorAdapterSection(taskClass)));
 
     return {
-      statusCode: 200,
+      statusCode: HTTP_STATUS.OK,
       ok: true,
       ...(json ? {} : { rawText: summaryText }),
       body: {
-        code: 200,
+        code: HTTP_STATUS.OK,
         type: 'OK',
         message: `Tool floor resolved (${taskClass})`,
         data: { profile, killSwitchActive, filtered, ...(adapterMarkdown ? { adapterMarkdown } : {}) },

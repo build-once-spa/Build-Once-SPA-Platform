@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getOptionalFlag } from './flagUtils.ts';
@@ -26,7 +27,7 @@ export const coverageGateController = async (
     return createFailedResponse(
       'Missing Flag',
       'coverage-gate requires --tests <glob1,glob2>.',
-      400,
+      HTTP_STATUS.BAD_REQUEST,
     );
   }
 
@@ -47,10 +48,10 @@ export const coverageGateController = async (
 
   if (!report.ok) {
     return {
-      statusCode: 422,
+      statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
       ok: false,
       body: {
-        code: 422,
+        code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         type: 'Coverage Gate Failed',
         message: `Coverage safety floor failed: ${report.failures.join('; ')}`,
         data: report,
@@ -58,5 +59,5 @@ export const coverageGateController = async (
     };
   }
 
-  return createSuccessfulResponse('Coverage safety floor passed', report, 200);
+  return createSuccessfulResponse('Coverage safety floor passed', report, HTTP_STATUS.OK);
 };

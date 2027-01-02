@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { isBenchmarkSuiteId } from '#agentic/benchmark/constants';
 import { runParityBenchmark } from '#agentic/benchmark/parityRunner';
 import { formatParityScorecardMarkdown } from '#agentic/benchmark/scorecardFormatter';
@@ -9,6 +10,7 @@ import { isLlmApiStyle, isLlmAuthMode } from '#agentic/llm/constants';
 import { LLM_DEFAULTS } from '#agentic/llm/llmDefaults';
 import { isLlmEgressPolicy } from '#agentic/llm/policyConstants';
 import type { LlmEndpointConfig, LlmRoleModelAliases } from '#agentic/llm/types';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const strFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -24,10 +26,10 @@ const numFlag = (flags: AgenticCliFlags, key: string): number | undefined => {
 };
 
 const usageError = (message: string): AgenticCliResponse => ({
-  statusCode: 400,
+  statusCode: HTTP_STATUS.BAD_REQUEST,
   ok: false,
   exitCode: 2,
-  body: { code: 400, type: 'USAGE_ERROR', message },
+  body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message },
 });
 
 /** Handles `build-once-agentic benchmark parity --base-url <url> [flags]`. */
@@ -104,7 +106,7 @@ export const handleAgenticBenchmark = async (event: AgenticCliEvent): Promise<Ag
       ...(toolCallSamples !== undefined ? { toolCallSamples } : {}),
     });
 
-    const format = event.flags['json'] ? 'json' : (strFlag(event.flags, 'format') ?? CLI_OUTPUT_FORMAT.MARKDOWN);
+    const format = event.flags[AGENTIC_CLI_FLAGS.JSON] ? 'json' : (strFlag(event.flags, 'format') ?? CLI_OUTPUT_FORMAT.MARKDOWN);
     const markdown = formatParityScorecardMarkdown(scorecard);
     const outPath = strFlag(event.flags, 'out');
     if (outPath) {
@@ -112,13 +114,14 @@ export const handleAgenticBenchmark = async (event: AgenticCliEvent): Promise<Ag
       writeFileSync(resolve(event.cwd, outPath), content, 'utf8');
     }
 
+    const statusCode = scorecard.overallPassed ? HTTP_STATUS.OK : HTTP_STATUS.UNPROCESSABLE_ENTITY;
     return {
-      statusCode: scorecard.overallPassed ? 200 : 422,
+      statusCode,
       ok: scorecard.overallPassed,
       exitCode: scorecard.overallPassed ? 0 : 1,
       ...(format === 'json' ? {} : { rawText: markdown }),
       body: {
-        code: scorecard.overallPassed ? 200 : 422,
+        code: statusCode,
         type: scorecard.overallPassed ? 'OK' : 'BENCHMARK_FAILED',
         message: scorecard.overallPassed ? 'All parity benchmark suites passed.' : 'One or more parity suites failed.',
         data: scorecard,
@@ -126,10 +129,10 @@ export const handleAgenticBenchmark = async (event: AgenticCliEvent): Promise<Ag
     };
   } catch (err: unknown) {
     return {
-      statusCode: 400,
+      statusCode: HTTP_STATUS.BAD_REQUEST,
       ok: false,
       exitCode: 2,
-      body: { code: 400, type: 'BENCHMARK_ERROR', message: err instanceof Error ? err.message : String(err) },
+      body: { code: HTTP_STATUS.BAD_REQUEST, type: 'BENCHMARK_ERROR', message: err instanceof Error ? err.message : String(err) },
     };
   }
 };

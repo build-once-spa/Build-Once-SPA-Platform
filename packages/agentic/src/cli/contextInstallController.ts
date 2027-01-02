@@ -1,17 +1,22 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { applyContextInstallPlan, computeContextInstallDrift } from '@build-once-spa/governance/context';
 import { syncSkills } from '#agentic/skills/skillSyncEngine';
 import type { ContextInstallRoots, ResolvedAiContextInstallConfig } from '../context/types.ts';
-import { CLI_FILTER_SCOPES, createErr, createOk, isCliFilterScope } from './contextControllerHelpers.ts';
+import { CLI_FILTER_SCOPES, createErr, createOk, getOptionalFlag, isCliFilterScope } from './contextControllerHelpers.ts';
 import { buildContextInstallPlan, expandInstallTargetPath } from './helpers/contextInstallPlan.ts';
+import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
 /** Delegates `--skills` sync flags from `context sync|install` to the 3-layer skills engine. */
 export const delegateContextSkillsSync = (event: AgenticCliEvent, rootDir: string, options: { readonly dryRun: boolean; readonly check?: boolean }) => {
-  const [skillsFlag, homeArg, scope] = [event.flags['skills'], typeof event.flags['home'] === 'string' ? event.flags['home'].trim() : undefined, event.flags['scope'] === 'project' ? ('project' as const) : ('user' as const)];
-  const hRaw = typeof event.flags['harnesses'] === 'string' ? event.flags['harnesses'].trim() : (typeof event.flags['harness'] === 'string' ? event.flags['harness'].trim() : undefined);
+  const skillsFlag = event.flags[AGENTIC_CLI_FLAGS.SKILLS];
+  const homeArg = getOptionalFlag(event.flags, AGENTIC_CLI_FLAGS.HOME);
+  const scope = event.flags[AGENTIC_CLI_FLAGS.SCOPE] === 'project' ? ('project' as const) : ('user' as const);
+
+  const hRaw = getOptionalFlag(event.flags, AGENTIC_CLI_FLAGS.HARNESSES) ?? getOptionalFlag(event.flags, AGENTIC_CLI_FLAGS.HARNESS);
   const harnesses = hRaw && !isCliFilterScope(hRaw) ? hRaw.split(',').map((s) => s.trim()).filter(Boolean) : CLI_FILTER_SCOPES.ALL;
   const skills = typeof skillsFlag === 'string' ? skillsFlag.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
   return syncSkills({ rootDir, projectDir: rootDir, scope, harnesses, dryRun: options.dryRun, check: Boolean(options.check), ...(homeArg ? { homeDir: path.resolve(event.cwd, homeArg) } : {}), ...(skills?.length ? { skills } : {}) });
@@ -37,10 +42,10 @@ export const handleContextInstallCommand = (
     const harnesses = options.harnesses && !isCliFilterScope(options.harnesses) ? options.harnesses.split(',').map((s) => s.trim()).filter(Boolean) : CLI_FILTER_SCOPES.ALL;
     const skills = typeof options.skills === 'string' ? options.skills.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
     const res = syncSkills({ rootDir, projectDir: rootDir, scope, harnesses, ...(skills ? { skills } : {}), dryRun: options.dryRun, check: options.check });
-    return res.ok ? createOk('Context skills synced', res, options.text(`skills sync: ok=${res.ok}`)) : createErr('Context skills drift detected', 422, 1, res);
+    return res.ok ? createOk('Context skills synced', res, options.text(`skills sync: ok=${res.ok}`)) : createErr('Context skills drift detected', HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, res);
   }
   if (!hasCfg || installCfg === null) {
-    return createErr('aiContext.install not configured; add files, directories, pointers, or cleanupPaths.', 400, 2);
+    return createErr('aiContext.install not configured; add files, directories, pointers, or cleanupPaths.', HTTP_STATUS.BAD_REQUEST, 2);
   }
 
   const roots: ContextInstallRoots = {
@@ -49,7 +54,7 @@ export const handleContextInstallCommand = (
   };
 
   const built = buildContextInstallPlan(rootDir, installCfg, roots);
-  if (built.error || !built.plan) return createErr(built.error ?? 'Invalid aiContext.install configuration.', 400, 2);
+  if (built.error || !built.plan) return createErr(built.error ?? 'Invalid aiContext.install configuration.', HTTP_STATUS.BAD_REQUEST, 2);
 
   const missingSources = installCfg.requiredSources
     .map((rel) => path.resolve(rootDir, rel))
@@ -62,12 +67,12 @@ export const handleContextInstallCommand = (
     const payload = { ...report, ok, missingSources };
 
     if (ok) return createOk('Installed context up to date', payload, raw);
-    const failure = createErr('Installed context drift detected', 422, 1, payload);
+    const failure = createErr('Installed context drift detected', HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, payload);
     return raw === undefined ? failure : { ...failure, rawText: raw };
   }
 
   if (missingSources.length > 0) {
-    return createErr(`Missing required source file: ${missingSources[0]}`, 422, 1, { missingSources });
+    return createErr(`Missing required source file: ${missingSources[0]}`, HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, { missingSources });
   }
 
   const result = applyContextInstallPlan(built.plan, { dryRun: options.dryRun });

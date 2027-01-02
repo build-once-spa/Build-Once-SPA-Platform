@@ -1,6 +1,8 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { AGENTIC_DEFAULTS } from '../config/defaults.ts';
 import type { WatchChecksResult } from '../watch/types.ts';
 import { createGhCommandRunner, watchPullRequestChecks } from '../watch/watchChecks.ts';
+import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const getStringFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -43,26 +45,26 @@ export const handleAgenticWatchChecks = async (event: AgenticCliEvent): Promise<
 
   if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) {
     return {
-      statusCode: 400,
+      statusCode: HTTP_STATUS.BAD_REQUEST,
       ok: false,
       exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: 'Missing or invalid --repo (expected owner/repo).' },
+      body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message: 'Missing or invalid --repo (expected owner/repo).' },
     };
   }
 
   if (!prRaw || !/^\d+$/.test(prRaw) || Number(prRaw) < 1) {
     return {
-      statusCode: 400,
+      statusCode: HTTP_STATUS.BAD_REQUEST,
       ok: false,
       exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: 'Missing or invalid --pr (expected positive PR number).' },
+      body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message: 'Missing or invalid --pr (expected positive PR number).' },
     };
   }
 
   const failFast = isPresentFlag(event.flags, 'fail-fast');
   const adaptive = isPresentFlag(event.flags, 'adaptive');
-  const compact = isPresentFlag(event.flags, 'compact');
-  const json = isPresentFlag(event.flags, 'json');
+  const compact = isPresentFlag(event.flags, AGENTIC_CLI_FLAGS.COMPACT);
+  const json = isPresentFlag(event.flags, AGENTIC_CLI_FLAGS.JSON);
 
   try {
     const runner = event.services.ghRunner ?? createGhCommandRunner();
@@ -71,28 +73,28 @@ export const handleAgenticWatchChecks = async (event: AgenticCliEvent): Promise<
 
     if (!result.ok) {
       return {
-        statusCode: 422,
+        statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         ok: false,
         exitCode: 1,
         ...(rawText === undefined ? {} : { rawText }),
-        body: { code: 422, type: 'CHECK_FAILURE', message: result.message, data: result },
+        body: { code: HTTP_STATUS.UNPROCESSABLE_ENTITY, type: 'CHECK_FAILURE', message: result.message, data: result },
       };
     }
 
     return {
-      statusCode: 200,
+      statusCode: HTTP_STATUS.OK,
       ok: true,
       exitCode: 0,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: 200, type: 'OK', message: result.message, data: result },
+      body: { code: HTTP_STATUS.OK, type: 'OK', message: result.message, data: result },
     };
   } catch (err: unknown) {
     return {
-      statusCode: 500,
+      statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       ok: false,
       exitCode: 2,
       body: {
-        code: 500,
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR,
         type: 'RUNNER_ERROR',
         message: err instanceof Error ? err.message : String(err),
       },

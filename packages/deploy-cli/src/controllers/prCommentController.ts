@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { getRequiredFlag } from './flagUtils.ts';
@@ -12,7 +13,7 @@ export const prCommentController = async (
     return createFailedResponse(
       'Invalid Request',
       'pr-comment requires --preview-url, --manifest-url, and --sha flags.',
-      400,
+      HTTP_STATUS.BAD_REQUEST,
     );
   }
 
@@ -29,7 +30,7 @@ export const prCommentController = async (
   });
 
   return {
-    ...createSuccessfulResponse('PR preview comment rendered', markdown, 200),
+    ...createSuccessfulResponse('PR preview comment rendered', markdown, HTTP_STATUS.OK),
     rawText: markdown,
   };
 };

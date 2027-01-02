@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { loadContextSources, renderContextBody, renderForKind, resolveRfcPin } from '@build-once-spa/governance/context';
 import type { ContextSources, RfcPin } from '../context/types.ts';
 import { CANONICAL_TASK_CLASSES, CONTEXT_PROFILE_DEFAULTS, isAgenticTaskClass } from '../profiles/constants.ts';
 import { evaluateAllContextProfiles, evaluateContextProfile, formatContextProfilesReport } from '../profiles/contextProfiles.ts';
 import type { AgenticTaskClass, EvaluatedContextProfile } from '../profiles/types.ts';
 import { renderFocusedTaskAdapter } from '../toolFloor/focusedAdapter.ts';
+import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -41,10 +43,10 @@ export const handleRenderProfile = async (
   const profileFlag = getFlag(event.flags, 'profile');
   if (!profileFlag || !isAgenticTaskClass(profileFlag)) {
     return {
-      statusCode: 400,
+      statusCode: HTTP_STATUS.BAD_REQUEST,
       ok: false,
       exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: `Missing or invalid --profile. Expected one of: ${CANONICAL_TASK_CLASSES.join(', ')}.` },
+      body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message: `Missing or invalid --profile. Expected one of: ${CANONICAL_TASK_CLASSES.join(', ')}.` },
     };
   }
 
@@ -52,10 +54,10 @@ export const handleRenderProfile = async (
   const sources = loadContextSources(rootDir, settings);
   if (!sources) {
     return {
-      statusCode: 400,
+      statusCode: HTTP_STATUS.BAD_REQUEST,
       ok: false,
       exitCode: 2,
-      body: { code: 400, type: 'USAGE_ERROR', message: 'No .ai/core.md found; run `build-once-agentic context init` first.' },
+      body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message: 'No .ai/core.md found; run `build-once-agentic context init` first.' },
     };
   }
 
@@ -64,7 +66,7 @@ export const handleRenderProfile = async (
   const taskClass: AgenticTaskClass = profileFlag;
   const rendered = renderFocusedTaskAdapter({ kind, sources, pin, taskClass });
   const outFlag = getFlag(event.flags, 'out');
-  const dryRun = Boolean(event.flags['dry-run']);
+  const dryRun = Boolean(event.flags[AGENTIC_CLI_FLAGS.DRY_RUN]);
 
   if (outFlag && !dryRun) {
     const outPath = path.resolve(rootDir, outFlag);
@@ -72,14 +74,14 @@ export const handleRenderProfile = async (
     fs.writeFileSync(outPath, rendered.content);
   }
 
-  const json = Boolean(event.flags['json']);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
   const rawText = json ? undefined : outFlag && !dryRun ? `wrote ${outFlag}` : rendered.content;
 
   return {
-    statusCode: 200,
+    statusCode: HTTP_STATUS.OK,
     ok: true,
     ...(rawText === undefined ? {} : { rawText }),
-    body: { code: 200, type: 'OK', message: `Focused adapter rendered (${taskClass})`, data: { ...rendered, kind, out: outFlag ?? null, dryRun } },
+    body: { code: HTTP_STATUS.OK, type: 'OK', message: `Focused adapter rendered (${taskClass})`, data: { ...rendered, kind, out: outFlag ?? null, dryRun } },
   };
 };
 

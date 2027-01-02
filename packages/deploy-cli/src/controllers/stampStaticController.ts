@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 
@@ -15,7 +16,7 @@ export const stampStaticController = async (
 ): Promise<CliResponseEnvelope> => {
   const distFlag = readStringFlag(event.flags, 'dist');
   if (!distFlag) {
-    return createFailedResponse('ValidationError', 'stamp-static requires --dist <dir>.', 400);
+    return createFailedResponse('ValidationError', 'stamp-static requires --dist <dir>.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const platform = readStringFlag(event.flags, 'platform') ?? 's3-cloudfront';
@@ -36,6 +37,6 @@ export const stampStaticController = async (
     return createSuccessfulResponse(`Stamped ${result.platform} static bundle`, result);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return createFailedResponse('StampStaticError', message, 400, err instanceof Error ? err.cause : undefined);
+    return createFailedResponse('StampStaticError', message, HTTP_STATUS.BAD_REQUEST, err instanceof Error ? err.cause : undefined);
   }
 };

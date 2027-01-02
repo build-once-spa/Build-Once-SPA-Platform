@@ -1,6 +1,8 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { composeContext } from '#agentic/compose/composeContext';
 import { formatComposeSummary } from '#agentic/compose/composeVerify';
 import { createErr, createOk, getOptionalFlag } from '../contextControllerHelpers.ts';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const readStrictPathFlag = (flags: AgenticCliFlags, key: string): { readonly ok: true; readonly value?: string } | { readonly ok: false; readonly error: string } => {
@@ -16,15 +18,15 @@ export const handleContextComposeCommand = async (
   rootDir: string,
 ): Promise<AgenticCliResponse> => {
   const outFlag = readStrictPathFlag(event.flags, 'out');
-  if (!outFlag.ok) return createErr(outFlag.error, 400, 2);
+  if (!outFlag.ok) return createErr(outFlag.error, HTTP_STATUS.BAD_REQUEST, 2);
 
   const manifestFlag = readStrictPathFlag(event.flags, 'manifest');
-  if (!manifestFlag.ok) return createErr(manifestFlag.error, 400, 2);
+  if (!manifestFlag.ok) return createErr(manifestFlag.error, HTTP_STATUS.BAD_REQUEST, 2);
 
   const configPath = getOptionalFlag(event.flags, 'config');
-  const dryRun = Boolean(event.flags['dry-run']);
-  const json = Boolean(event.flags['json']);
-  const compact = Boolean(event.flags['compact']);
+  const dryRun = Boolean(event.flags[AGENTIC_CLI_FLAGS.DRY_RUN]);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
+  const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
 
   const result = await composeContext({
     rootDir,

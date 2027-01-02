@@ -1,6 +1,8 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { checkHandoffLedger, DEFAULT_MAX_LAG_MINUTES } from '#agentic/handoff/handoffLedgerCheck';
 import { runHandoffCheckpoint } from '#agentic/handoff/handoffCheckpoint';
 import type { HandoffCheckReport } from '#agentic/handoff/types/ledger';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -20,10 +22,10 @@ const parseCsvFlag = (flags: AgenticCliFlags, ...keys: string[]): readonly strin
 };
 
 const usageErr = (message: string): AgenticCliResponse => ({
-  statusCode: 400,
+  statusCode: HTTP_STATUS.BAD_REQUEST,
   ok: false,
   exitCode: 2,
-  body: { code: 400, type: 'USAGE_ERROR', message },
+  body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message },
 });
 
 const formatCheckText = (report: HandoffCheckReport, compact: boolean): string => {
@@ -37,12 +39,12 @@ const formatCheckText = (report: HandoffCheckReport, compact: boolean): string =
 
 /** Handles `build-once-agentic handoff check [flags]`. */
 export const handleHandoffCheckAction = (event: AgenticCliEvent): AgenticCliResponse => {
-  const rootDir = getFlag(event.flags, 'root') ?? event.cwd;
+  const rootDir = getFlag(event.flags, AGENTIC_CLI_FLAGS.ROOT) ?? event.cwd;
   const handoffPath = getFlag(event.flags, 'file') ?? getFlag(event.flags, 'handoff');
   const repos = parseCsvFlag(event.flags, 'repos', 'repo');
   const strict = Boolean(event.flags['strict']);
-  const json = Boolean(event.flags['json']);
-  const compact = Boolean(event.flags['compact']);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
+  const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
 
   const maxLagRaw = getFlag(event.flags, 'max-lag-minutes');
   let maxLagMinutes = DEFAULT_MAX_LAG_MINUTES;
@@ -67,12 +69,12 @@ export const handleHandoffCheckAction = (event: AgenticCliEvent): AgenticCliResp
   const rawText = json ? undefined : formatCheckText(report, compact);
   if (!report.ok) {
     return {
-      statusCode: 422,
+      statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
       ok: false,
       exitCode: 1,
       ...(rawText === undefined ? {} : { rawText }),
       body: {
-        code: 422,
+        code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         type: 'HANDOFF_LEDGER_STALE_OR_INVALID',
         message: `Handoff ledger check failed with ${report.findings.length} finding(s).`,
         data: report,
@@ -81,26 +83,26 @@ export const handleHandoffCheckAction = (event: AgenticCliEvent): AgenticCliResp
   }
 
   return {
-    statusCode: 200,
+    statusCode: HTTP_STATUS.OK,
     ok: true,
     exitCode: 0,
     ...(rawText === undefined ? {} : { rawText }),
-    body: { code: 200, type: 'OK', message: 'Handoff ledger check passed.', data: report },
+    body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Handoff ledger check passed.', data: report },
   };
 };
 
 /** Handles `build-once-agentic handoff checkpoint [flags]`. */
 export const handleHandoffCheckpointAction = (event: AgenticCliEvent): AgenticCliResponse => {
-  const rootDir = getFlag(event.flags, 'root') ?? event.cwd;
+  const rootDir = getFlag(event.flags, AGENTIC_CLI_FLAGS.ROOT) ?? event.cwd;
   const handoffPath = getFlag(event.flags, 'file') ?? getFlag(event.flags, 'handoff');
   const repos = parseCsvFlag(event.flags, 'repos', 'repo');
   const prs = parseCsvFlag(event.flags, 'prs', 'pr');
   const summary = getFlag(event.flags, 'summary');
 
-  const dryRun = Boolean(event.flags['dry-run']);
+  const dryRun = Boolean(event.flags[AGENTIC_CLI_FLAGS.DRY_RUN]);
   const noPdf = Boolean(event.flags['no-pdf']);
-  const json = Boolean(event.flags['json']);
-  const compact = Boolean(event.flags['compact']);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
+  const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
   const mdToPdfScript = getFlag(event.flags, 'pdf-script');
   const now = event.services.now?.();
 
@@ -121,19 +123,19 @@ export const handleHandoffCheckpointAction = (event: AgenticCliEvent): AgenticCl
 
   if (!result.ok) {
     return {
-      statusCode: 422,
+      statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
       ok: false,
       exitCode: 1,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: 422, type: 'HANDOFF_CHECKPOINT_FAILED', message: result.error ?? 'Handoff checkpoint failed.', data: result },
+      body: { code: HTTP_STATUS.UNPROCESSABLE_ENTITY, type: 'HANDOFF_CHECKPOINT_FAILED', message: result.error ?? 'Handoff checkpoint failed.', data: result },
     };
   }
 
   return {
-    statusCode: 200,
+    statusCode: HTTP_STATUS.OK,
     ok: true,
     exitCode: 0,
     ...(rawText === undefined ? {} : { rawText }),
-    body: { code: 200, type: 'OK', message: 'Handoff checkpoint updated.', data: result },
+    body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Handoff checkpoint updated.', data: result },
   };
 };
