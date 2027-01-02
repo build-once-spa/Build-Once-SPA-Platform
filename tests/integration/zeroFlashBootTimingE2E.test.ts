@@ -105,7 +105,15 @@ interface CdpSession {
 async function openCdpSession(chrome: string): Promise<CdpSession> {
   const proc = spawn(
     chrome,
-    ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', '--window-size=1280,720', 'about:blank'],
+    [
+      '--headless=new',
+      '--disable-gpu',
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+      '--remote-debugging-port=0',
+      '--window-size=1280,720',
+      'about:blank',
+    ],
     { stdio: ['ignore', 'ignore', 'pipe'] },
   );
 
@@ -166,7 +174,11 @@ async function openCdpSession(chrome: string): Promise<CdpSession> {
     return {
       send,
       async evaluate<T>(expression: string): Promise<T> {
-        const res = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+        const res = await send('Runtime.evaluate', {
+          expression,
+          awaitPromise: true,
+          returnByValue: true,
+        });
         return (res['result'] as { value: T }).value;
       },
       close() {

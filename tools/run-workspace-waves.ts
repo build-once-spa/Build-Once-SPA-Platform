@@ -6,13 +6,20 @@ import { planWorkspaceWaves, type WaveTask, type WorkspaceWaveMode } from './wor
 
 const runWaveTask = (task: WaveTask, active: Set<ChildProcess>): Promise<{ ok: boolean; output: string }> => {
   return new Promise((resolve) => {
-    const child = spawn(task.command, [...task.args], { cwd: task.cwd, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(task.command, [...task.args], {
+      cwd: task.cwd,
+      shell: false,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
     active.add(child);
     let output = '';
 
     child.stdout?.on('data', (chunk: Buffer) => { output += chunk.toString('utf8'); });
     child.stderr?.on('data', (chunk: Buffer) => { output += chunk.toString('utf8'); });
-    child.once('error', (err) => { active.delete(child); resolve({ ok: false, output: err.message }); });
+    child.once('error', (err) => {
+      active.delete(child);
+      resolve({ ok: false, output: err.message });
+    });
     child.once('close', (code, signal) => {
       active.delete(child);
       resolve({ ok: code === 0 && signal === null, output });
@@ -77,5 +84,8 @@ const main = async (): Promise<void> => {
 };
 
 if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
-  main().catch((err) => { console.error(err instanceof Error ? err.message : String(err)); process.exit(1); });
+  main().catch((err) => {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  });
 }

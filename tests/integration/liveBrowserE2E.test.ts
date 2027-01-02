@@ -123,7 +123,15 @@ interface CraftProbeResult {
 async function runCdpCraftProbe(chrome: string, url: string, width: number, height: number): Promise<CraftProbeResult> {
   const proc = spawn(
     chrome,
-    ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--window-size=${width},${height}`, 'about:blank'],
+    [
+      '--headless=new',
+      '--disable-gpu',
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+      '--remote-debugging-port=0',
+      `--window-size=${width},${height}`,
+      'about:blank',
+    ],
     { stdio: ['ignore', 'ignore', 'pipe'] },
   );
 
@@ -177,7 +185,12 @@ async function runCdpCraftProbe(chrome: string, url: string, width: number, heig
       });
 
     await send('Page.enable');
-    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width <= 500 });
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: width <= 500,
+    });
     await send('Page.navigate', { url });
 
     for (let attempt = 0; attempt < 40; attempt += 1) {
@@ -288,7 +301,11 @@ async function runCdpCraftProbe(chrome: string, url: string, width: number, heig
       return { scrollWidth, innerWidth, hasSkipLink, emojiButtons, rovingNextActive, rovingFocusRetained, drawerOpened, drawerClosedOnEscape, drawerFocusRestored, roleTabSwitched, sixthRoleSwitched, guidedTourPresent, bioAllStepsVerified, fmvCinemaHudVerified, dogfoodOpened, dogfoodSweepPassed, consoleErrors: [] };
     })()`;
 
-    const evalRes = await send('Runtime.evaluate', { expression: evalExpr, awaitPromise: true, returnByValue: true });
+    const evalRes = await send('Runtime.evaluate', {
+      expression: evalExpr,
+      awaitPromise: true,
+      returnByValue: true,
+    });
     ws.close();
 
     const value = (evalRes['result'] as { value?: CraftProbeResult } | undefined)?.value;
@@ -402,7 +419,15 @@ async function runCdpResizeAndContainmentSuite(
   const initial = steps[0]!;
   const proc = spawn(
     chrome,
-    ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--window-size=${initial.width},${initial.height}`, 'about:blank'],
+    [
+      '--headless=new',
+      '--disable-gpu',
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+      '--remote-debugging-port=0',
+      `--window-size=${initial.width},${initial.height}`,
+      'about:blank',
+    ],
     { stdio: ['ignore', 'ignore', 'pipe'] },
   );
 
@@ -743,7 +768,15 @@ async function runCdpHeaderThemeLensProbe(
 ): Promise<HeaderThemeLensSnapshot> {
   const proc = spawn(
     chrome,
-    ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--window-size=${width},${height}`, 'about:blank'],
+    [
+      '--headless=new',
+      '--disable-gpu',
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+      '--remote-debugging-port=0',
+      `--window-size=${width},${height}`,
+      'about:blank',
+    ],
     { stdio: ['ignore', 'ignore', 'pipe'] },
   );
 
@@ -797,7 +830,12 @@ async function runCdpHeaderThemeLensProbe(
       });
 
     await send('Page.enable');
-    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 640 });
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: width < 640,
+    });
     await send('Page.navigate', { url });
 
     for (let attempt = 0; attempt < 40; attempt += 1) {
@@ -835,7 +873,15 @@ describe('Live Headless Browser Subpath Routing & Hydration E2E (RFC-001 SHOULD 
           try {
             const { stdout } = await execFileAsync(
               chrome,
-              ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--virtual-time-budget=10000', '--dump-dom', `${baseUrl}${urlPath}`],
+              [
+                '--headless=new',
+                '--disable-gpu',
+                '--no-sandbox',
+                '--disable-dev-shm-usage',
+                '--virtual-time-budget=10000',
+                '--dump-dom',
+                `${baseUrl}${urlPath}`,
+              ],
               { encoding: 'utf8', timeout: 25_000, maxBuffer: 4 * 1024 * 1024 },
             );
             lastDom = stdout;
@@ -910,14 +956,54 @@ describe('Live Headless Browser Subpath Routing & Hydration E2E (RFC-001 SHOULD 
     const { server, baseUrl } = await startSubpathServer();
     try {
       const targets: Array<{ name: string; path: string; width: number; height: number }> = [
-        { name: 'Clinical Portal (390px mobile)', path: '/Build-Once-SPA-Platform/', width: 390, height: 844 },
-        { name: 'Clinical Portal (1280px desktop)', path: '/Build-Once-SPA-Platform/', width: 1280, height: 800 },
-        { name: 'Defense Console (390px mobile)', path: '/Build-Once-SPA-Platform/defense/', width: 390, height: 844 },
-        { name: 'Defense Console (1280px desktop)', path: '/Build-Once-SPA-Platform/defense/', width: 1280, height: 800 },
-        { name: 'Financial PnL Explorer (390px mobile)', path: '/Build-Once-SPA-Platform/finance/', width: 390, height: 844 },
-        { name: 'Financial PnL Explorer (1280px desktop)', path: '/Build-Once-SPA-Platform/finance/', width: 1280, height: 800 },
-        { name: 'Bio-Imaging Workbench (390px mobile)', path: '/Build-Once-SPA-Platform/bio/', width: 390, height: 844 },
-        { name: 'Bio-Imaging Workbench (1280px desktop)', path: '/Build-Once-SPA-Platform/bio/', width: 1280, height: 800 },
+        {
+          name: 'Clinical Portal (390px mobile)',
+          path: '/Build-Once-SPA-Platform/',
+          width: 390,
+          height: 844,
+        },
+        {
+          name: 'Clinical Portal (1280px desktop)',
+          path: '/Build-Once-SPA-Platform/',
+          width: 1280,
+          height: 800,
+        },
+        {
+          name: 'Defense Console (390px mobile)',
+          path: '/Build-Once-SPA-Platform/defense/',
+          width: 390,
+          height: 844,
+        },
+        {
+          name: 'Defense Console (1280px desktop)',
+          path: '/Build-Once-SPA-Platform/defense/',
+          width: 1280,
+          height: 800,
+        },
+        {
+          name: 'Financial PnL Explorer (390px mobile)',
+          path: '/Build-Once-SPA-Platform/finance/',
+          width: 390,
+          height: 844,
+        },
+        {
+          name: 'Financial PnL Explorer (1280px desktop)',
+          path: '/Build-Once-SPA-Platform/finance/',
+          width: 1280,
+          height: 800,
+        },
+        {
+          name: 'Bio-Imaging Workbench (390px mobile)',
+          path: '/Build-Once-SPA-Platform/bio/',
+          width: 390,
+          height: 844,
+        },
+        {
+          name: 'Bio-Imaging Workbench (1280px desktop)',
+          path: '/Build-Once-SPA-Platform/bio/',
+          width: 1280,
+          height: 800,
+        },
       ];
 
       for (const target of targets) {

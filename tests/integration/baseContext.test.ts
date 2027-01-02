@@ -63,7 +63,12 @@ describe('platform repo base pack composition', () => {
     assert.equal(sources.core.indexOf('# Shared Engineering & Agent Baseline') < sources.core.indexOf('# AGENTS.md — Build-Once SPA Platform'), true);
 
     const names = sources.modules.map((module) => module.name);
-    for (const expected of ['collaboration-worklog', 'docs-tooling', 'engineering-contracts', 'context-pack']) {
+    for (const expected of [
+      'collaboration-worklog',
+      'docs-tooling',
+      'engineering-contracts',
+      'context-pack',
+    ]) {
       assert.ok(names.includes(expected), `composed modules should include ${expected}`);
     }
     assert.ok(sources.environment.length > 0, 'local environment facts should still compose');
@@ -117,7 +122,11 @@ describe('platform repo base pack composition', () => {
           ],
         }),
       );
-      const rules = { registryPath, scope: 'global' as const, digest: { enabled: true, verbatimIds: [] } };
+      const rules = {
+        registryPath,
+        scope: 'global' as const,
+        digest: { enabled: true, verbatimIds: [] },
+      };
       const { sources, findings } = loadExtendedContextSources(ROOT, { ...loaded.config.aiContext, rules });
       assert.deepEqual(findings, []);
       assert.ok(sources);
@@ -137,12 +146,20 @@ describe('platform repo base pack composition', () => {
   it('should enforce the 8,192 B workspace budget with the shared base core plus remainders', () => {
     const baseCore = fs.readFileSync(path.join(BASE_PACK, 'core.md'), 'utf8').trimEnd();
     const pin = { manifestVersion: 'v9.9', rfcs: [] };
-    const emptyOverhead = Buffer.byteLength(renderContextBody({ core: '', modules: [], environment: [] }, pin, undefined), 'utf8');
+    const emptyOverhead = Buffer.byteLength(renderContextBody({
+      core: '',
+      modules: [],
+      environment: [],
+    }, pin, undefined), 'utf8');
     const room = 8192 - Buffer.byteLength(baseCore, 'utf8') - emptyOverhead - 2;
     assert.ok(room > 4000, `base core must leave workspace overlay room (got ${room} B)`);
 
     const fits = `${baseCore}\n\n${'x'.repeat(room)}\n`;
-    const fittedBytes = Buffer.byteLength(renderContextBody({ core: fits, modules: [], environment: [] }, pin, undefined), 'utf8');
+    const fittedBytes = Buffer.byteLength(renderContextBody({
+      core: fits,
+      modules: [],
+      environment: [],
+    }, pin, undefined), 'utf8');
     assert.ok(fittedBytes <= 8192, `fitted workspace render ${fittedBytes} B should stay within 8,192 B`);
   });
 });

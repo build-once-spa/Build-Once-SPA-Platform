@@ -101,7 +101,11 @@ describe('Air-Gapped GovCloud Build-Once & Flight-Test FMV Console POC', () => {
     assert.equal(FMV_FPS, 24);
     assert.equal(FMV_FRAME_STEP_SEC, 1 / 24);
     assert.equal(t0.airspeedKts, 426);
-    assert.deepEqual(computeDefenseRoi(4, 8), { avoidedRebuildsYr: 288, savedHoursYr: 403, savedDollarsYr: 54405 });
+    assert.deepEqual(computeDefenseRoi(4, 8), {
+      avoidedRebuildsYr: 288,
+      savedHoursYr: 403,
+      savedDollarsYr: 54405,
+    });
     assert.ok(html.includes('id="t-spd">426 kts'), 'SSR telemetry must derive from computeTelemetryAtTime(0)');
     assert.equal(html.includes('412 kts'), false, 'Stale hardcoded airspeed must not render');
     assert.ok(html.includes(`id="fmv-scrubber" class="scrubber fmv-hud-scrubber" type="range" min="0" max="${FMV_DURATION_SEC}" step="${FMV_FRAME_STEP_SEC}"`));

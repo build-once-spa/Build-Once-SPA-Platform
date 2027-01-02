@@ -12,7 +12,12 @@ import {
   resolveDisplayLayout,
   type InPageNavRootLike,
 } from '@build-once-spa/example-shared';
-import { ABAC_PRINCIPALS, INSTITUTION_MOUNTS, SYNTHETIC_INTAKE_CASES, renderClinicalPortalHtml } from '@build-once-spa/example-clinical-portal';
+import {
+  ABAC_PRINCIPALS,
+  INSTITUTION_MOUNTS,
+  SYNTHETIC_INTAKE_CASES,
+  renderClinicalPortalHtml,
+} from '@build-once-spa/example-clinical-portal';
 
 interface MockTarget {
   readonly id: string;
@@ -88,7 +93,12 @@ describe('Wave 3 Demo Invariants & Clinical Portal Topbar Tabs (#73, RFC-005 §4
       'cost-model': makeTarget('cost-model'),
       'role-perspectives': makeTarget('role-perspectives', 'DETAILS'),
     };
-    const anchors = ['#subpath-proof', '#abac-proof-results', '#cost-model', '#role-perspectives'].map(makeAnchor);
+    const anchors = [
+      '#subpath-proof',
+      '#abac-proof-results',
+      '#cost-model',
+      '#role-perspectives',
+    ].map(makeAnchor);
     const mobileDrawer = { hidden: false };
     const backdrop = { hidden: false };
     const navToggleAttrs: Record<string, string> = { 'aria-expanded': 'true' };

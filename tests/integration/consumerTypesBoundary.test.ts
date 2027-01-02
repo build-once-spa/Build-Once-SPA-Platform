@@ -47,7 +47,11 @@ describe('Published Package #imports Types Boundary (#365)', () => {
         fs.symlinkSync(path.join(PACKAGES_DIR, dir), path.join(scopeDir, pkgName.slice('@build-once-spa/'.length)));
       }
 
-      fs.writeFileSync(path.join(consumerDir, 'package.json'), JSON.stringify({ name: 'consumer-smoke', private: true, type: 'module' }));
+      fs.writeFileSync(path.join(consumerDir, 'package.json'), JSON.stringify({
+        name: 'consumer-smoke',
+        private: true,
+        type: 'module',
+      }));
       fs.writeFileSync(path.join(consumerDir, 'tsconfig.json'), JSON.stringify({
         compilerOptions: {
           target: 'ES2024',

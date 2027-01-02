@@ -206,7 +206,7 @@ describe('Deterministic Container-Aware Display Matrix (DeviceContext x Containe
       createObserver: (cb) => {
         holder.cb = cb;
         return {
-          observe: () => {},
+          observe: () => { },
           disconnect: () => {
             disconnected = true;
           },
