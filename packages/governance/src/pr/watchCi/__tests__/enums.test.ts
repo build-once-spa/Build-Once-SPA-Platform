@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 import {
   CI_CHECK_STATE,
   CI_CHECK_STATE_REGISTRY,
-  CI_CONCLUSION,
   PR_MERGEABLE_STATE,
   WATCH_CI_VERDICT,
   isCiCheckState,
@@ -30,9 +29,8 @@ describe('pr/watchCi/enums', () => {
     assert.equal(isPrMergeableState(123), false);
   });
 
-  it('freezes CI_CHECK_STATE, CI_CONCLUSION, and CI_CHECK_STATE_REGISTRY', () => {
+  it('freezes CI_CHECK_STATE and CI_CHECK_STATE_REGISTRY', () => {
     assert.equal(Object.isFrozen(CI_CHECK_STATE), true);
-    assert.equal(Object.isFrozen(CI_CONCLUSION), true);
     assert.equal(Object.isFrozen(CI_CHECK_STATE_REGISTRY), true);
     for (const state of Object.values(CI_CHECK_STATE)) {
       assert.equal(isCiCheckState(state), true);

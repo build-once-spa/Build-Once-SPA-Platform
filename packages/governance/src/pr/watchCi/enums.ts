@@ -51,19 +51,13 @@ const CI_CHECK_STATE_VALUES: ReadonlySet<string> = new Set(Object.values(CI_CHEC
 export const isCiCheckState = (value: unknown): value is CiCheckState =>
   typeof value === 'string' && CI_CHECK_STATE_VALUES.has(value);
 
-/** Closed-world normalized CI conclusions mapped from external status contexts. */
-export const CI_CONCLUSION = /*#__PURE__*/ Object.freeze({
-  SUCCESS: CHECK_RUN_CONCLUSION.SUCCESS,
-  FAILURE: CHECK_RUN_CONCLUSION.FAILURE,
-} as const);
-
 /** Coupled registry mapping every `CiCheckState` to normalized `CheckRunStatus` and `CheckRunConclusion`. */
 export const CI_CHECK_STATE_REGISTRY: Readonly<
   Record<CiCheckState, { readonly status: CheckRunStatus; readonly conclusion: CheckRunConclusion | null }>
 > = /*#__PURE__*/ Object.freeze({
   [CI_CHECK_STATE.PENDING]: Object.freeze({ status: CHECK_RUN_STATUS.IN_PROGRESS, conclusion: null }),
   [CI_CHECK_STATE.EXPECTED]: Object.freeze({ status: CHECK_RUN_STATUS.IN_PROGRESS, conclusion: null }),
-  [CI_CHECK_STATE.SUCCESS]: Object.freeze({ status: CHECK_RUN_STATUS.COMPLETED, conclusion: CI_CONCLUSION.SUCCESS }),
-  [CI_CHECK_STATE.FAILURE]: Object.freeze({ status: CHECK_RUN_STATUS.COMPLETED, conclusion: CI_CONCLUSION.FAILURE }),
-  [CI_CHECK_STATE.ERROR]: Object.freeze({ status: CHECK_RUN_STATUS.COMPLETED, conclusion: CI_CONCLUSION.FAILURE }),
+  [CI_CHECK_STATE.SUCCESS]: Object.freeze({ status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.SUCCESS }),
+  [CI_CHECK_STATE.FAILURE]: Object.freeze({ status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.FAILURE }),
+  [CI_CHECK_STATE.ERROR]: Object.freeze({ status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.FAILURE }),
 });

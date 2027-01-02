@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   createGitHubChangesetAdapter,
   createGitLabChangesetAdapter,
@@ -80,7 +81,7 @@ export const handleCheckChangeset = async (event: GovernanceCliEvent): Promise<G
         provider = CHANGESET_PROVIDER.LOCAL_GIT;
         resolvedBaseRef = gitState.baseRef;
       } else if (gitState.currentBranch !== 'main' && gitState.currentBranch !== 'master') {
-        return createGovFailure('Missing Base Ref', 'check-changeset --body-file on a branched git repository requires --base <gitRef> when origin/main and main cannot be resolved.', 422);
+        return createGovFailure('Missing Base Ref', 'check-changeset --body-file on a branched git repository requires --base <gitRef> when origin/main and main cannot be resolved.', HTTP_STATUS.UNPROCESSABLE_ENTITY);
       }
     }
   }
@@ -89,7 +90,7 @@ export const handleCheckChangeset = async (event: GovernanceCliEvent): Promise<G
 
   if (provider === CHANGESET_PROVIDER.GITLAB_MR) {
     if (!projectFlag || mrFlag === undefined || !Number.isFinite(mrFlag)) {
-      return createGovFailure('Missing GitLab Flags', 'gitlab-mr requires --project <group/repo> and --mr <iid>.', 400);
+      return createGovFailure('Missing GitLab Flags', 'gitlab-mr requires --project <group/repo> and --mr <iid>.', HTTP_STATUS.BAD_REQUEST);
     }
 
     const token = getOptionalFlag(event.flags, GOV_CLI_FLAG.TOKEN) ?? event.services.resolveEnv('GITLAB_TOKEN') ?? event.services.resolveEnv('CI_JOB_TOKEN');
@@ -98,11 +99,11 @@ export const handleCheckChangeset = async (event: GovernanceCliEvent): Promise<G
     input = await adapter.getChangeset({ provider: CHANGESET_PROVIDER.GITLAB_MR, projectPath: projectFlag, iid: mrFlag });
   } else if (provider === CHANGESET_PROVIDER.GITHUB_PR) {
     if (!repoFlag || prNum === undefined) {
-      return createGovFailure('Missing GitHub Flags', 'github-pr requires --repo <owner/repo> and --pr <num>.', 400);
+      return createGovFailure('Missing GitHub Flags', 'github-pr requires --repo <owner/repo> and --pr <num>.', HTTP_STATUS.BAD_REQUEST);
     }
 
     const parsed = parseRepoSlug(repoFlag);
-    if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoFlag}".`, 400);
+    if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoFlag}".`, HTTP_STATUS.BAD_REQUEST);
 
     const apiBaseUrl = getOptionalFlag(event.flags, GOV_CLI_FLAG.API_BASE_URL) ?? loaded.config.ticketSync.apiBaseUrl;
     const explicitToken = getOptionalFlag(event.flags, GOV_CLI_FLAG.TOKEN);
@@ -140,6 +141,6 @@ export const handleCheckChangeset = async (event: GovernanceCliEvent): Promise<G
   const report = { ...baseReport, ok: baseReport.ok && conditional.ok, findings: [...baseReport.findings, ...conditional.findings.map(({ code, severity, message }) => ({ code, severity, message }))] };
   const rawText = event.flags[GOV_CLI_FLAG.COMPACT] ? formatCompactChangeset(report) : undefined;
 
-  if (!report.ok) return createGovFailure('Changeset Gate Failed', 'Changeset failed governance policy checks.', 422, report, rawText);
-  return createGovSuccess('Changeset governance gate passed', report, 200, rawText);
+  if (!report.ok) return createGovFailure('Changeset Gate Failed', 'Changeset failed governance policy checks.', HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
+  return createGovSuccess('Changeset governance gate passed', report, HTTP_STATUS.OK, rawText);
 };

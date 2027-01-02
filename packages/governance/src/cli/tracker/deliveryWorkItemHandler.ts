@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   DELIVERY_EVENTS,
   VERIFICATION_FLOORS,
@@ -48,27 +49,27 @@ export const validateDeliveryFlags = (
   const rawEvent = getOptionalFlag(event.flags, GOV_CLI_FLAG.EVENT);
   const eventFlag = DELIVERY_EVENTS.find((candidate) => candidate === rawEvent);
   if (!eventFlag) {
-    return { ok: false, error: createGovFailure('Invalid Delivery Event', `ticket-delivery requires --event <${DELIVERY_EVENTS.join('|')}>.`, 400) };
+    return { ok: false, error: createGovFailure('Invalid Delivery Event', `ticket-delivery requires --event <${DELIVERY_EVENTS.join('|')}>.`, HTTP_STATUS.BAD_REQUEST) };
   }
 
   const repoSlug = getOptionalFlag(event.flags, GOV_CLI_FLAG.REPO);
   const parsedRepo = repoSlug ? parseRepoSlug(repoSlug) : null;
   if (repoSlug && !parsedRepo) {
-    return { ok: false, error: createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoSlug}".`, 400) };
+    return { ok: false, error: createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoSlug}".`, HTTP_STATUS.BAD_REQUEST) };
   }
 
   const tierFlag = getOptionalFlag(event.flags, GOV_CLI_FLAG.TIER);
-  if (tierFlag !== undefined && !isVerificationTier(tierFlag)) return { ok: false, error: createGovFailure('Invalid Verification Tier', `--tier must be one of ${VERIFICATION_TIERS.join('|')}.`, 400) };
+  if (tierFlag !== undefined && !isVerificationTier(tierFlag)) return { ok: false, error: createGovFailure('Invalid Verification Tier', `--tier must be one of ${VERIFICATION_TIERS.join('|')}.`, HTTP_STATUS.BAD_REQUEST) };
   const stageFlag = getOptionalFlag(event.flags, GOV_CLI_FLAG.STAGE);
-  if (stageFlag !== undefined && !isVerificationStage(stageFlag)) return { ok: false, error: createGovFailure('Invalid Verification Stage', `--stage must be one of ${VERIFICATION_STAGES.join('|')}.`, 400) };
+  if (stageFlag !== undefined && !isVerificationStage(stageFlag)) return { ok: false, error: createGovFailure('Invalid Verification Stage', `--stage must be one of ${VERIFICATION_STAGES.join('|')}.`, HTTP_STATUS.BAD_REQUEST) };
   const floorFlag = getOptionalFlag(event.flags, GOV_CLI_FLAG.FLOOR);
-  if (floorFlag !== undefined && !isVerificationFloor(floorFlag)) return { ok: false, error: createGovFailure('Invalid Verification Floor', `--floor must be one of ${VERIFICATION_FLOORS.join('|')}.`, 400) };
+  if (floorFlag !== undefined && !isVerificationFloor(floorFlag)) return { ok: false, error: createGovFailure('Invalid Verification Floor', `--floor must be one of ${VERIFICATION_FLOORS.join('|')}.`, HTTP_STATUS.BAD_REQUEST) };
 
   const verifierFlag = getOptionalFlag(event.flags, GOV_CLI_FLAG.VERIFIER);
   const sourceText = getOptionalFlag(event.flags, GOV_CLI_FLAG.TEXT);
   const rawDeliveryMode = getOptionalFlag(event.flags, GOV_CLI_FLAG.DELIVERY_MODE);
   if (rawDeliveryMode !== undefined && rawDeliveryMode !== DELIVERY_MODE_VALUE.LIVE_VERIFIED && rawDeliveryMode !== DELIVERY_MODE_VALUE.MERGE_TERMINAL) {
-    return { ok: false, error: createGovFailure('Invalid Delivery Mode', '--delivery-mode must be live-verified or merge-terminal.', 400) };
+    return { ok: false, error: createGovFailure('Invalid Delivery Mode', '--delivery-mode must be live-verified or merge-terminal.', HTTP_STATUS.BAD_REQUEST) };
   }
   const autoVerifyOnMerge = Boolean(event.flags[GOV_CLI_FLAG.AUTO_VERIFY_ON_MERGE]);
 
@@ -100,18 +101,18 @@ export const handleWorkItemDelivery = async (
 
   for (const raw of workItemFlags ?? []) {
     const parsed = parseWorkItemRef(raw, flags.parsedRepo ?? undefined);
-    if (!parsed) return createGovFailure('Invalid Work Item', `Cannot parse work item "${raw}".`, 400);
+    if (!parsed) return createGovFailure('Invalid Work Item', `Cannot parse work item "${raw}".`, HTTP_STATUS.BAD_REQUEST);
     refs.push(parsed);
   }
   if (flags.sourceText) refs.push(...extractDeliveryWorkItemRefs(flags.sourceText, flags.parsedRepo ?? undefined));
-  if (refs.length === 0) return createGovFailure('Missing Required Flag', 'ticket-delivery requires --work-items <PROJ-123,#42> or --text.', 400);
+  if (refs.length === 0) return createGovFailure('Missing Required Flag', 'ticket-delivery requires --work-items <PROJ-123,#42> or --text.', HTTP_STATUS.BAD_REQUEST);
 
   const provider: TaskTrackerProvider =
     trackerFlag === TRACKER_NAME.JIRA || trackerFlag === TRACKER_NAME.GITHUB ? trackerFlag : jiraUrlFlag || refs.some((r) => r.provider === TRACKER_NAME.JIRA) ? TRACKER_NAME.JIRA : TRACKER_NAME.GITHUB;
   const rootDir = getOptionalFlag(event.flags, GOV_CLI_FLAG.ROOT) ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, GOV_CLI_FLAG.CONFIG));
   const built = createTaskTrackerFromCli(event, loaded.config.ticketSync, provider);
-  if (built.error || !built.adapter) return built.error ?? createGovFailure('Tracker Error', 'Failed to initialize task tracker adapter.', 400);
+  if (built.error || !built.adapter) return built.error ?? createGovFailure('Tracker Error', 'Failed to initialize task tracker adapter.', HTTP_STATUS.BAD_REQUEST);
 
   const cfgFloor = flags.verificationStage === 'pre-prod' ? loaded.config.delivery.verification.preProdFloor : loaded.config.delivery.verification.postProdFloor;
   const verificationFloor = flags.floorFlag ?? (cfgFloor !== 'agentic' ? cfgFloor : undefined);
