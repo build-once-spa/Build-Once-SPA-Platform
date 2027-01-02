@@ -1,6 +1,7 @@
 import type { VerificationCheckResult } from '../verifyDeployment.ts';
+import type { BROWSER_SMOKE_ENGINE } from './constants.ts';
 
-export type BrowserSmokeEngine = 'auto' | 'playwright' | 'chrome';
+export type BrowserSmokeEngine = (typeof BROWSER_SMOKE_ENGINE)[keyof typeof BROWSER_SMOKE_ENGINE];
 
 /** Captured DOM, console, exception, and failed-network telemetry from a headless browser run. */
 export interface BrowserSmokeObservation {

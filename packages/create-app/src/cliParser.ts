@@ -1,4 +1,11 @@
-import { SPA_BUNDLER } from '#create-app/config';
+import {
+  AGENTIC_MODE,
+  DEPLOY_TARGET,
+  GOVERNANCE_MODE,
+  LIVING_TEMPLATE_PRESET_ID,
+  SPA_BUNDLER,
+  SPA_FRAMEWORK,
+} from '#create-app/config';
 import type {
   AgenticMode,
   DeployTarget,
@@ -21,26 +28,63 @@ interface ParsedCliArgs {
   readonly options: ScaffoldOptions;
 }
 
-const FRAMEWORKS = new Set<SpaFramework>(['react', 'vue', 'zero-dep']);
-const BUNDLERS = new Set<SpaBundler>([SPA_BUNDLER.VITE, SPA_BUNDLER.WEBPACK, SPA_BUNDLER.TSC_ESM]);
-const DEPLOYS = new Set<DeployTarget>([
-  'firebase',
-  'github-pages',
-  'cloudflare',
-  'aws-cdk',
-  'none',
-]);
-const GOVERNANCES = new Set<GovernanceMode>(['minimal', 'strict']);
-const AGENTICS = new Set<AgenticMode>(['none', 'base']);
-const PRESETS = new Set<LivingTemplatePresetId>([
-  'template-spa-react',
-  'template-spa-vue',
-  'template-spa-zero-dep',
+interface MutableCliState {
+  help: boolean;
+  version: boolean;
+  dryRun: boolean;
+  json: boolean;
+  checkSync: boolean;
+  syncTemplates: boolean;
+  install: boolean;
+  targetDir?: string;
+  appName?: string;
+  framework?: SpaFramework;
+  bundler?: SpaBundler;
+  deploy?: DeployTarget;
+  governance?: GovernanceMode;
+  agentic?: AgenticMode;
+  preset?: LivingTemplatePresetId;
+}
+
+const BOOLEAN_FLAG_HANDLERS: ReadonlyMap<string, (state: MutableCliState) => void> = new Map([
+  ['--help', (s) => { s.help = true; }],
+  ['-h', (s) => { s.help = true; }],
+  ['--version', (s) => { s.version = true; }],
+  ['-v', (s) => { s.version = true; }],
+  ['--dry-run', (s) => { s.dryRun = true; }],
+  ['--json', (s) => { s.json = true; }],
+  ['--check-sync', (s) => { s.checkSync = true; }],
+  ['--sync-templates', (s) => { s.syncTemplates = true; }],
+  ['--install', (s) => { s.install = true; }],
 ]);
 
-const isOneOf = <T extends string>(value: string, valid: Set<T>): value is T => {
-  return [...valid].some((entry) => entry === value);
+const isOneOf = <T extends string>(value: string, valid: readonly T[]): value is T => {
+  return valid.some((entry) => entry === value);
 };
+
+const makeEnumFlagSetter = <T extends string>(
+  flag: string,
+  domain: Readonly<Record<string, T>>,
+  assign: (state: MutableCliState, value: T) => void,
+): ((state: MutableCliState, value: string) => void) => {
+  const allowed = Object.values(domain);
+  return (state, value) => {
+    if (!isOneOf(value, allowed)) {
+      throw new Error(`Invalid ${flag} "${value}".`);
+    }
+    assign(state, value);
+  };
+};
+
+const VALUE_FLAG_HANDLERS: ReadonlyMap<string, (state: MutableCliState, value: string) => void> = new Map([
+  ['--name', (s, v) => { s.appName = v; }],
+  ['--framework', makeEnumFlagSetter('--framework', SPA_FRAMEWORK, (s, v) => { s.framework = v; })],
+  ['--bundler', makeEnumFlagSetter('--bundler', SPA_BUNDLER, (s, v) => { s.bundler = v; })],
+  ['--deploy', makeEnumFlagSetter('--deploy', DEPLOY_TARGET, (s, v) => { s.deploy = v; })],
+  ['--governance', makeEnumFlagSetter('--governance', GOVERNANCE_MODE, (s, v) => { s.governance = v; })],
+  ['--agentic', makeEnumFlagSetter('--agentic', AGENTIC_MODE, (s, v) => { s.agentic = v; })],
+  ['--preset', makeEnumFlagSetter('--preset', LIVING_TEMPLATE_PRESET_ID, (s, v) => { s.preset = v; })],
+]);
 
 const readFlagValue = (argv: readonly string[], index: number, flag: string): string => {
   const next = argv[index + 1];
@@ -52,96 +96,60 @@ const readFlagValue = (argv: readonly string[], index: number, flag: string): st
 
 /** Parses CLI arguments into validated flags and scaffold options. */
 export const parseCliArgs = (argv: readonly string[]): ParsedCliArgs => {
-  let help = false;
-  let version = false;
-  let dryRun = false;
-  let json = false;
-
-  let checkSync = false;
-  let syncTemplates = false;
-  let install = false;
-
-  let targetDir: string | undefined;
-  let appName: string | undefined;
-  let framework: SpaFramework | undefined;
-  let bundler: SpaBundler | undefined;
-
-  let deploy: DeployTarget | undefined;
-  let governance: GovernanceMode | undefined;
-  let agentic: AgenticMode | undefined;
-  let preset: LivingTemplatePresetId | undefined;
+  const state: MutableCliState = {
+    help: false,
+    version: false,
+    dryRun: false,
+    json: false,
+    checkSync: false,
+    syncTemplates: false,
+    install: false,
+  };
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (!arg) continue;
 
-    if (arg === '--help' || arg === '-h') help = true;
-    else if (arg === '--version' || arg === '-v') version = true;
-    else if (arg === '--dry-run') dryRun = true;
-    else if (arg === '--json') json = true;
-    else if (arg === '--check-sync') checkSync = true;
-    else if (arg === '--sync-templates') syncTemplates = true;
-    else if (arg === '--install') install = true;
-    else if (arg === '--name') {
-      appName = readFlagValue(argv, i, arg);
-      i += 1;
+    const boolHandler = BOOLEAN_FLAG_HANDLERS.get(arg);
+    if (boolHandler) {
+      boolHandler(state);
+      continue;
     }
-    else if (arg === '--framework') {
-      const val = readFlagValue(argv, i, arg);
+
+    const valueHandler = VALUE_FLAG_HANDLERS.get(arg);
+    if (valueHandler) {
+      valueHandler(state, readFlagValue(argv, i, arg));
       i += 1;
-      if (!isOneOf(val, FRAMEWORKS)) throw new Error(`Invalid --framework "${val}".`);
-      framework = val;
-    } else if (arg === '--bundler') {
-      const val = readFlagValue(argv, i, arg);
-      i += 1;
-      if (!isOneOf(val, BUNDLERS)) throw new Error(`Invalid --bundler "${val}".`);
-      bundler = val;
-    } else if (arg === '--deploy') {
-      const val = readFlagValue(argv, i, arg);
-      i += 1;
-      if (!isOneOf(val, DEPLOYS)) throw new Error(`Invalid --deploy "${val}".`);
-      deploy = val;
-    } else if (arg === '--governance') {
-      const val = readFlagValue(argv, i, arg);
-      i += 1;
-      if (!isOneOf(val, GOVERNANCES)) throw new Error(`Invalid --governance "${val}".`);
-      governance = val;
-    } else if (arg === '--agentic') {
-      const val = readFlagValue(argv, i, arg);
-      i += 1;
-      if (!isOneOf(val, AGENTICS)) throw new Error(`Invalid --agentic "${val}".`);
-      agentic = val;
-    } else if (arg === '--preset') {
-      const val = readFlagValue(argv, i, arg);
-      i += 1;
-      if (!isOneOf(val, PRESETS)) throw new Error(`Invalid --preset "${val}".`);
-      preset = val;
-    } else if (arg.startsWith('-')) {
+      continue;
+    }
+
+    if (arg.startsWith('-')) {
       throw new Error(`Unknown flag: ${arg}`);
-    } else if (!targetDir) {
-      targetDir = arg;
-    } else {
-      throw new Error(`Unexpected positional argument: ${arg}`);
     }
+    if (!state.targetDir) {
+      state.targetDir = arg;
+      continue;
+    }
+    throw new Error(`Unexpected positional argument: ${arg}`);
   }
 
   return {
-    help,
-    version,
-    dryRun,
-    json,
-    checkSync,
-    syncTemplates,
-    install,
-    ...(targetDir ? { targetDir } : {}),
+    help: state.help,
+    version: state.version,
+    dryRun: state.dryRun,
+    json: state.json,
+    checkSync: state.checkSync,
+    syncTemplates: state.syncTemplates,
+    install: state.install,
+    ...(state.targetDir ? { targetDir: state.targetDir } : {}),
     options: {
-      ...(appName ? { appName } : {}),
-      ...(framework ? { framework } : {}),
-      ...(bundler ? { bundler } : {}),
-      ...(deploy ? { deploy } : {}),
-      ...(governance ? { governance } : {}),
-      ...(agentic ? { agentic } : {}),
-      ...(preset ? { preset } : {}),
+      ...(state.appName ? { appName: state.appName } : {}),
+      ...(state.framework ? { framework: state.framework } : {}),
+      ...(state.bundler ? { bundler: state.bundler } : {}),
+      ...(state.deploy ? { deploy: state.deploy } : {}),
+      ...(state.governance ? { governance: state.governance } : {}),
+      ...(state.agentic ? { agentic: state.agentic } : {}),
+      ...(state.preset ? { preset: state.preset } : {}),
     },
   };
 };

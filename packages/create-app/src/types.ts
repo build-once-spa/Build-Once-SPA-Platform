@@ -1,23 +1,30 @@
+import type {
+  AGENTIC_MODE,
+  DEPLOY_TARGET,
+  GOVERNANCE_MODE,
+  LIVING_TEMPLATE_PRESET_ID,
+  SPA_BUNDLER,
+  SPA_FRAMEWORK,
+} from '#create-app/config';
+
 /** Supported thin SPA framework presets. */
-export type SpaFramework = 'react' | 'vue' | 'zero-dep';
+export type SpaFramework = (typeof SPA_FRAMEWORK)[keyof typeof SPA_FRAMEWORK];
 
 /** Supported bundler modes for generated SPAs. */
-export type SpaBundler = 'vite' | 'webpack' | 'tsc-esm';
+export type SpaBundler = (typeof SPA_BUNDLER)[keyof typeof SPA_BUNDLER];
 
 /** Supported deployment target presets. */
-export type DeployTarget = 'firebase' | 'github-pages' | 'cloudflare' | 'aws-cdk' | 'none';
+export type DeployTarget = (typeof DEPLOY_TARGET)[keyof typeof DEPLOY_TARGET];
 
 /** Supported governance configuration modes. */
-export type GovernanceMode = 'minimal' | 'strict';
+export type GovernanceMode = (typeof GOVERNANCE_MODE)[keyof typeof GOVERNANCE_MODE];
 
 /** Supported agentic context integration modes. */
-export type AgenticMode = 'none' | 'base';
+export type AgenticMode = (typeof AGENTIC_MODE)[keyof typeof AGENTIC_MODE];
 
 /** Canonical living template repository preset identifiers. */
 export type LivingTemplatePresetId =
-  | 'template-spa-react'
-  | 'template-spa-vue'
-  | 'template-spa-zero-dep';
+  (typeof LIVING_TEMPLATE_PRESET_ID)[keyof typeof LIVING_TEMPLATE_PRESET_ID];
 
 /** User-provided or programmatic scaffold input options. */
 export interface ScaffoldOptions {

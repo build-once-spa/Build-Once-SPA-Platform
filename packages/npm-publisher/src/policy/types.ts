@@ -1,19 +1,28 @@
-import type { PublishPolicyErrorCode } from '../config/policyEnums.ts';
+import type {
+  PRERELEASE_CHANNEL_SUFFIX,
+  PUBLISH_CHANNEL,
+  PUBLISH_PROFILE_MODE,
+  PublishPolicyErrorCode,
+  SIGNATURE_POLICY_MODE,
+} from '../config/policyEnums.ts';
 import type { ProvenanceMode } from '../config/registryEnums.ts';
 
 export type { PublishPolicyErrorCode };
 
 /** Supported release lifecycle profile modes. */
-export type PublishProfileMode = 'release' | 'prerelease';
+export type PublishProfileMode =
+  (typeof PUBLISH_PROFILE_MODE)[keyof typeof PUBLISH_PROFILE_MODE];
 
 /** Supported deployment/publish promotion channels. */
-export type PublishChannel = 'dev' | 'stg' | 'prd';
+export type PublishChannel = (typeof PUBLISH_CHANNEL)[keyof typeof PUBLISH_CHANNEL];
 
 /** Deterministic prerelease suffix mapped from each publish channel. */
-export type PrereleaseChannelSuffix = 'alpha' | 'beta' | 'rc';
+export type PrereleaseChannelSuffix =
+  (typeof PRERELEASE_CHANNEL_SUFFIX)[keyof typeof PRERELEASE_CHANNEL_SUFFIX];
 
 /** Signature enforcement policy for a resolved publish profile. */
-export type SignaturePolicyMode = 'none' | 'optional' | 'required';
+export type SignaturePolicyMode =
+  (typeof SIGNATURE_POLICY_MODE)[keyof typeof SIGNATURE_POLICY_MODE];
 
 /** Caller/CLI input options for resolving a publish policy profile. */
 export interface PublishPolicyProfileInput {

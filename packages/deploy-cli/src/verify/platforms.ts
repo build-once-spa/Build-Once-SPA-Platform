@@ -1,7 +1,7 @@
 import type { VerifyPlatform } from './types.ts';
 
 /** Canonical `--platform` identifiers accepted by `verifyLiveDeployment` and the `verify` CLI. */
-export const VERIFY_PLATFORM = Object.freeze({
+export const VERIFY_PLATFORM = /*#__PURE__*/ Object.freeze({
   CLOUDFRONT: 'cloudfront',
   GITHUB_PAGES: 'github-pages',
   CLOUDFLARE_PAGES: 'cloudflare-pages',

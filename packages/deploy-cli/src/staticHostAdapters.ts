@@ -2,13 +2,18 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { writeFirebaseHostingArtifacts } from './firebaseJsonBuilder.ts';
 
+/** Canonical built-in static hosting platform identifiers supported by `stampStaticHost`. */
+export const STATIC_HOST_PLATFORM = /*#__PURE__*/ Object.freeze({
+  GITHUB_PAGES: 'github-pages',
+  CLOUDFLARE_PAGES: 'cloudflare-pages',
+  NETLIFY: 'netlify',
+  S3_CLOUDFRONT: 's3-cloudfront',
+  FIREBASE_HOSTING: 'firebase-hosting',
+} as const);
+
 /** Built-in static hosting platform identifiers supported by `stampStaticHost`. */
 export type StaticHostPlatform =
-  | 'github-pages'
-  | 'cloudflare-pages'
-  | 'netlify'
-  | 's3-cloudfront'
-  | 'firebase-hosting';
+  (typeof STATIC_HOST_PLATFORM)[keyof typeof STATIC_HOST_PLATFORM];
 
 /** Normalized context handed to a platform adapter when stamping a built `dist/` bundle. */
 export interface StaticHostStampContext {
@@ -70,16 +75,11 @@ export const STATIC_HOST_ADAPTERS: Readonly<Record<StaticHostPlatform, StaticHos
   },
 });
 
+const STATIC_HOST_ADAPTER_MAP: ReadonlyMap<string, StaticHostPlatformAdapter> = new Map(
+  Object.entries(STATIC_HOST_ADAPTERS),
+);
+
 /** Resolves a built-in static host adapter by platform ID without unsafe index casts. */
 export const resolveStaticHostAdapter = (platform: string): StaticHostPlatformAdapter | undefined => {
-  switch (platform) {
-    case 'github-pages':
-    case 'cloudflare-pages':
-    case 'netlify':
-    case 's3-cloudfront':
-    case 'firebase-hosting':
-      return STATIC_HOST_ADAPTERS[platform];
-    default:
-      return undefined;
-  }
+  return STATIC_HOST_ADAPTER_MAP.get(platform);
 };

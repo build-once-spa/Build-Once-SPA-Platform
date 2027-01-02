@@ -1,29 +1,21 @@
-import type { ApiSurfaceErrorCode } from '../config/apiSurfaceEnums.ts';
+import type {
+  API_CHANGE_KIND,
+  API_EXPORT_KIND,
+  ApiSurfaceErrorCode,
+  SEMVER_BUMP,
+} from '../config/apiSurfaceEnums.ts';
 import type { PublishCliResponseType } from '../config/cliEnums.ts';
 
 export type { ApiSurfaceErrorCode };
 
 /** Supported declaration export kinds extracted from `.d.ts` entrypoints. */
-export type ApiExportKind = 'function' | 'class' | 'interface' | 'type' | 'const' | 'enum';
+export type ApiExportKind = (typeof API_EXPORT_KIND)[keyof typeof API_EXPORT_KIND];
 
 /** Semantic version bump level classified from API surface changes. */
-export type SemverBump = 'major' | 'minor' | 'patch' | 'none';
+export type SemverBump = (typeof SEMVER_BUMP)[keyof typeof SEMVER_BUMP];
 
 /** Granular change classifications for exported symbols and their members. */
-export type ApiChangeKind =
-  | 'removed-export'
-  | 'added-export'
-  | 'kind-changed'
-  | 'member-removed'
-  | 'member-added'
-  | 'member-type-changed'
-  | 'parameter-added-required'
-  | 'parameter-added-optional'
-  | 'parameter-removed'
-  | 'parameter-type-changed'
-  | 'return-type-changed'
-  | 'readonly-changed'
-  | 'type-changed';
+export type ApiChangeKind = (typeof API_CHANGE_KIND)[keyof typeof API_CHANGE_KIND];
 
 /** Normalized parameter signature for an exported function. */
 export interface ApiParameterSnapshot {
