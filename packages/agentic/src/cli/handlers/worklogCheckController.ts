@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   validateVisibleWorkLog,
@@ -53,7 +54,7 @@ const extractMarkdownFromJsonl = (rawJsonl: string): string => {
 };
 
 const formatWorklogText = (result: WorkLogValidationResult, mode: WorkLogValidationMode, compact: boolean): string => {
-  const header = `WORKLOG ${result.ok ? 'PASS' : 'FAIL'} mode=${mode} violations=${result.violations.length}`;
+  const header = `WORKLOG ${result.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} mode=${mode} violations=${result.violations.length}`;
   if (compact) {
     return result.violations.length === 0
       ? header

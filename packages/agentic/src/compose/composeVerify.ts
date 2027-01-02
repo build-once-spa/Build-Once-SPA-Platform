@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import { scanAbsolutePaths, scanSecrets } from '@build-once-spa/governance/context';
 import type {
   ComposeContextResult,
@@ -124,7 +125,7 @@ export const verifyComposedOutput = (input: {
 
 /** Formats CLI output for `context compose` in standard or `--compact` mode. */
 export const formatComposeSummary = (result: ComposeContextResult, compact: boolean): string => {
-  const status = result.ok ? 'PASS' : 'FAIL';
+  const status = result.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL;
   const prefix = result.dryRun ? '[dry-run] ' : '';
   const { counts } = result.manifest;
 

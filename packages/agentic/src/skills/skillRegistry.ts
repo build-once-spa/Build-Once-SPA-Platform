@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import { readSkillsRuntimeEnv } from './defaults.ts';
 import { parseSkillFrontmatter } from './frontmatter.ts';
 import type {
@@ -63,12 +64,12 @@ const pkgSkillDirs = (pkgDir: string, pkg: Record<string, unknown>): string[] =>
 
 const scanPkgs = (pkgDirs: readonly string[], sourceKind: SkillSourceKind): DiscoveredSkill[] =>
   pkgDirs.flatMap((d) => {
-    const pkg = readJsonSafe(path.join(d, 'package.json'));
+    const pkg = readJsonSafe(path.join(d, PACKAGE_MANIFEST_FILENAME));
     return pkg ? pkgSkillDirs(d, pkg).flatMap((sd) => scanSkillsDir(sd, sourceKind, typeof pkg['name'] === 'string' ? pkg['name'] : path.basename(d))) : [];
   });
 const collectNodeModulesPkgs = (nmDir: string): string[] => listDirs(nmDir, true).flatMap((p) => path.basename(p).startsWith('@') ? listDirs(p, true) : path.basename(p).startsWith('.') ? [] : [p]);
 const collectWorkspacePkgs = (rootDir: string): string[] => {
-  const rootPkg = readJsonSafe(path.join(rootDir, 'package.json'));
+  const rootPkg = readJsonSafe(path.join(rootDir, PACKAGE_MANIFEST_FILENAME));
   const rawWs = rootPkg && Array.isArray(rootPkg['workspaces']) ? rootPkg['workspaces'] : ['packages/*'];
   return rawWs.filter((e): e is string => typeof e === 'string').flatMap((e) => e.endsWith('/*') ? listDirs(path.resolve(rootDir, e.slice(0, -2)), false) : [path.resolve(rootDir, e)]);
 };

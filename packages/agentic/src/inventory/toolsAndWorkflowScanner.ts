@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import { globToRegExp } from '@build-once-spa/contracts/regex';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
@@ -65,7 +66,7 @@ export const scanToolsAndWorkflows = (
   skillIds: readonly string[],
   records: AgentToolingRecord[],
 ): void => {
-  const pkgPath = resolve(rootDir, 'package.json');
+  const pkgPath = resolve(rootDir, PACKAGE_MANIFEST_FILENAME);
   if (existsSync(pkgPath) && statSync(pkgPath).isFile()) {
     const parsed: unknown = JSON.parse(readFileSync(pkgPath, 'utf8'));
     const scripts = typeof parsed === 'object' && parsed !== null ? Reflect.get(parsed, 'scripts') : null;
@@ -73,7 +74,7 @@ export const scanToolsAndWorkflows = (
       for (const [name, cmd] of Object.entries(scripts)) {
         if (typeof cmd !== 'string') continue;
         records.push({
-          id: `script:${name}`, kind: 'tool', sourcePath: 'package.json',
+          id: `script:${name}`, kind: 'tool', sourcePath: PACKAGE_MANIFEST_FILENAME,
           entryPoints: [cmd], referencedPaths: extractPathsFromText(cmd),
           pins: extractPinsFromText(cmd), installTargets: [], mappedTasks: [], status: 'active', lastAudit: null,
         });

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import type { ContextBundleSectionConfig, ContextBundleSettings } from '../context/types.ts';
 import type { AiContextComposeConfig, ResolvedAiContextComposeConfig } from './types.ts';
 
@@ -108,7 +109,7 @@ export const readRawComposeConfig = async (sourcePath: string | null): Promise<A
 
   if (sourcePath.endsWith('.json')) {
     const parsed: unknown = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
-    rootObj = path.basename(sourcePath) === 'package.json' && isPlainRecord(parsed) ? parsed['buildOnceSpa'] : parsed;
+    rootObj = path.basename(sourcePath) === PACKAGE_MANIFEST_FILENAME && isPlainRecord(parsed) ? parsed['buildOnceSpa'] : parsed;
   } else {
     const mod: unknown = await import(pathToFileURL(sourcePath).href);
     const exported: unknown = isPlainRecord(mod) ? mod['default'] : undefined;

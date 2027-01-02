@@ -7,6 +7,7 @@ import {
   readlinkSync,
 } from 'node:fs';
 import path from 'node:path';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import type { SkillCommandRunner } from './types.ts';
 
 /** Default synchronous command runner for skill store bootstrapping. */
@@ -17,7 +18,7 @@ export const defaultSkillCommandRunner: SkillCommandRunner = (cmd, args, cwd) =>
       stdout: execFileSync(cmd, [...args], {
         cwd,
         encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
+        stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.PIPE],
       }),
       stderr: '',
     };

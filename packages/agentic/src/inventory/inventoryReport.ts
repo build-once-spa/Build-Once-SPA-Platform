@@ -1,5 +1,5 @@
 import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
-import { ENFORCEMENT_SEVERITY } from '@build-once-spa/contracts/governance';
+import { CHECK_STATUS, ENFORCEMENT_SEVERITY } from '@build-once-spa/contracts/governance';
 import { runInventoryDriftChecks } from './driftChecks.ts';
 import { scanAgentToolingInventory } from './inventoryScanner.ts';
 import type {
@@ -105,7 +105,7 @@ export const formatAgentToolingReport = (
 ): string => {
   if (format === CLI_OUTPUT_FORMAT.JSON) return compact ? JSON.stringify(report) : JSON.stringify(report, null, 2);
 
-  const status = report.ok ? 'PASS' : 'FAIL';
+  const status = report.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL;
   const summary = `AGENT_TOOLING ${status} severity=${report.severity} records=${report.inventoryCount} findings=${report.findings.length} exempted=${report.exemptedFindings.length} usage=${report.usage.status}`;
   if (compact) return summary;
 

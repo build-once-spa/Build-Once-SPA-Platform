@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import type { HandoffPdfRenderer } from './types/ledger.ts';
 
 const resolveMdToPdfScript = (explicitPath?: string): string | null => {
@@ -28,7 +29,7 @@ export const createDefaultHandoffPdfRenderer = (explicitScript?: string): Handof
     try {
       execFileSync('python3', ['-B', script, markdownPath, pdfPath], {
         encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
+        stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.PIPE],
       });
       return { ok: true };
     } catch (err: unknown) {

@@ -1,3 +1,5 @@
+import type { CONTENT_TYPE } from '@build-once-spa/contracts/http';
+
 /** Supported wire-protocol styles for self-hosted and cloud LLM gateways. */
 export type LlmApiStyle = 'openai-chat' | 'openai-responses' | 'anthropic-messages';
 
@@ -95,7 +97,7 @@ export type LlmFetchPort = (url: string, init: RequestInit) => Promise<Response>
 
 /** Narrowed HTTP headers emitted for an LLM gateway request. */
 export interface LlmRequestHeaders {
-  readonly 'content-type': 'application/json';
+  readonly 'content-type': typeof CONTENT_TYPE.JSON;
   readonly authorization?: string;
   readonly 'x-api-key'?: string;
   readonly 'anthropic-version'?: string;

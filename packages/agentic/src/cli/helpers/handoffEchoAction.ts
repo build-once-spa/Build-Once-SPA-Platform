@@ -1,3 +1,4 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { verifyContextEcho } from '#agentic/handoff/multiToolHandoff';
 import { CLI_RESPONSE_TYPES } from '../contextControllerHelpers.ts';
@@ -23,7 +24,7 @@ export const handleHandoffVerifyEcho = (
   }
 
   const check = verifyContextEcho(verifyEcho, expectedDigest);
-  const rawText = json ? undefined : (compact ? `${check.ok ? 'PASS' : 'FAIL'} ${check.message}` : check.message);
+  const rawText = json ? undefined : (compact ? `${check.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} ${check.message}` : check.message);
   if (!check.ok) {
     return {
       statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
