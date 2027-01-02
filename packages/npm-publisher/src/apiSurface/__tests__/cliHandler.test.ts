@@ -18,19 +18,32 @@ describe('handleApiSurfaceCliCommand', () => {
       assert.equal(diffOk.body.code, 200);
       assert.equal(diffOk.body.type, 'API_SURFACE_DIFF');
 
-      const diffFail = await handleApiSurfaceCliCommand('api-diff', { before: 'before.d.ts', after: 'after.d.ts', 'fail-on-breaking': true }, tmpDir);
+      const diffFail = await handleApiSurfaceCliCommand('api-diff', {
+        before: 'before.d.ts',
+        after: 'after.d.ts',
+        'fail-on-breaking': true,
+      }, tmpDir);
       assert.equal(diffFail.ok, false);
       assert.equal(diffFail.body.code, 422);
       assert.equal(diffFail.body.type, 'API_SURFACE_BREAKING');
 
-      const semverFail = await handleApiSurfaceCliCommand('check-semver', { before: 'before.d.ts', after: 'after.d.ts', 'base-version': '1.0.0' }, tmpDir);
+      const semverFail = await handleApiSurfaceCliCommand('check-semver', {
+        before: 'before.d.ts',
+        after: 'after.d.ts',
+        'base-version': '1.0.0',
+      }, tmpDir);
       assert.equal(semverFail.ok, false);
       assert.equal(semverFail.body.code, 422);
       assert.equal(semverFail.body.type, 'SEMVER_COMPLIANCE_FAILED');
 
       const semverWaived = await handleApiSurfaceCliCommand(
         'check-semver',
-        { before: 'before.d.ts', after: 'after.d.ts', 'base-version': '1.0.0', waiver: 'Approved breaking hotfix' },
+        {
+          before: 'before.d.ts',
+          after: 'after.d.ts',
+          'base-version': '1.0.0',
+          waiver: 'Approved breaking hotfix',
+        },
         tmpDir,
       );
       assert.equal(semverWaived.ok, true);

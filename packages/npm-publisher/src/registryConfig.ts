@@ -51,10 +51,16 @@ export const createRegistryConfig = (
   const authTokenEnv = String(options.authTokenEnv || DEFAULT_AUTH_TOKEN_ENV).trim() || DEFAULT_AUTH_TOKEN_ENV;
   const access = options.access === REGISTRY_ACCESS.RESTRICTED ? REGISTRY_ACCESS.RESTRICTED : REGISTRY_ACCESS.PUBLIC;
   const tag = String(options.tag || env['NPM_PUBLISH_TAG'] || DEFAULT_PUBLISH_TAG).trim() || DEFAULT_PUBLISH_TAG;
+
   const provenanceMode = parseProvenanceMode(
     options.provenance !== undefined ? options.provenance : env['NPM_PUBLISH_PROVENANCE'],
   );
-  const provenance = resolveRegistryProvenance({ mode: provenanceMode, registryUrl, access, env });
+  const provenance = resolveRegistryProvenance({
+    mode: provenanceMode,
+    registryUrl,
+    access,
+    env,
+  });
 
   return Object.freeze({
     registryUrl,

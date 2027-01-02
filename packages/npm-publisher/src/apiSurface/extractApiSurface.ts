@@ -47,7 +47,14 @@ const parseFunctionDecl = (name: string, restAfterName: string, deprecated?: str
   const returnType = normalizeDeclText(rawReturn);
   const signature = `${generics}(${parameters.map((p) => `${p.rest ? '...' : ''}${p.name}${p.optional ? '?' : ''}: ${p.type}`).join(', ')}) => ${returnType}`;
 
-  return { name, kind: 'function', signature, parameters, returnType, ...(deprecated !== undefined ? { deprecated } : {}) };
+  return {
+    name,
+    kind: 'function',
+    signature,
+    parameters,
+    returnType,
+    ...(deprecated !== undefined ? { deprecated } : {}),
+  };
 };
 
 /** Extracts a deterministic, sorted API surface snapshot from TypeScript `.d.ts` declarations. */
@@ -79,7 +86,12 @@ export const extractApiSurface = (options: ExtractApiSurfaceOptions): ApiSurface
       const raw = tail.slice(0, semiIdx >= 0 ? semiIdx : tail.indexOf('\n')).trim();
       const typeStr = raw.startsWith(':') ? normalizeDeclText(raw.slice(1)) : 'unknown';
 
-      exportsMap.set(name, { name, kind: 'const', signature: typeStr, ...(deprecated !== undefined ? { deprecated } : {}) });
+      exportsMap.set(name, {
+        name,
+        kind: 'const',
+        signature: typeStr,
+        ...(deprecated !== undefined ? { deprecated } : {}),
+      });
       continue;
     }
 
@@ -91,7 +103,13 @@ export const extractApiSurface = (options: ExtractApiSurfaceOptions): ApiSurface
       const kind = rawKind === 'enum' ? 'enum' : rawKind === 'class' ? 'class' : 'interface';
       const signature = `${kind} { ${members.map((m) => `${m.readonly ? 'readonly ' : ''}${m.name}${m.optional ? '?' : ''}: ${m.type}`).join('; ')} }`;
 
-      exportsMap.set(name, { name, kind, signature, members, ...(deprecated !== undefined ? { deprecated } : {}) });
+      exportsMap.set(name, {
+        name,
+        kind,
+        signature,
+        members,
+        ...(deprecated !== undefined ? { deprecated } : {}),
+      });
       continue;
     }
 

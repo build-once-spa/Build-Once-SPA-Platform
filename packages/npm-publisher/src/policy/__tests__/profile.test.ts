@@ -20,7 +20,13 @@ const createFixturePackage = async (rootDir: string, name: string, version: stri
   await fs.writeFile(path.join(pkgDir, 'dist', 'index.d.ts'), 'export declare const ok: boolean;\n', 'utf8');
   await fs.writeFile(
     path.join(pkgDir, 'package.json'),
-    JSON.stringify({ name, version, license: 'MIT', main: './dist/index.js', types: './dist/index.d.ts' }, null, 2),
+    JSON.stringify({
+      name,
+      version,
+      license: 'MIT',
+      main: './dist/index.js',
+      types: './dist/index.d.ts',
+    }, null, 2),
     'utf8',
   );
   return pkgDir;
@@ -28,7 +34,11 @@ const createFixturePackage = async (rootDir: string, name: string, version: stri
 
 describe('npm-publisher policy profile', () => {
   it('maps dev/stg/prd channels to alpha/beta/rc suffixes and honors precedence without leaking secrets', () => {
-    const dev = resolvePublishPolicyProfile({ profile: 'prerelease', channel: 'dev', prereleaseId: 3 }, {});
+    const dev = resolvePublishPolicyProfile({
+      profile: 'prerelease',
+      channel: 'dev',
+      prereleaseId: 3,
+    }, {});
     const stg = resolvePublishPolicyProfile({ profile: 'prerelease', channel: 'stg' }, {});
     const prdPre = resolvePublishPolicyProfile({ profile: 'prerelease', channel: 'prd' }, {});
     const prdRel = resolvePublishPolicyProfile({ profile: 'release', channel: 'prd' }, {
@@ -70,7 +80,13 @@ describe('npm-publisher policy profile', () => {
     const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'bosp-policy-cli-'));
     try {
       const pkgDir = await createFixturePackage(tmpRoot, '@acme/cli-pkg', '2.0.0');
-      const badRes = await dispatchPublishCliCommand(['plan', '--packages-dir', tmpRoot, '--channel', 'invalid'], { cwd: tmpRoot });
+      const badRes = await dispatchPublishCliCommand([
+        'plan',
+        '--packages-dir',
+        tmpRoot,
+        '--channel',
+        'invalid',
+      ], { cwd: tmpRoot });
       assert.equal(badRes.ok, false);
       assert.equal(badRes.body.code, 422);
       assert.equal(badRes.body.type, 'INVALID_POLICY_CHANNEL');
@@ -78,14 +94,31 @@ describe('npm-publisher policy profile', () => {
       const observedVersions: string[] = [];
       const observedArgs: string[][] = [];
       const execRes = await dispatchPublishCliCommand(
-        ['publish', '--packages-dir', tmpRoot, '--profile', 'prerelease', '--channel', 'dev', '--prerelease-id', '7', '--skip-registry-check', '--dry-run'],
+        [
+          'publish',
+          '--packages-dir',
+          tmpRoot,
+          '--profile',
+          'prerelease',
+          '--channel',
+          'dev',
+          '--prerelease-id',
+          '7',
+          '--skip-registry-check',
+          '--dry-run',
+        ],
         {
           cwd: tmpRoot,
           runner: async (_cmd, args, opts) => {
             observedArgs.push([...args]);
             const manifest = JSON.parse(await fs.readFile(path.join(opts.cwd, 'package.json'), 'utf8')) as { version: string };
             observedVersions.push(manifest.version);
-            return { ok: true, code: 0, stdout: 'ok', stderr: '' };
+            return {
+              ok: true,
+              code: 0,
+              stdout: 'ok',
+              stderr: '',
+            };
           },
         },
       );
@@ -106,7 +139,12 @@ describe('npm-publisher policy profile', () => {
       });
       const directReport = await executePublishPlan(directPlan, {
         dryRun: true,
-        runner: async () => ({ ok: true, code: 0, stdout: 'ok', stderr: '' }),
+        runner: async () => ({
+          ok: true,
+          code: 0,
+          stdout: 'ok',
+          stderr: '',
+        }),
       });
       assert.equal(directReport.ok, true);
       assert.equal(directReport.results[0]?.version, '2.0.0-rc.1');

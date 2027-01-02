@@ -47,7 +47,12 @@ export const executePublishPlan = async (
         reason: entry.reason,
       });
     }
-    return Object.freeze({ ok: false, dryRun, registryUrl: plan.registry.registryUrl, results });
+    return Object.freeze({
+      ok: false,
+      dryRun,
+      registryUrl: plan.registry.registryUrl,
+      results,
+    });
   }
 
   const hasAuthToken = Boolean(baseEnv[plan.registry.authTokenEnv]?.trim());

@@ -43,13 +43,13 @@ export const parsePackageManifest = (raw: string): PackageManifestLike | null =>
     ...(peerDependencies !== undefined ? { peerDependencies } : {}),
     ...(pubRaw
       ? {
-          publishConfig: {
-            ...(typeof pubRaw['access'] === 'string' ? { access: pubRaw['access'] } : {}),
-            ...(typeof pubRaw['registry'] === 'string' ? { registry: pubRaw['registry'] } : {}),
-            ...(typeof pubRaw['tag'] === 'string' ? { tag: pubRaw['tag'] } : {}),
-            ...(typeof pubRaw['provenance'] === 'boolean' ? { provenance: pubRaw['provenance'] } : {}),
-          },
-        }
+        publishConfig: {
+          ...(typeof pubRaw['access'] === 'string' ? { access: pubRaw['access'] } : {}),
+          ...(typeof pubRaw['registry'] === 'string' ? { registry: pubRaw['registry'] } : {}),
+          ...(typeof pubRaw['tag'] === 'string' ? { tag: pubRaw['tag'] } : {}),
+          ...(typeof pubRaw['provenance'] === 'boolean' ? { provenance: pubRaw['provenance'] } : {}),
+        },
+      }
       : {}),
   };
 };

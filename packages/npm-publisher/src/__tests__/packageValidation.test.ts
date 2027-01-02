@@ -17,7 +17,13 @@ describe('npm-publisher packageValidation', () => {
         version: '1.2.3-rc.1',
         dir,
         manifestPath: path.join(dir, 'package.json'),
-        manifest: { name: '@o/ok', version: '1.2.3-rc.1', license: 'MIT', main: './index.js', types: './index.d.ts' },
+        manifest: {
+          name: '@o/ok',
+          version: '1.2.3-rc.1',
+          license: 'MIT',
+          main: './index.js',
+          types: './index.d.ts',
+        },
         internalDependencies: [],
       });
       assert.deepEqual(okErrors, []);

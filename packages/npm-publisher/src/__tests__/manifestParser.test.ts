@@ -18,7 +18,12 @@ describe('npm-publisher manifestParser', () => {
       license: 'MIT',
       dependencies: { a: '^1.0.0', bad: 123 },
       peerDependencies: { b: '^2.0.0' },
-      publishConfig: { access: 'public', registry: 'https://registry.npmjs.org/', tag: 'next', provenance: false },
+      publishConfig: {
+        access: 'public',
+        registry: 'https://registry.npmjs.org/',
+        tag: 'next',
+        provenance: false,
+      },
     }));
 
     assert.ok(parsed);

@@ -1,5 +1,10 @@
 import { PROVENANCE_MODE, REGISTRY_ACCESS } from './config/registryEnums.ts';
-import type { NpmRegistryConfig, PackageManifestLike, ProvenanceMode, RegistryAccess } from './types.ts';
+import type {
+  NpmRegistryConfig,
+  PackageManifestLike,
+  ProvenanceMode,
+  RegistryAccess,
+} from './types.ts';
 
 const PUBLIC_NPMJS_HOSTS = new Set(['registry.npmjs.org', 'registry.npmjs.com']);
 

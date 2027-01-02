@@ -96,8 +96,22 @@ describe('@build-once-spa/npm-publisher', () => {
       assert.throws(
         () =>
           topologicalSortPackages([
-            { name: 'a', version: '1.0.0', dir: '/a', manifestPath: '/a/package.json', manifest: {}, internalDependencies: ['b'] },
-            { name: 'b', version: '1.0.0', dir: '/b', manifestPath: '/b/package.json', manifest: {}, internalDependencies: ['a'] },
+            {
+              name: 'a',
+              version: '1.0.0',
+              dir: '/a',
+              manifestPath: '/a/package.json',
+              manifest: {},
+              internalDependencies: ['b'],
+            },
+            {
+              name: 'b',
+              version: '1.0.0',
+              dir: '/b',
+              manifestPath: '/b/package.json',
+              manifest: {},
+              internalDependencies: ['a'],
+            },
           ]),
         /Circular dependency/,
       );
@@ -154,7 +168,12 @@ describe('@build-once-spa/npm-publisher', () => {
             await fs.readFile(path.join(opts.cwd, 'package.json'), 'utf8'),
           ) as RegistryPackageVersion;
           publishedRegistry.set(pkg.name, { [pkg.version]: pkg });
-          return { ok: true, code: 0, stdout: 'published', stderr: '' };
+          return {
+            ok: true,
+            code: 0,
+            stdout: 'published',
+            stderr: '',
+          };
         },
       });
 

@@ -73,11 +73,11 @@ export const buildPublishPlan = async (options: BuildPublishPlanOptions): Promis
   const boundaryBase = options.boundaryLint === true ? {} : options.boundaryLint || undefined;
   const boundaryOption = boundaryBase
     ? {
-        workspacePackages: sorted,
-        ...boundaryBase,
-        ...(options.runner !== undefined && !boundaryBase.runner ? { runner: options.runner } : {}),
-        ...(options.cacheDir !== undefined && !boundaryBase.cacheDir ? { cacheDir: options.cacheDir } : {}),
-      }
+      workspacePackages: sorted,
+      ...boundaryBase,
+      ...(options.runner !== undefined && !boundaryBase.runner ? { runner: options.runner } : {}),
+      ...(options.cacheDir !== undefined && !boundaryBase.cacheDir ? { cacheDir: options.cacheDir } : {}),
+    }
     : undefined;
 
   for (const pkg of sorted) {
@@ -101,13 +101,17 @@ export const buildPublishPlan = async (options: BuildPublishPlanOptions): Promis
 
     const policyErrors = policy
       ? validateEntryAgainstPolicy({
-          pkg, effectiveVersion, distTag, policy, dryRun: Boolean(options.dryRun),
-          ...(registryLatestVersion !== undefined ? { registryLatestVersion } : {}),
-        })
+        pkg, effectiveVersion, distTag, policy, dryRun: Boolean(options.dryRun),
+        ...(registryLatestVersion !== undefined ? { registryLatestVersion } : {}),
+      })
       : [];
 
     const allErrors = [...validationErrors, ...policyErrors];
-    const policyFields = policy ? { effectiveVersion, distTag, signaturePolicy: policy.signaturePolicy } : {};
+    const policyFields = policy ? {
+      effectiveVersion,
+      distTag,
+      signaturePolicy: policy.signaturePolicy,
+    } : {};
 
     if (allErrors.length > 0) {
       entries.push({
@@ -130,7 +134,11 @@ export const buildPublishPlan = async (options: BuildPublishPlanOptions): Promis
       name: pkg.name, version: effectiveVersion, dir: pkg.dir, action: PUBLISH_ACTION.PUBLISH,
       reason: `Ready to publish to ${registry.registryUrl} (tag: ${distTag})`,
       internalDependencies: pkg.internalDependencies, validationErrors: [], ...policyFields,
-      provenance: resolveEntryProvenance({ registry, manifest: pkg.manifest, ...(options.dryRun ? { dryRun: true } : {}) }),
+      provenance: resolveEntryProvenance({
+        registry,
+        manifest: pkg.manifest,
+        ...(options.dryRun ? { dryRun: true } : {}),
+      }),
     });
   }
 
@@ -140,6 +148,11 @@ export const buildPublishPlan = async (options: BuildPublishPlanOptions): Promis
     registry,
     ...(policy ? { policy } : {}),
     entries,
-    counts: { total: entries.length, publish: entries.filter((e) => e.action === PUBLISH_ACTION.PUBLISH).length, skipExisting: entries.filter((e) => e.action === PUBLISH_ACTION.SKIP_EXISTING).length, invalid: invalidCount },
+    counts: {
+      total: entries.length,
+      publish: entries.filter((e) => e.action === PUBLISH_ACTION.PUBLISH).length,
+      skipExisting: entries.filter((e) => e.action === PUBLISH_ACTION.SKIP_EXISTING).length,
+      invalid: invalidCount,
+    },
   });
 };

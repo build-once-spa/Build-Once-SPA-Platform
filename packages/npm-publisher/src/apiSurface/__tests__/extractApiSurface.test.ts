@@ -23,7 +23,11 @@ export declare enum Status {
   Failed = "failed"
 }
 `;
-    const snap = extractApiSurface({ dtsContent: dts, entryFile: 'dist/index.d.ts', packageName: '@acme/sdk' });
+    const snap = extractApiSurface({
+      dtsContent: dts,
+      entryFile: 'dist/index.d.ts',
+      packageName: '@acme/sdk',
+    });
 
     assert.equal(snap.schemaVersion, '1.0.0');
     assert.equal(snap.packageName, '@acme/sdk');
@@ -46,8 +50,18 @@ export declare enum Status {
 
     const iface = snap.exports.find((e) => e.name === 'ClientOptions');
     assert.deepEqual(iface?.members, [
-      { name: 'baseUrl', optional: false, readonly: true, type: 'string' },
-      { name: 'retries', optional: true, readonly: false, type: 'number' },
+      {
+        name: 'baseUrl',
+        optional: false,
+        readonly: true,
+        type: 'string',
+      },
+      {
+        name: 'retries',
+        optional: true,
+        readonly: false,
+        type: 'number',
+      },
     ]);
   });
 

@@ -16,7 +16,11 @@ describe('npm-publisher registryConfig', () => {
     assert.equal(normalizeScope('  '), null);
 
     const cfg = createRegistryConfig({
-      env: { NPM_REGISTRY_URL: 'https://verdaccio.local:4873', NPM_PUBLISH_SCOPE: 'openclient', NPM_PUBLISH_TAG: 'canary' },
+      env: {
+        NPM_REGISTRY_URL: 'https://verdaccio.local:4873',
+        NPM_PUBLISH_SCOPE: 'openclient',
+        NPM_PUBLISH_TAG: 'canary',
+      },
     });
     assert.equal(cfg.registryUrl, 'https://verdaccio.local:4873/');
     assert.equal(cfg.scope, '@openclient');
@@ -37,7 +41,11 @@ describe('npm-publisher registryConfig', () => {
 
     const present = await checkPackageVersionExists({
       name: '@o/a', version: '1.0.0', registry,
-      fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ versions: { '1.0.0': {} } }) }),
+      fetchImpl: async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ versions: { '1.0.0': {} } }),
+      }),
     });
     assert.deepEqual(present, { exists: true, status: 200 });
   });
