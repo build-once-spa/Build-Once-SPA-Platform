@@ -92,7 +92,14 @@ export const validateEnvConfigPayload = (
   const entriesSource = hasEnvelopeValues ? payload['values'] : payload;
   if (!isPlainRecord(entriesSource)) {
     errors.push('Config "values" field must be a plain key/value object.');
-    return { valid: false, schemaVersion: CONFIG_SCHEMA_VERSION, environment, values, errors, secretFindings };
+    return {
+      valid: false,
+      schemaVersion: CONFIG_SCHEMA_VERSION,
+      environment,
+      values,
+      errors,
+      secretFindings,
+    };
   }
 
   const allowedSet = options.allowedKeys ? new Set(options.allowedKeys) : null;

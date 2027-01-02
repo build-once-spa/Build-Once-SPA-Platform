@@ -14,7 +14,12 @@ describe('deploy-cli controllers coverageGateController', () => {
         failures: [],
       }),
     });
-    const missing = await coverageGateController({ command: 'coverage-gate', flags: {}, cwd: process.cwd(), dependencies: baseDeps });
+    const missing = await coverageGateController({
+      command: 'coverage-gate',
+      flags: {},
+      cwd: process.cwd(),
+      dependencies: baseDeps,
+    });
     assert.equal(missing.statusCode, 400);
 
     const pass = await coverageGateController({

@@ -15,11 +15,26 @@ describe('deploy-cli staticHostAdapters', () => {
 
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bosp-sha-'));
     try {
-      const ghFiles = await gh.apply({ distDir: dir, basePath: '/app', stampedHtml: '<html></html>', indexFile: 'index.html' });
+      const ghFiles = await gh.apply({
+        distDir: dir,
+        basePath: '/app',
+        stampedHtml: '<html></html>',
+        indexFile: 'index.html',
+      });
       assert.deepEqual(ghFiles, ['404.html', '.nojekyll']);
-      const cfFiles = await cf.apply({ distDir: dir, basePath: '/app', stampedHtml: '<html></html>', indexFile: 'index.html' });
+      const cfFiles = await cf.apply({
+        distDir: dir,
+        basePath: '/app',
+        stampedHtml: '<html></html>',
+        indexFile: 'index.html',
+      });
       assert.deepEqual(cfFiles, ['_redirects']);
-      assert.deepEqual(await s3.apply({ distDir: dir, basePath: '/', stampedHtml: '', indexFile: 'index.html' }), []);
+      assert.deepEqual(await s3.apply({
+        distDir: dir,
+        basePath: '/',
+        stampedHtml: '',
+        indexFile: 'index.html',
+      }), []);
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

@@ -41,7 +41,12 @@ export const createFirebaseDeployOps = (deps: DeployOpsDeps) => {
       const gz = gzipSync(raw);
       const hash = createHash('sha256').update(gz).digest('hex');
       const normalizedPath = file.path.startsWith('/') ? file.path : `/${file.path}`;
-      return { path: normalizedPath, sizeBytes: raw.byteLength, gz, hash };
+      return {
+        path: normalizedPath,
+        sizeBytes: raw.byteLength,
+        gz,
+        hash,
+      };
     });
 
     const quota = evaluateFirebaseSparkQuotas(prepared);

@@ -86,7 +86,12 @@ export const qualifyController = async (event: CliCommandEventWithDeps): Promise
       ok: false,
       exitCode: 1,
       ...(rawText !== undefined ? { rawText } : {}),
-      body: { code: 422, type: 'Qualification Failed', message: `Release qualification failed with ${report.totalViolations} violation(s).`, data: report },
+      body: {
+        code: 422,
+        type: 'Qualification Failed',
+        message: `Release qualification failed with ${report.totalViolations} violation(s).`,
+        data: report,
+      },
     };
   }
 

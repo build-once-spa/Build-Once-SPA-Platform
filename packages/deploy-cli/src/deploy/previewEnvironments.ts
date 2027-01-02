@@ -64,12 +64,12 @@ export const buildK8sPreviewEnvironmentPlan = (
   const bundle = buildEphemeralPrNamespaceBundle(options);
   const compiled = options.spec
     ? compileK8sManifests(options.spec, {
-        ...options.compileOptions,
-        channel: options.compileOptions?.channel ?? `pr-${options.prNumber}`,
-        environment: options.compileOptions?.environment ?? 'preview',
-        namespace: bundle.namespaceName,
-        includeNamespace: false,
-      })
+      ...options.compileOptions,
+      channel: options.compileOptions?.channel ?? `pr-${options.prNumber}`,
+      environment: options.compileOptions?.environment ?? 'preview',
+      namespace: bundle.namespaceName,
+      includeNamespace: false,
+    })
     : undefined;
 
   const resources = compiled ? [...bundle.resources, ...compiled.resources] : bundle.resources;

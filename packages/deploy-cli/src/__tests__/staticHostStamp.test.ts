@@ -48,14 +48,22 @@ describe('stampStaticHost & build-once-spa stamp-static CLI (injectable per plat
       const cfDir = path.join(tmpRoot, 'cf');
       await fs.mkdir(cfDir, { recursive: true });
       await fs.writeFile(path.join(cfDir, 'index.html'), '<html><head></head></html>', 'utf8');
-      const cfRes = await stampStaticHost({ distDir: cfDir, platform: 'cloudflare-pages', basePath: '/' });
+      const cfRes = await stampStaticHost({
+        distDir: cfDir,
+        platform: 'cloudflare-pages',
+        basePath: '/',
+      });
       assert.deepEqual(cfRes.filesWritten, ['index.html', '_redirects']);
       assert.equal(await fs.readFile(path.join(cfDir, '_redirects'), 'utf8'), '/* /index.html 200\n');
 
       const s3Dir = path.join(tmpRoot, 's3');
       await fs.mkdir(s3Dir, { recursive: true });
       await fs.writeFile(path.join(s3Dir, 'index.html'), '<html><head></head></html>', 'utf8');
-      const s3Res = await stampStaticHost({ distDir: s3Dir, platform: 's3-cloudfront', basePath: '/previews/pr-12' });
+      const s3Res = await stampStaticHost({
+        distDir: s3Dir,
+        platform: 's3-cloudfront',
+        basePath: '/previews/pr-12',
+      });
       assert.deepEqual(s3Res.filesWritten, ['index.html']);
 
       const customRes = await stampStaticHost({
@@ -72,7 +80,13 @@ describe('stampStaticHost & build-once-spa stamp-static CLI (injectable per plat
       assert.equal(customRes.platform, 'firebase-hosting');
       assert.deepEqual(customRes.filesWritten, ['index.html', 'custom-marker.txt']);
 
-      const bad = await dispatchCliCommand(['stamp-static', '--dist', s3Dir, '--platform', 'unknown-host']);
+      const bad = await dispatchCliCommand([
+        'stamp-static',
+        '--dist',
+        s3Dir,
+        '--platform',
+        'unknown-host',
+      ]);
       assert.equal(bad.ok, false);
       assert.equal(bad.statusCode, 400);
     } finally {

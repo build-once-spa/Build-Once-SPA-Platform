@@ -36,7 +36,11 @@ const makeReport = (ok: boolean): QualifyReport => ({
         httpErrorCount: 0,
         missingStates: [],
       },
-      violations: ok ? [] : [{ category: 'usability', code: 'missing-skip-link', detail: 'Missing skip link.' }],
+      violations: ok ? [] : [{
+        category: 'usability',
+        code: 'missing-skip-link',
+        detail: 'Missing skip link.',
+      }],
     },
   ],
   totalViolations: ok ? 0 : 1,
@@ -52,10 +56,22 @@ describe('qualifyController', () => {
     const badUrl = await dispatchCliCommand(['qualify', '--url', 'not-a-url']);
     assert.equal(badUrl.exitCode, 2);
 
-    const badVp = await dispatchCliCommand(['qualify', '--url', 'https://example.test', '--viewports', 'invalid-vp']);
+    const badVp = await dispatchCliCommand([
+      'qualify',
+      '--url',
+      'https://example.test',
+      '--viewports',
+      'invalid-vp',
+    ]);
     assert.equal(badVp.exitCode, 2);
 
-    const badTimeout = await dispatchCliCommand(['qualify', '--url', 'https://example.test', '--timeout-ms', '50']);
+    const badTimeout = await dispatchCliCommand([
+      'qualify',
+      '--url',
+      'https://example.test',
+      '--timeout-ms',
+      '50',
+    ]);
     assert.equal(badTimeout.exitCode, 2);
   });
 

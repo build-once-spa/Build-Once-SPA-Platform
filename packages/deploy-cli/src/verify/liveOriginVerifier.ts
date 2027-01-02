@@ -46,7 +46,13 @@ const probeManifest = async (
 ): Promise<{ readonly check: VerificationCheckResult; readonly manifest?: VersionManifest }> => {
   const res = await fetchImpl(manifestUrl, { headers });
   if (res.status !== 200) {
-    return { check: { name: 'live-origin-version-manifest', ok: false, detail: `Expected 200 from ${manifestUrl}, got ${res.status}` } };
+    return {
+      check: {
+        name: 'live-origin-version-manifest',
+        ok: false,
+        detail: `Expected 200 from ${manifestUrl}, got ${res.status}`,
+      }
+    };
   }
 
   try {
@@ -67,7 +73,11 @@ const probeManifest = async (
     };
   } catch (err) {
     return {
-      check: { name: 'live-origin-version-manifest', ok: false, detail: err instanceof Error ? err.message : String(err) },
+      check: {
+        name: 'live-origin-version-manifest',
+        ok: false,
+        detail: err instanceof Error ? err.message : String(err),
+      },
     };
   }
 };

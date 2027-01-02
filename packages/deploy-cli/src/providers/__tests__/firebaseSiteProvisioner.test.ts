@@ -10,7 +10,11 @@ describe('deploy-cli providers firebaseSiteProvisioner', () => {
       projectId: 'p1',
       siteId: 's1',
       apiBaseUrl: 'https://fb.local',
-      fetchImpl: async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ defaultUrl: 'https://s1.web.app' }) }),
+      fetchImpl: async () => ({
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ defaultUrl: 'https://s1.web.app' }),
+      }),
     });
     assert.equal(existing.created, false);
     assert.equal(existing.defaultUrl, 'https://s1.web.app');

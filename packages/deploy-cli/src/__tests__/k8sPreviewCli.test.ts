@@ -28,13 +28,27 @@ const SAMPLE_WORKLOAD_SPEC: WorkloadSpec = {
 describe('deploy-cli k8s SSA, ephemeral PR preview (#391), and TTL reaper', () => {
   it('compiles manifests via k8s plan and applies them via k8s apply with injected K8sSsaClient', async () => {
     const jsonSpec = JSON.stringify(SAMPLE_WORKLOAD_SPEC);
-    const planRes = await dispatchCliCommand(['k8s', 'plan', '--json', jsonSpec, '--channel', 'staging']);
+    const planRes = await dispatchCliCommand([
+      'k8s',
+      'plan',
+      '--json',
+      jsonSpec,
+      '--channel',
+      'staging',
+    ]);
     assert.equal(planRes.ok, true);
     assert.equal(planRes.statusCode, 200);
 
     const ssaClient = createInMemorySsaClient();
     const applyRes = await dispatchCliCommand(
-      ['k8s', 'apply', '--json', jsonSpec, '--channel', 'staging'],
+      [
+        'k8s',
+        'apply',
+        '--json',
+        jsonSpec,
+        '--channel',
+        'staging',
+      ],
       { serviceOverrides: { k8sSsaClient: ssaClient } },
     );
     assert.equal(applyRes.ok, true);

@@ -61,7 +61,11 @@ test('resolveLastLiveVerifiedSha finds prior verified SHA excluding failedSha', 
       apiBaseUrl: wire.baseUrl,
       token: 'test-token',
     });
-    assert.deepEqual(found, { sha: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', issueNumber: 67, source: 'comment' });
+    assert.deepEqual(found, {
+      sha: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678',
+      issueNumber: 67,
+      source: 'comment',
+    });
   } finally {
     await wire.close();
   }
@@ -191,7 +195,15 @@ test('rollback CLI executes auto-last-verified REST rollback + auto-revert PR an
 
     process.env['AGENTIC_KILL_SWITCH'] = '1';
     try {
-      const halted = await dispatchCliCommand(['rollback', '--target-sha', '11223344', '--project', 'p', '--site', 'demo']);
+      const halted = await dispatchCliCommand([
+        'rollback',
+        '--target-sha',
+        '11223344',
+        '--project',
+        'p',
+        '--site',
+        'demo',
+      ]);
       assert.equal(halted.statusCode, 409);
     } finally {
       delete process.env['AGENTIC_KILL_SWITCH'];
@@ -212,7 +224,22 @@ test('rollback CLI runs post-rollback --verify-url provenance check and fails cl
 
   try {
     const pass = await dispatchCliCommand(
-      ['rollback', '--provider', 'gcp-firebase-hosting', '--project', 'p', '--site', 'demo', '--target-sha', '11223344', '--execute-rest', '--firebase-api-url', wire.baseUrl, '--verify-url', 'https://demo.web.app/'],
+      [
+        'rollback',
+        '--provider',
+        'gcp-firebase-hosting',
+        '--project',
+        'p',
+        '--site',
+        'demo',
+        '--target-sha',
+        '11223344',
+        '--execute-rest',
+        '--firebase-api-url',
+        wire.baseUrl,
+        '--verify-url',
+        'https://demo.web.app/',
+      ],
       {
         serviceOverrides: {
           verifyLiveDeployment: async (opts) => {
@@ -226,10 +253,29 @@ test('rollback CLI runs post-rollback --verify-url provenance check and fails cl
     assert.equal(pass.statusCode, 200);
 
     const fail = await dispatchCliCommand(
-      ['rollback', '--provider', 'gcp-firebase-hosting', '--project', 'p', '--site', 'demo', '--target-sha', '11223344', '--execute-rest', '--firebase-api-url', wire.baseUrl, '--verify-url', 'https://demo.web.app/'],
+      [
+        'rollback',
+        '--provider',
+        'gcp-firebase-hosting',
+        '--project',
+        'p',
+        '--site',
+        'demo',
+        '--target-sha',
+        '11223344',
+        '--execute-rest',
+        '--firebase-api-url',
+        wire.baseUrl,
+        '--verify-url',
+        'https://demo.web.app/',
+      ],
       {
         serviceOverrides: {
-          verifyLiveDeployment: async (opts) => ({ ok: false, targetUrl: opts.url, checks: [] } as never),
+          verifyLiveDeployment: async (opts) => ({
+            ok: false,
+            targetUrl: opts.url,
+            checks: [],
+          } as never),
         },
       },
     );

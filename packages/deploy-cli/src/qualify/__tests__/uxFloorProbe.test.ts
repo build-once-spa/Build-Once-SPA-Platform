@@ -69,7 +69,11 @@ describe('uxFloorProbe', () => {
         ok: false,
         checkedCount: 1,
         viewport: { width: 390, height: 844, documentScrollWidth: 414 },
-        violations: [{ selector: 'div#card[0]', kind: 'viewport-overflow', detail: 'Overflows right edge.' }],
+        violations: [{
+          selector: 'div#card[0]',
+          kind: 'viewport-overflow',
+          detail: 'Overflows right edge.',
+        }],
       },
       hydrationReport: {
         ok: false,
@@ -162,7 +166,14 @@ describe('uxFloorProbe', () => {
         _attrs: opts.attrs ?? {},
         _cls: opts.cls ?? [],
         _display: opts.display ?? 'block',
-        _rect: { left, top, right: left + opts.w, bottom: top + opts.h, width: opts.w, height: opts.h },
+        _rect: {
+          left,
+          top,
+          right: left + opts.w,
+          bottom: top + opts.h,
+          width: opts.w,
+          height: opts.h,
+        },
         _closestTags: opts.closestTags ?? [],
         getAttribute: (k) => el._attrs[k] ?? null,
         getBoundingClientRect: () => el._rect,
@@ -173,8 +184,21 @@ describe('uxFloorProbe', () => {
       return el;
     };
 
-    const shadowNavLink = mkEl({ tagName: 'A', id: 'nav-home', text: 'Home', display: 'block', w: 20, h: 20, attrs: { 'aria-current': 'page' } });
-    const shadowMain = mkEl({ tagName: 'MAIN', id: 'shadow-main', w: 800, h: 600 });
+    const shadowNavLink = mkEl({
+      tagName: 'A',
+      id: 'nav-home',
+      text: 'Home',
+      display: 'block',
+      w: 20,
+      h: 20,
+      attrs: { 'aria-current': 'page' },
+    });
+    const shadowMain = mkEl({
+      tagName: 'MAIN',
+      id: 'shadow-main',
+      w: 800,
+      h: 600,
+    });
     const shadowRoot: MockRoot = {
       activeElement: null,
       querySelector: (sel) => (sel.includes('label[for=') ? null : null),
@@ -189,10 +213,39 @@ describe('uxFloorProbe', () => {
     shadowMain._rootNode = shadowRoot;
     shadowNavLink._rootNode = shadowRoot;
 
-    const hostEl = mkEl({ tagName: 'SBC-SIDE-NAV', w: 240, h: 600, shadowRoot });
-    const skipLink = mkEl({ tagName: 'A', id: 'skip', text: 'Skip to content', cls: ['.skip-link'], w: 120, h: 1, top: -100, attrs: { href: '#main' } });
-    const inlineProseLink = mkEl({ tagName: 'A', id: 'prose-link', text: 'read more', display: 'inline', w: 60, h: 18, closestTags: ['p'] });
-    const standaloneBtn = mkEl({ tagName: 'BUTTON', id: 'tiny-btn', text: 'X', display: 'inline-block', w: 20, h: 20 });
+    const hostEl = mkEl({
+      tagName: 'SBC-SIDE-NAV',
+      w: 240,
+      h: 600,
+      shadowRoot,
+    });
+    const skipLink = mkEl({
+      tagName: 'A',
+      id: 'skip',
+      text: 'Skip to content',
+      cls: ['.skip-link'],
+      w: 120,
+      h: 1,
+      top: -100,
+      attrs: { href: '#main' },
+    });
+    const inlineProseLink = mkEl({
+      tagName: 'A',
+      id: 'prose-link',
+      text: 'read more',
+      display: 'inline',
+      w: 60,
+      h: 18,
+      closestTags: ['p'],
+    });
+    const standaloneBtn = mkEl({
+      tagName: 'BUTTON',
+      id: 'tiny-btn',
+      text: 'X',
+      display: 'inline-block',
+      w: 20,
+      h: 20,
+    });
 
     const doc: MockRoot & { body: MockEl; documentElement: { scrollWidth: number; clientWidth: number } } = {
       activeElement: null,
@@ -212,7 +265,11 @@ describe('uxFloorProbe', () => {
     const snap = run(
       {
         innerWidth: 1280,
-        getComputedStyle: (el: MockEl) => ({ display: el._display, visibility: 'visible', fontSize: '16px' }),
+        getComputedStyle: (el: MockEl) => ({
+          display: el._display,
+          visibility: 'visible',
+          fontSize: '16px',
+        }),
       },
       doc,
     );
@@ -233,13 +290,24 @@ describe('uxFloorProbe', () => {
       id,
       hidden: false,
       textContent: longText,
-      getBoundingClientRect: () => ({ left: 0, top: 0, right: widthPx, bottom: 40, width: widthPx, height: 40 }),
+      getBoundingClientRect: () => ({
+        left: 0,
+        top: 0,
+        right: widthPx,
+        bottom: 40,
+        width: widthPx,
+        height: 40,
+      }),
     });
     const narrowP = mkP('narrow', 336); // 336 / (16 * 0.5) = 42ch (< 50ch)
     const wideP = mkP('wide', 656);     // 656 / (16 * 0.5) = 82ch (> 75ch)
 
     const runAtWidth = (innerWidth: number) => {
-      const expr = buildUxFloorEvalExpression({ minTargetPx: innerWidth < 640 ? 44 : 24, minProseCh: 50, maxProseCh: 75 });
+      const expr = buildUxFloorEvalExpression({
+        minTargetPx: innerWidth < 640 ? 44 : 24,
+        minProseCh: 50,
+        maxProseCh: 75,
+      });
       const run = new Function('window', 'document', `return ${expr}`) as (w: unknown, d: unknown) => UxFloorDomSnapshot;
       return run(
         {

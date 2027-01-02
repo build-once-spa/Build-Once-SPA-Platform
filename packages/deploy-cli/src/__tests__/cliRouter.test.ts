@@ -233,7 +233,13 @@ describe('deploy-cli router, middleware DI, and controllers', () => {
         let captured = null;
         const fakeResult = {
           filePath: 'dist/version.json',
-          manifest: { releaseId: 'v1.0.0', commitSha: 'a1b2c3d4', ref: 'main', appName: 'tv-app', builtAt: '2026-12-15T00:00:00.000Z' },
+          manifest: {
+            releaseId: 'v1.0.0',
+            commitSha: 'a1b2c3d4',
+            ref: 'main',
+            appName: 'tv-app',
+            builtAt: '2026-12-15T00:00:00.000Z',
+          },
         };
 
         const res = await dispatchCliCommand(
@@ -278,7 +284,15 @@ describe('deploy-cli router, middleware DI, and controllers', () => {
       it('should propagate unexpected errors thrown by stampVersionManifest', async () => {
         await assert.rejects(
           () =>
-            dispatchCliCommand(['stamp', '--dist', 'dist', '--sha', 'a1b2c3d4', '--ref', 'main'], {
+            dispatchCliCommand([
+              'stamp',
+              '--dist',
+              'dist',
+              '--sha',
+              'a1b2c3d4',
+              '--ref',
+              'main',
+            ], {
               serviceOverrides: {
                 async stampVersionManifest() {
                   throw new Error('EACCES: permission denied');
@@ -410,7 +424,11 @@ describe('deploy-cli router, middleware DI, and controllers', () => {
 
       it('should invoke executeDeployPlan for live deploy commands and return Deploy plan executed', async () => {
         let executedPlan: DeployPlan | null = null;
-        const fakePlan: DeployPlan = { mode: 'release', invalidationPaths: ['/index.html'], steps: [] };
+        const fakePlan: DeployPlan = {
+          mode: 'release',
+          invalidationPaths: ['/index.html'],
+          steps: [],
+        };
 
         const res = await dispatchCliCommand(
           [
@@ -446,7 +464,17 @@ describe('deploy-cli router, middleware DI, and controllers', () => {
         await assert.rejects(
           () =>
             dispatchCliCommand(
-              ['deploy', '--mode', 'release', '--dist', 'dist', '--bucket', 'b', '--release-id', 'v1'],
+              [
+                'deploy',
+                '--mode',
+                'release',
+                '--dist',
+                'dist',
+                '--bucket',
+                'b',
+                '--release-id',
+                'v1',
+              ],
               {
                 serviceOverrides: {
                   buildDeployPlan() {
@@ -676,7 +704,11 @@ describe('deploy-cli router, middleware DI, and controllers', () => {
           serviceOverrides: {
             async checkRepoQualityContract(root) {
               checkedRoot = root;
-              return { ok: true, templatePath: `${root}/.github/PULL_REQUEST_TEMPLATE.md`, missingSections: [] };
+              return {
+                ok: true,
+                templatePath: `${root}/.github/PULL_REQUEST_TEMPLATE.md`,
+                missingSections: [],
+              };
             },
           },
         });

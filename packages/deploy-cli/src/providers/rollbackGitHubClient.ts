@@ -44,7 +44,11 @@ export const ghRequest = async (
   if (token) headers['Authorization'] = `Bearer ${token}`;
   if (body) headers['Content-Type'] = 'application/json';
 
-  const res = await fetchImpl(url, { method, headers, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const res = await fetchImpl(url, {
+    method,
+    headers,
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
   const text = await res.text();
   if (!res.ok) return { ok: false, status: res.status };
 
@@ -54,7 +58,12 @@ export const ghRequest = async (
 
 export const failOrPermission = (status: number, action: string): AutoRevertPrResult => {
   if (status === 401 || status === 403) {
-    return { ok: false, skippedPermission: true, status, reason: `Insufficient token scope to ${action}.` };
+    return {
+      ok: false,
+      skippedPermission: true,
+      status,
+      reason: `Insufficient token scope to ${action}.`,
+    };
   }
   if (status === 404 && action.startsWith('create branch')) {
     return {

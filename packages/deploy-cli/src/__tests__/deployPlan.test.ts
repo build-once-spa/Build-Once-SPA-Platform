@@ -24,6 +24,11 @@ describe('deploy-cli deployPlan', () => {
     });
     assert.deepEqual(release.invalidationPaths, ['/index.html', '/version.json']);
     executeDeployPlan(release, { dryRun: true });
-    assert.throws(() => buildDeployPlan({ mode: 'preview', distDir: 'dist', bucketName: ' ', prNumber: 1 }), /bucketName/);
+    assert.throws(() => buildDeployPlan({
+      mode: 'preview',
+      distDir: 'dist',
+      bucketName: ' ',
+      prNumber: 1,
+    }), /bucketName/);
   });
 });

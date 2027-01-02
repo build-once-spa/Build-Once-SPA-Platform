@@ -20,14 +20,27 @@ describe('deploy-cli controllers configController', () => {
       );
 
       const ok = await dispatchCliCommand(
-        ['config', 'validate', '--file', cfgFile, '--allowlist', 'API_BASE_URL', '--require-schema-version'],
+        [
+          'config',
+          'validate',
+          '--file',
+          cfgFile,
+          '--allowlist',
+          'API_BASE_URL',
+          '--require-schema-version',
+        ],
         { cwd: dir },
       );
       assert.equal(ok.ok, true);
       assert.equal(ok.statusCode, 200);
 
       const leaked = await dispatchCliCommand(
-        ['config', 'validate', '--json', JSON.stringify({ schemaVersion: '1.0.0', values: { API_SECRET: 'nope' } })],
+        [
+          'config',
+          'validate',
+          '--json',
+          JSON.stringify({ schemaVersion: '1.0.0', values: { API_SECRET: 'nope' } }),
+        ],
         { cwd: dir },
       );
       assert.equal(leaked.ok, false);

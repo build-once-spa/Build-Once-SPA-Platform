@@ -9,7 +9,12 @@ import { stampStaticController } from '../stampStaticController.ts';
 describe('deploy-cli controllers stampStaticController', () => {
   it('requires --dist and delegates static host stamping', async () => {
     const deps = await createServices();
-    const bad = await stampStaticController({ command: 'stamp-static', flags: {}, cwd: process.cwd(), dependencies: deps });
+    const bad = await stampStaticController({
+      command: 'stamp-static',
+      flags: {},
+      cwd: process.cwd(),
+      dependencies: deps,
+    });
     assert.equal(bad.statusCode, 400);
 
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bosp-ssc-'));

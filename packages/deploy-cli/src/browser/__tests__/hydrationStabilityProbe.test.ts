@@ -12,8 +12,20 @@ describe('hydrationStabilityProbe', () => {
       cls: 0.02,
       footerTopSamples: [720, 740, 725],
       overlays: [
-        { selector: 'sbc-tour-overlay[0]', visible: false, hasContent: false, width: 0, height: 0 },
-        { selector: '[role="dialog"][0]', visible: true, hasContent: true, width: 320, height: 180 },
+        {
+          selector: 'sbc-tour-overlay[0]',
+          visible: false,
+          hasContent: false,
+          width: 0,
+          height: 0,
+        },
+        {
+          selector: '[role="dialog"][0]',
+          visible: true,
+          hasContent: true,
+          width: 320,
+          height: 180,
+        },
       ],
     });
 
@@ -29,7 +41,13 @@ describe('hydrationStabilityProbe', () => {
         cls: 0.14,
         footerTopSamples: [900, 520],
         overlays: [
-          { selector: 'sbc-tour-overlay[0]', visible: true, hasContent: false, width: 400, height: 120 },
+          {
+            selector: 'sbc-tour-overlay[0]',
+            visible: true,
+            hasContent: false,
+            width: 400,
+            height: 120,
+          },
         ],
       },
       { maxCls: 0.05, maxFooterJumpPx: 100 },

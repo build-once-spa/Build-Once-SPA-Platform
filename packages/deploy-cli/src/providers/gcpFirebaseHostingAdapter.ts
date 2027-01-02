@@ -41,7 +41,18 @@ export const createGcpFirebaseHostingAdapter = (): HostingProviderAdapter => {
         steps: [{
           description: `Deploy immutable SPA release (${releaseId}) to Firebase Hosting site ${siteId} (project ${projectId})`,
           command: 'npx',
-          args: ['--yes', 'firebase-tools', 'deploy', '--only', `hosting:${siteId}`, '--project', projectId, '--message', `sha:${releaseId}`, '--non-interactive'],
+          args: [
+            '--yes',
+            'firebase-tools',
+            'deploy',
+            '--only',
+            `hosting:${siteId}`,
+            '--project',
+            projectId,
+            '--message',
+            `sha:${releaseId}`,
+            '--non-interactive',
+          ],
         }],
       };
     },
@@ -65,7 +76,19 @@ export const createGcpFirebaseHostingAdapter = (): HostingProviderAdapter => {
         steps: [{
           description: `Deploy PR #${spec.prNumber} to Firebase Hosting preview channel ${channelId} (expires ${expires})`,
           command: 'npx',
-          args: ['--yes', 'firebase-tools', 'hosting:channel:deploy', channelId, '--only', siteId, '--project', projectId, '--expires', expires, '--non-interactive'],
+          args: [
+            '--yes',
+            'firebase-tools',
+            'hosting:channel:deploy',
+            channelId,
+            '--only',
+            siteId,
+            '--project',
+            projectId,
+            '--expires',
+            expires,
+            '--non-interactive',
+          ],
         }],
       };
     },
@@ -84,7 +107,18 @@ export const createGcpFirebaseHostingAdapter = (): HostingProviderAdapter => {
         steps: [{
           description: `Delete Firebase Hosting preview channel ${channelId} on site ${siteId}`,
           command: 'npx',
-          args: ['--yes', 'firebase-tools', 'hosting:channel:delete', channelId, '--site', siteId, '--project', projectId, '--force', '--non-interactive'],
+          args: [
+            '--yes',
+            'firebase-tools',
+            'hosting:channel:delete',
+            channelId,
+            '--site',
+            siteId,
+            '--project',
+            projectId,
+            '--force',
+            '--non-interactive',
+          ],
         }],
       };
     },
@@ -104,7 +138,16 @@ export const createGcpFirebaseHostingAdapter = (): HostingProviderAdapter => {
         steps: [{
           description: `Clone verified Firebase Hosting release ${targetId} back to ${siteId}:live`,
           command: 'npx',
-          args: ['--yes', 'firebase-tools', 'hosting:clone', `${siteId}:${targetId}`, `${siteId}:live`, '--project', projectId, '--non-interactive'],
+          args: [
+            '--yes',
+            'firebase-tools',
+            'hosting:clone',
+            `${siteId}:${targetId}`,
+            `${siteId}:live`,
+            '--project',
+            projectId,
+            '--non-interactive',
+          ],
         }],
       };
     },

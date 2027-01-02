@@ -22,9 +22,17 @@ describe('deploy-cli providers rollbackOrchestrator', () => {
       failedSha: 'bad1234',
       fetchImpl: async (url) => {
         if (url.includes('/comments')) {
-          return { ok: true, status: 200, text: async () => JSON.stringify([{ body: 'Live verified commit `cafe5678`' }]) };
+          return {
+            ok: true,
+            status: 200,
+            text: async () => JSON.stringify([{ body: 'Live verified commit `cafe5678`' }]),
+          };
         }
-        return { ok: true, status: 200, text: async () => JSON.stringify([{ number: 9, body: '' }]) };
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify([{ number: 9, body: '' }]),
+        };
       },
     });
     assert.equal(sha?.sha, 'cafe5678');

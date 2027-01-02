@@ -19,8 +19,36 @@ export const DEFAULT_QUALIFY_THRESHOLDS: QualifyThresholds = {
 
 /** Built-in viewport presets for qualification crawls. */
 export const QUALIFY_VIEWPORTS: Record<QualifyViewportName, QualifyViewport> = {
-  'desktop-dark': { name: 'desktop-dark', width: 1280, height: 800, colorScheme: 'dark', isMobile: false, minTargetPx: 24 },
-  'desktop-light': { name: 'desktop-light', width: 1280, height: 800, colorScheme: 'light', isMobile: false, minTargetPx: 24 },
-  mobile: { name: 'mobile', width: 390, height: 844, colorScheme: 'dark', isMobile: true, minTargetPx: 44 },
-  'tv-10ft': { name: 'tv-10ft', width: 1920, height: 1080, colorScheme: 'dark', isMobile: false, minTargetPx: 44 },
+  'desktop-dark': {
+    name: 'desktop-dark',
+    width: 1280,
+    height: 800,
+    colorScheme: 'dark',
+    isMobile: false,
+    minTargetPx: 24,
+  },
+  'desktop-light': {
+    name: 'desktop-light',
+    width: 1280,
+    height: 800,
+    colorScheme: 'light',
+    isMobile: false,
+    minTargetPx: 24,
+  },
+  mobile: {
+    name: 'mobile',
+    width: 390,
+    height: 844,
+    colorScheme: 'dark',
+    isMobile: true,
+    minTargetPx: 44,
+  },
+  'tv-10ft': {
+    name: 'tv-10ft',
+    width: 1920,
+    height: 1080,
+    colorScheme: 'dark',
+    isMobile: false,
+    minTargetPx: 44,
+  },
 };

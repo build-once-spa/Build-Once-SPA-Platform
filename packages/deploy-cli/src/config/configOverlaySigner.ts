@@ -131,7 +131,12 @@ export const verifyRuntimeConfigOverlay = (
     values[k] = v;
   }
 
-  const payload: RuntimeConfigOverlayPayload = { schemaVersion, environment, issuedAt, values };
+  const payload: RuntimeConfigOverlayPayload = {
+    schemaVersion,
+    environment,
+    issuedAt,
+    values,
+  };
   const expectedHex = createHmac('sha256', signingSecret)
     .update(canonicalizeOverlayPayload(payload), 'utf8')
     .digest('hex');

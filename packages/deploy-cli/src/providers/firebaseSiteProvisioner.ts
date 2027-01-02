@@ -54,11 +54,20 @@ export const ensureFirebaseHostingSite = async (
   const encodedProj = encodeURIComponent(projectId);
   const encodedSite = encodeURIComponent(siteId);
   const getUrl = `${apiBase}/v1beta1/projects/${encodedProj}/sites/${encodedSite}`;
-  const getRes = await fetchImpl(getUrl, { method: 'GET', headers, signal: AbortSignal.timeout(timeoutMs) });
+  const getRes = await fetchImpl(getUrl, {
+    method: 'GET',
+    headers,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
 
   if (getRes.ok) {
     const body = await getRes.text();
-    return { projectId, siteId, created: false, defaultUrl: readDefaultUrl(body, siteId) };
+    return {
+      projectId,
+      siteId,
+      created: false,
+      defaultUrl: readDefaultUrl(body, siteId),
+    };
   }
 
   if (getRes.status !== 404) {
@@ -78,5 +87,10 @@ export const ensureFirebaseHostingSite = async (
     throw new Error(`Firebase Hosting site creation failed (${createRes.status}): ${createText.slice(0, 200)}`);
   }
 
-  return { projectId, siteId, created: true, defaultUrl: readDefaultUrl(createText, siteId) };
+  return {
+    projectId,
+    siteId,
+    created: true,
+    defaultUrl: readDefaultUrl(createText, siteId),
+  };
 };

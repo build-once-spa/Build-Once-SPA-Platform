@@ -6,7 +6,12 @@ import { previewCleanupController, rollbackController } from '../hostingOpsContr
 describe('deploy-cli controllers hostingOpsControllers', () => {
   it('generates dry-run preview-cleanup and rollback plans and validates flags', async () => {
     const deps = await createServices();
-    const badCleanup = await previewCleanupController({ command: 'preview-cleanup', flags: { bucket: 'b' }, cwd: process.cwd(), dependencies: deps });
+    const badCleanup = await previewCleanupController({
+      command: 'preview-cleanup',
+      flags: { bucket: 'b' },
+      cwd: process.cwd(),
+      dependencies: deps,
+    });
     assert.equal(badCleanup.statusCode, 400);
 
     const okCleanup = await previewCleanupController({

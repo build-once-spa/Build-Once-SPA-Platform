@@ -8,13 +8,27 @@ describe('deploy-cli controllers lintController', () => {
     const passDeps = await createServices({
       runRfcLint: async () => ({ ok: true, filesScanned: 5, violations: [] }),
     });
-    const ok = await lintController({ command: 'lint', flags: {}, cwd: process.cwd(), dependencies: passDeps });
+    const ok = await lintController({
+      command: 'lint',
+      flags: {},
+      cwd: process.cwd(),
+      dependencies: passDeps,
+    });
     assert.equal(ok.statusCode, 200);
 
     const failDeps = await createServices({
-      runRfcLint: async () => ({ ok: false, filesScanned: 5, violations: ['a.ts:1: explicit any'] }),
+      runRfcLint: async () => ({
+        ok: false,
+        filesScanned: 5,
+        violations: ['a.ts:1: explicit any'],
+      }),
     });
-    const fail = await lintController({ command: 'lint', flags: { 'no-frameworks': true }, cwd: process.cwd(), dependencies: failDeps });
+    const fail = await lintController({
+      command: 'lint',
+      flags: { 'no-frameworks': true },
+      cwd: process.cwd(),
+      dependencies: failDeps,
+    });
     assert.equal(fail.statusCode, 422);
   });
 });

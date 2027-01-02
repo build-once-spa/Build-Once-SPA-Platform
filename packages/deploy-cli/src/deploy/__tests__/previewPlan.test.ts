@@ -4,7 +4,12 @@ import { buildPreviewSteps } from '../previewPlan.ts';
 
 describe('deploy-cli deploy previewPlan', () => {
   it('generates PR preview upload steps and invalidation paths and rejects invalid prNumber', () => {
-    assert.throws(() => buildPreviewSteps({ distDir: 'dist', bucket: 'b', previewPrefix: 'previews', prNumber: 0 }), /positive integer/);
+    assert.throws(() => buildPreviewSteps({
+      distDir: 'dist',
+      bucket: 'b',
+      previewPrefix: 'previews',
+      prNumber: 0,
+    }), /positive integer/);
     const plan = buildPreviewSteps({
       distDir: 'dist',
       bucket: 'spa-bucket',

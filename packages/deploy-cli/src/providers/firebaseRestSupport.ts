@@ -127,5 +127,10 @@ export const evaluateFirebaseSparkQuotas = (
     violations.push(`Total bundle (${totalBytes} B) exceeds Spark 10 GiB free storage cap.`);
   }
 
-  return { ok: violations.length === 0, totalBytes, maxFileBytes, violations };
+  return {
+    ok: violations.length === 0,
+    totalBytes,
+    maxFileBytes,
+    violations,
+  };
 };

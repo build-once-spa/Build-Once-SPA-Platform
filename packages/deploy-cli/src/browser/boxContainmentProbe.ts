@@ -48,7 +48,14 @@ export interface ProbeBoxContainmentRunnerOptions extends BoxContainmentProbeOpt
   readonly snapshot?: BoxContainmentProbeInput; readonly evaluate?: () => Promise<BoxContainmentProbeInput>;
 }
 
-const DEFAULT_SELECTORS: readonly string[] = ['button', 'a[href]', 'input', 'select', '[role="tab"]', '[role="button"]'];
+const DEFAULT_SELECTORS: readonly string[] = [
+  'button',
+  'a[href]',
+  'input',
+  'select',
+  '[role="tab"]',
+  '[role="button"]',
+];
 
 /** Evaluates element geometry snapshots against RFC-005 horizontal overflow and container containment rules. */
 export const evaluateBoxContainment = (
@@ -61,7 +68,11 @@ export const evaluateBoxContainment = (
   const violations: BoxContainmentViolation[] = [];
 
   if (input.viewport.documentScrollWidth > input.viewport.width + tolerance) {
-    violations.push({ selector: 'document.documentElement', kind: 'document-overflow', detail: `Document scrollWidth (${input.viewport.documentScrollWidth}px) exceeds viewport width (${input.viewport.width}px).` });
+    violations.push({
+      selector: 'document.documentElement',
+      kind: 'document-overflow',
+      detail: `Document scrollWidth (${input.viewport.documentScrollWidth}px) exceeds viewport width (${input.viewport.width}px).`,
+    });
   }
 
   let checkedCount = 0;
@@ -70,20 +81,37 @@ export const evaluateBoxContainment = (
     checkedCount += 1;
 
     if (el.rect.left < -tolerance || el.rect.right > input.viewport.width + tolerance) {
-      violations.push({ selector: el.selector, kind: 'viewport-overflow', detail: `Element bounds [${el.rect.left}..${el.rect.right}] exceed viewport [0..${input.viewport.width}].` });
+      violations.push({
+        selector: el.selector,
+        kind: 'viewport-overflow',
+        detail: `Element bounds [${el.rect.left}..${el.rect.right}] exceed viewport [0..${input.viewport.width}].`,
+      });
     }
     if (checkContainer && (el.clipped === true || (el.containerRect !== undefined && (
       el.rect.left < el.containerRect.left - tolerance || el.rect.right > el.containerRect.right + tolerance ||
       el.rect.top < el.containerRect.top - tolerance || el.rect.bottom > el.containerRect.bottom + tolerance
     )))) {
-      violations.push({ selector: el.selector, kind: 'container-clip', detail: `Element "${el.selector}" overflows or is clipped by its parent container.` });
+      violations.push({
+        selector: el.selector,
+        kind: 'container-clip',
+        detail: `Element "${el.selector}" overflows or is clipped by its parent container.`,
+      });
     }
     if (checkElemScroll && el.scrollWidth !== undefined && el.clientWidth !== undefined && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + tolerance) {
-      violations.push({ selector: el.selector, kind: 'element-overflow', detail: `Element scrollWidth (${el.scrollWidth}px) exceeds clientWidth (${el.clientWidth}px).` });
+      violations.push({
+        selector: el.selector,
+        kind: 'element-overflow',
+        detail: `Element scrollWidth (${el.scrollWidth}px) exceeds clientWidth (${el.clientWidth}px).`,
+      });
     }
   }
 
-  return { ok: violations.length === 0, checkedCount, viewport: input.viewport, violations };
+  return {
+    ok: violations.length === 0,
+    checkedCount,
+    viewport: input.viewport,
+    violations,
+  };
 };
 
 /** Builds a zero-dependency browser JS evaluation expression collecting `BoxContainmentProbeInput`. */

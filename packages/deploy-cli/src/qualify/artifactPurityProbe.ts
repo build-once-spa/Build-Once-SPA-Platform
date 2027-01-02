@@ -43,7 +43,11 @@ export const scanDistArtifactPurity = async (
   for (const rel of files) {
     for (const pat of FORBIDDEN_PATH_PATTERNS) {
       if (pat.regex.test(rel) && !isAllowed(rel, allowPatterns)) {
-        findings.push({ file: rel, kind: 'forbidden-file', detail: `Forbidden ${pat.label} found in release artifact: ${rel}` });
+        findings.push({
+          file: rel,
+          kind: 'forbidden-file',
+          detail: `Forbidden ${pat.label} found in release artifact: ${rel}`,
+        });
       }
     }
 
@@ -51,10 +55,19 @@ export const scanDistArtifactPurity = async (
     const content = await fsp.readFile(path.join(resolved, rel), 'utf8');
     for (const marker of FORBIDDEN_MARKERS) {
       if (content.includes(marker) && !isAllowed(marker, allowPatterns) && !isAllowed(rel, allowPatterns)) {
-        findings.push({ file: rel, kind: 'forbidden-package-marker', detail: `Forbidden mock marker "${marker}" found in ${rel}` });
+        findings.push({
+          file: rel,
+          kind: 'forbidden-package-marker',
+          detail: `Forbidden mock marker "${marker}" found in ${rel}`,
+        });
       }
     }
   }
 
-  return { ok: findings.length === 0, distDir: resolved, scannedFiles: files.length, findings };
+  return {
+    ok: findings.length === 0,
+    distDir: resolved,
+    scannedFiles: files.length,
+    findings,
+  };
 };

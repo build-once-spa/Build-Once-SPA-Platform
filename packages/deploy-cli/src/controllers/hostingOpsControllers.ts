@@ -140,7 +140,14 @@ export const rollbackController = async (
 
   return createSuccessfulResponse(
     dryRun ? 'Rollback plan generated' : 'Rollback executed',
-    { ...plan, targetReleaseId, resolvedFromIssue, restRollback, verification, revertPr },
+    {
+      ...plan,
+      targetReleaseId,
+      resolvedFromIssue,
+      restRollback,
+      verification,
+      revertPr,
+    },
     HTTP_STATUS.OK,
   );
 };

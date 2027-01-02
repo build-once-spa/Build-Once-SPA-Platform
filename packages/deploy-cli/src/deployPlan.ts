@@ -64,19 +64,19 @@ export const buildDeployPlan = (options: DeployPlanOptions): DeployPlan => {
   const built =
     options.mode === 'preview'
       ? buildPreviewSteps({
-          distDir,
-          bucket,
-          previewPrefix,
-          ...(options.prNumber !== undefined ? { prNumber: options.prNumber } : {}),
-          ...(cleanSiteUrl !== undefined ? { cleanSiteUrl } : {}),
-        })
+        distDir,
+        bucket,
+        previewPrefix,
+        ...(options.prNumber !== undefined ? { prNumber: options.prNumber } : {}),
+        ...(cleanSiteUrl !== undefined ? { cleanSiteUrl } : {}),
+      })
       : buildReleaseSteps({
-          distDir,
-          bucket,
-          releasePrefix,
-          ...(options.releaseId !== undefined ? { releaseId: options.releaseId } : {}),
-          ...(cleanSiteUrl !== undefined ? { cleanSiteUrl } : {}),
-        });
+        distDir,
+        bucket,
+        releasePrefix,
+        ...(options.releaseId !== undefined ? { releaseId: options.releaseId } : {}),
+        ...(cleanSiteUrl !== undefined ? { cleanSiteUrl } : {}),
+      });
 
   const steps = [...built.steps];
   if (options.distributionId && options.distributionId.trim()) {

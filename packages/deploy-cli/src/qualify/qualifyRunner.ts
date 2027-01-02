@@ -75,7 +75,13 @@ const qualifyRouteViewport = async (
     thresholds,
   });
 
-  return { route, viewport: vp.name, ok: violations.length === 0, metrics, violations };
+  return {
+    route,
+    viewport: vp.name,
+    ok: violations.length === 0,
+    metrics,
+    violations,
+  };
 };
 
 /** Executes pre-flight release qualification across artifact purity, SHA, and UX floor probes. */
@@ -88,8 +94,8 @@ export const runQualify = async (options: QualifyOptions): Promise<QualifyReport
 
   const artifactPurity = options.distDir
     ? await scanDistArtifactPurity(options.distDir, {
-        ...(options.allowMockPatterns ? { allowMockPatterns: options.allowMockPatterns } : {}),
-      })
+      ...(options.allowMockPatterns ? { allowMockPatterns: options.allowMockPatterns } : {}),
+    })
     : undefined;
   const shaCheck = options.expectedSha ? await checkQualifyVersionSha(options.url, options.expectedSha) : undefined;
 

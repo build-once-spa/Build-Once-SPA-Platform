@@ -23,7 +23,11 @@ const parseRect = (v: unknown): BoxRect => ({
 const parseBoxProbeInput = (raw: unknown): BoxContainmentProbeInput => {
   const vp = prop(raw, 'viewport');
   return {
-    viewport: { width: num(prop(vp, 'width')), height: num(prop(vp, 'height')), documentScrollWidth: num(prop(vp, 'documentScrollWidth')) },
+    viewport: {
+      width: num(prop(vp, 'width')),
+      height: num(prop(vp, 'height')),
+      documentScrollWidth: num(prop(vp, 'documentScrollWidth')),
+    },
     elements: arr(prop(raw, 'elements')).map((el) => {
       const container = prop(el, 'containerRect');
       return {
@@ -49,7 +53,11 @@ const parseUxFloorSnapshot = (raw: unknown): UxFloorDomSnapshot => ({
   hasMainLandmark: bool(prop(raw, 'hasMainLandmark')), hasSkipLink: bool(prop(raw, 'hasSkipLink')),
   hasActiveNavOrLiveRegion: bool(prop(raw, 'hasActiveNavOrLiveRegion')), unlabeledSelectors: strArr(prop(raw, 'unlabeledSelectors')),
   focusTrapSelectors: strArr(prop(raw, 'focusTrapSelectors')),
-  undersizedTargets: arr(prop(raw, 'undersizedTargets')).map((t) => ({ selector: str(prop(t, 'selector')), width: num(prop(t, 'width')), height: num(prop(t, 'height')) })),
+  undersizedTargets: arr(prop(raw, 'undersizedTargets')).map((t) => ({
+    selector: str(prop(t, 'selector')),
+    width: num(prop(t, 'width')),
+    height: num(prop(t, 'height')),
+  })),
   bodyFontPx: num(prop(raw, 'bodyFontPx')),
   proseOutOfBounds: arr(prop(raw, 'proseOutOfBounds')).map((p) => ({ selector: str(prop(p, 'selector')), approxCh: num(prop(p, 'approxCh')) })),
   horizontalOverflowPx: num(prop(raw, 'horizontalOverflowPx')),
@@ -71,7 +79,11 @@ export const parseQualifySnapshots = (raw: {
 
 /** Evaluates a JS expression in the active CDP session and returns its JSON value. */
 export const evalCdpJson = async (session: CdpSession, expression: string, awaitPromise = false): Promise<unknown> => {
-  const res = await session.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise });
+  const res = await session.send('Runtime.evaluate', {
+    expression,
+    returnByValue: true,
+    awaitPromise,
+  });
   return prop(res['result'], 'value');
 };
 
@@ -80,14 +92,27 @@ export const checkQualifyVersionSha = async (baseUrl: string, expectedSha: strin
   const manifestUrl = new URL('/version.json', baseUrl).toString();
   try {
     const res = await fetch(manifestUrl);
-    if (!res.ok) return { ok: false, expected: expectedSha, detail: `HTTP ${res.status} fetching ${manifestUrl}` };
+    if (!res.ok) return {
+      ok: false,
+      expected: expectedSha,
+      detail: `HTTP ${res.status} fetching ${manifestUrl}`,
+    };
 
     const actual = prop(await res.json(), 'sha');
     const actualStr = typeof actual === 'string' ? actual : undefined;
     const ok = actualStr === expectedSha;
-    return { ok, expected: expectedSha, ...(actualStr ? { actual: actualStr } : {}), detail: ok ? `Manifest SHA matches ${expectedSha}` : `Expected SHA ${expectedSha}, got ${actualStr ?? 'missing'}` };
+    return {
+      ok,
+      expected: expectedSha,
+      ...(actualStr ? { actual: actualStr } : {}),
+      detail: ok ? `Manifest SHA matches ${expectedSha}` : `Expected SHA ${expectedSha}, got ${actualStr ?? 'missing'}`,
+    };
   } catch (err) {
-    return { ok: false, expected: expectedSha, detail: err instanceof Error ? err.message : String(err) };
+    return {
+      ok: false,
+      expected: expectedSha,
+      detail: err instanceof Error ? err.message : String(err),
+    };
   }
 };
 
@@ -107,5 +132,11 @@ export const openQualifyCdpSession = async (timeoutMs: number): Promise<{ sessio
   }
 
   const session = await createCdpSession(pageWsUrl, timeoutMs);
-  return { session, cleanup: async () => { session.close(); proc.kill('SIGKILL'); await fsp.rm(userDataDir, { recursive: true, force: true }).catch(() => undefined); } };
+  return {
+    session, cleanup: async () => {
+      session.close();
+      proc.kill('SIGKILL');
+      await fsp.rm(userDataDir, { recursive: true, force: true }).catch(() => undefined);
+    }
+  };
 };
