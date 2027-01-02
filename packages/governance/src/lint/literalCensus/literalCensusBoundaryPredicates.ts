@@ -3,7 +3,11 @@ import type * as TsModule from 'typescript';
 const UPPER_SNAKE_RE = /^[A-Z][A-Z0-9_]*$/;
 const HTTP_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']);
 const TYPEOF_RESULTS = new Set(['string', 'number', 'boolean', 'object', 'undefined', 'function', 'symbol', 'bigint']);
-const HTTP_STATUS_CODES = new Set([200, 201, 202, 204, 301, 302, 304, 400, 401, 403, 404, 409, 422, 429, 500, 502, 503, 504]);
+const PRIMITIVE_STRINGS = new Set(['', ' ', '\n', '\r\n', '\t', '/', 'utf8', 'utf-8', ', ', 'true', 'false']);
+const BUILTIN_HTML_TOKENS = new Set([
+  'div', 'span', 'button', 'input', 'a', 'p', 'form', 'label', 'img', 'ul', 'li', 'select', 'option', 'textarea',
+  'section', 'header', 'footer', 'main', 'nav', 'hidden',
+]);
 const DOM_CALLS = new Set([
   'querySelector', 'querySelectorAll', 'getElementById', 'getElementsByClassName', 'getElementsByTagName',
   'closest', 'matches', 'createElement', 'createElementNS', 'getAttribute', 'setAttribute', 'removeAttribute',
@@ -11,7 +15,7 @@ const DOM_CALLS = new Set([
 ]);
 const DOM_EVENTS = new Set([
   'click', 'dblclick', 'keydown', 'keyup', 'keypress', 'input', 'change', 'submit', 'focus', 'blur',
-  'pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'resize', 'scroll', 'load', 'error', 'DOMContentLoaded',
+  'pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'resize', 'scroll', 'load', 'DOMContentLoaded',
 ]);
 
 const getEnclosingCallName = (ts: typeof TsModule, node: TsModule.Node): string | undefined => {
@@ -48,25 +52,45 @@ export const isStructuralOrSsot = (ts: typeof TsModule, node: TsModule.Node): bo
   return false;
 };
 
-/** Returns true for empty/whitespace strings, `typeof` strings, or sentinel numbers `0`, `1`, `-1`. */
+/** Returns true for §6.10 / §6.7.8 language primitives, built-in HTML/DOM tokens, or sentinel numbers `-1, 0, 1, 2`. */
 export const isLanguagePrimitive = (ts: typeof TsModule, node: TsModule.Node, rawValue: string): boolean => {
   if (ts.isNumericLiteral(node)) {
-    if (rawValue === '0' || rawValue === '1') return true;
+    if (rawValue === '0' || rawValue === '1' || rawValue === '2') return true;
     return rawValue === '1' && Boolean(node.parent && ts.isPrefixUnaryExpression(node.parent) && node.parent.operator === ts.SyntaxKind.MinusToken);
   }
-  if (rawValue === '' || rawValue === ' ' || rawValue === '\n' || rawValue === '\r\n' || rawValue === '\t') return true;
+  if (PRIMITIVE_STRINGS.has(rawValue) || BUILTIN_HTML_TOKENS.has(rawValue) || DOM_EVENTS.has(rawValue)) return true;
+  if (rawValue === 'error') {
+    const callName = getEnclosingCallName(ts, node);
+    if (callName && (callName.includes('Listener') || callName === 'emit' || callName === 'on')) return true;
+  }
   return TYPEOF_RESULTS.has(rawValue) && Boolean(node.parent && ts.isBinaryExpression(node.parent));
 };
 
-/** Returns true for HTTP/API/URL/ARN/header transport literals. */
+const hasHttpContextExpr = (ts: typeof TsModule, expr: TsModule.Expression): boolean => {
+  if (ts.isIdentifier(expr)) return /status|code|http/i.test(expr.text);
+  if (ts.isPropertyAccessExpression(expr)) return /status|code|http/i.test(expr.name.text);
+  return false;
+};
+
+/** Returns true for HTTP/API/URL/ARN/header transport literals and HTTP status codes `200..599` in HTTP contexts. */
 export const isProtocolTransport = (ts: typeof TsModule, node: TsModule.Node, rawValue: string): boolean => {
   if (ts.isNumericLiteral(node)) {
-    if (!HTTP_STATUS_CODES.has(Number(rawValue))) return false;
+    const code = Number(rawValue);
+    if (!Number.isInteger(code) || code < 200 || code > 599) return false;
+
     const parent = node.parent;
-    if (parent && ts.isPropertyAssignment(parent) && ts.isIdentifier(parent.name) && /status|code/i.test(parent.name.text)) return true;
+    if (!parent) return false;
+    if (ts.isPropertyAssignment(parent) && ts.isIdentifier(parent.name) && /status|code|http/i.test(parent.name.text)) return true;
+    if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name) && /status|httpStatus/i.test(parent.name.text)) return true;
+
+    if (ts.isBinaryExpression(parent) && (hasHttpContextExpr(ts, parent.left) || hasHttpContextExpr(ts, parent.right))) return true;
+    if (ts.isNewExpression(parent)) {
+      const ctor = ts.isIdentifier(parent.expression) ? parent.expression.text : ts.isPropertyAccessExpression(parent.expression) ? parent.expression.name.text : '';
+      if (/Error$|Response$/i.test(ctor)) return true;
+    }
 
     const callName = getEnclosingCallName(ts, node);
-    return callName !== undefined && /status|createGov(Success|Failure)|json|send/i.test(callName);
+    return callName !== undefined && /status|code|error|respond|response|http|createGov(Success|Failure)|json|send/i.test(callName);
   }
 
   if (HTTP_METHODS.has(rawValue)) return true;

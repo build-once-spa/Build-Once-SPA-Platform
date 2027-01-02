@@ -8,27 +8,36 @@ import { buildHumanGuardedProposal, countWords, formatAuditRulesMarkdown } from 
 import { evaluateAuditTriggers } from './triggerEvaluator.ts';
 import type { AuditRulesOptions, AuditRulesReport, AuditRulesThresholds } from './types.ts';
 
+const parseMajorMinor = (value: unknown): readonly [number, number] | undefined => {
+  const match = typeof value === 'string' ? /^v?(\d+)\.(\d+)/i.exec(value.trim()) : null;
+  return match ? [Number(match[1]), Number(match[2])] : undefined;
+};
+
+const toFieldMap = (value: unknown): ReadonlyMap<string, unknown> | undefined =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) ? new Map(Object.entries(value)) : undefined;
+
+const computeVersionDelta = (fields: ReadonlyMap<string, unknown>, meta?: ReadonlyMap<string, unknown>): number => {
+  const current = parseMajorMinor(fields.get('version'));
+  const lastAudited = parseMajorMinor(fields.get('lastAuditedVersion') ?? meta?.get('lastAuditedVersion'));
+  return current && lastAudited ? Math.max(0, (current[0] - lastAudited[0]) * 100 + (current[1] - lastAudited[1])) : 0;
+};
+
 const readUpdatesSinceLastAudit = (rawJson: string, override?: number): number => {
   if (typeof override === 'number' && Number.isFinite(override)) return Math.max(0, override);
 
   try {
-    const parsed: unknown = JSON.parse(rawJson);
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return 0;
+    const fields = toFieldMap(JSON.parse(rawJson));
+    if (!fields) return 0;
 
-    const entries = Object.entries(parsed);
-    const direct = entries.find(([k]) => k === 'updatesSinceLastAudit')?.[1];
-    if (typeof direct === 'number') return direct;
+    const meta = toFieldMap(fields.get('auditMetadata'));
+    const direct = fields.get('updatesSinceLastAudit');
+    const nested = meta?.get('updatesSinceLastAudit');
+    const explicit = Math.max(0, typeof direct === 'number' ? direct : typeof nested === 'number' ? nested : 0);
 
-    const meta = entries.find(([k]) => k === 'auditMetadata')?.[1];
-    if (typeof meta === 'object' && meta !== null && !Array.isArray(meta)) {
-      const nested = Object.entries(meta).find(([k]) => k === 'updatesSinceLastAudit')?.[1];
-      if (typeof nested === 'number') return nested;
-    }
+    return Math.max(explicit, computeVersionDelta(fields, meta));
   } catch {
     return 0;
   }
-
-  return 0;
 };
 
 const hasLastAudited = (rule: RfcRuleSpec): boolean => typeof rule.lastAudited === 'string' && rule.lastAudited.trim().length > 0;
