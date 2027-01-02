@@ -1,10 +1,14 @@
 import type {
   AGENTIC_TASK_CLASS,
+  CHECK_STATUS,
   ENFORCEMENT_SEVERITY,
   FINDING_SEVERITY,
   INVARIANT_RATCHET_MODE,
   ISSUE_STATE,
 } from './enums.ts';
+
+/** Canonical governance check outcome status (`PASS` / `FAIL` / `WARN` / `SKIP`). */
+export type CheckStatus = (typeof CHECK_STATUS)[keyof typeof CHECK_STATUS];
 
 /** Rollout mode for governance invariant checks (`warn` default for safe rollout, `error` ratchet). */
 export type InvariantRatchetMode = (typeof INVARIANT_RATCHET_MODE)[keyof typeof INVARIANT_RATCHET_MODE];

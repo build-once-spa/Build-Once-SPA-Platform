@@ -1,11 +1,24 @@
 import { createEnumGuard } from '../enums/index.ts';
 import type {
   AgenticTaskClass,
+  CheckStatus,
   EnforcementSeverity,
   FindingSeverity,
   InvariantRatchetMode,
   IssueState,
 } from './types.ts';
+
+/** Frozen runtime enum-object for governance check outcome statuses (`PASS` / `FAIL` / `WARN` / `SKIP`). */
+export const CHECK_STATUS = /*#__PURE__*/ Object.freeze({
+  PASS: 'PASS',
+  FAIL: 'FAIL',
+  WARN: 'WARN',
+  SKIP: 'SKIP',
+} as const);
+
+/** Runtime type guard validating whether an unknown value is a canonical `CheckStatus`. */
+export const isCheckStatus: (value: unknown) => value is CheckStatus =
+  createEnumGuard(CHECK_STATUS);
 
 /** Frozen runtime enum-object for governance invariant rollout/ratchet modes. */
 export const INVARIANT_RATCHET_MODE = /*#__PURE__*/ Object.freeze({
