@@ -13,7 +13,11 @@ export const handleHandoffVerifyEcho = (
       statusCode: HTTP_STATUS.BAD_REQUEST,
       ok: false,
       exitCode: 2,
-      body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message: '--verify-echo requires --expected-digest <12-char-hex>.' },
+      body: {
+        code: HTTP_STATUS.BAD_REQUEST,
+        type: 'USAGE_ERROR',
+        message: '--verify-echo requires --expected-digest <12-char-hex>.',
+      },
     };
   }
 
@@ -25,7 +29,12 @@ export const handleHandoffVerifyEcho = (
       ok: false,
       exitCode: 1,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: HTTP_STATUS.UNPROCESSABLE_ENTITY, type: 'CONTEXT_ECHO_MISMATCH', message: check.message, data: check },
+      body: {
+        code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
+        type: 'CONTEXT_ECHO_MISMATCH',
+        message: check.message,
+        data: check,
+      },
     };
   }
 
@@ -33,6 +42,11 @@ export const handleHandoffVerifyEcho = (
     statusCode: HTTP_STATUS.OK,
     ok: true,
     ...(rawText === undefined ? {} : { rawText }),
-    body: { code: HTTP_STATUS.OK, type: 'OK', message: check.message, data: check },
+    body: {
+      code: HTTP_STATUS.OK,
+      type: 'OK',
+      message: check.message,
+      data: check,
+    },
   };
 };

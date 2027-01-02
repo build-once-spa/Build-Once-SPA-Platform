@@ -35,7 +35,12 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
   const home = path.join(base, 'home');
   const ws = path.join(base, 'workspace');
   const cleanRoomDir = path.join(base, 'desktop-clean-room');
-  for (const dir of [path.join(repo, '.ai'), home, ws, cleanRoomDir]) fs.mkdirSync(dir, { recursive: true });
+  for (const dir of [
+    path.join(repo, '.ai'),
+    home,
+    ws,
+    cleanRoomDir,
+  ]) fs.mkdirSync(dir, { recursive: true });
 
   fs.writeFileSync(path.join(repo, '.ai', 'core.md'), '# Consumer Overlay\n\nKeep repo rules minimal.\n', 'utf8');
   fs.writeFileSync(
@@ -76,7 +81,12 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
   try {
     const syncRes = await dispatchAgenticCli(['context', 'sync', '--root', repo], { cwd: repo });
     assert.equal(syncRes.ok, true, syncRes.body.message);
-    const installRes = await dispatchAgenticCli(['context', 'install', '--root', repo], { cwd: repo });
+    const installRes = await dispatchAgenticCli([
+      'context',
+      'install',
+      '--root',
+      repo,
+    ], { cwd: repo });
     assert.equal(installRes.ok, true, installRes.body.message);
 
     const ocGlobal = path.join(home, '.config', 'opencode', 'AGENTS.md');
@@ -129,10 +139,22 @@ test('preserves L0 MUST invariants, global modules, and PDF skill parity in an e
       assert.equal(fs.existsSync(path.join(skillBase, 'study-guide-rigor', 'scripts', 'audit_guide.py')), true);
     }
 
-    const cleanCheck = await dispatchAgenticCli(['context', 'install', '--root', repo, '--check'], { cwd: cleanRoomDir });
+    const cleanCheck = await dispatchAgenticCli([
+      'context',
+      'install',
+      '--root',
+      repo,
+      '--check',
+    ], { cwd: cleanRoomDir });
     assert.equal(cleanCheck.ok, true);
     fs.writeFileSync(path.join(installedMods, 'docs-tooling.md'), '# Drifted\n', 'utf8');
-    const driftCheck = await dispatchAgenticCli(['context', 'install', '--root', repo, '--check'], { cwd: cleanRoomDir });
+    const driftCheck = await dispatchAgenticCli([
+      'context',
+      'install',
+      '--root',
+      repo,
+      '--check',
+    ], { cwd: cleanRoomDir });
     assert.equal(driftCheck.ok, false);
     assert.equal(driftCheck.exitCode, 1);
   } finally {

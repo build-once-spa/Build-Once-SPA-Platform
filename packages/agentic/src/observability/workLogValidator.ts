@@ -95,7 +95,9 @@ const validatePreludeAndPrUrls = (
 ): void => {
   if (options.requireRunningPrelude && !adaptiveExempt) {
     const findLine = (re: RegExp): number => lines.findIndex((l, i) => !isContainer[i] && re.test(l.trim()));
-    const [r, w, n] = [findLine(/^\*\*Running:\*\*\s+\S/), findLine(/^\*\*Why:\*\*\s+\S/), findLine(/^\*\*Next:\*\*\s+\S/)];
+    const r = findLine(/^\*\*Running:\*\*\s+\S/);
+    const w = findLine(/^\*\*Why:\*\*\s+\S/);
+    const n = findLine(/^\*\*Next:\*\*\s+\S/);
     if (r === -1 || w === -1 || n === -1 || !(r < w && w < n)) {
       pushViolation(out, 'MISSING_RUNNING_PRELUDE', 'Visible output must include a non-empty **Running:** / **Why:** / **Next:** prelude in order.');
     }

@@ -30,9 +30,25 @@ export const runAdaptivePollLoop = async (options: WatchChecksOptions): Promise<
 
   while (true) {
     pollCount += 1;
-    const snap = await runner(['pr', 'checks', String(pr), '-R', repo, '--json', 'name,bucket,link,workflow']);
+    const snap = await runner([
+      'pr',
+      'checks',
+      String(pr),
+      '-R',
+      repo,
+      '--json',
+      'name,bucket,link,workflow',
+    ]);
     if (snap.exitCode !== 0) {
-      return { ok: false, checks: [], failedChecks: [], stderr: snap.stderr, stdout: snap.stdout, exitCode: snap.exitCode, pollCount };
+      return {
+        ok: false,
+        checks: [],
+        failedChecks: [],
+        stderr: snap.stderr,
+        stdout: snap.stdout,
+        exitCode: snap.exitCode,
+        pollCount,
+      };
     }
 
     const checks = parseChecks(snap.stdout);
@@ -40,13 +56,37 @@ export const runAdaptivePollLoop = async (options: WatchChecksOptions): Promise<
     const pendingCount = checks.filter((check) => isPendingCheckBucket(check.bucket)).length;
 
     if (failFast && failedChecks.length > 0) {
-      return { ok: false, checks, failedChecks, stderr: snap.stderr, stdout: snap.stdout, exitCode: 1, pollCount };
+      return {
+        ok: false,
+        checks,
+        failedChecks,
+        stderr: snap.stderr,
+        stdout: snap.stdout,
+        exitCode: 1,
+        pollCount,
+      };
     }
     if (checks.length > 0 && pendingCount === 0) {
-      return { ok: failedChecks.length === 0, checks, failedChecks, stderr: snap.stderr, stdout: snap.stdout, exitCode: failedChecks.length === 0 ? 0 : 1, pollCount };
+      return {
+        ok: failedChecks.length === 0,
+        checks,
+        failedChecks,
+        stderr: snap.stderr,
+        stdout: snap.stdout,
+        exitCode: failedChecks.length === 0 ? 0 : 1,
+        pollCount,
+      };
     }
     if (pollCount >= cfg.maxPolls) {
-      return { ok: false, checks, failedChecks, stderr: `Adaptive poll budget exceeded after ${pollCount} polls`, stdout: '', exitCode: 1, pollCount };
+      return {
+        ok: false,
+        checks,
+        failedChecks,
+        stderr: `Adaptive poll budget exceeded after ${pollCount} polls`,
+        stdout: '',
+        exitCode: 1,
+        pollCount,
+      };
     }
 
     await sleep(computeAdaptivePollDelayMs(Math.max(0, now() - startedAt), pendingCount, cfg));
@@ -55,11 +95,27 @@ export const runAdaptivePollLoop = async (options: WatchChecksOptions): Promise<
 
 export const runBlockingWatch = async (options: WatchChecksOptions): Promise<WatchOutcome> => {
   const { repo, pr, failFast, runner } = options;
-  const watchArgs = ['pr', 'checks', String(pr), '-R', repo, '--watch'];
+  const watchArgs = [
+    'pr',
+    'checks',
+    String(pr),
+    '-R',
+    repo,
+    '--watch',
+  ];
   if (failFast) watchArgs.push('--fail-fast');
 
   const watchRes = await runner(watchArgs);
-  const snapshotRes = await runner(['pr', 'checks', String(pr), '-R', repo, '--json', 'name,bucket,link,workflow']);
+  const snapshotRes = await runner([
+    'pr',
+    'checks',
+    String(pr),
+    '-R',
+    repo,
+    '--json',
+    'name,bucket,link,workflow',
+  ]);
+
   const checks = snapshotRes.exitCode === 0 ? parseChecks(snapshotRes.stdout) : [];
   const failedChecks = checks.filter((check) => isFailedCheckBucket(check.bucket));
 

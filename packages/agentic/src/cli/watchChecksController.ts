@@ -48,7 +48,11 @@ export const handleAgenticWatchChecks = async (event: AgenticCliEvent): Promise<
       statusCode: HTTP_STATUS.BAD_REQUEST,
       ok: false,
       exitCode: 2,
-      body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message: 'Missing or invalid --repo (expected owner/repo).' },
+      body: {
+        code: HTTP_STATUS.BAD_REQUEST,
+        type: 'USAGE_ERROR',
+        message: 'Missing or invalid --repo (expected owner/repo).',
+      },
     };
   }
 
@@ -57,7 +61,11 @@ export const handleAgenticWatchChecks = async (event: AgenticCliEvent): Promise<
       statusCode: HTTP_STATUS.BAD_REQUEST,
       ok: false,
       exitCode: 2,
-      body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message: 'Missing or invalid --pr (expected positive PR number).' },
+      body: {
+        code: HTTP_STATUS.BAD_REQUEST,
+        type: 'USAGE_ERROR',
+        message: 'Missing or invalid --pr (expected positive PR number).',
+      },
     };
   }
 
@@ -68,7 +76,13 @@ export const handleAgenticWatchChecks = async (event: AgenticCliEvent): Promise<
 
   try {
     const runner = event.services.ghRunner ?? createGhCommandRunner();
-    const result = await watchPullRequestChecks({ repo, pr: Number(prRaw), failFast, adaptive, runner });
+    const result = await watchPullRequestChecks({
+      repo,
+      pr: Number(prRaw),
+      failFast,
+      adaptive,
+      runner,
+    });
     const rawText = json ? undefined : formatText(result, compact);
 
     if (!result.ok) {
@@ -77,7 +91,12 @@ export const handleAgenticWatchChecks = async (event: AgenticCliEvent): Promise<
         ok: false,
         exitCode: 1,
         ...(rawText === undefined ? {} : { rawText }),
-        body: { code: HTTP_STATUS.UNPROCESSABLE_ENTITY, type: 'CHECK_FAILURE', message: result.message, data: result },
+        body: {
+          code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
+          type: 'CHECK_FAILURE',
+          message: result.message,
+          data: result,
+        },
       };
     }
 
@@ -86,7 +105,12 @@ export const handleAgenticWatchChecks = async (event: AgenticCliEvent): Promise<
       ok: true,
       exitCode: 0,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: HTTP_STATUS.OK, type: 'OK', message: result.message, data: result },
+      body: {
+        code: HTTP_STATUS.OK,
+        type: 'OK',
+        message: result.message,
+        data: result,
+      },
     };
   } catch (err: unknown) {
     return {

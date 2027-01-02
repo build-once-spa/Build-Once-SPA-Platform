@@ -73,7 +73,11 @@ export const buildMultiToolHandoff = (input: MultiToolHandoffInput): MultiToolHa
 
   if (!target.safeDataClasses.includes(input.dataClassification)) {
     const failover = resolveAgentTarget(
-      { roleTier: input.roleTier, dataClassification: input.dataClassification, taskClass: input.taskClass },
+      {
+        roleTier: input.roleTier,
+        dataClassification: input.dataClassification,
+        taskClass: input.taskClass,
+      },
       { pools: {} },
     );
 

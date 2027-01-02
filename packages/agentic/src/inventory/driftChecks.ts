@@ -103,7 +103,13 @@ export const runInventoryDriftChecks = (
   if (severityMode === 'off') {
     return {
       severity: 'off', findings: [], exemptedFindings: [],
-      usage: { status: 'unknown', sessionCount: 0, toolUsageCounts: {}, repeatedTools: [], unusedSkills: [] },
+      usage: {
+        status: 'unknown',
+        sessionCount: 0,
+        toolUsageCounts: {},
+        repeatedTools: [],
+        unusedSkills: [],
+      },
     };
   }
 
@@ -136,5 +142,11 @@ export const runInventoryDriftChecks = (
     if (isExempt(finding)) exemptedFindings.push({ ...finding, exempted: true });
     else activeFindings.push(finding);
   }
-  return { severity: severityMode, findings: activeFindings, exemptedFindings, usage: usageResult.usage };
+
+  return {
+    severity: severityMode,
+    findings: activeFindings,
+    exemptedFindings,
+    usage: usageResult.usage,
+  };
 };

@@ -17,7 +17,12 @@ describe('agentic router policyResolver', () => {
           },
         ],
       },
-      { roleTier: 'executor', dataClassification: 'public-oss', repo: 'org/app', filePath: 'packages/a.ts' },
+      {
+        roleTier: 'executor',
+        dataClassification: 'public-oss',
+        repo: 'org/app',
+        filePath: 'packages/a.ts',
+      },
     );
     assert.equal(effective.minFreedom, 0.65);
     assert.equal(effective.preferredTargetIds.has('byok-open-routed-payg'), true);

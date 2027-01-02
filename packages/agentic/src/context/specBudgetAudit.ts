@@ -46,7 +46,11 @@ const collectMarkdownFiles = (rootDir: string): { readonly absPath: string; read
       const absPath = path.join(dir, entry.name);
       if (seen.has(absPath)) continue;
       seen.add(absPath);
-      collected.push({ absPath, relPath: path.relative(rootDir, absPath) || absPath, kind: 'module' });
+      collected.push({
+        absPath,
+        relPath: path.relative(rootDir, absPath) || absPath,
+        kind: 'module',
+      });
     }
   }
 
@@ -62,7 +66,11 @@ const collectMarkdownFiles = (rootDir: string): { readonly absPath: string; read
       const skillFile = path.join(dir, entry.name, 'SKILL.md');
       if (!fs.existsSync(skillFile) || seen.has(skillFile)) continue;
       seen.add(skillFile);
-      collected.push({ absPath: skillFile, relPath: path.relative(rootDir, skillFile) || skillFile, kind: 'skill' });
+      collected.push({
+        absPath: skillFile,
+        relPath: path.relative(rootDir, skillFile) || skillFile,
+        kind: 'skill',
+      });
     }
   }
 

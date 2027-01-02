@@ -75,7 +75,15 @@ export const validateReviewerResponse = (
 
   if (errors.length > 0 || !isNonEmptyString(modelId)) return { ok: false, errors };
   const notes = typeof reviewerNotes === 'string' ? reviewerNotes : undefined;
-  return { ok: true, value: { modelId, findings: parsedFindings, ...(notes === undefined ? {} : { reviewerNotes: notes }) }, errors: [] };
+  return {
+    ok: true,
+    value: {
+      modelId,
+      findings: parsedFindings,
+      ...(notes === undefined ? {} : { reviewerNotes: notes }),
+    },
+    errors: [],
+  };
 };
 
 /** Validates a serialized `SemanticReviewPassResult` against schema `1.0.0`. */

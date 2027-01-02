@@ -40,14 +40,29 @@ export const classifyAndScanContainers = (lines: readonly string[], out: WorkLog
       const marker = fence[1] ?? '';
       const info = (fence[2] ?? '').trim().toLowerCase();
 
-      if (fenceChar === '') { fenceChar = marker[0] ?? ''; shellFence = SHELL_FENCE_LANGS.has(info); }
-      else if (marker.startsWith(fenceChar) && info === '') { fenceChar = ''; shellFence = false; }
+      if (fenceChar === '') {
+        fenceChar = marker[0] ?? '';
+        shellFence = SHELL_FENCE_LANGS.has(info);
+      }
+      else if (marker.startsWith(fenceChar) && info === '') {
+        fenceChar = '';
+        shellFence = false;
+      }
       continue;
     }
 
-    if (fenceChar !== '') { isContainer[i] = true; scanContainerLine(line, i + 1, 'code block', out, shellFence); }
-    else if (/^\s*\|/.test(line)) { isContainer[i] = true; scanContainerLine(line, i + 1, 'table', out, false); }
-    else if (/^\s*>/.test(line)) { isContainer[i] = true; scanContainerLine(line.replace(/^\s*(?:>\s*)+/, ''), i + 1, 'blockquote', out, false); }
+    if (fenceChar !== '') {
+      isContainer[i] = true;
+      scanContainerLine(line, i + 1, 'code block', out, shellFence);
+    }
+    else if (/^\s*\|/.test(line)) {
+      isContainer[i] = true;
+      scanContainerLine(line, i + 1, 'table', out, false);
+    }
+    else if (/^\s*>/.test(line)) {
+      isContainer[i] = true;
+      scanContainerLine(line.replace(/^\s*(?:>\s*)+/, ''), i + 1, 'blockquote', out, false);
+    }
   }
 
   return isContainer;
@@ -91,7 +106,10 @@ export const validateRunningScriptProvenance = (lines: readonly string[], isCont
     if (!SCRIPT_EXEC_RE.test(trimmed)) continue;
     let end = Math.min(lines.length, i + 7);
     for (let j = i + 1; j < lines.length; j += 1) {
-      if (!isContainer[j] && (lines[j] ?? '').trim() === '---') { end = j; break; }
+      if (!isContainer[j] && (lines[j] ?? '').trim() === '---') {
+        end = j;
+        break;
+      }
     }
 
     const windowHasLink = lines.slice(i, end).some((line, off) => !isContainer[i + off] && CLICKABLE_FILE_LINK_RE.test(line));

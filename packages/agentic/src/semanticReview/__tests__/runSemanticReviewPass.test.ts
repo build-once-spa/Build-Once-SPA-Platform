@@ -71,7 +71,12 @@ describe('semanticReview runSemanticReviewPass', () => {
     };
 
     await assert.rejects(
-      () => runSemanticReviewPass({ targetRef: 'HEAD', modules: SAMPLE_MODULES, rubricId: 'missing', reviewer: fakeReviewer }),
+      () => runSemanticReviewPass({
+        targetRef: 'HEAD',
+        modules: SAMPLE_MODULES,
+        rubricId: 'missing',
+        reviewer: fakeReviewer,
+      }),
       (err: unknown) => isSemanticReviewError(err) && err.code === 'UNKNOWN_RUBRIC',
     );
   });
@@ -95,7 +100,11 @@ describe('semanticReview runSemanticReviewPass', () => {
     };
 
     await assert.rejects(
-      () => runSemanticReviewPass({ targetRef: 'HEAD', modules: SAMPLE_MODULES, reviewer: hallucinatingReviewer }),
+      () => runSemanticReviewPass({
+        targetRef: 'HEAD',
+        modules: SAMPLE_MODULES,
+        reviewer: hallucinatingReviewer,
+      }),
       (err: unknown) => isSemanticReviewError(err) && err.code === 'SCHEMA_VALIDATION_FAILED',
     );
 
@@ -117,7 +126,11 @@ describe('semanticReview runSemanticReviewPass', () => {
     };
 
     await assert.rejects(
-      () => runSemanticReviewPass({ targetRef: 'HEAD', modules: SAMPLE_MODULES, reviewer: leakingReviewer }),
+      () => runSemanticReviewPass({
+        targetRef: 'HEAD',
+        modules: SAMPLE_MODULES,
+        reviewer: leakingReviewer,
+      }),
       (err: unknown) => isSemanticReviewError(err) && err.code === 'SECRET_OR_PATH_LEAK',
     );
   });

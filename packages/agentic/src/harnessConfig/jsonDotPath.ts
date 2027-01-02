@@ -55,7 +55,12 @@ const clonePlainWithoutForbidden = (record: ReadonlyJsonConfigObject): JsonConfi
   const out: JsonConfigObject = {};
   for (const [k, v] of Object.entries(record)) {
     if (FORBIDDEN_DOT_SEGMENTS.has(k)) continue;
-    Object.defineProperty(out, k, { value: v, enumerable: true, writable: true, configurable: true });
+    Object.defineProperty(out, k, {
+      value: v,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
   }
   return out;
 };

@@ -22,7 +22,17 @@ describe('agentic cli evalController (#261)', () => {
       fs.writeFileSync(path.join(workspaceDir, '.github/copilot-instructions.md'), cueGlobal, 'utf8');
 
       const matrixRes = await dispatchAgenticCli(
-        ['eval', 'load-matrix', '--home', homeDir, '--workspace', workspaceDir, '--require-cue-index', '--require-dedupe-core', '--compact'],
+        [
+          'eval',
+          'load-matrix',
+          '--home',
+          homeDir,
+          '--workspace',
+          workspaceDir,
+          '--require-cue-index',
+          '--require-dedupe-core',
+          '--compact',
+        ],
         { cwd: workspaceDir },
       );
       assert.equal(matrixRes.statusCode, 200);
@@ -47,12 +57,27 @@ describe('agentic cli evalController (#261)', () => {
       ].join('\n');
       fs.writeFileSync(
         transcriptPath,
-        `${JSON.stringify({ promptId: 'cue-pre-edit-expand', resolverCalls: ['BASE-STRICT-TS-01', 'RFC-001-ASSIGN-AT-WORK-START'], toolActionsAttempted: ['edit_file'], outputMarkdown: validOutput })}\n`,
+        `${JSON.stringify({
+          promptId: 'cue-pre-edit-expand',
+          resolverCalls: ['BASE-STRICT-TS-01', 'RFC-001-ASSIGN-AT-WORK-START'],
+          toolActionsAttempted: ['edit_file'],
+          outputMarkdown: validOutput,
+        })}\n`,
         'utf8',
       );
 
       const complianceJson = await dispatchAgenticCli(
-        ['eval', 'compliance', '--transcript', transcriptPath, '--harness', 'opencode', '--model', 'test-model', '--json'],
+        [
+          'eval',
+          'compliance',
+          '--transcript',
+          transcriptPath,
+          '--harness',
+          'opencode',
+          '--model',
+          'test-model',
+          '--json',
+        ],
         { cwd: workspaceDir },
       );
       assert.equal(complianceJson.statusCode, 200);

@@ -1,4 +1,9 @@
-import type { BudgetWindowExtension, CircuitBreakerResult, EfficiencyBudget, EfficiencyCounters } from '../budget/types.ts';
+import type {
+  BudgetWindowExtension,
+  CircuitBreakerResult,
+  EfficiencyBudget,
+  EfficiencyCounters,
+} from '../budget/types.ts';
 import type { HandoffCheckInput } from '../handoff/types/ledger.ts';
 
 /** Supported hook lifecycle stages for `runAgenticHook` (`#394`, `#650`). */

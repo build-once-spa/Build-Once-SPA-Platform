@@ -28,15 +28,35 @@ describe('handleContextRuleList', () => {
         JSON.stringify({
           schemaVersion: '1.0',
           rules: [
-            { id: 'RULE-1', scope: 'global', tier: 'MUST', title: 'First', cues: ['ALWAYS', 'PRE-EDIT'], module: 'eng', anchor: 'A-1' },
-            { id: 'RULE-2', scope: 'global', tier: 'SHOULD', title: 'Second', cues: ['DOCS'], module: 'eng', anchor: 'A-2' },
+            {
+              id: 'RULE-1',
+              scope: 'global',
+              tier: 'MUST',
+              title: 'First',
+              cues: ['ALWAYS', 'PRE-EDIT'],
+              module: 'eng',
+              anchor: 'A-1',
+            },
+            {
+              id: 'RULE-2',
+              scope: 'global',
+              tier: 'SHOULD',
+              title: 'Second',
+              cues: ['DOCS'],
+              module: 'eng',
+              anchor: 'A-2',
+            },
           ],
         }),
       );
 
       const settings = {
         ...DEFAULT_AI_CONTEXT_CONFIG,
-        rules: { scope: 'global' as const, registryPath: '.ai/rules/registry.json', digest: { enabled: true, verbatimIds: [] } },
+        rules: {
+          scope: 'global' as const,
+          registryPath: '.ai/rules/registry.json',
+          digest: { enabled: true, verbatimIds: [] },
+        },
       };
 
       const bad = handleContextRuleList(makeEvent(dir, { tier: 'INVALID' }), dir, settings, (v) => v);

@@ -3,12 +3,21 @@ import os from 'node:os';
 import path from 'node:path';
 import { readSkillsRuntimeEnv } from './defaults.ts';
 import { parseSkillFrontmatter } from './frontmatter.ts';
-import type { DiscoveredSkill, SkillProvider, SkillRegistry, SkillRegistryOptions, SkillSourceKind } from './types.ts';
+import type {
+  DiscoveredSkill,
+  SkillProvider,
+  SkillRegistry,
+  SkillRegistryOptions,
+  SkillSourceKind,
+} from './types.ts';
 
 const isObj = (val: unknown): val is Record<string, unknown> => typeof val === 'object' && val !== null && !Array.isArray(val);
 const readJsonSafe = (filePath: string): Record<string, unknown> | null => {
   if (!existsSync(filePath)) return null;
-  try { const parsed: unknown = JSON.parse(readFileSync(filePath, 'utf8')); return isObj(parsed) ? parsed : null; }
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(filePath, 'utf8'));
+    return isObj(parsed) ? parsed : null;
+  }
   catch { return null; } // Ignore malformed manifests during passive multi-layer discovery.
 };
 const listDirs = (dir: string, allowSymlink: boolean): string[] => existsSync(dir) && statSync(dir).isDirectory()
@@ -16,11 +25,22 @@ const listDirs = (dir: string, allowSymlink: boolean): string[] => existsSync(di
 
 const scanSkillsDir = (dir: string, sourceKind: SkillSourceKind, packageName?: string): DiscoveredSkill[] => {
   if (!existsSync(dir) || !statSync(dir).isDirectory()) return [];
+
   const direct = path.join(dir, 'SKILL.md');
   const entries = existsSync(direct) ? [direct] : listDirs(dir, true).map((d) => path.join(d, 'SKILL.md')).filter(existsSync);
+
   return entries.flatMap((entry) => {
     const p = parseSkillFrontmatter(readFileSync(entry, 'utf8'));
-    return p.ok && p.frontmatter ? [{ name: p.frontmatter.name, description: p.frontmatter.description, dir: path.dirname(entry), entryPath: entry, sourceKind, ...(packageName ? { packageName } : {}), frontmatter: p.frontmatter, compatibility: p.compatibility }] : [];
+    return p.ok && p.frontmatter ? [{
+      name: p.frontmatter.name,
+      description: p.frontmatter.description,
+      dir: path.dirname(entry),
+      entryPath: entry,
+      sourceKind,
+      ...(packageName ? { packageName } : {}),
+      frontmatter: p.frontmatter,
+      compatibility: p.compatibility,
+    }] : [];
   });
 };
 
@@ -42,7 +62,10 @@ const pkgSkillDirs = (pkgDir: string, pkg: Record<string, unknown>): string[] =>
 };
 
 const scanPkgs = (pkgDirs: readonly string[], sourceKind: SkillSourceKind): DiscoveredSkill[] =>
-  pkgDirs.flatMap((d) => { const pkg = readJsonSafe(path.join(d, 'package.json')); return pkg ? pkgSkillDirs(d, pkg).flatMap((sd) => scanSkillsDir(sd, sourceKind, typeof pkg['name'] === 'string' ? pkg['name'] : path.basename(d))) : []; });
+  pkgDirs.flatMap((d) => {
+    const pkg = readJsonSafe(path.join(d, 'package.json'));
+    return pkg ? pkgSkillDirs(d, pkg).flatMap((sd) => scanSkillsDir(sd, sourceKind, typeof pkg['name'] === 'string' ? pkg['name'] : path.basename(d))) : [];
+  });
 const collectNodeModulesPkgs = (nmDir: string): string[] => listDirs(nmDir, true).flatMap((p) => path.basename(p).startsWith('@') ? listDirs(p, true) : path.basename(p).startsWith('.') ? [] : [p]);
 const collectWorkspacePkgs = (rootDir: string): string[] => {
   const rootPkg = readJsonSafe(path.join(rootDir, 'package.json'));
@@ -65,10 +88,30 @@ export const createSkillProvider = (kind: SkillSourceKind, targetPath: string): 
 /** Creates a zero-side-effect multi-layer `SkillRegistry` (`from` > `workspace` > `node_modules` > `store`). */
 export const createSkillRegistry = (options: SkillRegistryOptions = {}): SkillRegistry => {
   const rootDir = path.resolve(options.rootDir ?? process.cwd());
-  const storeDir = resolveSkillStoreDir({ ...(options.storeDir === undefined ? {} : { storeDir: options.storeDir }), ...(options.homeDir === undefined ? {} : { homeDir: options.homeDir }), ...(options.env === undefined ? {} : { env: options.env }) });
-  const providers: SkillProvider[] = [...(options.fromDirs ?? []).map((dir) => createSkillProvider('from', path.resolve(rootDir, dir))), createSkillProvider('workspace', rootDir), createSkillProvider('node_modules', rootDir), createSkillProvider('store', storeDir)];
-  const discover = (): readonly DiscoveredSkill[] => { const seen = new Map<string, DiscoveredSkill>(); for (const p of providers) for (const s of p.discover()) if (!seen.has(s.name)) seen.set(s.name, s); return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name)); };
-  return { providers, discover, list: (names?: readonly string[]) => (names?.length ? discover().filter((s) => names.includes(s.name)) : discover()), get: (name: string) => discover().find((s) => s.name === name) };
+  const storeDir = resolveSkillStoreDir({
+    ...(options.storeDir === undefined ? {} : { storeDir: options.storeDir }),
+    ...(options.homeDir === undefined ? {} : { homeDir: options.homeDir }),
+    ...(options.env === undefined ? {} : { env: options.env }),
+  });
+  const providers: SkillProvider[] = [
+    ...(options.fromDirs ?? []).map((dir) => createSkillProvider('from', path.resolve(rootDir, dir))),
+    createSkillProvider('workspace', rootDir),
+    createSkillProvider('node_modules', rootDir),
+    createSkillProvider('store', storeDir),
+  ];
+
+  const discover = (): readonly DiscoveredSkill[] => {
+    const seen = new Map<string, DiscoveredSkill>();
+    for (const p of providers) for (const s of p.discover()) if (!seen.has(s.name)) seen.set(s.name, s);
+    return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
+  };
+
+  return {
+    providers,
+    discover,
+    list: (names?: readonly string[]) => (names?.length ? discover().filter((s) => names.includes(s.name)) : discover()),
+    get: (name: string) => discover().find((s) => s.name === name),
+  };
 };
 
 /** Discovers skills across all configured layers using `createSkillRegistry`. */

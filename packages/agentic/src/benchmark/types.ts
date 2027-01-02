@@ -1,4 +1,9 @@
-import type { LlmApiStyle, LlmEgressPolicy, LlmEndpointConfig, LlmFetchPort } from '../llm/types.ts';
+import type {
+  LlmApiStyle,
+  LlmEgressPolicy,
+  LlmEndpointConfig,
+  LlmFetchPort,
+} from '../llm/types.ts';
 
 /** Supported parity benchmark suite identifiers. */
 export type BenchmarkSuiteId =

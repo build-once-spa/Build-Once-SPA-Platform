@@ -82,9 +82,17 @@ describe('harnessConfig/operations (#442)', () => {
       const already = ensureHighVerbosity({ homeDir: home, harnesses: ['opencode'] });
       assert.equal(already[0]?.status, 'already-high');
 
-      const targetMed = ensureHighVerbosity({ homeDir: home, harnesses: ['opencode'], targetVerbosity: 'medium' });
+      const targetMed = ensureHighVerbosity({
+        homeDir: home,
+        harnesses: ['opencode'],
+        targetVerbosity: 'medium',
+      });
       assert.equal(targetMed[0]?.status, 'updated');
-      const alreadyMed = ensureHighVerbosity({ homeDir: home, harnesses: ['opencode'], targetVerbosity: 'medium' });
+      const alreadyMed = ensureHighVerbosity({
+        homeDir: home,
+        harnesses: ['opencode'],
+        targetVerbosity: 'medium',
+      });
       assert.equal(alreadyMed[0]?.status, 'already-target');
     } finally {
       fs.rmSync(home, { recursive: true, force: true });

@@ -5,11 +5,20 @@ import { buildLlmHeaders, buildLlmRequestBody } from '../payloadBuilder.ts';
 describe('llm payloadBuilder', () => {
   it('builds bearer, api-key, and none headers and protocol-specific request bodies', () => {
     assert.deepEqual(
-      buildLlmHeaders({ baseUrl: 'http://127.0.0.1:4000', apiStyle: 'openai-chat', authMode: 'none' }),
+      buildLlmHeaders({
+        baseUrl: 'http://127.0.0.1:4000',
+        apiStyle: 'openai-chat',
+        authMode: 'none',
+      }),
       { 'content-type': 'application/json' },
     );
     assert.equal(
-      buildLlmHeaders({ baseUrl: 'http://127.0.0.1:4000', apiStyle: 'openai-chat', authMode: 'bearer', apiKey: 'k1' }).authorization,
+      buildLlmHeaders({
+        baseUrl: 'http://127.0.0.1:4000',
+        apiStyle: 'openai-chat',
+        authMode: 'bearer',
+        apiKey: 'k1',
+      }).authorization,
       'Bearer k1',
     );
     const antHeaders = buildLlmHeaders({
@@ -47,7 +56,12 @@ describe('llm payloadBuilder', () => {
     }
 
     const anthropicBody = buildLlmRequestBody(
-      { baseUrl: 'http://127.0.0.1:4000', apiStyle: 'anthropic-messages', authMode: 'api-key', apiKey: 'k2' },
+      {
+        baseUrl: 'http://127.0.0.1:4000',
+        apiStyle: 'anthropic-messages',
+        authMode: 'api-key',
+        apiKey: 'k2',
+      },
       'claude',
       { messages: [{ role: 'system', content: 'sys' }, { role: 'user', content: 'hi' }] },
     );

@@ -96,7 +96,11 @@ export const createFilteredMcpServer = (options: FilteredMcpServerOptions): Filt
         }
 
         const args = asRecord(params['arguments']);
-        const output = options.executeTool ? await options.executeTool(toolName, args) : { ok: true, tool: toolName, dryRun: true };
+        const output = options.executeTool ? await options.executeTool(toolName, args) : {
+          ok: true,
+          tool: toolName,
+          dryRun: true,
+        };
         return { jsonrpc: '2.0', id, result: output };
       }
 

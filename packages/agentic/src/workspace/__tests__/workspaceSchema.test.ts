@@ -14,7 +14,12 @@ describe('workspace workspaceSchema', () => {
 
     const normalized = normalizeWorkspaceConfig({
       name: 'Demo',
-      repos: [{ id: 'core', name: 'Core', path: 'packages/core', role: 'Core lib' }],
+      repos: [{
+        id: 'core',
+        name: 'Core',
+        path: 'packages/core',
+        role: 'Core lib',
+      }],
     });
     assert.equal(normalized.maxL0Bytes, 8_192);
 

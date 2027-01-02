@@ -31,7 +31,12 @@ function makeRepo(config?: unknown): string {
           title: 'CLI Bundle',
           sections: [
             { kind: 'file', path: 'docs/a.md', heading: '# A Section' },
-            { kind: 'directory', path: 'docs', heading: '## Docs', headingTemplate: '### Doc: `{name}`' },
+            {
+              kind: 'directory',
+              path: 'docs',
+              heading: '## Docs',
+              headingTemplate: '### Doc: `{name}`',
+            },
           ],
         },
         duplicates: { roots: ['docs'] },
@@ -50,12 +55,26 @@ describe('agentic context bundle CLI', () => {
       assert.match(dry.rawText ?? '', /^\[dry-run\] bundle: .*cli-bundle\.md \(\d+ bytes, \d+ entries, 2 sections\)$/);
       assert.equal(fs.existsSync(path.join(dir, 'dist', 'cli-bundle.md')), false);
       const dryData = dry.body.data as { written: boolean; bytes: number; entries: unknown[] };
-      assert.deepEqual({ written: dryData.written, entries: dryData.entries.length, positive: dryData.bytes > 0 }, { written: false, entries: 4, positive: true });
+      assert.deepEqual({
+        written: dryData.written,
+        entries: dryData.entries.length,
+        positive: dryData.bytes > 0,
+      }, {
+        written: false,
+        entries: 4,
+        positive: true,
+      });
       const written = await dispatchAgenticCli(['context', 'bundle'], { cwd: dir });
       assert.equal(written.ok, true);
       assert.match(written.rawText ?? '', /^bundle: .*cli-bundle\.md/);
       const content = fs.readFileSync(path.join(dir, 'dist', 'cli-bundle.md'), 'utf8');
-      for (const snippet of ['<!-- cli bundle -->', '# CLI Bundle', '# A Section', 'Alpha body.', '### Doc: `b`']) {
+      for (const snippet of [
+        '<!-- cli bundle -->',
+        '# CLI Bundle',
+        '# A Section',
+        'Alpha body.',
+        '### Doc: `b`',
+      ]) {
         assert.ok(content.includes(snippet), `missing bundle output: ${snippet}`);
       }
       const json = await dispatchAgenticCli(['context', 'bundle', '--json'], { cwd: dir });
@@ -70,9 +89,22 @@ describe('agentic context bundle CLI', () => {
 
   it('should return exit 1 for missing bundle sources and exit 2 for missing or empty bundle config', async () => {
     const cases = [
-      { config: { aiContext: { bundle: { sections: [{ kind: 'file', path: 'missing.md' }] } } }, code: 1, message: /Bundle source file not found/, data: { code: 'source-missing', path: 'missing.md' } },
-      { config: { aiContext: { budgets: { alwaysLoadedBytes: 8000 } } }, code: 2, message: /not configured/ },
-      { config: { aiContext: { bundle: { sections: [] } } }, code: 2, message: /at least one section/ },
+      {
+        config: { aiContext: { bundle: { sections: [{ kind: 'file', path: 'missing.md' }] } } },
+        code: 1,
+        message: /Bundle source file not found/,
+        data: { code: 'source-missing', path: 'missing.md' },
+      },
+      {
+        config: { aiContext: { budgets: { alwaysLoadedBytes: 8000 } } },
+        code: 2,
+        message: /not configured/,
+      },
+      {
+        config: { aiContext: { bundle: { sections: [] } } },
+        code: 2,
+        message: /at least one section/,
+      },
     ];
     for (const testCase of cases) {
       const dir = makeRepo(testCase.config);

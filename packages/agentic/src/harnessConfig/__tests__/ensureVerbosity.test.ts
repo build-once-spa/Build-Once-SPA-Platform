@@ -14,7 +14,11 @@ describe('harnessConfig/ensureVerbosity (#442)', () => {
       fs.mkdirSync(path.dirname(geminiPath), { recursive: true });
       fs.writeFileSync(geminiPath, '{UNREAD SENTINEL', 'utf8');
 
-      const agentRes = ensureHighVerbosity({ homeDir: home, actor: 'agent', harnessId: 'gemini-cli' });
+      const agentRes = ensureHighVerbosity({
+        homeDir: home,
+        actor: 'agent',
+        harnessId: 'gemini-cli',
+      });
       assert.equal(agentRes[0]?.status, 'suggest-user');
       assert.equal(fs.readFileSync(geminiPath, 'utf8'), '{UNREAD SENTINEL');
 

@@ -18,23 +18,78 @@ describe('composeVerify', () => {
       manifestPath: '/tmp/out.manifest.json',
       outputBytes: Buffer.byteLength(md),
       outputSha256: sha256(md),
-      sources: [{ path: 'a.md', bytes: Buffer.byteLength(body), sha256: hash, kind: 'core' }],
-      counts: { sources: 1, registryRules: 1, rfcActiveRules: 0, rfcAliases: 0, resolvedTotal: 1 },
-      gateEvidence: { selfCheckPassed: true, privacyScanPassed: true, missingSources: [], hashMismatches: [], shortResolutions: [] },
+      sources: [{
+        path: 'a.md',
+        bytes: Buffer.byteLength(body),
+        sha256: hash,
+        kind: 'core',
+      }],
+      counts: {
+        sources: 1,
+        registryRules: 1,
+        rfcActiveRules: 0,
+        rfcAliases: 0,
+        resolvedTotal: 1,
+      },
+      gateEvidence: {
+        selfCheckPassed: true,
+        privacyScanPassed: true,
+        missingSources: [],
+        hashMismatches: [],
+        shortResolutions: [],
+      },
     };
-    const entries = [{ id: 'RFC-1', canonicalId: 'RFC-1', source: 'registry' as const, kind: 'registry-rule' as const, title: 'T', text: 'Rule RFC-1 text', location: 'm#a' }];
+    const entries = [{
+      id: 'RFC-1',
+      canonicalId: 'RFC-1',
+      source: 'registry' as const,
+      kind: 'registry-rule' as const,
+      title: 'T',
+      text: 'Rule RFC-1 text',
+      location: 'm#a',
+    }];
 
     assert.equal(parseVerbatimBlocks(md).size, 1);
-    const ok = verifyComposedOutput({ markdown: md, manifest, manifestJson: JSON.stringify(manifest), expectedCounts: { registryRules: 1, rfcActiveRules: 0, rfcAliases: 0 }, resolvedEntries: entries });
+    const ok = verifyComposedOutput({
+      markdown: md,
+      manifest,
+      manifestJson: JSON.stringify(manifest),
+      expectedCounts: {
+        registryRules: 1,
+        rfcActiveRules: 0,
+        rfcAliases: 0,
+      },
+      resolvedEntries: entries,
+    });
     assert.equal(ok.ok, true);
     assert.equal(ok.exitCode, 0);
 
-    const short = verifyComposedOutput({ markdown: md, manifest, manifestJson: JSON.stringify(manifest), expectedCounts: { registryRules: 2, rfcActiveRules: 0, rfcAliases: 0 }, resolvedEntries: entries });
+    const short = verifyComposedOutput({
+      markdown: md,
+      manifest,
+      manifestJson: JSON.stringify(manifest),
+      expectedCounts: {
+        registryRules: 2,
+        rfcActiveRules: 0,
+        rfcAliases: 0,
+      },
+      resolvedEntries: entries,
+    });
     assert.equal(short.ok, false);
     assert.equal(short.exitCode, 1);
     assert.ok(short.shortResolutions.some((s) => s.includes('registryRules:1<2')));
 
-    const missingSrc = verifyComposedOutput({ markdown: 'empty', manifest, manifestJson: JSON.stringify(manifest), expectedCounts: { registryRules: 1, rfcActiveRules: 0, rfcAliases: 0 }, resolvedEntries: entries });
+    const missingSrc = verifyComposedOutput({
+      markdown: 'empty',
+      manifest,
+      manifestJson: JSON.stringify(manifest),
+      expectedCounts: {
+        registryRules: 1,
+        rfcActiveRules: 0,
+        rfcAliases: 0,
+      },
+      resolvedEntries: entries,
+    });
     assert.equal(missingSrc.ok, false);
     assert.deepEqual(missingSrc.missingSources, ['a.md']);
   });

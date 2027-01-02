@@ -78,9 +78,27 @@ describe('#394 Agentic Hook Runner & CLI', () => {
         stagedFiles: ['sample.ts'],
         commitMessage: 'feat: add clean hook runner (#394)',
         runners: {
-          secretPrivacyScan: () => ({ dimension: 'privacy-scan', ok: true, exitCode: 0, summary: 'injected clean', findings: [] }),
-          stagedLintCheck: () => ({ dimension: 'staged-lint', ok: true, exitCode: 0, summary: 'injected lint clean', findings: [] }),
-          attributionCheck: () => ({ dimension: 'attribution', ok: true, exitCode: 0, summary: 'injected attribution clean', findings: [] }),
+          secretPrivacyScan: () => ({
+            dimension: 'privacy-scan',
+            ok: true,
+            exitCode: 0,
+            summary: 'injected clean',
+            findings: [],
+          }),
+          stagedLintCheck: () => ({
+            dimension: 'staged-lint',
+            ok: true,
+            exitCode: 0,
+            summary: 'injected lint clean',
+            findings: [],
+          }),
+          attributionCheck: () => ({
+            dimension: 'attribution',
+            ok: true,
+            exitCode: 0,
+            summary: 'injected attribution clean',
+            findings: [],
+          }),
         },
       });
       assert.equal(customPass.ok, true);
@@ -92,7 +110,13 @@ describe('#394 Agentic Hook Runner & CLI', () => {
         rootDir: dir,
         counters: { toolCalls: 5 },
         runners: {
-          secretPrivacyScan: () => ({ dimension: 'privacy-scan', ok: true, exitCode: 0, summary: 'clean', findings: [] }),
+          secretPrivacyScan: () => ({
+            dimension: 'privacy-scan',
+            ok: true,
+            exitCode: 0,
+            summary: 'clean',
+            findings: [],
+          }),
           stagedLintCheck: () => ({
             dimension: 'staged-lint',
             ok: false,
@@ -100,7 +124,13 @@ describe('#394 Agentic Hook Runner & CLI', () => {
             summary: 'lint error',
             findings: [{ code: 'ESLINT_ERR', severity: 'error', message: 'Unused import' }],
           }),
-          attributionCheck: () => ({ dimension: 'attribution', ok: true, exitCode: 0, summary: 'clean', findings: [] }),
+          attributionCheck: () => ({
+            dimension: 'attribution',
+            ok: true,
+            exitCode: 0,
+            summary: 'clean',
+            findings: [],
+          }),
         },
       });
       assert.equal(lintFail.ok, false);
@@ -127,7 +157,16 @@ describe('#394 Agentic Hook Runner & CLI', () => {
       });
 
       const cliBlocked = await handleAgenticHooks(
-        makeHooksEvent(['run', '--kind', 'pre-tool', '--tool', 'edit_file', '--state', statePath, '--json'], dir),
+        makeHooksEvent([
+          'run',
+          '--kind',
+          'pre-tool',
+          '--tool',
+          'edit_file',
+          '--state',
+          statePath,
+          '--json',
+        ], dir),
       );
       assert.equal(cliBlocked.ok, false);
       assert.equal(cliBlocked.exitCode, 2);

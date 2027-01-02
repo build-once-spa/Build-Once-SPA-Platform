@@ -44,7 +44,12 @@ export const ensureHighVerbosity = (options: HarnessConfigOptions = {}): readonl
       };
     }
 
-    const readRes = loadHarnessSetting(adapter.descriptor.id, 'verbosity', { ...options, actor, homeDir, configPath });
+    const readRes = loadHarnessSetting(adapter.descriptor.id, 'verbosity', {
+      ...options,
+      actor,
+      homeDir,
+      configPath,
+    });
     if (readRes.status === 'invalid-json') {
       return {
         harness: adapter.descriptor.id,
@@ -75,7 +80,13 @@ export const ensureHighVerbosity = (options: HarnessConfigOptions = {}): readonl
       };
     }
 
-    setHarnessSetting(adapter.descriptor.id, 'verbosity', target, { ...options, actor, homeDir, configPath, dryRun });
+    setHarnessSetting(adapter.descriptor.id, 'verbosity', target, {
+      ...options,
+      actor,
+      homeDir,
+      configPath,
+      dryRun,
+    });
     return {
       harness: adapter.descriptor.id,
       displayName: adapter.descriptor.displayName,

@@ -27,7 +27,14 @@ export const DEFAULT_CONTEXT_PROFILES: Readonly<Record<AgenticTaskClass, Context
   'code-and-unit-test': {
     taskClass: 'code-and-unit-test',
     description: 'Library/CLI implementation, strict TypeScript refactors, and unit/wire tests.',
-    moduleGlobs: ['code-and-ts-style', 'engineering-baseline', 'workspace-rules', 'toolchain-verification', 'context-pack', 'style*'],
+    moduleGlobs: [
+      'code-and-ts-style',
+      'engineering-baseline',
+      'workspace-rules',
+      'toolchain-verification',
+      'context-pack',
+      'style*',
+    ],
     includeEnvironment: false,
     maxActiveBytes: 32_768,
   },
@@ -41,14 +48,25 @@ export const DEFAULT_CONTEXT_PROFILES: Readonly<Record<AgenticTaskClass, Context
   'cloud-iam-or-ci': {
     taskClass: 'cloud-iam-or-ci',
     description: 'IaC, hosting adapters, OIDC/WIF, and CI/CD workflow changes.',
-    moduleGlobs: ['cloud-ci-and-delivery', 'engineering-baseline', 'execution-efficiency', 'toolchain-verification', 'cloud*'],
+    moduleGlobs: [
+      'cloud-ci-and-delivery',
+      'engineering-baseline',
+      'execution-efficiency',
+      'toolchain-verification',
+      'cloud*',
+    ],
     includeEnvironment: true,
     maxActiveBytes: 32_768,
   },
   'release-or-incident': {
     taskClass: 'release-or-incident',
     description: 'Post-merge verification, rollback execution, ticket delivery sync, and post-mortems.',
-    moduleGlobs: ['cloud-ci-and-delivery', 'communication-evidence', 'execution-efficiency', 'toolchain-verification'],
+    moduleGlobs: [
+      'cloud-ci-and-delivery',
+      'communication-evidence',
+      'execution-efficiency',
+      'toolchain-verification',
+    ],
     includeEnvironment: true,
     maxActiveBytes: 32_768,
   },

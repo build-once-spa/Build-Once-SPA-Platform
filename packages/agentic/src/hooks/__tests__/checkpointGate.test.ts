@@ -51,7 +51,14 @@ describe('checkpointGate unit behavior', () => {
     assert.equal(missingFromValidPayload.failOpen, false);
     assert.equal(missingFromValidPayload.code, 'MISSING_CHECKPOINT_MARKERS');
 
-    for (const malformed of ['not-json', '', 42, null, { toolCalls: 'bad' }, { tool_name: 'edit_file', assistantText: 123 }]) {
+    for (const malformed of [
+      'not-json',
+      '',
+      42,
+      null,
+      { toolCalls: 'bad' },
+      { tool_name: 'edit_file', assistantText: 123 },
+    ]) {
       const res = evaluateCheckpointGatePayload(malformed);
       assert.equal(res.decision, 'allow');
       assert.equal(res.failOpen, true);

@@ -7,7 +7,12 @@ import {
   parseSkillFrontmatter,
 } from './scanHelpers.ts';
 import { scanSkillsIndex, scanToolsAndWorkflows } from './toolsAndWorkflowScanner.ts';
-import type { AgentToolingAuditConfig, AgentToolingInventory, AgentToolingRecord, AgentToolingStatus } from './types.ts';
+import type {
+  AgentToolingAuditConfig,
+  AgentToolingInventory,
+  AgentToolingRecord,
+  AgentToolingStatus,
+} from './types.ts';
 
 /** Canonical `build-once-agentic` top-level commands and subcommands. */
 export const KNOWN_AGENTIC_CLI_COMMANDS: readonly string[] = [
@@ -122,5 +127,11 @@ export const scanAgentToolingInventory = (
       : rec,
   );
   const knownCliCommands = [...new Set([...KNOWN_AGENTIC_CLI_COMMANDS, ...(config.cliCommands ?? [])])].sort();
-  return { rootDir: resolvedRoot, scannedAt: now().toISOString(), records, indexedSkillIds, knownCliCommands };
+  return {
+    rootDir: resolvedRoot,
+    scannedAt: now().toISOString(),
+    records,
+    indexedSkillIds,
+    knownCliCommands,
+  };
 };

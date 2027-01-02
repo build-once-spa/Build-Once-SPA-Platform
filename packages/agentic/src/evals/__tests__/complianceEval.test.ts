@@ -134,7 +134,11 @@ describe('complianceEval', () => {
       }),
     ].join('\n');
 
-    const graded = evaluateTranscriptJsonl(jsonl, { harness: 'opencode', modelId: 'test-model', threshold: 0.5 });
+    const graded = evaluateTranscriptJsonl(jsonl, {
+      harness: 'opencode',
+      modelId: 'test-model',
+      threshold: 0.5,
+    });
     assert.equal(graded.summary.totalPrompts, 2);
     assert.equal(graded.summary.passedPrompts, 2);
     assert.equal(graded.summary.meetsThreshold, true);

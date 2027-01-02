@@ -13,7 +13,12 @@ describe('agentic cli helpers contextSubcommands', () => {
     assert.equal(bundleRes.statusCode, 400);
 
     const dupRes = handleCheckDuplicatesSubcommand(
-      { command: 'context', flags: {}, cwd: process.cwd(), services: { loadGovernanceConfig } },
+      {
+        command: 'context',
+        flags: {},
+        cwd: process.cwd(),
+        services: { loadGovernanceConfig },
+      },
       process.cwd(),
       baseCfg,
       text,

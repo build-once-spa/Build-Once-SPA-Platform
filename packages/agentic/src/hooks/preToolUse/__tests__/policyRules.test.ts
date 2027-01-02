@@ -39,7 +39,11 @@ describe('preToolUse policyRules', () => {
     assert.equal(pushMain?.code, 'ZONE1_APPROVAL_REQUIRED');
 
     const labelMutate = humanOnlyLabelsRule.evaluate({
-      event: { kind: 'shell', toolName: 'run_command', command: 'gh pr edit 10 --add-label hotfix' },
+      event: {
+        kind: 'shell',
+        toolName: 'run_command',
+        command: 'gh pr edit 10 --add-label hotfix',
+      },
     });
     assert.equal(labelMutate?.code, 'HUMAN_ONLY_LABEL_FORBIDDEN');
 

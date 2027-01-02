@@ -18,10 +18,23 @@ export const DEFAULT_AI_CONTEXT_COMPOSE_CONFIG: {
 /** Configuration or CLI usage error raised when `aiContext.compose` validation fails (exit `2`). */
 export class ComposeConfigError extends Error {
   readonly exitCode = 2 as const;
-  constructor(message: string) { super(message); this.name = 'ComposeConfigError'; }
+  constructor(message: string) {
+    super(message);
+    this.name = 'ComposeConfigError';
+  }
 }
 
-const ALLOWED_KEYS = new Set(['output', 'manifest', 'header', 'title', 'sections', 'resolveRegistryRules', 'resolveRfcManifest', 'includeEnvFacts', 'defaultOutDir']);
+const ALLOWED_KEYS = new Set([
+  'output',
+  'manifest',
+  'header',
+  'title',
+  'sections',
+  'resolveRegistryRules',
+  'resolveRfcManifest',
+  'includeEnvFacts',
+  'defaultOutDir',
+]);
 const isPlainRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const resolveUserPath = (rootDir: string, raw: string): string =>
   raw === '~' ? os.homedir() : raw.startsWith('~/') ? path.join(os.homedir(), raw.slice(2)) : (path.isAbsolute(raw) ? path.resolve(raw) : path.resolve(rootDir, raw));

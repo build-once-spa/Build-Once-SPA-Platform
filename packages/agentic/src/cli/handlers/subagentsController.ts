@@ -47,8 +47,19 @@ export const handleAgenticSubagents = async (event: AgenticCliEvent): Promise<Ag
       : undefined;
 
     const report = sub === 'check'
-      ? checkSubagents({ rootDir, subagents: raw.subagents, ...(raw.delegation ? { delegation: raw.delegation } : {}), ...(knownSkills ? { knownSkills } : {}) })
-      : syncSubagents({ rootDir, subagents: raw.subagents, ...(raw.delegation ? { delegation: raw.delegation } : {}), ...(knownSkills ? { knownSkills } : {}), dryRun });
+      ? checkSubagents({
+        rootDir,
+        subagents: raw.subagents,
+        ...(raw.delegation ? { delegation: raw.delegation } : {}),
+        ...(knownSkills ? { knownSkills } : {}),
+      })
+      : syncSubagents({
+        rootDir,
+        subagents: raw.subagents,
+        ...(raw.delegation ? { delegation: raw.delegation } : {}),
+        ...(knownSkills ? { knownSkills } : {}),
+        dryRun,
+      });
 
     const rendered = text(formatReport(report, compact));
     if (!report.ok) {

@@ -13,7 +13,11 @@ describe('agentic skills installSkills', () => {
       const firstSkill = listBundledSkills()[0]?.name;
       assert.ok(firstSkill);
 
-      const checkBefore = installBundledSkills({ targetDir: dir, skills: [firstSkill], check: true });
+      const checkBefore = installBundledSkills({
+        targetDir: dir,
+        skills: [firstSkill],
+        check: true,
+      });
       assert.equal(checkBefore.ok, false);
       assert.deepEqual(checkBefore.drifted, [firstSkill]);
 
@@ -21,7 +25,11 @@ describe('agentic skills installSkills', () => {
       assert.equal(installed.ok, true);
       assert.deepEqual(installed.installed, [firstSkill]);
 
-      const checkAfter = installBundledSkills({ targetDir: dir, skills: [firstSkill], check: true });
+      const checkAfter = installBundledSkills({
+        targetDir: dir,
+        skills: [firstSkill],
+        check: true,
+      });
       assert.equal(checkAfter.ok, true);
       assert.deepEqual(checkAfter.upToDate, [firstSkill]);
     } finally {

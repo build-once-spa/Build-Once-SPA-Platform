@@ -75,7 +75,11 @@ export const handleAgenticEval = async (event: AgenticCliEvent): Promise<Agentic
 
     const ok = (loadMatrix?.ok ?? true) && (compliance?.summary.meetsThreshold ?? true);
     const rawText = parsed.json ? undefined : formatEvalText(loadMatrix, compliance, parsed.compact);
-    const data = { mode, ...(loadMatrix === undefined ? {} : { loadMatrix }), ...(compliance === undefined ? {} : { compliance }) };
+    const data = {
+      mode,
+      ...(loadMatrix === undefined ? {} : { loadMatrix }),
+      ...(compliance === undefined ? {} : { compliance }),
+    };
 
     if (!ok) {
       return createCliError(CLI_RESPONSE_TYPES.EVAL_FAILED, 'Evaluation failed', {

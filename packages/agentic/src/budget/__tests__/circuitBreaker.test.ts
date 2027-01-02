@@ -6,7 +6,12 @@ import { describe, it } from 'node:test';
 import { handleAgenticBudget } from '#agentic/cli/handlers/budgetController';
 import { createAgenticServices, parseAgenticFlags } from '#agentic/cli/router';
 import type { AgenticCliEvent } from '#agentic/cli/types';
-import { loadBudgetState, raiseBudgetWindow, resetBudgetState, saveBudgetState } from '../budgetState.ts';
+import {
+  loadBudgetState,
+  raiseBudgetWindow,
+  resetBudgetState,
+  saveBudgetState,
+} from '../budgetState.ts';
 import { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from '../circuitBreaker.ts';
 import { estimateTranscriptUsage } from '../estimator.ts';
 import type { BudgetState } from '../types.ts';
@@ -124,7 +129,13 @@ describe('#422 Efficiency Circuit-Breaker, Estimators & Budget State', () => {
   it('always allows allowlisted read-only and handoff tools (including enter_plan_mode) when over budget', () => {
     for (const toolName of DEFAULT_EFFICIENCY_BUDGET.allowlistedReadOnlyTools) {
       const res = evaluateCircuitBreaker(
-        { tokens: 350_000, usd: 12.5, toolCalls: 99, consecutiveRetries: 5, subagentSpawns: 20 },
+        {
+          tokens: 350_000,
+          usd: 12.5,
+          toolCalls: 99,
+          consecutiveRetries: 5,
+          subagentSpawns: 20,
+        },
         DEFAULT_EFFICIENCY_BUDGET,
         { toolName },
       );
@@ -146,37 +157,85 @@ describe('#422 Efficiency Circuit-Breaker, Estimators & Budget State', () => {
 
       const overLimit: BudgetState = {
         ...initial,
-        counters: { tokens: 10_000, usd: 0.25, transcriptBytes: 0, toolCalls: 50, consecutiveRetries: 0, subagentSpawns: 1 },
+        counters: {
+          tokens: 10_000,
+          usd: 0.25,
+          transcriptBytes: 0,
+          toolCalls: 50,
+          consecutiveRetries: 0,
+          subagentSpawns: 1,
+        },
       };
       saveBudgetState(statePath, overLimit);
 
       const blockedRes = await handleAgenticBudget(
-        makeBudgetEvent(['hook', '--tool', 'edit_file', '--state', statePath, '--json'], dir),
+        makeBudgetEvent([
+          'hook',
+          '--tool',
+          'edit_file',
+          '--state',
+          statePath,
+          '--json',
+        ], dir),
       );
       assert.equal(blockedRes.ok, false);
       assert.equal(blockedRes.exitCode, 2);
       assert.equal(blockedRes.body.type, 'EFFICIENCY_THRESHOLD_EXCEEDED');
 
       const allowlistedRes = await handleAgenticBudget(
-        makeBudgetEvent(['hook', '--tool', 'enter_plan_mode', '--state', statePath, '--json'], dir),
+        makeBudgetEvent([
+          'hook',
+          '--tool',
+          'enter_plan_mode',
+          '--state',
+          statePath,
+          '--json',
+        ], dir),
       );
       assert.equal(allowlistedRes.ok, true);
       assert.equal(allowlistedRes.exitCode, 0);
 
       const raiseRes = await handleAgenticBudget(
-        makeBudgetEvent(['raise', '--add-calls', '15', '--reason', 'finish verification', '--state', statePath, '--json'], dir),
+        makeBudgetEvent([
+          'raise',
+          '--add-calls',
+          '15',
+          '--reason',
+          'finish verification',
+          '--state',
+          statePath,
+          '--json',
+        ], dir),
       );
       assert.equal(raiseRes.ok, true);
       assert.equal(raiseRes.exitCode, 0);
 
       const unlockedRes = await handleAgenticBudget(
-        makeBudgetEvent(['hook', '--tool', 'edit_file', '--calls', '60', '--state', statePath, '--json'], dir),
+        makeBudgetEvent([
+          'hook',
+          '--tool',
+          'edit_file',
+          '--calls',
+          '60',
+          '--state',
+          statePath,
+          '--json',
+        ], dir),
       );
       assert.equal(unlockedRes.ok, true);
       assert.equal(unlockedRes.exitCode, 0);
 
       const reArmedRes = await handleAgenticBudget(
-        makeBudgetEvent(['hook', '--tool', 'edit_file', '--calls', '65', '--state', statePath, '--json'], dir),
+        makeBudgetEvent([
+          'hook',
+          '--tool',
+          'edit_file',
+          '--calls',
+          '65',
+          '--state',
+          statePath,
+          '--json',
+        ], dir),
       );
       assert.equal(reArmedRes.ok, false);
       assert.equal(reArmedRes.exitCode, 2);
@@ -186,7 +245,12 @@ describe('#422 Efficiency Circuit-Breaker, Estimators & Budget State', () => {
       assert.equal(statusRes.ok, true);
       assert.match(statusRes.rawText ?? '', /BUDGET/);
 
-      const resetRes = await handleAgenticBudget(makeBudgetEvent(['reset', '--state', statePath, '--json'], dir));
+      const resetRes = await handleAgenticBudget(makeBudgetEvent([
+        'reset',
+        '--state',
+        statePath,
+        '--json',
+      ], dir));
       assert.equal(resetRes.ok, true);
       const afterReset = loadBudgetState(statePath);
       assert.equal(afterReset.windowExtension.extraCalls, 0);
@@ -203,7 +267,14 @@ describe('#422 Efficiency Circuit-Breaker, Estimators & Budget State', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-budget-cli-'));
     try {
       const byteBlocked = await handleAgenticBudget(
-        makeBudgetEvent(['check', '--transcript-bytes', '800004', '--tool', 'write_file', '--json'], dir),
+        makeBudgetEvent([
+          'check',
+          '--transcript-bytes',
+          '800004',
+          '--tool',
+          'write_file',
+          '--json',
+        ], dir),
       );
       assert.equal(byteBlocked.ok, false);
       assert.equal(byteBlocked.exitCode, 2);

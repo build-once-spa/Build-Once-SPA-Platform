@@ -47,7 +47,12 @@ export const syncSubagents = (options: SubagentSyncOptions): SubagentSyncReport 
     const current = exists ? fs.readFileSync(absPath, 'utf8') : null;
 
     if (current === artifact.content) {
-      targets.push({ harness: artifact.harness, id: artifact.id, relativePath: artifact.relativePath, status: 'up-to-date' });
+      targets.push({
+        harness: artifact.harness,
+        id: artifact.id,
+        relativePath: artifact.relativePath,
+        status: 'up-to-date',
+      });
       continue;
     }
 
@@ -65,7 +70,12 @@ export const syncSubagents = (options: SubagentSyncOptions): SubagentSyncReport 
       fs.mkdirSync(path.dirname(absPath), { recursive: true });
       fs.writeFileSync(absPath, artifact.content, 'utf8');
     }
-    targets.push({ harness: artifact.harness, id: artifact.id, relativePath: artifact.relativePath, status: 'written' });
+    targets.push({
+      harness: artifact.harness,
+      id: artifact.id,
+      relativePath: artifact.relativePath,
+      status: 'written',
+    });
   }
 
   const hasDrift = targets.some((t) => t.status === 'drifted' || t.status === 'missing');

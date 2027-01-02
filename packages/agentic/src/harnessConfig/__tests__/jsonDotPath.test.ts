@@ -46,7 +46,13 @@ describe('harnessConfig/jsonDotPath (#442)', () => {
 
     const pollutedInput: JsonConfigObject = { safe: 1 };
     Object.defineProperty(pollutedInput, 'constructor', { value: { evil: true }, enumerable: true });
-    assert.deepEqual(flattenConfigKeys(updated), ['tags', 'theme', 'ui.nested', 'ui.sidebar', 'ui.verbosity']);
+    assert.deepEqual(flattenConfigKeys(updated), [
+      'tags',
+      'theme',
+      'ui.nested',
+      'ui.sidebar',
+      'ui.verbosity',
+    ]);
     assert.deepEqual(flattenConfigKeys(pollutedInput), ['safe']);
   });
 });

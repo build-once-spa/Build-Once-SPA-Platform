@@ -46,10 +46,34 @@ export const DEFAULT_MODEL_ROLE_TIERS: readonly ModelRoleTierOverlay[] = [
 
 /** Built-in vendor-neutral `C0`–`C3` cost-routing rules aligned with `resolveAgentTarget`. */
 export const DEFAULT_MODEL_COST_RULES: readonly ModelCostRoutingRule[] = [
-  { costClass: 'C0', label: 'Local Free', allowedDataClasses: ['public-oss', 'private-repo', 'restricted-local'], preferredFor: 'Offline work, `restricted-local` code, and `mechanical` tasks', escalationRule: 'Escalate to `C1`/`C2` only when context or capability floor is unmet' },
-  { costClass: 'C1', label: 'Hosted Free', allowedDataClasses: ['public-oss'], preferredFor: '`public-oss` `mechanical` and scoped `executor` work', escalationRule: 'Blocked on `private-repo`/`restricted-local`; fail over to `C2` on quota exhaustion' },
-  { costClass: 'C2', label: 'Subscription Included', allowedDataClasses: ['public-oss', 'private-repo'], preferredFor: 'Default `planner` and `private-repo` `executor` workloads', escalationRule: 'Shift traffic to sibling `C2` pool when remaining quota drops below `20%`' },
-  { costClass: 'C3', label: 'PAYG Metered', allowedDataClasses: ['public-oss', 'private-repo'], preferredFor: 'Bounded burst fallback when `C0`–`C2` pools are exhausted', escalationRule: 'Enforce per-MTok spend ceiling; require explicit burst justification' },
+  {
+    costClass: 'C0',
+    label: 'Local Free',
+    allowedDataClasses: ['public-oss', 'private-repo', 'restricted-local'],
+    preferredFor: 'Offline work, `restricted-local` code, and `mechanical` tasks',
+    escalationRule: 'Escalate to `C1`/`C2` only when context or capability floor is unmet',
+  },
+  {
+    costClass: 'C1',
+    label: 'Hosted Free',
+    allowedDataClasses: ['public-oss'],
+    preferredFor: '`public-oss` `mechanical` and scoped `executor` work',
+    escalationRule: 'Blocked on `private-repo`/`restricted-local`; fail over to `C2` on quota exhaustion',
+  },
+  {
+    costClass: 'C2',
+    label: 'Subscription Included',
+    allowedDataClasses: ['public-oss', 'private-repo'],
+    preferredFor: 'Default `planner` and `private-repo` `executor` workloads',
+    escalationRule: 'Shift traffic to sibling `C2` pool when remaining quota drops below `20%`',
+  },
+  {
+    costClass: 'C3',
+    label: 'PAYG Metered',
+    allowedDataClasses: ['public-oss', 'private-repo'],
+    preferredFor: 'Bounded burst fallback when `C0`–`C2` pools are exhausted',
+    escalationRule: 'Enforce per-MTok spend ceiling; require explicit burst justification',
+  },
 ];
 
 const mergeByKey = <T>(base: readonly T[], overrides: readonly T[] | undefined, keyOf: (item: T) => string): readonly T[] => {
@@ -64,7 +88,14 @@ const renderRoleTierSection = (tiers: readonly ModelRoleTierOverlay[]): string =
     const caps = tier.primaryCapabilities.map((c) => `  - ${c}`);
     const models = (tier.defaultModels ?? []).length > 0 ? [`- **Recommended Tiers:** ${(tier.defaultModels ?? []).join('; ')}`] : [];
     const guards = (tier.guardrails ?? []).map((g) => `- **Guardrail:** ${g}`);
-    return [`### ${tier.title ?? tier.tier} (\`${tier.tier}\`)`, '', '- **Capabilities:**', ...caps, ...models, ...guards].join('\n');
+    return [
+      `### ${tier.title ?? tier.tier} (\`${tier.tier}\`)`,
+      '',
+      '- **Capabilities:**',
+      ...caps,
+      ...models,
+      ...guards,
+    ].join('\n');
   });
   return ['## Role Tiers', '', ...blocks].join('\n');
 };
@@ -73,7 +104,13 @@ const renderCostTable = (rules: readonly ModelCostRoutingRule[]): string => {
   const rows = rules.map(
     (r) => `| \`${r.costClass}\` | ${r.label} | ${r.allowedDataClasses.map((d) => `\`${d}\``).join(', ')} | ${r.preferredFor} | ${r.escalationRule} |`,
   );
-  return ['## Cost-Routing Rules (`C0`–`C3`)', '', '| Cost Class | Label | Allowed Data | Preferred Workload | Escalation Rule |', '| :--- | :--- | :--- | :--- | :--- |', ...rows].join('\n');
+  return [
+    '## Cost-Routing Rules (`C0`–`C3`)',
+    '',
+    '| Cost Class | Label | Allowed Data | Preferred Workload | Escalation Rule |',
+    '| :--- | :--- | :--- | :--- | :--- |',
+    ...rows,
+  ].join('\n');
 };
 
 const renderExtraSections = (sections?: readonly TemplateSectionOverlay[]): readonly string[] =>
@@ -101,7 +138,12 @@ export const renderModelGuideTemplate = (config: ModelGuideTemplateConfig = {}):
   })];
 
   if (!Number.isFinite(maxBytes) || maxBytes <= 0) {
-    findings.push({ code: 'invalid-template-input', severity: 'error', field: 'maxBytes', message: 'maxBytes must be positive.' });
+    findings.push({
+      code: 'invalid-template-input',
+      severity: 'error',
+      field: 'maxBytes',
+      message: 'maxBytes must be positive.',
+    });
   }
 
   return {

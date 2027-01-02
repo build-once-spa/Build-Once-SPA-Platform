@@ -83,7 +83,12 @@ describe('agentic context check-hooks CLI', () => {
       assert.equal(json.rawText, undefined);
       assert.equal((json.body.data as { ok: boolean }).ok, true);
     } finally {
-      for (const dir of [clean, broken, missing, empty]) fs.rmSync(dir, { recursive: true, force: true });
+      for (const dir of [
+        clean,
+        broken,
+        missing,
+        empty,
+      ]) fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 });

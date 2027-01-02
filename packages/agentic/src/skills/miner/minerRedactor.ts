@@ -8,8 +8,27 @@ const PROTECTED_PATTERNS: ReadonlyArray<RegExp> = [
 ];
 
 const TOKEN_PATTERNS: ReadonlyArray<RegExp> = [
-  new RegExp(`\\b(?:${['ghp', 'gho', 'ghu', 'ghs', 'ghr', 'github_pat', 'npm', 'AIza', 'sk-proj', 'sk'].join('|')})-[A-Za-z0-9_-]{8,}\\b`, 'g'),
-  new RegExp(`\\b(?:${['ghp', 'gho', 'ghu', 'ghs', 'ghr', 'github_pat', 'npm'].join('|')})_[A-Za-z0-9_]{8,}\\b`, 'g'),
+  new RegExp(`\\b(?:${[
+    'ghp',
+    'gho',
+    'ghu',
+    'ghs',
+    'ghr',
+    'github_pat',
+    'npm',
+    'AIza',
+    'sk-proj',
+    'sk',
+  ].join('|')})-[A-Za-z0-9_-]{8,}\\b`, 'g'),
+  new RegExp(`\\b(?:${[
+    'ghp',
+    'gho',
+    'ghu',
+    'ghs',
+    'ghr',
+    'github_pat',
+    'npm',
+  ].join('|')})_[A-Za-z0-9_]{8,}\\b`, 'g'),
   new RegExp(`\\b${['AK', 'IA'].join('')}[0-9A-Z]{16}\\b`, 'g'),
   /\bBearer\s+[A-Za-z0-9._-]{10,}\b/gi,
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b/g,

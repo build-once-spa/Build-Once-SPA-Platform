@@ -98,7 +98,13 @@ export const evaluateComplianceTranscript = (
     findings.push({ code: 'SECRET_OR_PATH_LEAK', message: 'Output contains a private workstation path or secret-like token.' });
   }
 
-  return { promptId: spec.id, cue: spec.cue, taskClass: spec.taskClass, ok: findings.length === 0, findings };
+  return {
+    promptId: spec.id,
+    cue: spec.cue,
+    taskClass: spec.taskClass,
+    ok: findings.length === 0,
+    findings,
+  };
 };
 
 /** Aggregates behavioral compliance results into a non-deterministic Layer-4 summary report. */

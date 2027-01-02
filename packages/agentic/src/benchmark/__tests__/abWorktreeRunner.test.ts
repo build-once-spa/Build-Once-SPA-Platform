@@ -66,7 +66,14 @@ describe('benchmark abWorktreeRunner', () => {
 
     assert.equal(artifact.schemaVersion, '1.0.0');
     assert.equal(artifact.trials.length, 3);
-    assert.deepEqual(seenOrders, ['0:T0', '0:T1', '1:T1', '1:T0', '2:T0', '2:T1']);
+    assert.deepEqual(seenOrders, [
+      '0:T0',
+      '0:T1',
+      '1:T1',
+      '1:T0',
+      '2:T0',
+      '2:T1',
+    ]);
     assert.equal(added.length, 6);
     assert.equal(removed.length, 6);
     assert.equal(added[0], '/tmp/wt/study-001/pair-0-t0@aaaaaaa1111111');
@@ -82,7 +89,7 @@ describe('benchmark abWorktreeRunner', () => {
   it('produces deterministic randomized trial ordering from seed and cleans up on error', async () => {
     const removed: string[] = [];
     const git: AbWorktreeGitPort = {
-      async addWorktree() {},
+      async addWorktree() { },
       async removeWorktree(_repoRoot, worktreePath) {
         removed.push(worktreePath);
       },
@@ -99,7 +106,13 @@ describe('benchmark abWorktreeRunner', () => {
         orderingMode: 'randomized',
         seed,
         git,
-        runTrial: async () => ({ durationMs: 100, totalTokens: 50, stepCount: 1, firstPassGatePassed: true, exitCode: 0 }),
+        runTrial: async () => ({
+          durationMs: 100,
+          totalTokens: 50,
+          stepCount: 1,
+          firstPassGatePassed: true,
+          exitCode: 0,
+        }),
       });
 
     const firstRun = await runWithSeed(12345);
@@ -141,8 +154,14 @@ describe('benchmark abWorktreeRunner', () => {
           t0Spec: { ...T0_SPEC, commitSha: 'main' },
           t1Spec: T1_SPEC,
           tasks: TASKS,
-          git: { async addWorktree() {}, async removeWorktree() {} },
-          runTrial: async () => ({ durationMs: 1, totalTokens: 1, stepCount: 1, firstPassGatePassed: true, exitCode: 0 }),
+          git: { async addWorktree() { }, async removeWorktree() { } },
+          runTrial: async () => ({
+            durationMs: 1,
+            totalTokens: 1,
+            stepCount: 1,
+            firstPassGatePassed: true,
+            exitCode: 0,
+          }),
         }),
       /AB_UNPINNED_SHA/,
     );

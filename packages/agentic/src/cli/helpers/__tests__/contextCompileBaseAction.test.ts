@@ -30,7 +30,12 @@ describe('handleContextCompileBase', () => {
         manifestPath,
         JSON.stringify({
           version: 'v2.54',
-          rules: [{ id: 'RFC-001-TS-NO-ANY', rfc: 'RFC-001', title: 'No any', tier: 'MUST' }],
+          rules: [{
+            id: 'RFC-001-TS-NO-ANY',
+            rfc: 'RFC-001',
+            title: 'No any',
+            tier: 'MUST',
+          }],
         }),
       );
 

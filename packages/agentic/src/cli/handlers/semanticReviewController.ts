@@ -39,7 +39,12 @@ export const handleAgenticSemanticReview = async (event: AgenticCliEvent): Promi
         ok: true,
         exitCode: 0,
         ...(rawText === undefined ? {} : { rawText }),
-        body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Registered semantic review rubrics', data: { rubrics } },
+        body: {
+          code: HTTP_STATUS.OK,
+          type: 'OK',
+          message: 'Registered semantic review rubrics',
+          data: { rubrics },
+        },
       };
     }
 
@@ -55,13 +60,19 @@ export const handleAgenticSemanticReview = async (event: AgenticCliEvent): Promi
     if (parsed.selectOnly) {
       const packet = selectDeterministicEvidence(targetRef, loaded.modules, parsed.selection);
       if (parsed.outPath && !parsed.dryRun) writeOutputFile(event.cwd, parsed.outPath, packet);
+
       const rawText = parsed.json ? undefined : formatSemanticReviewText(packet, parsed.compact);
       return {
         statusCode: HTTP_STATUS.OK,
         ok: true,
         exitCode: 0,
         ...(rawText === undefined ? {} : { rawText }),
-        body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Deterministic evidence packet selected', data: packet },
+        body: {
+          code: HTTP_STATUS.OK,
+          type: 'OK',
+          message: 'Deterministic evidence packet selected',
+          data: packet,
+        },
       };
     }
 
@@ -82,7 +93,12 @@ export const handleAgenticSemanticReview = async (event: AgenticCliEvent): Promi
       ok: true,
       exitCode: 0,
       ...(rawText === undefined ? {} : { rawText }),
-      body: { code: HTTP_STATUS.OK, type: 'OK', message: 'Semantic review pass completed', data: result },
+      body: {
+        code: HTTP_STATUS.OK,
+        type: 'OK',
+        message: 'Semantic review pass completed',
+        data: result,
+      },
     };
   } catch (err: unknown) {
     if (isSemanticReviewError(err)) {
@@ -90,7 +106,12 @@ export const handleAgenticSemanticReview = async (event: AgenticCliEvent): Promi
         statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         ok: false,
         exitCode: 1,
-        body: { code: HTTP_STATUS.UNPROCESSABLE_ENTITY, type: err.code, message: err.message, ...(err.details.length > 0 ? { data: { details: err.details } } : {}) },
+        body: {
+          code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
+          type: err.code,
+          message: err.message,
+          ...(err.details.length > 0 ? { data: { details: err.details } } : {}),
+        },
       };
     }
     return usageErr(err instanceof Error ? err.message : String(err));

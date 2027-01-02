@@ -12,9 +12,9 @@ describe('benchmark suites', () => {
           const body = JSON.parse(String(init.body)) as { parallel_tool_calls?: boolean };
           const tool_calls = body.parallel_tool_calls
             ? [
-                { id: '1', function: { name: 'read_file', arguments: '{"path":"a.ts"}' } },
-                { id: '2', function: { name: 'search_code', arguments: '{"query":"x"}' } },
-              ]
+              { id: '1', function: { name: 'read_file', arguments: '{"path":"a.ts"}' } },
+              { id: '2', function: { name: 'search_code', arguments: '{"query":"x"}' } },
+            ]
             : [{ id: '1', function: { name: 'read_file', arguments: '{"path":"a.ts","startLine":1}' } }];
           return new Response(JSON.stringify({ choices: [{ message: { content: '', tool_calls } }] }), { status: 200 });
         },

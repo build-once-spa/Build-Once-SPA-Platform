@@ -71,7 +71,10 @@ const walkProtectedGuard = (dir: string, exts: readonly string[]): { readonly fi
       continue;
     }
 
-    if (isProtectedSettingsPath(full)) { skippedProtectedFiles += 1; continue; }
+    if (isProtectedSettingsPath(full)) {
+      skippedProtectedFiles += 1;
+      continue;
+    }
     if (ent.isFile() && exts.some((ext) => ent.name.endsWith(ext))) files.push(full);
   }
 
@@ -87,7 +90,10 @@ export const readAgySessionEntries = (agyDir: string): SessionReadResult => {
   for (const file of scan.files) {
     if (!file.endsWith('history.jsonl') && !file.endsWith('transcript.jsonl')) continue;
     const res = safeReadFile(file);
-    if (res.protectedSkipped) { skippedProtectedFiles += 1; continue; }
+    if (res.protectedSkipped) {
+      skippedProtectedFiles += 1;
+      continue;
+    }
     if (res.content !== null) entries.push(...parseJsonLines(res.content, 'agy', basename(file)));
   }
 
@@ -102,7 +108,10 @@ export const readOpenCodeSessionEntries = (openCodeDir: string): SessionReadResu
 
   for (const file of scan.files) {
     const res = safeReadFile(file);
-    if (res.protectedSkipped) { skippedProtectedFiles += 1; continue; }
+    if (res.protectedSkipped) {
+      skippedProtectedFiles += 1;
+      continue;
+    }
     if (res.content === null) continue;
 
     if (file.endsWith('.jsonl')) {

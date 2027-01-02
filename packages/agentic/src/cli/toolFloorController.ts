@@ -30,7 +30,16 @@ const loadToolsJson = (raw: string, cwd: string): readonly McpToolDescriptor[] =
 };
 
 const usageError = (message: string): AgenticCliResponse => {
-  return { statusCode: HTTP_STATUS.BAD_REQUEST, ok: false, exitCode: 2, body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message } };
+  return {
+    statusCode: HTTP_STATUS.BAD_REQUEST,
+    ok: false,
+    exitCode: 2,
+    body: {
+      code: HTTP_STATUS.BAD_REQUEST,
+      type: 'USAGE_ERROR',
+      message,
+    },
+  };
 };
 
 /** Handles `build-once-agentic tool-floor --task-class <cls> [--tools-json <json|file>] [--check-tool <name>] [--render-adapter] [--kill-switch] [--json]`. */
@@ -56,7 +65,17 @@ export const handleAgenticToolFloor = async (event: AgenticCliEvent): Promise<Ag
           ok: false,
           exitCode: 1,
           ...(rawText === undefined ? {} : { rawText }),
-          body: { code: HTTP_STATUS.FORBIDDEN, type: 'TOOL_DENIED', message: decision.reason, data: { taskClass, tool: checkTool, killSwitchActive, ...decision } },
+          body: {
+            code: HTTP_STATUS.FORBIDDEN,
+            type: 'TOOL_DENIED',
+            message: decision.reason,
+            data: {
+              taskClass,
+              tool: checkTool,
+              killSwitchActive,
+              ...decision,
+            },
+          },
         };
       }
 
@@ -64,7 +83,17 @@ export const handleAgenticToolFloor = async (event: AgenticCliEvent): Promise<Ag
         statusCode: HTTP_STATUS.OK,
         ok: true,
         ...(rawText === undefined ? {} : { rawText }),
-        body: { code: HTTP_STATUS.OK, type: 'OK', message: decision.reason, data: { taskClass, tool: checkTool, killSwitchActive, ...decision } },
+        body: {
+          code: HTTP_STATUS.OK,
+          type: 'OK',
+          message: decision.reason,
+          data: {
+            taskClass,
+            tool: checkTool,
+            killSwitchActive,
+            ...decision,
+          },
+        },
       };
     }
 
@@ -92,7 +121,12 @@ export const handleAgenticToolFloor = async (event: AgenticCliEvent): Promise<Ag
         code: HTTP_STATUS.OK,
         type: 'OK',
         message: `Tool floor resolved (${taskClass})`,
-        data: { profile, killSwitchActive, filtered, ...(adapterMarkdown ? { adapterMarkdown } : {}) },
+        data: {
+          profile,
+          killSwitchActive,
+          filtered,
+          ...(adapterMarkdown ? { adapterMarkdown } : {}),
+        },
       },
     };
   } catch (err: unknown) {

@@ -12,7 +12,11 @@ describe('evalHelpers', () => {
       const regPath = path.join(dir, 'registry.json');
       fs.writeFileSync(regPath, JSON.stringify({ rules: [{ id: 'CUSTOM-1', anchor: 'CUSTOM-ANCHOR-1' }] }), 'utf8');
 
-      const parsed = parseEvalCliFlags({ harness: 'codex', 'global-budget': '1024', threshold: '0.8' });
+      const parsed = parseEvalCliFlags({
+        harness: 'codex',
+        'global-budget': '1024',
+        threshold: '0.8',
+      });
       assert.equal(parsed.harness, 'codex');
       assert.equal(parsed.globalBudgetBytes, 1024);
       assert.equal(parsed.threshold, 0.8);

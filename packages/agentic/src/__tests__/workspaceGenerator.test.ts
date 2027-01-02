@@ -128,8 +128,19 @@ describe('Declarative workspace context schema & generator (#301)', () => {
     const duplicate = validateWorkspaceConfig({
       name: 'Bad',
       repos: [
-        { id: 'r1', name: 'One', path: 'a', role: 'r1' },
-        { id: 'r1', name: 'Two', path: 'b', role: 'r2', dependsOn: ['missing'] },
+        {
+          id: 'r1',
+          name: 'One',
+          path: 'a',
+          role: 'r1',
+        },
+        {
+          id: 'r1',
+          name: 'Two',
+          path: 'b',
+          role: 'r2',
+          dependsOn: ['missing'],
+        },
       ],
     });
     assert.equal(duplicate.ok, false);
@@ -139,7 +150,12 @@ describe('Declarative workspace context schema & generator (#301)', () => {
     const badPath = ['/Users', 'privateuser', 'repos', 'core'].join('/');
     const unsafe = generateWorkspaceContext({
       ...SAMPLE_CONFIG,
-      repos: [{ id: 'r1', name: 'One', path: badPath, role: 'Core' }],
+      repos: [{
+        id: 'r1',
+        name: 'One',
+        path: badPath,
+        role: 'Core',
+      }],
       extraCoreBullets: [`Token ${['ghp', 'Z'.repeat(24)].join('_')}`],
     });
     assert.equal(unsafe.ok, false);

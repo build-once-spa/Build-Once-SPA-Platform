@@ -108,8 +108,8 @@ export interface OpenAiChatRequestBody {
   readonly tools?: readonly { readonly type: 'function'; readonly function: { readonly name: string; readonly description: string; readonly parameters: Readonly<Record<string, unknown>> } }[];
   readonly parallel_tool_calls?: boolean;
   readonly response_format?:
-    | { readonly type: 'json_object' }
-    | { readonly type: 'json_schema'; readonly json_schema: { readonly name: string; readonly strict: true; readonly schema: Readonly<Record<string, unknown>> } };
+  | { readonly type: 'json_object' }
+  | { readonly type: 'json_schema'; readonly json_schema: { readonly name: string; readonly strict: true; readonly schema: Readonly<Record<string, unknown>> } };
   readonly max_tokens?: number;
   readonly temperature?: number;
 }

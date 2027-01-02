@@ -24,7 +24,12 @@ describe('cross-harness context load probes & compliance evals (#261)', () => {
       const cursorBytes = '---\nalwaysApply: true\n---\n# Cursor Rules\n';
       const copilotBytes = '# Copilot Instructions\n';
 
-      for (const rel of ['.config/opencode/AGENTS.md', '.codex/AGENTS.md', '.gemini/GEMINI.md', '.claude/CLAUDE.md']) {
+      for (const rel of [
+        '.config/opencode/AGENTS.md',
+        '.codex/AGENTS.md',
+        '.gemini/GEMINI.md',
+        '.claude/CLAUDE.md',
+      ]) {
         fs.mkdirSync(path.dirname(path.join(homeDir, rel)), { recursive: true });
         fs.writeFileSync(path.join(homeDir, rel), globalBytes, 'utf8');
       }

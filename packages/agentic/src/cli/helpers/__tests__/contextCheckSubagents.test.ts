@@ -19,19 +19,57 @@ describe('cli/helpers/contextCheckSubagents (#138)', () => {
         cfgPath,
         JSON.stringify({
           subagents: { verifier: { description: 'Runs checks', taskClass: 'code-and-unit-test' } },
-          delegation: { maxDepth: 1, maxParallel: 2, adapters: ['agy', 'opencode', 'claude', 'codex', 'copilot'] },
+          delegation: {
+            maxDepth: 1,
+            maxParallel: 2,
+            adapters: [
+              'agy',
+              'opencode',
+              'claude',
+              'codex',
+              'copilot',
+            ],
+          },
         }),
         'utf8',
       );
 
       await dispatchAgenticCli(['context', 'init', '--root', tmp], { cwd: tmp });
-      await dispatchAgenticCli(['context', 'sync', '--root', tmp, '--config', cfgPath], { cwd: tmp });
+      await dispatchAgenticCli([
+        'context',
+        'sync',
+        '--root',
+        tmp,
+        '--config',
+        cfgPath,
+      ], { cwd: tmp });
 
-      const failCtx = await dispatchAgenticCli(['context', 'check', '--root', tmp, '--config', cfgPath], { cwd: tmp });
+      const failCtx = await dispatchAgenticCli([
+        'context',
+        'check',
+        '--root',
+        tmp,
+        '--config',
+        cfgPath,
+      ], { cwd: tmp });
       assert.equal(failCtx.ok, false);
 
-      await dispatchAgenticCli(['subagents', 'sync', '--root', tmp, '--config', cfgPath], { cwd: tmp });
-      const passCtx = await dispatchAgenticCli(['context', 'check', '--root', tmp, '--config', cfgPath], { cwd: tmp });
+      await dispatchAgenticCli([
+        'subagents',
+        'sync',
+        '--root',
+        tmp,
+        '--config',
+        cfgPath,
+      ], { cwd: tmp });
+      const passCtx = await dispatchAgenticCli([
+        'context',
+        'check',
+        '--root',
+        tmp,
+        '--config',
+        cfgPath,
+      ], { cwd: tmp });
       assert.equal(passCtx.ok, true);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });

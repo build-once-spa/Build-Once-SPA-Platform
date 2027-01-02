@@ -44,11 +44,19 @@ const parseToolCallEvent = (record: Record<string, unknown>): ToolCallEvent | nu
   if (command !== undefined) return { kind: 'shell', toolName: toolName.trim(), command };
 
   const targetPath = readString(args, ['TargetFile', 'file_path', 'path', 'targetPath']);
-  if (targetPath !== undefined) return { kind: 'file_write', toolName: toolName.trim(), targetPath };
+  if (targetPath !== undefined) return {
+    kind: 'file_write',
+    toolName: toolName.trim(),
+    targetPath,
+  };
 
   const targetAgent = readString(args, ['TypeName', 'subagent', 'targetAgent']);
   if (targetAgent !== undefined || /subagent|delegate/i.test(toolName)) {
-    return { kind: 'subagent_spawn', toolName: toolName.trim(), ...(targetAgent === undefined ? {} : { targetAgent }) };
+    return {
+      kind: 'subagent_spawn',
+      toolName: toolName.trim(),
+      ...(targetAgent === undefined ? {} : { targetAgent }),
+    };
   }
 
   const action = readString(args, ['action', 'vcsAction']);
@@ -61,14 +69,23 @@ const parsePayloadForHarness = (descriptor: HarnessDescriptor, rawPayload: unkno
   let parsed: unknown = rawPayload;
   if (typeof rawPayload === 'string') {
     if (rawPayload.trim().length === 0) return null;
-    try { parsed = JSON.parse(rawPayload); } catch { return null; }
+    try {
+      parsed = JSON.parse(rawPayload);
+    } catch {
+      return null;
+    }
   }
   if (!isPlainRecord(parsed)) return null;
 
   const event = parseToolCallEvent(parsed);
   if (event === null) return null;
 
-  const assistantText = readString(parsed, ['assistantText', 'assistant_text', 'last_assistant_message', 'message']);
+  const assistantText = readString(parsed, [
+    'assistantText',
+    'assistant_text',
+    'last_assistant_message',
+    'message',
+  ]);
   return {
     harnessId: descriptor.id,
     event,

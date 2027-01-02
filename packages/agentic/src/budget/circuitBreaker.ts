@@ -1,4 +1,5 @@
 import { estimateTranscriptUsage } from './estimator.ts';
+import { buildCircuitBreakerPrompt } from './circuitBreakerPrompt.ts';
 import type {
   BudgetWindowExtension,
   CircuitBreakerOptions,
@@ -55,30 +56,25 @@ const checkDimension = (
   const effectiveSoft = pair.softWarn + extension;
 
   if (actual >= effectiveHard) {
-    breached.push({ dimension, level: 'hard', actual, limit: effectiveHard, baseLimit: pair.hardStop });
+    breached.push({
+      dimension,
+      level: 'hard',
+      actual,
+      limit: effectiveHard,
+      baseLimit: pair.hardStop,
+    });
     return;
   }
 
   if (actual >= effectiveSoft) {
-    breached.push({ dimension, level: 'warn', actual, limit: effectiveSoft, baseLimit: pair.softWarn });
+    breached.push({
+      dimension,
+      level: 'warn',
+      actual,
+      limit: effectiveSoft,
+      baseLimit: pair.softWarn,
+    });
   }
-};
-
-const buildStopAndAskPrompt = (
-  level: 'warn' | 'block',
-  breached: readonly EfficiencyBreach[],
-  toolName: string | undefined,
-): string => {
-  const summary = breached
-    .map((b) => `${b.dimension}=${b.actual} (limit=${b.limit})`)
-    .join(', ');
-
-  if (level === 'warn') {
-    return `Efficiency soft-warning reached (${summary}). Prefer direct verification or summarize progress before spawning more work.`;
-  }
-
-  const target = toolName ? ` for tool "${toolName}"` : '';
-  return `Efficiency circuit breaker tripped${target} (${summary}). Stop mutating/looping, summarize findings via enter_plan_mode or ask_question, and request a bounded raise with "build-once-agentic budget raise".`;
 };
 
 /**
@@ -112,13 +108,44 @@ export const evaluateCircuitBreaker = (
   };
 
   if (hasHard && isAllowlisted) {
-    return { ...base, decision: 'allow', code: 'OK', exitCode: 0, stopAndAskPrompt: null, allowlistedToolBypassed: true };
+    return {
+      ...base,
+      decision: 'allow',
+      code: 'OK',
+      exitCode: 0,
+      stopAndAskPrompt: null,
+      allowlistedToolBypassed: true,
+    };
   }
+
   if (hasHard) {
-    return { ...base, decision: 'block', code: 'EFFICIENCY_THRESHOLD_EXCEEDED', exitCode: 2, stopAndAskPrompt: buildStopAndAskPrompt('block', breached, toolName), allowlistedToolBypassed: false };
+    return {
+      ...base,
+      decision: 'block',
+      code: 'EFFICIENCY_THRESHOLD_EXCEEDED',
+      exitCode: 2,
+      stopAndAskPrompt: buildCircuitBreakerPrompt('block', breached, toolName),
+      allowlistedToolBypassed: false,
+    };
   }
+
   if (hasWarn) {
-    return { ...base, decision: 'warn', code: 'EFFICIENCY_SOFT_WARN', exitCode: 0, stopAndAskPrompt: buildStopAndAskPrompt('warn', breached, toolName), allowlistedToolBypassed: false };
+    return {
+      ...base,
+      decision: 'warn',
+      code: 'EFFICIENCY_SOFT_WARN',
+      exitCode: 0,
+      stopAndAskPrompt: buildCircuitBreakerPrompt('warn', breached, toolName),
+      allowlistedToolBypassed: false,
+    };
   }
-  return { ...base, decision: 'allow', code: 'OK', exitCode: 0, stopAndAskPrompt: null, allowlistedToolBypassed: false };
+
+  return {
+    ...base,
+    decision: 'allow',
+    code: 'OK',
+    exitCode: 0,
+    stopAndAskPrompt: null,
+    allowlistedToolBypassed: false,
+  };
 };

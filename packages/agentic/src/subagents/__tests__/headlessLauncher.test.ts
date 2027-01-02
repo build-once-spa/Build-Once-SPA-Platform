@@ -17,7 +17,13 @@ describe('subagents/headlessLauncher (#138 Slice 2)', () => {
   assert.ok(spec);
 
   it('constructs deterministic headless commands for all 5 harnesses', () => {
-    const harnesses: readonly SubagentHarnessId[] = ['opencode', 'claude', 'codex', 'copilot', 'agy'];
+    const harnesses: readonly SubagentHarnessId[] = [
+      'opencode',
+      'claude',
+      'codex',
+      'copilot',
+      'agy',
+    ];
     const expectedBins: Record<SubagentHarnessId, string> = {
       opencode: 'opencode',
       claude: 'claude',
@@ -51,7 +57,14 @@ describe('subagents/headlessLauncher (#138 Slice 2)', () => {
     const opencodeCmd = buildHeadlessLaunchCommand({
       harness: 'opencode',
       spec,
-      envelope: buildDelegationEnvelope({ parentSessionId: 'p1', spec, harness: 'opencode', depth: 1, objective: 'Run', workspace: '/tmp/repo' }),
+      envelope: buildDelegationEnvelope({
+        parentSessionId: 'p1',
+        spec,
+        harness: 'opencode',
+        depth: 1,
+        objective: 'Run',
+        workspace: '/tmp/repo',
+      }),
       cwd: '/tmp/repo',
     });
     assert.equal(opencodeCmd.args[0], 'run');
@@ -59,7 +72,14 @@ describe('subagents/headlessLauncher (#138 Slice 2)', () => {
     const codexCmd = buildHeadlessLaunchCommand({
       harness: 'codex',
       spec,
-      envelope: buildDelegationEnvelope({ parentSessionId: 'p1', spec, harness: 'codex', depth: 1, objective: 'Run', workspace: '/tmp/repo' }),
+      envelope: buildDelegationEnvelope({
+        parentSessionId: 'p1',
+        spec,
+        harness: 'codex',
+        depth: 1,
+        objective: 'Run',
+        workspace: '/tmp/repo',
+      }),
       cwd: '/tmp/repo',
     });
     assert.equal(codexCmd.args[0], 'exec');
@@ -74,7 +94,12 @@ describe('subagents/headlessLauncher (#138 Slice 2)', () => {
       objective: 'Run',
       workspace: '/tmp/repo',
     });
-    const cmd = buildHeadlessLaunchCommand({ harness: 'copilot', spec, envelope, cwd: '/tmp/repo' });
+    const cmd = buildHeadlessLaunchCommand({
+      harness: 'copilot',
+      spec,
+      envelope,
+      cwd: '/tmp/repo',
+    });
     const out = await runHeadlessDelegation(cmd, async (received) => ({
       exitCode: 0,
       stdout: `ran ${received.bin}`,

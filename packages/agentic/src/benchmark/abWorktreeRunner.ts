@@ -106,7 +106,14 @@ export const runAbWorktreeStudy = async (options: AbWorktreeStudyOptions): Promi
       const t0First = order === 'T0-first';
       const first = await executeArm(options, t0First ? options.t0Spec : options.t1Spec, t0First ? t0Path : t1Path, task, controlPack, pairIndex);
       const second = await executeArm(options, t0First ? options.t1Spec : options.t0Spec, t0First ? t1Path : t0Path, task, controlPack, pairIndex);
-      trials.push({ pairIndex, taskId: task.taskId, order, controlPack, t0: t0First ? first : second, t1: t0First ? second : first });
+      trials.push({
+        pairIndex,
+        taskId: task.taskId,
+        order,
+        controlPack,
+        t0: t0First ? first : second,
+        t1: t0First ? second : first,
+      });
     } finally {
       if (shouldCleanup) {
         await options.git.removeWorktree(options.repoRoot, t0Path);

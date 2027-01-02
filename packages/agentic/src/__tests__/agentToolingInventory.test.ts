@@ -128,7 +128,16 @@ describe('agentToolingInventory (#196)', () => {
       }));
 
       const cliPass = await dispatchAgenticCli(
-        ['audit-agent-tooling', '--root', dir, '--config', cfgPath, '--format', 'json', '--dry-run'],
+        [
+          'audit-agent-tooling',
+          '--root',
+          dir,
+          '--config',
+          cfgPath,
+          '--format',
+          'json',
+          '--dry-run',
+        ],
         { cwd: dir, serviceOverrides: { now: NOW } },
       );
       assert.equal(cliPass.exitCode, 0);
@@ -140,20 +149,43 @@ describe('agentToolingInventory (#196)', () => {
 
       fs.writeFileSync(path.join(dir, 'TASKS.md'), '## Task 2: Unmapped\nDo manual work.\n');
       const cliFail = await dispatchAgenticCli(
-        ['audit-agent-tooling', '--root', dir, '--config', cfgPath, '--format', 'markdown'],
+        [
+          'audit-agent-tooling',
+          '--root',
+          dir,
+          '--config',
+          cfgPath,
+          '--format',
+          'markdown',
+        ],
         { cwd: dir, serviceOverrides: { now: NOW } },
       );
       assert.equal(cliFail.exitCode, 1);
       assert.match(cliFail.rawText ?? '', /UNMAPPED_TASK_OR_WORKFLOW/);
 
       const cliWarn = await dispatchAgenticCli(
-        ['audit-agent-tooling', '--root', dir, '--config', cfgPath, '--severity', 'warn', '--compact'],
+        [
+          'audit-agent-tooling',
+          '--root',
+          dir,
+          '--config',
+          cfgPath,
+          '--severity',
+          'warn',
+          '--compact',
+        ],
         { cwd: dir, serviceOverrides: { now: NOW } },
       );
       assert.equal(cliWarn.exitCode, 0);
       assert.match(cliWarn.rawText ?? '', /AGENT_TOOLING PASS severity=warn/);
 
-      const cliBad = await dispatchAgenticCli(['audit-agent-tooling', '--root', dir, '--format', 'csv'], { cwd: dir });
+      const cliBad = await dispatchAgenticCli([
+        'audit-agent-tooling',
+        '--root',
+        dir,
+        '--format',
+        'csv',
+      ], { cwd: dir });
       assert.equal(cliBad.exitCode, 2);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

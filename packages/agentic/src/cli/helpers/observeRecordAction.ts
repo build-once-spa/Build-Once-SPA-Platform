@@ -103,7 +103,12 @@ export const handleObserveRecordSubcommand = (
       ...(usd !== undefined ? { estimatedUsd: usd } : {}),
       ...(durationMs !== undefined ? { durationMs } : {}),
     },
-    { rootDir: event.cwd, ledgerPath, dryRun: Boolean(event.flags['dry-run']), ...(event.services.now ? { now: event.services.now } : {}) },
+    {
+      rootDir: event.cwd,
+      ledgerPath,
+      dryRun: Boolean(event.flags['dry-run']),
+      ...(event.services.now ? { now: event.services.now } : {}),
+    },
   );
 
   const rawText = json ? undefined : `Recorded session ${result.record.sessionId} (${result.record.costClass}) -> ${result.ledgerPath}`;

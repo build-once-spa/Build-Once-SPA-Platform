@@ -134,6 +134,13 @@ export const summarizeAbStudyTrials = (
     durationMs: computePairedMetricSummary(artifact.trials.map((t) => t.t0.durationMs), artifact.trials.map((t) => t.t1.durationMs), options),
     totalTokens: computePairedMetricSummary(artifact.trials.map((t) => t.t0.totalTokens), artifact.trials.map((t) => t.t1.totalTokens), options),
     stepCount: computePairedMetricSummary(artifact.trials.map((t) => t.t0.stepCount), artifact.trials.map((t) => t.t1.stepCount), options),
-    firstPassGate: { n, t0PassRate, t1PassRate, deltaPassRate: t1PassRate - t0PassRate, t1OnlyPassCount, t0OnlyPassCount },
+    firstPassGate: {
+      n,
+      t0PassRate,
+      t1PassRate,
+      deltaPassRate: t1PassRate - t0PassRate,
+      t1OnlyPassCount,
+      t0OnlyPassCount,
+    },
   };
 };

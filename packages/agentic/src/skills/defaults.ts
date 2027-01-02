@@ -4,7 +4,11 @@ import type { DefaultSkillPackEntry } from './types.ts';
 export const DEFAULT_SKILL_PACK: readonly DefaultSkillPackEntry[] = [
   { packageName: '@build-once-spa/governance', skills: ['rfc-001-audit', 'strict-ts-migration'] },
   { packageName: '@build-once-spa/npm-publisher', skills: ['npm-package-publish'] },
-  { packageName: '@build-once-spa/docs-tooling', skills: ['oss-docs-and-demos', 'markdown-to-pdf-docs', 'study-guide-rigor'], optional: true },
+  {
+    packageName: '@build-once-spa/docs-tooling',
+    skills: ['oss-docs-and-demos', 'markdown-to-pdf-docs', 'study-guide-rigor'],
+    optional: true,
+  },
 ] as const;
 
 /** Reads process environment variables at the skills defaults composition boundary. */

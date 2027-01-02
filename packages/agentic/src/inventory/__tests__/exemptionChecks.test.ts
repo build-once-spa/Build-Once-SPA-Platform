@@ -6,8 +6,18 @@ describe('inventory exemptionChecks', () => {
   it('detects invalid exemptions, expired exemptions, and near-duplicate skills', () => {
     const ex = evaluateExemptions(
       [
-        { target: '', owner: '@bbcawodu', reason: 'bad', expiry: '2027-01-01' },
-        { target: 's1', owner: '@bbcawodu', reason: 'old', expiry: '2025-01-01' },
+        {
+          target: '',
+          owner: '@bbcawodu',
+          reason: 'bad',
+          expiry: '2027-01-01',
+        },
+        {
+          target: 's1',
+          owner: '@bbcawodu',
+          reason: 'old',
+          expiry: '2025-01-01',
+        },
       ],
       new Date('2026-12-28T00:00:00Z'),
       'error',

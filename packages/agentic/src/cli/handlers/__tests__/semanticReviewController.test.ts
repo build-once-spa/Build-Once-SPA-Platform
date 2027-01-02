@@ -32,7 +32,12 @@ describe('semantic-review CLI controller', () => {
       inputPath,
       JSON.stringify({
         targetRef: 'pr-415',
-        modules: [{ path: 'src/a.ts', loc: 120, churn: 4, exportedSymbols: 3 }],
+        modules: [{
+          path: 'src/a.ts',
+          loc: 120,
+          churn: 4,
+          exportedSymbols: 3,
+        }],
       }),
       'utf8',
     );
@@ -51,12 +56,24 @@ describe('semantic-review CLI controller', () => {
     const outPath = path.join(dir, 'out', 'review.json');
     fs.writeFileSync(
       inputPath,
-      JSON.stringify([{ path: 'src/a.ts', loc: 50, churn: 1, exportedSymbols: 1 }]),
+      JSON.stringify([{
+        path: 'src/a.ts',
+        loc: 50,
+        churn: 1,
+        exportedSymbols: 1,
+      }]),
       'utf8',
     );
 
     const res = await dispatchAgenticCli(
-      ['semantic-review', '--input', inputPath, '--out', outPath, '--json'],
+      [
+        'semantic-review',
+        '--input',
+        inputPath,
+        '--out',
+        outPath,
+        '--json',
+      ],
       { cwd: dir },
     );
     assert.equal(res.ok, false);
@@ -71,7 +88,12 @@ describe('semantic-review CLI controller', () => {
     const outPath = path.join(dir, 'review.json');
     fs.writeFileSync(
       inputPath,
-      JSON.stringify([{ path: 'src/a.ts', loc: 50, churn: 2, exportedSymbols: 2 }]),
+      JSON.stringify([{
+        path: 'src/a.ts',
+        loc: 50,
+        churn: 2,
+        exportedSymbols: 2,
+      }]),
       'utf8',
     );
 
@@ -93,7 +115,14 @@ describe('semantic-review CLI controller', () => {
     };
 
     const res = await dispatchAgenticCli(
-      ['semantic-review', '--input', inputPath, '--out', outPath, '--json'],
+      [
+        'semantic-review',
+        '--input',
+        inputPath,
+        '--out',
+        outPath,
+        '--json',
+      ],
       { cwd: dir, serviceOverrides: { semanticReviewer: fakeReviewer } },
     );
     assert.equal(res.statusCode, 200);

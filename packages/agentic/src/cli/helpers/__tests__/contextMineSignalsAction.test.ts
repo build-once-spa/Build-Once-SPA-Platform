@@ -11,7 +11,13 @@ describe('cli/helpers/contextMineSignalsAction', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-mine-signals-cli-'));
     const services = createAgenticServices();
     try {
-      const missing = handleContextMineSignals({ command: 'context', args: ['mine-signals'], flags: {}, cwd: tmp, services });
+      const missing = handleContextMineSignals({
+        command: 'context',
+        args: ['mine-signals'],
+        flags: {},
+        cwd: tmp,
+        services,
+      });
       assert.equal(missing.statusCode, 400);
       assert.equal(missing.exitCode, 2);
 

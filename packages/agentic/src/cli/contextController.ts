@@ -19,7 +19,23 @@ import { handleContextMineSignals } from './helpers/contextMineSignalsAction.ts'
 import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from './types.ts';
 
-const SUBCOMMANDS = ['init', 'sync', 'check', 'install', 'handoff', 'render-profile', 'bundle', 'compose', 'check-duplicates', 'check-coverage', 'check-hooks', 'mine-signals', 'rule', 'compile-base', 'audit-mechanical'] as const;
+const SUBCOMMANDS = [
+  'init',
+  'sync',
+  'check',
+  'install',
+  'handoff',
+  'render-profile',
+  'bundle',
+  'compose',
+  'check-duplicates',
+  'check-coverage',
+  'check-hooks',
+  'mine-signals',
+  'rule',
+  'compile-base',
+  'audit-mechanical',
+] as const;
 
 /** Handles canonical `build-once-agentic context init|sync|check|handoff`. */
 export const handleAgenticContext = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
@@ -116,7 +132,14 @@ export const handleAgenticContext = async (event: AgenticCliEvent): Promise<Agen
     }
 
     if (sub === 'init' || sub === 'sync' || sub === 'check' || sub === 'handoff') {
-      return await handleContextLifecycleSubcommand({ sub, event, rootDir, loaded, dryRun, text });
+      return await handleContextLifecycleSubcommand({
+        sub,
+        event,
+        rootDir,
+        loaded,
+        dryRun,
+        text,
+      });
     }
 
     return createErr(`Usage: build-once-agentic context <${SUBCOMMANDS.join('|')}> [--root <dir>] [--config <path>]`, HTTP_STATUS.BAD_REQUEST, 2);

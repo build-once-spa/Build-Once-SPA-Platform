@@ -5,10 +5,10 @@ import type { LlmApiStyle, LlmEndpointConfig, LlmModelProfileSlot } from './type
 export type EndpointValidationResult =
   | { readonly ok: true; readonly url: URL; readonly isLocal: boolean }
   | {
-      readonly ok: false;
-      readonly code: 'INVALID_BASE_URL' | 'EGRESS_POLICY_VIOLATION' | 'MISSING_AUTH_KEY';
-      readonly message: string;
-    };
+    readonly ok: false;
+    readonly code: 'INVALID_BASE_URL' | 'EGRESS_POLICY_VIOLATION' | 'MISSING_AUTH_KEY';
+    readonly message: string;
+  };
 
 const LOCAL_EXACT_HOSTS = new Set<string>(['localhost', '::1', '0.0.0.0']);
 const LOCAL_SUFFIXES = Object.freeze(['.localhost', '.local', '.internal']);
@@ -45,7 +45,11 @@ export const validateLlmEndpoint = (config: LlmEndpointConfig): EndpointValidati
   try {
     parsed = new URL(config.baseUrl.trim());
   } catch {
-    return { ok: false, code: 'INVALID_BASE_URL', message: `Invalid LLM baseUrl "${config.baseUrl}".` };
+    return {
+      ok: false,
+      code: 'INVALID_BASE_URL',
+      message: `Invalid LLM baseUrl "${config.baseUrl}".`,
+    };
   }
 
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {

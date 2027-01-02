@@ -32,15 +32,18 @@ const clusterDuplicatePairs = (
 
   for (let i = 0; i < openItems.length; i += 1) {
     for (let j = i + 1; j < openItems.length; j += 1) {
-      const [itemA, itemB] = [openItems[i], openItems[j]];
-      const [setA, setB] = [tokenSets[i], tokenSets[j]];
+      const itemA = openItems[i];
+      const itemB = openItems[j];
+      const setA = tokenSets[i];
+      const setB = tokenSets[j];
       if (!itemA || !itemB || !setA || !setB || itemA.repo === itemB.repo) continue;
 
       const sim = jaccardSimilarity(setA, setB);
       if (sim < threshold) continue;
 
       pairSims.push(sim);
-      const [rootA, rootB] = [find(i), find(j)];
+      const rootA = find(i);
+      const rootB = find(j);
       if (rootA !== rootB) parent[rootB] = rootA;
     }
   }

@@ -17,7 +17,17 @@ describe('subagents/subagentConfig (#138)', () => {
           canDelegate: false,
         },
       },
-      delegation: { maxDepth: 1, maxParallel: 2, adapters: ['antigravity', 'opencode', 'claude-code', 'codex', 'copilot'] },
+      delegation: {
+        maxDepth: 1,
+        maxParallel: 2,
+        adapters: [
+          'antigravity',
+          'opencode',
+          'claude-code',
+          'codex',
+          'copilot',
+        ],
+      },
     });
     assert.ok(valid);
     assert.equal(normalizeSubagentHarnessId('antigravity'), 'agy');
@@ -25,9 +35,25 @@ describe('subagents/subagentConfig (#138)', () => {
 
     assert.throws(() => defineAgenticConfig({ subagents: { Bad_Id: { description: 'x', taskClass: 'read-only-audit' } } }), SubagentConfigError);
     assert.throws(() => defineAgenticConfig({ subagents: { runner: { description: ' ', taskClass: 'read-only-audit' } } }), SubagentConfigError);
-    assert.throws(() => defineAgenticConfig({ subagents: { runner: { description: 'ok', taskClass: 'read-only-audit', canDelegate: true } } }), SubagentConfigError);
+    assert.throws(() => defineAgenticConfig({
+      subagents: {
+        runner: {
+          description: 'ok',
+          taskClass: 'read-only-audit',
+          canDelegate: true,
+        }
+      }
+    }), SubagentConfigError);
     assert.throws(() => defineAgenticConfig({ delegation: { maxDepth: 2 }, subagents: { runner: { description: 'ok', taskClass: 'read-only-audit' } } }), SubagentConfigError);
-    assert.throws(() => defineAgenticConfig({ subagents: { releaser: { description: 'ok', taskClass: 'code-and-unit-test', tools: ['gh_merge_pr'] } } }), /Zone 1/i);
+    assert.throws(() => defineAgenticConfig({
+      subagents: {
+        releaser: {
+          description: 'ok',
+          taskClass: 'code-and-unit-test',
+          tools: ['gh_merge_pr'],
+        }
+      }
+    }), /Zone 1/i);
 
     const cycleRes = validateSubagentsConfig({
       'agent-a': { description: 'A', taskClass: 'read-only-audit', parentAllowlist: ['agent-b'] },
@@ -37,7 +63,13 @@ describe('subagents/subagentConfig (#138)', () => {
     assert.ok(cycleRes.issues.some((i) => i.code === 'SUBAGENT_CYCLE_DETECTED'));
 
     const unknownSkill = validateSubagentsConfig(
-      { verifier: { description: 'V', taskClass: 'read-only-audit', skills: ['nonexistent-skill'] } },
+      {
+        verifier: {
+          description: 'V',
+          taskClass: 'read-only-audit',
+          skills: ['nonexistent-skill'],
+        }
+      },
       undefined,
       { knownSkills: new Set(['multi-repo-verify']) },
     );

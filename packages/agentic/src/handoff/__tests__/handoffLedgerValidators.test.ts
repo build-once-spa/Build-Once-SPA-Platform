@@ -9,9 +9,33 @@ describe('#650 handoffLedgerValidators', () => {
     assert.equal(parsed.iso, '2026-12-31T02:00:00.000Z');
 
     const unrecorded = findUnrecordedWorktrees('Working on feat/alpha', [
-      { repoDir: '/r', repoName: 'r', path: '/r', headSha: 'abc', branch: 'main', isBare: false, isMain: true },
-      { repoDir: '/r', repoName: 'r', path: '/tmp/wt-a', headSha: 'def', branch: 'feat/alpha', isBare: false, isMain: false },
-      { repoDir: '/r', repoName: 'r', path: '/tmp/wt-b', headSha: 'ghi', branch: 'feat/beta', isBare: false, isMain: false },
+      {
+        repoDir: '/r',
+        repoName: 'r',
+        path: '/r',
+        headSha: 'abc',
+        branch: 'main',
+        isBare: false,
+        isMain: true,
+      },
+      {
+        repoDir: '/r',
+        repoName: 'r',
+        path: '/tmp/wt-a',
+        headSha: 'def',
+        branch: 'feat/alpha',
+        isBare: false,
+        isMain: false,
+      },
+      {
+        repoDir: '/r',
+        repoName: 'r',
+        path: '/tmp/wt-b',
+        headSha: 'ghi',
+        branch: 'feat/beta',
+        isBare: false,
+        isMain: false,
+      },
     ]);
     assert.equal(unrecorded.length, 1);
     assert.equal(unrecorded[0]?.branch, 'feat/beta');

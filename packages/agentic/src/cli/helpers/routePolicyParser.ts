@@ -55,11 +55,18 @@ export const parseRoutingPolicy = (raw: unknown): RoutingPolicy | undefined => {
 
   const targetsRaw = m.get('targets');
   const targets = Array.isArray(targetsRaw)
-    ? targetsRaw.flatMap((item) => { const t = parseTargetSpec(item); return t ? [t] : []; })
+    ? targetsRaw.flatMap((item) => {
+      const t = parseTargetSpec(item);
+      return t ? [t] : [];
+    })
     : undefined;
+
   const overridesRaw = m.get('overrides');
   const overrides = Array.isArray(overridesRaw)
-    ? overridesRaw.flatMap((item) => { const o = parseOverride(item); return o ? [o] : []; })
+    ? overridesRaw.flatMap((item) => {
+      const o = parseOverride(item);
+      return o ? [o] : [];
+    })
     : undefined;
 
   const defaultMinFreedom = parseFreedomInput(m.get('defaultMinFreedom'));

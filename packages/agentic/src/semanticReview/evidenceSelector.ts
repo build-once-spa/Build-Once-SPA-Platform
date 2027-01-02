@@ -135,7 +135,18 @@ export const selectDeterministicEvidence = (
     riskSignalCount,
     maxGravityScore,
   };
-  const packetHash = crypto.createHash('sha256').update(JSON.stringify({ targetRef, metrics, selectedEvidence })).digest('hex').slice(0, 12);
+  const packetHash = crypto.createHash('sha256').update(JSON.stringify({
+    targetRef,
+    metrics,
+    selectedEvidence,
+  })).digest('hex').slice(0, 12);
 
-  return { schemaVersion: SEMANTIC_REVIEW_SCHEMA_VERSION, packetId: `pkt-${packetHash}`, targetRef, selectionPolicy, metrics, selectedEvidence };
+  return {
+    schemaVersion: SEMANTIC_REVIEW_SCHEMA_VERSION,
+    packetId: `pkt-${packetHash}`,
+    targetRef,
+    selectionPolicy,
+    metrics,
+    selectedEvidence,
+  };
 };
