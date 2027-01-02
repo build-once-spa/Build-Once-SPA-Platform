@@ -48,6 +48,14 @@ const DOM_EVENTS = new Set([
   'click', 'dblclick', 'keydown', 'keyup', 'keypress', 'input', 'change', 'submit', 'focus', 'blur',
   'pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'resize', 'scroll', 'load', 'DOMContentLoaded',
 ]);
+const FILE_CONVENTION_TRAILING_DOT_RE = /^\.[a-z0-9_-]+\.$/i;
+const FILE_CONVENTION_DOTTED_EXT_RE = /^\.(?:d\.ts|[cm]?[jt]sx?|json|md|css|scss|html|svg|png|ya?ml|toml|lock|env|sh|py|sql)$/i;
+const DOUBLE_UNDERSCORE_MARKER_RE = /^__[a-z0-9_-]+__$/i;
+const RUNTIME_PLATFORM_AND_ERRNO = new Set([
+  'win32', 'darwin', 'linux', 'freebsd', 'openbsd', 'sunos', 'aix',
+  'ENOENT', 'EACCES', 'EEXIST', 'EISDIR', 'ENOTDIR', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EADDRINUSE',
+  'SIGTERM', 'SIGINT', 'SIGKILL', 'SIGHUP',
+]);
 
 /** Returns true for §6.10 / §6.7.8 language primitives, built-in HTML/DOM tokens, or sentinel numbers `-1, 0, 1, 2`. */
 export const isLanguagePrimitive = (ts: typeof TsModule, node: TsModule.Node, rawValue: string): boolean => {
@@ -98,6 +106,15 @@ export const isProtocolTransport = (ts: typeof TsModule, node: TsModule.Node, ra
   return /^\/(api|v\d+|health|auth|oauth|graphql|assets)(\/|$)/i.test(rawValue);
 };
 
+/** Returns true for delimited file-convention markers (`.test.`, `.d.ts`, `.ts`, `__tests__`) and OS/runtime tokens (`win32`, `ENOENT`). */
+export const isInfraOrRuntimeLiteral = (ts: typeof TsModule, node: TsModule.Node, rawValue: string): boolean => {
+  if (ts.isNumericLiteral(node)) return false;
+  if (FILE_CONVENTION_TRAILING_DOT_RE.test(rawValue)) return true;
+  if (FILE_CONVENTION_DOTTED_EXT_RE.test(rawValue)) return true;
+  if (DOUBLE_UNDERSCORE_MARKER_RE.test(rawValue)) return true;
+  return RUNTIME_PLATFORM_AND_ERRNO.has(rawValue);
+};
+
 /** Returns true for DOM selectors, custom-element tags, ARIA/data attributes, or DOM event names. */
 export const isUiDomInteraction = (ts: typeof TsModule, node: TsModule.Node, rawValue: string): boolean => {
   if (ts.isNumericLiteral(node)) return false;
@@ -105,6 +122,7 @@ export const isUiDomInteraction = (ts: typeof TsModule, node: TsModule.Node, raw
   const callName = getEnclosingCallName(ts, node);
   if (callName && (DOM_CALLS.has(callName) || callName === 'CustomEvent')) return true;
   if (DOM_EVENTS.has(rawValue) && callName && (callName.includes('Listener') || callName === 'emit' || callName === 'on')) return true;
+  if (FILE_CONVENTION_TRAILING_DOT_RE.test(rawValue) || FILE_CONVENTION_DOTTED_EXT_RE.test(rawValue)) return false;
 
   return /^(aria-|data-|sbc-)/.test(rawValue) || /^(\.|#)[a-zA-Z][\w-]*$/.test(rawValue) || /^--[a-z0-9-]+$/.test(rawValue);
 };

@@ -12,11 +12,15 @@ export const runLiteralCensus = async (options: LiteralCensusOptions): Promise<L
   let fileCount = 0;
   let totalLiterals = 0;
   let templateExpressionCount = 0;
+  let structuredTemplateCount = 0;
+  let templateProseOrGlueCount = 0;
 
   for (const repo of repos) {
     fileCount += repo.fileCount;
     totalLiterals += repo.totalLiterals;
     templateExpressionCount += repo.templateExpressionCount;
+    structuredTemplateCount += repo.structuredTemplateCount;
+    templateProseOrGlueCount += repo.templateProseOrGlueCount;
     for (const c of repo.classes) aggCounts[c.literalClass] += c.count;
   }
 
@@ -29,6 +33,11 @@ export const runLiteralCensus = async (options: LiteralCensusOptions): Promise<L
       repoCount: repos.length, fileCount, totalLiterals, classSum,
       accountingComplete: repos.every((r) => r.accountingComplete),
       templateExpressionCount,
+      structuredTemplateCount,
+      templateProseOrGlueCount,
+      templateAccountingComplete:
+        repos.every((r) => r.templateAccountingComplete) &&
+        structuredTemplateCount + templateProseOrGlueCount === templateExpressionCount,
       classes: toClassSummaries(aggCounts, totalLiterals, options.classFilter),
     },
     repos,

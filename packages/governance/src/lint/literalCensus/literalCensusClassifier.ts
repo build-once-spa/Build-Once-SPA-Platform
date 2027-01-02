@@ -4,6 +4,7 @@ import {
   isUntypedDiscriminantOrKey,
 } from './literalCensusScatterPredicates.ts';
 import {
+  isInfraOrRuntimeLiteral,
   isLanguagePrimitive,
   isProtocolTransport,
   isStructuralOrSsot,
@@ -12,9 +13,17 @@ import {
 import {
   LITERAL_CENSUS_CLASS,
   LITERAL_CENSUS_CLASSES,
+  TEMPLATE_CENSUS_CLASS,
   type LiteralCensusClass,
 } from './literalCensusEnums.ts';
-import type { ClassifiedLiteralRecord, FileLiteralCensusResult } from './types.ts';
+import { classifyTemplateExpression, extractTemplateSkeleton } from './literalCensusTemplateClassifier.ts';
+import { detectPredicateFramedHit } from './literalCensusSignalAnalyzer.ts';
+import type {
+  ClassifiedLiteralRecord,
+  ClassifiedTemplateRecord,
+  FileLiteralCensusResult,
+  PredicateFramedHit,
+} from './types.ts';
 
 /** Creates a zero-initialized mutable count map for all 8 `LITERAL_CENSUS_CLASS` buckets. */
 export const createEmptyClassCounts = (): Record<LiteralCensusClass, number> => ({
@@ -22,6 +31,7 @@ export const createEmptyClassCounts = (): Record<LiteralCensusClass, number> => 
   [LITERAL_CENSUS_CLASS.LANGUAGE_PRIMITIVE]: 0,
   [LITERAL_CENSUS_CLASS.PROTOCOL_TRANSPORT]: 0,
   [LITERAL_CENSUS_CLASS.UI_DOM_INTERACTION]: 0,
+  [LITERAL_CENSUS_CLASS.INFRA_OR_RUNTIME_LITERAL]: 0,
   [LITERAL_CENSUS_CLASS.UNTYPED_DISCRIMINANT_OR_KEY]: 0,
   [LITERAL_CENSUS_CLASS.MAGIC_NUMERIC_CONFIG]: 0,
   [LITERAL_CENSUS_CLASS.DIAGNOSTIC_LOG_MESSAGE]: 0,
@@ -42,6 +52,7 @@ export const classifyLiteralNode = (
   if (isProtocolTransport(ts, node, rawValue)) return LITERAL_CENSUS_CLASS.PROTOCOL_TRANSPORT;
 
   if (isUiDomInteraction(ts, node, rawValue)) return LITERAL_CENSUS_CLASS.UI_DOM_INTERACTION;
+  if (isInfraOrRuntimeLiteral(ts, node, rawValue)) return LITERAL_CENSUS_CLASS.INFRA_OR_RUNTIME_LITERAL;
   if (isUntypedDiscriminantOrKey(ts, node, rawValue)) return LITERAL_CENSUS_CLASS.UNTYPED_DISCRIMINANT_OR_KEY;
   if (ts.isNumericLiteral(node)) return LITERAL_CENSUS_CLASS.MAGIC_NUMERIC_CONFIG;
 
@@ -57,12 +68,39 @@ export const collectFileLiterals = (
 ): FileLiteralCensusResult => {
   const classCounts = createEmptyClassCounts();
   const records: ClassifiedLiteralRecord[] = [];
+  const templateRecords: ClassifiedTemplateRecord[] = [];
+  const predicateFramedHits: PredicateFramedHit[] = [];
+
   let totalLiterals = 0;
   let templateExpressionCount = 0;
+  let structuredTemplateCount = 0;
+  let templateProseOrGlueCount = 0;
 
   const visit = (node: TsModule.Node): void => {
+    if (ts.isCallExpression(node)) {
+      const hit = detectPredicateFramedHit(ts, sf, node, relPath);
+      if (hit) predicateFramedHits.push(hit);
+    }
+
     if (ts.isTemplateExpression(node)) {
       templateExpressionCount += 1;
+      const templateClass = classifyTemplateExpression(node);
+      const { skeleton, headPrefix } = extractTemplateSkeleton(node);
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+
+      if (templateClass === TEMPLATE_CENSUS_CLASS.STRUCTURED_TEMPLATE_CANDIDATE) {
+        structuredTemplateCount += 1;
+      } else {
+        templateProseOrGlueCount += 1;
+      }
+
+      templateRecords.push({
+        templateClass,
+        skeleton,
+        headPrefix,
+        file: relPath,
+        line: line + 1,
+      });
     } else if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isNumericLiteral(node)) {
       const literalClass = classifyLiteralNode(ts, node);
       const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
@@ -83,8 +121,12 @@ export const collectFileLiterals = (
     file: relPath,
     totalLiterals,
     templateExpressionCount,
+    structuredTemplateCount,
+    templateProseOrGlueCount,
     classCounts,
     records,
+    templateRecords,
+    predicateFramedHits,
   };
 };
 
