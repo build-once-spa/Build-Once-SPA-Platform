@@ -38,7 +38,13 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
 
 const parseRepoPayload = (raw: unknown): GitHubRepoPayload => {
   if (!isRecord(raw)) {
-    return { private: false, default_branch: 'main', delete_branch_on_merge: false, homepage: null, description: null };
+    return {
+      private: false,
+      default_branch: 'main',
+      delete_branch_on_merge: false,
+      homepage: null,
+      description: null,
+    };
   }
   return {
     private: Boolean(raw['private']),

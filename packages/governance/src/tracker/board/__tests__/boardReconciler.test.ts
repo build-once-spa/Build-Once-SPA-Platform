@@ -14,7 +14,12 @@ describe('reconcileRepositoryTicketsAndBoards', () => {
       fetchImpl: async (url, init) => {
         restCalls.push(`${init?.method ?? 'GET'} ${url}`);
         if (url.includes('/issues?state=all')) {
-          return new Response(JSON.stringify([{ number: 5, state: 'closed', labels: [], sub_issues_summary: { total: 0 } }]), { status: 200 });
+          return new Response(JSON.stringify([{
+            number: 5,
+            state: 'closed',
+            labels: [],
+            sub_issues_summary: { total: 0 },
+          }]), { status: 200 });
         }
         if (url.endsWith('/labels')) return new Response('{}', { status: 201 });
         if (url.endsWith('/graphql')) return new Response(JSON.stringify({ data: { repository: { issue: { projectItems: { nodes: [] } } } } }), { status: 200 });

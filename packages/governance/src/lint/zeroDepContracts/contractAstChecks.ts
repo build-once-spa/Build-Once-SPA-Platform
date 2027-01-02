@@ -50,12 +50,18 @@ const isPureObjectFreezeCall = (ts: typeof TsModule, node: TsModule.Node): node 
 
 const containsCallOrNew = (ts: typeof TsModule, root: TsModule.Node): boolean => {
   let found = false;
+
   const visit = (node: TsModule.Node): void => {
     if (found) return;
-    if (isPureObjectFreezeCall(ts, node)) { if (node.arguments[0]) visit(node.arguments[0]); return; }
+    if (isPureObjectFreezeCall(ts, node)) {
+      if (node.arguments[0]) visit(node.arguments[0]);
+      return;
+    }
+
     if (ts.isCallExpression(node) || ts.isNewExpression(node)) found = true;
     else ts.forEachChild(node, visit);
   };
+
   visit(root);
   return found;
 };

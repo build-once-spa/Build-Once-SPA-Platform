@@ -34,8 +34,20 @@ describe('linterAdapters', () => {
 
     const roslynAndGosecSarif = {
       runs: [
-        { tool: { driver: { name: 'Microsoft.CodeAnalysis.CSharp' } }, results: [{ ruleId: 'CS8602', level: 'error', message: { text: 'Null ref' } }] },
-        { tool: { driver: { name: 'gosec' } }, results: [{ ruleId: 'G101', level: 'error', message: { text: 'Hardcoded secret' } }] },
+        {
+          tool: { driver: { name: 'Microsoft.CodeAnalysis.CSharp' } }, results: [{
+            ruleId: 'CS8602',
+            level: 'error',
+            message: { text: 'Null ref' },
+          }]
+        },
+        {
+          tool: { driver: { name: 'gosec' } }, results: [{
+            ruleId: 'G101',
+            level: 'error',
+            message: { text: 'Hardcoded secret' },
+          }]
+        },
       ],
     };
     const sarifFindings = parseExternalSarif(roslynAndGosecSarif);
@@ -50,7 +62,12 @@ describe('linterAdapters', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-linter-ingest-'));
     try {
       fs.writeFileSync(path.join(dir, 'ruff.json'), JSON.stringify([
-        { code: 'B006', message: 'Mutable default argument', filename: 'api.py', location: { row: 5, column: 1 } },
+        {
+          code: 'B006',
+          message: 'Mutable default argument',
+          filename: 'api.py',
+          location: { row: 5, column: 1 },
+        },
       ]));
       const findings = loadNativeLinterFindings(dir, [{ linter: 'ruff', filePath: 'ruff.json' }]);
       assert.equal(findings.length, 1);

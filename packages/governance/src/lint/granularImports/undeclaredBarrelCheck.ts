@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import { pickTargetString, readJsonMap, resolveFileCandidate, toObjectMap } from '#lint/encapsulation/specifierHelpers.ts';
+import {
+  pickTargetString,
+  readJsonMap,
+  resolveFileCandidate,
+  toObjectMap,
+} from '#lint/encapsulation/specifierHelpers.ts';
 import { isTestFileName } from '#lint/lintPathUtils.ts';
 import { GRANULAR_CHECK_TAGS, NO_INTERNAL_BARRELS_RULE_ID } from './constants.ts';
 
@@ -25,7 +30,10 @@ const collectDeclaredTargets = (value: unknown, out: Set<string>): void => {
     }
     return;
   }
-  if (Array.isArray(value)) { for (const item of value) collectDeclaredTargets(item, out); return; }
+  if (Array.isArray(value)) {
+    for (const item of value) collectDeclaredTargets(item, out);
+    return;
+  }
   if (typeof value === 'object' && value !== null) { for (const child of Object.values(value)) collectDeclaredTargets(child, out); }
 };
 
@@ -50,7 +58,11 @@ const resolveOwningPackageExports = (
       const expField = map?.get('exports');
       if (expField !== undefined) collectDeclaredTargets(expField, declaredFiles);
 
-      const entry: OwningPackageExports = { pkgDir: cur, declaredFiles, importsMap: toObjectMap(map?.get('imports')) };
+      const entry: OwningPackageExports = {
+        pkgDir: cur,
+        declaredFiles,
+        importsMap: toObjectMap(map?.get('imports')),
+      };
       cache.set(cur, entry);
       return entry;
     }

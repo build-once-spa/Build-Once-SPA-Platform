@@ -47,7 +47,16 @@ test('runs npm scripts, TypeScript, ES modules, and executable files concurrentl
   const dir = setupTempRepo();
   try {
     const res = await dispatchGovernanceCli(
-      ['run-parallel', 'npm:fast-ok', 'typed.ts', 'mod.mjs', './script.sh', '--concurrency', '4', '--compact'],
+      [
+        'run-parallel',
+        'npm:fast-ok',
+        'typed.ts',
+        'mod.mjs',
+        './script.sh',
+        '--concurrency',
+        '4',
+        '--compact',
+      ],
       { cwd: dir },
     );
     assert.equal(res.ok, true);
@@ -74,7 +83,12 @@ test('fails fast with exit code 2 before spawning when targets or flags are inva
     assert.equal(empty.ok, false);
     assert.equal(empty.exitCode, 2);
 
-    const badConcurrency = await dispatchGovernanceCli(['run-parallel', 'typed.ts', '--concurrency', '0'], { cwd: dir });
+    const badConcurrency = await dispatchGovernanceCli([
+      'run-parallel',
+      'typed.ts',
+      '--concurrency',
+      '0',
+    ], { cwd: dir });
     assert.equal(badConcurrency.ok, false);
     assert.equal(badConcurrency.exitCode, 2);
 

@@ -70,7 +70,12 @@ describe('evaluateChangeset', () => {
     const secretReport = evaluateChangeset({
       title: 'invalid title',
       body: 'No sections or ticket.',
-      changedFiles: [{ path: '.env', additions: 1, deletions: 0, patch: `+SECRET=${syntheticKey}` }],
+      changedFiles: [{
+        path: '.env',
+        additions: 1,
+        deletions: 0,
+        patch: `+SECRET=${syntheticKey}`,
+      }],
     });
 
     assert.equal(secretReport.ok, false);

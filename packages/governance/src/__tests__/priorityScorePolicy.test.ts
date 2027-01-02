@@ -22,7 +22,14 @@ describe('computed Priority Score policy and ordering', () => {
 
   it('should resolve policy defaults/merge overrides and order candidates deterministically', () => {
     const merged = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, {
-      ticketSync: { priorityScore: { fieldName: 'Impact', legacyFieldNames: ['Legacy'], decimals: 3, mode: 'warn' } },
+      ticketSync: {
+        priorityScore: {
+          fieldName: 'Impact',
+          legacyFieldNames: ['Legacy'],
+          decimals: 3,
+          mode: 'warn',
+        }
+      },
     });
     const policy = resolvePriorityScorePolicy(merged.ticketSync.priorityScore);
     assert.equal(policy.fieldName, 'Impact');
@@ -32,9 +39,27 @@ describe('computed Priority Score policy and ordering', () => {
     assert.equal(policy.roiFieldName, 'ROI');
 
     const ordered = orderByPriorityScore([
-      { repo: 'acme/b', issueNumber: 2, score: 2, roi: 4, effortDays: 2 },
-      { repo: 'acme/a', issueNumber: 1, score: 2, roi: 6, effortDays: 3 },
-      { repo: 'acme/a', issueNumber: 3, score: 4, roi: 8, effortDays: 2 },
+      {
+        repo: 'acme/b',
+        issueNumber: 2,
+        score: 2,
+        roi: 4,
+        effortDays: 2,
+      },
+      {
+        repo: 'acme/a',
+        issueNumber: 1,
+        score: 2,
+        roi: 6,
+        effortDays: 3,
+      },
+      {
+        repo: 'acme/a',
+        issueNumber: 3,
+        score: 4,
+        roi: 8,
+        effortDays: 2,
+      },
     ]);
     assert.deepEqual(ordered.map((row) => `${row.repo}#${row.issueNumber}`), ['acme/a#3', 'acme/a#1', 'acme/b#2']);
   });

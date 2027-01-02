@@ -6,7 +6,12 @@ import {
   DEFAULT_SIBLING_PATHS_CONFIG,
   DEFAULT_STRICT_HYGIENE_CONFIG,
 } from '#config/defaults/lintDefaults.ts';
-import { mergeFunctionsConfig, mergePlacementConfig, mergeSiblingPaths, mergeStrictHygiene } from '../mergeLintPolicies.ts';
+import {
+  mergeFunctionsConfig,
+  mergePlacementConfig,
+  mergeSiblingPaths,
+  mergeStrictHygiene,
+} from '../mergeLintPolicies.ts';
 
 describe('mergeLintPolicies', () => {
   it('merges siblingPaths and deduplicates siblingRepos and allowedFiles', () => {

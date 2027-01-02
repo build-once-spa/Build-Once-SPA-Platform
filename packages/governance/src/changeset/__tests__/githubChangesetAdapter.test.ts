@@ -25,13 +25,23 @@ describe('createGitHubChangesetAdapter', () => {
           }), { status: 200 });
         }
         return new Response(JSON.stringify([
-          { filename: 'src/a.ts', additions: 4, deletions: 1, patch: '+x' },
+          {
+            filename: 'src/a.ts',
+            additions: 4,
+            deletions: 1,
+            patch: '+x',
+          },
           { filename: '' },
         ]), { status: 200 });
       },
     });
 
-    const cs = await adapter.getChangeset({ provider: 'github-pr', owner: 'acme', repo: 'web', number: 42 });
+    const cs = await adapter.getChangeset({
+      provider: 'github-pr',
+      owner: 'acme',
+      repo: 'web',
+      number: 42,
+    });
     assert.equal(authSeen, 'Bearer tok-acme');
     assert.equal(urlsSeen.length, 2);
     assert.equal(cs.title, 'feat: add check');
@@ -50,7 +60,12 @@ describe('createGitHubChangesetAdapter', () => {
       /cannot handle provider "local-git"/,
     );
     await assert.rejects(
-      () => adapter.getChangeset({ provider: 'github-pr', owner: 'acme', repo: 'web', number: 1 }),
+      () => adapter.getChangeset({
+        provider: 'github-pr',
+        owner: 'acme',
+        repo: 'web',
+        number: 1,
+      }),
       /GitHub API HTTP 403/,
     );
   });

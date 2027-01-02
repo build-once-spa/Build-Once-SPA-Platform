@@ -26,9 +26,9 @@ const parseParityPayload = (raw: unknown): ParityGraphQlPayload => {
 
   const errors = Array.isArray(raw['errors'])
     ? raw['errors'].filter(isRecord).map((e) => ({
-        ...(typeof e['message'] === 'string' ? { message: e['message'] } : {}),
-        ...(typeof e['type'] === 'string' ? { type: e['type'] } : {}),
-      }))
+      ...(typeof e['message'] === 'string' ? { message: e['message'] } : {}),
+      ...(typeof e['type'] === 'string' ? { type: e['type'] } : {}),
+    }))
     : undefined;
 
   return {

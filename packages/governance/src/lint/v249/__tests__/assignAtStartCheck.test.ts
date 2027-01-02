@@ -52,12 +52,49 @@ describe('checkAssignAtStartTemplates (RFC-001-ASSIGN-AT-WORK-START)', () => {
 describe('auditUnstartedAutoAssignedIssues (RFC-001-ASSIGN-AT-WORK-START)', () => {
   it('separates active in-flight issues from unstarted backlog candidates', () => {
     const records: readonly AssignedIssueRecord[] = [
-      { number: 1, title: 'In progress work', assignees: ['alice'], labels: ['delivery:in-progress'], state: 'open' },
-      { number: 2, title: 'Pending prod', assignees: ['alice'], labels: ['delivery:merged-pending-prod'], state: 'open' },
-      { number: 3, title: 'Open PR', assignees: ['bob'], labels: ['enhancement'], hasOpenPr: true, state: 'open' },
-      { number: 4, title: 'Backlog item', assignees: ['alice'], labels: ['priority:P1'], state: 'open' },
-      { number: 5, title: 'Unassigned backlog', assignees: [], labels: ['priority:P2'], state: 'open' },
-      { number: 6, title: 'Closed item', assignees: ['alice'], labels: [], state: 'closed' },
+      {
+        number: 1,
+        title: 'In progress work',
+        assignees: ['alice'],
+        labels: ['delivery:in-progress'],
+        state: 'open',
+      },
+      {
+        number: 2,
+        title: 'Pending prod',
+        assignees: ['alice'],
+        labels: ['delivery:merged-pending-prod'],
+        state: 'open',
+      },
+      {
+        number: 3,
+        title: 'Open PR',
+        assignees: ['bob'],
+        labels: ['enhancement'],
+        hasOpenPr: true,
+        state: 'open',
+      },
+      {
+        number: 4,
+        title: 'Backlog item',
+        assignees: ['alice'],
+        labels: ['priority:P1'],
+        state: 'open',
+      },
+      {
+        number: 5,
+        title: 'Unassigned backlog',
+        assignees: [],
+        labels: ['priority:P2'],
+        state: 'open',
+      },
+      {
+        number: 6,
+        title: 'Closed item',
+        assignees: ['alice'],
+        labels: [],
+        state: 'closed',
+      },
     ];
 
     const report = auditUnstartedAutoAssignedIssues(records);

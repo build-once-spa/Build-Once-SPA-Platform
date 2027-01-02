@@ -104,7 +104,11 @@ describe('domain type modules & static RFC-001 mechanical checks', () => {
 
       const audit = await runRfcLint({
         rootDir: badDir,
-        structure: { ...DEFAULT_STRUCTURE_CONFIG, mode: 'audit', allowedFiles: ['src/api/legacyTypes.ts'] },
+        structure: {
+          ...DEFAULT_STRUCTURE_CONFIG,
+          mode: 'audit',
+          allowedFiles: ['src/api/legacyTypes.ts'],
+        },
       });
       assert.equal(audit.ok, true);
       assert.equal(audit.warnings?.some((w) => w.includes('src/api/legacyTypes.ts')), false);

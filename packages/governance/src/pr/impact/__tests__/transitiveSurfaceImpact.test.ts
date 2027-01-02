@@ -28,8 +28,21 @@ describe('resolveTransitiveSurfaceImpact', () => {
         policy: {
           ...DEFAULT_PR_POLICY.visualEvidence,
           surfaces: [
-            { id: 'web', label: 'Web App', route: '/app', globs: ['apps/web/**'], packages: ['@org/web'], regressionSuites: ['npm run test:web'] },
-            { id: 'admin', label: 'Admin', route: '/admin', globs: ['apps/admin/**'], packages: ['@org/admin'] },
+            {
+              id: 'web',
+              label: 'Web App',
+              route: '/app',
+              globs: ['apps/web/**'],
+              packages: ['@org/web'],
+              regressionSuites: ['npm run test:web'],
+            },
+            {
+              id: 'admin',
+              label: 'Admin',
+              route: '/admin',
+              globs: ['apps/admin/**'],
+              packages: ['@org/admin'],
+            },
           ],
         },
       });
@@ -69,7 +82,12 @@ describe('resolveTransitiveSurfaceImpact', () => {
           visualEvidence: {
             ...DEFAULT_PR_POLICY.visualEvidence,
             mode: 'error',
-            surfaces: [{ id: 'web', label: 'Web App', globs: ['apps/web/**'], packages: ['@org/web'] }],
+            surfaces: [{
+              id: 'web',
+              label: 'Web App',
+              globs: ['apps/web/**'],
+              packages: ['@org/web'],
+            }],
           },
         },
       );

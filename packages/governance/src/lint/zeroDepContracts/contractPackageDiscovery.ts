@@ -67,7 +67,13 @@ export const discoverContractPackages = (
     const matchedByConfig = matchesAnyPattern([name, entry.name, relDir], compiled);
 
     if (matchedByConfig || isAutoDetectedContractPackage(manifest)) {
-      discovered.push({ dir: pkgDir, relDir, name, manifestRelPath: `${relDir}/package.json`, manifest });
+      discovered.push({
+        dir: pkgDir,
+        relDir,
+        name,
+        manifestRelPath: `${relDir}/package.json`,
+        manifest,
+      });
     }
   }
 

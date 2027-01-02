@@ -2,7 +2,12 @@ import { HTTP_DEFAULTS } from '../tracker/httpDefaults.ts';
 import { PROVIDER_DEFAULTS } from '../tracker/providerDefaults.ts';
 import type { TrackerFetchLike } from '../tracker/types/tracker.ts';
 import { parseGitHubFiles, parseGitHubPr } from './githubChangesetParser.ts';
-import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './types.ts';
+import type {
+  ChangesetFileDiff,
+  ChangesetInput,
+  ChangesetProviderAdapter,
+  ChangesetRef,
+} from './types.ts';
 
 /** Configuration options for `createGitHubChangesetAdapter`. */
 export interface GitHubChangesetAdapterOptions {

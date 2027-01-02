@@ -1,3 +1,4 @@
+import { computeCondensationDepth, countReachable } from './topoGraphMetrics.ts';
 import type { TopoGraphMetrics } from './types.ts';
 
 interface TarjanState {
@@ -43,76 +44,19 @@ const strongConnect = (node: string, adj: ReadonlyMap<string, readonly string[]>
 };
 
 const findAllTarjanSccs = (nodes: readonly string[], adj: ReadonlyMap<string, readonly string[]>): string[][] => {
-  const state: TarjanState = { index: 0, indices: new Map(), lowlinks: new Map(), onStack: new Set(), stack: [], sccs: [] };
+  const state: TarjanState = {
+    index: 0,
+    indices: new Map(),
+    lowlinks: new Map(),
+    onStack: new Set(),
+    stack: [],
+    sccs: [],
+  };
 
   for (const node of [...nodes].sort()) {
     if (!state.indices.has(node)) strongConnect(node, adj, state);
   }
   return state.sccs;
-};
-
-const computeCondensationDepth = (sccs: readonly (readonly string[])[], adj: ReadonlyMap<string, readonly string[]>): number => {
-  if (sccs.length === 0) return 0;
-
-  const compOf = new Map<string, number>();
-  for (let i = 0; i < sccs.length; i += 1) {
-    for (const node of sccs[i] ?? []) compOf.set(node, i);
-  }
-
-  const dagEdges = sccs.map(() => new Set<number>());
-  const inDegree = new Array<number>(sccs.length).fill(0);
-
-  for (let i = 0; i < sccs.length; i += 1) {
-    for (const node of sccs[i] ?? []) {
-      for (const dep of adj.get(node) ?? []) {
-        const targetComp = compOf.get(dep);
-        if (targetComp === undefined || targetComp === i) continue;
-
-        const targets = dagEdges[i];
-        if (targets && !targets.has(targetComp)) {
-          targets.add(targetComp);
-          inDegree[targetComp] = (inDegree[targetComp] ?? 0) + 1;
-        }
-      }
-    }
-  }
-
-  const depth = new Array<number>(sccs.length).fill(0);
-  const queue = sccs.map((_, i) => i).filter((i) => (inDegree[i] ?? 0) === 0);
-  let maxDepth = 0;
-
-  while (queue.length > 0) {
-    const u = queue.shift();
-    if (u === undefined) break;
-
-    const uDepth = depth[u] ?? 0;
-    if (uDepth > maxDepth) maxDepth = uDepth;
-
-    for (const v of dagEdges[u] ?? []) {
-      if (uDepth + 1 > (depth[v] ?? 0)) depth[v] = uDepth + 1;
-      const nextIn = (inDegree[v] ?? 1) - 1;
-      inDegree[v] = nextIn;
-      if (nextIn === 0) queue.push(v);
-    }
-  }
-  return maxDepth;
-};
-
-const countReachable = (start: string, adj: ReadonlyMap<string, readonly string[]>): number => {
-  const visited = new Set<string>([start]);
-  const queue = [start];
-
-  while (queue.length > 0) {
-    const cur = queue.shift();
-    if (cur === undefined) break;
-    for (const next of adj.get(cur) ?? []) {
-      if (!visited.has(next)) {
-        visited.add(next);
-        queue.push(next);
-      }
-    }
-  }
-  return visited.size - 1;
 };
 
 /** Computes Tarjan SCC cycles, Kahn condensation depth, average transitive reach, and isolated node counts. */
@@ -139,5 +83,13 @@ export const summarizeGraphMetrics = (
   const totalReach = sortedNodes.reduce((sum, n) => sum + countReachable(n, adj), 0);
   const avgReach = sortedNodes.length === 0 ? 0 : Number((totalReach / sortedNodes.length).toFixed(2));
 
-  return { nodeCount: sortedNodes.length, edgeCount, sccCount: cycles.length, cycles, maxDepth: computeCondensationDepth(sccs, adj), avgReach, isolatedCount };
+  return {
+    nodeCount: sortedNodes.length,
+    edgeCount,
+    sccCount: cycles.length,
+    cycles,
+    maxDepth: computeCondensationDepth(sccs, adj),
+    avgReach,
+    isolatedCount,
+  };
 };

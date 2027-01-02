@@ -11,7 +11,19 @@ describe('buildGovernanceCommandHandlers', () => {
       body: { code: 200, type: 'OK', message: 'ok' },
     }));
 
-    for (const cmd of ['help', '--help', 'lint', 'check-bundles', 'check-deps', 'rfc-score', 'check-changeset', 'impact', 'ticket-delivery', 'context', 'mcp']) {
+    for (const cmd of [
+      'help',
+      '--help',
+      'lint',
+      'check-bundles',
+      'check-deps',
+      'rfc-score',
+      'check-changeset',
+      'impact',
+      'ticket-delivery',
+      'context',
+      'mcp',
+    ]) {
       assert.equal(typeof handlers[cmd], 'function', `Missing handler for ${cmd}`);
     }
 

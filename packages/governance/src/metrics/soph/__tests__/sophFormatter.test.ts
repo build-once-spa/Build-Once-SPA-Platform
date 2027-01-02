@@ -9,7 +9,12 @@ describe('sophFormatter', () => {
       scope: 'format-test',
       firstAuthorMap: { 'src/a,b.ts': 'alice' },
       changes: [
-        { filePath: 'src/a,b.ts', authorId: 'bob', isNewFile: false, sophDelta: 4 },
+        {
+          filePath: 'src/a,b.ts',
+          authorId: 'bob',
+          isNewFile: false,
+          sophDelta: 4,
+        },
       ],
     });
 

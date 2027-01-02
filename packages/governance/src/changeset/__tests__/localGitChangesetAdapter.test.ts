@@ -22,7 +22,11 @@ describe('createLocalGitChangesetAdapter', () => {
       },
     });
 
-    const cs = await adapter.getChangeset({ provider: 'local-git', baseRef: 'main', headRef: 'HEAD' });
+    const cs = await adapter.getChangeset({
+      provider: 'local-git',
+      baseRef: 'main',
+      headRef: 'HEAD',
+    });
     assert.equal(cs.headBranch, 'feat/local');
     assert.equal(cs.baseBranch, 'main');
     assert.equal(cs.author, 'dev');
@@ -54,8 +58,16 @@ describe('createLocalGitChangesetAdapter', () => {
       fs.writeFileSync(path.join(dir, 'base.ts'), 'export const a = 2;\n');
       fs.writeFileSync(path.join(dir, 'untracked.ts'), 'export const u = 1;\n');
 
-      const adapter = createLocalGitChangesetAdapter({ cwd: dir, title: 'feat: wt', body: 'Closes #1' });
-      const cs = await adapter.getChangeset({ provider: 'local-git', baseRef: 'main', headRef: 'HEAD' });
+      const adapter = createLocalGitChangesetAdapter({
+        cwd: dir,
+        title: 'feat: wt',
+        body: 'Closes #1',
+      });
+      const cs = await adapter.getChangeset({
+        provider: 'local-git',
+        baseRef: 'main',
+        headRef: 'HEAD',
+      });
       const paths = (cs.changedFiles ?? []).map((f) => f.path).sort();
       assert.deepEqual(paths, ['base.ts', 'committed.ts', 'staged.ts', 'untracked.ts']);
       const untracked = cs.changedFiles?.find((f) => f.path === 'untracked.ts');
@@ -69,7 +81,12 @@ describe('createLocalGitChangesetAdapter', () => {
   it('rejects non-local-git provider refs', async () => {
     const adapter = createLocalGitChangesetAdapter({ cwd: '/repo', title: 't', body: 'b' });
     await assert.rejects(
-      () => adapter.getChangeset({ provider: 'github-pr', owner: 'a', repo: 'b', number: 1 }),
+      () => adapter.getChangeset({
+        provider: 'github-pr',
+        owner: 'a',
+        repo: 'b',
+        number: 1,
+      }),
       /cannot handle provider "github-pr"/,
     );
   });

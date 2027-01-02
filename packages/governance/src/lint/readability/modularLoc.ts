@@ -42,15 +42,25 @@ const collectJsDocOnlyLines = (
     let token = scanner.scan();
     if (token === ts.SyntaxKind.EndOfFileToken) break;
 
-    if (token === ts.SyntaxKind.TemplateHead) { templateBraceDepths.push(braceDepth); braceDepth += 1; continue; }
-    if (token === ts.SyntaxKind.OpenBraceToken) { braceDepth += 1; continue; }
+    if (token === ts.SyntaxKind.TemplateHead) {
+      templateBraceDepths.push(braceDepth);
+      braceDepth += 1;
+      continue;
+    }
+    if (token === ts.SyntaxKind.OpenBraceToken) {
+      braceDepth += 1;
+      continue;
+    }
 
     if (token === ts.SyntaxKind.CloseBraceToken) {
       braceDepth = Math.max(0, braceDepth - 1);
       if (templateBraceDepths.length > 0 && templateBraceDepths[templateBraceDepths.length - 1] === braceDepth) {
         templateBraceDepths.pop();
         token = scanner.reScanTemplateToken(false);
-        if (token === ts.SyntaxKind.TemplateMiddle) { templateBraceDepths.push(braceDepth); braceDepth += 1; }
+        if (token === ts.SyntaxKind.TemplateMiddle) {
+          templateBraceDepths.push(braceDepth);
+          braceDepth += 1;
+        }
       }
 
       continue;
@@ -132,5 +142,10 @@ export const computeFileLocMetric = (
       ? Math.max(modularLoc, logicalAstLoc)
       : modularLoc;
 
-  return { rawLoc, modularLoc, logicalAstLoc, effectiveLoc };
+  return {
+    rawLoc,
+    modularLoc,
+    logicalAstLoc,
+    effectiveLoc,
+  };
 };

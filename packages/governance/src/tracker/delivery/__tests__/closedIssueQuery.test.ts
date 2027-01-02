@@ -16,8 +16,20 @@ describe('resolveClosingPullRequestsForIssue', () => {
               labels: { nodes: [{ name: 'delivery:in-progress' }] },
               closedByPullRequestsReferences: {
                 nodes: [
-                  { number: 1, url: 'https://github.com/acme/web/pull/1', merged: false, repository: { nameWithOwner: 'acme/web' } },
-                  { number: 2, url: 'https://github.com/acme/other/pull/2', merged: true, mergeCommit: { oid: 'abc' }, title: 'Fix', repository: { nameWithOwner: 'acme/other' } },
+                  {
+                    number: 1,
+                    url: 'https://github.com/acme/web/pull/1',
+                    merged: false,
+                    repository: { nameWithOwner: 'acme/web' },
+                  },
+                  {
+                    number: 2,
+                    url: 'https://github.com/acme/other/pull/2',
+                    merged: true,
+                    mergeCommit: { oid: 'abc' },
+                    title: 'Fix',
+                    repository: { nameWithOwner: 'acme/other' },
+                  },
                 ],
               },
             },

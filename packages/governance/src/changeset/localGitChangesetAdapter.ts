@@ -2,7 +2,12 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { VCS_DEFAULTS } from '../vcs/vcsDefaults.ts';
-import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './types.ts';
+import type {
+  ChangesetFileDiff,
+  ChangesetInput,
+  ChangesetProviderAdapter,
+  ChangesetRef,
+} from './types.ts';
 
 /** Injectable git runner signature for `createLocalGitChangesetAdapter`. */
 export type GitRunner = (args: readonly string[], cwd: string) => string;
@@ -32,7 +37,11 @@ export const resolveDefaultLocalBaseRef = (
     return { isGitRepo: false, baseRef: null, currentBranch: null };
   }
   let currentBranch: string | null = null;
-  try { currentBranch = runGit(['rev-parse', '--abbrev-ref', VCS_DEFAULTS.headRef], cwd).trim(); } catch { currentBranch = null; }
+  try {
+    currentBranch = runGit(['rev-parse', '--abbrev-ref', VCS_DEFAULTS.headRef], cwd).trim();
+  } catch {
+    currentBranch = null;
+  }
 
   for (const candidate of [VCS_DEFAULTS.baseRef, 'main'] as const) {
     try {
@@ -61,7 +70,12 @@ const buildUntrackedFileDiff = (cwd: string, filePath: string): ChangesetFileDif
     if (buf.subarray(0, 8192).includes(0)) return { path: filePath, additions: 0, deletions: 0 };
     const text = buf.toString('utf8');
     const lines = text.length === 0 ? [] : text.replace(/\n$/, '').split('\n');
-    return { path: filePath, additions: lines.length, deletions: 0, patch: `@@ -0,0 +1,${lines.length} @@\n${lines.map((l) => `+${l}`).join('\n')}` };
+    return {
+      path: filePath,
+      additions: lines.length,
+      deletions: 0,
+      patch: `@@ -0,0 +1,${lines.length} @@\n${lines.map((l) => `+${l}`).join('\n')}`,
+    };
   } catch { return { path: filePath, additions: 0, deletions: 0 }; }
 };
 
@@ -111,7 +125,12 @@ export const createLocalGitChangesetAdapter = (
         const additions = addRaw === '-' ? 0 : Number(addRaw) || 0;
         const deletions = delRaw === '-' ? 0 : Number(delRaw) || 0;
         const patch = patches.get(filePath);
-        changedFiles.push({ path: filePath, additions, deletions, ...(patch === undefined ? {} : { patch }) });
+        changedFiles.push({
+          path: filePath,
+          additions,
+          deletions,
+          ...(patch === undefined ? {} : { patch }),
+        });
       }
 
       if (headRef === VCS_DEFAULTS.headRef) {

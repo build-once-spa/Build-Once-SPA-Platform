@@ -88,5 +88,11 @@ export const collectPackageMetadataCompleteness = (
   const totalChecks = manifestsScanned * CHECKS_PER_MANIFEST;
   const completenessRatio = totalChecks === 0 ? 0 : Number((passedChecks / totalChecks).toFixed(4));
 
-  return { manifestsScanned, passedChecks, totalChecks, completenessRatio, fieldHits: hits };
+  return {
+    manifestsScanned,
+    passedChecks,
+    totalChecks,
+    completenessRatio,
+    fieldHits: hits,
+  };
 };

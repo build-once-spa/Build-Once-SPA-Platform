@@ -31,7 +31,12 @@ export const auditRepoHygiene = async (
   }
 
   const findingCount = results.reduce((sum, item) => sum + item.findings.length, 0);
-  return { ok: findingCount === 0, reposChecked: results.length, findingCount, results };
+  return {
+    ok: findingCount === 0,
+    reposChecked: results.length,
+    findingCount,
+    results,
+  };
 };
 
 /** Formats a `RepoHygieneAuditReport` as a concise Markdown summary table. */

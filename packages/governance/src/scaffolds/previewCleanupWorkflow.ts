@@ -11,19 +11,19 @@ export const renderPreviewCleanupWorkflow = (cfg: RepoPreviewCleanupScaffoldConf
 
   const withLines = isFirebase
     ? [
-        `      gcp-project-id: ${cfg.gcpProjectId ?? 'your-gcp-project-id'}`,
-        `      firebase-site-id: ${cfg.firebaseSiteId ?? 'your-firebase-site-id'}`,
-        `      dist-dir: ${cfg.distDir ?? 'dist'}`,
-        `      build-command: ${cfg.buildCommand ?? 'npm run build:ci'}`,
-        `      channel-id: \${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}`,
-        `      deploy-cli: ${cfg.deployCli ?? DEFAULT_SCAFFOLD_CLI.deployCliLegacy}`,
-        `      gov-cli: ${cfg.govCli ?? DEFAULT_SCAFFOLD_CLI.govCliLegacy}`,
-      ]
+      `      gcp-project-id: ${cfg.gcpProjectId ?? 'your-gcp-project-id'}`,
+      `      firebase-site-id: ${cfg.firebaseSiteId ?? 'your-firebase-site-id'}`,
+      `      dist-dir: ${cfg.distDir ?? 'dist'}`,
+      `      build-command: ${cfg.buildCommand ?? 'npm run build:ci'}`,
+      `      channel-id: \${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}`,
+      `      deploy-cli: ${cfg.deployCli ?? DEFAULT_SCAFFOLD_CLI.deployCliLegacy}`,
+      `      gov-cli: ${cfg.govCli ?? DEFAULT_SCAFFOLD_CLI.govCliLegacy}`,
+    ]
     : [
-        `      build_command: ${cfg.buildCommand ?? 'npm run build:ci'}`,
-        `      dist_dir: ${cfg.distDir ?? 'dist'}`,
-        `      cli_bin: ${cfg.deployCli ?? DEFAULT_SCAFFOLD_CLI.deployCliLegacy}`,
-      ];
+      `      build_command: ${cfg.buildCommand ?? 'npm run build:ci'}`,
+      `      dist_dir: ${cfg.distDir ?? 'dist'}`,
+      `      cli_bin: ${cfg.deployCli ?? DEFAULT_SCAFFOLD_CLI.deployCliLegacy}`,
+    ];
 
   return [
     HEADER,

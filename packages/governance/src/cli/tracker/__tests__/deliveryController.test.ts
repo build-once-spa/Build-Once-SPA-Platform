@@ -15,7 +15,12 @@ describe('deliveryController', () => {
 
     const badResolve = await handleTicketDelivery({
       command: 'ticket-delivery',
-      flags: { event: 'pr-opened', repo: 'acme/web', issues: '1', 'resolve-closing-prs': true },
+      flags: {
+        event: 'pr-opened',
+        repo: 'acme/web',
+        issues: '1',
+        'resolve-closing-prs': true,
+      },
       cwd: '.',
       services: createGovernanceServices(),
     });
@@ -23,7 +28,12 @@ describe('deliveryController', () => {
 
     const okRes = await handleTicketDelivery({
       command: 'ticket-delivery',
-      flags: { event: 'pr-merged', repo: 'acme/web', issues: '7', 'dry-run': true },
+      flags: {
+        event: 'pr-merged',
+        repo: 'acme/web',
+        issues: '7',
+        'dry-run': true,
+      },
       cwd: '.',
       services: createGovernanceServices({
         applyDeliveryTransitionToGithub: async () => ({
@@ -41,13 +51,25 @@ describe('deliveryController', () => {
     let capturedDeliveryMode: string | undefined;
     const mergeTerminalRes = await handleTicketDelivery({
       command: 'ticket-delivery',
-      flags: { event: 'pr-merged', repo: 'acme/docs', issues: '12', 'auto-verify-on-merge': true, 'delivery-mode': 'merge-terminal' },
+      flags: {
+        event: 'pr-merged',
+        repo: 'acme/docs',
+        issues: '12',
+        'auto-verify-on-merge': true,
+        'delivery-mode': 'merge-terminal',
+      },
       cwd: '.',
       services: createGovernanceServices({
         applyDeliveryTransitionToGithub: async (opts) => {
           capturedAutoVerify = Boolean(opts.autoVerifyOnMerge);
           capturedDeliveryMode = opts.deliveryMode;
-          return { ok: true, event: 'pr-merged', repo: 'acme/docs', dryRun: false, results: [] };
+          return {
+            ok: true,
+            event: 'pr-merged',
+            repo: 'acme/docs',
+            dryRun: false,
+            results: [],
+          };
         },
       }),
     });

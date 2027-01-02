@@ -26,10 +26,19 @@ describe('resolveContextRule', () => {
 
       const settings = {
         ...DEFAULT_AI_CONTEXT_CONFIG,
-        rules: { scope: 'global' as const, registryPath: 'rules/registry.json', digest: { enabled: true, verbatimIds: [] } },
+        rules: {
+          scope: 'global' as const,
+          registryPath: 'rules/registry.json',
+          digest: { enabled: true, verbatimIds: [] },
+        },
       };
 
-      const regRes = await resolveContextRule({ rootDir: dir, settings, rfcScoreRef: 'v2.48', requestedId: 'OLD-ANY' });
+      const regRes = await resolveContextRule({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v2.48',
+        requestedId: 'OLD-ANY',
+      });
       assert.equal(regRes.ok, true);
       assert.equal(regRes.data?.canonicalId, 'CORE-NO-ANY');
       assert.match(regRes.data?.text ?? '', /Never use any/);
@@ -40,12 +49,21 @@ describe('resolveContextRule', () => {
         rfcScoreRef: 'v2.48',
         requestedId: 'RFC-001-TS-NO-ANY',
         compact: true,
-        loadManifest: async () => ({ manifest: FALLBACK_RFC_MANIFEST, source: 'mock', sourceMode: 'local' }),
+        loadManifest: async () => ({
+          manifest: FALLBACK_RFC_MANIFEST,
+          source: 'mock',
+          sourceMode: 'local',
+        }),
       });
       assert.equal(rfcRes.ok, true);
       assert.match(rfcRes.rawText ?? '', /RESOLVED RFC-001-TS-NO-ANY/);
 
-      const missing = await resolveContextRule({ rootDir: dir, settings, rfcScoreRef: 'v2.48', requestedId: 'MISSING' });
+      const missing = await resolveContextRule({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v2.48',
+        requestedId: 'MISSING',
+      });
       assert.equal(missing.ok, false);
       assert.equal(missing.statusCode, 404);
 
@@ -72,7 +90,11 @@ describe('resolveContextRule', () => {
         rfcScoreRef: 'v2.48',
         requestedId: 'RFC-001-TS-NO-ANY',
         examples: true,
-        loadManifest: async () => ({ manifest: manifestWithEx, source: path.join(dir, 'rules/rfc-manifest.json'), sourceMode: 'local' }),
+        loadManifest: async () => ({
+          manifest: manifestWithEx,
+          source: path.join(dir, 'rules/rfc-manifest.json'),
+          sourceMode: 'local',
+        }),
       });
       assert.equal(rfcWithEx.ok, true);
       assert.equal(rfcWithEx.data?.examples?.ok, true);
@@ -84,7 +106,11 @@ describe('resolveContextRule', () => {
         rfcScoreRef: 'v2.48',
         requestedId: 'RFC-001-NO-EMPTY-CATCH',
         examples: true,
-        loadManifest: async () => ({ manifest: manifestWithEx, source: path.join(dir, 'rules/rfc-manifest.json'), sourceMode: 'local' }),
+        loadManifest: async () => ({
+          manifest: manifestWithEx,
+          source: path.join(dir, 'rules/rfc-manifest.json'),
+          sourceMode: 'local',
+        }),
       });
       assert.equal(noExRef.ok, true);
       assert.equal(noExRef.data?.examples?.ok, false);
@@ -97,7 +123,11 @@ describe('resolveContextRule', () => {
         settings,
         rfcScoreRef: 'v2.48',
         requestedId: 'RFC-001-TS-NO-ANY',
-        loadManifest: async () => ({ manifest: manifestWithEx, source: 'mock', sourceMode: 'local' }),
+        loadManifest: async () => ({
+          manifest: manifestWithEx,
+          source: 'mock',
+          sourceMode: 'local',
+        }),
       });
       assert.equal(manifestNoFlags.data?.examplesRef, 'examples/rfc-001.md#rfc-001-ts-no-any');
       assert.match(manifestNoFlags.rawText ?? '', /Fix: .*\nExamples: examples\/rfc-001\.md#rfc-001-ts-no-any/);
@@ -108,7 +138,11 @@ describe('resolveContextRule', () => {
         rfcScoreRef: 'v2.48',
         requestedId: 'RFC-001-TS-NO-ANY',
         compact: true,
-        loadManifest: async () => ({ manifest: manifestWithEx, source: 'mock', sourceMode: 'local' }),
+        loadManifest: async () => ({
+          manifest: manifestWithEx,
+          source: 'mock',
+          sourceMode: 'local',
+        }),
       });
       assert.equal(manifestCompact.data?.examplesRef, 'examples/rfc-001.md#rfc-001-ts-no-any');
       assert.match(manifestCompact.rawText ?? '', /\nExamples: examples\/rfc-001\.md#rfc-001-ts-no-any$/);

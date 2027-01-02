@@ -35,10 +35,19 @@ function coverageSettings(overrides: Partial<ContextCoverageSettings> = {}): Con
   return {
     sourceDirs: ['docs'],
     sourceExtensions: ['.md'],
-    archives: [{ name: 'archive', file: 'archive/a.md', coreFile: '.ai/core.md', catalogFile: '.ai/modules/catalog.md' }],
+    archives: [{
+      name: 'archive',
+      file: 'archive/a.md',
+      coreFile: '.ai/core.md',
+      catalogFile: '.ai/modules/catalog.md',
+    }],
     equivalencePath: 'provenance/equiv.json',
     tasks: { file: 'runbooks/TASKS.md', headingsFile: 'provenance/headings.txt' },
-    provenance: { file: 'provenance/prompt-corrections.md', externalPrefixes: ['external/'], externalRoot: '.' },
+    provenance: {
+      file: 'provenance/prompt-corrections.md',
+      externalPrefixes: ['external/'],
+      externalRoot: '.',
+    },
     ...overrides,
   };
 }
@@ -48,7 +57,12 @@ describe('context archive coverage engine', () => {
     const dir = coverageRepo();
     try {
       const report = evaluateContextCoverage(dir, coverageSettings());
-      assert.deepEqual(report, { ok: true, checked: 5, missing: 0, problems: [] });
+      assert.deepEqual(report, {
+        ok: true,
+        checked: 5,
+        missing: 0,
+        problems: [],
+      });
       assert.equal(formatContextCoverageReport(report), 'coverage: 5 items checked, missing=0');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -64,7 +78,11 @@ describe('context archive coverage engine', () => {
       const report = evaluateContextCoverage(
         dir,
         coverageSettings({
-          archives: [{ name: 'uncovered', file: 'archive/uncovered.md', coreFile: '.ai/core.md' }, { name: 'absent', file: 'archive/absent.md' }],
+          archives: [{
+            name: 'uncovered',
+            file: 'archive/uncovered.md',
+            coreFile: '.ai/core.md',
+          }, { name: 'absent', file: 'archive/absent.md' }],
           equivalencePath: 'provenance/missing.json',
         }),
       );
@@ -110,7 +128,11 @@ describe('context archive coverage engine', () => {
         },
       },
     });
-    assert.deepEqual(custom.aiContext.coverage?.provenance, { file: 'prov.md', externalPrefixes: ['ext/'], externalRoot: '..' });
+    assert.deepEqual(custom.aiContext.coverage?.provenance, {
+      file: 'prov.md',
+      externalPrefixes: ['ext/'],
+      externalRoot: '..',
+    });
     const replaced = mergeGovernanceConfig(custom, {
       aiContext: { coverage: { sourceDirs: ['only'], archives: [] } },
     });

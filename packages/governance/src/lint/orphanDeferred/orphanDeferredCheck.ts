@@ -65,7 +65,11 @@ export const checkOrphanDeferredModules = (
   skipDirs: ReadonlySet<string>,
   precollectedFiles?: readonly string[],
 ): OrphanDeferredCheckResult => {
-  if (config.mode === ORPHAN_DEFERRED_MODE.OFF) return { warnings: [], violations: [], filesChecked: 0 };
+  if (config.mode === ORPHAN_DEFERRED_MODE.OFF) return {
+    warnings: [],
+    violations: [],
+    filesChecked: 0,
+  };
 
   const allFiles = precollectedFiles ?? collectTsFiles(rootDir, skipDirs);
   const allowedSet = new Set(config.allowedFiles.map((f) => f.replace(/\\/g, '/')));

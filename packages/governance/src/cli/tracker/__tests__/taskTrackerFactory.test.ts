@@ -7,7 +7,12 @@ import { createTaskTrackerFromCli } from '../taskTrackerFactory.ts';
 describe('createTaskTrackerFromCli', () => {
   it('requires Jira URL when provider is jira and constructs GitHub/Jira adapters cleanly', () => {
     const missingJira = createTaskTrackerFromCli(
-      { command: 'ticket-delivery', flags: {}, cwd: '.', services: createGovernanceServices({ resolveEnv: () => undefined }) },
+      {
+        command: 'ticket-delivery',
+        flags: {},
+        cwd: '.',
+        services: createGovernanceServices({ resolveEnv: () => undefined }),
+      },
       DEFAULT_GOVERNANCE_CONFIG.ticketSync,
       'jira',
     );
@@ -26,7 +31,12 @@ describe('createTaskTrackerFromCli', () => {
     assert.equal(jiraOk.adapter?.provider, 'jira');
 
     const ghOk = createTaskTrackerFromCli(
-      { command: 'ticket-delivery', flags: { token: 'gh-tok' }, cwd: '.', services: createGovernanceServices() },
+      {
+        command: 'ticket-delivery',
+        flags: { token: 'gh-tok' },
+        cwd: '.',
+        services: createGovernanceServices(),
+      },
       DEFAULT_GOVERNANCE_CONFIG.ticketSync,
       'github',
     );

@@ -57,7 +57,15 @@ export const buildRfcRuleMigrationMap = (manifest: RfcManifest): readonly RfcRul
 };
 
 const changedFields = (from: RfcRuleSpec, to: RfcRuleSpec): readonly RfcRuleFieldChange[] => {
-  const fields: (keyof RfcRuleSpec)[] = ['rfc', 'section', 'title', 'tier', 'weight', 'engine', 'lifecycle'];
+  const fields: (keyof RfcRuleSpec)[] = [
+    'rfc',
+    'section',
+    'title',
+    'tier',
+    'weight',
+    'engine',
+    'lifecycle',
+  ];
   return fields
     .filter((field) => JSON.stringify(from[field]) !== JSON.stringify(to[field]))
     .map((field) => ({ field, from: from[field], to: to[field] }));

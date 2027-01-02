@@ -52,19 +52,39 @@ describe('@build-once-spa/governance — --compact mode, stdio MCP server & unif
     assert.equal(notif, null);
 
     const denied = await handleGovMcpMessage(
-      { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'ticket_delivery', arguments: { event: 'pr-opened', repo: 'o/r' } } },
+      {
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: { name: 'ticket_delivery', arguments: { event: 'pr-opened', repo: 'o/r' } },
+      },
       { taskClass: 'read-only-audit', cwd: process.cwd(), dispatch },
     );
     assert.equal(denied?.error?.code, -32003);
 
     const ksBlocked = await handleGovMcpMessage(
-      { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ticket_delivery', arguments: { event: 'pr-opened', repo: 'o/r' } } },
-      { taskClass: 'release-or-incident', cwd: process.cwd(), dispatch, resolveEnv: (k) => (k === 'AGENTIC_KILL_SWITCH' ? '1' : undefined) },
+      {
+        jsonrpc: '2.0',
+        id: 3,
+        method: 'tools/call',
+        params: { name: 'ticket_delivery', arguments: { event: 'pr-opened', repo: 'o/r' } },
+      },
+      {
+        taskClass: 'release-or-incident',
+        cwd: process.cwd(),
+        dispatch,
+        resolveEnv: (k) => (k === 'AGENTIC_KILL_SWITCH' ? '1' : undefined),
+      },
     );
     assert.equal(ksBlocked?.error?.code, -32009);
 
     const allowed = await handleGovMcpMessage(
-      { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'rfc_score', arguments: { allFiles: true } } },
+      {
+        jsonrpc: '2.0',
+        id: 4,
+        method: 'tools/call',
+        params: { name: 'rfc_score', arguments: { allFiles: true } },
+      },
       { taskClass: 'code-and-unit-test', cwd: process.cwd(), dispatch },
     );
     assert.equal(allowed?.error, undefined);
@@ -72,7 +92,13 @@ describe('@build-once-spa/governance — --compact mode, stdio MCP server & unif
   });
 
   it('describes MCP schema via CLI --describe --compact and enforces AGENTIC_KILL_SWITCH=1 across mutating CLI commands', async () => {
-    const desc = await dispatchGovernanceCli(['mcp', '--task-class', 'code-and-unit-test', '--describe', '--compact']);
+    const desc = await dispatchGovernanceCli([
+      'mcp',
+      '--task-class',
+      'code-and-unit-test',
+      '--describe',
+      '--compact',
+    ]);
     assert.equal(desc.ok, true);
     assert.ok(desc.rawText?.includes('MCP build-once-gov taskClass=code-and-unit-test'));
     assert.ok(desc.rawText?.includes('<=600=true'));
@@ -80,7 +106,15 @@ describe('@build-once-spa/governance — --compact mode, stdio MCP server & unif
     const ksEnv = (k: string) => (k === 'AGENTIC_KILL_SWITCH' ? '1' : undefined);
 
     const deliv = await dispatchGovernanceCli(
-      ['ticket-delivery', '--event', 'pr-opened', '--repo', 'o/r', '--issues', '1'],
+      [
+        'ticket-delivery',
+        '--event',
+        'pr-opened',
+        '--repo',
+        'o/r',
+        '--issues',
+        '1',
+      ],
       { serviceOverrides: { resolveEnv: ksEnv } },
     );
     assert.equal(deliv.ok, false);
@@ -120,7 +154,16 @@ describe('@build-once-spa/governance — --compact mode, stdio MCP server & unif
         path.join(dir, 'build-once-spa.config.json'),
         JSON.stringify({ changesetPolicy: { conventionalTitle: { mode: 'error' } } }),
       );
-      const csFail = await dispatchGovernanceCli(['check-changeset', '--root', dir, '--title', 'bad title', '--body', '', '--compact']);
+      const csFail = await dispatchGovernanceCli([
+        'check-changeset',
+        '--root',
+        dir,
+        '--title',
+        'bad title',
+        '--body',
+        '',
+        '--compact',
+      ]);
       assert.equal(csFail.ok, false);
       assert.ok(csFail.rawText?.startsWith('FAIL check-changeset:'));
     } finally {
@@ -138,7 +181,17 @@ describe('@build-once-spa/governance — --compact mode, stdio MCP server & unif
       );
       const failRun = spawnSync(
         process.execPath,
-        [cliPath, 'check-changeset', '--root', dir, '--title', 'bad title', '--body', '', '--compact'],
+        [
+          cliPath,
+          'check-changeset',
+          '--root',
+          dir,
+          '--title',
+          'bad title',
+          '--body',
+          '',
+          '--compact',
+        ],
         { encoding: 'utf8' },
       );
 
@@ -150,7 +203,14 @@ describe('@build-once-spa/governance — --compact mode, stdio MCP server & unif
 
     const passRun = spawnSync(
       process.execPath,
-      [cliPath, 'mcp', '--task-class', 'read-only-audit', '--describe', '--compact'],
+      [
+        cliPath,
+        'mcp',
+        '--task-class',
+        'read-only-audit',
+        '--describe',
+        '--compact',
+      ],
       { encoding: 'utf8' },
     );
 

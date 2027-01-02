@@ -32,7 +32,12 @@ describe('auditTicketDriftFormat', () => {
     const repeated = buildRepeatedExemptionAnomaly('a/b', exemptions, DEFAULT_TICKET_SYNC_POLICY.driftAudit);
     assert.equal(repeated?.kind, 'REPEATED_TICKET_EXEMPTION');
 
-    const md = formatDriftAuditMarkdown({ ok: false, reposAudited: ['a/b'], lookbackDays: 7, anomalies: [anomaly] });
+    const md = formatDriftAuditMarkdown({
+      ok: false,
+      reposAudited: ['a/b'],
+      lookbackDays: 7,
+      anomalies: [anomaly],
+    });
     assert.match(md, /UNJUSTIFIED_TICKET_EXEMPTION/);
   });
 });

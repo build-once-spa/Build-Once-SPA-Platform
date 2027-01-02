@@ -25,7 +25,11 @@ describe('packageMetadataCheck', () => {
         sideEffects: false,
         exports: { '.': { import: './dist/index.js' }, './package.json': './package.json' },
         keywords: ['core'],
-        repository: { type: 'git', url: 'https://github.com/org/repo.git', directory: 'packages/core' },
+        repository: {
+          type: 'git',
+          url: 'https://github.com/org/repo.git',
+          directory: 'packages/core',
+        },
         homepage: 'https://github.com/org/repo#readme',
         bugs: { url: 'https://github.com/org/repo/issues' },
       }));

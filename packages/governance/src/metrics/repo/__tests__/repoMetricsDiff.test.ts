@@ -15,7 +15,12 @@ const makeSnap = (repoName: string, rawBytes: number, arrowPct: number, cmdMs: n
     workspaceCycleCount: 0,
     moduleCycleCount: 0,
     internalBarrelCount: 0,
-    placement: { total: 0, lifecycle: 0, islands: 0, gravity: 0 },
+    placement: {
+      total: 0,
+      lifecycle: 0,
+      islands: 0,
+      gravity: 0,
+    },
   },
   encapsulation: {
     filesScanned: 10,
@@ -40,9 +45,23 @@ const makeSnap = (repoName: string, rawBytes: number, arrowPct: number, cmdMs: n
     passedChecks: 6,
     totalChecks: 8,
     completenessRatio: 0.75,
-    fieldHits: { typeModule: 1, sideEffects: 1, packageJsonExport: 0, engines: 1, packageManager: 0, repository: 1, homepage: 1, bugs: 1 },
+    fieldHits: {
+      typeModule: 1,
+      sideEffects: 1,
+      packageJsonExport: 0,
+      engines: 1,
+      packageManager: 0,
+      repository: 1,
+      homepage: 1,
+      bugs: 1,
+    },
   },
-  commands: [{ command: 'npm test', ok: true, exitCode: 0, durationMs: cmdMs }],
+  commands: [{
+    command: 'npm test',
+    ok: true,
+    exitCode: 0,
+    durationMs: cmdMs,
+  }],
 });
 
 describe('repoMetricsDiff', () => {

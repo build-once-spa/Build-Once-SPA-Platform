@@ -11,7 +11,12 @@ describe('repoPackageMetaMetrics', () => {
     try {
       fs.mkdirSync(path.join(dir, 'packages', 'full'), { recursive: true });
       fs.mkdirSync(path.join(dir, 'packages', 'minimal'), { recursive: true });
-      fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'root', private: true, type: 'module', engines: { node: '>=22' } }));
+      fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({
+        name: 'root',
+        private: true,
+        type: 'module',
+        engines: { node: '>=22' },
+      }));
       fs.writeFileSync(path.join(dir, 'packages', 'full', 'package.json'), JSON.stringify({
         name: '@acme/full',
         type: 'module',

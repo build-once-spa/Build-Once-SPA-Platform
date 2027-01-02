@@ -13,13 +13,23 @@ describe('sophAggregator', () => {
     const buckets = new Map<string, MutableAuthorBucket>();
     const files = [
       evaluateSophChange(
-        { filePath: 'src/b.ts', authorId: 'zoe', isNewFile: true, sophDelta: 1 },
+        {
+          filePath: 'src/b.ts',
+          authorId: 'zoe',
+          isNewFile: true,
+          sophDelta: 1,
+        },
         {},
         DEFAULT_SOPH_ATTRIBUTION_CONFIG,
         buckets,
       ),
       evaluateSophChange(
-        { filePath: 'src/a.ts', authorId: 'amy', isNewFile: false, sophDelta: 2 },
+        {
+          filePath: 'src/a.ts',
+          authorId: 'amy',
+          isNewFile: false,
+          sophDelta: 2,
+        },
         { 'src/a.ts': 'amy' },
         DEFAULT_SOPH_ATTRIBUTION_CONFIG,
         buckets,

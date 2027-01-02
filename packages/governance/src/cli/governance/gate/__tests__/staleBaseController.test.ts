@@ -27,7 +27,15 @@ describe('check-stale-base CLI controller', () => {
     execFileSync('git', ['add', '.'], { cwd: repoDir });
     execFileSync('git', ['commit', '-m', 'init'], { cwd: repoDir });
 
-    const res = await dispatchGovernanceCli(['check-stale-base', '--root', repoDir, '--base', 'main', '--head', 'HEAD']);
+    const res = await dispatchGovernanceCli([
+      'check-stale-base',
+      '--root',
+      repoDir,
+      '--base',
+      'main',
+      '--head',
+      'HEAD',
+    ]);
     assert.equal(res.statusCode, 200);
   });
 });

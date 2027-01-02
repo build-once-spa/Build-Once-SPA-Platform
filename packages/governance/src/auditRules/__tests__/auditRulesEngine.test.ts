@@ -60,8 +60,19 @@ describe('runAuditRules', () => {
   it('passes when all thresholds, examplesRef completeness, and overlap checks are satisfied', async () => {
     const dir = makeTempDir();
     writeManifest(dir, [
-      makeRule({ id: 'RFC-001-ALPHA', title: 'Forbid implicit globals', why: 'Avoid hidden state.', engine: 'ast' }),
-      makeRule({ id: 'RFC-004-BETA', rfc: 'RFC-004', title: 'Require ticket link', why: 'Traceability matters.', engine: 'semantic' }),
+      makeRule({
+        id: 'RFC-001-ALPHA',
+        title: 'Forbid implicit globals',
+        why: 'Avoid hidden state.',
+        engine: 'ast',
+      }),
+      makeRule({
+        id: 'RFC-004-BETA',
+        rfc: 'RFC-004',
+        title: 'Require ticket link',
+        why: 'Traceability matters.',
+        engine: 'semantic',
+      }),
     ]);
 
     const report = await runAuditRules({ rootDir: dir });
@@ -116,7 +127,11 @@ describe('runAuditRules', () => {
     const dir = makeTempDir();
     writeManifest(
       dir,
-      [makeRule({ id: 'RFC-001-ALPHA', title: 'Forbid implicit globals', why: 'Avoid hidden state.' })],
+      [makeRule({
+        id: 'RFC-001-ALPHA',
+        title: 'Forbid implicit globals',
+        why: 'Avoid hidden state.',
+      })],
       { version: 'v2.91', lastAuditedVersion: 'v2.75' },
     );
 

@@ -73,7 +73,11 @@ function createFakeApi(): FakeApi {
           item.optionId = body.variables['optionId']!;
           statusMutations.push(`${item.id}->${optionName(item.optionId)}`);
         }
-        return { ok: true, status: 200, async text() { return JSON.stringify({ data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: item?.id ?? 'x' } } } }); } };
+        return {
+          ok: true,
+          status: 200,
+          async text() { return JSON.stringify({ data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: item?.id ?? 'x' } } } }); },
+        };
       }
       return {
         ok: true, status: 200,
@@ -119,7 +123,11 @@ function createFakeApi(): FakeApi {
     }
     const issueMatch = /\/issues\/(\d+)(?:\/labels)?$/.exec(url);
     const issue = issueMatch ? issues.get(Number(issueMatch[1])) : undefined;
-    if (url.endsWith('/repos/acme/demo/labels') && method === 'POST') return { ok: true, status: 201, async text() { return '{}'; } };
+    if (url.endsWith('/repos/acme/demo/labels') && method === 'POST') return {
+      ok: true,
+      status: 201,
+      async text() { return '{}'; },
+    };
     if (issue && url.includes('/issues/') && url.endsWith('/labels') && method === 'POST') {
       issue.labels.push(...(body.labels ?? []));
       return { ok: true, status: 200, async text() { return '{}'; } };
@@ -131,7 +139,14 @@ function createFakeApi(): FakeApi {
     return { ok: true, status: 200, async text() { return '{}'; } };
   };
 
-  return { issues, items, restCalls, statusMutations, comments, fetchImpl };
+  return {
+    issues,
+    items,
+    restCalls,
+    statusMutations,
+    comments,
+    fetchImpl,
+  };
 }
 
 describe('cross-repo closed ticket delivery parity regression (#183/#186 shape)', () => {
@@ -152,16 +167,30 @@ describe('cross-repo closed ticket delivery parity regression (#183/#186 shape)'
   it('should keep a closed cross-repo ticket closed, replace stale delivery label, and sync board status in apply mode', async () => {
     const api = createFakeApi();
     const policy = resolveBoardSyncPolicy({ projectIds: ['PVT_test'] });
-    const closedIssue: FakeIssue = { number: 7, state: 'closed', labels: ['delivery:in-progress'], closedByMergedPr: true };
+    const closedIssue: FakeIssue = {
+      number: 7,
+      state: 'closed',
+      labels: ['delivery:in-progress'],
+      closedByMergedPr: true,
+    };
     api.issues.set(7, closedIssue);
     api.items.push({ id: 'I7', issue: closedIssue, optionId: 'opt-ip' });
 
-    const dry = await reconcileDeliveryParity({ projectIds: ['PVT_test'], policy, dryRun: true, fetchImpl: api.fetchImpl });
+    const dry = await reconcileDeliveryParity({
+      projectIds: ['PVT_test'],
+      policy,
+      dryRun: true,
+      fetchImpl: api.fetchImpl,
+    });
     const issue7Drift = dry.drift.filter((row) => row.issueNumber === 7).map((row) => row.kind).sort();
     assert.deepEqual(issue7Drift, ['board-status', 'label', 'label-remove']);
     assert.equal(api.restCalls.length, 0);
 
-    const applied = await reconcileDeliveryParity({ projectIds: ['PVT_test'], policy, fetchImpl: api.fetchImpl });
+    const applied = await reconcileDeliveryParity({
+      projectIds: ['PVT_test'],
+      policy,
+      fetchImpl: api.fetchImpl,
+    });
     assert.equal(api.issues.get(7)?.state, 'closed');
     assert.deepEqual(api.issues.get(7)?.labels, ['delivery:live-verified']);
     assert.equal(api.items.find((item) => item.id === 'I7')?.optionId, 'opt-lv');
@@ -169,7 +198,11 @@ describe('cross-repo closed ticket delivery parity regression (#183/#186 shape)'
     assert.equal(api.comments.some((comment) => comment.issue === 7), false);
 
     // Scheduled apply-mode reconcile on the next run must remain idempotent and keep the issue closed.
-    const nextRun = await reconcileDeliveryParity({ projectIds: ['PVT_test'], policy, fetchImpl: api.fetchImpl });
+    const nextRun = await reconcileDeliveryParity({
+      projectIds: ['PVT_test'],
+      policy,
+      fetchImpl: api.fetchImpl,
+    });
     assert.equal(api.issues.get(7)?.state, 'closed');
     assert.equal(nextRun.drift.some((row) => row.issueNumber === 7 && row.kind === 'issue-state'), false);
   });
@@ -248,7 +281,12 @@ describe('delivery label ↔ issue-state ↔ board-status parity policy', () => 
     const api = createFakeApi();
     const policy = resolveBoardSyncPolicy({ projectIds: ['PVT_test'] });
 
-    const dry = await reconcileDeliveryParity({ projectIds: ['PVT_test'], policy, dryRun: true, fetchImpl: api.fetchImpl });
+    const dry = await reconcileDeliveryParity({
+      projectIds: ['PVT_test'],
+      policy,
+      dryRun: true,
+      fetchImpl: api.fetchImpl,
+    });
     assert.equal(dry.ok, false);
     assert.equal(dry.changesDetected, 7);
     assert.equal(dry.changesApplied, 0);
@@ -267,7 +305,11 @@ describe('delivery label ↔ issue-state ↔ board-status parity policy', () => 
       ].sort(),
     );
 
-    const applied = await reconcileDeliveryParity({ projectIds: ['PVT_test'], policy, fetchImpl: api.fetchImpl });
+    const applied = await reconcileDeliveryParity({
+      projectIds: ['PVT_test'],
+      policy,
+      fetchImpl: api.fetchImpl,
+    });
     assert.equal(applied.ok, true);
     assert.equal(applied.labelsAdded, 1);
     assert.equal(applied.issuesClosed, 1);
@@ -277,14 +319,26 @@ describe('delivery label ↔ issue-state ↔ board-status parity policy', () => 
     assert.equal(api.issues.get(2)?.state, 'closed');
     assert.equal(api.issues.get(4)?.state, 'open');
 
-    const repeat = await reconcileDeliveryParity({ projectIds: ['PVT_test'], policy, fetchImpl: api.fetchImpl });
+    const repeat = await reconcileDeliveryParity({
+      projectIds: ['PVT_test'],
+      policy,
+      fetchImpl: api.fetchImpl,
+    });
     assert.equal(repeat.ok, true);
     assert.equal(repeat.changesDetected, 0);
     assert.equal(repeat.changesApplied, 0);
 
-    api.issues.set(6, { number: 6, state: 'open', labels: ['delivery:in-progress', 'delivery:live-verified'] });
+    api.issues.set(6, {
+      number: 6,
+      state: 'open',
+      labels: ['delivery:in-progress', 'delivery:live-verified'],
+    });
     api.items.push({ id: 'I6', issue: api.issues.get(6)!, optionId: 'opt-ip' });
-    const conflict = await reconcileDeliveryParity({ projectIds: ['PVT_test'], policy, fetchImpl: api.fetchImpl });
+    const conflict = await reconcileDeliveryParity({
+      projectIds: ['PVT_test'],
+      policy,
+      fetchImpl: api.fetchImpl,
+    });
     assert.equal(conflict.ok, false);
     assert.equal(conflict.drift[0]?.kind, 'multiple-labels');
     assert.equal(conflict.drift[0]?.issueNumber, 6);
@@ -337,8 +391,16 @@ describe('delivery label ↔ issue-state ↔ board-status parity policy', () => 
       privateKeyPem: privateKey,
       fetchImpl: async (url) => {
         authCalls.push(url);
-        if (url.endsWith('/users/acme/installation')) return { ok: true, status: 200, async text() { return JSON.stringify({ id: 7 }); } };
-        if (url.endsWith('/app/installations/7/access_tokens')) return { ok: true, status: 200, async text() { return JSON.stringify({ token: 'ghs_owner' }); } };
+        if (url.endsWith('/users/acme/installation')) return {
+          ok: true,
+          status: 200,
+          async text() { return JSON.stringify({ id: 7 }); },
+        };
+        if (url.endsWith('/app/installations/7/access_tokens')) return {
+          ok: true,
+          status: 200,
+          async text() { return JSON.stringify({ token: 'ghs_owner' }); },
+        };
         return { ok: false, status: 404, async text() { return '{}'; } };
       },
     });

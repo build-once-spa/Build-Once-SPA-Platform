@@ -30,7 +30,11 @@ const computeWaveDepths = (names: readonly string[], depsByPkg: ReadonlyMap<stri
 export const discoverPlacementPackages = (rootDir: string, policy: ResolvedLintPlacementConfig): readonly PlacementPackageContext[] => {
   const resolvedRoot = path.resolve(rootDir);
   const pkgMap = buildWorkspacePackageMap(resolvedRoot);
-  const entries = pkgMap.size > 0 ? [...pkgMap.values()] : [{ name: path.basename(resolvedRoot) || 'root', pkgDir: resolvedRoot, pkgMap: new Map<string, unknown>() }];
+  const entries = pkgMap.size > 0 ? [...pkgMap.values()] : [{
+    name: path.basename(resolvedRoot) || 'root',
+    pkgDir: resolvedRoot,
+    pkgMap: new Map<string, unknown>(),
+  }];
   const known = new Set(entries.map((e) => e.name));
   const depsByPkg = new Map<string, string[]>();
 
@@ -50,7 +54,16 @@ export const discoverPlacementPackages = (rootDir: string, policy: ResolvedLintP
     const ov = policy.packages[entry.name] ?? policy.packages[relDir];
     const lifecycle = ov?.lifecycle ?? policy.lifecycle;
     const environment = ov?.environment ?? policy.environment;
-    return { name: entry.name, dir: path.resolve(entry.pkgDir), relDir, depth: depths.get(entry.name) ?? 0, dependencies: depsByPkg.get(entry.name) ?? [], ...(lifecycle !== undefined ? { lifecycle } : {}), ...(environment !== undefined ? { environment } : {}) };
+
+    return {
+      name: entry.name,
+      dir: path.resolve(entry.pkgDir),
+      relDir,
+      depth: depths.get(entry.name) ?? 0,
+      dependencies: depsByPkg.get(entry.name) ?? [],
+      ...(lifecycle !== undefined ? { lifecycle } : {}),
+      ...(environment !== undefined ? { environment } : {}),
+    };
   }).sort((a, b) => a.relDir.localeCompare(b.relDir));
 };
 
@@ -65,5 +78,8 @@ export const findOwningPlacementPackage = (absFile: string, packages: readonly P
 export const isExemptPlacementPath = (pkgRelPath: string, exemptSubdirs: readonly string[]): boolean => {
   const norm = pkgRelPath.replace(/\\/g, '/').replace(/^\/+/, '');
   const top = /^src\/([^/]+)\//.exec(norm)?.[1];
-  return exemptSubdirs.some((raw) => { const c = raw.replace(/\\/g, '/').replace(/^\/+|\/+$/g, ''); return c === top || c === `src/${top ?? ''}` || norm.startsWith(`${c}/`); });
+  return exemptSubdirs.some((raw) => {
+    const c = raw.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+    return c === top || c === `src/${top ?? ''}` || norm.startsWith(`${c}/`);
+  });
 };

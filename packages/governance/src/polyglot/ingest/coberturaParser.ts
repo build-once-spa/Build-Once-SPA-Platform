@@ -32,7 +32,13 @@ const parseClassMetrics = (xml: string, rootDir?: string): NormalizedCoverageFil
       }
     }
 
-    if (linesTotal > 0) files.push({ file: filename, linesHit, linesTotal, branchesHit, branchesTotal });
+    if (linesTotal > 0) files.push({
+      file: filename,
+      linesHit,
+      linesTotal,
+      branchesHit,
+      branchesTotal,
+    });
   }
 
   return files;

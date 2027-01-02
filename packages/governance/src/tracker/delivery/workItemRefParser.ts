@@ -29,14 +29,24 @@ export const parseWorkItemRef = (
   if (ghMatch?.[1] && ghMatch[2] && ghMatch[3]) {
     const num = Number(ghMatch[3]);
     if (!Number.isSafeInteger(num) || num <= 0) return null;
-    return { provider: 'github', owner: ghMatch[1], repo: ghMatch[2], number: num };
+    return {
+      provider: 'github',
+      owner: ghMatch[1],
+      repo: ghMatch[2],
+      number: num,
+    };
   }
 
   const localMatch = defaultRepo ? LOCAL_NUM_PATTERN.exec(token) : null;
   if (localMatch?.[1] && defaultRepo) {
     const num = Number(localMatch[1]);
     if (!Number.isSafeInteger(num) || num <= 0) return null;
-    return { provider: 'github', owner: defaultRepo.owner, repo: defaultRepo.repo, number: num };
+    return {
+      provider: 'github',
+      owner: defaultRepo.owner,
+      repo: defaultRepo.repo,
+      number: num,
+    };
   }
 
   return null;

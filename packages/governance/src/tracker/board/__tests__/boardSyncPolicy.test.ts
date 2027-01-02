@@ -8,7 +8,11 @@ import {
 
 describe('boardSyncPolicy', () => {
   it('resolves projectIds, legacy projectId, and custom status mappings', () => {
-    const policy = resolveBoardSyncPolicy({ projectId: 'PVT_OLD', projectIds: ['PVT_NEW'], statusMapping: { 'delivery:in-progress': 'Doing' } });
+    const policy = resolveBoardSyncPolicy({
+      projectId: 'PVT_OLD',
+      projectIds: ['PVT_NEW'],
+      statusMapping: { 'delivery:in-progress': 'Doing' },
+    });
     assert.deepEqual(policy.projectIds, ['PVT_NEW', 'PVT_OLD']);
     assert.equal(policy.statusMapping['delivery:in-progress'], 'Doing');
     assert.equal(DEFAULT_DELIVERY_STATUS_MAPPING['delivery:live-verified'], 'Live Verified');
@@ -18,7 +22,11 @@ describe('boardSyncPolicy', () => {
     const policy = resolveBoardSyncPolicy();
     assert.equal(planDeliveryParity({ state: 'open', labels: ['delivery:in-progress', 'delivery:remediating'] }, policy).ambiguous, true);
 
-    const closedByPr = planDeliveryParity({ state: 'closed', labels: ['delivery:in-progress'], closedByMergedPr: true }, policy);
+    const closedByPr = planDeliveryParity({
+      state: 'closed',
+      labels: ['delivery:in-progress'],
+      closedByMergedPr: true,
+    }, policy);
     assert.equal(closedByPr.canonicalState, 'delivery:live-verified');
     assert.equal(closedByPr.labelToAdd, 'delivery:live-verified');
 

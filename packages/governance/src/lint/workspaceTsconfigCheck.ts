@@ -7,7 +7,14 @@ const STANDARD_EXPORT_CONDITIONS = new Set([
   'import', 'require', 'default', 'types', 'node', 'node-addons', 'browser',
   'development', 'production', 'module', 'deno', 'bun', 'react-native', 'electron',
 ]);
-const SKIP_SCAN_DIRS = new Set(['node_modules', 'dist', 'dist-lib', 'dist-legacy', '.git', 'coverage']);
+const SKIP_SCAN_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  '.git',
+  'coverage',
+]);
 
 const isPlainRecord = (val: unknown): val is Record<string, unknown> =>
   typeof val === 'object' && val !== null && !Array.isArray(val);
@@ -50,7 +57,11 @@ const readCustomConditions = (
   seen.add(canonical);
 
   const parsed = ts.parseConfigFileTextToJson(canonical, fs.readFileSync(canonical, 'utf8'));
-  if (parsed.error || !isPlainRecord(parsed.config)) return { ok: false, error: 'invalid JSON/JSONC configuration', conditions: [] };
+  if (parsed.error || !isPlainRecord(parsed.config)) return {
+    ok: false,
+    error: 'invalid JSON/JSONC configuration',
+    conditions: [],
+  };
 
   let conditions: string[] = [];
   const ext = parsed.config['extends'];
@@ -106,7 +117,10 @@ export const checkWorkspaceSourceConditions = (
 
   for (const relConfig of targetConfigs) {
     const res = readCustomConditions(ts, path.join(rootDir, relConfig), new Set());
-    if (!res.ok) { hits.push(`${relConfig}: ${res.error ?? 'invalid JSON/JSONC configuration'} (RFC-001-STRICT-TSCONFIG)`); continue; }
+    if (!res.ok) {
+      hits.push(`${relConfig}: ${res.error ?? 'invalid JSON/JSONC configuration'} (RFC-001-STRICT-TSCONFIG)`);
+      continue;
+    }
     for (const cond of sourceConditions) {
       if (!res.conditions.includes(cond)) hits.push(`${relConfig}: missing compilerOptions.customConditions entry "${cond}" (RFC-001-STRICT-TSCONFIG)`);
     }

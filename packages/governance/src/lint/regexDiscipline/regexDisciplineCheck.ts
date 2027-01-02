@@ -5,7 +5,17 @@ import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import { collectNonTrivialRegexLiterals, isRegexDisciplineTargetFile, scanStatefulRegexHazards } from './regexScanner.ts';
 import type { RegexDisciplineCheckResult, RegexDisciplineMode, ResolvedLintRegexDisciplineConfig } from './types.ts';
 
-const DEFAULT_SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage']);
+const DEFAULT_SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  'dist-packages',
+  'dist-workbench',
+  '.git',
+  'cdk.out',
+  'coverage',
+]);
 
 interface RegexOccurrence {
   readonly relPath: string;

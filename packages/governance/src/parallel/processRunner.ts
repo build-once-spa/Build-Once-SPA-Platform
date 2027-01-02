@@ -78,7 +78,18 @@ const attachTaskListeners = (
       : sig === 'SIGTERM' || sig === 'SIGKILL'
         ? PARALLEL_TASK_STATUS.CANCELLED
         : PARALLEL_TASK_STATUS.FAIL;
-    resolve({ id: task.id, label: task.label, rawTarget: task.rawTarget, kind: task.kind, status, exitCode: code, signal: sig, durationMs: Date.now() - startedAt, stdout, stderr });
+    resolve({
+      id: task.id,
+      label: task.label,
+      rawTarget: task.rawTarget,
+      kind: task.kind,
+      status,
+      exitCode: code,
+      signal: sig,
+      durationMs: Date.now() - startedAt,
+      stdout,
+      stderr,
+    });
   };
 
   child.once('error', (err) => finalize(null, null, err));
@@ -92,7 +103,11 @@ export const runOneTask = (
   options: ParallelRunnerOptions,
 ): Promise<ParallelTaskResult> => {
   return new Promise((resolve) => {
-    const child = spawn(task.command, [...task.args], { cwd: task.cwd, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(task.command, [...task.args], {
+      cwd: task.cwd,
+      shell: false,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
     activeChildren.add(child);
     attachTaskListeners(task, child, activeChildren, options, resolve);
   });

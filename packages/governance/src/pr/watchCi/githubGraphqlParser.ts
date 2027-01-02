@@ -1,0 +1,125 @@
+import { CHECK_RUN_STATUS, isCheckRunConclusion, isCheckRunStatus } from '#pr/ciCompleteness/checkRunEnums.ts';
+import type { CheckRunConclusion, CheckRunStatus, ObservedCheckRun } from '#pr/ciCompleteness/types.ts';
+import {
+  CI_CHECK_STATE_REGISTRY,
+  PR_MERGEABLE_STATE,
+  isCiCheckState,
+  isPrMergeableState,
+} from './enums.ts';
+import type { PrMergeableState, WatchCiRepoTarget, WatchedPrSnapshot } from './types.ts';
+
+const PR_FIELDS_FRAGMENT = `fragment PrWatchFields on PullRequest {
+  number title url headRefOid mergeable
+  commits(last: 1) { nodes { commit { oid statusCheckRollup { contexts(first: 100) { nodes {
+    __typename
+    ... on CheckRun { name status conclusion detailsUrl }
+    ... on StatusContext { context state targetUrl }
+  } } } } } }
+}`;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Builds a single aliased GraphQL query covering all requested repositories/PRs. */
+export const buildBatchedWatchQuery = (targets: readonly WatchCiRepoTarget[]): string => {
+  const fields = targets.map((target, index) => {
+    const prSelection = target.prNumber !== undefined
+      ? `pullRequest(number: ${target.prNumber}) { ...PrWatchFields }`
+      : 'pullRequests(states: OPEN, first: 20) { nodes { ...PrWatchFields } }';
+    return `r${index}: repository(owner: ${JSON.stringify(target.owner)}, name: ${JSON.stringify(target.repo)}) { ${prSelection} }`;
+  });
+  return `query { ${fields.join(' ')} }\n${PR_FIELDS_FRAGMENT}`;
+};
+
+const toStatus = (raw: unknown): CheckRunStatus => {
+  const upper = typeof raw === 'string' ? raw.trim().toUpperCase() : '';
+  return isCheckRunStatus(upper) ? upper : CHECK_RUN_STATUS.QUEUED;
+};
+
+const toConclusion = (raw: unknown): CheckRunConclusion | null => {
+  const upper = typeof raw === 'string' ? raw.trim().toUpperCase() : '';
+  return isCheckRunConclusion(upper) ? upper : null;
+};
+
+const mapStatusContext = (node: Record<string, unknown>, headSha: string): ObservedCheckRun | null => {
+  if (typeof node['context'] !== 'string') return null;
+  const state = typeof node['state'] === 'string' ? node['state'].toUpperCase() : '';
+  const { status, conclusion } = isCiCheckState(state)
+    ? CI_CHECK_STATE_REGISTRY[state]
+    : { status: CHECK_RUN_STATUS.COMPLETED, conclusion: null };
+  const detailsUrl = typeof node['targetUrl'] === 'string' ? node['targetUrl'] : undefined;
+
+  return {
+    name: node['context'],
+    headSha,
+    status,
+    conclusion,
+    ...(detailsUrl === undefined ? {} : { detailsUrl }),
+  };
+};
+
+const parseContexts = (node: Record<string, unknown>, fallbackSha: string): ObservedCheckRun[] => {
+  const commits = isRecord(node['commits']) && Array.isArray(node['commits']['nodes']) ? node['commits']['nodes'] : [];
+  const lastCommit = isRecord(commits[0]) && isRecord(commits[0]['commit']) ? commits[0]['commit'] : null;
+  const headSha = lastCommit && typeof lastCommit['oid'] === 'string' ? lastCommit['oid'] : fallbackSha;
+  const rollup = lastCommit && isRecord(lastCommit['statusCheckRollup']) ? lastCommit['statusCheckRollup'] : null;
+  const contexts = rollup && isRecord(rollup['contexts']) && Array.isArray(rollup['contexts']['nodes']) ? rollup['contexts']['nodes'] : [];
+
+  const runs: ObservedCheckRun[] = [];
+  for (const ctx of contexts) {
+    if (!isRecord(ctx)) continue;
+    if (ctx['__typename'] === 'StatusContext') {
+      const mapped = mapStatusContext(ctx, headSha);
+      if (mapped) runs.push(mapped);
+      continue;
+    }
+
+    if (typeof ctx['name'] !== 'string') continue;
+    const detailsUrl = typeof ctx['detailsUrl'] === 'string' ? ctx['detailsUrl'] : undefined;
+    runs.push({
+      name: ctx['name'],
+      headSha,
+      status: toStatus(ctx['status']),
+      conclusion: toConclusion(ctx['conclusion']),
+      ...(detailsUrl === undefined ? {} : { detailsUrl }),
+    });
+  }
+  return runs;
+};
+
+const toPrSnapshot = (target: WatchCiRepoTarget, rawNode: unknown): WatchedPrSnapshot | null => {
+  if (!isRecord(rawNode) || typeof rawNode['number'] !== 'number' || typeof rawNode['headRefOid'] !== 'string') return null;
+  const mergeableRaw = typeof rawNode['mergeable'] === 'string' ? rawNode['mergeable'].toUpperCase() : '';
+  const mergeable: PrMergeableState = isPrMergeableState(mergeableRaw) ? mergeableRaw : PR_MERGEABLE_STATE.UNKNOWN;
+
+  return {
+    owner: target.owner,
+    repo: target.repo,
+    prNumber: rawNode['number'],
+    ...(typeof rawNode['title'] === 'string' ? { title: rawNode['title'] } : {}),
+    ...(typeof rawNode['url'] === 'string' ? { url: rawNode['url'] } : {}),
+    headRefOid: rawNode['headRefOid'],
+    mergeable,
+    checks: parseContexts(rawNode, rawNode['headRefOid']),
+  };
+};
+
+/** Parses a batched GraphQL response into normalized `WatchedPrSnapshot` entries. */
+export const parseBatchedWatchResponse = (payload: unknown, targets: readonly WatchCiRepoTarget[]): WatchedPrSnapshot[] => {
+  if (!isRecord(payload) || !isRecord(payload['data'])) return [];
+  const data = payload['data'];
+  const snapshots: WatchedPrSnapshot[] = [];
+
+  targets.forEach((target, index) => {
+    const repoNode = data[`r${index}`];
+    if (!isRecord(repoNode)) return;
+    const rawList = target.prNumber !== undefined
+      ? [repoNode['pullRequest']]
+      : (isRecord(repoNode['pullRequests']) && Array.isArray(repoNode['pullRequests']['nodes']) ? repoNode['pullRequests']['nodes'] : []);
+    for (const item of rawList) {
+      const snap = toPrSnapshot(target, item);
+      if (snap) snapshots.push(snap);
+    }
+  });
+  return snapshots;
+};

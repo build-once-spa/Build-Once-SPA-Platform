@@ -34,11 +34,11 @@ const renderPrTicketsStep = (govCli: string, cfg: RepoPrFastGatesScaffoldConfig)
     cfg.deliveryMode === 'merge-terminal'
       ? ['          if [ "$DELIVERY_EVENT" = "pr-merged" ]; then EXTRA_ARGS="--auto-verify-on-merge"; fi']
       : [
-          '          if [ "$DELIVERY_EVENT" = "pr-merged" ]; then',
-          '            CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" 2>/dev/null || true)',
-          "            if [ -n \"$CHANGED\" ] && ! echo \"$CHANGED\" | grep -qvE '^(docs/|.*\\.md$)'; then EXTRA_ARGS=\"--auto-verify-on-merge\"; fi",
-          '          fi',
-        ];
+        '          if [ "$DELIVERY_EVENT" = "pr-merged" ]; then',
+        '            CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" 2>/dev/null || true)',
+        "            if [ -n \"$CHANGED\" ] && ! echo \"$CHANGED\" | grep -qvE '^(docs/|.*\\.md$)'; then EXTRA_ARGS=\"--auto-verify-on-merge\"; fi",
+        '          fi',
+      ];
   return [
     '      - name: PR Tickets — Transition ticket delivery lifecycle state',
     '        id: pr_tickets',

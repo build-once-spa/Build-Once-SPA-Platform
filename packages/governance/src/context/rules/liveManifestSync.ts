@@ -110,7 +110,14 @@ export const resolveLiveManifestForSync = async (input: {
         message: `Live manifest sync offline fallback: pinned rfcRef "${ref}" fell back to "${loaded.manifest.version}"; refusing silent pin forgery.`,
       });
     }
-    return { pin: fallbackPin, sourceMode: 'fallback', manifest: loaded.manifest, registry: null, sources: input.sources, diagnostics };
+    return {
+      pin: fallbackPin,
+      sourceMode: 'fallback',
+      manifest: loaded.manifest,
+      registry: null,
+      sources: input.sources,
+      diagnostics,
+    };
   }
 
   const pin = pinFromManifest(loaded.manifest, ref);
@@ -127,7 +134,11 @@ export const resolveLiveManifestForSync = async (input: {
     .map((meta) => {
       const modRules = registry.rules.filter((r) => r.module === meta.name);
       return modRules.length > 0
-        ? { name: meta.name, description: meta.description, body: renderCompiledModuleMarkdown(meta, modRules) }
+        ? {
+          name: meta.name,
+          description: meta.description,
+          body: renderCompiledModuleMarkdown(meta, modRules),
+        }
         : null;
     })
     .filter((m): m is NonNullable<typeof m> => m !== null);
@@ -138,5 +149,12 @@ export const resolveLiveManifestForSync = async (input: {
     extendedRuleRegistries: [overlayEntry, ...existingExtended],
   };
 
-  return { pin, sourceMode: loaded.sourceMode, manifest: loaded.manifest, registry, sources: nextSources, diagnostics };
+  return {
+    pin,
+    sourceMode: loaded.sourceMode,
+    manifest: loaded.manifest,
+    registry,
+    sources: nextSources,
+    diagnostics,
+  };
 };

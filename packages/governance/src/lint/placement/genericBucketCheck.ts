@@ -6,7 +6,19 @@ import { discoverPlacementPackages, findOwningPlacementPackage, isExemptPlacemen
 import type { PlacementCheckResult, PlacementPackageContext } from './types.ts';
 
 const RULE_ID = 'RFC-001-PLACEMENT-COHESION';
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', 'coverage', 'cdk.out', '__tests__', '__fixtures__']);
+const SKIP_DIRS = new Set([
+  '.git',
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  'dist-packages',
+  'dist-workbench',
+  'coverage',
+  'cdk.out',
+  '__tests__',
+  '__fixtures__',
+]);
 
 const isOwnedSkillsBucket = (dirPath: string, owner: PlacementPackageContext | undefined, hasWorkspacePkgs: boolean): boolean => {
   if (!owner || (hasWorkspacePkgs && owner.relDir === '.')) return false;

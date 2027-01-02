@@ -29,7 +29,11 @@ describe('createGitLabChangesetAdapter', () => {
       },
     });
 
-    const cs = await adapter.getChangeset({ provider: 'gitlab-mr', projectPath: 'group/app', iid: 7 });
+    const cs = await adapter.getChangeset({
+      provider: 'gitlab-mr',
+      projectPath: 'group/app',
+      iid: 7,
+    });
     assert.equal(seenToken, 'glpat-123');
     assert.equal(cs.author, 'dana');
     assert.deepEqual(cs.labels, ['ci']);
@@ -43,7 +47,12 @@ describe('createGitLabChangesetAdapter', () => {
       fetchImpl: async () => new Response('unauthorized', { status: 401 }),
     });
     await assert.rejects(
-      () => adapter.getChangeset({ provider: 'github-pr', owner: 'a', repo: 'b', number: 1 }),
+      () => adapter.getChangeset({
+        provider: 'github-pr',
+        owner: 'a',
+        repo: 'b',
+        number: 1,
+      }),
       /cannot handle provider "github-pr"/,
     );
     await assert.rejects(

@@ -20,7 +20,11 @@ export interface HandoffProbe {
 
 const run = (file: string, args: readonly string[], cwd: string): string | undefined => {
   try {
-    return execFileSync(file, [...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execFileSync(file, [...args], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
   } catch {
     // Probe failures degrade to "unknown" rather than failing the ledger.
     return undefined;
@@ -58,7 +62,16 @@ export const defaultHandoffProbe: HandoffProbe = {
   headSha: (rootDir) => run('git', ['rev-parse', '--short', 'HEAD'], rootDir),
   isDirty: (rootDir) => (run('git', ['status', '--porcelain'], rootDir) ?? '') !== '',
   listOpenPrs: (repo) => {
-    const out = run('gh', ['pr', 'list', '--repo', repo, '--state', 'open', '--json', 'number,title,headRefName,labels'], '.');
+    const out = run('gh', [
+      'pr',
+      'list',
+      '--repo',
+      repo,
+      '--state',
+      'open',
+      '--json',
+      'number,title,headRefName,labels',
+    ], '.');
 
     return out === undefined ? undefined : parsePrs(repo, out);
   },

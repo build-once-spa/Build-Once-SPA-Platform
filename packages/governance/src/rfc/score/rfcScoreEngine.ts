@@ -15,7 +15,13 @@ import {
 import { validateRfcRuleLifecycle } from '../rfcRuleLifecycle.ts';
 import { RFC_RULE_TIER } from './rfcRuleTierEnums.ts';
 import { createRfcFindingFromRule } from './rfcFindingFactory.ts';
-import type { RfcRuleSpec, RfcScoreFinding, RfcScoreOptions, RfcScoreReport, RfcScoreStatus } from '../types/score.ts';
+import type {
+  RfcRuleSpec,
+  RfcScoreFinding,
+  RfcScoreOptions,
+  RfcScoreReport,
+  RfcScoreStatus,
+} from '../types/score.ts';
 import { runRfcAiAdvisory } from './rfcAiAdvisory.ts';
 import { attachExampleRemediations } from './rfcExamplesRemediation.ts';
 import { buildExamplesContext } from './rfcExamplesResolver.ts';
@@ -52,7 +58,12 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
   }
 
   if (astRuleMap.size > 0 && (options.allFiles || targetFiles.length > 0)) {
-    const lintReport = await runRfcLint({ rootDir: options.rootDir, skipWaivers: true, ...(options.skipDirs === undefined ? {} : { skipDirs: options.skipDirs }), ...options.lintOptions });
+    const lintReport = await runRfcLint({
+      rootDir: options.rootDir,
+      skipWaivers: true,
+      ...(options.skipDirs === undefined ? {} : { skipDirs: options.skipDirs }),
+      ...options.lintOptions,
+    });
 
     for (const violation of lintReport.violations) {
       const loc = parseViolationLocation(violation);
@@ -67,7 +78,14 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
       if (!rule || !matchesGlobPatterns(loc.file, rule.appliesTo, rule.exclude)) continue;
 
       findings.push({
-        ...createRfcFindingFromRule({ rule, engine: 'ast', file: loc.file, line: loc.line, message: loc.message, warnOnly }),
+        ...createRfcFindingFromRule({
+          rule,
+          engine: 'ast',
+          file: loc.file,
+          line: loc.line,
+          message: loc.message,
+          warnOnly,
+        }),
         ...(rule.examplesRef ? { examplesRef: rule.examplesRef } : {}),
       });
     }
@@ -103,7 +121,13 @@ export const runRfcScore = async (options: RfcScoreOptions): Promise<RfcScoreRep
 
   const rulesById = new Map(manifest.rules.map((r) => [r.id, r]));
   const enrichedRaw = await attachExampleRemediations(findings, rulesById, examplesCtx);
-  const waiverApplied = applyWaiversToScoreFindings({ rootDir: options.rootDir, ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }), ...(options.now === undefined ? {} : { now: options.now }), findings: enrichedRaw, rulesById });
+  const waiverApplied = applyWaiversToScoreFindings({
+    rootDir: options.rootDir,
+    ...(options.waiversPath === undefined ? {} : { waiversPath: options.waiversPath }),
+    ...(options.now === undefined ? {} : { now: options.now }),
+    findings: enrichedRaw,
+    rulesById,
+  });
 
   const enrichedFindings = waiverApplied.findings;
   const totalPenalty = computeDeterministicPenalty(enrichedFindings, rulesById);

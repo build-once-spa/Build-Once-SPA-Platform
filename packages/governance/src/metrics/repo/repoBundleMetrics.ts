@@ -2,7 +2,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import type { DistDirMetric, PackTarballMetric, RepoBundleSpaceMetrics, TimedCommandResult } from './repoMetricsModel.ts';
+import type {
+  DistDirMetric,
+  PackTarballMetric,
+  RepoBundleSpaceMetrics,
+  TimedCommandResult,
+} from './repoMetricsModel.ts';
 
 const AUTO_DIST_NAMES: readonly string[] = [
   'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', 'build', 'out',
@@ -25,20 +30,30 @@ const measureDistDir = (rootDir: string, absDir: string): DistDirMetric => {
   const files = walkFiles(absDir);
   let rawBytes = 0;
   let gzipBytes = 0;
+
   for (const file of files) {
     const buf = fs.readFileSync(file);
     rawBytes += buf.length;
     gzipBytes += zlib.gzipSync(buf, { level: 9 }).length;
   }
   const rel = path.relative(rootDir, absDir).replace(/\\/g, '/') || '.';
-  return { path: rel, fileCount: files.length, rawBytes, gzipBytes };
+  return {
+    path: rel,
+    fileCount: files.length,
+    rawBytes,
+    gzipBytes,
+  };
 };
 
 const defaultPackRunner = (pkgDir: string): PackTarballMetric | null => {
   const pkgPath = path.join(pkgDir, 'package.json');
   if (!fs.existsSync(pkgPath)) return null;
   let parsed: unknown;
-  try { parsed = JSON.parse(fs.readFileSync(pkgPath, 'utf8')); } catch { return null; }
+  try {
+    parsed = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+  } catch {
+    return null;
+  }
   if (!isRecord(parsed) || parsed['private'] === true || typeof parsed['name'] !== 'string') return null;
 
   try {
@@ -54,7 +69,13 @@ const defaultPackRunner = (pkgDir: string): PackTarballMetric | null => {
     const unpacked = typeof first['unpackedSize'] === 'number' ? first['unpackedSize'] : 0;
     const files = Array.isArray(first['files']) ? first['files'].length : 0;
 
-    return { name: parsed['name'], dir: pkgDir, tarballBytes: size, unpackedBytes: unpacked, entryCount: files };
+    return {
+      name: parsed['name'],
+      dir: pkgDir,
+      tarballBytes: size,
+      unpackedBytes: unpacked,
+      entryCount: files,
+    };
   } catch {
     return null;
   }
@@ -115,7 +136,13 @@ export const runTimedCommands = (
   commands.map((command) => {
     if (customRunner) return customRunner(command, rootDir);
     const start = performance.now();
-    const res = spawnSync(command, { cwd: rootDir, shell: true, stdio: 'pipe', encoding: 'utf8' });
+    const res = spawnSync(command, {
+      cwd: rootDir,
+      shell: true,
+      stdio: 'pipe',
+      encoding: 'utf8',
+    });
+
     return {
       command,
       ok: res.status === 0,

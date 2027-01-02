@@ -68,9 +68,15 @@ export const reconcileBoardItems = async (
     if (metric?.effort === undefined) missing.push(policy.effortFieldName);
 
     if (missing.length > 0) {
-      if (!state.missing.has(key)) state.missing.set(key, { repo: item.repo, issueNumber: item.issueNumber, title: item.title, missing });
+      if (!state.missing.has(key)) state.missing.set(key, {
+        repo: item.repo,
+        issueNumber: item.issueNumber,
+        title: item.title,
+        missing,
+      });
       if (current === undefined) continue;
       if (item.state.toUpperCase() === 'CLOSED') continue;
+
       if (fieldId && !state.dryRun && await clearScoreField(fetchImpl, url, board, item, fieldId, state)) continue;
       state.drift.push({
         kind: 'score-value', projectId: board.projectId, repo: item.repo, issueNumber: item.issueNumber,

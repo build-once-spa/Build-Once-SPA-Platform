@@ -40,13 +40,27 @@ export const compactHandoffLedger = (options: {
   const archivePath = path.join(path.dirname(activePath), 'HANDOFF.archive.md');
 
   if (!fs.existsSync(activePath)) {
-    return { compacted: false, activePath, archivePath, activeBytes: 0, archivedCount: 0, dryRun };
+    return {
+      compacted: false,
+      activePath,
+      archivePath,
+      activeBytes: 0,
+      archivedCount: 0,
+      dryRun,
+    };
   }
 
   const raw = fs.readFileSync(activePath, 'utf8');
   const currentBytes = Buffer.byteLength(raw, 'utf8');
   if (currentBytes <= maxBytes) {
-    return { compacted: false, activePath, archivePath, activeBytes: currentBytes, archivedCount: 0, dryRun };
+    return {
+      compacted: false,
+      activePath,
+      archivePath,
+      activeBytes: currentBytes,
+      archivedCount: 0,
+      dryRun,
+    };
   }
 
   const { header, sections } = splitSections(raw);

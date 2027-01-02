@@ -2,7 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 
-const TRIVIAL_NUMBERS = new Set([-1, 0, 1, 2, 10, 100]);
+const TRIVIAL_NUMBERS = new Set([
+  -1,
+  0,
+  1,
+  2,
+  10,
+  100,
+]);
 const SKIP_SUFFIX_RE = /(?:Defaults|Constants|Enums)\.[cm]?tsx?$/;
 const TEST_FILE_RE = /(?:^|\/)__tests__\/|\.(?:test|spec)\.[cm]?[jt]sx?$|\.d\.ts$/;
 const TS_FILE_RE = /\.(?:ts|tsx|mts)$/;
@@ -63,7 +70,12 @@ export const extractNonTrivialDefaults = (ts: typeof TsModule, sf: TsModule.Sour
     const lit = extractLiteralKey(ts, expr);
     if (!lit) return;
     const line = sf.getLineAndCharacterOfPosition(expr.getStart(sf)).line + 1;
-    results.push({ key: lit.key, display: lit.display, kind, line });
+    results.push({
+      key: lit.key,
+      display: lit.display,
+      kind,
+      line,
+    });
   };
 
   const visit = (node: TsModule.Node): void => {

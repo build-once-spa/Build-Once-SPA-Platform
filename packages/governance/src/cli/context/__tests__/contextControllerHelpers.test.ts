@@ -18,12 +18,27 @@ describe('contextControllerHelpers', () => {
     assert.equal(contextUsageError('bad').exitCode, 2);
     assert.equal(withContextExit(contextUsageError('x'), 1).exitCode, 1);
     assert.equal(formatContextFindings([]), 'context check: 0 findings, 0 drift.');
-    assert.match(formatContextFindings([{ severity: 'error', code: 'c', path: 'p', message: 'm' }]), /ERROR c p: m/);
+    assert.match(formatContextFindings([{
+      severity: 'error',
+      code: 'c',
+      path: 'p',
+      message: 'm',
+    }]), /ERROR c p: m/);
   });
 
   it('handles rule resolve usage errors and dry-run handoff generation', async () => {
-    const loaded = { config: DEFAULT_GOVERNANCE_CONFIG, sourcePath: null, sourceKind: 'default' as const };
-    const event = { command: 'context', args: ['rule'], flags: {}, cwd: '.', services: createGovernanceServices() };
+    const loaded = {
+      config: DEFAULT_GOVERNANCE_CONFIG,
+      sourcePath: null,
+      sourceKind: 'default' as const,
+    };
+    const event = {
+      command: 'context',
+      args: ['rule'],
+      flags: {},
+      cwd: '.',
+      services: createGovernanceServices(),
+    };
     const badRule = await handleContextRuleSubcommand(event, '.', loaded, false);
     assert.equal(badRule.exitCode, 2);
 
@@ -37,7 +52,12 @@ describe('contextControllerHelpers', () => {
           cwd: dir,
           services: createGovernanceServices({
             now: () => new Date('2026-12-27T00:00:00Z'),
-            handoffProbe: { currentBranch: () => 'main', headSha: () => 'abc', isDirty: () => false, listOpenPrs: () => [] },
+            handoffProbe: {
+              currentBranch: () => 'main',
+              headSha: () => 'abc',
+              isDirty: () => false,
+              listOpenPrs: () => [],
+            },
           }),
         },
         dir,

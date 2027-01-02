@@ -47,8 +47,18 @@ describe('liveManifestSync', () => {
 
     const { tmp, settings } = setupWorkspace();
     try {
-      const loadManifest = async () => ({ manifest: SAMPLE_MANIFEST, source: 'mock://v2.88/rules/rfc-manifest.json', sourceMode: 'remote' as const });
-      const synced = await syncContext({ rootDir: tmp, settings, rfcScoreRef: 'v2.88', dryRun: false, loadManifest });
+      const loadManifest = async () => ({
+        manifest: SAMPLE_MANIFEST,
+        source: 'mock://v2.88/rules/rfc-manifest.json',
+        sourceMode: 'remote' as const,
+      });
+      const synced = await syncContext({
+        rootDir: tmp,
+        settings,
+        rfcScoreRef: 'v2.88',
+        dryRun: false,
+        loadManifest,
+      });
       assert.equal(synced.ok, true);
       assert.equal(synced.entries[0]?.status, 'created');
       const agentsMd = fs.readFileSync(path.join(tmp, 'AGENTS.md'), 'utf8');
@@ -56,7 +66,12 @@ describe('liveManifestSync', () => {
       assert.ok(agentsMd.includes('RFC-005-TRANSITIVE-SURFACE-IMPACT-AND-VISUAL-PROOF'));
       assert.ok(agentsMd.includes('manifest=v2.88'));
 
-      const checked = await checkContext({ rootDir: tmp, settings, rfcScoreRef: 'v2.88', loadManifest });
+      const checked = await checkContext({
+        rootDir: tmp,
+        settings,
+        rfcScoreRef: 'v2.88',
+        loadManifest,
+      });
       assert.equal(checked.ok, true);
       assert.equal(checked.findings.length, 0);
     } finally {
@@ -75,13 +90,25 @@ describe('liveManifestSync', () => {
 
       const sources = loadExtendedContextSources(tmp, settings).sources;
       assert.ok(sources);
-      const offline = await resolveLiveManifestForSync({ rootDir: tmp, settings, rfcScoreRef: 'v2.88', sources, loadManifest: loadFallback });
+      const offline = await resolveLiveManifestForSync({
+        rootDir: tmp,
+        settings,
+        rfcScoreRef: 'v2.88',
+        sources,
+        loadManifest: loadFallback,
+      });
       assert.equal(offline.sourceMode, 'fallback');
       assert.equal(offline.pin.manifestVersion, 'v2.49');
       assert.equal(offline.diagnostics[0]?.code, 'pin-stale');
       assert.equal(offline.diagnostics[0]?.severity, 'error');
 
-      const blockedSync = await syncContext({ rootDir: tmp, settings, rfcScoreRef: 'v2.88', dryRun: false, loadManifest: loadFallback });
+      const blockedSync = await syncContext({
+        rootDir: tmp,
+        settings,
+        rfcScoreRef: 'v2.88',
+        dryRun: false,
+        loadManifest: loadFallback,
+      });
       assert.equal(blockedSync.ok, false);
       assert.equal(fs.existsSync(path.join(tmp, 'AGENTS.md')), false);
 
@@ -100,7 +127,12 @@ describe('liveManifestSync', () => {
       assert.ok(agentsMd.includes('manifest=v2.49'));
       assert.equal(agentsMd.includes('manifest=v2.88'), false);
 
-      const blockedCheck = await checkContext({ rootDir: tmp, settings, rfcScoreRef: 'v2.88', loadManifest: loadFallback });
+      const blockedCheck = await checkContext({
+        rootDir: tmp,
+        settings,
+        rfcScoreRef: 'v2.88',
+        loadManifest: loadFallback,
+      });
       assert.equal(blockedCheck.ok, false);
       assert.ok(blockedCheck.findings.some((f) => f.code === 'pin-stale' && f.severity === 'error'));
     } finally {
@@ -133,7 +165,11 @@ describe('liveManifestSync', () => {
         rootDir: tmp,
         settings,
         rfcScoreRef: 'v2.88',
-        loadManifest: async () => ({ manifest: SAMPLE_MANIFEST, source: 'mock://v2.88/full', sourceMode: 'remote' }),
+        loadManifest: async () => ({
+          manifest: SAMPLE_MANIFEST,
+          source: 'mock://v2.88/full',
+          sourceMode: 'remote',
+        }),
       });
       assert.equal(checked.ok, false);
       assert.ok(checked.findings.some((f) => f.code === 'adapter-drift'));

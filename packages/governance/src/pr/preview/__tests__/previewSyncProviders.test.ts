@@ -7,7 +7,12 @@ describe('previewSyncProviders', () => {
     let authPatch: string[] = [];
     const res = await syncGitHubPreview(
       {
-        target: { provider: 'github-pr', owner: 'acme', repo: 'web', number: 7 },
+        target: {
+          provider: 'github-pr',
+          owner: 'acme',
+          repo: 'web',
+          number: 7,
+        },
         previewUrl: 'https://pr-7.example.test/',
         manifestUrl: 'https://pr-7.example.test/version.json',
         commitSha: '12345678',
@@ -33,7 +38,12 @@ describe('previewSyncProviders', () => {
           return new Response('', { status: 404 });
         },
       },
-      { provider: 'github-pr', owner: 'acme', repo: 'web', number: 7 },
+      {
+        provider: 'github-pr',
+        owner: 'acme',
+        repo: 'web',
+        number: 7,
+      },
       '<!-- m --> new',
       '<!-- m -->',
     );

@@ -5,9 +5,30 @@ import { diagnosticsToRfcScoreFindings, POLYGLOT_DIAGNOSTIC_SEVERITY } from '../
 describe('diagnosticsBridge', () => {
   it('maps normalized diagnostics to RfcScoreFinding tiers and penalties', () => {
     const findings = diagnosticsToRfcScoreFindings([
-      { tool: 'go-vet', ruleId: 'printf', severity: POLYGLOT_DIAGNOSTIC_SEVERITY.ERROR, file: 'main.go', line: 12, message: 'wrong verb' },
-      { tool: 'spotbugs', ruleId: 'NP_NULL', severity: POLYGLOT_DIAGNOSTIC_SEVERITY.WARNING, file: 'App.java', line: 8, message: 'possible null' },
-      { tool: 'roslyn', ruleId: 'IDE0005', severity: POLYGLOT_DIAGNOSTIC_SEVERITY.NOTE, file: 'Program.cs', line: 1, message: 'unused using' },
+      {
+        tool: 'go-vet',
+        ruleId: 'printf',
+        severity: POLYGLOT_DIAGNOSTIC_SEVERITY.ERROR,
+        file: 'main.go',
+        line: 12,
+        message: 'wrong verb',
+      },
+      {
+        tool: 'spotbugs',
+        ruleId: 'NP_NULL',
+        severity: POLYGLOT_DIAGNOSTIC_SEVERITY.WARNING,
+        file: 'App.java',
+        line: 8,
+        message: 'possible null',
+      },
+      {
+        tool: 'roslyn',
+        ruleId: 'IDE0005',
+        severity: POLYGLOT_DIAGNOSTIC_SEVERITY.NOTE,
+        file: 'Program.cs',
+        line: 1,
+        message: 'unused using',
+      },
     ]);
 
     assert.equal(findings.length, 3);

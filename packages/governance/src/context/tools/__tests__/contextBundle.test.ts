@@ -35,7 +35,12 @@ describe('contextBundle', () => {
 
   it('refuses empty sections, missing sources, and secret-containing outputs', () => {
     assert.throws(
-      () => buildContextBundle('.', { output: 'o.md', header: '', title: '', sections: [] }),
+      () => buildContextBundle('.', {
+        output: 'o.md',
+        header: '',
+        title: '',
+        sections: [],
+      }),
       (e: unknown) => e instanceof ContextBundleError && e.code === 'source-missing',
     );
   });

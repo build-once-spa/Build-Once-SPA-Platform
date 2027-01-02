@@ -23,15 +23,59 @@ describe('govMcpTools', () => {
 
     assert.deepEqual(
       buildToolArgv('rfc_score', { rootDir: '.', baseRef: 'main', allFiles: true }),
-      ['rfc-score', '--compact', '--root', '.', '--base', 'main', '--all'],
+      [
+        'rfc-score',
+        '--compact',
+        '--root',
+        '.',
+        '--base',
+        'main',
+        '--all',
+      ],
     );
     assert.deepEqual(
-      buildToolArgv('check_changeset', { provider: 'github-pr', repo: 'a/b', pr: 9, title: 't', body: 'b' }),
-      ['check-changeset', '--compact', '--provider', 'github-pr', '--repo', 'a/b', '--pr', '9', '--title', 't', '--body', 'b'],
+      buildToolArgv('check_changeset', {
+        provider: 'github-pr',
+        repo: 'a/b',
+        pr: 9,
+        title: 't',
+        body: 'b',
+      }),
+      [
+        'check-changeset',
+        '--compact',
+        '--provider',
+        'github-pr',
+        '--repo',
+        'a/b',
+        '--pr',
+        '9',
+        '--title',
+        't',
+        '--body',
+        'b',
+      ],
     );
     assert.deepEqual(
-      buildToolArgv('ticket_delivery', { event: 'pr-merged', repo: 'a/b', issues: [1, 2], sha: 'abc', dryRun: true }),
-      ['ticket-delivery', '--event', 'pr-merged', '--repo', 'a/b', '--issues', '1,2', '--sha', 'abc', '--dry-run'],
+      buildToolArgv('ticket_delivery', {
+        event: 'pr-merged',
+        repo: 'a/b',
+        issues: [1, 2],
+        sha: 'abc',
+        dryRun: true,
+      }),
+      [
+        'ticket-delivery',
+        '--event',
+        'pr-merged',
+        '--repo',
+        'a/b',
+        '--issues',
+        '1,2',
+        '--sha',
+        'abc',
+        '--dry-run',
+      ],
     );
   });
 });

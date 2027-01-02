@@ -2,10 +2,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 import { checkCopyKeyTuples } from './copyKeyTupleCheck.ts';
-import { isHumanUiCopyText, isNavRouteTabProperty, isUiCopyTargetFile, stripCssBlocks } from './uiCopyPredicates.ts';
+import {
+  isHumanUiCopyText,
+  isNavRouteTabProperty,
+  isUiCopyTargetFile,
+  stripCssBlocks,
+} from './uiCopyPredicates.ts';
 import type { InlineUiCopyCheckResult, ResolvedLintInlineUiCopyConfig } from './types.ts';
 
-const DEFAULT_SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage']);
+const DEFAULT_SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  'dist-packages',
+  'dist-workbench',
+  '.git',
+  'cdk.out',
+  'coverage',
+]);
 const COPY_ATTR_RE = /\b(aria-label|title|placeholder)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 const COPY_TAG_RE = /<(button|a|h[1-3])(?:\s[^>]*)?>([^<]*)<\/\1>/gi;
 const COPY_ATTR_NAMES = new Set(['aria-label', 'title', 'placeholder']);

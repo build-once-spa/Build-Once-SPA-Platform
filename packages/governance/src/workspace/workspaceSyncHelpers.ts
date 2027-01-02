@@ -3,7 +3,12 @@ import type { WorkspaceRepoState, WorkspaceSkippedItem, WorkspaceSyncMode } from
 
 /** Checks whether `refs/remotes/origin/<mainBranch>` exists in the repository. */
 const hasRemoteMain = (rootDir: string, mainBranch: string): boolean => {
-  return runGit(rootDir, ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${mainBranch}`]).ok;
+  return runGit(rootDir, [
+    'rev-parse',
+    '--verify',
+    '--quiet',
+    `refs/remotes/origin/${mainBranch}`,
+  ]).ok;
 };
 
 /** Attempts `--ff-only` fast-forward of `mainBranch` against `origin/<mainBranch>`. */
@@ -17,7 +22,11 @@ export const tryFastForwardMain = (
   if (state.headBranch === mainBranch) {
     const ff = runGit(state.rootDir, ['merge', '--ff-only', `origin/${mainBranch}`]);
     if (!ff.ok) {
-      skipped.push({ target: mainBranch, reason: 'FF_DIVERGED', detail: ff.stderr || `Cannot fast-forward ${mainBranch}` });
+      skipped.push({
+        target: mainBranch,
+        reason: 'FF_DIVERGED',
+        detail: ff.stderr || `Cannot fast-forward ${mainBranch}`,
+      });
       return false;
     }
     return true;
@@ -34,7 +43,11 @@ export const tryFastForwardMain = (
 
   const ffRef = runGit(state.rootDir, ['fetch', 'origin', `${mainBranch}:${mainBranch}`]);
   if (!ffRef.ok) {
-    skipped.push({ target: mainBranch, reason: 'FF_DIVERGED', detail: ffRef.stderr || `Cannot fast-forward ${mainBranch}` });
+    skipped.push({
+      target: mainBranch,
+      reason: 'FF_DIVERGED',
+      detail: ffRef.stderr || `Cannot fast-forward ${mainBranch}`,
+    });
     return false;
   }
   return true;

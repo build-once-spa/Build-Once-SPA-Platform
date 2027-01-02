@@ -109,7 +109,11 @@ export const cascadeParentRollupsForIssues = async (
 
   for (const issueNumber of issueNumbers) {
     try {
-      const hier = await adapter.getIssueHierarchy({ owner: options.owner, repo: options.repo, number: issueNumber });
+      const hier = await adapter.getIssueHierarchy({
+        owner: options.owner,
+        repo: options.repo,
+        number: issueNumber,
+      });
       if (!hier.parent) continue;
       const pKey = `${hier.parent.ref.owner}/${hier.parent.ref.repo}#${hier.parent.ref.number}`;
       if (seenParents.has(pKey)) continue;

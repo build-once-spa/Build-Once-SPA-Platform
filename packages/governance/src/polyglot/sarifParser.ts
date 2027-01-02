@@ -105,13 +105,13 @@ export const parseSarifRuns = (raw: unknown): readonly SarifRunRecord[] => {
     return {
       ...(driver
         ? {
-            tool: {
-              driver: {
-                ...(driverName === undefined ? {} : { name: driverName }),
-                rules: parseSarifRules(driver['rules']),
-              },
+          tool: {
+            driver: {
+              ...(driverName === undefined ? {} : { name: driverName }),
+              rules: parseSarifRules(driver['rules']),
             },
-          }
+          },
+        }
         : {}),
       results: parseSarifResults(run['results']),
     };

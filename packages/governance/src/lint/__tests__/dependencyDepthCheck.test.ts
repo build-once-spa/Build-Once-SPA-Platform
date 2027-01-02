@@ -96,7 +96,12 @@ describe('dependencyDepthCheck', () => {
         structure: {
           ...DEFAULT_STRUCTURE_CONFIG,
           mode: 'off',
-          dependencyDepth: { ...DEFAULT_DEPENDENCY_DEPTH_CONFIG, mode: 'error', warnDepth: 1, maxDepth: 2 },
+          dependencyDepth: {
+            ...DEFAULT_DEPENDENCY_DEPTH_CONFIG,
+            mode: 'error',
+            warnDepth: 1,
+            maxDepth: 2,
+          },
         },
       });
       assert.equal(lintFail.ok, false);

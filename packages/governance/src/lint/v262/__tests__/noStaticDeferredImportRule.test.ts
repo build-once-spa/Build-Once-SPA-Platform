@@ -26,7 +26,12 @@ describe('RFC-001-LAZY-NON-ENTRY-ROUTES no-static-deferred-import (#667)', () =>
       export { initAnalytics, lazyModal };
     `;
 
-    for (const relPath of ['src/main.ts', 'src/index.ts', 'src/bootstrap/boot.ts', 'apps/web/src/main.tsx']) {
+    for (const relPath of [
+      'src/main.ts',
+      'src/index.ts',
+      'src/bootstrap/boot.ts',
+      'apps/web/src/main.tsx',
+    ]) {
       const hits = scanBootFile(code, relPath);
       assert.equal(hits.length, 3, `expected 3 hits for ${relPath}`);
       assert.ok(hits.every((h) => h.includes('RFC-001-LAZY-NON-ENTRY-ROUTES') && h.includes('no-static-deferred-import')));

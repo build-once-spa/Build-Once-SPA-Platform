@@ -145,5 +145,10 @@ export const syncRepoScaffolds = (
     written.push(item.path);
   }
 
-  return { ok: true, dryRun, written, unchanged };
+  return {
+    ok: true,
+    dryRun,
+    written,
+    unchanged,
+  };
 };

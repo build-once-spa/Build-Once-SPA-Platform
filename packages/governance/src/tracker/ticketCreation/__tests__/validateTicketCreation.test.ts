@@ -71,13 +71,23 @@ describe('ticketCreation/validateTicketCreation', () => {
 
   it('respects configurable floors (minimal, standard, off)', () => {
     const offReport = validateTicketCreation(
-      { repo: 'unknown/repo', title: '', body: '', labels: [] },
+      {
+        repo: 'unknown/repo',
+        title: '',
+        body: '',
+        labels: [],
+      },
       { floor: 'off' },
     );
     assert.equal(offReport.ok, true);
 
     const minimalReport = validateTicketCreation(
-      { repo: 'unknown/repo', title: 'Quick fix', body: 'Fix typo', labels: ['type:chore', 'priority:p2'] },
+      {
+        repo: 'unknown/repo',
+        title: 'Quick fix',
+        body: 'Fix typo',
+        labels: ['type:chore', 'priority:p2'],
+      },
       { floor: 'minimal' },
     );
     assert.equal(minimalReport.ok, true);
@@ -102,7 +112,14 @@ describe('ticketCreation/validateTicketCreation', () => {
       body: VALID_BODY,
       labels: ['type:task', 'priority:p1', 'effort:l', 'track:governance'],
       projectIds: ['PVT_kwHOAPuoJM4BwLXn', 'PVT_kwDOFg34Xs4BwLwu'],
-      boardFields: { status: 'Backlog', priority: 'P1', roadmapTrack: 'Governance', effort: 'L', roi: 10, effortPoints: 5 },
+      boardFields: {
+        status: 'Backlog',
+        priority: 'P1',
+        roadmapTrack: 'Governance',
+        effort: 'L',
+        roi: 10,
+        effortPoints: 5,
+      },
     };
 
     const warnReport = validateTicketCreation(baseInput);

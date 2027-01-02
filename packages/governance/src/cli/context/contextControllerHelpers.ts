@@ -79,7 +79,11 @@ export const handleContextRuleSubcommand = async (
   }
 
   const failed = createGovFailure('Rule Resolve Failed', outcome.message, outcome.statusCode, outcome.data);
-  return withContextExit({ ...failed, ...(raw === undefined ? {} : { rawText: raw }), ...DEPRECATION_META }, outcome.exitCode);
+  return withContextExit({
+    ...failed,
+    ...(raw === undefined ? {} : { rawText: raw }),
+    ...DEPRECATION_META,
+  }, outcome.exitCode);
 };
 
 /** Handles `build-once-gov context handoff`. */
@@ -109,7 +113,12 @@ export const handleContextHandoffSubcommand = async (
 
   return createGovSuccess(
     'Handoff ledger',
-    { dryRun, written: written ? settings.handoff.path : null, markdown, ...DEPRECATION_META },
+    {
+      dryRun,
+      written: written ? settings.handoff.path : null,
+      markdown,
+      ...DEPRECATION_META,
+    },
     HTTP_STATUS.OK,
     rawText,
   );

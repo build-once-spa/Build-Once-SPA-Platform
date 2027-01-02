@@ -48,7 +48,11 @@ describe('checkCopyKeyTuples (no-inline-ui-copy)', () => {
     const errRes = checkInlineUiCopy(ts, root, { mode: 'error', allowedFiles: [] });
     assert.equal(errRes.violations.length, 1);
 
-    const rfcRes = await runRfcLint({ rootDir: root, inlineUiCopy: { mode: 'error', allowedFiles: [] }, skipWaivers: true });
+    const rfcRes = await runRfcLint({
+      rootDir: root,
+      inlineUiCopy: { mode: 'error', allowedFiles: [] },
+      skipWaivers: true,
+    });
     assert.equal(rfcRes.ok, false);
     assert.ok(rfcRes.violations.some((v) => v.includes('PORTAL_LABEL_KEYS')));
   });

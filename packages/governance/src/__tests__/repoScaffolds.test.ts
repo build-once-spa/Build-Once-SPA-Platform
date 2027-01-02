@@ -47,11 +47,24 @@ describe('repo scaffolds generator and drift gate', () => {
         },
       });
 
-      const dry = await dispatchGovernanceCli(['repo', 'sync', '--root', dir, '--dry-run', '--compact'], { cwd: dir });
+      const dry = await dispatchGovernanceCli([
+        'repo',
+        'sync',
+        '--root',
+        dir,
+        '--dry-run',
+        '--compact',
+      ], { cwd: dir });
       assert.equal(dry.ok, true);
       assert.equal(fs.existsSync(path.join(dir, '.github/workflows/pr-merge-gate.yml')), false);
 
-      const synced = await dispatchGovernanceCli(['repo', 'sync', '--root', dir, '--compact'], { cwd: dir });
+      const synced = await dispatchGovernanceCli([
+        'repo',
+        'sync',
+        '--root',
+        dir,
+        '--compact',
+      ], { cwd: dir });
       assert.equal(synced.ok, true);
       assert.match(synced.rawText ?? '', /written=5 unchanged=0/);
 
@@ -60,19 +73,41 @@ describe('repo scaffolds generator and drift gate', () => {
       assert.match(mergeGateYml, /build-command: 'npm run build:ci'/);
       assert.match(mergeGateYml, /test-command: 'npm run test:run'/);
 
-      const second = await dispatchGovernanceCli(['repo', 'sync', '--root', dir, '--compact'], { cwd: dir });
+      const second = await dispatchGovernanceCli([
+        'repo',
+        'sync',
+        '--root',
+        dir,
+        '--compact',
+      ], { cwd: dir });
       assert.equal(second.ok, true);
       assert.match(second.rawText ?? '', /written=0 unchanged=5/);
 
-      const qualityPass = await dispatchGovernanceCli(['check-quality', '--root', dir, '--compact'], { cwd: dir });
+      const qualityPass = await dispatchGovernanceCli([
+        'check-quality',
+        '--root',
+        dir,
+        '--compact',
+      ], { cwd: dir });
       assert.equal(qualityPass.ok, true);
 
       fs.writeFileSync(path.join(dir, '.github/PULL_REQUEST_TEMPLATE.md'), '## Linked Issue / Ticket\n\n## Overview\n\n## Verification Checklist\n', 'utf8');
-      const drifted = await dispatchGovernanceCli(['repo', 'check', '--root', dir, '--compact'], { cwd: dir });
+      const drifted = await dispatchGovernanceCli([
+        'repo',
+        'check',
+        '--root',
+        dir,
+        '--compact',
+      ], { cwd: dir });
       assert.equal(drifted.ok, false);
       assert.match(drifted.rawText ?? '', /drifted \.github\/PULL_REQUEST_TEMPLATE\.md/);
 
-      const qualityFail = await dispatchGovernanceCli(['check-quality', '--root', dir, '--compact'], { cwd: dir });
+      const qualityFail = await dispatchGovernanceCli([
+        'check-quality',
+        '--root',
+        dir,
+        '--compact',
+      ], { cwd: dir });
       assert.equal(qualityFail.ok, false);
       assert.match(qualityFail.rawText ?? '', /FAIL repo scaffolds/);
     } finally {
@@ -97,7 +132,11 @@ describe('repo scaffolds generator and drift gate', () => {
       const cfg = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, {
         repoScaffolds: {
           workflows: {
-            previewCleanup: { provider: 'firebase-hosting', gcpProjectId: 'demo-project', firebaseSiteId: 'demo-site' },
+            previewCleanup: {
+              provider: 'firebase-hosting',
+              gcpProjectId: 'demo-project',
+              firebaseSiteId: 'demo-site',
+            },
           },
         },
       });
@@ -125,7 +164,13 @@ describe('repo scaffolds generator and drift gate', () => {
         },
       });
 
-      const synced = await dispatchGovernanceCli(['repo', 'sync', '--root', dir, '--compact'], { cwd: dir });
+      const synced = await dispatchGovernanceCli([
+        'repo',
+        'sync',
+        '--root',
+        dir,
+        '--compact',
+      ], { cwd: dir });
       assert.equal(synced.ok, true);
 
       const mergeYml = fs.readFileSync(path.join(dir, '.github/workflows/pr-merge-gate.yml'), 'utf8');

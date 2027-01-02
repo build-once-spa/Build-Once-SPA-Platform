@@ -108,5 +108,10 @@ export const scanProjects = async (
     }
     if (!done) denied.push(projectId);
   }
-  return { records, boardsScanned, itemsScanned, denied };
+  return {
+    records,
+    boardsScanned,
+    itemsScanned,
+    denied,
+  };
 };

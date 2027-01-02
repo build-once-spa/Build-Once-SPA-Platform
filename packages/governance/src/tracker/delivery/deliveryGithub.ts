@@ -72,9 +72,9 @@ export const applyDeliveryTransitionToGithub = async (
     const { state: issueState, labelNames } = parseGithubIssueMeta(issueRes.json);
     const ledgerUpdate = isTieredLedgerActive(options.event, options)
       ? await resolveVerificationLedgerUpdate(options.event, options, async () => {
-          const res = await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/comments`, 'GET', token, timeoutMs);
-          return parseGithubComments(res.json);
-        })
+        const res = await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/comments`, 'GET', token, timeoutMs);
+        return parseGithubComments(res.json);
+      })
       : undefined;
 
     const currentState = resolveCurrentDeliveryState(labelNames);
@@ -99,9 +99,9 @@ export const applyDeliveryTransitionToGithub = async (
     const syncedProjects = dryRun
       ? undefined
       : await applySingleIssueGithubMutations({
-          fetchImpl, repoBase, apiBase, token, timeoutMs, issueNumber,
-          labelNames, plan, ensuredLabels, ledgerUpdate, options, boardPolicy, boardTokens,
-        });
+        fetchImpl, repoBase, apiBase, token, timeoutMs, issueNumber,
+        labelNames, plan, ensuredLabels, ledgerUpdate, options, boardPolicy, boardTokens,
+      });
 
     results.push({
       issueNumber, plan, mutated: !dryRun,

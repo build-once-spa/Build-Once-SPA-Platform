@@ -9,7 +9,14 @@ describe('waiverValidation', () => {
     assert.equal(parseIsoMs('not-a-date'), undefined);
 
     const okRes = validateWaiverEntry(
-      { ruleId: 'no-any', scope: 'src/**', owner: '@alice', reason: 'Legacy', issueUrl: '#1', expiresAt: '2026-06-30' },
+      {
+        ruleId: 'no-any',
+        scope: 'src/**',
+        owner: '@alice',
+        reason: 'Legacy',
+        issueUrl: '#1',
+        expiresAt: '2026-06-30',
+      },
       0,
       nowMs,
       90,

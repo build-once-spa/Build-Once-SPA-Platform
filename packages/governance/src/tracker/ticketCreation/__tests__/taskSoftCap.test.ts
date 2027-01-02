@@ -93,7 +93,13 @@ describe('ticketCreation/taskSoftCap (#435)', () => {
   it('bypasses cleanly for mode=off, type:story (Story cap), type:epic (with or without children), and valid Indivisible Rationale', () => {
     assert.deepEqual(
       evaluateTaskSoftCap(
-        { repo: 'bbcawodu/portfolio', title: 'big', body: '', labels: ['type:task'], boardFields: { effortPoints: 8 } },
+        {
+          repo: 'bbcawodu/portfolio',
+          title: 'big',
+          body: '',
+          labels: ['type:task'],
+          boardFields: { effortPoints: 8 },
+        },
         { mode: 'off' },
       ),
       [],
@@ -150,12 +156,42 @@ describe('ticketCreation/taskSoftCap (#435)', () => {
     const ref = '2026-12-28T00:00:00Z';
     const healthy = evaluateTaskSizingCalibration(
       [
-        { prNumber: 1, issueType: 'task', diffLines: 200, mergedAt: '2026-12-20T00:00:00Z' },
-        { prNumber: 2, issueType: 'task', diffLines: 800, mergedAt: '2026-12-21T00:00:00Z' },
-        { prNumber: 3, issueType: 'task', diffLines: 300, mergedAt: '2026-12-22T00:00:00Z' },
-        { prNumber: 4, issueType: 'task', diffLines: 400, mergedAt: '2026-12-23T00:00:00Z' },
-        { prNumber: 5, issueType: 'task', diffLines: 150, mergedAt: '2026-12-24T00:00:00Z' },
-        { prNumber: 6, issueType: 'task', diffLines: 1200, mergedAt: '2026-10-01T00:00:00Z' },
+        {
+          prNumber: 1,
+          issueType: 'task',
+          diffLines: 200,
+          mergedAt: '2026-12-20T00:00:00Z',
+        },
+        {
+          prNumber: 2,
+          issueType: 'task',
+          diffLines: 800,
+          mergedAt: '2026-12-21T00:00:00Z',
+        },
+        {
+          prNumber: 3,
+          issueType: 'task',
+          diffLines: 300,
+          mergedAt: '2026-12-22T00:00:00Z',
+        },
+        {
+          prNumber: 4,
+          issueType: 'task',
+          diffLines: 400,
+          mergedAt: '2026-12-23T00:00:00Z',
+        },
+        {
+          prNumber: 5,
+          issueType: 'task',
+          diffLines: 150,
+          mergedAt: '2026-12-24T00:00:00Z',
+        },
+        {
+          prNumber: 6,
+          issueType: 'task',
+          diffLines: 1200,
+          mergedAt: '2026-10-01T00:00:00Z',
+        },
       ],
       0.2,
       ref,
@@ -168,10 +204,30 @@ describe('ticketCreation/taskSoftCap (#435)', () => {
 
     const drifted = evaluateTaskSizingCalibration(
       [
-        { prNumber: 10, labels: ['type:task'], diffLines: 751, mergedAt: '2026-12-25T00:00:00Z' },
-        { prNumber: 11, labels: ['type:task', 'chore:large-diff-approved'], diffLines: 400, mergedAt: '2026-12-26T00:00:00Z' },
-        { prNumber: 12, labels: ['type:task'], diffLines: 120, mergedAt: '2026-12-27T00:00:00Z' },
-        { prNumber: 13, labels: ['type:story'], diffLines: 1500, mergedAt: '2026-12-27T00:00:00Z' },
+        {
+          prNumber: 10,
+          labels: ['type:task'],
+          diffLines: 751,
+          mergedAt: '2026-12-25T00:00:00Z',
+        },
+        {
+          prNumber: 11,
+          labels: ['type:task', 'chore:large-diff-approved'],
+          diffLines: 400,
+          mergedAt: '2026-12-26T00:00:00Z',
+        },
+        {
+          prNumber: 12,
+          labels: ['type:task'],
+          diffLines: 120,
+          mergedAt: '2026-12-27T00:00:00Z',
+        },
+        {
+          prNumber: 13,
+          labels: ['type:story'],
+          diffLines: 1500,
+          mergedAt: '2026-12-27T00:00:00Z',
+        },
       ],
       0.2,
       ref,

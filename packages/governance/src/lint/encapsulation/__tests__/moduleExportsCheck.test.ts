@@ -35,9 +35,19 @@ describe('checkModuleExports', () => {
 
     try {
       const sf = ts.createSourceFile('service.ts', fs.readFileSync(path.join(tmp, 'src/service.ts'), 'utf8'), ts.ScriptTarget.Latest, true);
-      assert.deepEqual(countModuleExports(ts, sf), { valueExports: 5, typeExports: 1, reexports: 0, totalExports: 6 });
+      assert.deepEqual(countModuleExports(ts, sf), {
+        valueExports: 5,
+        typeExports: 1,
+        reexports: 0,
+        totalExports: 6,
+      });
 
-      const files = ['src/service.ts', 'src/types.ts', 'src/index.ts', 'src/allowlisted.ts'].map((f) => path.join(tmp, f));
+      const files = [
+        'src/service.ts',
+        'src/types.ts',
+        'src/index.ts',
+        'src/allowlisted.ts',
+      ].map((f) => path.join(tmp, f));
       const res = checkModuleExports(ts, tmp, files, {
         ...DEFAULT_MODULE_EXPORTS_CONFIG,
         mode: 'error',

@@ -30,12 +30,20 @@ describe('applyWaiversToLintViolations', () => {
       'src/core/b.ts:8: explicit any keyword is forbidden',
     ];
 
-    const active = applyWaiversToLintViolations({ rootDir: dir, violations, now: new Date('2026-06-01T00:00:00Z') });
+    const active = applyWaiversToLintViolations({
+      rootDir: dir,
+      violations,
+      now: new Date('2026-06-01T00:00:00Z'),
+    });
     assert.equal(active.violations.length, 1);
     assert.match(active.violations[0] ?? '', /src\/core\/b\.ts/);
     assert.equal(active.waiverTelemetry?.suppressedCount, 1);
 
-    const expired = applyWaiversToLintViolations({ rootDir: dir, violations, now: new Date('2026-08-01T00:00:00Z') });
+    const expired = applyWaiversToLintViolations({
+      rootDir: dir,
+      violations,
+      now: new Date('2026-08-01T00:00:00Z'),
+    });
     assert.ok(expired.violations.some((v) => v.includes('[EXPIRED]')));
   });
 });

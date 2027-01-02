@@ -1,17 +1,40 @@
 import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
-import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts'; import type { LintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
-import type { LintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts'; import type { LintUxFloorConfig } from '#lint/uxFloor/types.ts'; import type { LintOrphanDeferredConfig } from '#lint/orphanDeferred/types.ts';
-import type { LintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts'; import type { LintClosedWorldEnumsConfig } from '#lint/closedWorldEnums/types.ts'; import type { LintPortKernelConfig } from '#lint/portKernel/types.ts';
-import type { LintInlineUiCopyConfig } from '#lint/uiCopy/types.ts'; import type { LintConfigDefaultsConfig } from '#lint/configDefaults/types.ts';
-import type { LintRegexDisciplineConfig } from '#lint/regexDiscipline/types.ts';
-import type { LintFunctionsConfig, LintPlacementConfig, LintPlacementPackageMetadata, LintSiblingPathsConfig, LintStrictHygieneConfig } from '../types/lintPolicy.ts';
+import type {
+  LintFunctionsConfig,
+  LintPlacementConfig,
+  LintPlacementPackageMetadata,
+  LintSiblingPathsConfig,
+  LintStrictHygieneConfig,
+} from '../types/lintPolicy.ts';
 import type { ResolvedGovernanceConfig } from '../types/resolved.ts';
+
+import { LINT_RULE_MERGERS } from './mergeLintRulePolicies.ts';
+
+export const {
+  mergeAtomicHydrationConfig,
+  mergeClosedWorldEnumsConfig,
+  mergeConfigDefaultsConfig,
+  mergeInlineUiCopyConfig,
+  mergeOrphanDeferredConfig,
+  mergePortKernelConfig,
+  mergeProdBundlePurityConfig,
+  mergeRegexDisciplineConfig,
+  mergeTotalCoupledRegistriesConfig,
+  mergeUxFloorConfig,
+  mergeZeroDepSharedContractsConfig,
+} = LINT_RULE_MERGERS;
 
 const dedupeStrings = (base: readonly string[], override?: readonly string[]): readonly string[] => override ? [...new Set([...base, ...override])] : base;
 
 /** Merges sibling-repo path check overrides while unioning allowed file entries. */
 export const mergeSiblingPaths = (base: ResolvedGovernanceConfig['lint']['siblingPaths'], override?: LintSiblingPathsConfig): ResolvedGovernanceConfig['lint']['siblingPaths'] =>
-  override ? { enabled: override.enabled ?? base.enabled, mode: override.mode ?? base.mode, siblingRepos: dedupeStrings(base.siblingRepos, override.siblingRepos), allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles), excludeGlobs: override.excludeGlobs ?? base.excludeGlobs } : base;
+  override ? {
+    enabled: override.enabled ?? base.enabled,
+    mode: override.mode ?? base.mode,
+    siblingRepos: dedupeStrings(base.siblingRepos, override.siblingRepos),
+    allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles),
+    excludeGlobs: override.excludeGlobs ?? base.excludeGlobs,
+  } : base;
 
 /** Merges strict hygiene lint overrides while preserving theme patterns and allowlists. */
 export const mergeStrictHygiene = (
@@ -117,33 +140,3 @@ export const mergeInvariantsV262Config = (
     allowedGhostDirs: dedupeStrings(base.allowedGhostDirs, override.allowedGhostDirs),
   };
 };
-
-/** Merges `RFC-001-ZERO-DEP-SHARED-CONTRACTS` and `atomicHydrationAndRouteCommit` overrides. */
-export const mergeZeroDepSharedContractsConfig = (base: ResolvedGovernanceConfig['lint']['zeroDepSharedContracts'], override?: LintZeroDepSharedContractsConfig): ResolvedGovernanceConfig['lint']['zeroDepSharedContracts'] =>
-  override ? { mode: override.mode ?? base.mode, contractPackages: dedupeStrings(base.contractPackages, override.contractPackages) } : base;
-
-/** Merges `atomicHydrationAndRouteCommit` overrides (`warn` default, `enforce` ratchet). */
-export const mergeAtomicHydrationConfig = (base: ResolvedGovernanceConfig['lint']['atomicHydrationAndRouteCommit'], override?: LintAtomicHydrationConfig): ResolvedGovernanceConfig['lint']['atomicHydrationAndRouteCommit'] => override ? { mode: override.mode ?? base.mode } : base;
-
-/** Merges `totalCoupledRegistries` and `closedWorldEnums` overrides. */
-export const mergeTotalCoupledRegistriesConfig = (base: ResolvedGovernanceConfig['lint']['totalCoupledRegistries'], override?: LintTotalCoupledRegistriesConfig): ResolvedGovernanceConfig['lint']['totalCoupledRegistries'] => override ? { mode: override.mode ?? base.mode } : base;
-export const mergeClosedWorldEnumsConfig = (base: ResolvedGovernanceConfig['lint']['closedWorldEnums'], override?: LintClosedWorldEnumsConfig): ResolvedGovernanceConfig['lint']['closedWorldEnums'] => override ? { mode: override.mode ?? base.mode } : base;
-
-/** Merges `prodBundlePurity` overrides (`warn` default, `enforce` ratchet). */
-export const mergeProdBundlePurityConfig = (base: ResolvedGovernanceConfig['lint']['prodBundlePurity'], override?: LintProdBundlePurityConfig): ResolvedGovernanceConfig['lint']['prodBundlePurity'] =>
-  override ? { mode: override.mode ?? base.mode, allowMockImports: dedupeStrings(base.allowMockImports, override.allowMockImports), forbiddenPackages: dedupeStrings(base.forbiddenPackages, override.forbiddenPackages) } : base;
-
-/** Merges `uxFloor` static CSS/template overrides. */ export const mergeUxFloorConfig = (base: ResolvedGovernanceConfig['lint']['uxFloor'], override?: LintUxFloorConfig): ResolvedGovernanceConfig['lint']['uxFloor'] => (override ? { mode: override.mode ?? base.mode, minBaseFontSizePx: override.minBaseFontSizePx ?? base.minBaseFontSizePx } : base);
-/** Merges `portKernel` overrides. */ export const mergePortKernelConfig = (base: ResolvedGovernanceConfig['lint']['portKernel'], override?: LintPortKernelConfig): ResolvedGovernanceConfig['lint']['portKernel'] => (override ? { mode: override.mode ?? base.mode } : base);
-
-/** Merges `orphanDeferred` AST/graph guard overrides (`warn` default, `enforce` ratchet). */
-export const mergeOrphanDeferredConfig = (base: ResolvedGovernanceConfig['lint']['orphanDeferred'], override?: LintOrphanDeferredConfig): ResolvedGovernanceConfig['lint']['orphanDeferred'] =>
-  override ? { mode: override.mode ?? base.mode, deferredDirNames: override.deferredDirNames ?? base.deferredDirNames, deferredSubpathPrefixes: override.deferredSubpathPrefixes ?? base.deferredSubpathPrefixes, flagGenericDeferredBucket: override.flagGenericDeferredBucket ?? base.flagGenericDeferredBucket, allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles) } : base;
-
-/** Merges `inlineUiCopy`, `configDefaults`, and `regexDiscipline` overrides. */
-export const mergeInlineUiCopyConfig = (base: ResolvedGovernanceConfig['lint']['inlineUiCopy'], override?: LintInlineUiCopyConfig): ResolvedGovernanceConfig['lint']['inlineUiCopy'] =>
-  override ? { mode: override.mode ?? base.mode, ...(override.copyKeyTupleMode !== undefined ? { copyKeyTupleMode: override.copyKeyTupleMode } : base.copyKeyTupleMode !== undefined ? { copyKeyTupleMode: base.copyKeyTupleMode } : {}), allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles) } : base;
-export const mergeConfigDefaultsConfig = (base: ResolvedGovernanceConfig['lint']['configDefaults'], override?: LintConfigDefaultsConfig): ResolvedGovernanceConfig['lint']['configDefaults'] =>
-  override ? { mode: override.mode ?? base.mode, allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles) } : base;
-export const mergeRegexDisciplineConfig = (base: ResolvedGovernanceConfig['lint']['regexDiscipline'], override?: LintRegexDisciplineConfig): ResolvedGovernanceConfig['lint']['regexDiscipline'] =>
-  override ? { statefulMode: override.statefulMode ?? base.statefulMode, repeatedMode: override.repeatedMode ?? base.repeatedMode, allowedFiles: dedupeStrings(base.allowedFiles, override.allowedFiles) } : base;

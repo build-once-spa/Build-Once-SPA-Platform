@@ -49,7 +49,14 @@ export const validateWaiverEntry = (
   const errors: WaiverValidationError[] = [];
   const label = ruleId || `#${index}`;
 
-  for (const [field, val] of [['ruleId', ruleId], ['scope', scope], ['owner', owner], ['reason', reason], ['issueUrl', issueUrl], ['expiresAt', expiresAt]] as const) {
+  for (const [field, val] of [
+    ['ruleId', ruleId],
+    ['scope', scope],
+    ['owner', owner],
+    ['reason', reason],
+    ['issueUrl', issueUrl],
+    ['expiresAt', expiresAt],
+  ] as const) {
     if (!val) errors.push(createWaiverValidationError(index, 'MISSING_FIELD', `Waiver[${index}] (${label}) missing required "${field}".`, ruleId || undefined));
   }
   if (owner && PLACEHOLDER_RE.test(owner)) {
@@ -80,7 +87,15 @@ export const validateWaiverEntry = (
   }
 
   const waiver: WaiverEntry | undefined = ruleId && scope && owner && reason && issueUrl && expiresAt
-    ? { ruleId, scope, owner, reason, issueUrl, expiresAt, ...(createdAt ? { createdAt } : {}) }
+    ? {
+      ruleId,
+      scope,
+      owner,
+      reason,
+      issueUrl,
+      expiresAt,
+      ...(createdAt ? { createdAt } : {}),
+    }
     : undefined;
   return { ...(waiver === undefined ? {} : { waiver }), errors, expired };
 };

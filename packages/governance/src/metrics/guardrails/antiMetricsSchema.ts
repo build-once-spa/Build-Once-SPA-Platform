@@ -1,7 +1,12 @@
 import { AntiMetricsValidationError } from './antiMetricsConfig.ts';
 import { ANTI_METRICS_VIOLATION_CODE } from './antiMetricsRegistries.ts';
 import { ANTI_METRICS_SCHEMA_VERSION, isLegacyAssessmentScope } from './antiMetricsScopeRegistries.ts';
-import { EVALUATION_TRACK, METRIC_SIGNAL_KIND, isEvaluationTrack, isMetricSignalKind } from './antiMetricsSignalRegistries.ts';
+import {
+  EVALUATION_TRACK,
+  METRIC_SIGNAL_KIND,
+  isEvaluationTrack,
+  isMetricSignalKind,
+} from './antiMetricsSignalRegistries.ts';
 import type {
   AntiMetricsGuardrailConfig,
   AntiMetricsGuardrailInput,
@@ -89,7 +94,13 @@ const parseConfigOverride = (raw: unknown): Partial<AntiMetricsGuardrailConfig> 
   if (!isRecord(raw)) throw new AntiMetricsValidationError('config must be an object.');
   const out: Record<string, boolean | number> = {};
 
-  for (const key of ['enabled', 'requireMultiSignalForPromotion', 'forbidWholeFileLegacyPenalty', 'forbidPunitiveCollaborationScoring', 'isolateCoachingFromCalibrated'] as const) {
+  for (const key of [
+    'enabled',
+    'requireMultiSignalForPromotion',
+    'forbidWholeFileLegacyPenalty',
+    'forbidPunitiveCollaborationScoring',
+    'isolateCoachingFromCalibrated',
+  ] as const) {
     if (raw[key] !== undefined) out[key] = requireBoolean(raw[key], `config.${key}`);
   }
 
@@ -123,7 +134,15 @@ export const ANTI_METRICS_REPORT_JSON_SCHEMA = Object.freeze({
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   title: 'AntiMetricsGuardrailReport',
   type: 'object',
-  required: ['schemaVersion', 'ok', 'enabled', 'scope', 'config', 'checkedCounts', 'violations'],
+  required: [
+    'schemaVersion',
+    'ok',
+    'enabled',
+    'scope',
+    'config',
+    'checkedCounts',
+    'violations',
+  ],
   properties: {
     schemaVersion: { const: ANTI_METRICS_SCHEMA_VERSION },
     ok: { type: 'boolean' },
@@ -134,7 +153,12 @@ export const ANTI_METRICS_REPORT_JSON_SCHEMA = Object.freeze({
       items: {
         type: 'object',
         required: ['code', 'subject', 'message', 'remediation'],
-        properties: { code: { enum: Object.values(ANTI_METRICS_VIOLATION_CODE) }, subject: { type: 'string' }, message: { type: 'string' }, remediation: { type: 'string' } },
+        properties: {
+          code: { enum: Object.values(ANTI_METRICS_VIOLATION_CODE) },
+          subject: { type: 'string' },
+          message: { type: 'string' },
+          remediation: { type: 'string' },
+        },
       },
     },
   },

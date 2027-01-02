@@ -83,7 +83,11 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
       rootDir: os.tmpdir(),
       title: 'feat(governance): within soft budget',
       body: FLOOR_BODY,
-      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 300, deletions: 0 }],
+      changedFiles: [{
+        path: 'packages/governance/src/pr/prGate.ts',
+        additions: 300,
+        deletions: 0,
+      }],
     });
     assert.equal(passAt300.ok, true);
     assert.equal(passAt300.findings.length, 0);
@@ -92,7 +96,11 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
       rootDir: os.tmpdir(),
       title: 'feat(governance): over soft budget',
       body: FLOOR_BODY,
-      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 301, deletions: 0 }],
+      changedFiles: [{
+        path: 'packages/governance/src/pr/prGate.ts',
+        additions: 301,
+        deletions: 0,
+      }],
     });
     assert.equal(warnAt301.ok, true);
     assert.ok(warnAt301.findings.some((f) => f.code === 'DIFF_SIZE_WARN' && f.severity === 'warn'));
@@ -125,7 +133,11 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
         rootDir: os.tmpdir(),
         title: 'feat(app): within spa-app warn',
         body: FLOOR_BODY,
-        changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 560, deletions: 0 }],
+        changedFiles: [{
+          path: 'packages/governance/src/pr/prGate.ts',
+          additions: 560,
+          deletions: 0,
+        }],
       },
       spaCfg.prPolicy,
     );
@@ -137,7 +149,11 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
         rootDir: os.tmpdir(),
         title: 'feat(app): above spa-app warn',
         body: FLOOR_BODY,
-        changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 561, deletions: 0 }],
+        changedFiles: [{
+          path: 'packages/governance/src/pr/prGate.ts',
+          additions: 561,
+          deletions: 0,
+        }],
       },
       spaCfg.prPolicy,
     );
@@ -150,7 +166,11 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
         rootDir: os.tmpdir(),
         title: 'feat(app): explicit max override',
         body: FLOOR_BODY,
-        changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 800, deletions: 0 }],
+        changedFiles: [{
+          path: 'packages/governance/src/pr/prGate.ts',
+          additions: 800,
+          deletions: 0,
+        }],
       },
       overrideCfg.prPolicy,
     );
@@ -164,7 +184,11 @@ describe('atomic PR diff size ceiling and exempt labels', () => {
       title: 'feat(governance): large approved migration',
       body: FLOOR_BODY,
       labels: ['chore:large-diff-approved'],
-      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 900, deletions: 0 }],
+      changedFiles: [{
+        path: 'packages/governance/src/pr/prGate.ts',
+        additions: 900,
+        deletions: 0,
+      }],
     });
 
     assert.equal(report.ok, true);
@@ -261,10 +285,30 @@ describe('diff-scoped RFC-005 visual evidence gate', () => {
           mode: 'error',
           sharedUiGlobs: ['examples/shared/**'],
           surfaces: [
-            { id: 'clinical-portal', label: 'Clinical Portal', endpoint: '/', globs: ['examples/clinical-portal/src/**'] },
-            { id: 'mission-console', label: 'Defense FMV', endpoint: '/defense/', globs: ['examples/mission-console/src/**'] },
-            { id: 'pnl-explorer', label: 'Finance PnL', endpoint: '/finance/', globs: ['examples/pnl-explorer/src/**'] },
-            { id: 'bio-imaging', label: 'Bio-Imaging', endpoint: '/bio/', globs: ['examples/bio-imaging/src/**'] },
+            {
+              id: 'clinical-portal',
+              label: 'Clinical Portal',
+              endpoint: '/',
+              globs: ['examples/clinical-portal/src/**'],
+            },
+            {
+              id: 'mission-console',
+              label: 'Defense FMV',
+              endpoint: '/defense/',
+              globs: ['examples/mission-console/src/**'],
+            },
+            {
+              id: 'pnl-explorer',
+              label: 'Finance PnL',
+              endpoint: '/finance/',
+              globs: ['examples/pnl-explorer/src/**'],
+            },
+            {
+              id: 'bio-imaging',
+              label: 'Bio-Imaging',
+              endpoint: '/bio/',
+              globs: ['examples/bio-imaging/src/**'],
+            },
           ],
         },
       },
@@ -393,7 +437,13 @@ describe('operational readiness checklist and render-checklist CLI', () => {
 
     try {
       const mdRes = await dispatchGovernanceCli(
-        ['render-checklist', '--root', dir, '--files', 'packages/cdk-spa-preview/src/stack.ts,packages/governance/package.json'],
+        [
+          'render-checklist',
+          '--root',
+          dir,
+          '--files',
+          'packages/cdk-spa-preview/src/stack.ts,packages/governance/package.json',
+        ],
         { cwd: dir },
       );
       assert.equal(mdRes.ok, true);
@@ -402,7 +452,15 @@ describe('operational readiness checklist and render-checklist CLI', () => {
       assert.match(mdRes.rawText ?? '', /Published Package \/ Config/);
 
       const jsonRes = await dispatchGovernanceCli(
-        ['render-checklist', '--root', dir, '--files', 'packages/deploy-cli/src/preview.ts', '--format', 'json'],
+        [
+          'render-checklist',
+          '--root',
+          dir,
+          '--files',
+          'packages/deploy-cli/src/preview.ts',
+          '--format',
+          'json',
+        ],
         { cwd: dir },
       );
       assert.equal(jsonRes.ok, true);
@@ -508,7 +566,12 @@ No visual change: dependency-only lockfile normalization with identical resolved
       evaluatePullRequest({
         title: 'chore(deps): refresh lockfile metadata',
         body: pixelNeutral,
-        changedFiles: [{ path: 'package-lock.json', additions: 1, deletions: 1, patch: manifestFiles[1]!.patch }],
+        changedFiles: [{
+          path: 'package-lock.json',
+          additions: 1,
+          deletions: 1,
+          patch: manifestFiles[1]!.patch,
+        }],
       }).ok,
       true,
     );
@@ -546,7 +609,11 @@ No visual change: dependency-only lockfile normalization with identical resolved
       {
         title: 'ci(workflow): update reusable rendered shell workflow',
         body: FLOOR_BODY,
-        changedFiles: [{ path: '.github/workflows/reusable-render-shell.yml', additions: 2, deletions: 1 }],
+        changedFiles: [{
+          path: '.github/workflows/reusable-render-shell.yml',
+          additions: 2,
+          deletions: 1,
+        }],
       },
       config.prPolicy,
     );

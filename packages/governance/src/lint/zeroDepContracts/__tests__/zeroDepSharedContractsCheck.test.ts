@@ -116,7 +116,12 @@ describe('checkZeroDepSharedContracts', () => {
       writeContractPkg(
         rootDir,
         'wave0-types',
-        { name: '@openclient/wave0-types', sideEffects: false, exports: { '.': './src/index.ts' }, dependencies: {} },
+        {
+          name: '@openclient/wave0-types',
+          sideEffects: false,
+          exports: { '.': './src/index.ts' },
+          dependencies: {},
+        },
         { 'src/index.ts': `import path from 'node:path';\nexport const p = path;\n` },
       );
 

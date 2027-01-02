@@ -37,30 +37,48 @@ export const syncContext = async (input: {
   const { rootDir, settings, dryRun } = input;
   const loaded = loadExtendedContextSources(rootDir, settings);
   const initialSources = loaded.sources;
-  if (!initialSources) return { sourceMissing: true, dryRun, ok: false, entries: [], findings: [] };
+  if (!initialSources) return {
+    sourceMissing: true,
+    dryRun,
+    ok: false,
+    entries: [],
+    findings: [],
+  };
 
   const useLiveManifest = Boolean(input.fromManifest || settings.rfc.liveManifestSync);
   const liveSync = useLiveManifest
     ? await resolveLiveManifestForSync({
-        rootDir,
-        settings,
-        rfcScoreRef: input.rfcScoreRef,
-        sources: initialSources,
-        ...(input.fromManifest === undefined ? {} : { fromManifest: input.fromManifest }),
-        ...(input.loadManifest === undefined ? {} : { loadManifest: input.loadManifest }),
-        ...(input.allowOfflineFallback === undefined ? {} : { allowOfflineFallback: input.allowOfflineFallback }),
-      })
+      rootDir,
+      settings,
+      rfcScoreRef: input.rfcScoreRef,
+      sources: initialSources,
+      ...(input.fromManifest === undefined ? {} : { fromManifest: input.fromManifest }),
+      ...(input.loadManifest === undefined ? {} : { loadManifest: input.loadManifest }),
+      ...(input.allowOfflineFallback === undefined ? {} : { allowOfflineFallback: input.allowOfflineFallback }),
+    })
     : null;
 
   const sources = liveSync ? liveSync.sources : initialSources;
   const ruleEvaluation = evaluateRuleRegistry(sources, settings.rules);
+
   const missingRuleFindings =
     liveSync && liveSync.sourceMode !== 'fallback' && settings.rules !== undefined && !ruleEvaluation.findings.some((f) => f.severity === 'error')
       ? findMissingManifestRfcRules(liveSync.manifest, ruleEvaluation.registry, settings.rules.registryPath ?? settings.sourceDir)
       : [];
-  const findings = [...loaded.findings, ...(liveSync?.diagnostics ?? []), ...ruleEvaluation.findings, ...missingRuleFindings];
+  const findings = [
+    ...loaded.findings,
+    ...(liveSync?.diagnostics ?? []),
+    ...ruleEvaluation.findings,
+    ...missingRuleFindings,
+  ];
   if (findings.some((finding) => finding.severity === 'error')) {
-    return { sourceMissing: false, dryRun, ok: false, entries: [], findings };
+    return {
+      sourceMissing: false,
+      dryRun,
+      ok: false,
+      entries: [],
+      findings,
+    };
   }
 
   const pin = liveSync ? liveSync.pin : await resolveRfcPin(rootDir, settings, input.rfcScoreRef, input.loadManifest);
@@ -84,7 +102,13 @@ export const syncContext = async (input: {
   }
 
   if (guardFindings.length > 0) {
-    return { sourceMissing: false, dryRun, ok: false, entries: [], findings: [...findings, ...guardFindings] };
+    return {
+      sourceMissing: false,
+      dryRun,
+      ok: false,
+      entries: [],
+      findings: [...findings, ...guardFindings],
+    };
   }
 
   const entries = targets.map((target): ContextSyncEntry => {
@@ -98,5 +122,11 @@ export const syncContext = async (input: {
     return { path: target.configuredPath, status: unchanged ? 'unchanged' : exists ? 'updated' : 'created' };
   });
 
-  return { sourceMissing: false, dryRun, ok: true, entries, findings };
+  return {
+    sourceMissing: false,
+    dryRun,
+    ok: true,
+    entries,
+    findings,
+  };
 };

@@ -5,7 +5,12 @@ import { syncChangesetPreview } from '../previewSync.ts';
 describe('syncChangesetPreview', () => {
   it('supports dry-run mode without HTTP calls and dispatches to GitLab/GitHub providers', async () => {
     const dry = await syncChangesetPreview({
-      target: { provider: 'github-pr', owner: 'acme', repo: 'web', number: 5 },
+      target: {
+        provider: 'github-pr',
+        owner: 'acme',
+        repo: 'web',
+        number: 5,
+      },
       previewUrl: 'https://preview.test/',
       manifestUrl: 'https://preview.test/version.json',
       commitSha: 'abcdef123456',

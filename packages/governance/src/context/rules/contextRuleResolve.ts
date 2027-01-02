@@ -65,11 +65,11 @@ const resolveRegistryRule = async (input: ContextRuleResolveRequest): Promise<Co
     : path.resolve(input.rootDir, input.settings.rfc.manifestPath);
   const examples = input.examples
     ? await resolveRuleExamples(record.examplesRef, record.id, {
-        rootDir: input.rootDir,
-        rfcRef: input.settings.rfc.ref ?? input.rfcScoreRef,
-        ...(manifestSource === undefined ? {} : { manifestSource }),
-        ...(input.fetchImpl === undefined ? {} : { fetchImpl: input.fetchImpl }),
-      })
+      rootDir: input.rootDir,
+      rfcRef: input.settings.rfc.ref ?? input.rfcScoreRef,
+      ...(manifestSource === undefined ? {} : { manifestSource }),
+      ...(input.fetchImpl === undefined ? {} : { fetchImpl: input.fetchImpl }),
+    })
     : undefined;
 
   return buildRuleResolveSuccess(
@@ -109,12 +109,12 @@ const resolveManifestRule = async (input: ContextRuleResolveRequest): Promise<Co
 
   const examples = input.examples
     ? await resolveRuleExamples(rule.examplesRef, rule.id, {
-        rootDir: input.rootDir,
-        manifestSource: loaded.source,
-        manifestSourceMode: loaded.sourceMode,
-        rfcRef: input.settings.rfc.ref ?? input.rfcScoreRef,
-        ...(input.fetchImpl === undefined ? {} : { fetchImpl: input.fetchImpl }),
-      })
+      rootDir: input.rootDir,
+      manifestSource: loaded.source,
+      manifestSourceMode: loaded.sourceMode,
+      rfcRef: input.settings.rfc.ref ?? input.rfcScoreRef,
+      ...(input.fetchImpl === undefined ? {} : { fetchImpl: input.fetchImpl }),
+    })
     : undefined;
   return buildRuleResolveSuccess(
     input.requestedId,

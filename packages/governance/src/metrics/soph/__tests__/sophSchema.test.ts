@@ -14,7 +14,12 @@ describe('sophSchema', () => {
       scope: 'ci-check',
       config: { assistedPenaltyRate: 0.4, failOnNetRegression: true },
       firstAuthorMap: { 'src/a.ts': 'alice' },
-      changes: [{ filePath: 'src/a.ts', authorId: 'bob', isNewFile: false, sophDelta: 3 }],
+      changes: [{
+        filePath: 'src/a.ts',
+        authorId: 'bob',
+        isNewFile: false,
+        sophDelta: 3,
+      }],
     });
 
     assert.equal(parsed.scope, 'ci-check');

@@ -98,10 +98,10 @@ export const checkComputedEnumKeys = (
           const targetEnums = contextualEnums.length > 0
             ? contextualEnums
             : frozenEnums.filter((e) => {
-                const refsEnum = fileIds.has(e.objName) || e.derivedTypeNames.some((t) => fileIds.has(t));
-                const matchCount = bareKeys.filter((k) => e.keyByValue.has(k.text)).length;
-                return refsEnum && matchCount >= 2;
-              });
+              const refsEnum = fileIds.has(e.objName) || e.derivedTypeNames.some((t) => fileIds.has(t));
+              const matchCount = bareKeys.filter((k) => e.keyByValue.has(k.text)).length;
+              return refsEnum && matchCount >= 2;
+            });
 
           for (const e of targetEnums) {
             for (const k of bareKeys) {

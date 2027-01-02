@@ -12,7 +12,12 @@ const round2 = (n: number): number => Number(n.toFixed(2));
 const computeDelta = (before: number, after: number): MetricNumericDelta => {
   const delta = round4(after - before);
   const deltaPct = before === 0 ? null : round2(((after - before) / before) * 100);
-  return { before, after, delta, deltaPct };
+  return {
+    before,
+    after,
+    delta,
+    deltaPct,
+  };
 };
 
 const extractFlatNumericMetrics = (snap: RepoMetricsSnapshot): Readonly<Record<string, number>> => {

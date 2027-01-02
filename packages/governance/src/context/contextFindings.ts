@@ -18,14 +18,24 @@ const SECRET_PATTERNS: readonly RegExp[] = [
 export const scanAbsolutePaths = (label: string, text: string): ContextFinding[] => {
   if (!ABSOLUTE_PATH.test(text)) return [];
 
-  return [{ code: 'absolute-path', severity: 'error', path: label, message: 'Contains a local absolute user path (`/Users/...` or `C:\\Users\\...`).' }];
+  return [{
+    code: 'absolute-path',
+    severity: 'error',
+    path: label,
+    message: 'Contains a local absolute user path (`/Users/...` or `C:\\Users\\...`).',
+  }];
 };
 
 /** Flags secret-like tokens anywhere in a source or generated output. */
 export const scanSecrets = (label: string, text: string): ContextFinding[] => {
   if (!SECRET_PATTERNS.some((pattern) => pattern.test(text))) return [];
 
-  return [{ code: 'secret-like', severity: 'error', path: label, message: 'Contains a secret-like token; remove it and rotate if it was real.' }];
+  return [{
+    code: 'secret-like',
+    severity: 'error',
+    path: label,
+    message: 'Contains a secret-like token; remove it and rotate if it was real.',
+  }];
 };
 
 /** Flags hand-typed RFC version pins in sources; pins must come from the manifest. */
@@ -33,7 +43,12 @@ export const scanHandTypedPins = (label: string, text: string): ContextFinding[]
   const match = HAND_TYPED_PIN.exec(text);
   if (!match) return [];
 
-  return [{ code: 'hand-typed-pin', severity: 'error', path: label, message: `Hand-typed RFC version pin "${match[0]}"; remove it, pins are generated from the manifest.` }];
+  return [{
+    code: 'hand-typed-pin',
+    severity: 'error',
+    path: label,
+    message: `Hand-typed RFC version pin "${match[0]}"; remove it, pins are generated from the manifest.`,
+  }];
 };
 
 /** Warns (never fails) about environment facts whose `verifiedAt` is missing or older than `staleDays`. */
@@ -51,7 +66,12 @@ export const scanStaleEnvFacts = (
     if (Number.isFinite(ageDays) && ageDays <= staleDays) continue;
 
     const when = fact.verifiedAt ?? 'never';
-    findings.push({ code: 'stale-env-fact', severity: 'warning', path: label, message: `Environment fact not verified within ${staleDays} days (verifiedAt: ${when}): ${fact.text}` });
+    findings.push({
+      code: 'stale-env-fact',
+      severity: 'warning',
+      path: label,
+      message: `Environment fact not verified within ${staleDays} days (verifiedAt: ${when}): ${fact.text}`,
+    });
   }
 
   return findings;

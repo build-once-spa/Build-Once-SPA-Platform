@@ -65,7 +65,12 @@ export const runArchitectureGate = (
       oversizedFiles.push(rel);
       const waiver = waiversByFile.get(rel);
       if (waiver && waiver.ticket.trim().length > 0) {
-        loggedWaivers.push({ file: rel, ticket: waiver.ticket, owner: waiver.owner, active: true });
+        loggedWaivers.push({
+          file: rel,
+          ticket: waiver.ticket,
+          owner: waiver.owner,
+          active: true,
+        });
       } else {
         violations.push(`${rel}:1: file has ${loc} LOC (exceeds ${hardMaxLoc} LOC ceiling without waiver)`);
       }

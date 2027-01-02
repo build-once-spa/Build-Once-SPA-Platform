@@ -80,7 +80,11 @@ export const handleCoverageGate = async (event: GovernanceCliEvent): Promise<Gov
 
   if (polyglotRaw && polyglotRaw.length > 0) {
     try {
-      const report = evaluatePolyglotCoverageGate(cwd, polyglotRaw, { lines: minLines, branches: minBranches, functions: minFuncs });
+      const report = evaluatePolyglotCoverageGate(cwd, polyglotRaw, {
+        lines: minLines,
+        branches: minBranches,
+        functions: minFuncs,
+      });
       const rawText = event.flags[GOV_CLI_FLAG.COMPACT] ? formatCompactCoverage(report) : undefined;
       return report.ok ? createGovSuccess('Coverage gate passed', report, HTTP_STATUS.OK, rawText) : createGovFailure('Coverage Gate Failed', `Coverage gate failed: ${report.failures.join('; ')}`, HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
     } catch (err) {
@@ -128,21 +132,26 @@ export const handleCheckQuality = async (event: GovernanceCliEvent): Promise<Gov
     ? ok
       ? formatCompactQuality(result)
       : [
-          result.ok ? '' : formatCompactQuality(result),
-          scaffoldReport.ok ? '' : `FAIL repo scaffolds: ${scaffoldReport.drift.map((d) => `${d.status} ${d.path}`).join(', ')}`,
-          parityReport.ok
-            ? ''
-            : `FAIL workflow/ruleset parity: ${parityReport.findings.filter((f) => f.severity === 'error').map((f) => `[${f.code}] ${f.file}: ${f.message}`).join('; ')}`,
-        ].filter(Boolean).join('\n')
+        result.ok ? '' : formatCompactQuality(result),
+        scaffoldReport.ok ? '' : `FAIL repo scaffolds: ${scaffoldReport.drift.map((d) => `${d.status} ${d.path}`).join(', ')}`,
+        parityReport.ok
+          ? ''
+          : `FAIL workflow/ruleset parity: ${parityReport.findings.filter((f) => f.severity === 'error').map((f) => `[${f.code}] ${f.file}: ${f.message}`).join('; ')}`,
+      ].filter(Boolean).join('\n')
     : undefined;
 
   return ok
     ? createGovSuccess('Quality contract verified', { ...result, parityFindings: parityReport.findings }, HTTP_STATUS.OK, rawText)
     : createGovFailure(
-        'Quality Contract Failed',
-        'Repository quality contract validation failed.',
-        HTTP_STATUS.UNPROCESSABLE_ENTITY,
-        { ...result, ok, scaffoldDrift: scaffoldReport.drift, parityFindings: parityReport.findings },
-        rawText,
-      );
+      'Quality Contract Failed',
+      'Repository quality contract validation failed.',
+      HTTP_STATUS.UNPROCESSABLE_ENTITY,
+      {
+        ...result,
+        ok,
+        scaffoldDrift: scaffoldReport.drift,
+        parityFindings: parityReport.findings,
+      },
+      rawText,
+    );
 };

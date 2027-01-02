@@ -105,7 +105,12 @@ export const evaluateContextCoverage = (rootDir: string, settings: ContextCovera
     }
   }
 
-  return { ok: problems.length === 0, checked, missing: problems.length, problems };
+  return {
+    ok: problems.length === 0,
+    checked,
+    missing: problems.length,
+    problems,
+  };
 };
 
 /** Formats a coverage report deterministically (problems then summary). */

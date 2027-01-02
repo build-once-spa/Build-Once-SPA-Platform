@@ -156,7 +156,11 @@ export const checkRepoStructure = (
     );
   }
 
-  if (spaMode !== RULE_MODE.OFF) hits.push(...checkSpaSrcTopology(ts, rootDir, policy.spaSrcTopology, { skipDirs, allowedFiles, allowedDirs }));
+  if (spaMode !== RULE_MODE.OFF) hits.push(...checkSpaSrcTopology(ts, rootDir, policy.spaSrcTopology, {
+    skipDirs,
+    allowedFiles,
+    allowedDirs,
+  }));
   if (landingMode !== RULE_MODE.OFF) hits.push(...checkDirectoryLandingReadmes(rootDir, skipDirs, allowedDirs, allowedFiles, policy));
   return hits;
 };

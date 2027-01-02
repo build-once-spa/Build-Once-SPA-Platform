@@ -28,7 +28,14 @@ describe('workspaceController', () => {
   it('returns 422 on non-git root directory', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ws-ctrl-'));
     tempDirs.push(dir);
-    const res = await dispatchGovernanceCli(['workspace', 'sync', '--check', '--root', dir, '--compact']);
+    const res = await dispatchGovernanceCli([
+      'workspace',
+      'sync',
+      '--check',
+      '--root',
+      dir,
+      '--compact',
+    ]);
     assert.equal(res.ok, false);
     assert.equal(res.statusCode, 422);
     assert.match(res.rawText ?? '', /^FAIL workspace sync \(check\):/);

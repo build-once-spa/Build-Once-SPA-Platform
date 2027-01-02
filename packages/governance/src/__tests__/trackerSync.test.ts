@@ -20,14 +20,24 @@ describe('syncParentIssue', () => {
       },
       async getIssueHierarchy(ref) {
         return {
-          issue: { ref, title: 'Child 1', state: 'CLOSED', url: 'https://example.test/1' },
+          issue: {
+            ref,
+            title: 'Child 1',
+            state: 'CLOSED',
+            url: 'https://example.test/1',
+          },
           parent: {
             ref: { owner: 'org', repo: 'epic-repo', number: 6 },
             title: 'Master Epic',
             state: 'OPEN',
             url: 'https://example.test/6',
             subIssues: [
-              { ref, title: 'Child 1', state: 'CLOSED', url: 'https://example.test/1' },
+              {
+                ref,
+                title: 'Child 1',
+                state: 'CLOSED',
+                url: 'https://example.test/1',
+              },
               {
                 ref: { owner: 'org', repo: 'other', number: 2 },
                 title: 'Child 2',
@@ -74,15 +84,34 @@ describe('syncParentIssue', () => {
       },
       async getIssueHierarchy(ref) {
         return {
-          issue: { ref, title: 'Child 2', state: 'CLOSED', url: 'https://example.test/2' },
+          issue: {
+            ref,
+            title: 'Child 2',
+            state: 'CLOSED',
+            url: 'https://example.test/2',
+          },
           parent: {
             ref: { owner: 'org', repo: 'epic-repo', number: 6 },
             title: 'Master Epic',
             state: 'OPEN',
             url: 'https://example.test/6',
             subIssues: [
-              { ref: { owner: 'org', repo: 'app', number: 1 }, title: 'Child 1', state: 'CLOSED', url: '' },
-              { ref, title: 'Child 2', state: 'CLOSED', url: '' },
+              {
+                ref: {
+                  owner: 'org',
+                  repo: 'app',
+                  number: 1,
+                },
+                title: 'Child 1',
+                state: 'CLOSED',
+                url: '',
+              },
+              {
+                ref,
+                title: 'Child 2',
+                state: 'CLOSED',
+                url: '',
+              },
             ],
           },
         };
@@ -185,7 +214,12 @@ describe('auditTicketDrift', () => {
     assert.equal(report.ok, false);
     assert.deepEqual(
       report.anomalies.map((a) => a.kind),
-      ['UNLINKED_MERGED_PR', 'UNJUSTIFIED_TICKET_EXEMPTION', 'OPEN_EPIC_ALL_SUBISSUES_CLOSED', 'OPEN_ISSUE_WITH_MERGED_PR'],
+      [
+        'UNLINKED_MERGED_PR',
+        'UNJUSTIFIED_TICKET_EXEMPTION',
+        'OPEN_EPIC_ALL_SUBISSUES_CLOSED',
+        'OPEN_ISSUE_WITH_MERGED_PR',
+      ],
     );
     const md = formatDriftAuditMarkdown(report);
     assert.match(md, /Ticket Drift Audit \(4 anomalies across 1 repos\)/);

@@ -8,7 +8,7 @@ import { dispatchGovernanceCli } from '../index.ts';
 import { cleanup, makeContextRepo } from './contextFixtures.ts';
 
 const NOW = new Date('2026-12-18T00:00:00Z');
-const noopWarn = (): void => {};
+const noopWarn = (): void => { };
 const OPTS = (dir: string) => ({ cwd: dir, serviceOverrides: { now: () => NOW, warn: noopWarn } });
 
 function writeConfig(dir: string): void {
@@ -67,7 +67,12 @@ describe('context CLI', () => {
     const dir = makeContextRepo();
     try {
       writeConfig(dir);
-      const res = await dispatchGovernanceCli(['context', 'sync', '--dry-run', '--json'], OPTS(dir));
+      const res = await dispatchGovernanceCli([
+        'context',
+        'sync',
+        '--dry-run',
+        '--json',
+      ], OPTS(dir));
       assert.equal(res.rawText, undefined);
       assert.equal(fs.existsSync(path.join(dir, 'AGENTS.md')), false);
     } finally {
@@ -79,8 +84,19 @@ describe('context CLI', () => {
     const dir = makeContextRepo();
     try {
       writeConfig(dir);
-      const probe = { currentBranch: () => 'b', headSha: () => 's', isDirty: () => false, listOpenPrs: () => [] };
-      const res = await dispatchGovernanceCli(['context', 'handoff'], { cwd: dir, serviceOverrides: { now: () => NOW, handoffProbe: probe, warn: noopWarn } });
+      const probe = {
+        currentBranch: () => 'b',
+        headSha: () => 's',
+        isDirty: () => false,
+        listOpenPrs: () => [],
+      };
+      const res = await dispatchGovernanceCli(['context', 'handoff'], {
+        cwd: dir, serviceOverrides: {
+          now: () => NOW,
+          handoffProbe: probe,
+          warn: noopWarn,
+        }
+      });
       assert.equal(res.ok, true);
       assert.match(fs.readFileSync(path.join(dir, '.ai', 'handoff.md'), 'utf8'), /## Never-do constraints/);
     } finally {
@@ -92,7 +108,12 @@ describe('context CLI', () => {
     const dir = makeContextRepo();
     try {
       writeConfig(dir);
-      const res = await dispatchGovernanceCli(['context', 'handoff', '--notes', 'nope.md'], OPTS(dir));
+      const res = await dispatchGovernanceCli([
+        'context',
+        'handoff',
+        '--notes',
+        'nope.md',
+      ], OPTS(dir));
       assert.equal(res.exitCode, 2);
     } finally {
       cleanup(dir);

@@ -25,21 +25,40 @@ describe('build-once-gov waivers controller', () => {
       }),
     );
 
-    const passAudit = await dispatchGovernanceCli(['waivers', 'audit', '--root', dir, '--compact'], {
+    const passAudit = await dispatchGovernanceCli([
+      'waivers',
+      'audit',
+      '--root',
+      dir,
+      '--compact',
+    ], {
       serviceOverrides: { now: () => new Date('2026-06-01T00:00:00Z') },
     });
     assert.equal(passAudit.ok, true);
     assert.equal(passAudit.statusCode, 200);
     assert.match(passAudit.rawText ?? '', /PASS waivers: active=1/);
 
-    const failAudit = await dispatchGovernanceCli(['waivers', 'audit', '--root', dir, '--compact'], {
+    const failAudit = await dispatchGovernanceCli([
+      'waivers',
+      'audit',
+      '--root',
+      dir,
+      '--compact',
+    ], {
       serviceOverrides: { now: () => new Date('2026-08-01T00:00:00Z') },
     });
     assert.equal(failAudit.ok, false);
     assert.equal(failAudit.statusCode, 422);
     assert.match(failAudit.rawText ?? '', /FAIL waivers:/);
 
-    const listRes = await dispatchGovernanceCli(['waivers', 'list', '--root', dir, '--format', 'markdown'], {
+    const listRes = await dispatchGovernanceCli([
+      'waivers',
+      'list',
+      '--root',
+      dir,
+      '--format',
+      'markdown',
+    ], {
       serviceOverrides: { now: () => new Date('2026-08-01T00:00:00Z') },
     });
     assert.equal(listRes.ok, true);

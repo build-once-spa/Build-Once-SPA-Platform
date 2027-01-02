@@ -1,6 +1,11 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { execFile } from 'node:child_process';
-import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '#cli/core/flagUtils.ts';
+import {
+  getCsvFlag,
+  getOptionalFlag,
+  getOptionalNumberFlag,
+  parseRepoSlug,
+} from '#cli/core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliFlags, GovernanceCliResponse } from '#cli/core/types.ts';
 import { WATCH_CI_CLI_FLAG, WATCH_CI_DEFAULTS } from '#config/defaults/watchCiCliDefaults.ts';
@@ -17,7 +22,7 @@ const defaultWatchCiNotify = (report: WatchCiReport): void => {
   process.stdout.write(TERMINAL_BELL);
   if (process.platform === 'darwin') {
     const escaped = JSON.stringify(report.message);
-    execFile('osascript', ['-e', `display notification ${escaped} with title "build-once-gov watch-ci"`], () => {});
+    execFile('osascript', ['-e', `display notification ${escaped} with title "build-once-gov watch-ci"`], () => { });
   }
 };
 
@@ -88,7 +93,11 @@ export const handleWatchCi = async (event: GovernanceCliEvent): Promise<Governan
     ?? event.services.resolveEnv(ENV_SYNC_TOKEN)
     ?? event.services.resolveEnv(ENV_GITHUB_TOKEN);
 
-  const transport = createGithubWatchCiTransport({ apiBase, fetchImpl, ...(token ? { token } : {}) });
+  const transport = createGithubWatchCiTransport({
+    apiBase,
+    fetchImpl,
+    ...(token ? { token } : {}),
+  });
   const notifyEnabled = event.flags[WATCH_CI_CLI_FLAG.NOTIFY] === true;
   const notify = notifyEnabled ? (event.services.watchCiNotify ?? defaultWatchCiNotify) : undefined;
 

@@ -104,12 +104,12 @@ export interface ParentSyncResult {
 /** Individual synchronization drift anomaly detected across monitored repositories. */
 export interface DriftAnomaly {
   readonly kind:
-    | 'UNLINKED_MERGED_PR'
-    | 'UNJUSTIFIED_TICKET_EXEMPTION'
-    | 'REPEATED_TICKET_EXEMPTION'
-    | 'OPEN_ISSUE_WITH_MERGED_PR'
-    | 'OPEN_EPIC_ALL_SUBISSUES_CLOSED'
-    | 'EPIC_STATUS_MISMATCH';
+  | 'UNLINKED_MERGED_PR'
+  | 'UNJUSTIFIED_TICKET_EXEMPTION'
+  | 'REPEATED_TICKET_EXEMPTION'
+  | 'OPEN_ISSUE_WITH_MERGED_PR'
+  | 'OPEN_EPIC_ALL_SUBISSUES_CLOSED'
+  | 'EPIC_STATUS_MISMATCH';
   readonly repo: string;
   readonly number: number;
   readonly title: string;

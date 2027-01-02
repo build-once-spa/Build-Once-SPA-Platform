@@ -58,11 +58,31 @@ export const evaluateInvariantRatchet = (input: RatchetEvaluationInput): Ratchet
     readonly cur: readonly string[];
     readonly label: string;
   }> = [
-    { category: 'cycle', base: input.baseline.cycles, cur: input.current.cycles, label: 'New dependency cycle introduced' },
-    { category: 'oversized-file', base: input.baseline.oversizedFiles, cur: input.current.oversizedFiles, label: 'New oversized file (>250 LOC) introduced' },
-    { category: 'duplicate-dep', base: input.baseline.duplicateDeps, cur: input.current.duplicateDeps, label: 'New duplicate dependency introduced' },
-    { category: 'type-suppression', base: input.baseline.typeSuppressions, cur: input.current.typeSuppressions, label: 'New explicit any/@ts-* suppression introduced' },
-  ];
+      {
+        category: 'cycle',
+        base: input.baseline.cycles,
+        cur: input.current.cycles,
+        label: 'New dependency cycle introduced',
+      },
+      {
+        category: 'oversized-file',
+        base: input.baseline.oversizedFiles,
+        cur: input.current.oversizedFiles,
+        label: 'New oversized file (>250 LOC) introduced',
+      },
+      {
+        category: 'duplicate-dep',
+        base: input.baseline.duplicateDeps,
+        cur: input.current.duplicateDeps,
+        label: 'New duplicate dependency introduced',
+      },
+      {
+        category: 'type-suppression',
+        base: input.baseline.typeSuppressions,
+        cur: input.current.typeSuppressions,
+        label: 'New explicit any/@ts-* suppression introduced',
+      },
+    ];
 
   for (const check of checks) {
     const diff = findNewEntries(check.base, check.cur);

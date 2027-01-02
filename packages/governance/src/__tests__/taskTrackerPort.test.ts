@@ -21,8 +21,18 @@ describe('Provider-agnostic TaskTracker port (#80)', () => {
     const jira = parseWorkItemRef('PROJ-123');
     assert.deepEqual(jira, { provider: 'jira', key: 'PROJ-123', projectKey: 'PROJ' });
     assert.equal(formatWorkItemRef(jira), 'PROJ-123');
-    assert.deepEqual(parseWorkItemRef('acme/web#42'), { provider: 'github', owner: 'acme', repo: 'web', number: 42 });
-    assert.deepEqual(parseWorkItemRef('#7', { owner: 'acme', repo: 'web' }), { provider: 'github', owner: 'acme', repo: 'web', number: 7 });
+    assert.deepEqual(parseWorkItemRef('acme/web#42'), {
+      provider: 'github',
+      owner: 'acme',
+      repo: 'web',
+      number: 42,
+    });
+    assert.deepEqual(parseWorkItemRef('#7', { owner: 'acme', repo: 'web' }), {
+      provider: 'github',
+      owner: 'acme',
+      repo: 'web',
+      number: 7,
+    });
     assert.equal(parseWorkItemRef('not-a-ref'), null);
 
     const extracted = extractDeliveryWorkItemRefs('Closes PROJ-123, Fixes #7, Resolves acme/web#7', { owner: 'acme', repo: 'web' });
@@ -41,14 +51,37 @@ describe('Provider-agnostic TaskTracker port (#80)', () => {
       const raw = await readBody(req);
       const body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
       const send = (code: number, payload?: unknown) => {
-        if (payload === undefined) { res.writeHead(code).end(); return; }
+        if (payload === undefined) {
+          res.writeHead(code).end();
+          return;
+        }
         res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(payload));
       };
 
       if (req.method === 'GET' && url.pathname === '/rest/api/3/issue/PROJ-101') {
-        send(200, { key: 'PROJ-101', fields: { summary: 'Child task', status: { name: statusName, statusCategory: { key: statusName === 'Done' ? 'done' : 'indeterminate' } }, labels, parent: { key: 'PROJ-100' } } });
+        send(200, {
+          key: 'PROJ-101', fields: {
+            summary: 'Child task',
+            status: { name: statusName, statusCategory: { key: statusName === 'Done' ? 'done' : 'indeterminate' } },
+            labels,
+            parent: { key: 'PROJ-100' },
+          }
+        });
       } else if (req.method === 'GET' && url.pathname === '/rest/api/3/issue/PROJ-100') {
-        send(200, { key: 'PROJ-100', fields: { summary: 'Parent Epic', status: { name: 'In Progress', statusCategory: { key: 'indeterminate' } }, labels: [], subtasks: [{ key: 'PROJ-101', fields: { summary: 'Child task', status: { name: 'Done', statusCategory: { key: 'done' } }, labels: [] } }] } });
+        send(200, {
+          key: 'PROJ-100', fields: {
+            summary: 'Parent Epic',
+            status: { name: 'In Progress', statusCategory: { key: 'indeterminate' } },
+            labels: [],
+            subtasks: [{
+              key: 'PROJ-101', fields: {
+                summary: 'Child task',
+                status: { name: 'Done', statusCategory: { key: 'done' } },
+                labels: [],
+              }
+            }],
+          }
+        });
       } else if (req.method === 'PUT' && url.pathname.includes('/comment/')) {
         const found = comments.find((c) => c.id === url.pathname.split('/').pop());
         if (found) found.body = body['body'];
@@ -68,7 +101,16 @@ describe('Provider-agnostic TaskTracker port (#80)', () => {
         comments.push({ id: String(comments.length + 1), body: body['body'] });
         send(201, { id: String(comments.length) });
       } else if (req.method === 'POST' && url.pathname === '/rest/api/3/search/jql') {
-        send(200, { issues: [{ key: 'PROJ-100', fields: { summary: 'Parent Epic', status: { name: 'In Progress' }, labels: [], subtasks: [{ key: 'PROJ-101', fields: { status: { name: 'Done' } } }] } }] });
+        send(200, {
+          issues: [{
+            key: 'PROJ-100', fields: {
+              summary: 'Parent Epic',
+              status: { name: 'In Progress' },
+              labels: [],
+              subtasks: [{ key: 'PROJ-101', fields: { status: { name: 'Done' } } }],
+            }
+          }]
+        });
       } else send(404);
     });
 
@@ -76,7 +118,11 @@ describe('Provider-agnostic TaskTracker port (#80)', () => {
     const baseUrl = process.env['JIRA_LIVE_URL'] ?? `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
     try {
-      const adapter = createJiraTaskTrackerAdapter({ baseUrl, email: 'bot@acme.test', apiToken: 'tok-123' });
+      const adapter = createJiraTaskTrackerAdapter({
+        baseUrl,
+        email: 'bot@acme.test',
+        apiToken: 'tok-123',
+      });
       const ref = { provider: 'jira' as const, key: 'PROJ-101', projectKey: 'PROJ' };
       const hierarchy = await adapter.getWorkItemHierarchy(ref);
       assert.equal(hierarchy.parent?.ref.provider === 'jira' && hierarchy.parent.ref.key, 'PROJ-100');
@@ -98,8 +144,24 @@ describe('Provider-agnostic TaskTracker port (#80)', () => {
       assert.equal(drift.openItems[0]?.closedChildCount, 1);
       assert.equal((await syncParentWorkItem(adapter, ref)).closedParent, true);
 
-      assert.equal((await dispatchGovernanceCli(['ticket-delivery', '--event', 'live-verified', '--work-items', 'PROJ-101', '--jira-url', baseUrl, '--dry-run'])).ok, true);
-      assert.equal((await dispatchGovernanceCli(['sync-parent-issue', '--work-item', 'PROJ-101', '--jira-url', baseUrl, '--dry-run'])).ok, true);
+      assert.equal((await dispatchGovernanceCli([
+        'ticket-delivery',
+        '--event',
+        'live-verified',
+        '--work-items',
+        'PROJ-101',
+        '--jira-url',
+        baseUrl,
+        '--dry-run',
+      ])).ok, true);
+      assert.equal((await dispatchGovernanceCli([
+        'sync-parent-issue',
+        '--work-item',
+        'PROJ-101',
+        '--jira-url',
+        baseUrl,
+        '--dry-run',
+      ])).ok, true);
       assert.equal(adfToText(textToAdf('hello')), 'hello');
     } finally { server.close(); }
   });
@@ -112,11 +174,23 @@ describe('Provider-agnostic TaskTracker port (#80)', () => {
         graphqlCalls += 1;
         res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data: { repository: { issue: { projectItems: { nodes: [] } } } } }));
       } else if (req.method === 'GET' && url.pathname === '/repos/acme/web/issues/42') {
-        res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ number: 42, title: 'Ship port', state: 'open', html_url: 'https://github.com/acme/web/issues/42', labels: [] }));
+        res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
+          number: 42,
+          title: 'Ship port',
+          state: 'open',
+          html_url: 'https://github.com/acme/web/issues/42',
+          labels: [],
+        }));
       } else if (req.method === 'GET' && url.pathname === '/repos/acme/web/issues/42/parent') {
         res.writeHead(404).end();
       } else if (req.method === 'GET' && url.pathname === '/repos/acme/web/issues') {
-        res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([{ number: 42, title: 'Ship port', state: 'open', html_url: 'https://github.com/acme/web/issues/42', labels: [] }]));
+        res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([{
+          number: 42,
+          title: 'Ship port',
+          state: 'open',
+          html_url: 'https://github.com/acme/web/issues/42',
+          labels: [],
+        }]));
       } else {
         res.writeHead(201, { 'Content-Type': 'application/json' }).end(JSON.stringify({ ok: true }));
       }
@@ -126,8 +200,17 @@ describe('Provider-agnostic TaskTracker port (#80)', () => {
     const apiBaseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
     try {
-      const adapter = createGitHubTaskTrackerAdapter({ apiBaseUrl, graphqlUrl: `${apiBaseUrl}/graphql`, token: 'gh-tok' });
-      const ref = { provider: 'github' as const, owner: 'acme', repo: 'web', number: 42 };
+      const adapter = createGitHubTaskTrackerAdapter({
+        apiBaseUrl,
+        graphqlUrl: `${apiBaseUrl}/graphql`,
+        token: 'gh-tok',
+      });
+      const ref = {
+        provider: 'github' as const,
+        owner: 'acme',
+        repo: 'web',
+        number: 42,
+      };
       assert.equal((await adapter.getWorkItemHierarchy(ref)).item.title, 'Ship port');
       assert.equal((await applyWorkItemDeliveryTransitions(adapter, [ref], 'pr-opened')).results[0]?.plan.nextState, 'delivery:pr-checks-running');
       assert.equal(graphqlCalls, 1);

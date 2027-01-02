@@ -4,7 +4,12 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { checkContext } from '../context/contextCheck.ts';
 import { resolveRfcPin } from '../context/contextPins.ts';
-import { GENERATED_HEADER, PIN_COMMENT, renderContextBody, renderForKind } from '../context/contextRender.ts';
+import {
+  GENERATED_HEADER,
+  PIN_COMMENT,
+  renderContextBody,
+  renderForKind,
+} from '../context/contextRender.ts';
 import { loadContextSources } from '../context/contextSource.ts';
 import { syncContext } from '../context/contextSync.ts';
 import type { RfcPin } from '../context/types.ts';
@@ -13,7 +18,12 @@ import { cleanup, fixtureSettings, makeContextRepo } from './contextFixtures.ts'
 const PIN: RfcPin = { manifestVersion: 'v9.9', rfcs: ['RFC-001', 'RFC-003'] };
 
 async function checkIn(dir: string, settings = fixtureSettings(), now?: Date) {
-  return checkContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', ...(now === undefined ? {} : { now }) });
+  return checkContext({
+    rootDir: dir,
+    settings,
+    rfcScoreRef: 'v1.0',
+    ...(now === undefined ? {} : { now }),
+  });
 }
 
 describe('context render', () => {
@@ -62,7 +72,17 @@ describe('context render', () => {
     const dir = makeContextRepo();
     try {
       const failing = async () => ({
-        manifest: { schemaVersion: '1.0', version: 'x', name: 'f', defaultThresholds: { failUnder: 1, warnUnder: 1, failOnMust: true }, rules: [] },
+        manifest: {
+          schemaVersion: '1.0',
+          version: 'x',
+          name: 'f',
+          defaultThresholds: {
+            failUnder: 1,
+            warnUnder: 1,
+            failOnMust: true,
+          },
+          rules: [],
+        },
         source: 'fallback(x)',
         sourceMode: 'fallback' as const,
       });
@@ -78,7 +98,12 @@ describe('context sync and check', () => {
   it('should report zero findings after sync when sources are unchanged', async () => {
     const dir = makeContextRepo();
     try {
-      await syncContext({ rootDir: dir, settings: fixtureSettings(), rfcScoreRef: 'v1.0', dryRun: false });
+      await syncContext({
+        rootDir: dir,
+        settings: fixtureSettings(),
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       const result = await checkIn(dir);
       assert.deepEqual(result.findings, []);
       assert.equal(result.ok, true);
@@ -90,7 +115,12 @@ describe('context sync and check', () => {
   it('should not write files when dryRun is set', async () => {
     const dir = makeContextRepo();
     try {
-      const result = await syncContext({ rootDir: dir, settings: fixtureSettings(), rfcScoreRef: 'v1.0', dryRun: true });
+      const result = await syncContext({
+        rootDir: dir,
+        settings: fixtureSettings(),
+        rfcScoreRef: 'v1.0',
+        dryRun: true,
+      });
       assert.equal(result.entries[0]?.status, 'created');
       assert.equal(fs.existsSync(path.join(dir, 'AGENTS.md')), false);
     } finally {
@@ -111,7 +141,12 @@ describe('context sync and check', () => {
   it('should flag adapter-drift when the adapter is hand-edited', async () => {
     const dir = makeContextRepo();
     try {
-      await syncContext({ rootDir: dir, settings: fixtureSettings(), rfcScoreRef: 'v1.0', dryRun: false });
+      await syncContext({
+        rootDir: dir,
+        settings: fixtureSettings(),
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       fs.appendFileSync(path.join(dir, 'AGENTS.md'), 'hand edit\n');
       const result = await checkIn(dir);
       assert.ok(result.findings.some((f) => f.code === 'adapter-drift'));
@@ -124,7 +159,12 @@ describe('context sync and check', () => {
   it('should flag pin-stale and pin-missing when the adapter pin differs or is absent', async () => {
     const dir = makeContextRepo();
     try {
-      await syncContext({ rootDir: dir, settings: fixtureSettings(), rfcScoreRef: 'v1.0', dryRun: false });
+      await syncContext({
+        rootDir: dir,
+        settings: fixtureSettings(),
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       const adapter = path.join(dir, 'AGENTS.md');
       const original = fs.readFileSync(adapter, 'utf8');
       fs.writeFileSync(adapter, original.replace('manifest=v9.9', 'manifest=v1.1'));
@@ -148,10 +188,20 @@ describe('context sync and check', () => {
       const atLimit = await checkIn(dir, settings);
       assert.equal(atLimit.l0Bytes, 16384);
       assert.equal(atLimit.findings.some((f) => f.code === 'budget-exceeded'), false);
-      await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       assert.equal((await checkIn(dir, settings)).ok, true);
       pad(1 + (16385 - baseline));
-      await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       const over = await checkIn(dir, settings);
       assert.equal(over.l0Bytes, 16385);
       assert.ok(over.findings.some((f) => f.code === 'budget-exceeded'));

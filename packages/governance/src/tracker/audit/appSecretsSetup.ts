@@ -49,7 +49,15 @@ export interface SetupGitHubAppSecretsResult {
 export const defaultGhSecretSetter = (target: SecretTarget, value: string): void => {
   const args =
     target.scope === 'org'
-      ? ['secret', 'set', target.secretName, '--org', target.target, '--visibility', target.visibility ?? 'all']
+      ? [
+        'secret',
+        'set',
+        target.secretName,
+        '--org',
+        target.target,
+        '--visibility',
+        target.visibility ?? 'all',
+      ]
       : ['secret', 'set', target.secretName, '--repo', target.target];
 
   const proc = spawnSync('gh', args, { input: value, encoding: 'utf8' });
@@ -100,8 +108,18 @@ export const setupGitHubAppSecrets = (
   const targets: SecretTarget[] = [];
 
   for (const org of orgs) {
-    targets.push({ scope: 'org', target: org, secretName: appIdSecret, visibility });
-    targets.push({ scope: 'org', target: org, secretName: keySecret, visibility });
+    targets.push({
+      scope: 'org',
+      target: org,
+      secretName: appIdSecret,
+      visibility,
+    });
+    targets.push({
+      scope: 'org',
+      target: org,
+      secretName: keySecret,
+      visibility,
+    });
   }
 
   for (const repo of repos) {
@@ -128,5 +146,12 @@ export const setupGitHubAppSecrets = (
     }
   }
 
-  return { ok: true, dryRun, appId, pemPath: finalPemPath, pemDisposition, targets };
+  return {
+    ok: true,
+    dryRun,
+    appId,
+    pemPath: finalPemPath,
+    pemDisposition,
+    targets,
+  };
 };

@@ -37,9 +37,9 @@ const parsePriorityPayload = (raw: unknown): PriorityGraphQlPayload => {
   const dataObj = isRecord(raw['data']) ? raw['data'] : undefined;
   const errors = Array.isArray(raw['errors'])
     ? raw['errors'].filter(isRecord).map((e) => ({
-        ...(typeof e['message'] === 'string' ? { message: e['message'] } : {}),
-        ...(typeof e['type'] === 'string' ? { type: e['type'] } : {}),
-      }))
+      ...(typeof e['message'] === 'string' ? { message: e['message'] } : {}),
+      ...(typeof e['type'] === 'string' ? { type: e['type'] } : {}),
+    }))
     : undefined;
 
   return {
@@ -133,7 +133,14 @@ export const scanBoard = async (
         break;
       }
     }
-    return { board: { projectId, ...(token === undefined ? {} : { token }), fields, items }, itemsScanned: scanned };
+    return {
+      board: {
+        projectId,
+        ...(token === undefined ? {} : { token }),
+        fields,
+        items,
+      }, itemsScanned: scanned
+    };
   }
   return { itemsScanned: 0 };
 };

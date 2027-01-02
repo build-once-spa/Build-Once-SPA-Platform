@@ -4,7 +4,14 @@ import type { ContextRuleRecord } from '#context/types.ts';
 import { renderCueIndexDigest } from '../contextRuleDigestFormat.ts';
 
 const makeRules = (count: number): ContextRuleRecord[] => {
-  const cuesList = ['ALWAYS', 'PRE-EDIT', 'PRE-PR', 'PRE-VERIFY', 'DOCS', 'SECRET'];
+  const cuesList = [
+    'ALWAYS',
+    'PRE-EDIT',
+    'PRE-PR',
+    'PRE-VERIFY',
+    'DOCS',
+    'SECRET',
+  ];
   return Array.from({ length: count }, (_, idx) => ({
     id: `RFC-00${(idx % 7) + 1}-RULE-${String(idx + 1).padStart(3, '0')}`,
     scope: 'global' as const,
@@ -42,7 +49,14 @@ describe('renderCueIndexDigest', () => {
         scope: 'global',
         tier: 'MUST',
         title: 'Global always rule',
-        cues: ['ALWAYS', 'PRE-EDIT', 'PRE-PR', 'PRE-VERIFY', 'DOCS', 'SECRET'],
+        cues: [
+          'ALWAYS',
+          'PRE-EDIT',
+          'PRE-PR',
+          'PRE-VERIFY',
+          'DOCS',
+          'SECRET',
+        ],
         module: 'engineering-contracts',
         anchor: 'RFC-001-GLOBAL-ALWAYS',
       },
@@ -68,7 +82,14 @@ describe('renderCueIndexDigest', () => {
   });
 
   it('saves >= 5 KB on a 124-rule set with multi-phase ALWAYS rules', () => {
-    const allPhases = ['ALWAYS', 'PRE-EDIT', 'PRE-PR', 'PRE-VERIFY', 'DOCS', 'SECRET'];
+    const allPhases = [
+      'ALWAYS',
+      'PRE-EDIT',
+      'PRE-PR',
+      'PRE-VERIFY',
+      'DOCS',
+      'SECRET',
+    ];
     const rules124: ContextRuleRecord[] = Array.from({ length: 124 }, (_, idx) => ({
       id: `RFC-00${(idx % 7) + 1}-LONG-CANONICAL-RULE-ID-${String(idx + 1).padStart(3, '0')}`,
       scope: 'global' as const,

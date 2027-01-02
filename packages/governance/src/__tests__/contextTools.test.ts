@@ -42,9 +42,24 @@ function bundleSettings(overrides: Partial<ContextBundleSettings> = {}): Context
     title: 'Portable Bundle',
     sections: [
       { kind: 'file', path: '.ai/core.md', heading: '# Global Layer' },
-      { kind: 'directory', path: '.ai/modules', heading: '## Modules', headingTemplate: '### Module: `{name}` ({path})' },
-      { kind: 'skills', path: 'skills', heading: '## Skills', headingTemplate: '## Skill: `{name}`' },
-      { kind: 'directory', path: 'runbooks', heading: '## Runbooks', headingTemplate: '## Runbook: `{file}`' },
+      {
+        kind: 'directory',
+        path: '.ai/modules',
+        heading: '## Modules',
+        headingTemplate: '### Module: `{name}` ({path})',
+      },
+      {
+        kind: 'skills',
+        path: 'skills',
+        heading: '## Skills',
+        headingTemplate: '## Skill: `{name}`',
+      },
+      {
+        kind: 'directory',
+        path: 'runbooks',
+        heading: '## Runbooks',
+        headingTemplate: '## Runbook: `{file}`',
+      },
       { kind: 'file', path: 'docs/guide.md' },
     ],
     ...overrides,
@@ -52,7 +67,15 @@ function bundleSettings(overrides: Partial<ContextBundleSettings> = {}): Context
 }
 
 function dupes(overrides: Partial<ContextDuplicatesSettings> = {}): ContextDuplicatesSettings {
-  return { roots: ['.'], extensions: ['.md'], minWords: 12, jaccardThreshold: 0.85, ignorePairs: [], followSymlinks: false, ...overrides };
+  return {
+    roots: ['.'],
+    extensions: ['.md'],
+    minWords: 12,
+    jaccardThreshold: 0.85,
+    ignorePairs: [],
+    followSymlinks: false,
+    ...overrides,
+  };
 }
 
 describe('context bundle engine', () => {
@@ -67,7 +90,15 @@ describe('context bundle engine', () => {
       assert.equal(first.sections, 5);
       assert.deepEqual(
         first.entries.map((entry) => entry.path),
-        ['.ai/core.md', '.ai/modules/nested/two.md', '.ai/modules/one.md', 'skills/alpha/SKILL.md', 'skills/beta/SKILL.md', 'runbooks/ops.md', 'docs/guide.md'],
+        [
+          '.ai/core.md',
+          '.ai/modules/nested/two.md',
+          '.ai/modules/one.md',
+          'skills/alpha/SKILL.md',
+          'skills/beta/SKILL.md',
+          'runbooks/ops.md',
+          'docs/guide.md',
+        ],
       );
       for (const snippet of [
         '<!-- generated test bundle -->',
@@ -132,7 +163,12 @@ describe('context bundle engine', () => {
         dir,
         bundleSettings({
           sections: [
-            { kind: 'directory', path: '.ai/modules', recursive: false, headingTemplate: '## {file}' },
+            {
+              kind: 'directory',
+              path: '.ai/modules',
+              recursive: false,
+              headingTemplate: '## {file}',
+            },
             { kind: 'file', path: '.ai/modules/one.md', stripFrontMatter: false },
           ],
         }),
@@ -172,21 +208,53 @@ describe('context duplicate-content gate', () => {
       write(dir, 'near/b.md', `${NEAR_B}\n`);
       const report = analyzeContextDuplicates(dir, dupes({ roots: ['exact', 'near'] }));
       assert.deepEqual(
-        { ok: report.ok, scannedFiles: report.scannedFiles, exact: report.exact, near: report.near, ignored: report.ignored },
-        { ok: false, scannedFiles: 4, exact: 1, near: 1, ignored: 0 },
+        {
+          ok: report.ok,
+          scannedFiles: report.scannedFiles,
+          exact: report.exact,
+          near: report.near,
+          ignored: report.ignored,
+        },
+        {
+          ok: false,
+          scannedFiles: 4,
+          exact: 1,
+          near: 1,
+          ignored: 0,
+        },
       );
       assert.deepEqual(report.pairs.map((pair) => `${pair.kind}:${pair.a.file}<->${pair.b.file}`), [
         'exact:exact/a.md<->exact/b.md',
         'near:near/a.md<->near/b.md',
       ]);
       const ignoredExact = analyzeContextDuplicates(dir, dupes({ roots: ['exact', 'near'], ignorePairs: [{ a: 'exact/a.md', b: 'exact/b.md' }] }));
-      assert.deepEqual({ ok: ignoredExact.ok, exact: ignoredExact.exact, near: ignoredExact.near, ignored: ignoredExact.ignored }, { ok: false, exact: 0, near: 1, ignored: 1 });
+      assert.deepEqual({
+        ok: ignoredExact.ok,
+        exact: ignoredExact.exact,
+        near: ignoredExact.near,
+        ignored: ignoredExact.ignored,
+      }, {
+        ok: false,
+        exact: 0,
+        near: 1,
+        ignored: 1,
+      });
       assert.equal(ignoredExact.pairs.some((pair) => pair.kind === 'exact' && pair.ignored), true);
       const clean = analyzeContextDuplicates(
         dir,
         dupes({ roots: ['exact', 'near'], ignorePairs: [{ a: 'exact/a.md', b: 'exact/b.md' }, { a: 'near/b.md', b: 'near/a.md' }] }),
       );
-      assert.deepEqual({ ok: clean.ok, exact: clean.exact, near: clean.near, ignored: clean.ignored }, { ok: true, exact: 0, near: 0, ignored: 2 });
+      assert.deepEqual({
+        ok: clean.ok,
+        exact: clean.exact,
+        near: clean.near,
+        ignored: clean.ignored,
+      }, {
+        ok: true,
+        exact: 0,
+        near: 0,
+        ignored: 2,
+      });
       assert.equal(formatContextDuplicateReport(clean), 'duplicates: files=4 items=4 exact=0 near(>=0.85)=0 ignored=2');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -199,11 +267,32 @@ describe('context duplicate-content gate', () => {
       write(
         dir,
         'docs/filtered.md',
-        ['---', 'description: A front matter line with plenty of words repeated across the file for testing.', '---', '# A heading line with plenty of words repeated across the file for testing.', '```', LINE, '```', 'Too short.', `- ${LINE}`, ''].join('\n'),
+        [
+          '---',
+          'description: A front matter line with plenty of words repeated across the file for testing.',
+          '---',
+          '# A heading line with plenty of words repeated across the file for testing.',
+          '```',
+          LINE,
+          '```',
+          'Too short.',
+          `- ${LINE}`,
+          '',
+        ].join('\n'),
       );
       write(dir, 'docs/other.md', `${LINE}\n`);
       const report = analyzeContextDuplicates(dir, dupes({ roots: ['docs'] }));
-      assert.deepEqual({ scannedFiles: report.scannedFiles, items: report.items, exact: report.exact, ok: report.ok }, { scannedFiles: 2, items: 2, exact: 1, ok: false });
+      assert.deepEqual({
+        scannedFiles: report.scannedFiles,
+        items: report.items,
+        exact: report.exact,
+        ok: report.ok,
+      }, {
+        scannedFiles: 2,
+        items: 2,
+        exact: 1,
+        ok: false,
+      });
       assert.equal(analyzeContextDuplicates(dir, dupes({ roots: ['docs'], minWords: 2 })).items > report.items, true);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

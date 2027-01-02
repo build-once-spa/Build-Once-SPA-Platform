@@ -90,7 +90,11 @@ export const reconcileRepositoryTicketsAndBoards = async (
 
     for (const issue of issues) {
       if (issue.subTotal > 0) {
-        const res = await syncParentIssue(adapter, { owner, repo, number: issue.number }, policy, dryRun, auth);
+        const res = await syncParentIssue(adapter, {
+          owner,
+          repo,
+          number: issue.number,
+        }, policy, dryRun, auth);
         if (res.hasParent) epicsSynced.push(res);
         continue;
       }

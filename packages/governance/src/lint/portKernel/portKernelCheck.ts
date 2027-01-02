@@ -6,7 +6,17 @@ import { checkAdapterNotImplementedStubs } from './adapterStubCheck.ts';
 import { checkUiProviderBranching } from './uiProviderBranchCheck.ts';
 import type { PortKernelCheckResult, ResolvedLintPortKernelConfig } from './types.ts';
 
-const DEFAULT_SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage']);
+const DEFAULT_SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  'dist-packages',
+  'dist-workbench',
+  '.git',
+  'cdk.out',
+  'coverage',
+]);
 const TEST_FILE_RE = /(?:^|\/)__tests__\/|\.(?:test|spec)\.[cm]?[jt]sx?$|\.d\.ts$/;
 
 const collectTargetTsFiles = (rootDir: string, skipDirs: ReadonlySet<string>): string[] => {

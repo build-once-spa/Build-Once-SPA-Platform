@@ -14,15 +14,36 @@ describe('ui-gate/uiVerificationCdp', () => {
     assert.equal(Object.isFrozen(seq), true);
     assert.deepEqual(seq[0], {
       method: 'Input.dispatchMouseEvent',
-      params: { type: 'mousePressed', x: 10, y: 20, button: 'left', buttons: 1, clickCount: 1 },
+      params: {
+        type: 'mousePressed',
+        x: 10,
+        y: 20,
+        button: 'left',
+        buttons: 1,
+        clickCount: 1,
+      },
     });
     assert.deepEqual(seq[2], {
       method: 'Input.dispatchMouseEvent',
-      params: { type: 'mouseMoved', x: 60, y: 45, button: 'none', buttons: 1, clickCount: 0 },
+      params: {
+        type: 'mouseMoved',
+        x: 60,
+        y: 45,
+        button: 'none',
+        buttons: 1,
+        clickCount: 0,
+      },
     });
     assert.deepEqual(seq[5], {
       method: 'Input.dispatchMouseEvent',
-      params: { type: 'mouseReleased', x: 110, y: 70, button: 'left', buttons: 0, clickCount: 1 },
+      params: {
+        type: 'mouseReleased',
+        x: 110,
+        y: 70,
+        button: 'left',
+        buttons: 0,
+        clickCount: 1,
+      },
     });
 
     assert.throws(() => buildCdpPointerDragSequence(0, 0, 10, 10, 0), /INVALID_SPEC/);
@@ -70,8 +91,21 @@ describe('ui-gate/uiVerificationCdp', () => {
 
   it('enforces Light/Dark Shadow DOM WCAG thresholds (>= 4.5 text, >= 3.0 large/UI)', () => {
     const passed = assertLightDarkShadowContrast([
-      { id: 'light-text', mode: 'light', selector: 'ui-slider::part(label)', foreground: '#111827', background: '#ffffff' },
-      { id: 'dark-border', mode: 'dark', selector: 'ui-slider::part(track)', foreground: '#94a3b8', background: '#0f172a', isLargeOrUi: true },
+      {
+        id: 'light-text',
+        mode: 'light',
+        selector: 'ui-slider::part(label)',
+        foreground: '#111827',
+        background: '#ffffff',
+      },
+      {
+        id: 'dark-border',
+        mode: 'dark',
+        selector: 'ui-slider::part(track)',
+        foreground: '#94a3b8',
+        background: '#0f172a',
+        isLargeOrUi: true,
+      },
     ]);
     assert.equal(passed.length, 2);
     assert.ok((passed[0]?.ratio ?? 0) >= 4.5);
@@ -81,7 +115,13 @@ describe('ui-gate/uiVerificationCdp', () => {
     assert.throws(
       () =>
         assertLightDarkShadowContrast([
-          { id: 'low-contrast', mode: 'light', selector: '.muted', foreground: '#9ca3af', background: '#ffffff' },
+          {
+            id: 'low-contrast',
+            mode: 'light',
+            selector: '.muted',
+            foreground: '#9ca3af',
+            background: '#ffffff',
+          },
         ]),
       /TIER4_CONTRAST_FAILED/,
     );

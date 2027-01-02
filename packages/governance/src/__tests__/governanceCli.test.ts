@@ -28,7 +28,15 @@ describe('dispatchGovernanceCli', () => {
       );
 
       const pass = await dispatchGovernanceCli(
-        ['check-pr', '--root', dir, '--title', 'fix(ci): resolve drift', '--body-file', 'pr.md'],
+        [
+          'check-pr',
+          '--root',
+          dir,
+          '--title',
+          'fix(ci): resolve drift',
+          '--body-file',
+          'pr.md',
+        ],
         { cwd: dir },
       );
       assert.equal(pass.ok, true);
@@ -38,7 +46,15 @@ describe('dispatchGovernanceCli', () => {
         JSON.stringify({ changesetPolicy: { conventionalTitle: { mode: 'error' } } }),
       );
       const fail = await dispatchGovernanceCli(
-        ['check-pr', '--root', dir, '--title', 'bad title', '--body', 'missing everything'],
+        [
+          'check-pr',
+          '--root',
+          dir,
+          '--title',
+          'bad title',
+          '--body',
+          'missing everything',
+        ],
         { cwd: dir },
       );
       assert.equal(fail.ok, false);
@@ -55,7 +71,12 @@ describe('dispatchGovernanceCli', () => {
       },
       async getIssueHierarchy(ref) {
         return {
-          issue: { ref, title: 'Leaf', state: 'CLOSED', url: '' },
+          issue: {
+            ref,
+            title: 'Leaf',
+            state: 'CLOSED',
+            url: '',
+          },
           parent: null,
         };
       },

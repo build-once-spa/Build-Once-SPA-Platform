@@ -80,11 +80,27 @@ describe('boardUpsert/issueUpsert', () => {
         if (body.query.includes('mutation')) mutated = true;
         if (body.query.includes('node(id:$projectId)')) {
           return jsonRes({
-            data: { node: { id: 'PVT_1', field: { id: 'F1', options: [{ id: 'O1', name: 'Backlog' }] }, items: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [] } } },
+            data: {
+              node: {
+                id: 'PVT_1',
+                field: { id: 'F1', options: [{ id: 'O1', name: 'Backlog' }] },
+                items: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [] },
+              }
+            },
           });
         }
         return jsonRes({
-          data: { repository: { issues: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [{ id: 'I_NEW', number: 425, state: 'OPEN' }] } } },
+          data: {
+            repository: {
+              issues: {
+                pageInfo: { hasNextPage: false, endCursor: null }, nodes: [{
+                  id: 'I_NEW',
+                  number: 425,
+                  state: 'OPEN',
+                }]
+              }
+            }
+          },
         });
       },
     });

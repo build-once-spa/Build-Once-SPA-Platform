@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { dispatchGovernanceCli } from '../index.ts';
 import { cleanup, makeContextRepo } from './contextFixtures.ts';
 
-const noopWarn = (): void => {};
+const noopWarn = (): void => { };
 const OPTS = (dir: string) => ({ cwd: dir, serviceOverrides: { warn: noopWarn } });
 
 function writeRuleFixture(dir: string): void {
@@ -16,7 +16,16 @@ function writeRuleFixture(dir: string): void {
       schemaVersion: '1.0',
       version: '1',
       rules: [
-        { id: 'CORE-TEST-01', scope: 'global', tier: 'MUST', title: 'Core test rule', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01', aliases: ['CORE-OLD-01'] },
+        {
+          id: 'CORE-TEST-01',
+          scope: 'global',
+          tier: 'MUST',
+          title: 'Core test rule',
+          cues: ['ALWAYS'],
+          module: 'communication-core',
+          anchor: 'CORE-TEST-01',
+          aliases: ['CORE-OLD-01'],
+        },
       ],
     }),
   );
@@ -32,24 +41,46 @@ describe('context rule resolve CLI', () => {
     const dir = makeContextRepo();
     try {
       writeRuleFixture(dir);
-      const id = await dispatchGovernanceCli(['context', 'rule', 'resolve', 'CORE-TEST-01'], OPTS(dir));
+      const id = await dispatchGovernanceCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-TEST-01',
+      ], OPTS(dir));
       assert.equal(id.ok, true);
       assert.match(id.rawText ?? '', /Resolved CORE-TEST-01 \(registry; communication-core#CORE-TEST-01\)/);
       assert.match(id.rawText ?? '', /Core rule text\./);
 
-      const alias = await dispatchGovernanceCli(['context', 'rule', 'resolve', 'CORE-OLD-01'], OPTS(dir));
+      const alias = await dispatchGovernanceCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-OLD-01',
+      ], OPTS(dir));
       assert.equal(alias.ok, true);
       assert.match(alias.rawText ?? '', /Resolved CORE-OLD-01 -> CORE-TEST-01/);
       assert.match(alias.rawText ?? '', /Rule alias "CORE-OLD-01" resolves to canonical rule "CORE-TEST-01"/);
 
-      const json = await dispatchGovernanceCli(['context', 'rule', 'resolve', 'CORE-TEST-01', '--json'], OPTS(dir));
+      const json = await dispatchGovernanceCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-TEST-01',
+        '--json',
+      ], OPTS(dir));
       assert.equal(json.rawText, undefined);
       const data = json.body.data as { canonicalId: string; source: string; text: string } | undefined;
       assert.equal(data?.canonicalId, 'CORE-TEST-01');
       assert.equal(data?.source, 'registry');
       assert.match(data?.text ?? '', /Core rule text\./);
 
-      const compact = await dispatchGovernanceCli(['context', 'rule', 'resolve', 'CORE-TEST-01', '--compact'], OPTS(dir));
+      const compact = await dispatchGovernanceCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-TEST-01',
+        '--compact',
+      ], OPTS(dir));
       assert.equal(compact.rawText, 'RESOLVED CORE-TEST-01 (registry; communication-core#CORE-TEST-01) — Core test rule');
     } finally {
       cleanup(dir);
@@ -60,7 +91,12 @@ describe('context rule resolve CLI', () => {
     const dir = makeContextRepo();
     try {
       writeRuleFixture(dir);
-      const unknown = await dispatchGovernanceCli(['context', 'rule', 'resolve', 'CORE-NOPE'], OPTS(dir));
+      const unknown = await dispatchGovernanceCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-NOPE',
+      ], OPTS(dir));
       assert.equal(unknown.ok, false);
       assert.equal(unknown.exitCode, 1);
 
@@ -68,12 +104,22 @@ describe('context rule resolve CLI', () => {
       assert.equal(missingId.exitCode, 2);
 
       fs.writeFileSync(path.join(dir, 'build-once-spa.config.json'), JSON.stringify({ aiContext: { rfc: { manifestPath: 'manifest.json' } } }));
-      const unconfigured = await dispatchGovernanceCli(['context', 'rule', 'resolve', 'CORE-TEST-01'], OPTS(dir));
+      const unconfigured = await dispatchGovernanceCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-TEST-01',
+      ], OPTS(dir));
       assert.equal(unconfigured.exitCode, 2);
 
       fs.writeFileSync(path.join(dir, 'build-once-spa.config.json'), JSON.stringify({ aiContext: { rfc: { manifestPath: 'manifest.json' }, rules: { registryPath: 'rules/registry.json' } } }));
       fs.writeFileSync(path.join(dir, 'rules', 'registry.json'), '{invalid');
-      const invalidRegistry = await dispatchGovernanceCli(['context', 'rule', 'resolve', 'CORE-TEST-01'], OPTS(dir));
+      const invalidRegistry = await dispatchGovernanceCli([
+        'context',
+        'rule',
+        'resolve',
+        'CORE-TEST-01',
+      ], OPTS(dir));
       assert.equal(invalidRegistry.ok, false);
       assert.equal(invalidRegistry.exitCode, 1);
     } finally {
@@ -100,13 +146,23 @@ describe('context rule resolve CLI', () => {
         }),
       );
       fs.writeFileSync(path.join(dir, 'build-once-spa.config.json'), JSON.stringify({ aiContext: { rfc: { manifestPath: 'manifest.json' } } }));
-      const resolved = await dispatchGovernanceCli(['context', 'rule', 'resolve', 'RFC-TEST-001'], OPTS(dir));
+      const resolved = await dispatchGovernanceCli([
+        'context',
+        'rule',
+        'resolve',
+        'RFC-TEST-001',
+      ], OPTS(dir));
       assert.equal(resolved.ok, true);
       assert.match(resolved.rawText ?? '', /Resolved RFC-TEST-001 \(manifest; pinned manifest\)/);
       assert.match(resolved.rawText ?? '', /RUBRIC TEXT/);
       assert.match(resolved.rawText ?? '', /Fix: FIX TEXT/);
 
-      const unknown = await dispatchGovernanceCli(['context', 'rule', 'resolve', 'RFC-NOPE'], OPTS(dir));
+      const unknown = await dispatchGovernanceCli([
+        'context',
+        'rule',
+        'resolve',
+        'RFC-NOPE',
+      ], OPTS(dir));
       assert.equal(unknown.ok, false);
       assert.equal(unknown.exitCode, 1);
     } finally {

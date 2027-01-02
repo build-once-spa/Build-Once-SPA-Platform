@@ -14,8 +14,18 @@ export interface ExplicitMergeQueueOptions {
   readonly artifactPaths?: readonly string[];
 }
 
-const DEFAULT_SKIP_DIRS: ReadonlySet<string> = new Set(['node_modules', '.git', 'dist', 'coverage']);
-const DEFAULT_ROOT_DOCS: readonly string[] = ['README.md', 'CONTRIBUTING.md', 'DEMO.md', '.github/PULL_REQUEST_TEMPLATE.md'];
+const DEFAULT_SKIP_DIRS: ReadonlySet<string> = new Set([
+  'node_modules',
+  '.git',
+  'dist',
+  'coverage',
+]);
+const DEFAULT_ROOT_DOCS: readonly string[] = [
+  'README.md',
+  'CONTRIBUTING.md',
+  'DEMO.md',
+  '.github/PULL_REQUEST_TEMPLATE.md',
+];
 const DEFAULT_QUEUE_ARTIFACTS: readonly string[] = ['HANDOFF.md', 'MERGE_QUEUE.md', 'docs/MERGE_QUEUE.md'];
 const EXCLUDED_DIRS: ReadonlySet<string> = new Set(['archive', 'post-mortems']);
 
@@ -98,7 +108,10 @@ export const checkClickableReferences = (rootDir: string, options: ClickableRefe
     for (let i = 0; i < lines.length; i += 1) {
       const line = lines[i] ?? '';
       const fenceMatch = FENCE_OPEN_RE.exec(line);
-      if (fence === null && fenceMatch?.[1]) { fence = { char: fenceMatch[1][0] ?? '`', len: fenceMatch[1].length }; continue; }
+      if (fence === null && fenceMatch?.[1]) {
+        fence = { char: fenceMatch[1][0] ?? '`', len: fenceMatch[1].length };
+        continue;
+      }
       if (fence !== null) {
         const trimmed = line.trim();
         if (trimmed.startsWith(fence.char.repeat(fence.len)) && new RegExp(`^${fence.char}+\\s*$`).test(trimmed)) fence = null;

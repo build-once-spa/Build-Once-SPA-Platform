@@ -27,7 +27,17 @@ describe('githubAdapterHelpers', () => {
     assert.equal(node.ref.owner, 'org');
     assert.equal(node.state, 'CLOSED');
 
-    const pull = parseRawGitHubPull({ number: 9, title: 'feat', user: { login: 'dev' }, head: { ref: 'h' }, merged_at: '2026-01-01T00:00:00Z' }, { owner: 'a', repo: 'b', number: 9 });
+    const pull = parseRawGitHubPull({
+      number: 9,
+      title: 'feat',
+      user: { login: 'dev' },
+      head: { ref: 'h' },
+      merged_at: '2026-01-01T00:00:00Z',
+    }, {
+      owner: 'a',
+      repo: 'b',
+      number: 9,
+    });
     assert.equal(pull?.author, 'dev');
   });
 

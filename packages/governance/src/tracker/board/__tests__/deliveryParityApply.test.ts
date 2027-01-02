@@ -6,11 +6,25 @@ import { reconcileSingleIssueParity, type ParityCounters } from '../deliveryPari
 describe('reconcileSingleIssueParity', () => {
   it('flags ambiguous labels in dryRun and mutates labels, state, and board columns when live', async () => {
     const policy = resolveBoardSyncPolicy();
-    const counters: ParityCounters = { changesDetected: 0, labelsAdded: 0, labelsRemoved: 0, issuesClosed: 0, issuesReopened: 0, boardItemsUpdated: 0 };
+    const counters: ParityCounters = {
+      changesDetected: 0,
+      labelsAdded: 0,
+      labelsRemoved: 0,
+      issuesClosed: 0,
+      issuesReopened: 0,
+      boardItemsUpdated: 0,
+    };
     const drift = [] as Parameters<typeof reconcileSingleIssueParity>[8];
 
     await reconcileSingleIssueParity(
-      { repo: 'a/b', issueNumber: 1, title: 'Bad', state: 'OPEN', labels: ['delivery:in-progress', 'delivery:remediating'], items: [] },
+      {
+        repo: 'a/b',
+        issueNumber: 1,
+        title: 'Bad',
+        state: 'OPEN',
+        labels: ['delivery:in-progress', 'delivery:remediating'],
+        items: [],
+      },
       policy,
       async () => new Response('{}', { status: 200 }),
       'https://api.example.test/graphql',
@@ -31,7 +45,13 @@ describe('reconcileSingleIssueParity', () => {
         title: 'Closed Legacy',
         state: 'CLOSED',
         labels: [],
-        items: [{ projectId: 'P1', itemId: 'I1', fieldId: 'F1', currentOptionId: 'OPT_WIP', options: new Map([['Live Verified', 'OPT_DONE']]) }],
+        items: [{
+          projectId: 'P1',
+          itemId: 'I1',
+          fieldId: 'F1',
+          currentOptionId: 'OPT_WIP',
+          options: new Map([['Live Verified', 'OPT_DONE']]),
+        }],
       },
       policy,
       async (url) => {

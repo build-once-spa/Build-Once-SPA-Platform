@@ -4,7 +4,16 @@ import { parseMetricsCliArgs } from '../repoMetricsCliArgs.ts';
 
 describe('repoMetricsCliArgs', () => {
   it('parses capture flags and rejects missing flag values', () => {
-    const ok = parseMetricsCliArgs(['capture', '--repo', 'a', '--cmd', 'npm test', '--pack', '--extended', '--json']);
+    const ok = parseMetricsCliArgs([
+      'capture',
+      '--repo',
+      'a',
+      '--cmd',
+      'npm test',
+      '--pack',
+      '--extended',
+      '--json',
+    ]);
     assert.equal(ok.subcommand, 'capture');
     assert.deepEqual(ok.roots, ['a']);
     assert.deepEqual(ok.commands, ['npm test']);

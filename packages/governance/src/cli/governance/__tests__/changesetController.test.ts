@@ -10,7 +10,11 @@ import { handleCheckChangeset } from '../changesetController.ts';
 
 describe('changesetController', () => {
   const defaultServices = () => createGovernanceServices({
-    loadGovernanceConfig: async () => ({ config: DEFAULT_GOVERNANCE_CONFIG, sourcePath: null, sourceKind: 'default' }),
+    loadGovernanceConfig: async () => ({
+      config: DEFAULT_GOVERNANCE_CONFIG,
+      sourcePath: null,
+      sourceKind: 'default',
+    }),
   });
 
   it('evaluates inline changeset metadata and rejects missing GitHub/GitLab flags', async () => {

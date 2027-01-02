@@ -5,18 +5,43 @@ import { renderHandoffArtifactTemplate, validateHandoffArtifacts } from '../hand
 
 describe('configurable workLog policy', () => {
   it('defaults to enabled detailed work-log baseline with --- delimiter and script links', () => {
-    assert.deepEqual(DEFAULT_GOVERNANCE_CONFIG.workLog, { enabled: true, verbosity: 'detailed', delimiter: '---', requireScriptLinks: true });
+    assert.deepEqual(DEFAULT_GOVERNANCE_CONFIG.workLog, {
+      enabled: true,
+      verbosity: 'detailed',
+      delimiter: '---',
+      requireScriptLinks: true,
+    });
   });
   it('supports false, true, and thin object overrides', () => {
     const off = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, { workLog: false });
     const on = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, { workLog: true });
-    const custom = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, { workLog: { verbosity: 'concise', delimiter: '***', requireScriptLinks: false } });
+    const custom = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, {
+      workLog: {
+        verbosity: 'concise',
+        delimiter: '***',
+        requireScriptLinks: false,
+      }
+    });
     assert.equal(off.workLog.enabled, false);
     assert.equal(on.workLog.enabled, true);
-    assert.deepEqual(custom.workLog, { enabled: true, verbosity: 'concise', delimiter: '***', requireScriptLinks: false });
+    assert.deepEqual(custom.workLog, {
+      enabled: true,
+      verbosity: 'concise',
+      delimiter: '***',
+      requireScriptLinks: false,
+    });
   });
   it('validates disjoint values and fields at runtime', () => {
-    const invalid: unknown[] = [null, [], 'yes', 42, { unknown: true }, { verbosity: 'loud' }, { delimiter: 1 }, { requireScriptLinks: 'yes' }];
+    const invalid: unknown[] = [
+      null,
+      [],
+      'yes',
+      42,
+      { unknown: true },
+      { verbosity: 'loud' },
+      { delimiter: 1 },
+      { requireScriptLinks: 'yes' },
+    ];
     for (const workLog of invalid) {
       assert.throws(() => mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, { workLog: workLog as never }), /Invalid workLog config/);
     }
@@ -40,7 +65,12 @@ describe('configurable workLog policy', () => {
     assert.match(disabled, /\*\*Pre-Execution Plan Step Summary:\*\*/);
     assert.doesNotMatch(disabled, /Separate completed checkpoints/);
     assert.doesNotMatch(disabled, /\*\*Running:\*\*/);
-    const concise = renderHandoffArtifactTemplate({ enabled: true, verbosity: 'concise', delimiter: '***', requireScriptLinks: false });
+    const concise = renderHandoffArtifactTemplate({
+      enabled: true,
+      verbosity: 'concise',
+      delimiter: '***',
+      requireScriptLinks: false,
+    });
     assert.equal(validateHandoffArtifacts(concise).ok, true);
     assert.match(concise, /Completion end-state: PR links/);
     assert.match(concise, /`\*\*\*` delimiter/);

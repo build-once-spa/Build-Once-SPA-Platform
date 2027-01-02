@@ -8,7 +8,12 @@ import { parseRuleRecord } from './contextRuleMerge.ts';
 
 /** Creates an error-severity context finding. */
 export const errorFinding = (code: ContextFinding['code'], path: string, message: string): ContextFinding => {
-  return { code, severity: 'error', path, message };
+  return {
+    code,
+    severity: 'error',
+    path,
+    message,
+  };
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => {

@@ -71,7 +71,19 @@ describe('literalCensusClassifier', () => {
       el.addEventListener('change', onChange);
     `);
 
-    for (const val of ['/', 'utf8', 'utf-8', ', ', 'true', 'false', 'div', 'span', 'hidden', 'click', 'change']) {
+    for (const val of [
+      '/',
+      'utf8',
+      'utf-8',
+      ', ',
+      'true',
+      'false',
+      'div',
+      'span',
+      'hidden',
+      'click',
+      'change',
+    ]) {
       const rec = res.records.find((r) => r.value === val);
       assert.equal(rec?.literalClass, LITERAL_CENSUS_CLASS.LANGUAGE_PRIMITIVE, `Expected ${val} to be LANGUAGE_PRIMITIVE`);
     }
@@ -90,7 +102,14 @@ describe('literalCensusClassifier', () => {
     `);
 
     const byValue = new Map(res.records.map((r) => [r.value, r.literalClass]));
-    for (const code of ['400', '404', '422', '409', '503', '500']) {
+    for (const code of [
+      '400',
+      '404',
+      '422',
+      '409',
+      '503',
+      '500',
+    ]) {
       assert.equal(byValue.get(code), LITERAL_CENSUS_CLASS.PROTOCOL_TRANSPORT, `Expected ${code} to be PROTOCOL_TRANSPORT`);
     }
     assert.equal(byValue.get('206'), LITERAL_CENSUS_CLASS.MAGIC_NUMERIC_CONFIG);

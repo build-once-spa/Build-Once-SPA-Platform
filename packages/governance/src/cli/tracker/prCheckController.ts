@@ -5,7 +5,12 @@ import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import type { PrGateInput } from '#pr/prGate.ts';
 import { createGitHubAppTokenProvider, type IssueTrackerAdapter } from '#tracker/index.ts';
 import { formatCompactPr } from '../core/compactFormatter.ts';
-import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '../core/flagUtils.ts';
+import {
+  getCsvFlag,
+  getOptionalFlag,
+  getOptionalNumberFlag,
+  parseRepoSlug,
+} from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 import { handleCheckChangeset } from '../governance/changesetController.ts';
@@ -24,7 +29,12 @@ export const buildTrackerAdapter = (
 
   const getToken =
     !explicitToken && appId && appPrivateKey
-      ? createGitHubAppTokenProvider({ appId, privateKeyPem: appPrivateKey, apiBaseUrl, timeoutMs: cfg.timeoutMs })
+      ? createGitHubAppTokenProvider({
+        appId,
+        privateKeyPem: appPrivateKey,
+        apiBaseUrl,
+        timeoutMs: cfg.timeoutMs,
+      })
       : undefined;
 
   const token =
@@ -63,7 +73,11 @@ export const handleCheckPr = async (event: GovernanceCliEvent): Promise<Governan
     if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoFlag}".`, HTTP_STATUS.BAD_REQUEST);
 
     const adapter = buildTrackerAdapter(event, loaded.config.ticketSync);
-    const pr = await adapter.getPullRequest({ owner: parsed.owner, repo: parsed.repo, number: prNum });
+    const pr = await adapter.getPullRequest({
+      owner: parsed.owner,
+      repo: parsed.repo,
+      number: prNum,
+    });
     input = {
       title: pr.title,
       body: pr.body,

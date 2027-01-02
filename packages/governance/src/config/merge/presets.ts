@@ -87,7 +87,12 @@ export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, Governanc
   },
   'author-strict': {
     coverage: { minLines: 80, minBranches: 75, minFuncs: 80 },
-    rfcScore: { rfcRepo: AUTHOR_RFC_SOURCE_CONFIG.repo, failUnder: 85, warnUnder: 95, failOnMust: true },
+    rfcScore: {
+      rfcRepo: AUTHOR_RFC_SOURCE_CONFIG.repo,
+      failUnder: 85,
+      warnUnder: 95,
+      failOnMust: true,
+    },
     lint: {
       emptyDirs: { enabled: true, mode: RULE_MODE.ENFORCE },
       siblingPaths: { enabled: true, mode: RULE_MODE.ENFORCE, siblingRepos: AUTHOR_SIBLING_REPOS },
@@ -105,7 +110,11 @@ export const GOVERNANCE_PRESETS: Readonly<Record<GovernancePresetName, Governanc
       ticketPolicy: { required: true, mode: RULE_MODE.WARN },
       publishSafety: { enabled: true },
       operationalChecklist: { enabled: true, mode: RULE_MODE.WARN },
-      visualEvidence: { enabled: true, mode: RULE_MODE.WARN, uiDependencyPatterns: AUTHOR_UI_DEPENDENCY_PATTERNS },
+      visualEvidence: {
+        enabled: true,
+        mode: RULE_MODE.WARN,
+        uiDependencyPatterns: AUTHOR_UI_DEPENDENCY_PATTERNS,
+      },
     },
     workLog: { verbosity: 'detailed', requireScriptLinks: true },
   },

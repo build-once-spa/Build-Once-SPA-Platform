@@ -21,7 +21,12 @@ const makePr = (overrides: Partial<WatchedPrSnapshot> = {}): WatchedPrSnapshot =
   headRefOid: SHA_A,
   mergeable: PR_MERGEABLE_STATE.MERGEABLE,
   checks: [
-    { name: 'build', headSha: SHA_A, status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.SUCCESS },
+    {
+      name: 'build',
+      headSha: SHA_A,
+      status: CHECK_RUN_STATUS.COMPLETED,
+      conclusion: CHECK_RUN_CONCLUSION.SUCCESS,
+    },
   ],
   ...overrides,
 });
@@ -42,7 +47,11 @@ describe('pr/watchCi/evaluateWatchBatch', () => {
   });
 
   it('returns ALL_GREEN when all PRs pass and are mergeable', () => {
-    const batch = evaluateWatchBatch({ prs: [makePr()], expectedChecks: ['build'], failFast: true });
+    const batch = evaluateWatchBatch({
+      prs: [makePr()],
+      expectedChecks: ['build'],
+      failFast: true,
+    });
     assert.equal(batch.ok, true);
     assert.equal(batch.verdict, WATCH_CI_VERDICT.ALL_GREEN);
     assert.equal(batch.shouldExit, true);
@@ -62,19 +71,37 @@ describe('pr/watchCi/evaluateWatchBatch', () => {
   it('exits immediately under failFast on first FAILED PR while another PR is pending', () => {
     const failing = makePr({
       prNumber: 1,
-      checks: [{ name: 'build', headSha: SHA_A, status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.FAILURE }],
+      checks: [{
+        name: 'build',
+        headSha: SHA_A,
+        status: CHECK_RUN_STATUS.COMPLETED,
+        conclusion: CHECK_RUN_CONCLUSION.FAILURE,
+      }],
     });
     const pending = makePr({
       prNumber: 2,
       headRefOid: SHA_B,
-      checks: [{ name: 'build', headSha: SHA_B, status: CHECK_RUN_STATUS.IN_PROGRESS, conclusion: null }],
+      checks: [{
+        name: 'build',
+        headSha: SHA_B,
+        status: CHECK_RUN_STATUS.IN_PROGRESS,
+        conclusion: null,
+      }],
     });
 
-    const fast = evaluateWatchBatch({ prs: [failing, pending], expectedChecks: ['build'], failFast: true });
+    const fast = evaluateWatchBatch({
+      prs: [failing, pending],
+      expectedChecks: ['build'],
+      failFast: true,
+    });
     assert.equal(fast.verdict, WATCH_CI_VERDICT.FAILED);
     assert.equal(fast.shouldExit, true);
 
-    const waitAll = evaluateWatchBatch({ prs: [failing, pending], expectedChecks: ['build'], failFast: false });
+    const waitAll = evaluateWatchBatch({
+      prs: [failing, pending],
+      expectedChecks: ['build'],
+      failFast: false,
+    });
     assert.equal(waitAll.verdict, WATCH_CI_VERDICT.FAILED);
     assert.equal(waitAll.shouldExit, false);
   });

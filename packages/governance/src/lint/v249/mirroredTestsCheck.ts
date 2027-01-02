@@ -2,7 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 import { findSourceDirectories, isAllowedLintFile, isTestFileName } from '../lintPathUtils.ts';
-import { CATALOG_FILE_RE, collectLocalBindings, hasRuntimeValueExport, isBehavioralStatement } from './mirroredTestClassifier.ts';
+import {
+  CATALOG_FILE_RE,
+  collectLocalBindings,
+  hasRuntimeValueExport,
+  isBehavioralStatement,
+} from './mirroredTestClassifier.ts';
 
 /** Configuration for validating mirrored co-located unit tests on behavioral modules. */
 export interface MirroredTestsConfig {

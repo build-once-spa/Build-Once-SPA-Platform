@@ -8,13 +8,25 @@ describe('auditRepoHygiene', () => {
       repos: ['acme/clean', ' ', 'acme/dirty'],
       fetchImpl: async (url) => {
         if (url.endsWith('/repos/acme/clean')) {
-          return new Response(JSON.stringify({ private: false, default_branch: 'main', delete_branch_on_merge: true }), { status: 200 });
+          return new Response(JSON.stringify({
+            private: false,
+            default_branch: 'main',
+            delete_branch_on_merge: true,
+          }), { status: 200 });
         }
         if (url.endsWith('/repos/acme/clean/rulesets')) {
-          return new Response(JSON.stringify([{ enforcement: 'active', target: 'branch', current_user_can_bypass: 'pull_requests_only' }]), { status: 200 });
+          return new Response(JSON.stringify([{
+            enforcement: 'active',
+            target: 'branch',
+            current_user_can_bypass: 'pull_requests_only',
+          }]), { status: 200 });
         }
         if (url.endsWith('/repos/acme/dirty')) {
-          return new Response(JSON.stringify({ private: false, default_branch: 'main', delete_branch_on_merge: false }), { status: 200 });
+          return new Response(JSON.stringify({
+            private: false,
+            default_branch: 'main',
+            delete_branch_on_merge: false,
+          }), { status: 200 });
         }
         return new Response('[]', { status: 200 });
       },

@@ -23,7 +23,12 @@ describe('repoExtendedMetrics', () => {
         JSON.stringify({
           name: 'sample-ext-repo',
           type: 'module',
-          scripts: { typecheck: 'tsc --noEmit', build: 'tsc', test: 'node --test', 'bench:tv:run': 'node tv.js' },
+          scripts: {
+            typecheck: 'tsc --noEmit',
+            build: 'tsc',
+            test: 'node --test',
+            'bench:tv:run': 'node tv.js',
+          },
         }),
       );
       fs.writeFileSync(path.join(repo, 'AGENTS.md'), 'A'.repeat(400));
@@ -32,7 +37,13 @@ describe('repoExtendedMetrics', () => {
       fs.writeFileSync(path.join(repo, 'dist-lib', 'index.js'), 'export const x = 1;\n');
       fs.writeFileSync(
         path.join(repo, 'coverage', 'coverage-summary.json'),
-        JSON.stringify({ total: { lines: { pct: 91.5 }, branches: { pct: 82.0 }, functions: { pct: 88.0 } } }),
+        JSON.stringify({
+          total: {
+            lines: { pct: 91.5 },
+            branches: { pct: 82.0 },
+            functions: { pct: 88.0 },
+          }
+        }),
       );
 
       const parsed = parseMetricsCliArgs(['capture', '--repo', repo, '--extended']);
@@ -48,7 +59,12 @@ describe('repoExtendedMetrics', () => {
         roots: [repo],
         extended: true,
         commands: ['echo ok'],
-        commandRunner: (command) => ({ command, ok: true, exitCode: 0, durationMs: 42 }),
+        commandRunner: (command) => ({
+          command,
+          ok: true,
+          exitCode: 0,
+          durationMs: 42,
+        }),
         lintRunner: async () => ({
           ok: false,
           violations: ['src/a.ts:1: double cast `as unknown as` outside quarantined boundary'],

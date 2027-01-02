@@ -15,7 +15,13 @@ describe('repoBundleMetrics', () => {
 
       const bundle = collectRepoBundleSpace(dir, [dir], {
         pack: true,
-        packRunner: (pkgDir) => ({ name: 'demo', dir: pkgDir, tarballBytes: 512, unpackedBytes: 1024, entryCount: 2 }),
+        packRunner: (pkgDir) => ({
+          name: 'demo',
+          dir: pkgDir,
+          tarballBytes: 512,
+          unpackedBytes: 1024,
+          entryCount: 2,
+        }),
       });
 
       assert.equal(bundle.distDirs.length, 1);

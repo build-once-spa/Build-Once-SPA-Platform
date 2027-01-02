@@ -7,8 +7,24 @@ const SKIP_DIRS = new Set([
   '.git', 'node_modules', 'dist', 'dist-docs', 'dist-lib', 'dist-packages',
   'coverage', 'archive', 'post-mortems', '__snapshots__',
 ]);
-const SCAN_EXTENSIONS = new Set(['.md', '.json', '.yml', '.yaml', '.ts', '.tsx', '.js', '.mjs', '.cjs']);
-const SKIP_FILES = new Set(['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'CHANGELOG.md', 'HISTORY.md']);
+const SCAN_EXTENSIONS = new Set([
+  '.md',
+  '.json',
+  '.yml',
+  '.yaml',
+  '.ts',
+  '.tsx',
+  '.js',
+  '.mjs',
+  '.cjs',
+]);
+const SKIP_FILES = new Set([
+  'package-lock.json',
+  'pnpm-lock.yaml',
+  'yarn.lock',
+  'CHANGELOG.md',
+  'HISTORY.md',
+]);
 
 const escapeRegExp = (value: string): string => {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -60,7 +76,12 @@ export const auditRfcRuleReferences = (
   const aliases = [...(manifest.ruleAliases ?? [])].sort((a, b) => a.id.localeCompare(b.id));
   const retiredRuleIds = aliases.map((alias) => alias.id);
   if (aliases.length === 0) {
-    return { ok: true, scannedFiles: 0, retiredRuleIds, findings: [] };
+    return {
+      ok: true,
+      scannedFiles: 0,
+      retiredRuleIds,
+      findings: [],
+    };
   }
 
   const patterns = aliases.map((alias) => ({
@@ -100,7 +121,12 @@ export const auditRfcRuleReferences = (
     }
   }
 
-  return { ok: findings.length === 0, scannedFiles: files.length, retiredRuleIds, findings };
+  return {
+    ok: findings.length === 0,
+    scannedFiles: files.length,
+    retiredRuleIds,
+    findings,
+  };
 };
 
 /** Formats a deterministic Markdown compatibility table for retired rule aliases. */

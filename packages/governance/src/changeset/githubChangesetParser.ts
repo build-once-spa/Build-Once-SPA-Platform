@@ -44,9 +44,9 @@ export const parseGitHubPr = (raw: unknown): RawGitHubPr => {
   const baseObj = parseRefField(raw['base']);
   const labels = Array.isArray(raw['labels'])
     ? raw['labels'].filter(isRecord).map((l) => {
-        const name = strField(l, 'name');
-        return name === undefined ? {} : { name };
-      })
+      const name = strField(l, 'name');
+      return name === undefined ? {} : { name };
+    })
     : undefined;
 
   return {

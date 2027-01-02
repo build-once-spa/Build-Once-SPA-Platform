@@ -18,22 +18,46 @@ describe('repoMetricsFormatter', () => {
         topology: {
           workspacePackageCount: 1, maxWaveDepth: 1, avgWaveDepth: 1, dependencyEdges: 0,
           cycleCount: 0, workspaceCycleCount: 0, moduleCycleCount: 0, internalBarrelCount: 0,
-          placement: { total: 1, lifecycle: 0, islands: 1, gravity: 0 },
+          placement: {
+            total: 1,
+            lifecycle: 0,
+            islands: 1,
+            gravity: 0,
+          },
         },
         encapsulation: {
           filesScanned: 4, maxExportsPerFile: 2, meanExportsPerFile: 1.5,
           maxUpwardRelativeImportDepth: 1, nonArrowFunctionCount: 0, arrowFunctionCount: 3, arrowFirstPct: 100,
         },
         bundleSpace: {
-          distDirs: [{ path: 'dist', fileCount: 2, rawBytes: 2048, gzipBytes: 1024 }],
+          distDirs: [{
+            path: 'dist',
+            fileCount: 2,
+            rawBytes: 2048,
+            gzipBytes: 1024,
+          }],
           totalRawBytes: 2048, totalGzipBytes: 1024, totalDistFiles: 2,
           tarballs: [], totalTarballBytes: 0, totalTarballEntries: 0,
         },
         packageMetadata: {
           manifestsScanned: 1, passedChecks: 8, totalChecks: 8, completenessRatio: 1,
-          fieldHits: { typeModule: 1, sideEffects: 1, packageJsonExport: 1, engines: 1, packageManager: 1, repository: 1, homepage: 1, bugs: 1 },
+          fieldHits: {
+            typeModule: 1,
+            sideEffects: 1,
+            packageJsonExport: 1,
+            engines: 1,
+            packageManager: 1,
+            repository: 1,
+            homepage: 1,
+            bugs: 1,
+          },
         },
-        commands: [{ command: 'npm test', ok: true, exitCode: 0, durationMs: 42 }],
+        commands: [{
+          command: 'npm test',
+          ok: true,
+          exitCode: 0,
+          durationMs: 42,
+        }],
       }],
     };
 

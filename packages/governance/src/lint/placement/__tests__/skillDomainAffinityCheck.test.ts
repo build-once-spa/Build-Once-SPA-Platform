@@ -23,15 +23,27 @@ describe('checkSkillDomainAffinity', () => {
       fs.writeFileSync(path.join(unmappedPkg, 'package.json'), JSON.stringify({ name: '@acme/other' }));
 
       assert.equal(checkSkillDomainAffinity(dir, { ...DEFAULT_PLACEMENT_CONFIG, mode: 'enforce' }).violations.length, 0);
-      const res = checkSkillDomainAffinity(dir, { ...DEFAULT_PLACEMENT_CONFIG, mode: 'enforce', skillDomainAffinity: true });
+      const res = checkSkillDomainAffinity(dir, {
+        ...DEFAULT_PLACEMENT_CONFIG,
+        mode: 'enforce',
+        skillDomainAffinity: true,
+      });
       assert.deepEqual(res.violations.map((v) => v.split(':')[0]), ['packages/other/skills/unowned/SKILL.md', 'skills/stray/SKILL.md']);
-      assert.equal(checkSkillDomainAffinity(dir, { ...DEFAULT_PLACEMENT_CONFIG, mode: 'warn', skillDomainAffinity: true }).warnings.length, 2);
+      assert.equal(checkSkillDomainAffinity(dir, {
+        ...DEFAULT_PLACEMENT_CONFIG,
+        mode: 'warn',
+        skillDomainAffinity: true,
+      }).warnings.length, 2);
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 
   it('passes with zero violations across workspace co-located skills and valid manifest.json catalogs', () => {
     const repoRoot = fileURLToPath(new URL('../../../../../..', import.meta.url));
-    const res = checkSkillDomainAffinity(repoRoot, { ...DEFAULT_PLACEMENT_CONFIG, mode: 'enforce', skillDomainAffinity: true });
+    const res = checkSkillDomainAffinity(repoRoot, {
+      ...DEFAULT_PLACEMENT_CONFIG,
+      mode: 'enforce',
+      skillDomainAffinity: true,
+    });
     assert.deepEqual(res.violations, []);
     assert.deepEqual(res.warnings, []);
 

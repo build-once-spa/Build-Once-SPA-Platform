@@ -17,7 +17,14 @@ describe('formatDeliveryParityMarkdown', () => {
       issuesClosed: 0,
       issuesReopened: 0,
       boardItemsUpdated: 0,
-      drift: [{ kind: 'board-status', repo: 'acme/web', issueNumber: 4, projectId: 'PVT_1', expected: 'Live Verified', actual: 'In Progress' }],
+      drift: [{
+        kind: 'board-status',
+        repo: 'acme/web',
+        issueNumber: 4,
+        projectId: 'PVT_1',
+        expected: 'Live Verified',
+        actual: 'In Progress',
+      }],
     });
 
     assert.match(md, /Delivery Parity Reconcile \(dry-run\)/);

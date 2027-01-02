@@ -32,7 +32,11 @@ describe('newFilesResolver', () => {
       assert.deepEqual(detected, [path.join(tmp, 'added.ts'), path.join(tmp, 'untracked.ts')].sort());
 
       assert.deepEqual(
-        resolveTargetTsFiles(tmp, candidates, { scope: 'new-files', baseRef: 'base-ref', newFiles: ['existing.ts'] }),
+        resolveTargetTsFiles(tmp, candidates, {
+          scope: 'new-files',
+          baseRef: 'base-ref',
+          newFiles: ['existing.ts'],
+        }),
         [path.join(tmp, 'existing.ts')],
       );
       assert.deepEqual(

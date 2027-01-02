@@ -12,7 +12,13 @@ import {
   formatPendingTierComment,
   formatVerificationFailedComment,
 } from './deliveryComments.ts';
-import { DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_MODES, DELIVERY_STATES, VERIFICATION_STATUS } from './deliveryConstants.ts';
+import {
+  DELIVERY_EVENTS,
+  DELIVERY_LABEL_SPECS,
+  DELIVERY_MODES,
+  DELIVERY_STATES,
+  VERIFICATION_STATUS,
+} from './deliveryConstants.ts';
 import { evaluateVerificationFloor } from './verificationLedger.ts';
 
 export { DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_MODES, DELIVERY_STATES };
@@ -76,10 +82,20 @@ export const computeDeliveryTransition = (
     const floor = input.verificationFloor ?? 'agentic';
     const tier = input.verificationTier ?? 'agentic';
     const commitSha = input.commitSha ?? GOVERNANCE_DEFAULTS.unknownValue;
+
     verification =
       verification ??
       evaluateVerificationFloor(
-        { entries: [{ stage, tier, status: VERIFICATION_STATUS.PASS, commitSha, verifier: input.verifier ?? 'ci', recordedAt: '' }] },
+        {
+          entries: [{
+            stage,
+            tier,
+            status: VERIFICATION_STATUS.PASS,
+            commitSha,
+            verifier: input.verifier ?? 'ci',
+            recordedAt: '',
+          }]
+        },
         { stage, commitSha, floor },
       );
 

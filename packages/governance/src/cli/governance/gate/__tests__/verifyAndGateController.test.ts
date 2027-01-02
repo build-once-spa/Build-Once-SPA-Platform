@@ -31,7 +31,12 @@ describe('verifyAndGateController', () => {
   it('gate pre-push allows matching stamp on feature branch and denies missing/stale/protected', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-gate-prepush-'));
     try {
-      const vcs = createInMemoryVcsAdapter({ branch: 'feat/620-s2', treeSha: 't1', headSha: 'h1', clean: true });
+      const vcs = createInMemoryVcsAdapter({
+        branch: 'feat/620-s2',
+        treeSha: 't1',
+        headSha: 'h1',
+        clean: true,
+      });
       const gate = createVerifyAndGateHandlers({ vcs })['gate'];
       assert.ok(gate);
 

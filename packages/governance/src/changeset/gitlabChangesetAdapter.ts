@@ -1,7 +1,12 @@
 import { HTTP_DEFAULTS } from '../tracker/httpDefaults.ts';
 import { PROVIDER_DEFAULTS } from '../tracker/providerDefaults.ts';
 import type { TrackerFetchLike } from '../tracker/types/tracker.ts';
-import type { ChangesetFileDiff, ChangesetInput, ChangesetProviderAdapter, ChangesetRef } from './types.ts';
+import type {
+  ChangesetFileDiff,
+  ChangesetInput,
+  ChangesetProviderAdapter,
+  ChangesetRef,
+} from './types.ts';
 
 /** Configuration options for `createGitLabChangesetAdapter`. */
 export interface GitLabChangesetAdapterOptions {
@@ -53,15 +58,15 @@ const parseGitLabMrChanges = (raw: unknown): RawGitLabMrChanges => {
 
   const changes = Array.isArray(raw['changes'])
     ? raw['changes'].filter(isRecord).map((c) => {
-        const newPath = strOrUndef(c['new_path']);
-        const oldPath = strOrUndef(c['old_path']);
-        const diff = strOrUndef(c['diff']);
-        return {
-          ...(newPath === undefined ? {} : { new_path: newPath }),
-          ...(oldPath === undefined ? {} : { old_path: oldPath }),
-          ...(diff === undefined ? {} : { diff }),
-        };
-      })
+      const newPath = strOrUndef(c['new_path']);
+      const oldPath = strOrUndef(c['old_path']);
+      const diff = strOrUndef(c['diff']);
+      return {
+        ...(newPath === undefined ? {} : { new_path: newPath }),
+        ...(oldPath === undefined ? {} : { old_path: oldPath }),
+        ...(diff === undefined ? {} : { diff }),
+      };
+    })
     : undefined;
 
   return {
@@ -128,7 +133,12 @@ export const createGitLabChangesetAdapter = (
             const filePath = c.new_path || c.old_path || '';
             const patch = c.diff ?? '';
             const counts = countUnifiedDiffLines(patch);
-            return { path: filePath, additions: counts.additions, deletions: counts.deletions, patch };
+            return {
+              path: filePath,
+              additions: counts.additions,
+              deletions: counts.deletions,
+              patch,
+            };
           })
           .filter((f) => f.path.length > 0);
 

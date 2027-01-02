@@ -20,7 +20,11 @@ describe('handleCheckBundles', () => {
       assert.equal(badMode.exitCode, 2);
 
       const passRes = await handleCheckBundles({
-        command: 'check-bundles', flags: { root: tmp, compact: true, 'max-eager-gzip-kb': '55' }, cwd: tmp, services: createGovernanceServices(),
+        command: 'check-bundles', flags: {
+          root: tmp,
+          compact: true,
+          'max-eager-gzip-kb': '55',
+        }, cwd: tmp, services: createGovernanceServices(),
       });
       assert.equal(passRes.ok, true);
       assert.match(passRes.rawText ?? '', /^PASS check-bundles:/);

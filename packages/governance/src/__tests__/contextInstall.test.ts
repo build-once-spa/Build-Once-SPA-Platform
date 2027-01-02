@@ -26,7 +26,14 @@ describe('context install harness target matrix', () => {
   it('should map every supported harness to one verified global or workspace target', () => {
     assert.equal(CONTEXT_HARNESS_INSTALL_TARGETS.length, 6);
     const harnesses = CONTEXT_HARNESS_INSTALL_TARGETS.map((target) => target.harness);
-    assert.deepEqual([...harnesses].sort(), ['claude', 'codex', 'copilot', 'cursor', 'gemini', 'opencode']);
+    assert.deepEqual([...harnesses].sort(), [
+      'claude',
+      'codex',
+      'copilot',
+      'cursor',
+      'gemini',
+      'opencode',
+    ]);
     const workspaceOnly = CONTEXT_HARNESS_INSTALL_TARGETS.filter((target) => target.scope === 'workspace').map((target) => target.harness);
     assert.deepEqual(workspaceOnly.sort(), ['copilot', 'cursor']);
     assert.deepEqual(CONTEXT_HARNESS_INSTALL_TARGETS.find((target) => target.harness === 'claude')?.optionalDir, '.claude');
@@ -85,7 +92,12 @@ describe('context install drift and apply engine', () => {
 
       const applied = applyContextInstallPlan(plan);
       assert.ok(applied.written >= 5);
-      assert.equal(readFileSync(join(dest, 'portable.bin')).equals(Buffer.from([0, 1, 2, 255])), true);
+      assert.equal(readFileSync(join(dest, 'portable.bin')).equals(Buffer.from([
+        0,
+        1,
+        2,
+        255,
+      ])), true);
       assert.match(readFileSync(join(dest, 'GEMINI.md'), 'utf8'), /manifest=v2\.42/);
       assert.equal(readFileSync(pointerPath, 'utf8'), '# Tasks\n\nPointer.\n');
       assert.equal(computeContextInstallDrift(plan).ok, true);

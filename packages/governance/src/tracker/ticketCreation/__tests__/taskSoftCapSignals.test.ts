@@ -19,16 +19,41 @@ describe('ticketCreation/taskSoftCapSignals', () => {
   });
 
   it('parses effort points, repo counts (ignoring paths), AC checkboxes, and phases', () => {
-    assert.equal(resolveEffortPoints({ repo: 'a/b', title: 't', body: '', labels: ['effort:l'] }), 5);
-    assert.equal(resolveEffortPoints({ repo: 'a/b', title: 't', body: '', labels: ['points:4'] }), 4);
+    assert.equal(resolveEffortPoints({
+      repo: 'a/b',
+      title: 't',
+      body: '',
+      labels: ['effort:l'],
+    }), 5);
+    assert.equal(resolveEffortPoints({
+      repo: 'a/b',
+      title: 't',
+      body: '',
+      labels: ['points:4'],
+    }), 4);
     assert.equal(
-      resolveRepoCount({ repo: 'org-a/repo-one', title: 't', body: 'Uses src/foo.ts, CI/CD, and org-b/repo-two plus org-c/repo-three', labels: [] }),
+      resolveRepoCount({
+        repo: 'org-a/repo-one',
+        title: 't',
+        body: 'Uses src/foo.ts, CI/CD, and org-b/repo-two plus org-c/repo-three',
+        labels: [],
+      }),
       3,
     );
     assert.equal(
-      resolveCriteriaCount({ repo: 'a/b', title: 't', body: '## Acceptance Criteria\n- [ ] One\n- [x] Two\n## Verification\n- [ ] Ignored', labels: [] }),
+      resolveCriteriaCount({
+        repo: 'a/b',
+        title: 't',
+        body: '## Acceptance Criteria\n- [ ] One\n- [x] Two\n## Verification\n- [ ] Ignored',
+        labels: [],
+      }),
       2,
     );
-    assert.equal(resolvePhaseCount({ repo: 'a/b', title: 't', body: 'Phase 1 and Phase 1 then Phase 2', labels: [] }), 2);
+    assert.equal(resolvePhaseCount({
+      repo: 'a/b',
+      title: 't',
+      body: 'Phase 1 and Phase 1 then Phase 2',
+      labels: [],
+    }), 2);
   });
 });

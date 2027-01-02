@@ -72,7 +72,13 @@ export const checkRfcInlineLinksInContent = (
 export const checkRfcInlineLinks = (options: RfcInlineLinksOptions): RfcInlineLinksResult => {
   const mode = options.mode ?? RFC_INLINE_LINKS_MODE.ERROR;
   if (mode === RFC_INLINE_LINKS_MODE.OFF) {
-    return { ok: true, filesChecked: 0, rulesChecked: 0, violations: [], warnings: [] };
+    return {
+      ok: true,
+      filesChecked: 0,
+      rulesChecked: 0,
+      violations: [],
+      warnings: [],
+    };
   }
 
   const hits: RfcInlineLinkViolation[] = [];
@@ -85,6 +91,18 @@ export const checkRfcInlineLinks = (options: RfcInlineLinksOptions): RfcInlineLi
   }
 
   return mode === RFC_INLINE_LINKS_MODE.WARN
-    ? { ok: true, filesChecked: options.files.length, rulesChecked, violations: [], warnings: hits }
-    : { ok: hits.length === 0, filesChecked: options.files.length, rulesChecked, violations: hits, warnings: [] };
+    ? {
+      ok: true,
+      filesChecked: options.files.length,
+      rulesChecked,
+      violations: [],
+      warnings: hits,
+    }
+    : {
+      ok: hits.length === 0,
+      filesChecked: options.files.length,
+      rulesChecked,
+      violations: hits,
+      warnings: [],
+    };
 };

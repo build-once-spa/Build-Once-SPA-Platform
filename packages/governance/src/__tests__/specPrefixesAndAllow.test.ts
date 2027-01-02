@@ -12,7 +12,12 @@ function repoWithInvariant(id: string, category: string): string {
   fs.mkdirSync(path.join(dir, 'spec'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'tests'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'tests/a.test.ts'), `it('[${id}] ok', () => {});\n`);
-  const invariant = { id, category, blocking: true, verification: { testFile: 'tests/a.test.ts', testTag: id } };
+  const invariant = {
+    id,
+    category,
+    blocking: true,
+    verification: { testFile: 'tests/a.test.ts', testTag: id },
+  };
   fs.writeFileSync(path.join(dir, 'spec/product-spec.json'), JSON.stringify({ schemaVersion: '1.0', invariants: [invariant] }));
   return dir;
 }

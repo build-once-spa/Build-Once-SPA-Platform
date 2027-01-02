@@ -6,7 +6,12 @@ describe('boardReconcilerHelpers', () => {
   it('filters out pull requests when listing repo issues and surfaces HTTP errors', async () => {
     const issues = await listAllRepoIssues(
       async () => new Response(JSON.stringify([
-        { number: 1, state: 'open', labels: [{ name: 'bug' }], sub_issues_summary: { total: 2 } },
+        {
+          number: 1,
+          state: 'open',
+          labels: [{ name: 'bug' }],
+          sub_issues_summary: { total: 2 },
+        },
         { number: 2, state: 'open', pull_request: {} },
       ]), { status: 200 }),
       'https://api.example.test',

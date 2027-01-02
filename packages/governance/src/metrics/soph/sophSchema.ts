@@ -116,7 +116,16 @@ export const SOPH_ATTRIBUTION_REPORT_JSON_SCHEMA = Object.freeze({
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   title: 'SophAttributionReport',
   type: 'object',
-  required: ['schemaVersion', 'ok', 'enabled', 'scope', 'config', 'totals', 'files', 'authors'],
+  required: [
+    'schemaVersion',
+    'ok',
+    'enabled',
+    'scope',
+    'config',
+    'totals',
+    'files',
+    'authors',
+  ],
   properties: {
     schemaVersion: { const: SOPH_ATTRIBUTION_SCHEMA_VERSION },
     ok: { type: 'boolean' },
@@ -124,8 +133,20 @@ export const SOPH_ATTRIBUTION_REPORT_JSON_SCHEMA = Object.freeze({
     scope: { type: 'string', minLength: 1 },
     totals: {
       type: 'object',
-      required: ['filesAnalyzed', 'introducedCount', 'ownModifiedCount', 'otherModifiedCount', 'netSophDelta', 'totalAssistedPenalty', 'totalEditorReward'],
+      required: [
+        'filesAnalyzed',
+        'introducedCount',
+        'ownModifiedCount',
+        'otherModifiedCount',
+        'netSophDelta',
+        'totalAssistedPenalty',
+        'totalEditorReward',
+      ],
     },
   },
-  $defs: { attributionKinds: Object.values(SOPH_ATTRIBUTION_KIND), languages: Object.values(SOPH_LANGUAGE), errorCodes: Object.values(SOPH_ATTRIBUTION_ERROR_CODE) },
+  $defs: {
+    attributionKinds: Object.values(SOPH_ATTRIBUTION_KIND),
+    languages: Object.values(SOPH_LANGUAGE),
+    errorCodes: Object.values(SOPH_ATTRIBUTION_ERROR_CODE),
+  },
 } as const);

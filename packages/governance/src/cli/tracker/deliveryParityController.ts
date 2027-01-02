@@ -61,7 +61,12 @@ export const handleReconcileTicketStatus = async (event: GovernanceCliEvent): Pr
   const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
 
   const getToken = !explicitToken && appId && appKey
-    ? createGitHubAppTokenProvider({ appId, privateKeyPem: appKey, apiBaseUrl, timeoutMs: cfg.timeoutMs })
+    ? createGitHubAppTokenProvider({
+      appId,
+      privateKeyPem: appKey,
+      apiBaseUrl,
+      timeoutMs: cfg.timeoutMs,
+    })
     : undefined;
 
   const fallbackToken = explicitToken ?? event.services.resolveEnv('SYNC_TOKEN')

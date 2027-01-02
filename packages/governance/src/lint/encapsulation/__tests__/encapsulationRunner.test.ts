@@ -20,9 +20,23 @@ describe('runEncapsulationChecks', () => {
       );
       const structure = {
         ...DEFAULT_STRUCTURE_CONFIG,
-        upwardImportDepth: { ...DEFAULT_STRUCTURE_CONFIG.upwardImportDepth, mode: 'error' as const, maxDepth: 2, newFiles: ['src/a/b/c/mod.ts'] },
-        moduleExports: { ...DEFAULT_STRUCTURE_CONFIG.moduleExports, mode: 'error' as const, maxValueExports: 4, newFiles: ['src/a/b/c/mod.ts'] },
-        unusedSymbols: { ...DEFAULT_STRUCTURE_CONFIG.unusedSymbols, mode: 'error' as const, newFiles: ['src/a/b/c/mod.ts'] },
+        upwardImportDepth: {
+          ...DEFAULT_STRUCTURE_CONFIG.upwardImportDepth,
+          mode: 'error' as const,
+          maxDepth: 2,
+          newFiles: ['src/a/b/c/mod.ts'],
+        },
+        moduleExports: {
+          ...DEFAULT_STRUCTURE_CONFIG.moduleExports,
+          mode: 'error' as const,
+          maxValueExports: 4,
+          newFiles: ['src/a/b/c/mod.ts'],
+        },
+        unusedSymbols: {
+          ...DEFAULT_STRUCTURE_CONFIG.unusedSymbols,
+          mode: 'error' as const,
+          newFiles: ['src/a/b/c/mod.ts'],
+        },
       };
 
       const res = runEncapsulationChecks(ts, tmp, [target], structure);

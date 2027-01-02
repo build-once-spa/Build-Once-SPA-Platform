@@ -15,7 +15,12 @@ describe('detectWorkflowRulesetParityWarnings', () => {
     ].join('\n');
 
     const findings = detectWorkflowRulesetParityWarnings([
-      { path: '.github/workflows/pr-policy.yml', additions: 2, deletions: 2, patch },
+      {
+        path: '.github/workflows/pr-policy.yml',
+        additions: 2,
+        deletions: 2,
+        patch,
+      },
     ]);
 
     assert.equal(findings.length, 1);
@@ -36,8 +41,18 @@ describe('detectWorkflowRulesetParityWarnings', () => {
     ].join('\n');
 
     const findings = detectWorkflowRulesetParityWarnings([
-      { path: '.github/workflows/ci.yml', additions: 1, deletions: 1, patch: workflowPatch },
-      { path: 'packages/governance/src/index.ts', additions: 2, deletions: 0, patch: '+  myJob:\n+    name: Foo' },
+      {
+        path: '.github/workflows/ci.yml',
+        additions: 1,
+        deletions: 1,
+        patch: workflowPatch,
+      },
+      {
+        path: 'packages/governance/src/index.ts',
+        additions: 2,
+        deletions: 0,
+        patch: '+  myJob:\n+    name: Foo',
+      },
     ]);
 
     assert.equal(findings.length, 0);

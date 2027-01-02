@@ -15,7 +15,11 @@ describe('mergeLintConfig', () => {
         subpathAbsoluteImports: true,
         allowedDirs: ['src/legacy'],
         spaSrcTopology: { mode: 'audit', roots: ['apps/web/src'], allowedRootDirs: ['legacy'] },
-        directoryLandingReadmes: { mode: 'audit', includeDirs: ['guides'], exemptions: [{ path: 'docs/generated', reason: 'generated' }] },
+        directoryLandingReadmes: {
+          mode: 'audit',
+          includeDirs: ['guides'],
+          exemptions: [{ path: 'docs/generated', reason: 'generated' }],
+        },
       },
       boundaryDirs: { platform: ['env'] },
     });

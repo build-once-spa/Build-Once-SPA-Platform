@@ -5,7 +5,11 @@ import { createGovernanceServices } from '#cli/core/router.ts';
 import { handleCheckQuality, handleCoverageGate, handleLint } from '../governanceControllers.ts';
 
 describe('governanceControllers', () => {
-  const defaultCfg = async () => ({ config: DEFAULT_GOVERNANCE_CONFIG, sourcePath: null, sourceKind: 'default' as const });
+  const defaultCfg = async () => ({
+    config: DEFAULT_GOVERNANCE_CONFIG,
+    sourcePath: null,
+    sourceKind: 'default' as const,
+  });
 
   it('handles lint, coverage-gate, and check-quality with injected services', async () => {
     const lintFail = await handleLint({
@@ -33,7 +37,11 @@ describe('governanceControllers', () => {
         },
       }),
     });
-    assert.deepEqual(capturedRegexCfg, { statefulMode: 'warn', repeatedMode: 'warn', allowedFiles: [] });
+    assert.deepEqual(capturedRegexCfg, {
+      statefulMode: 'warn',
+      repeatedMode: 'warn',
+      allowedFiles: [],
+    });
 
     const covMissing = await handleCoverageGate({
       command: 'coverage-gate',
@@ -49,7 +57,11 @@ describe('governanceControllers', () => {
       cwd: '.',
       services: createGovernanceServices({
         loadGovernanceConfig: defaultCfg,
-        checkRepoQualityContract: async () => ({ ok: true, templatePath: 'PR.md', missingSections: [] }),
+        checkRepoQualityContract: async () => ({
+          ok: true,
+          templatePath: 'PR.md',
+          missingSections: [],
+        }),
       }),
     });
     assert.equal(qualOk.ok, true);
@@ -69,7 +81,11 @@ describe('governanceControllers', () => {
         cwd: tmpDir,
         services: createGovernanceServices({
           loadGovernanceConfig: defaultCfg,
-          checkRepoQualityContract: async () => ({ ok: true, templatePath: 'PR.md', missingSections: [] }),
+          checkRepoQualityContract: async () => ({
+            ok: true,
+            templatePath: 'PR.md',
+            missingSections: [],
+          }),
         }),
       });
       assert.equal(qualParityFail.ok, false);

@@ -27,8 +27,8 @@ export const executeJiraDeliveryTransition = async (
 
   const ledgerUpdate = isTieredLedgerActive(event, context)
     ? await resolveVerificationLedgerUpdate(event, context, async () =>
-        parseJiraComments(await jiraRequest('GET', `/rest/api/3/issue/${key}/comment`)),
-      )
+      parseJiraComments(await jiraRequest('GET', `/rest/api/3/issue/${key}/comment`)),
+    )
     : undefined;
   const currentState = resolveCurrentDeliveryState(raw.labels);
   const plan = computeDeliveryTransition({
@@ -69,5 +69,11 @@ export const executeJiraDeliveryTransition = async (
     }
   }
 
-  return { ref: jiraRef, plan, mutated: !context.dryRun, syncedBoards: 0, ...(ledgerUpdate ? { verification: ledgerUpdate.evaluation } : {}) };
+  return {
+    ref: jiraRef,
+    plan,
+    mutated: !context.dryRun,
+    syncedBoards: 0,
+    ...(ledgerUpdate ? { verification: ledgerUpdate.evaluation } : {}),
+  };
 };

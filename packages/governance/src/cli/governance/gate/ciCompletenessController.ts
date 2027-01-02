@@ -1,6 +1,11 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { DEFAULT_TIMEOUT_SECONDS } from '@build-once-spa/contracts/governance';
-import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '#cli/core/flagUtils.ts';
+import {
+  getCsvFlag,
+  getOptionalFlag,
+  getOptionalNumberFlag,
+  parseRepoSlug,
+} from '#cli/core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '#cli/core/types.ts';
 import { CI_COMPLETENESS_CLI_FLAG } from '#config/defaults/ciCompletenessCliDefaults.ts';
@@ -8,7 +13,12 @@ import { CHECK_RUN_STATUS, isCheckRunConclusion, isCheckRunStatus } from '#pr/ci
 import { CI_COMPLETENESS_STATE } from '#pr/ciCompleteness/enums.ts';
 import { evaluateCiCompleteness } from '#pr/ciCompleteness/evaluateCiCompleteness.ts';
 import { PROVIDER_DEFAULTS } from '#tracker/providerDefaults.ts';
-import type { CheckRunConclusion, CheckRunStatus, CiCompletenessReport, ObservedCheckRun } from '#pr/ciCompleteness/types.ts';
+import type {
+  CheckRunConclusion,
+  CheckRunStatus,
+  CiCompletenessReport,
+  ObservedCheckRun,
+} from '#pr/ciCompleteness/types.ts';
 
 const DEFAULT_API_BASE = PROVIDER_DEFAULTS.githubApiBaseUrl;
 const DEFAULT_TIMEOUT_SEC = DEFAULT_TIMEOUT_SECONDS;
@@ -120,7 +130,12 @@ export const handleCheckCiCompleteness = async (event: GovernanceCliEvent): Prom
     const mismatch = evaluateCiCompleteness({
       expectedHeadSha: explicitSha,
       expectedChecks,
-      observedChecks: [{ name: 'pr-head', headSha: prHeadSha, status: CHECK_RUN_STATUS.COMPLETED, conclusion: null }],
+      observedChecks: [{
+        name: 'pr-head',
+        headSha: prHeadSha,
+        status: CHECK_RUN_STATUS.COMPLETED,
+        conclusion: null,
+      }],
     });
     return createGovFailure('CI Completeness Gate Failed', mismatch.message, HTTP_STATUS.UNPROCESSABLE_ENTITY, mismatch);
   }

@@ -6,7 +6,12 @@ export const CONTEXT_HARNESS_INSTALL_TARGETS: readonly ContextHarnessInstallTarg
   { harness: 'opencode', scope: 'global', path: '.config/opencode/AGENTS.md' },
   { harness: 'codex', scope: 'global', path: '.codex/AGENTS.md' },
   { harness: 'gemini', scope: 'global', path: '.gemini/GEMINI.md' },
-  { harness: 'claude', scope: 'global', path: '.claude/CLAUDE.md', optionalDir: '.claude' },
+  {
+    harness: 'claude',
+    scope: 'global',
+    path: '.claude/CLAUDE.md',
+    optionalDir: '.claude',
+  },
   { harness: 'cursor', scope: 'workspace', path: '.cursor/rules/core.mdc' },
   { harness: 'copilot', scope: 'workspace', path: '.github/copilot-instructions.md' },
 ];

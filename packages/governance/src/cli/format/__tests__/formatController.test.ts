@@ -12,14 +12,32 @@ describe('formatController', () => {
       const target = path.join(tmpDir, 'sample.ts');
       fs.writeFileSync(target, 'const [a, b] = [1, 2];\nconst c = a + b;\n', 'utf8');
 
-      const checkBefore = await dispatchGovernanceCli(['format', '--check', '--root', tmpDir, 'sample.ts']);
+      const checkBefore = await dispatchGovernanceCli([
+        'format',
+        '--check',
+        '--root',
+        tmpDir,
+        'sample.ts',
+      ]);
       assert.equal(checkBefore.ok, false);
       assert.equal(checkBefore.statusCode, 422);
 
-      const writeRes = await dispatchGovernanceCli(['format', '--write', '--root', tmpDir, 'sample.ts']);
+      const writeRes = await dispatchGovernanceCli([
+        'format',
+        '--write',
+        '--root',
+        tmpDir,
+        'sample.ts',
+      ]);
       assert.equal(writeRes.ok, true);
 
-      const checkAfter = await dispatchGovernanceCli(['format', '--check', '--root', tmpDir, 'sample.ts']);
+      const checkAfter = await dispatchGovernanceCli([
+        'format',
+        '--check',
+        '--root',
+        tmpDir,
+        'sample.ts',
+      ]);
       assert.equal(checkAfter.ok, true);
       assert.ok(fs.readFileSync(target, 'utf8').includes('const a = 1;'));
     } finally {

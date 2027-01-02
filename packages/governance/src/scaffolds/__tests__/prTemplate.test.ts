@@ -8,7 +8,12 @@ describe('renderPrTemplate', () => {
   it('renders configured template sections, custom prompts, and checklist items', () => {
     const policy = {
       ...DEFAULT_CHANGESET_POLICY,
-      requiredTemplateSections: ['Overview', 'Verification Checklist', 'Operational Readiness Checklist', 'Custom'],
+      requiredTemplateSections: [
+        'Overview',
+        'Verification Checklist',
+        'Operational Readiness Checklist',
+        'Custom',
+      ],
     };
 
     const md = renderPrTemplate(policy, {

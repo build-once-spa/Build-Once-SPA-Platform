@@ -39,20 +39,48 @@ describe('handleGovMcpMessage', () => {
 
   it('enforces taskClass tool permissions and AGENTIC_KILL_SWITCH on ticket_delivery', async () => {
     const denied = await handleGovMcpMessage(
-      { id: 4, method: 'tools/call', params: { name: 'ticket_delivery', arguments: { event: 'pr-merged', repo: 'a/b' } } },
+      {
+        id: 4,
+        method: 'tools/call',
+        params: { name: 'ticket_delivery', arguments: { event: 'pr-merged', repo: 'a/b' } },
+      },
       { taskClass: 'code-and-unit-test', cwd: '/repo', dispatch },
     );
     assert.equal(denied?.error?.code, -32003);
 
     const halted = await handleGovMcpMessage(
-      { id: 5, method: 'tools/call', params: { name: 'ticket_delivery', arguments: { event: 'pr-merged', repo: 'a/b' } } },
-      { taskClass: 'release-or-incident', cwd: '/repo', dispatch, resolveEnv: () => '1' },
+      {
+        id: 5,
+        method: 'tools/call',
+        params: { name: 'ticket_delivery', arguments: { event: 'pr-merged', repo: 'a/b' } },
+      },
+      {
+        taskClass: 'release-or-incident',
+        cwd: '/repo',
+        dispatch,
+        resolveEnv: () => '1',
+      },
     );
     assert.equal(halted?.error?.code, -32009);
 
     const dryAllowed = await handleGovMcpMessage(
-      { id: 6, method: 'tools/call', params: { name: 'ticket_delivery', arguments: { event: 'pr-merged', repo: 'a/b', dryRun: true } } },
-      { taskClass: 'release-or-incident', cwd: '/repo', dispatch, resolveEnv: () => '1' },
+      {
+        id: 6,
+        method: 'tools/call',
+        params: {
+          name: 'ticket_delivery', arguments: {
+            event: 'pr-merged',
+            repo: 'a/b',
+            dryRun: true,
+          }
+        },
+      },
+      {
+        taskClass: 'release-or-incident',
+        cwd: '/repo',
+        dispatch,
+        resolveEnv: () => '1',
+      },
     );
     assert.equal(dryAllowed?.error, undefined);
   });

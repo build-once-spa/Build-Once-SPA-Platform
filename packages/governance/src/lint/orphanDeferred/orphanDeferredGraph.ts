@@ -5,7 +5,16 @@ import { ORPHAN_DEFERRED_GENERIC_PARENTS } from '#config/defaults/orphanDeferred
 
 const GENERIC_PARENT_SET: ReadonlySet<string> = new Set(ORPHAN_DEFERRED_GENERIC_PARENTS);
 
-const TS_EXTS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'] as const;
+const TS_EXTS = [
+  '.ts',
+  '.tsx',
+  '.mts',
+  '.cts',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+] as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

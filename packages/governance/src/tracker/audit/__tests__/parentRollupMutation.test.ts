@@ -16,8 +16,28 @@ describe('parentRollupMutation', () => {
     const comment = renderParentRollupComment(
       '<!-- marker -->',
       [
-        { ref: { owner: 'a', repo: 'b', number: 1 }, title: 'Done', state: 'CLOSED', url: 'u1', labels: ['delivery:live-verified'] },
-        { ref: { owner: 'a', repo: 'b', number: 2 }, title: 'WIP', state: 'OPEN', url: 'u2', labels: ['delivery:in-progress'] },
+        {
+          ref: {
+            owner: 'a',
+            repo: 'b',
+            number: 1,
+          },
+          title: 'Done',
+          state: 'CLOSED',
+          url: 'u1',
+          labels: ['delivery:live-verified'],
+        },
+        {
+          ref: {
+            owner: 'a',
+            repo: 'b',
+            number: 2,
+          },
+          title: 'WIP',
+          state: 'OPEN',
+          url: 'u2',
+          labels: ['delivery:in-progress'],
+        },
       ],
       decision,
     );
@@ -26,7 +46,17 @@ describe('parentRollupMutation', () => {
 
     const calls: string[] = [];
     const res = await applyGitHubParentDeliveryMutation(
-      { ref: { owner: 'a', repo: 'b', number: 10 }, title: 'Epic', state: 'OPEN', url: 'u10', labels: ['delivery:remediating'] },
+      {
+        ref: {
+          owner: 'a',
+          repo: 'b',
+          number: 10,
+        },
+        title: 'Epic',
+        state: 'OPEN',
+        url: 'u10',
+        labels: ['delivery:remediating'],
+      },
       decision,
       {
         token: 'tok',

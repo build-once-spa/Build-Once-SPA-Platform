@@ -11,8 +11,17 @@ describe('contractPackageDiscovery', () => {
     try {
       fs.mkdirSync(path.join(root, 'packages', 'a'), { recursive: true });
       fs.mkdirSync(path.join(root, 'packages', 'b'), { recursive: true });
-      fs.writeFileSync(path.join(root, 'packages', 'a', 'package.json'), JSON.stringify({ name: '@oc/a', sideEffects: false, keywords: ['data-types'], exports: { '.': './src/index.ts' } }));
-      fs.writeFileSync(path.join(root, 'packages', 'b', 'package.json'), JSON.stringify({ name: '@oc/b', sideEffects: true, keywords: ['data-types'] }));
+      fs.writeFileSync(path.join(root, 'packages', 'a', 'package.json'), JSON.stringify({
+        name: '@oc/a',
+        sideEffects: false,
+        keywords: ['data-types'],
+        exports: { '.': './src/index.ts' },
+      }));
+      fs.writeFileSync(path.join(root, 'packages', 'b', 'package.json'), JSON.stringify({
+        name: '@oc/b',
+        sideEffects: true,
+        keywords: ['data-types'],
+      }));
       const found = discoverContractPackages(root, []);
       assert.equal(found.length, 1);
       assert.equal(found[0]?.name, '@oc/a');

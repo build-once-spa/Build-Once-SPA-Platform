@@ -33,7 +33,14 @@ describe('cli/tracker/ticketCreationController', () => {
         body: '## Summary\nDetails\n\n## Acceptance Criteria\nDone\n\n## Verification\nTested',
         labels: ['type:feature', 'priority:p1', 'effort:s', 'track:portfolio'],
         projectIds: ['PVT_kwHOAPuoJM4BwLXn'],
-        boardFields: { status: 'Backlog', priority: 'P1', roadmapTrack: 'Portfolio', effort: 'S', roi: 8, effortPoints: 2 },
+        boardFields: {
+          status: 'Backlog',
+          priority: 'P1',
+          roadmapTrack: 'Portfolio',
+          effort: 'S',
+          roi: 8,
+          effortPoints: 2,
+        },
       }));
 
       const pass = await handleTicketCreateValidate({
@@ -47,7 +54,12 @@ describe('cli/tracker/ticketCreationController', () => {
 
       const fail = await handleTicketCreateValidate({
         command: 'ticket-create-validate',
-        flags: { repo: 'bbcawodu/portfolio', title: 'missing stuff', body: 'short', labels: 'type:bug' },
+        flags: {
+          repo: 'bbcawodu/portfolio',
+          title: 'missing stuff',
+          body: 'short',
+          labels: 'type:bug',
+        },
         cwd: tmpDir,
         services: createGovernanceServices(),
       });

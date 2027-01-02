@@ -2,7 +2,14 @@ import type * as TsModule from 'typescript';
 import { hasFreeReference, unwrapInitializer } from './tdzSelfRefHelper.ts';
 
 const BOOT_PIPELINE_NAMES: ReadonlySet<string> = new Set(['createSpaBootPipeline', 'createBootPipeline']);
-const BOOT_PHASE_NAMES: ReadonlySet<string> = new Set(['env', 'prepare', 'services', 'mount', 'preloadRoute', 'start']);
+const BOOT_PHASE_NAMES: ReadonlySet<string> = new Set([
+  'env',
+  'prepare',
+  'services',
+  'mount',
+  'preloadRoute',
+  'start',
+]);
 const ALL_PIPELINE_PROPS: ReadonlySet<string> = new Set([...BOOT_PHASE_NAMES, 'dispose']);
 
 const isBootPipelineCall = (ts: typeof TsModule, node: TsModule.CallExpression): boolean => {

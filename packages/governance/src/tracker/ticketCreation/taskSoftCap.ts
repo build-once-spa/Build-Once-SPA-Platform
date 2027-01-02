@@ -102,5 +102,12 @@ export const evaluateTaskSizingCalibration = (
     message: `Rolling 30-day oversized task PR rate ${(rate * 100).toFixed(1)}% (${oversizedCount}/${totalCount}) exceeds max ${(maxRate * 100).toFixed(1)}%; tighten soft-cap mode or Story splitting.`,
   }];
 
-  return { ok, oversizedCount, totalCount, rate, maxRate, findings };
+  return {
+    ok,
+    oversizedCount,
+    totalCount,
+    rate,
+    maxRate,
+    findings,
+  };
 };

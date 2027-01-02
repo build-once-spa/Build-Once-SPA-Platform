@@ -136,7 +136,11 @@ describe('checkChangesetPresence', () => {
         rootDir: dir,
         title: 'feat(governance): test changeset check',
         body,
-        changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 5, deletions: 1 }],
+        changedFiles: [{
+          path: 'packages/governance/src/pr/prGate.ts',
+          additions: 5,
+          deletions: 1,
+        }],
       });
       assert.equal(failReport.ok, false);
       assert.ok(failReport.findings.some((f) => f.code === CHANGESET_CHECK_CODE.MISSING_CHANGESET_FILE));
@@ -284,7 +288,11 @@ describe('checkChangesetPresence', () => {
         rootDir: dir,
         title: 'chore(governance): internal refactor',
         body: `${baseBody}\n\nNo release:`,
-        changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 5, deletions: 1 }],
+        changedFiles: [{
+          path: 'packages/governance/src/pr/prGate.ts',
+          additions: 5,
+          deletions: 1,
+        }],
       });
       assert.equal(bareFail.ok, false);
       assert.ok(bareFail.findings.some((f) => f.code === CHANGESET_CHECK_CODE.MISSING_CHANGESET_FILE));
@@ -293,7 +301,11 @@ describe('checkChangesetPresence', () => {
         rootDir: dir,
         title: 'chore(governance): internal refactor',
         body: `${baseBody}\n\nNo release: internal test-harness refactor with no published API change`,
-        changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 5, deletions: 1 }],
+        changedFiles: [{
+          path: 'packages/governance/src/pr/prGate.ts',
+          additions: 5,
+          deletions: 1,
+        }],
       });
       assert.equal(optOutPass.ok, true);
     });

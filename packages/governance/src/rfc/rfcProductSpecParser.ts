@@ -44,7 +44,11 @@ const verifyBinding = (
   const rootAbs = path.resolve(rootDir);
   const testAbs = path.resolve(rootAbs, testFile);
   if (!testAbs.startsWith(`${rootAbs}${path.sep}`)) {
-    return specFail(`${id}: testFile "${testFile}" escapes repository root.`, { invariantId: id, testFile, testTag });
+    return specFail(`${id}: testFile "${testFile}" escapes repository root.`, {
+      invariantId: id,
+      testFile,
+      testTag,
+    });
   }
 
   let content = cache.get(testAbs);
@@ -53,9 +57,17 @@ const verifyBinding = (
     cache.set(testAbs, content);
   }
 
-  if (content === null) return specFail(`${id}: bound testFile "${testFile}" does not exist.`, { invariantId: id, testFile, testTag });
+  if (content === null) return specFail(`${id}: bound testFile "${testFile}" does not exist.`, {
+    invariantId: id,
+    testFile,
+    testTag,
+  });
   if (!content.includes(testTag)) {
-    return specFail(`${id}: bound testFile "${testFile}" does not contain testTag "${testTag}".`, { invariantId: id, testFile, testTag });
+    return specFail(`${id}: bound testFile "${testFile}" does not contain testTag "${testTag}".`, {
+      invariantId: id,
+      testFile,
+      testTag,
+    });
   }
 
   return null;

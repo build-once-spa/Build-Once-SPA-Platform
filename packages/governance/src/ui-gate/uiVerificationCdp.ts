@@ -21,7 +21,16 @@ const step = (
   clickCount: number,
 ): CdpMouseEventStep => {
   const round = (v: number): number => Math.round(v * 100) / 100;
-  return { method: 'Input.dispatchMouseEvent', params: { type, x: round(x), y: round(y), button, buttons, clickCount } };
+  return {
+    method: 'Input.dispatchMouseEvent', params: {
+      type,
+      x: round(x),
+      y: round(y),
+      button,
+      buttons,
+      clickCount,
+    }
+  };
 };
 
 const parseHexRgb = (raw: string, hex: string): readonly [number, number, number] => {
@@ -71,7 +80,13 @@ export const buildCdpPointerDragSequence = (
   endY: number,
   steps: number,
 ): readonly CdpMouseEventStep[] => {
-  if (![startX, startY, endX, endY, steps].every(Number.isFinite) || steps < 1) fail('INVALID_SPEC', 'steps>=1');
+  if (![
+    startX,
+    startY,
+    endX,
+    endY,
+    steps,
+  ].every(Number.isFinite) || steps < 1) fail('INVALID_SPEC', 'steps>=1');
 
   const n = Math.floor(steps);
   const out: CdpMouseEventStep[] = [step('mousePressed', startX, startY, 'left', 1, 1)];
@@ -126,7 +141,13 @@ export const assertLightDarkShadowContrast = (
       const ratio = computeWcagContrastRatio(s.foreground, s.background);
 
       if (ratio < threshold) fail('TIER4_CONTRAST_FAILED', `${s.id} ${ratio}<${threshold}`);
-      return { id: s.id, mode: s.mode, selector: s.selector, ratio, threshold };
+      return {
+        id: s.id,
+        mode: s.mode,
+        selector: s.selector,
+        ratio,
+        threshold,
+      };
     }),
   );
 };

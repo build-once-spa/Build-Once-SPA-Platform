@@ -5,7 +5,11 @@ import { classifyArchitectureLayers } from '../layerClassifier.ts';
 describe('layerClassifier', () => {
   it('classifies >=7 architectural layers, computes owner breadth, and reports misclassifications', () => {
     const report = classifyArchitectureLayers([
-      { relPath: 'src/components/Button.ts', owner: '@alice', imports: ['src/adapters/s3Storage.ts'] },
+      {
+        relPath: 'src/components/Button.ts',
+        owner: '@alice',
+        imports: ['src/adapters/s3Storage.ts'],
+      },
       { relPath: 'src/state/store.ts', owner: '@alice' },
       { relPath: 'src/services/api.ts', owner: '@alice' },
       { relPath: 'src/adapters/s3Storage.ts', owner: '@alice' },

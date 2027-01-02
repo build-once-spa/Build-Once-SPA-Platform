@@ -17,7 +17,13 @@ const makeExternalRepo = (): string => {
   );
   fs.writeFileSync(
     path.join(dir, 'tsconfig.json'),
-    JSON.stringify({ compilerOptions: { strict: true, target: 'ES2022', module: 'NodeNext' } }, null, 2),
+    JSON.stringify({
+      compilerOptions: {
+        strict: true,
+        target: 'ES2022',
+        module: 'NodeNext',
+      }
+    }, null, 2),
   );
 
   fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
@@ -34,7 +40,11 @@ const makeExternalRepo = (): string => {
   fs.mkdirSync(path.join(dir, 'packages', 'app'), { recursive: true });
   fs.writeFileSync(
     path.join(dir, 'packages', 'app', 'package.json'),
-    JSON.stringify({ name: '@acme/app', version: '1.0.0', dependencies: { '@acme/core': '^1.0.0' } }, null, 2),
+    JSON.stringify({
+      name: '@acme/app',
+      version: '1.0.0',
+      dependencies: { '@acme/core': '^1.0.0' },
+    }, null, 2),
   );
 
   return dir;
@@ -53,10 +63,20 @@ describe('standalone external TypeScript repo quickstart', () => {
   it('runs lint and check-deps with zero config on a fresh external repo', async () => {
     const repoDir = makeExternalRepo();
 
-    const lintRes = await dispatchGovernanceCli(['lint', '--root', repoDir, '--compact'], { cwd: repoDir });
+    const lintRes = await dispatchGovernanceCli([
+      'lint',
+      '--root',
+      repoDir,
+      '--compact',
+    ], { cwd: repoDir });
     assert.equal(lintRes.ok, true);
 
-    const depsRes = await dispatchGovernanceCli(['check-deps', '--root', repoDir, '--json'], { cwd: repoDir });
+    const depsRes = await dispatchGovernanceCli([
+      'check-deps',
+      '--root',
+      repoDir,
+      '--json',
+    ], { cwd: repoDir });
     assert.equal(depsRes.ok, true);
   });
 
@@ -72,7 +92,12 @@ describe('standalone external TypeScript repo quickstart', () => {
     assert.match(written, /presets:\s*\['rfc-001'\]/);
     assert.doesNotMatch(written, /bbcawodu|openclient|build-once-spa-platform/);
 
-    const skipRes = await dispatchGovernanceCli(['init', '--root', repoDir, '--json'], { cwd: repoDir });
+    const skipRes = await dispatchGovernanceCli([
+      'init',
+      '--root',
+      repoDir,
+      '--json',
+    ], { cwd: repoDir });
     assert.equal(skipRes.ok, true);
     assert.match(JSON.stringify(skipRes.body.data), /"skipped":true/);
     assert.match(JSON.stringify(skipRes.body.data), /"created":false/);
@@ -80,7 +105,12 @@ describe('standalone external TypeScript repo quickstart', () => {
     const lintAfter = await dispatchGovernanceCli(['lint', '--root', repoDir], { cwd: repoDir });
     assert.equal(lintAfter.ok, true);
 
-    const depsAfter = await dispatchGovernanceCli(['check-deps', '--root', repoDir, '--json'], { cwd: repoDir });
+    const depsAfter = await dispatchGovernanceCli([
+      'check-deps',
+      '--root',
+      repoDir,
+      '--json',
+    ], { cwd: repoDir });
     assert.equal(depsAfter.ok, true);
   });
 });

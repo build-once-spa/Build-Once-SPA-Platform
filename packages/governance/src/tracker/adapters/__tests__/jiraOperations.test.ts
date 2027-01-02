@@ -8,7 +8,13 @@ describe('executeJiraDeliveryTransition', () => {
     const jiraReq = async (method: string, apiPath: string) => {
       calls.push(`${method} ${apiPath}`);
       if (method === 'GET' && apiPath.includes('/issue/PROJ-5?')) {
-        return { key: 'PROJ-5', fields: { summary: 'Task', status: { name: 'In Progress' }, labels: ['delivery:in-progress'] } };
+        return {
+          key: 'PROJ-5', fields: {
+            summary: 'Task',
+            status: { name: 'In Progress' },
+            labels: ['delivery:in-progress'],
+          }
+        };
       }
       if (method === 'GET' && apiPath.endsWith('/transitions')) {
         return { transitions: [{ id: '31', to: { name: 'Done', statusCategory: { key: 'done' } } }] };

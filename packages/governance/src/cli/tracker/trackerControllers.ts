@@ -67,9 +67,15 @@ export const handleAuditRepoHygiene = async (
   const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
   const appPrivateKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
   const explicitToken = getOptionalFlag(event.flags, 'token');
+
   const getToken =
     !explicitToken && appId && appPrivateKey
-      ? createGitHubAppTokenProvider({ appId, privateKeyPem: appPrivateKey, apiBaseUrl, timeoutMs: loaded.config.ticketSync.timeoutMs })
+      ? createGitHubAppTokenProvider({
+        appId,
+        privateKeyPem: appPrivateKey,
+        apiBaseUrl,
+        timeoutMs: loaded.config.ticketSync.timeoutMs,
+      })
       : undefined;
 
   const token =

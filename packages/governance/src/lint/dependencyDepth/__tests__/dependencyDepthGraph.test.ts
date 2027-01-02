@@ -19,7 +19,11 @@ describe('dependencyDepthGraph', () => {
       await fs.mkdir(path.join(dir, 'packages', 'broken'), { recursive: true });
       await fs.writeFile(
         path.join(dir, 'packages', 'core', 'package.json'),
-        JSON.stringify({ name: '@acme/core', dependencies: { '@acme/base': '1.0.0' }, peerDependencies: { '@acme/peer': '1.0.0' } }),
+        JSON.stringify({
+          name: '@acme/core',
+          dependencies: { '@acme/base': '1.0.0' },
+          peerDependencies: { '@acme/peer': '1.0.0' },
+        }),
       );
       await fs.writeFile(path.join(dir, 'packages', 'other', 'package.json'), JSON.stringify({ name: '@other/pkg' }));
       await fs.writeFile(path.join(dir, 'packages', 'broken', 'package.json'), '{bad json');
@@ -49,7 +53,12 @@ describe('dependencyDepthGraph', () => {
       ['app', ['mid']],
       ['all', ['base', 'mid', 'app']],
     ]);
-    const pathOut = computeCriticalPath([['base'], ['mid'], ['app'], ['all']], dagDeps, new Set(['all']));
+    const pathOut = computeCriticalPath([
+      ['base'],
+      ['mid'],
+      ['app'],
+      ['all'],
+    ], dagDeps, new Set(['all']));
     assert.deepEqual(pathOut, ['base', 'mid', 'app']);
   });
 });

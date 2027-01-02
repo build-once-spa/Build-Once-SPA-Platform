@@ -11,7 +11,12 @@ const CFG = Object.freeze({
   MIN_REPEATS: 2,
 } as const);
 
-const ATTR_METHODS: ReadonlySet<string> = new Set(Object.freeze(['getAttribute', 'setAttribute', 'removeAttribute', 'hasAttribute'] as const));
+const ATTR_METHODS: ReadonlySet<string> = new Set(Object.freeze([
+  'getAttribute',
+  'setAttribute',
+  'removeAttribute',
+  'hasAttribute',
+] as const));
 const EVENT_METHODS: ReadonlySet<string> = new Set(Object.freeze(['addEventListener', 'removeEventListener'] as const));
 
 const getStr = (ts: typeof TsModule, node: TsModule.Node | undefined): string | null =>
@@ -51,7 +56,12 @@ const checkFileAttrs = (ts: typeof TsModule, file: ParsedSourceFile, observed: R
   const hit = (node: TsModule.Node, lit: string, ctx: string): void => {
     violations.push(`${file.relPath}:${getLine(file.sf, node)}: [${CFG.RULE_ID}] Duplicated observedAttributes literal '${lit}' in ${ctx}; extract a shared frozen attribute map.`);
   };
-  const eqKinds = [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken];
+  const eqKinds = [
+    ts.SyntaxKind.EqualsEqualsEqualsToken,
+    ts.SyntaxKind.ExclamationEqualsEqualsToken,
+    ts.SyntaxKind.EqualsEqualsToken,
+    ts.SyntaxKind.ExclamationEqualsToken,
+  ];
 
   const visit = (node: TsModule.Node, inCb: boolean): void => {
     if (ts.isMethodDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === CFG.ATTR_CALLBACK) {

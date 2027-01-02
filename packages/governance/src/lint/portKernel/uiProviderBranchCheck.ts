@@ -1,8 +1,23 @@
 import type * as TsModule from 'typescript';
 
 const UI_PATH_RE = /(?:^|\/)(?:packages\/ui-[^/]+\/src|packages\/app-kit\/src)\//;
-const IDENTITY_NAMES = new Set(['flavor', 'backend', 'backendId', 'provider', 'providerId', 'adapterId']);
-const PROVIDER_LITERALS = new Set(['jellyfin', 'plex', 'emby', 'ott', 'twitch', 'mock', 'netflix']);
+const IDENTITY_NAMES = new Set([
+  'flavor',
+  'backend',
+  'backendId',
+  'provider',
+  'providerId',
+  'adapterId',
+]);
+const PROVIDER_LITERALS = new Set([
+  'jellyfin',
+  'plex',
+  'emby',
+  'ott',
+  'twitch',
+  'mock',
+  'netflix',
+]);
 
 const hasAllowComment = (sf: TsModule.SourceFile, pos: number): boolean => {
   const line = sf.getLineAndCharacterOfPosition(pos).line;

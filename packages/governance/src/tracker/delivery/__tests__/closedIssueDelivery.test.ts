@@ -8,7 +8,16 @@ describe('applyClosedIssueDeliveryTransition', () => {
       owner: 'acme', repo: 'web', issueNumber: 1, token: 't',
       graphqlUrl: 'https://api.example.test/graphql',
       fetchImpl: async () => new Response(JSON.stringify({
-        data: { repository: { issue: { state: 'CLOSED', stateReason: 'NOT_PLANNED', labels: { nodes: [{ name: 'delivery:in-progress' }] }, closedByPullRequestsReferences: { nodes: [] } } } },
+        data: {
+          repository: {
+            issue: {
+              state: 'CLOSED',
+              stateReason: 'NOT_PLANNED',
+              labels: { nodes: [{ name: 'delivery:in-progress' }] },
+              closedByPullRequestsReferences: { nodes: [] },
+            }
+          }
+        },
       }), { status: 200 }),
     });
     assert.equal(notPlanned.skipped, 'closed-as-not-planned');
@@ -26,7 +35,13 @@ describe('applyClosedIssueDeliveryTransition', () => {
                   state: 'CLOSED', stateReason: 'COMPLETED',
                   labels: { nodes: [{ name: 'delivery:in-progress' }] },
                   closedByPullRequestsReferences: {
-                    nodes: [{ number: 9, url: 'https://github.com/acme/web/pull/9', merged: true, mergeCommit: { oid: 'deadbeef' }, repository: { nameWithOwner: 'acme/web' } }],
+                    nodes: [{
+                      number: 9,
+                      url: 'https://github.com/acme/web/pull/9',
+                      merged: true,
+                      mergeCommit: { oid: 'deadbeef' },
+                      repository: { nameWithOwner: 'acme/web' },
+                    }],
                   },
                 },
               },

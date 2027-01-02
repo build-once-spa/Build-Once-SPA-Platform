@@ -1,4 +1,9 @@
-import type { ContextRulePatch, ContextRuleRecord, ContextRuleScope, ContextRuleTier } from '../config/types/contextRulesAndInstall.ts';
+import type {
+  ContextRulePatch,
+  ContextRuleRecord,
+  ContextRuleScope,
+  ContextRuleTier,
+} from '../config/types/contextRulesAndInstall.ts';
 import type { ResolvedGovernanceConfig } from '../config/types/resolved.ts';
 
 export type { ContextRulePatch, ContextRuleRecord, ContextRuleScope, ContextRuleTier };

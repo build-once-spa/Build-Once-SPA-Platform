@@ -112,7 +112,11 @@ describe('rfcExamplesResolver and rfc-score grounding', () => {
         aiToken: 'test-token',
         fetchImpl: async (_url, init) => {
           capturedPrompt = init?.body ?? '';
-          return { ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: '{"findings":[]}' } }] }) };
+          return {
+            ok: true,
+            status: 200,
+            text: async () => JSON.stringify({ choices: [{ message: { content: '{"findings":[]}' } }] }),
+          };
         },
       });
 
@@ -141,7 +145,11 @@ describe('rfcExamplesResolver and rfc-score grounding', () => {
         cache,
         fetchImpl: async () => {
           fetchCount += 1;
-          return { ok: true, status: 200, text: async () => '## R-1\n**Example (Good):**\n```ts\n1\n```\n## R-2\n**Example (Good):**\n```ts\n2\n```' };
+          return {
+            ok: true,
+            status: 200,
+            text: async () => '## R-1\n**Example (Good):**\n```ts\n1\n```\n## R-2\n**Example (Good):**\n```ts\n2\n```',
+          };
         },
       };
       const r1 = await resolveRuleExamples('examples/remote.md#r-1', 'R-1', ctx);

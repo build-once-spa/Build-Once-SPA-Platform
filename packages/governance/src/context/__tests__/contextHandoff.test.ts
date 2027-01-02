@@ -4,7 +4,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { DEFAULT_AI_CONTEXT_CONFIG } from '#config/defaults/governanceDefaults.ts';
-import { buildHandoff, HANDOFF_SECTIONS, parseHandoffNotes, writeHandoff } from '../contextHandoff.ts';
+import {
+  buildHandoff,
+  HANDOFF_SECTIONS,
+  parseHandoffNotes,
+  writeHandoff,
+} from '../contextHandoff.ts';
 
 describe('contextHandoff', () => {
   it('parses section notes, builds 7-section ledger with injected probe, and writes to disk', async () => {
@@ -15,14 +20,24 @@ describe('contextHandoff', () => {
     const md = await buildHandoff({
       rootDir: '.',
       settings,
-      sources: { core: 'core', modules: [], environment: [{ text: 'node 24', verifiedAt: '2026-01-01' }] },
+      sources: {
+        core: 'core',
+        modules: [],
+        environment: [{ text: 'node 24', verifiedAt: '2026-01-01' }],
+      },
       notes: '## Next steps\n- Merge queue item 1',
       now: new Date('2026-12-27T00:00:00Z'),
       probe: {
         currentBranch: () => 'feat/x',
         headSha: () => 'abc1234',
         isDirty: () => false,
-        listOpenPrs: (repo) => [{ repo, number: 5, title: 'Feat', branch: 'feat/x', deliveryState: 'delivery:in-progress' }],
+        listOpenPrs: (repo) => [{
+          repo,
+          number: 5,
+          title: 'Feat',
+          branch: 'feat/x',
+          deliveryState: 'delivery:in-progress',
+        }],
       },
     });
 

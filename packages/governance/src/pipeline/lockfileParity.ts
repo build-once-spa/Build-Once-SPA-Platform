@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { satisfiesSimpleRange } from './semverRange.ts';
 import type { LockfileParityFinding, LockfileParityReport } from './types.ts';
 
 const isRecord = (val: unknown): val is Record<string, unknown> =>
@@ -13,36 +14,6 @@ const readJsonRecord = (filePath: string): Record<string, unknown> | null => {
   } catch {
     return null;
   }
-};
-
-const parseSemver = (raw: string): readonly [number, number, number] | null => {
-  const m = /^(\d+)\.(\d+)\.(\d+)/.exec(raw.trim());
-  if (!m?.[1] || !m[2] || !m[3]) return null;
-  return [Number(m[1]), Number(m[2]), Number(m[3])];
-};
-
-const satisfiesSimpleRange = (lockedVersion: string, declaredRange: string): boolean => {
-  const range = declaredRange.trim();
-  if (range === '*' || range === 'latest' || range.startsWith('workspace:') || range.startsWith('file:')) return true;
-
-  const locked = parseSemver(lockedVersion);
-  if (!locked) return false;
-
-  if (range.startsWith('^')) {
-    const min = parseSemver(range.slice(1));
-    if (!min) return true;
-    if (locked[0] !== min[0]) return false;
-    if (min[0] === 0 && locked[1] !== min[1]) return false;
-    return locked[1] > min[1] || (locked[1] === min[1] && locked[2] >= min[2]);
-  }
-
-  if (range.startsWith('~')) {
-    const min = parseSemver(range.slice(1));
-    return !min || (locked[0] === min[0] && locked[1] === min[1] && locked[2] >= min[2]);
-  }
-
-  const exact = parseSemver(range);
-  return !exact || (locked[0] === exact[0] && locked[1] === exact[1] && locked[2] === exact[2]);
 };
 
 const collectStringEntries = (val: unknown): readonly (readonly [string, string])[] => {
@@ -80,10 +51,22 @@ const checkDependencyInLock = (
   const lockedVer = isRecord(lockEntry) && typeof lockEntry['version'] === 'string' ? lockEntry['version'] : null;
 
   if (!lockedVer) {
-    return { packageJsonPath: pkgRelPath, dependencyName: depName, declaredRange: range, lockedVersion: null, reason: 'missing-in-lockfile' };
+    return {
+      packageJsonPath: pkgRelPath,
+      dependencyName: depName,
+      declaredRange: range,
+      lockedVersion: null,
+      reason: 'missing-in-lockfile',
+    };
   }
   if (!satisfiesSimpleRange(lockedVer, range)) {
-    return { packageJsonPath: pkgRelPath, dependencyName: depName, declaredRange: range, lockedVersion: lockedVer, reason: 'range-mismatch' };
+    return {
+      packageJsonPath: pkgRelPath,
+      dependencyName: depName,
+      declaredRange: range,
+      lockedVersion: lockedVer,
+      reason: 'range-mismatch',
+    };
   }
   return null;
 };
@@ -102,7 +85,13 @@ export const checkOfflineLockfileParity = (rootDir: string): LockfileParityRepor
       lockedVersion: null,
       reason: 'invalid-lockfile',
     };
-    return { ok: false, lockfilePath, checkedPackages: 0, checkedDependencies: 0, findings: [invalidFinding] };
+    return {
+      ok: false,
+      lockfilePath,
+      checkedPackages: 0,
+      checkedDependencies: 0,
+      findings: [invalidFinding],
+    };
   }
 
   const { workspaceNames, manifestDirs } = collectWorkspaceDirs(packagesVal);
@@ -126,5 +115,11 @@ export const checkOfflineLockfileParity = (rootDir: string): LockfileParityRepor
     }
   }
 
-  return { ok: findings.length === 0, lockfilePath, checkedPackages, checkedDependencies, findings };
+  return {
+    ok: findings.length === 0,
+    lockfilePath,
+    checkedPackages,
+    checkedDependencies,
+    findings,
+  };
 };

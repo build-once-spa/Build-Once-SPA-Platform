@@ -78,7 +78,13 @@ export const checkDeprecationDiscipline = (
 ): DeprecationDisciplineResult => {
   const mode = options?.mode ?? DEPRECATION_CHECK_MODE.ERROR;
   if (mode === DEPRECATION_CHECK_MODE.OFF) {
-    return { ok: true, filesScanned: 0, deprecatedExportsFound: 0, violations: [], warnings: [] };
+    return {
+      ok: true,
+      filesScanned: 0,
+      deprecatedExportsFound: 0,
+      violations: [],
+      warnings: [],
+    };
   }
 
   const req = createRequire(import.meta.url);
@@ -119,6 +125,18 @@ export const checkDeprecationDiscipline = (
   }
 
   return mode === DEPRECATION_CHECK_MODE.WARN
-    ? { ok: true, filesScanned: files.length, deprecatedExportsFound, violations: [], warnings: findings }
-    : { ok: findings.length === 0, filesScanned: files.length, deprecatedExportsFound, violations: findings, warnings: [] };
+    ? {
+      ok: true,
+      filesScanned: files.length,
+      deprecatedExportsFound,
+      violations: [],
+      warnings: findings,
+    }
+    : {
+      ok: findings.length === 0,
+      filesScanned: files.length,
+      deprecatedExportsFound,
+      violations: findings,
+      warnings: [],
+    };
 };

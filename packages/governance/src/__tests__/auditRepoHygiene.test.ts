@@ -29,13 +29,25 @@ describe('auditRepoHygiene (PM-004, RFC-001 §10.4)', () => {
   it('should pass when public repos have delete_branch_on_merge=true + active ruleset and private repos fall back cleanly on HTTP 403', async () => {
     const fetchImpl: TrackerFetchLike = async (url) => {
       if (url.endsWith('/repos/org/public-app')) {
-        return mockRes(200, { private: false, default_branch: 'main', delete_branch_on_merge: true });
+        return mockRes(200, {
+          private: false,
+          default_branch: 'main',
+          delete_branch_on_merge: true,
+        });
       }
       if (url.endsWith('/repos/org/public-app/rulesets')) {
-        return mockRes(200, [{ enforcement: 'active', target: 'branch', current_user_can_bypass: 'never' }]);
+        return mockRes(200, [{
+          enforcement: 'active',
+          target: 'branch',
+          current_user_can_bypass: 'never',
+        }]);
       }
       if (url.endsWith('/repos/org/private-ctx')) {
-        return mockRes(200, { private: true, default_branch: 'main', delete_branch_on_merge: true });
+        return mockRes(200, {
+          private: true,
+          default_branch: 'main',
+          delete_branch_on_merge: true,
+        });
       }
       return mockRes(403, { message: 'Upgrade to GitHub Pro' });
     };
@@ -57,7 +69,11 @@ describe('auditRepoHygiene (PM-004, RFC-001 §10.4)', () => {
   it('should flag DELETE_BRANCH_ON_MERGE_DISABLED and MISSING_MAIN_RULESET on drifted repos', async () => {
     const fetchImpl: TrackerFetchLike = async (url) => {
       if (url.endsWith('/repos/org/drifted')) {
-        return mockRes(200, { private: false, default_branch: 'main', delete_branch_on_merge: false });
+        return mockRes(200, {
+          private: false,
+          default_branch: 'main',
+          delete_branch_on_merge: false,
+        });
       }
       return mockRes(200, []);
     };
@@ -90,7 +106,11 @@ describe('auditRepoHygiene (PM-004, RFC-001 §10.4)', () => {
           description: 'Cloud-agnostic SPA platform.',
         });
       }
-      return mockRes(200, [{ enforcement: 'active', target: 'branch', current_user_can_bypass: 'never' }]);
+      return mockRes(200, [{
+        enforcement: 'active',
+        target: 'branch',
+        current_user_can_bypass: 'never',
+      }]);
     };
 
     const report = await auditRepoHygiene({
@@ -134,7 +154,14 @@ describe('auditRepoHygiene (PM-004, RFC-001 §10.4)', () => {
                 ok: true,
                 reposChecked: 1,
                 findingCount: 0,
-                results: [{ repo: 'org/a', isPrivate: false, defaultBranch: 'main', deleteBranchOnMerge: true, rulesetStatus: 'active', findings: [] }],
+                results: [{
+                  repo: 'org/a',
+                  isPrivate: false,
+                  defaultBranch: 'main',
+                  deleteBranchOnMerge: true,
+                  rulesetStatus: 'active',
+                  findings: [],
+                }],
               };
             },
           },
@@ -150,13 +177,26 @@ describe('auditRepoHygiene (PM-004, RFC-001 §10.4)', () => {
   });
 
   it('should dispatch audit-repo-hygiene CLI command cleanly', async () => {
-    const res = await dispatchGovernanceCli(['audit-repo-hygiene', '--repos', 'org/a', '--format', 'markdown'], {
+    const res = await dispatchGovernanceCli([
+      'audit-repo-hygiene',
+      '--repos',
+      'org/a',
+      '--format',
+      'markdown',
+    ], {
       serviceOverrides: {
         auditRepoHygiene: async () => ({
           ok: true,
           reposChecked: 1,
           findingCount: 0,
-          results: [{ repo: 'org/a', isPrivate: false, defaultBranch: 'main', deleteBranchOnMerge: true, rulesetStatus: 'active', findings: [] }],
+          results: [{
+            repo: 'org/a',
+            isPrivate: false,
+            defaultBranch: 'main',
+            deleteBranchOnMerge: true,
+            rulesetStatus: 'active',
+            findings: [],
+          }],
         }),
       },
     });

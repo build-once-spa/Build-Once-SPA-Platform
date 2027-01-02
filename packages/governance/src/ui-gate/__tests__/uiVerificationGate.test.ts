@@ -9,7 +9,12 @@ function createSampleSpec(): FourTierUiGateSpec {
   return {
     schemaVersion: '1.0',
     targetUrl: 'https://preview.example.com',
-    tier1: [{ id: 'home-nav', route: '/', expectSelector: 'app-nav', expectText: 'Home' }],
+    tier1: [{
+      id: 'home-nav',
+      route: '/',
+      expectSelector: 'app-nav',
+      expectText: 'Home',
+    }],
     tier2: {
       minWidthPx: 320,
       zeroValue: 0,
@@ -19,12 +24,41 @@ function createSampleSpec(): FourTierUiGateSpec {
       prefersColorScheme: 'light',
     },
     tier3Matrix: [
-      { id: 'tv-slider-light', fromState: 'tv-720p', action: 'slider-drag+light-mode', toState: 'shadow-dom-border', expectSelector: 'ui-slider' },
+      {
+        id: 'tv-slider-light',
+        fromState: 'tv-720p',
+        action: 'slider-drag+light-mode',
+        toState: 'shadow-dom-border',
+        expectSelector: 'ui-slider',
+      },
     ],
-    tier4Drags: [{ id: 'seek-drag', selector: 'ui-slider', startX: 40, startY: 20, endX: 240, endY: 20, steps: 5, expectedMinValue: 50, expectedMaxValue: 100 }],
+    tier4Drags: [{
+      id: 'seek-drag',
+      selector: 'ui-slider',
+      startX: 40,
+      startY: 20,
+      endX: 240,
+      endY: 20,
+      steps: 5,
+      expectedMinValue: 50,
+      expectedMaxValue: 100,
+    }],
     tier4Contrast: [
-      { id: 'light-shadow', mode: 'light', selector: 'ui-card::part(title)', foreground: '#0f172a', background: '#ffffff' },
-      { id: 'dark-shadow', mode: 'dark', selector: 'ui-card::part(border)', foreground: '#94a3b8', background: '#0b0c10', isLargeOrUi: true },
+      {
+        id: 'light-shadow',
+        mode: 'light',
+        selector: 'ui-card::part(title)',
+        foreground: '#0f172a',
+        background: '#ffffff',
+      },
+      {
+        id: 'dark-shadow',
+        mode: 'dark',
+        selector: 'ui-card::part(border)',
+        foreground: '#94a3b8',
+        background: '#0b0c10',
+        isLargeOrUi: true,
+      },
     ],
   };
 }
@@ -34,7 +68,11 @@ function createPassingRunner(): FourTierUiGateRunner {
     runTier1: async (c) => ({ ok: true, detail: `matched ${c.expectSelector}` }),
     runTier2Boundary: async (b, media) => ({ ok: media.features.length === 3 && b.minWidthPx === 320, detail: '320px/0/minMax/a11y ok' }),
     runTier3Transition: async (s) => ({ ok: true, detail: `${s.fromState} -> ${s.toState}` }),
-    runTier4Drag: async (_d, events) => ({ ok: events.length === 7, observedValue: 75, detail: 'dragged to 75' }),
+    runTier4Drag: async (_d, events) => ({
+      ok: events.length === 7,
+      observedValue: 75,
+      detail: 'dragged to 75',
+    }),
     sampleTier4Contrast: async (s) => ({ foreground: s.foreground, background: s.background }),
   };
 }
@@ -96,7 +134,13 @@ describe('ui-gate/uiVerificationGate', () => {
     assert.equal(report.ok, false);
     assert.equal(report.exitCode, 1);
     assert.equal(report.summary.failed, 6);
-    for (const code of ['RUNNER_ERROR', 'TIER2_BOUNDARY_FAILED', 'TIER3_MATRIX_FAILED', 'TIER4_CDP_DRAG_FAILED', 'TIER4_CONTRAST_FAILED'] as const) {
+    for (const code of [
+      'RUNNER_ERROR',
+      'TIER2_BOUNDARY_FAILED',
+      'TIER3_MATRIX_FAILED',
+      'TIER4_CDP_DRAG_FAILED',
+      'TIER4_CONTRAST_FAILED',
+    ] as const) {
       assert.ok(report.errorCodes.includes(code));
     }
 
@@ -106,7 +150,15 @@ describe('ui-gate/uiVerificationGate', () => {
 
     const { sampleTier4Contrast: _omit, ...runnerWithoutSampler } = createPassingRunner();
     const fallbackContrast = await runFourTierUiVerificationGate(
-      { ...spec, tier4Contrast: [{ id: 'bad-color', mode: 'light', selector: '.x', foreground: 'bad', background: '#ffffff' }] },
+      {
+        ...spec, tier4Contrast: [{
+          id: 'bad-color',
+          mode: 'light',
+          selector: '.x',
+          foreground: 'bad',
+          background: '#ffffff',
+        }]
+      },
       { ...runnerWithoutSampler, runTier1: async () => ({ ok: false }) },
     );
     assert.ok(fallbackContrast.errorCodes.includes('TIER1_HAPPY_PATH_FAILED'));

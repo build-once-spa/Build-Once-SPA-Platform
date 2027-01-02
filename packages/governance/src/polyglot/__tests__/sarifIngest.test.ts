@@ -12,10 +12,28 @@ describe('sarifIngest', () => {
       const sarifPath = path.join(dir, 'report.sarif');
       fs.writeFileSync(sarifPath, JSON.stringify({
         runs: [{
-          tool: { driver: { name: 'ruff', rules: [{ id: 'E501', shortDescription: { text: 'Line too long' }, helpUri: 'https://example.test/E501' }] } },
+          tool: {
+            driver: {
+              name: 'ruff', rules: [{
+                id: 'E501',
+                shortDescription: { text: 'Line too long' },
+                helpUri: 'https://example.test/E501',
+              }]
+            }
+          },
           results: [
-            { ruleId: 'E501', level: 'error', message: { text: 'Too long' }, locations: [{ physicalLocation: { artifactLocation: { uri: `file://${path.join(dir, 'src/a.py')}` }, region: { startLine: 9 } } }] },
-            { ruleId: 'W1', level: 'warning', message: { text: 'Warn' }, locations: [{ physicalLocation: { artifactLocation: { uri: './src/b.py' } } }] },
+            {
+              ruleId: 'E501',
+              level: 'error',
+              message: { text: 'Too long' },
+              locations: [{ physicalLocation: { artifactLocation: { uri: `file://${path.join(dir, 'src/a.py')}` }, region: { startLine: 9 } } }],
+            },
+            {
+              ruleId: 'W1',
+              level: 'warning',
+              message: { text: 'Warn' },
+              locations: [{ physicalLocation: { artifactLocation: { uri: './src/b.py' } } }],
+            },
             { ruleId: 'N1', level: 'note', message: { text: 'Info' } },
           ],
         }],

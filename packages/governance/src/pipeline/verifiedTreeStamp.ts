@@ -39,7 +39,15 @@ const parseVerifiedTreeStamp = (val: unknown): VerifiedTreeStamp | null => {
     return null;
   }
 
-  return { schemaVersion, treeSha, headSha, vcsKind, pipelineHash, verifiedAt, passedSteps };
+  return {
+    schemaVersion,
+    treeSha,
+    headSha,
+    vcsKind,
+    pipelineHash,
+    verifiedAt,
+    passedSteps,
+  };
 };
 
 /** Writes `.build-once/verified-tree.json` deterministically and returns its absolute path. */
@@ -70,20 +78,45 @@ export const verifyTreeStamp = (
 ): VerifiedTreeCheckResult => {
   const stampPath = path.join(rootDir, VERIFIED_TREE_STAMP_REL_PATH);
   const stamp = readVerifiedTreeStamp(rootDir);
-  if (!stamp) return { ok: false, stampPath, reason: 'missing or invalid verified-tree stamp', stamp: null };
+  if (!stamp) return {
+    ok: false,
+    stampPath,
+    reason: 'missing or invalid verified-tree stamp',
+    stamp: null,
+  };
 
   if (!vcs.isWorkingTreeClean(rootDir)) {
-    return { ok: false, stampPath, reason: 'working tree is dirty', stamp };
+    return {
+      ok: false,
+      stampPath,
+      reason: 'working tree is dirty',
+      stamp,
+    };
   }
 
   const currentTree = vcs.resolveTreeSha(rootDir);
   if (!currentTree || stamp.treeSha !== currentTree) {
-    return { ok: false, stampPath, reason: 'treeSha mismatch against current VCS tree', stamp };
+    return {
+      ok: false,
+      stampPath,
+      reason: 'treeSha mismatch against current VCS tree',
+      stamp,
+    };
   }
 
   if (stamp.pipelineHash !== expectedPipelineHash) {
-    return { ok: false, stampPath, reason: 'pipelineHash mismatch against current PipelineSpec', stamp };
+    return {
+      ok: false,
+      stampPath,
+      reason: 'pipelineHash mismatch against current PipelineSpec',
+      stamp,
+    };
   }
 
-  return { ok: true, stampPath, reason: 'verified tree stamp matches current tree and pipeline', stamp };
+  return {
+    ok: true,
+    stampPath,
+    reason: 'verified tree stamp matches current tree and pipeline',
+    stamp,
+  };
 };

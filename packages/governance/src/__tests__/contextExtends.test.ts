@@ -153,7 +153,12 @@ describe('context extends composition', () => {
       assert.ok(check.findings.some((f) => f.code === 'extends-missing'));
       assert.ok(check.findings.some((f) => f.code === 'extends-duplicate'));
 
-      const sync = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      const sync = await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       assert.deepEqual(sync.entries, []);
       assert.ok(sync.findings.some((f) => f.code === 'extends-missing'));
       assert.equal(fs.existsSync(path.join(dir, 'AGENTS.md')), false, 'no writes on extends errors');
@@ -167,7 +172,12 @@ describe('context extends composition', () => {
     try {
       writeBasePack(dir, 'big-base', { core: `# Base\n\n${'x'.repeat(16384)}\n` });
       const settings = withExtends(['big-base'], { budgets: { alwaysLoadedBytes: 16384 } });
-      await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       const check = await checkContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0' });
       assert.ok(check.l0Bytes > 16384);
       assert.ok(check.findings.some((f) => f.code === 'budget-exceeded'));
@@ -190,9 +200,19 @@ describe('context extends composition', () => {
       assert.ok(first && second);
       assert.equal(renderContextBody(first, PIN), renderContextBody(second, PIN));
 
-      const sync1 = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      const sync1 = await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       assert.equal(sync1.entries[0]?.status, 'created');
-      const sync2 = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      const sync2 = await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       assert.equal(sync2.entries[0]?.status, 'unchanged');
       const check = await checkContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0' });
       assert.deepEqual(check.findings, []);
@@ -229,9 +249,18 @@ describe('context extends composition', () => {
         }),
       );
       const settings = withExtends(['base-pack'], {
-        rules: { registryPath: 'rules.json', scope: 'global', digest: { enabled: true, verbatimIds: [] } },
+        rules: {
+          registryPath: 'rules.json',
+          scope: 'global',
+          digest: { enabled: true, verbatimIds: [] },
+        },
       });
-      await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       const check = await checkContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0' });
       assert.deepEqual(check.findings, []);
       assert.equal(check.pin?.manifestVersion, 'v9.9');

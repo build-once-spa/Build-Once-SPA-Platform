@@ -35,7 +35,11 @@ const readDeclaredGovernanceVersion = (rootDir: string): string | undefined => {
   if (!fs.existsSync(pkgPath)) return undefined;
 
   let parsed: unknown;
-  try { parsed = JSON.parse(fs.readFileSync(pkgPath, 'utf8')); } catch { return undefined; }
+  try {
+    parsed = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+  } catch {
+    return undefined;
+  }
   if (!isRecord(parsed)) return undefined;
 
   const deps = isRecord(parsed['dependencies']) ? parsed['dependencies'] : undefined;
@@ -96,7 +100,11 @@ export const checkWorkflowAndRulesetParity = (rootDir: string, options?: Workflo
 
   for (const fileName of rulesetFiles) {
     let parsed: unknown;
-    try { parsed = JSON.parse(fs.readFileSync(path.join(rulesetsDir, fileName), 'utf8')); } catch { continue; }
+    try {
+      parsed = JSON.parse(fs.readFileSync(path.join(rulesetsDir, fileName), 'utf8'));
+    } catch {
+      continue;
+    }
 
     for (const context of extractRulesetContexts(parsed)) {
       if (!allowedExternal.has(context) && !exact.has(context) && !remotePrefixes.some((p) => context.startsWith(p))) {
@@ -110,5 +118,10 @@ export const checkWorkflowAndRulesetParity = (rootDir: string, options?: Workflo
     }
   }
 
-  return { ok: !findings.some((f) => f.severity === 'error'), workflowsScanned: workflowFiles.length, rulesetsScanned: rulesetFiles.length, findings };
+  return {
+    ok: !findings.some((f) => f.severity === 'error'),
+    workflowsScanned: workflowFiles.length,
+    rulesetsScanned: rulesetFiles.length,
+    findings,
+  };
 };

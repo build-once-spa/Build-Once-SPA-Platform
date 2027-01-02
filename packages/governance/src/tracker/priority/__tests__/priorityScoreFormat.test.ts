@@ -18,8 +18,21 @@ describe('formatPriorityScoreMarkdown', () => {
       changesApplied: 0,
       itemsMissingMetadata: 1,
       missingMetadataSamples: [],
-      rankAdvisories: [{ repo: 'acme/web', issueNumber: 5, score: 4.5, recommendedRank: 1, currentRank: 3 }],
-      drift: [{ kind: 'score-value', projectId: 'PVT_1', repo: 'acme/web', issueNumber: 5, expected: '4.5', actual: 'missing' }],
+      rankAdvisories: [{
+        repo: 'acme/web',
+        issueNumber: 5,
+        score: 4.5,
+        recommendedRank: 1,
+        currentRank: 3,
+      }],
+      drift: [{
+        kind: 'score-value',
+        projectId: 'PVT_1',
+        repo: 'acme/web',
+        issueNumber: 5,
+        expected: '4.5',
+        actual: 'missing',
+      }],
     });
 
     assert.match(md, /Priority Score Reconcile \(dry-run\)/);

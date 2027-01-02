@@ -12,7 +12,12 @@ describe('runVerifyPipeline', () => {
   it('runs steps, checks lockfile parity, and writes a valid verified-tree stamp', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-verify-pipe-'));
     try {
-      const vcs = createInMemoryVcsAdapter({ branch: 'feat/620-s2', treeSha: 'tree-abc', headSha: 'head-123', clean: true });
+      const vcs = createInMemoryVcsAdapter({
+        branch: 'feat/620-s2',
+        treeSha: 'tree-abc',
+        headSha: 'head-123',
+        clean: true,
+      });
       const spec = createDefaultPipelineSpec({ requireLockfileParity: false });
       const res = runVerifyPipeline({
         rootDir: dir,

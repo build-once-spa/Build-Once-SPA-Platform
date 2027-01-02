@@ -50,21 +50,49 @@ describe('deterministic context pipeline contract (#260)', () => {
       const globalCfg = createContractSettings('global', 16384);
       const wsCfg = createContractSettings('workspace', 8192);
 
-      const sync1 = await syncContext({ rootDir: dir, settings: globalCfg, rfcScoreRef: CONTRACT_PIN_VERSION, dryRun: false, loadManifest: loadMockManifest });
+      const sync1 = await syncContext({
+        rootDir: dir,
+        settings: globalCfg,
+        rfcScoreRef: CONTRACT_PIN_VERSION,
+        dryRun: false,
+        loadManifest: loadMockManifest,
+      });
       assert.equal(sync1.findings.length, 0);
       assert.equal(sync1.entries.every((e) => e.status === 'created'), true);
 
-      const sync2 = await syncContext({ rootDir: dir, settings: globalCfg, rfcScoreRef: CONTRACT_PIN_VERSION, dryRun: false, loadManifest: loadMockManifest });
+      const sync2 = await syncContext({
+        rootDir: dir,
+        settings: globalCfg,
+        rfcScoreRef: CONTRACT_PIN_VERSION,
+        dryRun: false,
+        loadManifest: loadMockManifest,
+      });
       assert.equal(sync2.entries.every((e) => e.status === 'unchanged'), true);
 
-      const globalCheck = await checkContext({ rootDir: dir, settings: globalCfg, rfcScoreRef: CONTRACT_PIN_VERSION, loadManifest: loadMockManifest });
+      const globalCheck = await checkContext({
+        rootDir: dir,
+        settings: globalCfg,
+        rfcScoreRef: CONTRACT_PIN_VERSION,
+        loadManifest: loadMockManifest,
+      });
       assert.equal(globalCheck.ok, true);
       assert.equal(globalCheck.findings.length, 0);
       assert.ok(globalCheck.l0Bytes <= 16384);
 
-      const syncWs = await syncContext({ rootDir: dir, settings: wsCfg, rfcScoreRef: CONTRACT_PIN_VERSION, dryRun: false, loadManifest: loadMockManifest });
+      const syncWs = await syncContext({
+        rootDir: dir,
+        settings: wsCfg,
+        rfcScoreRef: CONTRACT_PIN_VERSION,
+        dryRun: false,
+        loadManifest: loadMockManifest,
+      });
       assert.equal(syncWs.findings.length, 0);
-      const wsCheck = await checkContext({ rootDir: dir, settings: wsCfg, rfcScoreRef: CONTRACT_PIN_VERSION, loadManifest: loadMockManifest });
+      const wsCheck = await checkContext({
+        rootDir: dir,
+        settings: wsCfg,
+        rfcScoreRef: CONTRACT_PIN_VERSION,
+        loadManifest: loadMockManifest,
+      });
       assert.equal(wsCheck.ok, true);
       assert.ok(wsCheck.l0Bytes <= 8192);
 
@@ -83,9 +111,19 @@ describe('deterministic context pipeline contract (#260)', () => {
       // Registry order shuffle yields byte-identical adapters
       fs.writeFileSync(
         path.join(dir, 'rules/registry.json'),
-        JSON.stringify({ schemaVersion: '1.0', version: '1.0.0', rules: [...CONTRACT_RULES].reverse() }),
+        JSON.stringify({
+          schemaVersion: '1.0',
+          version: '1.0.0',
+          rules: [...CONTRACT_RULES].reverse(),
+        }),
       );
-      const shuffledSync = await syncContext({ rootDir: dir, settings: globalCfg, rfcScoreRef: CONTRACT_PIN_VERSION, dryRun: false, loadManifest: loadMockManifest });
+      const shuffledSync = await syncContext({
+        rootDir: dir,
+        settings: globalCfg,
+        rfcScoreRef: CONTRACT_PIN_VERSION,
+        dryRun: false,
+        loadManifest: loadMockManifest,
+      });
       assert.equal(shuffledSync.entries.every((e) => e.status === 'unchanged'), true);
       assert.equal(fs.readFileSync(path.join(dir, 'dist/AGENTS.global.md'), 'utf8'), globalText);
 
@@ -105,24 +143,106 @@ describe('deterministic context pipeline contract (#260)', () => {
     try {
       writeContractWorkspace(dir);
       const cfg = createContractSettings('global', 16384);
-      await syncContext({ rootDir: dir, settings: cfg, rfcScoreRef: CONTRACT_PIN_VERSION, dryRun: false, loadManifest: loadMockManifest });
+      await syncContext({
+        rootDir: dir,
+        settings: cfg,
+        rfcScoreRef: CONTRACT_PIN_VERSION,
+        dryRun: false,
+        loadManifest: loadMockManifest,
+      });
       const golden = fs.readFileSync(path.join(dir, 'dist/AGENTS.global.md'), 'utf8');
 
       const cases: readonly { readonly name: string; readonly expectedCode: ContextFindingCode; readonly mutate: () => Partial<typeof cfg.rules> }[] = [
-        { name: 'missing registry', expectedCode: 'rules-registry-missing', mutate: () => ({ registryPath: 'rules/missing.json' }) },
-        { name: 'invalid json', expectedCode: 'rules-registry-invalid', mutate: () => { fs.writeFileSync(path.join(dir, 'rules/registry.json'), '{broken'); return {}; } },
-        { name: 'missing rules array', expectedCode: 'rules-registry-invalid', mutate: () => { fs.writeFileSync(path.join(dir, 'rules/registry.json'), '{"schemaVersion":"1.0"}'); return {}; } },
-        { name: 'duplicate id', expectedCode: 'rule-duplicate-id', mutate: () => { fs.writeFileSync(path.join(dir, 'rules/registry.json'), JSON.stringify({ rules: [CONTRACT_RULES[0], CONTRACT_RULES[0]] })); return {}; } },
-        { name: 'duplicate alias', expectedCode: 'rule-duplicate-alias', mutate: () => { fs.writeFileSync(path.join(dir, 'rules/registry.json'), JSON.stringify({ rules: [CONTRACT_RULES[0], { ...CONTRACT_RULES[2], aliases: ['LEGACY-NO-ANY'] }] })); return {}; } },
-        { name: 'invalid field', expectedCode: 'rule-invalid-field', mutate: () => { fs.writeFileSync(path.join(dir, 'rules/registry.json'), JSON.stringify({ rules: [{ id: 'BAD', scope: 'invalid', tier: 'MUST', title: 'x', cues: [], module: 'style-rules', anchor: 'a' }] })); return {}; } },
-        { name: 'missing anchor', expectedCode: 'rule-anchor-missing', mutate: () => { fs.writeFileSync(path.join(dir, 'rules/registry.json'), JSON.stringify({ rules: [{ ...CONTRACT_RULES[0], anchor: 'MISSING-ANCHOR' }] })); return {}; } },
-        { name: 'unknown verbatim', expectedCode: 'rule-verbatim-unknown', mutate: () => { writeContractWorkspace(dir); return { digest: { enabled: true, verbatimIds: ['NO-SUCH-VERBATIM'] } }; } },
-        { name: 'unknown patch', expectedCode: 'rule-patch-unknown', mutate: () => { writeContractWorkspace(dir); return { patches: [{ op: 'disable', id: 'NO-SUCH-RULE' }] }; } },
+        {
+          name: 'missing registry',
+          expectedCode: 'rules-registry-missing',
+          mutate: () => ({ registryPath: 'rules/missing.json' }),
+        },
+        {
+          name: 'invalid json',
+          expectedCode: 'rules-registry-invalid',
+          mutate: () => {
+            fs.writeFileSync(path.join(dir, 'rules/registry.json'), '{broken');
+            return {};
+          },
+        },
+        {
+          name: 'missing rules array',
+          expectedCode: 'rules-registry-invalid',
+          mutate: () => {
+            fs.writeFileSync(path.join(dir, 'rules/registry.json'), '{"schemaVersion":"1.0"}');
+            return {};
+          },
+        },
+        {
+          name: 'duplicate id',
+          expectedCode: 'rule-duplicate-id',
+          mutate: () => {
+            fs.writeFileSync(path.join(dir, 'rules/registry.json'), JSON.stringify({ rules: [CONTRACT_RULES[0], CONTRACT_RULES[0]] }));
+            return {};
+          },
+        },
+        {
+          name: 'duplicate alias',
+          expectedCode: 'rule-duplicate-alias',
+          mutate: () => {
+            fs.writeFileSync(path.join(dir, 'rules/registry.json'), JSON.stringify({ rules: [CONTRACT_RULES[0], { ...CONTRACT_RULES[2], aliases: ['LEGACY-NO-ANY'] }] }));
+            return {};
+          },
+        },
+        {
+          name: 'invalid field',
+          expectedCode: 'rule-invalid-field',
+          mutate: () => {
+            fs.writeFileSync(path.join(dir, 'rules/registry.json'), JSON.stringify({
+              rules: [{
+                id: 'BAD',
+                scope: 'invalid',
+                tier: 'MUST',
+                title: 'x',
+                cues: [],
+                module: 'style-rules',
+                anchor: 'a',
+              }]
+            }));
+            return {};
+          },
+        },
+        {
+          name: 'missing anchor',
+          expectedCode: 'rule-anchor-missing',
+          mutate: () => {
+            fs.writeFileSync(path.join(dir, 'rules/registry.json'), JSON.stringify({ rules: [{ ...CONTRACT_RULES[0], anchor: 'MISSING-ANCHOR' }] }));
+            return {};
+          },
+        },
+        {
+          name: 'unknown verbatim',
+          expectedCode: 'rule-verbatim-unknown',
+          mutate: () => {
+            writeContractWorkspace(dir);
+            return { digest: { enabled: true, verbatimIds: ['NO-SUCH-VERBATIM'] } };
+          },
+        },
+        {
+          name: 'unknown patch',
+          expectedCode: 'rule-patch-unknown',
+          mutate: () => {
+            writeContractWorkspace(dir);
+            return { patches: [{ op: 'disable', id: 'NO-SUCH-RULE' }] };
+          },
+        },
       ];
 
       for (const testCase of cases) {
         const nextCfg = { ...cfg, rules: { ...cfg.rules, ...testCase.mutate() } };
-        const res = await syncContext({ rootDir: dir, settings: nextCfg, rfcScoreRef: CONTRACT_PIN_VERSION, dryRun: false, loadManifest: loadMockManifest });
+        const res = await syncContext({
+          rootDir: dir,
+          settings: nextCfg,
+          rfcScoreRef: CONTRACT_PIN_VERSION,
+          dryRun: false,
+          loadManifest: loadMockManifest,
+        });
         assert.equal(res.findings.some((f) => f.code === testCase.expectedCode), true, `${testCase.name} expected ${testCase.expectedCode}`);
         assert.equal(fs.readFileSync(path.join(dir, 'dist/AGENTS.global.md'), 'utf8'), golden, `${testCase.name} must not mutate existing adapter`);
       }
@@ -143,8 +263,20 @@ describe('deterministic context pipeline contract (#260)', () => {
       writeContractWorkspace(repo);
       const globalCfg = createContractSettings('global', 16384);
       const wsCfg = createContractSettings('workspace', 8192);
-      await syncContext({ rootDir: repo, settings: globalCfg, rfcScoreRef: CONTRACT_PIN_VERSION, dryRun: false, loadManifest: loadMockManifest });
-      await syncContext({ rootDir: repo, settings: wsCfg, rfcScoreRef: CONTRACT_PIN_VERSION, dryRun: false, loadManifest: loadMockManifest });
+      await syncContext({
+        rootDir: repo,
+        settings: globalCfg,
+        rfcScoreRef: CONTRACT_PIN_VERSION,
+        dryRun: false,
+        loadManifest: loadMockManifest,
+      });
+      await syncContext({
+        rootDir: repo,
+        settings: wsCfg,
+        rfcScoreRef: CONTRACT_PIN_VERSION,
+        dryRun: false,
+        loadManifest: loadMockManifest,
+      });
 
       // Generate cursor/copilot targets in repo so all 6 harnesses have canonical sources
       const roots = { homeDir: home, workspaceDir: ws };
@@ -156,7 +288,11 @@ describe('deterministic context pipeline contract (#260)', () => {
           { from: path.join(repo, 'dist/AGENTS.global.md'), to: resolveHarnessInstallTarget('opencode', roots).path },
           { from: path.join(repo, 'dist/AGENTS.global.md'), to: resolveHarnessInstallTarget('codex', roots).path },
           { from: path.join(repo, 'dist/GEMINI.global.md'), to: resolveHarnessInstallTarget('gemini', roots).path },
-          { from: path.join(repo, 'dist/CLAUDE.global.md'), to: claudeTarget.path, ...(claudeTarget.optionalDir ? { optionalDir: claudeTarget.optionalDir } : {}) },
+          {
+            from: path.join(repo, 'dist/CLAUDE.global.md'),
+            to: claudeTarget.path,
+            ...(claudeTarget.optionalDir ? { optionalDir: claudeTarget.optionalDir } : {}),
+          },
           { from: path.join(repo, '.cursor/rules/core.mdc'), to: resolveHarnessInstallTarget('cursor', roots).path },
           { from: path.join(repo, '.github/copilot-instructions.md'), to: resolveHarnessInstallTarget('copilot', roots).path },
           { from: path.join(repo, 'rules/registry.json'), to: resolveRegistryInstallPath(roots) },
@@ -203,22 +339,41 @@ describe('deterministic context pipeline contract (#260)', () => {
         sourceDir: path.join(home, '.config/ai-context'),
         coreFile: path.relative(path.join(home, '.config/ai-context'), resolveHarnessInstallTarget('opencode', roots).path),
         modulesDir: 'modules',
-        rules: { registryPath: installedRegPath, scope: 'global' as const, digest: { enabled: true, verbatimIds: ['CORE-VERBATIM-00'] } },
+        rules: {
+          registryPath: installedRegPath,
+          scope: 'global' as const,
+          digest: { enabled: true, verbatimIds: ['CORE-VERBATIM-00'] },
+        },
       };
       const digestIds = [...extractDigestIds(canonicalGlobal), ...extractDigestIds(fs.readFileSync(path.join(repo, 'AGENTS.md'), 'utf8'))];
       for (const id of digestIds) {
-        const res = await resolveContextRule({ rootDir: arbitraryCwd, settings: installedSettings, rfcScoreRef: CONTRACT_PIN_VERSION, requestedId: id });
+        const res = await resolveContextRule({
+          rootDir: arbitraryCwd,
+          settings: installedSettings,
+          rfcScoreRef: CONTRACT_PIN_VERSION,
+          requestedId: id,
+        });
         assert.equal(res.ok, true, `Failed resolving ${id}: ${res.message}`);
         assert.equal(res.exitCode, 0);
         assert.equal(res.data?.canonicalId, id);
         assert.ok((res.data?.text.length ?? 0) > 10);
       }
 
-      const aliasRes = await resolveContextRule({ rootDir: repo, settings: globalCfg, rfcScoreRef: CONTRACT_PIN_VERSION, requestedId: 'LEGACY-NO-ANY' });
+      const aliasRes = await resolveContextRule({
+        rootDir: repo,
+        settings: globalCfg,
+        rfcScoreRef: CONTRACT_PIN_VERSION,
+        requestedId: 'LEGACY-NO-ANY',
+      });
       assert.equal(aliasRes.ok, true);
       assert.equal(aliasRes.data?.canonicalId, 'CORE-STRICT-01');
 
-      const missingRes = await resolveContextRule({ rootDir: repo, settings: globalCfg, rfcScoreRef: CONTRACT_PIN_VERSION, requestedId: 'UNKNOWN-SYMBOL-999' });
+      const missingRes = await resolveContextRule({
+        rootDir: repo,
+        settings: globalCfg,
+        rfcScoreRef: CONTRACT_PIN_VERSION,
+        requestedId: 'UNKNOWN-SYMBOL-999',
+      });
       assert.equal(missingRes.ok, false);
       assert.equal(missingRes.exitCode, 1);
 
