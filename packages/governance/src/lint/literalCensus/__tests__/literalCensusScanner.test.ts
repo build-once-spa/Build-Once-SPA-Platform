@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { LITERAL_CENSUS_CLASS } from '../literalCensusEnums.ts';
+import { LITERAL_CENSUS_CLASS, TEMPLATE_CENSUS_CLASS } from '../literalCensusEnums.ts';
 import { formatLiteralCensusJson, formatLiteralCensusMarkdown } from '../literalCensusFormatter.ts';
 import { runLiteralCensus } from '../literalCensusScanner.ts';
 
@@ -50,6 +50,92 @@ describe('literalCensusScanner', () => {
       });
       assert.equal(filtered.repos[0]?.classes.length, 1);
       assert.equal(filtered.repos[0]?.classes[0]?.count, 1);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('promotes repeated template skeletons across >= 2 files and reports top skeletons and head prefixes', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'literal-census-tpl-'));
+    try {
+      const srcDir = path.join(tmp, 'src');
+      fs.mkdirSync(srcDir, { recursive: true });
+
+      fs.writeFileSync(
+        path.join(srcDir, 'a.ts'),
+        [
+          'const h = `Bearer ${tok}`;',
+          'const msg = `User ${id} not found`;',
+          'const glue = `${dir}/${name}`;',
+          'const oneOff = `Unique message ${x}`;',
+          'const hit = rel.includes(".test.");',
+          'const ext = ".test.ts";',
+        ].join('\n'),
+      );
+      fs.writeFileSync(
+        path.join(srcDir, 'b.ts'),
+        [
+          'const h2 = `Bearer ${otherTok}`;',
+          'const msg2 = `User ${uid} not found`;',
+          'const glue2 = `${root}/${file}`;',
+        ].join('\n'),
+      );
+
+      const report = await runLiteralCensus({
+        repos: [{ name: 'tpl-repo', rootDir: tmp, commitSha: 'abcdef12' }],
+        topLimit: 5,
+      });
+
+      const repo = report.repos[0];
+      assert.ok(repo);
+      assert.equal(repo.templateExpressionCount, 7);
+      assert.equal(repo.structuredTemplateCount, 4);
+      assert.equal(repo.templateProseOrGlueCount, 3);
+      assert.equal(repo.templateAccountingComplete, true);
+      assert.equal(report.totals.templateAccountingComplete, true);
+      assert.equal(
+        report.totals.structuredTemplateCount + report.totals.templateProseOrGlueCount,
+        report.totals.templateExpressionCount,
+      );
+
+      assert.equal(repo.topRepeatedTemplates.length, 3);
+      const promoted = repo.topRepeatedTemplates.find((t) => t.skeleton === 'User ${...} not found');
+      assert.ok(promoted);
+      assert.equal(promoted.templateClass, TEMPLATE_CENSUS_CLASS.STRUCTURED_TEMPLATE_CANDIDATE);
+      assert.equal(promoted.fileCount, 2);
+      assert.equal(promoted.occurrences, 2);
+
+      const glueEntry = repo.topRepeatedTemplates.find((t) => t.skeleton === '${...}/${...}');
+      assert.ok(glueEntry);
+      assert.equal(glueEntry.templateClass, TEMPLATE_CENSUS_CLASS.TEMPLATE_PROSE_OR_GLUE);
+
+      assert.equal(repo.topRepeatedTemplateHeads.length, 2);
+      assert.ok(repo.topRepeatedTemplateHeads.some((h) => h.headPrefix === 'Bearer ' && h.fileCount === 2));
+      assert.ok(repo.topRepeatedTemplateHeads.some((h) => h.headPrefix === 'User ' && h.fileCount === 2));
+
+      const md = formatLiteralCensusMarkdown(report);
+      assert.match(md, /Top Repeated Template Skeletons \(>= 2 Files\)/);
+      assert.match(md, /Top Repeated TemplateHead Prefixes \(>= 2 Files\)/);
+      assert.match(md, /Delimited Stem Clusters/);
+      assert.match(md, /Predicate Framed Call-Site Hits/);
+      assert.match(md, /User \$\{\.\.\.\} not found/);
+
+      const parsed = JSON.parse(formatLiteralCensusJson(report)) as {
+        totals: { templateAccountingComplete: boolean; structuredTemplateCount: number };
+        repos: {
+          topRepeatedTemplates: unknown[];
+          topRepeatedTemplateHeads: unknown[];
+          delimitedStemClusters: { stem: string; variants: string[] }[];
+          predicateFramedHits: { method: string; literal: string }[];
+        }[];
+      };
+      assert.equal(parsed.totals.templateAccountingComplete, true);
+      assert.equal(parsed.totals.structuredTemplateCount, 4);
+      assert.equal(parsed.repos[0]?.topRepeatedTemplates.length, 3);
+      assert.equal(parsed.repos[0]?.topRepeatedTemplateHeads.length, 2);
+      assert.equal(parsed.repos[0]?.delimitedStemClusters[0]?.stem, 'test');
+      assert.deepEqual(parsed.repos[0]?.delimitedStemClusters[0]?.variants, ['.test.', '.test.ts']);
+      assert.equal(parsed.repos[0]?.predicateFramedHits[0]?.literal, '.test.');
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

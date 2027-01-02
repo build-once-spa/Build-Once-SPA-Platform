@@ -10,10 +10,10 @@ const classifySource = (code: string) => {
 };
 
 describe('literalCensusClassifier', () => {
-  it('registers all 8 classes in LITERAL_CLASS_REGISTRY with unique precedences', () => {
+  it('registers all 9 classes in LITERAL_CLASS_REGISTRY with unique precedences', () => {
     const precedences = new Set(LITERAL_CENSUS_CLASSES.map((c) => LITERAL_CLASS_REGISTRY[c].precedence));
-    assert.equal(LITERAL_CENSUS_CLASSES.length, 8);
-    assert.equal(precedences.size, 8);
+    assert.equal(LITERAL_CENSUS_CLASSES.length, 9);
+    assert.equal(precedences.size, 9);
   });
 
   it('classifies every literal class according to precedence with 100% accounting', () => {
@@ -133,5 +133,32 @@ describe('literalCensusClassifier', () => {
     `);
     assert.equal(catRes.classCounts[LITERAL_CENSUS_CLASS.STRUCTURAL_OR_SSOT], 4);
     assert.equal(sumClassCounts(catRes.classCounts), catRes.totalLiterals);
+  });
+
+  it('classifies delimited file-convention markers and OS/runtime tokens as INFRA_OR_RUNTIME_LITERAL', () => {
+    const res = classifySource(`
+      const isTest = file.includes('.test.') || file.includes('.spec.');
+      const isDts = file.endsWith('.d.ts') || file.endsWith('.ts') || file.endsWith('.mjs');
+      const skip = new Set(['__tests__', '__fixtures__', '__mocks__']);
+      const isWin = process.platform === 'win32';
+      const isMissing = err.code === 'ENOENT';
+    `);
+
+    for (const val of [
+      '.test.',
+      '.spec.',
+      '.d.ts',
+      '.ts',
+      '.mjs',
+      '__tests__',
+      '__fixtures__',
+      '__mocks__',
+      'win32',
+      'ENOENT',
+    ]) {
+      const rec = res.records.find((r) => r.value === val);
+      assert.equal(rec?.literalClass, LITERAL_CENSUS_CLASS.INFRA_OR_RUNTIME_LITERAL, `Expected ${val} to be INFRA_OR_RUNTIME_LITERAL`);
+    }
+    assert.equal(sumClassCounts(res.classCounts), res.totalLiterals);
   });
 });

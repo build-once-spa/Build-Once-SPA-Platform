@@ -1,4 +1,4 @@
-import type { LiteralCensusClass } from './literalCensusEnums.ts';
+import type { LiteralCensusClass, TemplateCensusClass } from './literalCensusEnums.ts';
 
 /** Sample location for a literal occurrence. */
 export interface LiteralOccurrenceSample {
@@ -14,13 +14,43 @@ export interface ClassifiedLiteralRecord {
   readonly line: number;
 }
 
-/** Per-file classification output including separate `TemplateExpression` count. */
+/** Single classified `TemplateExpression` AST node record. */
+export interface ClassifiedTemplateRecord {
+  readonly templateClass: TemplateCensusClass;
+  readonly skeleton: string;
+  readonly headPrefix: string;
+  readonly file: string;
+  readonly line: number;
+}
+
+/** Clustered delimited/extension literal variants sharing a normalized stem. */
+export interface DelimitedStemCluster {
+  readonly stem: string;
+  readonly variants: readonly string[];
+  readonly occurrences: number;
+  readonly fileCount: number;
+  readonly sample: LiteralOccurrenceSample;
+}
+
+/** Raw framed/delimited literal passed to `.includes()`, `.endsWith()`, or `.startsWith()`. */
+export interface PredicateFramedHit {
+  readonly file: string;
+  readonly line: number;
+  readonly method: 'includes' | 'endsWith' | 'startsWith';
+  readonly literal: string;
+}
+
+/** Per-file classification output including `TemplateExpression` breakdown. */
 export interface FileLiteralCensusResult {
   readonly file: string;
   readonly totalLiterals: number;
   readonly templateExpressionCount: number;
+  readonly structuredTemplateCount: number;
+  readonly templateProseOrGlueCount: number;
   readonly classCounts: Readonly<Record<LiteralCensusClass, number>>;
   readonly records: readonly ClassifiedLiteralRecord[];
+  readonly templateRecords: readonly ClassifiedTemplateRecord[];
+  readonly predicateFramedHits: readonly PredicateFramedHit[];
 }
 
 /** Aggregated count and percentage for one `LiteralCensusClass`. */
@@ -39,12 +69,32 @@ export interface RepeatedLiteralEntry {
   readonly sample: LiteralOccurrenceSample;
 }
 
+/** Top repeated template skeleton summary across `>= 2` files. */
+export interface RepeatedTemplateEntry {
+  readonly templateClass: TemplateCensusClass;
+  readonly skeleton: string;
+  readonly headPrefix: string;
+  readonly occurrences: number;
+  readonly fileCount: number;
+  readonly sample: LiteralOccurrenceSample;
+}
+
+/** Top repeated `TemplateHead` prefix summary across `>= 2` files. */
+export interface RepeatedTemplateHeadEntry {
+  readonly headPrefix: string;
+  readonly occurrences: number;
+  readonly fileCount: number;
+  readonly sample: LiteralOccurrenceSample;
+}
+
 /** Highest-density file summary for scattered/total literals. */
 export interface HighDensityFileEntry {
   readonly file: string;
   readonly totalLiterals: number;
   readonly scatteredLiterals: number;
   readonly templateExpressionCount: number;
+  readonly structuredTemplateCount: number;
+  readonly templateProseOrGlueCount: number;
 }
 
 /** Complete literal census report for a single repository root. */
@@ -57,8 +107,15 @@ export interface RepoLiteralCensusReport {
   readonly classSum: number;
   readonly accountingComplete: boolean;
   readonly templateExpressionCount: number;
+  readonly structuredTemplateCount: number;
+  readonly templateProseOrGlueCount: number;
+  readonly templateAccountingComplete: boolean;
   readonly classes: readonly ClassCountSummary[];
   readonly topRepeated: readonly RepeatedLiteralEntry[];
+  readonly topRepeatedTemplates: readonly RepeatedTemplateEntry[];
+  readonly topRepeatedTemplateHeads: readonly RepeatedTemplateHeadEntry[];
+  readonly delimitedStemClusters: readonly DelimitedStemCluster[];
+  readonly predicateFramedHits: readonly PredicateFramedHit[];
   readonly topDensityFiles: readonly HighDensityFileEntry[];
 }
 
@@ -74,6 +131,9 @@ export interface LiteralCensusReport {
     readonly classSum: number;
     readonly accountingComplete: boolean;
     readonly templateExpressionCount: number;
+    readonly structuredTemplateCount: number;
+    readonly templateProseOrGlueCount: number;
+    readonly templateAccountingComplete: boolean;
     readonly classes: readonly ClassCountSummary[];
   };
   readonly repos: readonly RepoLiteralCensusReport[];

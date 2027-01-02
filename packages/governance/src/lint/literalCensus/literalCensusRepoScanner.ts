@@ -1,54 +1,20 @@
-import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 import { collectFileLiterals, createEmptyClassCounts, sumClassCounts } from './literalCensusClassifier.ts';
 import { LITERAL_CENSUS_CLASS, LITERAL_CENSUS_CLASSES, type LiteralCensusClass } from './literalCensusEnums.ts';
+import { collectRepoSourceFiles } from './literalCensusFileCollector.ts';
+import { clusterDelimitedStems } from './literalCensusSignalAnalyzer.ts';
+import { aggregateRepoTemplates } from './literalCensusTemplateAggregator.ts';
 import type {
   ClassCountSummary,
+  ClassifiedLiteralRecord,
+  ClassifiedTemplateRecord,
   HighDensityFileEntry,
+  PredicateFramedHit,
   RepeatedLiteralEntry,
   RepoLiteralCensusReport,
 } from './types.ts';
-
-const SKIP_DIRS = new Set([
-  'node_modules', 'build', '.git', 'cdk.out', 'coverage',
-  '__tests__', '__fixtures__', '__mocks__', 'fixtures',
-]);
-const SOURCE_EXTS = new Set([
-  '.ts',
-  '.tsx',
-  '.mts',
-  '.cts',
-  '.js',
-  '.mjs',
-  '.jsx',
-]);
-
-const shouldSkipDir = (name: string, relDir: string): boolean =>
-  SKIP_DIRS.has(name) ||
-  name.startsWith('dist') ||
-  relDir === 'tests/helpers' ||
-  relDir.startsWith('tests/helpers/') ||
-  relDir.includes('/tests/helpers/');
-
-const shouldIncludeFile = (name: string): boolean => {
-  if (name.endsWith(DTS_EXTENSION) || name.includes('.test.') || name.includes('.spec.')) return false;
-  return SOURCE_EXTS.has(path.extname(name));
-};
-
-const collectRepoSourceFiles = (dir: string, rootDir: string, out: string[] = []): string[] => {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      const relDir = path.relative(rootDir, fullPath).replace(/\\/g, '/');
-      if (!shouldSkipDir(entry.name, relDir)) collectRepoSourceFiles(fullPath, rootDir, out);
-    } else if (entry.isFile() && shouldIncludeFile(entry.name)) {
-      out.push(fullPath);
-    }
-  }
-  return out;
-};
 
 /** Converts class count totals into percentage-annotated summaries. */
 export const toClassSummaries = (
@@ -77,7 +43,11 @@ export const scanSingleRepo = (
 
   const totals = createEmptyClassCounts();
   const repeatedMap = new Map<string, { literalClass: LiteralCensusClass; value: string; occurrences: number; files: Set<string>; sample: { file: string; line: number } }>();
-  const fileEntries: HighDensityFileEntry[] = [];
+  const allLiteralRecords: ClassifiedLiteralRecord[] = [];
+  const allTemplateRecords: ClassifiedTemplateRecord[] = [];
+  const allPredicateHits: PredicateFramedHit[] = [];
+  const rawFiles: { file: string; totalLiterals: number; scatteredLiterals: number; templateExpressionCount: number }[] = [];
+
   let totalLiterals = 0;
   let templateExpressionCount = 0;
 
@@ -88,10 +58,13 @@ export const scanSingleRepo = (
 
     totalLiterals += res.totalLiterals;
     templateExpressionCount += res.templateExpressionCount;
+    allLiteralRecords.push(...res.records);
+    allTemplateRecords.push(...res.templateRecords);
+    allPredicateHits.push(...res.predicateFramedHits);
     for (const cls of LITERAL_CENSUS_CLASSES) totals[cls] += res.classCounts[cls];
 
     const scatteredLiterals = res.totalLiterals - res.classCounts[LITERAL_CENSUS_CLASS.STRUCTURAL_OR_SSOT] - res.classCounts[LITERAL_CENSUS_CLASS.LANGUAGE_PRIMITIVE];
-    fileEntries.push({
+    rawFiles.push({
       file: relPath,
       totalLiterals: res.totalLiterals,
       scatteredLiterals,
@@ -118,6 +91,16 @@ export const scanSingleRepo = (
     }
   }
 
+  const templateAgg = aggregateRepoTemplates(allTemplateRecords, topLimit);
+  const fileEntries: HighDensityFileEntry[] = rawFiles.map((f) => {
+    const counts = templateAgg.perFileCounts.get(f.file);
+    return {
+      ...f,
+      structuredTemplateCount: counts?.structured ?? 0,
+      templateProseOrGlueCount: counts?.proseOrGlue ?? 0,
+    };
+  });
+
   const topRepeated: RepeatedLiteralEntry[] = [...repeatedMap.values()]
     .sort((a, b) => b.occurrences - a.occurrences || b.files.size - a.files.size || a.value.localeCompare(b.value))
     .slice(0, topLimit)
@@ -134,9 +117,18 @@ export const scanSingleRepo = (
     .slice(0, topLimit);
 
   const classSum = sumClassCounts(totals);
+  const templateSum = templateAgg.structuredTemplateCount + templateAgg.templateProseOrGlueCount;
   return {
     repoName, rootDir, commitSha: target.commitSha ?? 'unknown', fileCount: files.length,
     totalLiterals, classSum, accountingComplete: classSum === totalLiterals, templateExpressionCount,
-    classes: toClassSummaries(totals, totalLiterals, classFilter), topRepeated, topDensityFiles,
+    structuredTemplateCount: templateAgg.structuredTemplateCount,
+    templateProseOrGlueCount: templateAgg.templateProseOrGlueCount,
+    templateAccountingComplete: templateSum === templateExpressionCount,
+    classes: toClassSummaries(totals, totalLiterals, classFilter), topRepeated,
+    topRepeatedTemplates: templateAgg.topRepeatedTemplates,
+    topRepeatedTemplateHeads: templateAgg.topRepeatedTemplateHeads,
+    delimitedStemClusters: clusterDelimitedStems(allLiteralRecords, topLimit),
+    predicateFramedHits: allPredicateHits.slice(0, topLimit),
+    topDensityFiles,
   };
 };

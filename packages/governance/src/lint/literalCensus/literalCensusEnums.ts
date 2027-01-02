@@ -4,6 +4,7 @@ export const LITERAL_CENSUS_CLASS = Object.freeze({
   LANGUAGE_PRIMITIVE: 'LANGUAGE_PRIMITIVE',
   PROTOCOL_TRANSPORT: 'PROTOCOL_TRANSPORT',
   UI_DOM_INTERACTION: 'UI_DOM_INTERACTION',
+  INFRA_OR_RUNTIME_LITERAL: 'INFRA_OR_RUNTIME_LITERAL',
   UNTYPED_DISCRIMINANT_OR_KEY: 'UNTYPED_DISCRIMINANT_OR_KEY',
   MAGIC_NUMERIC_CONFIG: 'MAGIC_NUMERIC_CONFIG',
   DIAGNOSTIC_LOG_MESSAGE: 'DIAGNOSTIC_LOG_MESSAGE',
@@ -19,6 +20,7 @@ export const LITERAL_CENSUS_CLASSES: readonly LiteralCensusClass[] = Object.free
   LITERAL_CENSUS_CLASS.LANGUAGE_PRIMITIVE,
   LITERAL_CENSUS_CLASS.PROTOCOL_TRANSPORT,
   LITERAL_CENSUS_CLASS.UI_DOM_INTERACTION,
+  LITERAL_CENSUS_CLASS.INFRA_OR_RUNTIME_LITERAL,
   LITERAL_CENSUS_CLASS.UNTYPED_DISCRIMINANT_OR_KEY,
   LITERAL_CENSUS_CLASS.MAGIC_NUMERIC_CONFIG,
   LITERAL_CENSUS_CLASS.DIAGNOSTIC_LOG_MESSAGE,
@@ -66,28 +68,53 @@ export const LITERAL_CLASS_REGISTRY: Readonly<Record<LiteralCensusClass, Literal
     tier: 'scattered',
     description: 'DOM selectors, attributes, custom element tags, CSS tokens, and browser event names.',
   },
-  [LITERAL_CENSUS_CLASS.UNTYPED_DISCRIMINANT_OR_KEY]: {
+  [LITERAL_CENSUS_CLASS.INFRA_OR_RUNTIME_LITERAL]: {
     precedence: 5,
+    label: 'Infra / Runtime Literal',
+    tier: 'scattered',
+    description: 'Delimited file-convention markers (.test., .d.ts, __tests__), OS platforms, and POSIX/Node runtime codes.',
+  },
+  [LITERAL_CENSUS_CLASS.UNTYPED_DISCRIMINANT_OR_KEY]: {
+    precedence: 6,
     label: 'Untyped Discriminant / Key',
     tier: 'scattered',
     description: 'Inline string comparisons, switch cases, element-access keys, and discriminant property values.',
   },
   [LITERAL_CENSUS_CLASS.MAGIC_NUMERIC_CONFIG]: {
-    precedence: 6,
+    precedence: 7,
     label: 'Magic Numeric Config',
     tier: 'scattered',
     description: 'Non-primitive numeric literals (timeouts, thresholds, dimensions, ports, limits).',
   },
   [LITERAL_CENSUS_CLASS.DIAGNOSTIC_LOG_MESSAGE]: {
-    precedence: 7,
+    precedence: 8,
     label: 'Diagnostic / Log Message',
     tier: 'scattered',
     description: 'Log, assertion, error, and CLI/diagnostic prose strings.',
   },
   [LITERAL_CENSUS_CLASS.UNCLASSIFIED_RESIDUAL]: {
-    precedence: 8,
+    precedence: 9,
     label: 'Unclassified Residual',
     tier: 'residual',
     description: 'Remaining string literals not matched by structural, primitive, or scattered rules.',
   },
 });
+
+/** Closed-world classification buckets for `TemplateExpression` AST nodes. */
+export const TEMPLATE_CENSUS_CLASS = Object.freeze({
+  STRUCTURED_TEMPLATE_CANDIDATE: 'STRUCTURED_TEMPLATE_CANDIDATE',
+  TEMPLATE_PROSE_OR_GLUE: 'TEMPLATE_PROSE_OR_GLUE',
+} as const);
+
+/** Union of all template literal census classification keys. */
+export type TemplateCensusClass = (typeof TEMPLATE_CENSUS_CLASS)[keyof typeof TEMPLATE_CENSUS_CLASS];
+
+/** Ordered list of `TEMPLATE_CENSUS_CLASS` values. */
+export const TEMPLATE_CENSUS_CLASSES: readonly TemplateCensusClass[] = Object.freeze([
+  TEMPLATE_CENSUS_CLASS.STRUCTURED_TEMPLATE_CANDIDATE,
+  TEMPLATE_CENSUS_CLASS.TEMPLATE_PROSE_OR_GLUE,
+]);
+
+/** Type guard for `TemplateCensusClass`. */
+export const isTemplateCensusClass = (value: string): value is TemplateCensusClass =>
+  TEMPLATE_CENSUS_CLASSES.some((cls) => cls === value);
