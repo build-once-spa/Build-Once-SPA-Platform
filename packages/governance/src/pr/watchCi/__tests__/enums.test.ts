@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  CI_CHECK_STATE,
+  CI_CHECK_STATE_REGISTRY,
   PR_MERGEABLE_STATE,
   WATCH_CI_VERDICT,
+  isCiCheckState,
   isPrMergeableState,
   isWatchCiVerdict,
 } from '../enums.ts';
@@ -24,5 +27,16 @@ describe('pr/watchCi/enums', () => {
     }
     assert.equal(isPrMergeableState('DIRTY'), false);
     assert.equal(isPrMergeableState(123), false);
+  });
+
+  it('freezes CI_CHECK_STATE and CI_CHECK_STATE_REGISTRY', () => {
+    assert.equal(Object.isFrozen(CI_CHECK_STATE), true);
+    assert.equal(Object.isFrozen(CI_CHECK_STATE_REGISTRY), true);
+    for (const state of Object.values(CI_CHECK_STATE)) {
+      assert.equal(isCiCheckState(state), true);
+      assert.ok(CI_CHECK_STATE_REGISTRY[state]);
+    }
+    assert.equal(isCiCheckState('UNKNOWN'), false);
+    assert.equal(isCiCheckState(null), false);
   });
 });

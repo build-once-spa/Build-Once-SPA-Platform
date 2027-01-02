@@ -1,7 +1,7 @@
 import { WATCH_CI_DEFAULTS } from '#config/defaults/watchCiCliDefaults.ts';
-import { CHECK_RUN_CONCLUSION, CHECK_RUN_STATUS, isCheckRunConclusion, isCheckRunStatus } from '#pr/ciCompleteness/checkRunEnums.ts';
+import { CHECK_RUN_STATUS, isCheckRunConclusion, isCheckRunStatus } from '#pr/ciCompleteness/checkRunEnums.ts';
 import type { CheckRunConclusion, CheckRunStatus, ObservedCheckRun } from '#pr/ciCompleteness/types.ts';
-import { PR_MERGEABLE_STATE, isPrMergeableState } from './enums.ts';
+import { CI_CHECK_STATE_REGISTRY, PR_MERGEABLE_STATE, isCiCheckState, isPrMergeableState } from './enums.ts';
 import { fetchFailedJobLogTail } from './githubJobLogTransport.ts';
 import type { PrMergeableState, WatchCiRepoTarget, WatchCiTransport, WatchedPrSnapshot } from './types.ts';
 
@@ -42,9 +42,9 @@ const toConclusion = (raw: unknown): CheckRunConclusion | null => {
 const mapStatusContext = (node: Record<string, unknown>, headSha: string): ObservedCheckRun | null => {
   if (typeof node['context'] !== 'string') return null;
   const state = typeof node['state'] === 'string' ? node['state'].toUpperCase() : '';
-  const status = state === 'PENDING' || state === 'EXPECTED' ? CHECK_RUN_STATUS.IN_PROGRESS : CHECK_RUN_STATUS.COMPLETED;
-  const conclusion = state === 'SUCCESS' ? CHECK_RUN_CONCLUSION.SUCCESS
-    : state === 'FAILURE' || state === 'ERROR' ? CHECK_RUN_CONCLUSION.FAILURE : null;
+  const { status, conclusion } = isCiCheckState(state)
+    ? CI_CHECK_STATE_REGISTRY[state]
+    : { status: CHECK_RUN_STATUS.COMPLETED, conclusion: null };
   const detailsUrl = typeof node['targetUrl'] === 'string' ? node['targetUrl'] : undefined;
   return { name: node['context'], headSha, status, conclusion, ...(detailsUrl === undefined ? {} : { detailsUrl }) };
 };
