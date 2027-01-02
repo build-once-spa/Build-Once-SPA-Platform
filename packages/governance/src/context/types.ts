@@ -62,7 +62,8 @@ export type ContextFindingCode =
   | 'rule-invalid-field'
   | 'rule-anchor-missing'
   | 'rule-patch-unknown'
-  | 'rule-verbatim-unknown';
+  | 'rule-verbatim-unknown'
+  | 'rule-manifest-missing';
 
 /** Parsed rule-symbol registry document. */
 export interface ContextRuleRegistry {
