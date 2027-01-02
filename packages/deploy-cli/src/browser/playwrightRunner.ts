@@ -1,3 +1,4 @@
+import { BROWSER_SMOKE_ENGINE } from './constants.ts';
 import { pollForDomSnapshot } from './selectorPoll.ts';
 import type { BrowserSmokeObservation, ResolvedBrowserSmokeInput } from './types.ts';
 
@@ -106,7 +107,7 @@ export const runWithPlaywright = async (
     );
 
     return {
-      engine: 'playwright',
+      engine: BROWSER_SMOKE_ENGINE.PLAYWRIGHT,
       finalUrl: page.url(),
       title: dom.title,
       bodyText: dom.bodyText,

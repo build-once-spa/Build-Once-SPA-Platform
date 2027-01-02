@@ -1,10 +1,10 @@
-import { DEFAULT_REUSABLE_GATE_REF } from '#create-app/config';
+import { DEFAULT_REUSABLE_GATE_REF, SPA_BUNDLER } from '#create-app/config';
 import { buildPackageJson } from '#create-app/templates/packageJsonBuilder';
 import { buildPrTemplate } from '#create-app/templates/prTemplateBuilder';
 import type { PlannedFile, ResolvedScaffoldConfig } from '#create-app/types';
 
 const buildTsConfig = (config: ResolvedScaffoldConfig): string => {
-  const isTscEsm = config.bundler === 'tsc-esm';
+  const isTscEsm = config.bundler === SPA_BUNDLER.TSC_ESM;
   const compilerOptions: Record<string, unknown> = {
     target: 'ES2022',
     module: 'ESNext',

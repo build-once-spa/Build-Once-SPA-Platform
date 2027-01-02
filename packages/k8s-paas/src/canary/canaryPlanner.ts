@@ -3,6 +3,7 @@ import { toCanonicalYaml } from '../compiler/canonicalSerialize.ts';
 import { compileK8sManifests } from '../compiler/compileManifests.ts';
 import type { K8sManifestObject } from '../compiler/types.ts';
 import type { WorkloadSpec } from '../types.ts';
+import { DEFAULT_K8S_CONTAINER_PORT } from '../workloadEnums.ts';
 import { WORKLOAD_ERROR_CODE } from '../workloadErrorCode.ts';
 import { isPlainRecord } from '../validatePrimitives.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
@@ -58,7 +59,7 @@ const extractRouteDefaults = (baseRoute: K8sManifestObject): { host: string; pat
     Array.isArray(rawRules['backendRefs']) && isPlainRecord(rawRules['backendRefs'][0])
       ? rawRules['backendRefs'][0]
       : {};
-  const port = typeof rawBackend['port'] === 'number' ? rawBackend['port'] : 8080;
+  const port = typeof rawBackend['port'] === 'number' ? rawBackend['port'] : DEFAULT_K8S_CONTAINER_PORT;
 
   return { host, pathPrefix, port };
 };

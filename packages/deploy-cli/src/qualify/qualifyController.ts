@@ -1,7 +1,8 @@
 import fsp from 'node:fs/promises';
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
-import { getOptionalFlag, getRequiredFlag } from '../controllers/flagUtils.ts';
+import { DEPLOY_CLI_FLAGS, getOptionalFlag, getRequiredFlag } from '../controllers/flagUtils.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { QUALIFY_VIEWPORTS } from './qualifyDefaults.ts';
 import { formatQualifyMarkdown } from './qualifyScorecard.ts';
@@ -32,7 +33,7 @@ const parseViewports = (raw: string | undefined): { ok: true; value?: QualifyVie
 };
 
 const usageError = (message: string): CliResponseEnvelope<undefined> => {
-  return { ...createFailedResponse('Invalid Request', message, 400), exitCode: 2 };
+  return { ...createFailedResponse('Invalid Request', message, HTTP_STATUS.BAD_REQUEST), exitCode: 2 };
 };
 
 /** Executes `build-once-deploy qualify` and returns exitCode 0 (pass), 1 (violations), or 2 (usage error). */
@@ -79,15 +80,15 @@ export const qualifyController = async (event: CliCommandEventWithDeps): Promise
     await fsp.writeFile(outPath, `${markdown}\n`, 'utf8');
   }
 
-  const rawText = event.flags['json'] ? undefined : markdown;
+  const rawText = event.flags[DEPLOY_CLI_FLAGS.JSON] ? undefined : markdown;
   if (!report.ok) {
     return {
-      statusCode: 422,
+      statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
       ok: false,
       exitCode: 1,
       ...(rawText !== undefined ? { rawText } : {}),
       body: {
-        code: 422,
+        code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         type: 'Qualification Failed',
         message: `Release qualification failed with ${report.totalViolations} violation(s).`,
         data: report,
@@ -95,6 +96,6 @@ export const qualifyController = async (event: CliCommandEventWithDeps): Promise
     };
   }
 
-  const res = createSuccessfulResponse('Release qualification passed', report, 200);
+  const res = createSuccessfulResponse('Release qualification passed', report, HTTP_STATUS.OK);
   return { ...res, exitCode: 0, ...(rawText !== undefined ? { rawText } : {}) };
 };

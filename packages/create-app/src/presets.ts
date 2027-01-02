@@ -1,3 +1,4 @@
+import { SPA_BUNDLER } from '#create-app/config';
 import type {
   LivingTemplatePresetId,
   ResolvedScaffoldConfig,
@@ -25,7 +26,7 @@ export const LIVING_TEMPLATE_PRESETS: Readonly<Record<LivingTemplatePresetId, Re
   'template-spa-react': {
     appName: 'template-spa-react',
     framework: 'react',
-    bundler: 'vite',
+    bundler: SPA_BUNDLER.VITE,
     deploy: 'github-pages',
     governance: 'strict',
     agentic: 'base',
@@ -34,7 +35,7 @@ export const LIVING_TEMPLATE_PRESETS: Readonly<Record<LivingTemplatePresetId, Re
   'template-spa-vue': {
     appName: 'template-spa-vue',
     framework: 'vue',
-    bundler: 'vite',
+    bundler: SPA_BUNDLER.VITE,
     deploy: 'github-pages',
     governance: 'strict',
     agentic: 'base',
@@ -43,7 +44,7 @@ export const LIVING_TEMPLATE_PRESETS: Readonly<Record<LivingTemplatePresetId, Re
   'template-spa-zero-dep': {
     appName: 'template-spa-zero-dep',
     framework: 'zero-dep',
-    bundler: 'tsc-esm',
+    bundler: SPA_BUNDLER.TSC_ESM,
     deploy: 'github-pages',
     governance: 'strict',
     agentic: 'base',
@@ -52,9 +53,9 @@ export const LIVING_TEMPLATE_PRESETS: Readonly<Record<LivingTemplatePresetId, Re
 };
 
 const VALID_BUNDLERS_BY_FRAMEWORK: Readonly<Record<SpaFramework, readonly SpaBundler[]>> = {
-  react: ['vite', 'webpack'],
-  vue: ['vite', 'webpack'],
-  'zero-dep': ['tsc-esm', 'vite'],
+  react: [SPA_BUNDLER.VITE, SPA_BUNDLER.WEBPACK],
+  vue: [SPA_BUNDLER.VITE, SPA_BUNDLER.WEBPACK],
+  'zero-dep': [SPA_BUNDLER.TSC_ESM, SPA_BUNDLER.VITE],
 };
 
 /** Sanitizes an arbitrary folder or user input into a valid npm package name. */
@@ -79,7 +80,7 @@ export const resolveScaffoldOptions = (options: ScaffoldOptions): ResolvedScaffo
     throw new Error('Missing required --framework <react|vue|zero-dep> (or --preset <id>).');
   }
 
-  const defaultBundler: SpaBundler = framework === 'zero-dep' ? 'tsc-esm' : 'vite';
+  const defaultBundler: SpaBundler = framework === 'zero-dep' ? SPA_BUNDLER.TSC_ESM : SPA_BUNDLER.VITE;
   const bundler = options.bundler ?? presetBase?.bundler ?? defaultBundler;
   const allowedBundlers = VALID_BUNDLERS_BY_FRAMEWORK[framework];
   if (!allowedBundlers.includes(bundler)) {

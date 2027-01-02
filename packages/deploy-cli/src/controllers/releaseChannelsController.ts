@@ -55,7 +55,7 @@ export const releaseChannelsController = async (
   event: CliCommandEventWithDeps,
 ): Promise<CliResponseEnvelope> => {
   try {
-    const configFlag = getOptionalFlag(event.flags, 'config') ?? getOptionalFlag(event.flags, 'file');
+    const configFlag = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.CONFIG) ?? getOptionalFlag(event.flags, 'file');
     const jsonFlag = event.flags[DEPLOY_CLI_FLAGS.JSON];
     const channelFlag = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.CHANNEL);
 

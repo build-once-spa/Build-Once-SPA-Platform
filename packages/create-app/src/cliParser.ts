@@ -1,3 +1,4 @@
+import { SPA_BUNDLER } from '#create-app/config';
 import type {
   AgenticMode,
   DeployTarget,
@@ -21,7 +22,7 @@ interface ParsedCliArgs {
 }
 
 const FRAMEWORKS = new Set<SpaFramework>(['react', 'vue', 'zero-dep']);
-const BUNDLERS = new Set<SpaBundler>(['vite', 'webpack', 'tsc-esm']);
+const BUNDLERS = new Set<SpaBundler>([SPA_BUNDLER.VITE, SPA_BUNDLER.WEBPACK, SPA_BUNDLER.TSC_ESM]);
 const DEPLOYS = new Set<DeployTarget>([
   'firebase',
   'github-pages',

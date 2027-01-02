@@ -1,4 +1,5 @@
 import type { ResolveBasePathOptions } from '@build-once-spa/runtime-base-path';
+import { HISTORY_MODE } from './constants.ts';
 import type {
   CreateClientRouterOptions,
   HistoryMode,
@@ -42,7 +43,7 @@ export const resolveHistoryMode = (
   option: HistoryModeOption | undefined,
   packaged: boolean,
 ): HistoryMode => {
-  if (option === 'hash') return 'hash';
-  if (option === 'history') return 'history';
-  return packaged ? 'hash' : 'history';
+  if (option === HISTORY_MODE.HASH) return HISTORY_MODE.HASH;
+  if (option === HISTORY_MODE.HISTORY) return HISTORY_MODE.HISTORY;
+  return packaged ? HISTORY_MODE.HASH : HISTORY_MODE.HISTORY;
 };

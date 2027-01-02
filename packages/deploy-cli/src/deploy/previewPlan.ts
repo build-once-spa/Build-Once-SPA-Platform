@@ -1,4 +1,5 @@
 import type { AwsCommandStep } from '../deployPlan.ts';
+import { AWS_CLI_SERVICES } from '../providers/constants.ts';
 
 /** Generated AWS S3 upload commands, CloudFront invalidation paths, and preview URLs for a PR. */
 export interface PreviewPlanResult {
@@ -33,7 +34,7 @@ export const buildPreviewSteps = ({
       description: `Sync preview static assets to ${s3Target}/ (30m cache)`,
       command: 'aws',
       args: [
-        's3',
+        AWS_CLI_SERVICES.S3,
         'sync',
         `${distDir}/`,
         `${s3Target}/`,
@@ -50,7 +51,7 @@ export const buildPreviewSteps = ({
       description: `Upload preview index.html to ${s3Target}/index.html (60s cache)`,
       command: 'aws',
       args: [
-        's3',
+        AWS_CLI_SERVICES.S3,
         'cp',
         `${distDir}/index.html`,
         `${s3Target}/index.html`,
@@ -64,7 +65,7 @@ export const buildPreviewSteps = ({
       description: `Upload preview version.json to ${s3Target}/version.json (60s cache)`,
       command: 'aws',
       args: [
-        's3',
+        AWS_CLI_SERVICES.S3,
         'cp',
         `${distDir}/version.json`,
         `${s3Target}/version.json`,

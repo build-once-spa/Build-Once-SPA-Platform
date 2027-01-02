@@ -1,4 +1,5 @@
 import { isExternalUrl, normalizeBasePath } from '@build-once-spa/runtime-base-path';
+import { HISTORY_MODE } from './constants.ts';
 import { parseQuery } from './queryString.ts';
 import type { HrefContext, ParsedAppTarget, ResolvedBrowserHref } from './types.ts';
 
@@ -58,7 +59,7 @@ export const resolveBrowserHref = (appPath: string, context: HrefContext): Resol
   }
 
   const target = parseAppTarget(trimmed);
-  if (context.mode === 'hash') {
+  if (context.mode === HISTORY_MODE.HASH) {
     const hashFragment = `#${target.routeWithQuery}`;
     if (context.packaged) {
       return { href: hashFragment, hashFragment };

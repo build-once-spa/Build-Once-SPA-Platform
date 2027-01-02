@@ -1,3 +1,4 @@
+import { SCAFFOLD_FILE_PATHS } from '#create-app/config';
 import type { PlannedFile, ResolvedScaffoldConfig } from '#create-app/types';
 
 const SHARED_CSS = `:root {
@@ -114,9 +115,9 @@ describe('${config.appName} runtime base path', () => {
   return [
     { path: 'index.html', content: indexHtml },
     { path: 'src/App.vue', content: appVue },
-    { path: 'src/__tests__/app.test.ts', content: unitTest },
+    { path: SCAFFOLD_FILE_PATHS.APP_TEST, content: unitTest },
     { path: 'src/main.ts', content: mainTs },
     { path: 'src/shims-vue.d.ts', content: shimsVue },
-    { path: 'src/styles.css', content: SHARED_CSS },
+    { path: SCAFFOLD_FILE_PATHS.STYLES_CSS, content: SHARED_CSS },
   ];
 };

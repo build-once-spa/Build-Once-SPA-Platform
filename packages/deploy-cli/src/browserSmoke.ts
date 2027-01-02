@@ -1,4 +1,5 @@
 import { findSystemChromeExecutable, runWithSystemChromeCdp } from './browser/chromeCdpRunner.ts';
+import { BROWSER_SMOKE_ENGINE } from './browser/constants.ts';
 import { runWithPlaywright } from './browser/playwrightRunner.ts';
 import { DEFAULT_SELECTOR_TIMEOUT_MS } from './browser/selectorPoll.ts';
 import type {
@@ -107,12 +108,12 @@ export const verifyBrowserSmoke = async (
     ...(selectorTimeoutMs !== undefined ? { selectorTimeoutMs } : {}),
   };
 
-  const engineChoice = options.engine ?? 'auto';
+  const engineChoice = options.engine ?? BROWSER_SMOKE_ENGINE.AUTO;
   const observation = options.runner
     ? await options.runner(input)
-    : engineChoice === 'playwright'
+    : engineChoice === BROWSER_SMOKE_ENGINE.PLAYWRIGHT
       ? await runWithPlaywright(input)
-      : engineChoice === 'chrome'
+      : engineChoice === BROWSER_SMOKE_ENGINE.CHROME
         ? await runWithSystemChromeCdp(input)
         : ((await runWithPlaywright(input)) ?? (await runWithSystemChromeCdp(input)));
 

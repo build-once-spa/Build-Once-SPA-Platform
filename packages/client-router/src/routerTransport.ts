@@ -10,6 +10,7 @@ import {
   readBrowserRoute,
   resolveRuntimeWindow,
 } from './browserRuntime.ts';
+import { HISTORY_MODE } from './constants.ts';
 import { buildBasePathOptions, resolveEffectiveGlobal, resolveHistoryMode } from './routerOptions.ts';
 import { resolveBrowserHref } from './urlPath.ts';
 import type {
@@ -84,7 +85,7 @@ export const createRouterTransport = <TView extends string = string>(
 
   const listen = (onRouteChange: () => void): Unsubscribe => {
     const windowLike = resolveRuntimeWindow(runtimeGlobal);
-    const eventType = historyMode === 'hash' ? 'hashchange' : 'popstate';
+    const eventType = historyMode === HISTORY_MODE.HASH ? 'hashchange' : 'popstate';
     windowLike?.addEventListener?.(eventType, onRouteChange);
     let active = true;
 

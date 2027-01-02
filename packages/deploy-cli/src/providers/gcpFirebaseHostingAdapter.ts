@@ -1,4 +1,4 @@
-import { FIREBASE_SPARK_QUOTAS } from './constants.ts';
+import { FIREBASE_SPARK_QUOTAS, HOSTING_PROVIDER_ID } from './constants.ts';
 import type {
   HostingExecutionPlan,
   HostingPreviewCleanupSpec,
@@ -24,7 +24,7 @@ const requireFirebaseTarget = (
 /** Creates the GCP Firebase Hosting (Spark free-tier + Preview Channels + WIF) `HostingProviderAdapter`. */
 export const createGcpFirebaseHostingAdapter = (): HostingProviderAdapter => {
   return {
-    provider: 'gcp-firebase-hosting',
+    provider: HOSTING_PROVIDER_ID.GCP_FIREBASE_HOSTING,
 
     planRelease(spec: HostingReleaseSpec): HostingExecutionPlan {
       const { projectId, siteId } = requireFirebaseTarget(spec.projectId, spec.siteId);
@@ -33,7 +33,7 @@ export const createGcpFirebaseHostingAdapter = (): HostingProviderAdapter => {
 
       const cleanUrl = (spec.siteUrl?.trim() || `https://${siteId}.web.app`).replace(/\/+$/, '');
       return {
-        provider: 'gcp-firebase-hosting',
+        provider: HOSTING_PROVIDER_ID.GCP_FIREBASE_HOSTING,
         operation: 'release',
         targetUrl: `${cleanUrl}/`,
         manifestUrl: `${cleanUrl}/version.json`,
@@ -68,7 +68,7 @@ export const createGcpFirebaseHostingAdapter = (): HostingProviderAdapter => {
       const previewBase = (spec.siteUrl?.trim() || `https://${siteId}--${channelId}.web.app`).replace(/\/+$/, '');
 
       return {
-        provider: 'gcp-firebase-hosting',
+        provider: HOSTING_PROVIDER_ID.GCP_FIREBASE_HOSTING,
         operation: 'preview',
         targetUrl: `${previewBase}/`,
         manifestUrl: `${previewBase}/version.json`,
@@ -101,7 +101,7 @@ export const createGcpFirebaseHostingAdapter = (): HostingProviderAdapter => {
       const { projectId, siteId } = requireFirebaseTarget(spec.projectId, spec.siteId);
       const channelId = `pr-${spec.prNumber}`;
       return {
-        provider: 'gcp-firebase-hosting',
+        provider: HOSTING_PROVIDER_ID.GCP_FIREBASE_HOSTING,
         operation: 'preview-cleanup',
         invalidationPaths: [],
         steps: [{
@@ -130,7 +130,7 @@ export const createGcpFirebaseHostingAdapter = (): HostingProviderAdapter => {
 
       const cleanUrl = (spec.siteUrl?.trim() || `https://${siteId}.web.app`).replace(/\/+$/, '');
       return {
-        provider: 'gcp-firebase-hosting',
+        provider: HOSTING_PROVIDER_ID.GCP_FIREBASE_HOSTING,
         operation: 'rollback',
         targetUrl: `${cleanUrl}/`,
         manifestUrl: `${cleanUrl}/version.json`,

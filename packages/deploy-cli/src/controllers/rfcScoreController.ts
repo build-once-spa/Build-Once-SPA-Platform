@@ -3,7 +3,7 @@ import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { formatRfcScoreMarkdown } from '@build-once-spa/governance/rfc';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
-import { getOptionalFlag } from './flagUtils.ts';
+import { DEPLOY_CLI_FLAGS, getOptionalFlag } from './flagUtils.ts';
 
 const parseOptionalNumber = (raw: string | undefined): number | undefined => {
   if (raw === undefined) return undefined;
@@ -14,7 +14,7 @@ const parseOptionalNumber = (raw: string | undefined): number | undefined => {
 export const rfcScoreController = async (
   event: CliCommandEventWithDeps,
 ): Promise<CliResponseEnvelope> => {
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const rootDir = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.ROOT) ?? event.cwd;
   const format = getOptionalFlag(event.flags, 'format') ?? CLI_OUTPUT_FORMAT.JSON;
 
   try {

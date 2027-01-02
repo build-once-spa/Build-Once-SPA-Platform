@@ -2,7 +2,7 @@ import { verifyBrowserSmoke } from './browserSmoke.ts';
 import type { BrowserSmokeOptions } from './browserSmoke.ts';
 import type { VersionManifest } from './manifest.ts';
 import { checkVersionManifestWithRetry } from './verify/manifestRetry.ts';
-import { VERIFY_PLATFORMS } from './verify/platforms.ts';
+import { VERIFY_PLATFORM, VERIFY_PLATFORMS } from './verify/platforms.ts';
 import { checkBareSubpathRedirect, checkDeepLinkHtmlRewrite, checkPreviewTokenBootstrap } from './verify/probes.ts';
 import type { VerifyPlatform } from './verify/types.ts';
 
@@ -45,7 +45,7 @@ export const verifyLiveDeployment = async (
     ? parsed.pathname
     : `${parsed.pathname}/`;
   const targetUrl = `${parsed.origin}${normalizedPath}`;
-  const platform: VerifyPlatform = options.platform ?? 'cloudfront';
+  const platform: VerifyPlatform = options.platform ?? VERIFY_PLATFORM.CLOUDFRONT;
 
   const isSubpathMount = normalizedPath !== '/';
   const shouldCheckBareRedirect = options.checkBareRedirect ?? isSubpathMount;

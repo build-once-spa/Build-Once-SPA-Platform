@@ -1,6 +1,8 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { validateVersionManifest } from '../manifest.ts';
 import type { VersionManifest } from '../manifest.ts';
 import type { VerificationCheckResult } from '../verifyDeployment.ts';
+import { VERIFY_PLATFORM } from './platforms.ts';
 import type {
   BareSubpathRedirectInput,
   DeepLinkRewriteProbeInput,
@@ -45,13 +47,13 @@ export const checkBareSubpathRedirect = async ({
   origin,
   normalizedPath,
   requestHeaders,
-  platform = 'cloudfront',
+  platform = VERIFY_PLATFORM.CLOUDFRONT,
 }: BareSubpathRedirectInput): Promise<VerificationCheckResult> => {
   const bareUrl = `${origin}${normalizedPath.slice(0, -1)}`;
   const res = await fetch(bareUrl, { redirect: 'manual', headers: requestHeaders });
 
   const location = res.headers.get('location') ?? '';
-  const allows301 = platform !== 'cloudfront';
+  const allows301 = platform !== VERIFY_PLATFORM.CLOUDFRONT;
   const statusOk = allows301 ? res.status === 301 || res.status === 302 : res.status === 302;
   const locOk = allows301 ? location === normalizedPath || location.endsWith(normalizedPath) : location === normalizedPath;
   const ok = statusOk && locOk;
@@ -73,7 +75,7 @@ export const checkVersionManifest = async ({
 }: VersionManifestProbeInput): Promise<{ check: VerificationCheckResult; manifest?: VersionManifest }> => {
   const manifestUrl = `${targetUrl}version.json`;
   const manifestRes = await fetch(manifestUrl, { headers: requestHeaders });
-  if (manifestRes.status !== 200) {
+  if (manifestRes.status !== HTTP_STATUS.OK) {
     return {
       check: {
         name: 'version-manifest',
@@ -114,15 +116,15 @@ export const checkVersionManifest = async ({
 export const checkDeepLinkHtmlRewrite = async ({
   deepUrl,
   requestHeaders,
-  platform = 'cloudfront',
+  platform = VERIFY_PLATFORM.CLOUDFRONT,
 }: DeepLinkRewriteProbeInput): Promise<VerificationCheckResult> => {
   const deepRes = await fetch(deepUrl, { headers: requestHeaders });
   const contentType = deepRes.headers.get('content-type') ?? '';
   const cacheControl = deepRes.headers.get('cache-control') ?? '';
   const isHtml = contentType.toLowerCase().includes('text/html');
 
-  if (platform === 'github-pages') {
-    const statusAllowed = deepRes.status === 200 || deepRes.status === 404;
+  if (platform === VERIFY_PLATFORM.GITHUB_PAGES) {
+    const statusAllowed = deepRes.status === HTTP_STATUS.OK || deepRes.status === HTTP_STATUS.NOT_FOUND;
     const bodyLower = statusAllowed && isHtml ? (await deepRes.text()).toLowerCase() : '';
     const hasHtmlDoc = bodyLower.includes('<!doctype html') || bodyLower.includes('<html');
     const deepOk = statusAllowed && isHtml && hasHtmlDoc;
@@ -136,7 +138,7 @@ export const checkDeepLinkHtmlRewrite = async ({
     };
   }
 
-  const deepOk = deepRes.status === 200 && isHtml && cacheControl.includes('max-age=');
+  const deepOk = deepRes.status === HTTP_STATUS.OK && isHtml && cacheControl.includes('max-age=');
 
   return {
     name: 'deep-link-html-rewrite',

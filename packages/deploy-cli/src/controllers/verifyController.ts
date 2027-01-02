@@ -1,4 +1,5 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
+import { BROWSER_SMOKE_ENGINE } from '../browser/constants.ts';
 import type { BrowserSmokeEngine } from '../browserSmoke.ts';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
@@ -12,8 +13,8 @@ const isVerifyPlatform = (value: string): value is VerifyPlatform => {
 };
 
 const parseBrowserEngine = (raw: string | undefined): BrowserSmokeEngine | null => {
-  if (raw === undefined || raw === 'auto') return 'auto';
-  if (raw === 'playwright' || raw === 'chrome') return raw;
+  if (raw === undefined || raw === BROWSER_SMOKE_ENGINE.AUTO) return BROWSER_SMOKE_ENGINE.AUTO;
+  if (raw === BROWSER_SMOKE_ENGINE.PLAYWRIGHT || raw === BROWSER_SMOKE_ENGINE.CHROME) return raw;
   return null;
 };
 

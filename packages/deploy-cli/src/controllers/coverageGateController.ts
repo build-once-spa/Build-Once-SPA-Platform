@@ -1,7 +1,7 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
-import { getOptionalFlag } from './flagUtils.ts';
+import { DEPLOY_CLI_FLAGS, getOptionalFlag } from './flagUtils.ts';
 
 const splitCsvFlag = (value: string | undefined): string[] => {
   if (!value) return [];
@@ -31,7 +31,7 @@ export const coverageGateController = async (
     );
   }
 
-  const cwd = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const cwd = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.ROOT) ?? event.cwd;
   const includes = splitCsvFlag(getOptionalFlag(event.flags, 'include'));
   const customExcludes = splitCsvFlag(getOptionalFlag(event.flags, 'exclude'));
   const excludes = customExcludes.length > 0 ? customExcludes : ['**/__tests__/**'];
