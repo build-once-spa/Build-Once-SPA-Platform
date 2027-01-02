@@ -25,7 +25,7 @@ description: Problem-first plain docs, quantitative framing, doc/PR budgets, con
 <!-- rule:RFC-005-CONSTRUCTABLE-STYLES-AND-PATCHABLE-ELEMENTS -->
 ## RFC-005-CONSTRUCTABLE-STYLES-AND-PATCHABLE-ELEMENTS (MUST) — Require PatchableElement non-destructive updates, constructable stylesheets, and SBC_TOKEN_SCHEMA conformance
 - **Why:** Destructive shadowRoot.innerHTML re-renders wipe focus, carets, and scroll positions, while unvalidated --sbc-* CSS variables silently break theming on typos.
-- **Fix:** Extend PatchableElement (mountOnce + patchText/patchAttr), adopt cached constructable stylesheets via adoptSharedStyles(), and declare every --sbc-* variable in SBC_TOKEN_SCHEMA.
+- **Fix:** Extend `PatchableElement`, adopt cached constructable stylesheets via `adoptSharedStyles()`, replace inline `style=` attributes with CSS classes, and declare every `--sbc-*` token in `SBC_TOKEN_SCHEMA` (no raw `#hex`).
 - **Examples:** `examples/rfc-005.md#rfc-005-constructable-styles-and-patchable-elements`
 
 <!-- rule:RFC-005-DISPLAY-MATRIX -->
@@ -34,23 +34,11 @@ description: Problem-first plain docs, quantitative framing, doc/PR budgets, con
 - **Fix:** Route layout resolution through a pure (DeviceContext, ContainerDimensions, OverrideOptions?) -> ResolvedDisplayLayout Display Matrix backed by ResizeObserver + @container, expose the toggleable displayMatrix.strictBinding feature flag (default true) with discrete overrideMode and continuous 0->1 overrideScale (?layout / ?layoutScale), and reflect data-layout-strict and data-layout-override on the container.
 - **Examples:** `examples/rfc-005.md#rfc-005-display-matrix`
 
-<!-- rule:RFC-005-GUIDED-ACCESSIBILITY -->
-## RFC-005-GUIDED-ACCESSIBILITY (SHOULD) — Universal Cognitive Accessibility & Interactive Guided-Discovery Standard (Middle-Schooler UI Floor + High-Schooler Docs Floor)
-- **Why:** Author-centric UIs with acronym-only buttons, overloaded account menus, unguarded multi-field auth dumps, and notation-first docs cause 60-80% of cold walk-in visitors to bounce within 5-15 minutes before experiencing real system value, whereas layered cognitive scaffolding and single-action stepped flows deliver <30s time-to-first-aha without sacrificing formal depth for experts.
-- **Fix:** Surface one clear above-the-fold starting CTA with everyday action verbs + optional technical subtitles, add <150ms visual cause-and-effect cues and a 1-click dismissible 3-5 step Interactive Guided Walkthrough quest bar that auto-checks on real interaction, project account menus strictly from session capabilities (omitting multi-profile switchers for single-user sessions), run multi-step connection/auth flows inside a centered dismissible aria-modal="true" dialog with strict forward gating that preserves input on failure, history-integrated Back <- navigation, and behavioral E2E checks, lead docs with everyday analogies + plain-English acronym definitions + worked numeric examples, use clickable Section N — Topic links, end docs with Where to Go Next footers, pair first-use formal logic/math terms with a 1-hop plain-language + code/system equivalent, and keep Lean 4/TLA+ formal-spec companions opt-in rather than blocking routine UI/product CI.
-- **Examples:** `examples/rfc-005.md#rfc-005-guided-accessibility`
-
 <!-- rule:RFC-005-LIVING-VISUAL-DOCS -->
 ## RFC-005-LIVING-VISUAL-DOCS (SHOULD) — Keep durable visual documentation living with owner/provenance metadata, event-first refresh triggers, and anti-Goodhart guardrails
 - **Why:** Durable screenshots and diagrams age into shelfware while PR-time visual evidence only proves a point-in-time diff; stale portfolio/README visuals misrepresent the shipped product without an ownership, provenance, or refresh trigger.
 - **Fix:** Record owner/source/last-verified provenance for applicable visuals, refresh event-first when represented UI/routes/architecture materially change with a modest backstop, mark stale or retire outdated assets, and avoid raw binary screenshot dumps.
 - **Examples:** `examples/rfc-005.md#rfc-005-living-visual-docs`
-
-<!-- rule:RFC-005-NO-INLINE-STYLES -->
-## RFC-005-NO-INLINE-STYLES (SHOULD) — Forbid inline style attributes inside UI templates
-- **Why:** Inline `style="..."` attributes bypass CSS cascade discipline, CSP hygiene, and shared layout classes.
-- **Fix:** Replace inline `style=` attributes with semantic CSS classes defined in stylesheets.
-- **Examples:** `examples/rfc-005.md#rfc-005-no-inline-styles`
 
 <!-- rule:RFC-005-PLAYER-CONTROLS-INTEGRATED -->
 ## RFC-005-PLAYER-CONTROLS-INTEGRATED (SHOULD) — Media player integrated viewport HUD, fullscreen continuity, auto-hide caption glide & dual-mode keyboard/LRUD parity (Advisory)
@@ -61,7 +49,7 @@ description: Problem-first plain docs, quantitative framing, doc/PR budgets, con
 <!-- rule:RFC-005-PROD-LAUNCH-UX-FLOOR -->
 ## RFC-005-PROD-LAUNCH-UX-FLOOR (MUST) — Enforce the 4-dimension Production Launch UI/UX Quality Floor Matrix (NN/g Usability, 5 UI States, <=100ms/<=1s Responsiveness, WCAG 2.2 Ergonomics)
 - **Why:** Shipping a production web surface with missing empty/error states, sub-24px tap targets, unreadable line widths, or sluggish >1s route transitions degrades usability and fails accessibility baselines.
-- **Fix:** Define all 5 UI states (ideal, loading, empty, overflow, error), enforce >= 24x24px (44px mobile) targets, >= 16px body text, 50-75ch measure, and <= 100ms/<= 1s (CLS <= 0.05) responsiveness verified by static lint + launch-readiness E2E gate.
+- **Fix:** Define all 5 UI states, enforce WCAG 2.2 sizing and `<=100ms`/`<=1s` (`CLS <= 0.05`) responsiveness, use adaptive nav + monochrome SVGs + single primary CTA + stepped `aria-modal` flows, and verify via static lint + E2E gate.
 - **Examples:** `examples/rfc-005.md#rfc-005-prod-launch-ux-floor`
 
 <!-- rule:RFC-005-PRODUCT-SPEC-CONTRACT -->
@@ -76,20 +64,8 @@ description: Problem-first plain docs, quantitative framing, doc/PR budgets, con
 - **Fix:** Emit typed loader states (source-unavailable | fetch-error | parse-error | render-error), model tracks with SubtitleTrackDeliveryDescriptor and SubtitleDiagnosticState (ok | fallback-active | bitmap-burnin-required | extraction-failed), reconcile updates via diffSubtitleTrackManifest with ordered .vtt -> .ass/.srt fallback, and expose actionable retry | transcode-burn-in diagnostics backed by unit and wire-stubbed E2E tests.
 - **Examples:** `examples/rfc-005.md#rfc-005-subtitle-diagnostics`
 
-<!-- rule:RFC-005-THEME-TOKENS -->
-## RFC-005-THEME-TOKENS (SHOULD) — Enforce theme tokens instead of raw #hex color literals outside theme files
-- **Why:** Hardcoded hex colors in component views/styles break light/dark theming and contrast guarantees.
-- **Fix:** Replace raw `#hex` literals with CSS custom property tokens defined in theme/token modules.
-- **Examples:** `examples/rfc-005.md#rfc-005-theme-tokens`
-
 <!-- rule:RFC-005-TRANSITIVE-SURFACE-IMPACT-AND-VISUAL-PROOF -->
 ## RFC-005-TRANSITIVE-SURFACE-IMPACT-AND-VISUAL-PROOF (MUST) — Enforce transitive surface impact propagation, mapped regression execution, surface-matched visual evidence, and local working-tree check-changeset parity
 - **Why:** PR #447 modified shared player/media modules while passing local pre-commit checks because check-changeset did not inspect working-tree diffs and downstream player surfaces were not transitively mapped to their regression suites or surface-matched visual evidence (PM-017).
 - **Fix:** Run reverse workspace dependency-graph propagation from changed packages/modules to all affected UI/runtime surfaces, run every mapped regression suite before push/merge, attach hosted https:// Before & After visual evidence per impacted surface (or 0.00% pixel-diff proof / explicit human exemption label), and run build-once-gov check-changeset with staged/unstaged working-tree parity before commit.
 - **Examples:** `examples/rfc-005.md#rfc-005-transitive-surface-impact-and-visual-proof`
-
-<!-- rule:RFC-005-TYPED-UI-COPY-CATALOGS -->
-## RFC-005-TYPED-UI-COPY-CATALOGS (SHOULD) — Organize UI copy into frozen *_LABEL_KEY enum objects (/*#__PURE__*/ Object.freeze({ ... } as const)), computed Readonly<Record<Key, string>> catalogs, and t?.(key) ?? DEFAULT_LABELS[key] lookups
-- **Why:** Inline UI copy literals and bare `as const` string tuples block localization, lose frozen enum-object key identity, and resist static key auditing, while a single monolithic app-wide string dictionary defeats dead-code elimination on constrained Smart TV (Tizen/webOS) player bundles.
-- **Fix:** Declare a per-domain frozen `*_LABEL_KEY` enum object (`/*#__PURE__*/ Object.freeze({ ... } as const)`) + computed `Readonly<Record<Key, string>>` `DEFAULT_LABELS` catalog (never raw `as const` string tuples), resolve via `t?.(key) ?? DEFAULT_LABELS[key]`, and keep catalogs split per domain so Smart TV bundles tree-shake unused copy.
-- **Examples:** `examples/rfc-005.md#rfc-005-typed-ui-copy-catalogs`

@@ -28,16 +28,10 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 - **Fix:** Remove raw src/ from non-private files arrays, add negative !dist/** exclusions for tests/fixtures/maps, strip dev conditions during publish staging, and verify npm pack --dry-run --json.
 - **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-clean-npm-tarball`
 
-<!-- rule:RFC-001-CLOSED-LITERAL-BOUNDARY -->
-## RFC-001-CLOSED-LITERAL-BOUNDARY (MUST) — Classify scattered runtime literals across 5 ordered classes and 2 explicit boundary exemptions with 100.0% zero-silent-drop AST literal accounting
-- **Why:** Unclassified inline literals recreate untyped protocols, brittle DOM selectors, magic configs, and inconsistent diagnostics, while naive ban-all-literals checks create noise on language primitives and SSOT catalogs.
-- **Fix:** Lift scattered literals into frozen L0 SSOT catalogs, coupled error/telemetry registries, or *_DEFAULTS config objects while keeping STRUCTURAL_OR_SSOT and LANGUAGE_PRIMITIVE literals exempt under 100% AST census accounting.
-- **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-closed-literal-boundary`
-
 <!-- rule:RFC-001-COVERAGE-SCOPE-COMPLETENESS -->
 ## RFC-001-COVERAGE-SCOPE-COMPLETENESS (MUST) — Require coverage.includes to cover every active non-CLI source root
 - **Why:** Omitting active non-CLI directories from `coverage.includes` lets whole modules drop to 0% test coverage while global coverage thresholds still report green.
-- **Fix:** Include every active non-CLI source root under `sourceRoots` in `coverage.includes` so omitted directories fail closed unless explicitly documented.
+- **Fix:** Include every active non-CLI source root under `sourceRoots` in `coverage.includes`, remove `autoUpdate: true`, and declare explicit `min-lines`, `min-branches`, and `min-funcs` constants.
 - **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-coverage-scope-completeness`
 
 <!-- rule:RFC-001-DELIVERY-LIFECYCLE-FSM -->
@@ -49,7 +43,7 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 <!-- rule:RFC-001-DETERMINISTIC-MODULE-PLACEMENT -->
 ## RFC-001-DETERMINISTIC-MODULE-PLACEMENT (MUST) — Enforce deterministic 5-axis module and package placement across lifecycle partitions and runtime contracts
 - **Why:** Misplaced modules, generic utility buckets, and cross-domain asset sprawl bloat production bundles, cause runtime import failures, and weaken package cohesion.
-- **Fix:** Place modules using the 5-axis protocol (lifecycle, runtime contract, DAG LCA, minimal hull, cohesion), ban generic buckets, and co-locate domain assets via dependency-inverted providers.
+- **Fix:** Place modules via the 5-axis protocol, delete sibling shims into `foo/index.ts`, keep one exported class per file, consolidate folder contracts into `<folder>/types.ts`, and ban generic buckets.
 - **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-deterministic-module-placement`
 
 <!-- rule:RFC-001-DOC-WORD-BUDGET -->
@@ -57,18 +51,6 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 - **Why:** Multi-thousand-word monolithic Markdown files overwhelm human working memory, bloat AI context tokens, and evade line-count checks via long unwrapped paragraphs.
 - **Fix:** Split oversized Markdown files into a concise hub README.md linked to focused sub-chapters (<= 1,750 words each) with Where to Go Next footers.
 - **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-doc-word-budget`
-
-<!-- rule:RFC-001-DOMAIN-TYPE-MODULES -->
-## RFC-001-DOMAIN-TYPE-MODULES (SHOULD) — Place shared feature/domain contracts in leaf-only types.ts or types/ modules
-- **Why:** Scattering interfaces across implementation files or inventing ad-hoc `*Types.ts` names causes circular imports and inconsistent module discovery, while empty mandatory `types.ts` files add boilerplate.
-- **Fix:** Consolidate shared folder contracts into a pure leaf-only `<folder>/types.ts` (or `<folder>/types/` above 150 LOC), re-export via `<folder>/index.ts`, and retire ad-hoc `*Types.ts` filenames.
-- **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-domain-type-modules`
-
-<!-- rule:RFC-001-ECOSYSTEM-PROPAGATION-MATRIX -->
-## RFC-001-ECOSYSTEM-PROPAGATION-MATRIX (SHOULD) — 6-Class Ecosystem Propagation Matrix for Non-Trivial Changesets (Advisory)
-- **Why:** Limiting cross-repo propagation strictly to breaking API changes lets UX shifts, new capabilities, packaging boundaries, governance rules, and recurring error classes silently drift across docs, demos, portfolio, and downstream consumers.
-- **Fix:** Classify the changeset against the 6 Propagating Changeset Classes (RFC-001 Section 10.11) and propagate updates across affected docs, demos, portfolio cards, RFCs, CI workflows, or downstream consumers.
-- **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-ecosystem-propagation-matrix`
 
 <!-- rule:RFC-001-EXPLICIT-DATA-CONTRACTS -->
 ## RFC-001-EXPLICIT-DATA-CONTRACTS (SHOULD) — Explicit Configuration & Data Contracts for Configurable Packages and CLIs (Advisory)
@@ -79,7 +61,7 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 <!-- rule:RFC-001-EXPLICIT-PACKAGE-BOUNDARIES -->
 ## RFC-001-EXPLICIT-PACKAGE-BOUNDARIES (MUST) — Mandate explicit package.json exports and forbid wildcard "./*" catch-all exports
 - **Why:** Catch-all "./*" exports expose internal compiled dist/ files, defeat encapsulation, and turn internal file refactors into breaking changes.
-- **Fix:** Declare explicit public subpaths in package.json exports and remove wildcard "./*" / "./**" entries.
+- **Fix:** Declare explicit `package.json` `exports` subpaths (no `"./*"`/`"./**"` wildcards), declare every imported `@scope/pkg` in `dependencies`/`peerDependencies`/`devDependencies`, remove stale `package.json`-less dirs, and replace `file:`/`link:` deps with semver ranges or local Verdaccio.
 - **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-explicit-package-boundaries`
 
 <!-- rule:RFC-001-GRANULAR-COLOCATED-UNIT-TESTS -->
@@ -91,7 +73,7 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 <!-- rule:RFC-001-GRANULAR-SUBPATH-IMPORTS -->
 ## RFC-001-GRANULAR-SUBPATH-IMPORTS (MUST) — Mandate narrowest-subpath imports, strict import type, and ban all wildcard namespace imports, wildcard re-exports, and intra-slice self-barrel imports
 - **Why:** Root-barrel imports, wildcard namespace imports (`import * as ns`), wildcard re-exports (`export *` / `export type *` on both local `./`/`../`/`#` barrels and external packages), runtime imports of type-only contracts, and intra-slice self-barrel imports (`./index.ts`) cause >20 KB gzip bundle bloat, silent public API leakage, symbol collisions, transitive compiler graph bloat, and circular initialization pressure.
-- **Fix:** Import from the narrowest declared `package.json` `exports` subpath (`prefer-subpath-import`), replace `import * as ns` and all `export * from '...'` / `export type * from '...'` re-exports (both local `./`/`../`/`#` barrels and external packages) with explicit named `export { ... }` / `export type { ... }` declarations (`no-namespace-import` / `no-wildcard-reexport`, honoring import allowlists like `node:*` and `typescript`), enforce `import type` for type-only symbols (`strict-type-only-imports`), and import direct sibling files (`./foo.ts`) intra-slice while preserving `features/<name>/index.ts` barrels for cross-feature boundaries (`no-self-barrel-import`).
+- **Fix:** Import from the narrowest declared `exports` subpath or direct sibling (`./foo.ts`), delete undeclared internal `index.ts` barrels, replace `import *` and `export *` with explicit named declarations, and enforce `import type` for type-only symbols.
 - **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-granular-subpath-imports`
 
 <!-- rule:RFC-001-HIGH-SIGNAL-DOCS -->
@@ -121,14 +103,8 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 <!-- rule:RFC-001-MODULARITY-CEILING -->
 ## RFC-001-MODULARITY-CEILING (MUST) — Enforce file modularity target (<=150 LOC) and hard ceiling
 - **Why:** Oversized modules mix unrelated responsibilities, strain reviewer working memory, increase merge conflicts, and resist isolated unit testing.
-- **Fix:** Target <=150 LOC per file and strictly enforce hard LOC ceilings by extracting cohesive helpers, types, or sub-workflows into sibling modules.
+- **Fix:** Target <=150 modular LOC (excluding contiguous leading import declarations and JSDoc blocks) and stay within <=250 effectiveLoc = max(modularLoc, logicalAstLoc) by extracting cohesive helpers, constants, types, or sub-workflows into sibling modules rather than compressing lines.
 - **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-modularity-ceiling`
-
-<!-- rule:RFC-001-NO-COVERAGE-AUTOUPDATE -->
-## RFC-001-NO-COVERAGE-AUTOUPDATE (MUST) — Forbid auto-mutating coverage thresholds (`autoUpdate: true`)
-- **Why:** Auto-updating coverage config silently mutates thresholds during local runs instead of enforcing explicit reviewable safety floors.
-- **Fix:** Remove `autoUpdate: true` and declare explicit `min-lines`, `min-branches`, and `min-funcs` constants.
-- **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-no-coverage-autoupdate`
 
 <!-- rule:RFC-001-NO-CYCLES -->
 ## RFC-001-NO-CYCLES (MUST) — Enforce strictly acyclic workspace package and module dependency graphs (DAG)
@@ -136,29 +112,11 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 - **Fix:** Extract shared types or pure helpers into a lower-layer package/module so all imports flow strictly downward in a DAG.
 - **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-no-cycles`
 
-<!-- rule:RFC-001-NO-DOUBLE-CAST -->
-## RFC-001-NO-DOUBLE-CAST (MUST) — Forbid unsafe double casts (`as unknown as T`) outside boundary bridges
-- **Why:** Double-casting bypasses structural type compatibility checks and hides schema mismatches at runtime.
-- **Fix:** Introduce a runtime validator/type guard function returning `value is TargetType` instead of `as unknown as TargetType`.
-- **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-no-double-cast`
-
 <!-- rule:RFC-001-NO-EMPTY-CATCH -->
 ## RFC-001-NO-EMPTY-CATCH (MUST) — Forbid silent uncommented empty catch blocks
 - **Why:** Empty `catch {}` blocks silently swallow outages, invalid tokens, and parse failures without telemetry or fallback visibility.
 - **Fix:** Log at the appropriate severity (`warn`/`error`), rethrow a domain error, or add a concise inline comment explaining why ignoring is safe.
 - **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-no-empty-catch`
-
-<!-- rule:RFC-001-NO-INTERNAL-BARRELS -->
-## RFC-001-NO-INTERNAL-BARRELS (MUST) — Ban internal-only index.ts barrel files not declared in package.json exports
-- **Why:** Internal-only index.ts barrels create phantom transitive dependencies, obscure module cycles, and bloat tree-shaken bundles.
-- **Fix:** Delete internal-only index.ts files and import directly from the owning leaf module or #* subpath; keep index.ts only for declared package.json exports.
-- **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-no-internal-barrels`
-
-<!-- rule:RFC-001-NO-NON-NULL -->
-## RFC-001-NO-NON-NULL (MUST) — Forbid non-null assertion operator (!) outside tests
-- **Why:** Postfix `!` assertions suppress strict null checking and risk runtime TypeErrors on undefined values.
-- **Fix:** Replace `!` with explicit null/bounds guards or fallback defaults.
-- **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-no-non-null`
 
 <!-- rule:RFC-001-NO-ORPHAN-DEFERRED-MODULE -->
 ## RFC-001-NO-ORPHAN-DEFERRED-MODULE (MUST) — Require live production callers and domain-owned placement for boot-tier deferred modules
@@ -166,23 +124,11 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 - **Fix:** Move deferred modules into domain-owned feature directories and ensure each #deferred/* or *.lazy.ts entry has a live production caller in src/.
 - **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-no-orphan-deferred-module`
 
-<!-- rule:RFC-001-NO-REFLECT-ANY-ESCAPE -->
-## RFC-001-NO-REFLECT-ANY-ESCAPE (MUST) — Forbid Reflect.get/set/construct and object-typed widening wrappers used to bypass DOM/WebIDL type checks
-- **Why:** Using Reflect.get({ ... }) or const holder: object = el to launder DOM/WebIDL types disables TypeScript property and brand checks, masking runtime TypeErrors until browser execution.
-- **Fix:** Declare HTMLElementTagNameMap entries for custom elements and narrow dynamic inputs using instanceof or quarantined domGuards helpers.
-- **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-no-reflect-any-escape`
-
 <!-- rule:RFC-001-NO-SIBLING-REPO-PATHS -->
 ## RFC-001-NO-SIBLING-REPO-PATHS (MUST) — Forbid hardcoded relative or workstation sibling-repository paths in authored scripts, configs, and workflows
 - **Why:** Hardcoded sibling-repo paths work only on one developer checkout and fail immediately in CI runners or other machines while bypassing published package contracts.
 - **Fix:** Replace ../<sibling>/... or workstation paths with declared package dependencies and package-resolved CLI invocations (`npx <cli>` / config paths), or document explicit local-only scripts in `lint.siblingPaths.allowedFiles`.
 - **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-no-sibling-repo-paths`
-
-<!-- rule:RFC-001-NO-SIBLING-SHIMS -->
-## RFC-001-NO-SIBLING-SHIMS (MUST) — Forbid duplicate sibling shims (foo.ts alongside foo/)
-- **Why:** Keeping both `foo.ts` and `foo/index.ts` splits module ownership and confuses TypeScript resolution.
-- **Fix:** Consolidate `foo.ts` exports into `foo/index.ts` and delete the sibling shim.
-- **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-no-sibling-shims`
 
 <!-- rule:RFC-001-NO-SYNONYM-ALIASES -->
 ## RFC-001-NO-SYNONYM-ALIASES (SHOULD) — Discourage pure identity type synonyms and 1:1 pass-through wrapper functions in downstream layers
@@ -196,18 +142,6 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 - **Fix:** Move mock/test packages to devDependencies, remove barrel-hidden mock exports, gate dev-only wiring behind compile-time constants (import.meta.env.DEV) or separate dev-sandbox entrypoints, exclude test/story globs from build tsconfig*.json, and run the post-build dist/ & bundle-manifest origin scanner before deploy.
 - **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-no-test-or-mock-in-prod-bundle`
 
-<!-- rule:RFC-001-ONE-CLASS-PER-FILE -->
-## RFC-001-ONE-CLASS-PER-FILE (SHOULD) — Export at most one class per source module
-- **Why:** One exported class per file preserves single responsibility and predictable file discovery.
-- **Fix:** Move each exported class into its own dedicated module and re-export from `index.ts`.
-- **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-one-class-per-file`
-
-<!-- rule:RFC-001-PAIRED-GLOBAL-LISTENERS -->
-## RFC-001-PAIRED-GLOBAL-LISTENERS (MUST) — Require every non-test window/document addEventListener to have paired cleanup or disposer
-- **Why:** Unpaired window/document addEventListener calls leak global event handlers across SPA route transitions and Smart TV suspend/resume cycles; RFC-003 leaf-service suspend/beacon hooks remain valid when returning a disposer that calls removeEventListener.
-- **Fix:** Pair every window/document addEventListener with removeEventListener, { signal }, or { once: true }, or return an explicit disposer function calling removeEventListener (preserving RFC-003 leaf-service suspend/beacon hooks).
-- **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-paired-global-listeners`
-
 <!-- rule:RFC-001-POST-DEPLOY-REGRESSION -->
 ## RFC-001-POST-DEPLOY-REGRESSION (MUST) — Mandatory post-merge main CI gate and post-deploy live-origin regression verification (Advisory)
 - **Why:** Pre-merge PR checks only test isolated branch builds on localhost; without post-merge main gates and post-deploy live-origin SHA, fallback, and Chromium smoke checks, concurrent-PR coverage/budget drift, stale wrapper mirrors, CDN rewrite 404s, and production-only layout/asset regressions ship undetected.
@@ -215,9 +149,9 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 - **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-post-deploy-regression`
 
 <!-- rule:RFC-001-PR-DIFF-BUDGET -->
-## RFC-001-PR-DIFF-BUDGET (SHOULD) — Keep authored Pull Requests <= 400 changed lines soft (<= 1,000 hard)
-- **Why:** Oversized PRs degrade line-by-line review fidelity, increase rubber-stamping risk, and enlarge rollback blast radius.
-- **Fix:** Slice multi-concern changes into small atomic PRs (1 sub-issue per PR) or document an explicit chore:large-diff-approved justification for indivisible mechanical migrations.
+## RFC-001-PR-DIFF-BUDGET (MUST) — Keep authored Pull Requests <= 400 changed lines soft (<= 1,000 hard) and enforce lossless anti-golf decomposition
+- **Why:** Oversized PRs and line-golfed code degrade review fidelity, mask defects, and defeat modular LOC ceilings without reducing true complexity.
+- **Fix:** Decompose oversized modules into sibling *Constants.ts / *Helpers.ts files and slice multi-concern changes into small atomic PRs instead of compressing syntax, stripping JSDoc, or truncating tests.
 - **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-pr-diff-budget`
 
 <!-- rule:RFC-001-PREFER-ARROW-FUNCTIONS -->
@@ -265,13 +199,13 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 <!-- rule:RFC-001-SINGLE-LIFECYCLE-OWNER -->
 ## RFC-001-SINGLE-LIFECYCLE-OWNER (MUST) — Enforce single lifecycle ownership without self-referential TDZ initializers or inverted boot-pipeline teardown
 - **Why:** Self-referential initializer TDZ closures (const x = fn({ ... x ... })) throw ReferenceError at runtime or bind stale references, while inverted parent boot-pipeline teardown or duplicate pagehide -> dispose() inside createSpaBootPipeline phases races teardown and leaks handles.
-- **Fix:** Separate config/controller creation from callback wiring to avoid TDZ self-references, and register phase cleanup through createSpaBootPipeline's onDispose hook instead of calling parent dispose() or adding duplicate pagehide -> dispose() listeners.
+- **Fix:** Separate controller creation from callback wiring, register cleanup through `createSpaBootPipeline` `onDispose` (no duplicate `pagehide` or parent `dispose()`), and pair every `window`/`document` `addEventListener` with `removeEventListener`, `{ signal }`, `{ once: true }`, or an explicit disposer.
 - **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-single-lifecycle-owner`
 
 <!-- rule:RFC-001-SOUND-TYPE-GUARDS -->
 ## RFC-001-SOUND-TYPE-GUARDS (MUST) — Ban partial-field value is T predicates, as* domain coercion shims, and *Like duck-type clones in favor of sound guards, parse* parsers, and *Port DI boundaries
 - **Why:** Partial-field type predicates, as* coercion shims, and *Like duck-type clones let malformed runtime values bypass TypeScript narrowing and cause silent contract drift or missing-property failures.
-- **Fix:** Replace partial predicates with full-field is* predicates or parse* boundary parsers, replace as* coercion helpers with parse*, canonical ID lookup, or Pick<T, ...>, and replace *Like clones (except ArrayLike) with canonical imports, Pick<T, ...>, or *Port DI interfaces.
+- **Fix:** Replace double-casts, `!`, `Reflect.*`/`any`, partial predicates, `as*` coercions, and `*Like` clones with full-field `is*`/`parse*` guards, `instanceof`, `HTMLElementTagNameMap`, explicit null fallbacks, `Pick<T, ...>`, or `*Port` DI.
 - **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-sound-type-guards`
 
 <!-- rule:RFC-001-SPA-SRC-TOPOLOGY -->
@@ -295,7 +229,7 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 <!-- rule:RFC-001-TOTAL-COUPLED-REGISTRIES -->
 ## RFC-001-TOTAL-COUPLED-REGISTRIES (MUST) — Enforce total coupled registries and closed-world domain closure across paired tables with zero silent fallback
 - **Why:** Uncoupled string keys across paired tables (routes vs viewRegistry, navItems vs routes), duplicated >=2-file discriminants/object shapes, bare string keys ('force-update': ...) in Record<ClosedEnum, T> maps, or loose Record<string, Reducer> + raw dispatch literals pass tsc when entries drift and mask miswired handlers.
-- **Fix:** Use cohesive fusion, a shared <TKey extends string> span with assertAllKeysCovered, or frozen L0 enum-objects + createEnumGuard/createEnumParser + closed-world Record<ClosedEnum, ...> using computed [ENUM.KEY] property keys instead of bare string keys (swept bottom-up L0->L1->L2 after an AST scan); keep standard DOM/HTML/CSS tokens, one-off UI prose, and test mocks inline.
+- **Fix:** Lift scattered literals and UI copy into frozen L0 enum-objects (`*_LABEL_KEY`, `*_DEFAULTS`), `ErrorCode` registries, and computed `Record<ClosedEnum, ...>` (`[ENUM.KEY]`) with `assertAllKeysCovered`; keep `STRUCTURAL_OR_SSOT` and `LANGUAGE_PRIMITIVE` exempt.
 - **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-total-coupled-registries`
 
 <!-- rule:RFC-001-TS-NO-ANY -->
@@ -310,23 +244,11 @@ description: Strict typing, modularity, explicit data contracts, and fail-fast h
 - **Fix:** Remove the `@ts-*` directive and fix the underlying type signature or narrow the value with a type guard.
 - **Examples:** `examples/rfc-001-arch-and-types.md#rfc-001-ts-no-suppression`
 
-<!-- rule:RFC-001-UI-CRAFT-POLISH -->
-## RFC-001-UI-CRAFT-POLISH (SHOULD) — Cinema-Grade UI Craft, Adaptive Navigation & Visual Polish (Advisory)
-- **Why:** Mechanically passing apps still read as prototypes when desktop sidebars stay permanently expanded, heroes are boxed in neon borders, or developer telemetry clutters the consumer home viewport.
-- **Fix:** Use adaptive top/rail/bottom navigation, full-bleed multi-stop hero scrims, neutral #0b0c10 surfaces with one accent color, monochrome SVG icons, and progressive disclosure.
-- **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-ui-craft-polish`
-
 <!-- rule:RFC-001-WORKFLOW-STAGE-DAG -->
 ## RFC-001-WORKFLOW-STAGE-DAG (MUST) — Require dependency-ordered fail-closed workflow stage DAGs across providers, stages, and automation
 - **Why:** Multi-step workflows relying on convention, UI ordering, or provider defaults let expensive or side-effecting stages run before prerequisite correctness gates pass and deploy/preview/publish/mutate after failures (evidence: parallel PR gate jobs, deploy workflows bypassing typecheck/lint/test, preview/deploy races, post-deploy continue-on-error).
 - **Fix:** Express stage dependencies with native needs/stages/requires/depends_on or fail-fast awaited orchestration; gate build/test/deploy/post-deploy/downstream edges in order; remove continue-on-error/if: always()/allow_failure advancement from correctness paths (keep only labeled cleanup/rollback/report branches that still fail the run); combine or chain preview/deploy workflows behind successful gates; preserve parallel independent checks and artifact reuse; scope fast paths and approvals explicitly.
 - **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-workflow-stage-dag`
-
-<!-- rule:RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE -->
-## RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE (MUST) — Forbid undeclared workspace package imports and package.json-less ghost package directories
-- **Why:** Undeclared workspace imports succeed only via monorepo hoisting and break isolated package installs, while package.json-less ghost directories pollute workspace globs and governance scans.
-- **Fix:** Declare every imported @scope/pkg in the package's package.json (dependencies/peerDependencies for src, devDependencies for tests) and remove stale package.json-less directories under packages/.
-- **Examples:** `examples/rfc-001-readability-and-gates.md#rfc-001-workspace-dep-and-dir-hygiene`
 
 <!-- rule:RFC-001-ZERO-DEP-SHARED-CONTRACTS -->
 ## RFC-001-ZERO-DEP-SHARED-CONTRACTS (MUST) — Isolate cross-boundary and multi-consumer schemas in zero-dependency, isomorphic-pure Wave-0 contract packages

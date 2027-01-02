@@ -129,10 +129,10 @@ describe('build-once-agentic context compose CLI & lossless contract', () => {
       assert.equal(data.outputPath.startsWith(outDir), true);
       assert.equal(fs.existsSync(data.outputPath), true);
       assert.equal(fs.existsSync(data.manifestPath), true);
-      assert.equal(data.manifest.counts.registryRules, 114); // 113 global base rules + 1 workspace rule
+      assert.equal(data.manifest.counts.registryRules, 91); // 90 global base rules + 1 workspace rule
       assert.equal(data.manifest.counts.rfcActiveRules, 1);
       assert.equal(data.manifest.counts.rfcAliases, 1);
-      assert.equal(data.manifest.counts.resolvedTotal, 116);
+      assert.equal(data.manifest.counts.resolvedTotal, 93);
       assert.equal(data.manifest.gateEvidence.selfCheckPassed, true);
       assert.equal(data.manifest.gateEvidence.privacyScanPassed, true);
 

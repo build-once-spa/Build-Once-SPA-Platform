@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "version": "v2.91",
+  "version": "v2.92",
   "rules": [
     {
       "id": "RFC-001-ATOMIC-TASK-EFFORT-CAP",
@@ -57,20 +57,6 @@
       "examplesRef": "examples/rfc-001-readability-and-gates.md#rfc-001-clean-npm-tarball"
     },
     {
-      "id": "RFC-001-CLOSED-LITERAL-BOUNDARY",
-      "scope": "global",
-      "tier": "MUST",
-      "title": "Classify scattered runtime literals across 5 ordered classes and 2 explicit boundary exemptions with 100.0% zero-silent-drop AST literal accounting",
-      "cues": [
-        "ALWAYS",
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-CLOSED-LITERAL-BOUNDARY",
-      "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-closed-literal-boundary"
-    },
-    {
       "id": "RFC-001-COVERAGE-SCOPE-COMPLETENESS",
       "scope": "global",
       "tier": "MUST",
@@ -124,32 +110,6 @@
       "module": "engineering-contracts",
       "anchor": "RFC-001-DOC-WORD-BUDGET",
       "examplesRef": "examples/rfc-001-readability-and-gates.md#rfc-001-doc-word-budget"
-    },
-    {
-      "id": "RFC-001-DOMAIN-TYPE-MODULES",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Place shared feature/domain contracts in leaf-only types.ts or types/ modules",
-      "cues": [
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-DOMAIN-TYPE-MODULES",
-      "examplesRef": "examples/rfc-001-readability-and-gates.md#rfc-001-domain-type-modules"
-    },
-    {
-      "id": "RFC-001-ECOSYSTEM-PROPAGATION-MATRIX",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "6-Class Ecosystem Propagation Matrix for Non-Trivial Changesets (Advisory)",
-      "cues": [
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-ECOSYSTEM-PROPAGATION-MATRIX",
-      "examplesRef": "examples/rfc-001-readability-and-gates.md#rfc-001-ecosystem-propagation-matrix"
     },
     {
       "id": "RFC-001-EXPLICIT-DATA-CONTRACTS",
@@ -275,20 +235,6 @@
       "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-modularity-ceiling"
     },
     {
-      "id": "RFC-001-NO-COVERAGE-AUTOUPDATE",
-      "scope": "global",
-      "tier": "MUST",
-      "title": "Forbid auto-mutating coverage thresholds (`autoUpdate: true`)",
-      "cues": [
-        "ALWAYS",
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-NO-COVERAGE-AUTOUPDATE",
-      "examplesRef": "examples/rfc-001-readability-and-gates.md#rfc-001-no-coverage-autoupdate"
-    },
-    {
       "id": "RFC-001-NO-CYCLES",
       "scope": "global",
       "tier": "MUST",
@@ -301,20 +247,6 @@
       "module": "engineering-contracts",
       "anchor": "RFC-001-NO-CYCLES",
       "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-no-cycles"
-    },
-    {
-      "id": "RFC-001-NO-DOUBLE-CAST",
-      "scope": "global",
-      "tier": "MUST",
-      "title": "Forbid unsafe double casts (`as unknown as T`) outside boundary bridges",
-      "cues": [
-        "ALWAYS",
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-NO-DOUBLE-CAST",
-      "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-no-double-cast"
     },
     {
       "id": "RFC-001-NO-EMPTY-CATCH",
@@ -331,34 +263,6 @@
       "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-no-empty-catch"
     },
     {
-      "id": "RFC-001-NO-INTERNAL-BARRELS",
-      "scope": "global",
-      "tier": "MUST",
-      "title": "Ban internal-only index.ts barrel files not declared in package.json exports",
-      "cues": [
-        "ALWAYS",
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-NO-INTERNAL-BARRELS",
-      "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-no-internal-barrels"
-    },
-    {
-      "id": "RFC-001-NO-NON-NULL",
-      "scope": "global",
-      "tier": "MUST",
-      "title": "Forbid non-null assertion operator (!) outside tests",
-      "cues": [
-        "ALWAYS",
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-NO-NON-NULL",
-      "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-no-non-null"
-    },
-    {
       "id": "RFC-001-NO-ORPHAN-DEFERRED-MODULE",
       "scope": "global",
       "tier": "MUST",
@@ -373,20 +277,6 @@
       "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-no-orphan-deferred-module"
     },
     {
-      "id": "RFC-001-NO-REFLECT-ANY-ESCAPE",
-      "scope": "global",
-      "tier": "MUST",
-      "title": "Forbid Reflect.get/set/construct and object-typed widening wrappers used to bypass DOM/WebIDL type checks",
-      "cues": [
-        "ALWAYS",
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-NO-REFLECT-ANY-ESCAPE",
-      "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-no-reflect-any-escape"
-    },
-    {
       "id": "RFC-001-NO-SIBLING-REPO-PATHS",
       "scope": "global",
       "tier": "MUST",
@@ -399,20 +289,6 @@
       "module": "engineering-contracts",
       "anchor": "RFC-001-NO-SIBLING-REPO-PATHS",
       "examplesRef": "examples/rfc-001-readability-and-gates.md#rfc-001-no-sibling-repo-paths"
-    },
-    {
-      "id": "RFC-001-NO-SIBLING-SHIMS",
-      "scope": "global",
-      "tier": "MUST",
-      "title": "Forbid duplicate sibling shims (foo.ts alongside foo/)",
-      "cues": [
-        "ALWAYS",
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-NO-SIBLING-SHIMS",
-      "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-no-sibling-shims"
     },
     {
       "id": "RFC-001-NO-SYNONYM-ALIASES",
@@ -442,33 +318,6 @@
       "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-no-test-or-mock-in-prod-bundle"
     },
     {
-      "id": "RFC-001-ONE-CLASS-PER-FILE",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Export at most one class per source module",
-      "cues": [
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-ONE-CLASS-PER-FILE",
-      "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-one-class-per-file"
-    },
-    {
-      "id": "RFC-001-PAIRED-GLOBAL-LISTENERS",
-      "scope": "global",
-      "tier": "MUST",
-      "title": "Require every non-test window/document addEventListener to have paired cleanup or disposer",
-      "cues": [
-        "ALWAYS",
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-PAIRED-GLOBAL-LISTENERS",
-      "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-paired-global-listeners"
-    },
-    {
       "id": "RFC-001-POST-DEPLOY-REGRESSION",
       "scope": "global",
       "tier": "MUST",
@@ -485,9 +334,10 @@
     {
       "id": "RFC-001-PR-DIFF-BUDGET",
       "scope": "global",
-      "tier": "SHOULD",
-      "title": "Keep authored Pull Requests <= 400 changed lines soft (<= 1,000 hard)",
+      "tier": "MUST",
+      "title": "Keep authored Pull Requests <= 400 changed lines soft (<= 1,000 hard) and enforce lossless anti-golf decomposition",
       "cues": [
+        "ALWAYS",
         "PRE-EDIT",
         "PRE-VERIFY"
       ],
@@ -703,19 +553,6 @@
       "examplesRef": "examples/rfc-001-arch-and-types.md#rfc-001-ts-no-suppression"
     },
     {
-      "id": "RFC-001-UI-CRAFT-POLISH",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Cinema-Grade UI Craft, Adaptive Navigation & Visual Polish (Advisory)",
-      "cues": [
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-UI-CRAFT-POLISH",
-      "examplesRef": "examples/rfc-001-readability-and-gates.md#rfc-001-ui-craft-polish"
-    },
-    {
       "id": "RFC-001-WORKFLOW-STAGE-DAG",
       "scope": "global",
       "tier": "MUST",
@@ -728,20 +565,6 @@
       "module": "engineering-contracts",
       "anchor": "RFC-001-WORKFLOW-STAGE-DAG",
       "examplesRef": "examples/rfc-001-readability-and-gates.md#rfc-001-workflow-stage-dag"
-    },
-    {
-      "id": "RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE",
-      "scope": "global",
-      "tier": "MUST",
-      "title": "Forbid undeclared workspace package imports and package.json-less ghost package directories",
-      "cues": [
-        "ALWAYS",
-        "PRE-EDIT",
-        "PRE-VERIFY"
-      ],
-      "module": "engineering-contracts",
-      "anchor": "RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE",
-      "examplesRef": "examples/rfc-001-readability-and-gates.md#rfc-001-workspace-dep-and-dir-hygiene"
     },
     {
       "id": "RFC-001-ZERO-DEP-SHARED-CONTRACTS",
@@ -797,20 +620,6 @@
       "module": "verification-delivery",
       "anchor": "RFC-002-CONTAINER-WORKLOAD-PORT",
       "examplesRef": "examples/rfc-002.md#rfc-002-container-workload-port"
-    },
-    {
-      "id": "RFC-002-NO-FILE-LINK-DEPS",
-      "scope": "global",
-      "tier": "MUST",
-      "title": "Avoid cross-repo `file:../` dependency links in package.json",
-      "cues": [
-        "ALWAYS",
-        "PRE-PR",
-        "PRE-VERIFY"
-      ],
-      "module": "verification-delivery",
-      "anchor": "RFC-002-NO-FILE-LINK-DEPS",
-      "examplesRef": "examples/rfc-002.md#rfc-002-no-file-link-deps"
     },
     {
       "id": "RFC-003-CONSTRAINED-DEVICE-RESILIENCE",
@@ -964,19 +773,6 @@
       "examplesRef": "examples/rfc-004.md#rfc-004-composition-root-defaults"
     },
     {
-      "id": "RFC-004-CONSUMER-REFERENCE-HYGIENE",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Prefer durable consumer references and avoid temporary feature-branch or placeholder wiring",
-      "cues": [
-        "PRE-EDIT",
-        "PRE-PR"
-      ],
-      "module": "collaboration-worklog",
-      "anchor": "RFC-004-CONSUMER-REFERENCE-HYGIENE",
-      "examplesRef": "examples/rfc-004.md#rfc-004-consumer-reference-hygiene"
-    },
-    {
       "id": "RFC-004-EXPLICIT-INSTRUCTIONS-AND-MERGE-QUEUES",
       "scope": "global",
       "tier": "SHOULD",
@@ -1016,19 +812,6 @@
       "module": "collaboration-worklog",
       "anchor": "RFC-004-EXTERNAL-CLAIM-VALIDATION",
       "examplesRef": "examples/rfc-004.md#rfc-004-external-claim-validation"
-    },
-    {
-      "id": "RFC-004-FREQUENT-BASE-REBASE",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Rebase feature branches frequently onto origin/main to fail fast on conflicts and prevent stale superseded literals",
-      "cues": [
-        "PRE-EDIT",
-        "PRE-PR"
-      ],
-      "module": "collaboration-worklog",
-      "anchor": "RFC-004-FREQUENT-BASE-REBASE",
-      "examplesRef": "examples/rfc-004.md#rfc-004-frequent-base-rebase"
     },
     {
       "id": "RFC-004-GOODHART-INVARIANT-AUDIT",
@@ -1281,19 +1064,6 @@
       "examplesRef": "examples/rfc-005.md#rfc-005-display-matrix"
     },
     {
-      "id": "RFC-005-GUIDED-ACCESSIBILITY",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Universal Cognitive Accessibility & Interactive Guided-Discovery Standard (Middle-Schooler UI Floor + High-Schooler Docs Floor)",
-      "cues": [
-        "DOCS",
-        "PRE-VERIFY"
-      ],
-      "module": "docs-tooling",
-      "anchor": "RFC-005-GUIDED-ACCESSIBILITY",
-      "examplesRef": "examples/rfc-005.md#rfc-005-guided-accessibility"
-    },
-    {
       "id": "RFC-005-LIVING-VISUAL-DOCS",
       "scope": "global",
       "tier": "SHOULD",
@@ -1305,19 +1075,6 @@
       "module": "docs-tooling",
       "anchor": "RFC-005-LIVING-VISUAL-DOCS",
       "examplesRef": "examples/rfc-005.md#rfc-005-living-visual-docs"
-    },
-    {
-      "id": "RFC-005-NO-INLINE-STYLES",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Forbid inline style attributes inside UI templates",
-      "cues": [
-        "DOCS",
-        "PRE-VERIFY"
-      ],
-      "module": "docs-tooling",
-      "anchor": "RFC-005-NO-INLINE-STYLES",
-      "examplesRef": "examples/rfc-005.md#rfc-005-no-inline-styles"
     },
     {
       "id": "RFC-005-PLAYER-CONTROLS-INTEGRATED",
@@ -1373,19 +1130,6 @@
       "examplesRef": "examples/rfc-005.md#rfc-005-subtitle-diagnostics"
     },
     {
-      "id": "RFC-005-THEME-TOKENS",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Enforce theme tokens instead of raw #hex color literals outside theme files",
-      "cues": [
-        "DOCS",
-        "PRE-VERIFY"
-      ],
-      "module": "docs-tooling",
-      "anchor": "RFC-005-THEME-TOKENS",
-      "examplesRef": "examples/rfc-005.md#rfc-005-theme-tokens"
-    },
-    {
       "id": "RFC-005-TRANSITIVE-SURFACE-IMPACT-AND-VISUAL-PROOF",
       "scope": "global",
       "tier": "MUST",
@@ -1400,19 +1144,6 @@
       "examplesRef": "examples/rfc-005.md#rfc-005-transitive-surface-impact-and-visual-proof"
     },
     {
-      "id": "RFC-005-TYPED-UI-COPY-CATALOGS",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Organize UI copy into frozen *_LABEL_KEY enum objects (/*#__PURE__*/ Object.freeze({ ... } as const)), computed Readonly<Record<Key, string>> catalogs, and t?.(key) ?? DEFAULT_LABELS[key] lookups",
-      "cues": [
-        "DOCS",
-        "PRE-VERIFY"
-      ],
-      "module": "docs-tooling",
-      "anchor": "RFC-005-TYPED-UI-COPY-CATALOGS",
-      "examplesRef": "examples/rfc-005.md#rfc-005-typed-ui-copy-catalogs"
-    },
-    {
       "id": "RFC-006-COLLAB-CLAIMS",
       "scope": "global",
       "tier": "SHOULD",
@@ -1424,32 +1155,6 @@
       "module": "collaboration-worklog",
       "anchor": "RFC-006-COLLAB-CLAIMS",
       "examplesRef": "examples/rfc-006.md#rfc-006-collab-claims"
-    },
-    {
-      "id": "RFC-006-CONTEXT-BUDGET",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Keep the always-loaded AI context core within the 16,384-byte budget (Advisory)",
-      "cues": [
-        "ALWAYS",
-        "PRE-EDIT"
-      ],
-      "module": "collaboration-worklog",
-      "anchor": "RFC-006-CONTEXT-BUDGET",
-      "examplesRef": "examples/rfc-006.md#rfc-006-context-budget"
-    },
-    {
-      "id": "RFC-006-COST-LEDGER",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Record a milestone AI cost ledger across the 11 cost dimensions (Advisory)",
-      "cues": [
-        "ALWAYS",
-        "PRE-EDIT"
-      ],
-      "module": "collaboration-worklog",
-      "anchor": "RFC-006-COST-LEDGER",
-      "examplesRef": "examples/rfc-006.md#rfc-006-cost-ledger"
     },
     {
       "id": "RFC-006-HANDOFF-LEDGER",
@@ -1501,18 +1206,6 @@
       "module": "verification-delivery",
       "anchor": "RFC-007-AUTOMATED-ROLLBACK-AND-REVERT",
       "examplesRef": "examples/rfc-007.md#rfc-007-automated-rollback-and-revert"
-    },
-    {
-      "id": "RFC-007-FOCUSED-CONTEXT-PROFILES",
-      "scope": "global",
-      "tier": "SHOULD",
-      "title": "Scope agentic context loading to minimal per-task-class module profiles",
-      "cues": [
-        "PRE-VERIFY"
-      ],
-      "module": "verification-delivery",
-      "anchor": "RFC-007-FOCUSED-CONTEXT-PROFILES",
-      "examplesRef": "examples/rfc-007.md#rfc-007-focused-context-profiles"
     },
     {
       "id": "RFC-007-LEAST-PRIVILEGE-TOOL-FLOOR",

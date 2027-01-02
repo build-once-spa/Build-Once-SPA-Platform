@@ -66,8 +66,8 @@ const STRICT_MANIFEST = JSON.stringify({
 });
 
 describe('rfc-score mechanical coverage and strict/structural rule wiring', () => {
-  it('merges rfcScore.allFiles and tracks default ref v2.91', () => {
-    assert.equal(DEFAULT_GOVERNANCE_CONFIG.rfcScore.rfcRef, 'v2.91');
+  it('merges rfcScore.allFiles and tracks default ref v2.92', () => {
+    assert.equal(DEFAULT_GOVERNANCE_CONFIG.rfcScore.rfcRef, 'v2.92');
     assert.equal(DEFAULT_GOVERNANCE_CONFIG.rfcScore.allFiles, false);
 
     const merged = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, { rfcScore: { allFiles: true } });
