@@ -1,5 +1,16 @@
 # @build-once-spa/agentic
 
+## 0.32.0
+
+### Minor Changes
+
+- 72dd4cb: Export `abStudyContract`, `abWorktreeRunner`, and `abTrialStats` via `./benchmark/*` subpaths and root `index.ts`.
+
+### Patch Changes
+
+- Updated dependencies [dfa188e]
+  - @build-once-spa/governance@0.55.0
+
 ## 0.31.2
 
 ### Patch Changes

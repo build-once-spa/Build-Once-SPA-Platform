@@ -1,5 +1,12 @@
 # @build-once-spa/deploy-cli
 
+## 0.7.17
+
+### Patch Changes
+
+- Updated dependencies [dfa188e]
+  - @build-once-spa/governance@0.55.0
+
 ## 0.7.16
 
 ### Patch Changes
