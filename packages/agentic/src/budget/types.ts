@@ -1,3 +1,5 @@
+import type { CircuitBreakerDecision } from './budgetEnums.ts';
+
 /** Soft-warning and hard-stop threshold pair for one efficiency dimension. */
 export interface EfficiencyThresholdPair {
   readonly softWarn: number;
@@ -91,7 +93,7 @@ export interface EfficiencyBreach {
 }
 
 /** Gate decision returned by `evaluateCircuitBreaker`. */
-export type CircuitBreakerDecision = 'allow' | 'warn' | 'block';
+export type { CircuitBreakerDecision };
 
 /** Machine-readable status code returned by `evaluateCircuitBreaker`. */
 export type CircuitBreakerCode = 'OK' | 'EFFICIENCY_SOFT_WARN' | 'EFFICIENCY_THRESHOLD_EXCEEDED';

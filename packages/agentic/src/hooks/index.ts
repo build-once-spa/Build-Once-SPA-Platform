@@ -46,6 +46,7 @@ export type {
   ToolCallEventKind,
   VerifiedTreeState,
 } from './preToolUse/types.ts';
+export { HOOK_FINDING_SEVERITY, isHookFindingSeverity } from './hookEnums.ts';
 export type {
   AgenticHookKind,
   AgenticHookReport,

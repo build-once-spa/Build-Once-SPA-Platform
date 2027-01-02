@@ -1,22 +1,11 @@
-import type { AgentTargetSpec, CostClass } from '#agentic/router/types';
+import { isCostClass } from '#agentic/router/routerTierEnums';
+import type { AgentTargetSpec } from '#agentic/router/types';
 import {
   parseDataClassification,
   parseFreedomTier,
   parseRoleTier,
   toObjEntries,
 } from './routeInputParsers.ts';
-
-const parseCostClass = (val: unknown): CostClass | undefined => {
-  switch (val) {
-    case 'C0_LOCAL_FREE':
-    case 'C1_HOSTED_FREE':
-    case 'C2_SUBSCRIPTION_INCLUDED':
-    case 'C3_PAYG_METERED':
-      return val;
-    default:
-      return undefined;
-  }
-};
 
 export const parseStringList = (val: unknown): string[] | undefined => {
   if (!Array.isArray(val)) return undefined;
@@ -29,7 +18,8 @@ export const parseTargetSpec = (raw: unknown): AgentTargetSpec | null => {
 
   const id = m.get('id');
   const label = m.get('label');
-  const costClass = parseCostClass(m.get('costClass'));
+  const rawCostClass = m.get('costClass');
+  const costClass = isCostClass(rawCostClass) ? rawCostClass : undefined;
   const freedomTier = typeof m.get('freedomTier') === 'string' ? parseFreedomTier(String(m.get('freedomTier'))) : null;
 
   const freedomScore = m.get('freedomScore');

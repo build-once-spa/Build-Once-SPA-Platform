@@ -1,7 +1,9 @@
+import type { SemanticReviewSeverity } from './severityEnums.ts';
+
 /** Schema version literal for deterministic + semantic review pass artifacts. */
 export type SemanticReviewSchemaVersion = '1.0.0';
 /** Allowed severity levels for semantic review findings. */
-export type SemanticReviewSeverity = 'info' | 'low' | 'medium' | 'high' | 'critical';
+export type { SemanticReviewSeverity };
 /** Stable machine-readable error codes emitted by the semantic review pass. */
 export type SemanticReviewErrorCode =
   | 'UNCONFIGURED_REVIEWER'

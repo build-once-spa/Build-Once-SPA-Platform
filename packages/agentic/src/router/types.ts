@@ -1,24 +1,8 @@
 import type { LlmEndpointConfig } from '../llm/types.ts';
+import type { AgentRoleTier, DataClassification } from './routerEnums.ts';
+import type { CostClass, FreedomTier } from './routerTierEnums.ts';
 
-/** Model-agnostic agent execution role tier (`model-guide.md`). */
-export type AgentRoleTier = 'planner' | 'executor' | 'mechanical';
-
-/** Data classification enforced by the `RFC-004 §3.2` privacy egress guard. */
-export type DataClassification = 'public-oss' | 'private-repo' | 'restricted-local';
-
-/** Four-tier cost taxonomy ordered from `$0` sovereign local to metered burst. */
-export type CostClass =
-  | 'C0_LOCAL_FREE'
-  | 'C1_HOSTED_FREE'
-  | 'C2_SUBSCRIPTION_INCLUDED'
-  | 'C3_PAYG_METERED';
-
-/** Four-tier operational freedom & regional availability taxonomy (`F0`–`F3`). */
-export type FreedomTier =
-  | 'F0_HEAVILY_GATED'
-  | 'F1_MANAGED_COMMERCIAL'
-  | 'F2_OPEN_ROUTED_API'
-  | 'F3_SOVEREIGN_LOCAL';
+export type { AgentRoleTier, CostClass, DataClassification, FreedomTier };
 
 /** Freedom floor accepted as a normalized `[0, 1]` score or named `FreedomTier`. */
 export type FreedomInput = number | FreedomTier;

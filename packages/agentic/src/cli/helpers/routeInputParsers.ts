@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isAgentRoleTier, isDataClassification } from '#agentic/router/routerEnums';
+import { isFreedomTier } from '#agentic/router/routerTierEnums';
 import type {
   AgentRoleTier,
   DataClassification,
@@ -10,27 +12,14 @@ import type {
   ResolvedAgentRoute,
 } from '#agentic/router/types';
 
-export const parseRoleTier = (raw: string | undefined): AgentRoleTier | null => {
-  if (raw === 'planner' || raw === 'executor' || raw === 'mechanical') return raw;
-  return null;
-};
+export const parseRoleTier = (raw: string | undefined): AgentRoleTier | null =>
+  isAgentRoleTier(raw) ? raw : null;
 
-export const parseDataClassification = (raw: string | undefined): DataClassification | null => {
-  if (raw === 'public-oss' || raw === 'private-repo' || raw === 'restricted-local') return raw;
-  return null;
-};
+export const parseDataClassification = (raw: string | undefined): DataClassification | null =>
+  isDataClassification(raw) ? raw : null;
 
-export const parseFreedomTier = (raw: string): FreedomTier | null => {
-  switch (raw) {
-    case 'F0_HEAVILY_GATED':
-    case 'F1_MANAGED_COMMERCIAL':
-    case 'F2_OPEN_ROUTED_API':
-    case 'F3_SOVEREIGN_LOCAL':
-      return raw;
-    default:
-      return null;
-  }
-};
+export const parseFreedomTier = (raw: string): FreedomTier | null =>
+  isFreedomTier(raw) ? raw : null;
 
 export const parseFreedomFlag = (raw: string | undefined): FreedomInput | undefined | 'invalid' => {
   if (!raw) return undefined;

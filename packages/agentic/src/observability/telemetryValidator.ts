@@ -1,17 +1,18 @@
 import crypto from 'node:crypto';
 import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/constants.ts';
-import { TELEMETRY_VALIDATION_ERROR_REGISTRY } from './telemetryErrorRegistry.ts';
+import {
+  TELEMETRY_VALIDATION_ERROR_REGISTRY,
+  isTelemetryGateStatus,
+  isTelemetryTokenEvidence,
+} from './telemetryErrorRegistry.ts';
 import type {
   SessionTelemetryInput,
   SessionTelemetryRecord,
   TelemetryCostClass,
   TelemetryGateStatus,
-  TelemetryTokenEvidence,
 } from './types.ts';
 
 const MAX_IDENTIFIER_LEN = 120;
-const VALID_GATE_STATUSES: readonly TelemetryGateStatus[] = ['pass', 'fail', 'skip'];
-const VALID_TOKEN_EVIDENCE: readonly TelemetryTokenEvidence[] = ['measured', 'estimated'];
 const SECRET_OR_PII_RE =
   /(?:gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{16,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{20,}|Bearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/;
 
@@ -80,7 +81,7 @@ const normalizeGateOutcomes = (
   const out: Record<string, TelemetryGateStatus> = {};
   for (const [key, status] of Object.entries(raw)) {
     const safeKey = assertSafeTelemetryString(`gateOutcomes.${key}`, key);
-    if (!VALID_GATE_STATUSES.includes(status)) {
+    if (!isTelemetryGateStatus(status)) {
       throw new TelemetryValidationError('INVALID_TELEMETRY_FIELD', `Invalid gate status "${String(status)}" for "${safeKey}".`);
     }
 
@@ -118,7 +119,7 @@ export const buildSessionTelemetryRecord = (
 
   const hasTokens = input.estimatedInputTokens !== undefined || input.estimatedOutputTokens !== undefined;
   const tokenEvidence = input.tokenEvidence ?? (hasTokens ? 'estimated' : undefined);
-  if (tokenEvidence !== undefined && !VALID_TOKEN_EVIDENCE.includes(tokenEvidence)) {
+  if (tokenEvidence !== undefined && !isTelemetryTokenEvidence(tokenEvidence)) {
     throw new TelemetryValidationError('INVALID_TELEMETRY_FIELD', `Invalid tokenEvidence "${String(tokenEvidence)}".`);
   }
 

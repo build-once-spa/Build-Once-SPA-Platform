@@ -1,9 +1,11 @@
 import type { AgenticTaskClass } from '#agentic/profiles/types';
 import type { AgentRoleTier } from '#agentic/router/types';
+import type { SubagentHarnessId } from '../subagentEnums.ts';
+
 import type { ToolFloorProfile } from '#agentic/toolFloor/types';
 
 /** Canonical 5-harness identifiers supported for subagent adapter generation. */
-export type SubagentHarnessId = 'agy' | 'opencode' | 'claude' | 'codex' | 'copilot';
+export type { SubagentHarnessId };
 
 /** Declarative auto-delegation trigger hint for a subagent. */
 export interface SubagentTrigger {

@@ -5,6 +5,7 @@ import type {
   EfficiencyCounters,
 } from '../budget/types.ts';
 import type { HandoffCheckInput } from '../handoff/types/ledger.ts';
+import type { HookFindingSeverity } from './hookEnums.ts';
 
 /** Supported hook lifecycle stages for `runAgenticHook` (`#394`, `#650`). */
 export type AgenticHookKind = 'pre-commit' | 'pre-push' | 'pre-tool' | 'pr-check' | 'stop';
@@ -13,7 +14,7 @@ export type AgenticHookKind = 'pre-commit' | 'pre-push' | 'pre-tool' | 'pr-check
 export type HookDimensionId = 'circuit-breaker' | 'privacy-scan' | 'staged-lint' | 'attribution' | 'handoff-ledger';
 
 /** Severity level attached to an individual hook finding. */
-export type HookFindingSeverity = 'info' | 'warn' | 'error';
+export type { HookFindingSeverity };
 
 /** Single structured finding emitted by a hook dimension check. */
 export interface HookFinding {

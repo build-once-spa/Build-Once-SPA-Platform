@@ -1,3 +1,5 @@
+import type { SkillExposeScope, SkillSourceKind } from './skillEnums.ts';
+
 /** Metadata describing one universal bundled skill inside `@build-once-spa/agentic`. */
 export interface BundledSkillEntry {
   readonly name: string;
@@ -39,7 +41,7 @@ export interface SkillFrontmatter { readonly name: string; readonly description:
 export interface SkillFrontmatterParseResult { readonly ok: boolean; readonly frontmatter?: SkillFrontmatter; readonly compatibility: SkillCompatibilitySpec; readonly body: string; readonly errors: readonly string[]; }
 /** Runtime context used to evaluate `SkillCompatibilitySpec` constraints. */
 export interface SkillCompatibilityContext { readonly nodeVersion?: string; readonly platform?: string; readonly harnessId?: string; readonly offline?: boolean; readonly hasBin?: (bin: string) => boolean; readonly hasPackage?: (pkg: string) => boolean; }
-export type SkillSourceKind = 'from' | 'workspace' | 'node_modules' | 'store';
+export type { SkillSourceKind };
 /** Discovered skill descriptor produced by a `SkillProvider`. */
 export interface DiscoveredSkill { readonly name: string; readonly description: string; readonly dir: string; readonly entryPath: string; readonly sourceKind: SkillSourceKind; readonly packageName?: string; readonly frontmatter: SkillFrontmatter; readonly compatibility: SkillCompatibilitySpec; }
 /** Lazy skill discovery provider (zero side effects until `discover()` runs). */
@@ -57,7 +59,7 @@ export type SkillCommandRunner = (cmd: string, args: readonly string[], cwd: str
 export interface SkillBootstrapOptions { readonly storeDir?: string; readonly homeDir?: string; readonly env?: NodeJS.ProcessEnv; readonly registry?: string; readonly packages?: readonly string[]; readonly dryRun?: boolean; readonly runCommand?: SkillCommandRunner; }
 /** Report emitted by `bootstrapSkillStore`. */
 export interface SkillBootstrapResult { readonly ok: boolean; readonly dryRun: boolean; readonly storeDir: string; readonly packages: readonly string[]; readonly command: readonly string[]; readonly stderr?: string; }
-export type SkillExposeScope = 'user' | 'project';
+export type { SkillExposeScope };
 export type SkillExposeMode = 'copy' | 'symlink';
 /** Options for exposing discovered skills to harness target directories. */
 export interface SkillExposeOptions extends SkillRegistryOptions { readonly harnesses?: readonly string[] | 'all'; readonly targetDir?: string; readonly projectDir?: string; readonly scope?: SkillExposeScope; readonly mode?: SkillExposeMode; readonly skills?: readonly string[]; readonly prune?: boolean; readonly dryRun?: boolean; readonly check?: boolean; readonly includeSharedAgentsDir?: boolean; readonly compatibilityContext?: SkillCompatibilityContext; }

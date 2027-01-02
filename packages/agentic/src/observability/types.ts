@@ -1,17 +1,16 @@
 import type { AgenticTaskClass } from '../profiles/types.ts';
 import type { CostClass } from '../router/types.ts';
+import type {
+  TelemetryCostClass,
+  TelemetryGateStatus,
+  TelemetryTokenEvidence,
+} from './telemetryErrorRegistry.ts';
 
-/** Canonical short cost-class identifier stored in RFC-007 §4 session telemetry records. */
-export type TelemetryCostClass = 'C0' | 'C1' | 'C2' | 'C3';
+/** Canonical short cost-class, gate status, and token evidence types (`RFC-007 §4`). */
+export type { TelemetryCostClass, TelemetryGateStatus, TelemetryTokenEvidence };
 
 /** Accepted cost-class inputs (short `C0`–`C3` or full router `CostClass`). */
 export type TelemetryCostClassInput = TelemetryCostClass | CostClass;
-
-/** Deterministic outcome recorded for each verification gate in a session ledger entry. */
-export type TelemetryGateStatus = 'pass' | 'fail' | 'skip';
-
-/** Explicit provenance tag distinguishing measured from estimated token counts (`RFC-007 §4`). */
-export type TelemetryTokenEvidence = 'measured' | 'estimated';
 
 /** Structured input accepted by `buildSessionTelemetryRecord` and `appendSessionTelemetry`. */
 export interface SessionTelemetryInput {

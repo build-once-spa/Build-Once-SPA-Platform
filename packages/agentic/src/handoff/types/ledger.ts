@@ -1,3 +1,5 @@
+import type { HandoffCheckSeverity } from '../toolSpecs.ts';
+
 /** Parsed `git worktree list --porcelain` entry for one repository worktree. */
 export interface WorktreeEntry {
   readonly repoDir: string;
@@ -29,7 +31,7 @@ type HandoffCheckFindingCode =
   | 'HANDOFF_STALE_LAG';
 
 /** Severity level for a handoff ledger check finding. */
-type HandoffCheckSeverity = 'error' | 'warn';
+export type { HandoffCheckSeverity };
 
 /** Single structured finding produced by `checkHandoffLedger`. */
 export interface HandoffCheckFinding {
