@@ -69,10 +69,10 @@ export const lintSingleFile = (
 
   if (!isTest) {
     violations.push(...checkSemanticReadability(ts, sf, text, rel, rules.readability));
-    const antiGolfMode = rules.readability.antiGolf?.mode ?? 'warn';
-    if (antiGolfMode !== 'off') {
+    const antiGolfMode = rules.readability.antiGolf?.mode ?? INVARIANT_RATCHET_MODE.WARN;
+    if (antiGolfMode !== INVARIANT_RATCHET_MODE.OFF) {
       const antiGolfHits = checkAntiGolf(ts, sf, text, rel, rules.readability.antiGolf);
-      if (antiGolfMode === 'error') violations.push(...antiGolfHits);
+      if (antiGolfMode === INVARIANT_RATCHET_MODE.ERROR) violations.push(...antiGolfHits);
       else warnings.push(...antiGolfHits);
     }
     violations.push(...checkSingleLifecycleOwner(ts, sf, rel, isTest));

@@ -1,5 +1,5 @@
 import { GOVERNANCE_DEFAULTS } from '../governanceDefaults.ts';
-import { HTTP_DEFAULTS } from '../httpDefaults.ts';
+import { HTTP_DEFAULTS, USER_AGENT } from '../httpDefaults.ts';
 import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 
@@ -70,7 +70,7 @@ export const resolveClosingPullRequestsForIssue = async (
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'Content-Type': 'application/json',
-    'User-Agent': 'build-once-spa-governance',
+    'User-Agent': USER_AGENT,
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 

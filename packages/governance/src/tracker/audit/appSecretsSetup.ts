@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { GOV_ENV_VAR } from '#config/defaults/envDefaults.ts';
 import { createGitHubAppJwt } from '../adapters/githubAppAuth.ts';
 import { findLatestPemFile, getDefaultKeyVaultDir, relocateKeyToVault } from './appSecretsPem.ts';
 
@@ -102,8 +103,8 @@ export const setupGitHubAppSecrets = (
   const pemContent = fs.readFileSync(resolvedPemPath, 'utf8');
   createGitHubAppJwt(appId, pemContent);
 
-  const appIdSecret = options.appIdSecretName?.trim() || 'GOV_APP_ID';
-  const keySecret = options.privateKeySecretName?.trim() || 'GOV_APP_PRIVATE_KEY';
+  const appIdSecret = options.appIdSecretName?.trim() || GOV_ENV_VAR.APP_ID;
+  const keySecret = options.privateKeySecretName?.trim() || GOV_ENV_VAR.APP_PRIVATE_KEY;
   const visibility = options.visibility ?? 'all';
   const targets: SecretTarget[] = [];
 

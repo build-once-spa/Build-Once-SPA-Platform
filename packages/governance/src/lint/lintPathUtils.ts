@@ -1,6 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** Canonical TypeScript source file extension. */
+export const TS_SOURCE_EXT = '.ts' as const;
+
+/** Canonical barrel entrypoint filename. */
+export const BARREL_INDEX_FILE = 'index.ts' as const;
+
 /** Recursively collects non-declaration `.ts` files under `dir` while skipping `skipDirs`. */
 export const collectTsFiles = (dir: string, skipDirs: ReadonlySet<string>, out: string[] = []): string[] => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -8,7 +14,7 @@ export const collectTsFiles = (dir: string, skipDirs: ReadonlySet<string>, out: 
 
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) collectTsFiles(full, skipDirs, out);
-    else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts')) out.push(full);
+    else if (entry.name.endsWith(TS_SOURCE_EXT) && !entry.name.endsWith('.d.ts')) out.push(full);
   }
 
   return out;

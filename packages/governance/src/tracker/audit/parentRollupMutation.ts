@@ -1,7 +1,7 @@
 import { syncIssueProjectV2Status } from '../board/deliveryProjectSync.ts';
 import { DELIVERY_LABEL_SPECS, DELIVERY_STATES } from '../delivery/deliveryConstants.ts';
 import { resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
-import { HTTP_DEFAULTS } from '../httpDefaults.ts';
+import { HTTP_DEFAULTS, USER_AGENT } from '../httpDefaults.ts';
 import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { DeliveryState } from '../types/delivery.ts';
 import type { GitHubTokenProvider, SubIssueNode, TrackerFetchLike } from '../types/tracker.ts';
@@ -60,7 +60,7 @@ const ghReq = async (
 ): Promise<number> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'build-once-spa-governance',
+    'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
   };

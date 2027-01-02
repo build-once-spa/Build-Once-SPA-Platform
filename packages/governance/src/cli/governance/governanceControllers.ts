@@ -9,7 +9,7 @@ import { checkRepoScaffolds, planRepoScaffolds } from '#scaffolds/repoSync.ts';
 import { formatCompactCoverage, formatCompactLint, formatCompactQuality } from '../core/compactFormatter.ts';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
 import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
-import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import { CLI_ERROR_TYPE, createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
 const resolveLintMode = <M extends string>(
@@ -94,7 +94,7 @@ export const handleCoverageGate = async (event: GovernanceCliEvent): Promise<Gov
 
   const testFiles = getCsvFlag(event.flags, GOV_CLI_FLAG.TESTS) ?? [...cfg.tests];
   if (testFiles.length === 0) {
-    return createGovFailure('Missing Required Flag', 'Missing required flag "--tests" or "--coverage" (or configure coverage.tests in build-once-spa.config.ts).', HTTP_STATUS.BAD_REQUEST);
+    return createGovFailure(CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG, 'Missing required flag "--tests" or "--coverage" (or configure coverage.tests in build-once-spa.config.ts).', HTTP_STATUS.BAD_REQUEST);
   }
 
   const structureCfg = loaded.config.lint.structure;

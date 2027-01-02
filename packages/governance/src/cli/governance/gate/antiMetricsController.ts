@@ -1,3 +1,4 @@
+import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,7 +68,7 @@ export const handleAntiMetricsGuardrails = async (
     if (jsonOut) writeArtifact(event.cwd, jsonOut, `${JSON.stringify(report, null, 2)}\n`);
     if (mdOut) writeArtifact(event.cwd, mdOut, `${md}\n`);
 
-    const rawText = getOptionalFlag(event.flags, 'format') === 'json' ? undefined : md;
+    const rawText = getOptionalFlag(event.flags, 'format') === CLI_OUTPUT_FORMAT.JSON ? undefined : md;
     return report.ok
       ? createGovSuccess('Anti-metrics guardrails passed', report, HTTP_STATUS.OK, rawText)
       : createGovFailure(

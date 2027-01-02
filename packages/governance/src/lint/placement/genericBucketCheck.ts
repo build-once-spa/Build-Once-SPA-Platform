@@ -1,3 +1,4 @@
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ResolvedLintPlacementConfig } from '#config/types/lintPolicy.ts';
@@ -48,7 +49,7 @@ const scanBucketDirs = (dir: string, resolvedRoot: string, bucketSet: ReadonlySe
 
 /** Flags un-owned generic bucket directories (`utils/`, `helpers/`, `common/`, `misc/`, `shared/`, `skills/`). */
 export const checkGenericBuckets = (rootDir: string, policy: ResolvedLintPlacementConfig, packages?: readonly PlacementPackageContext[]): PlacementCheckResult => {
-  if (policy.mode === 'off' || !policy.genericBuckets) return { warnings: [], violations: [] };
+  if (policy.mode === INVARIANT_RATCHET_MODE.OFF || !policy.genericBuckets) return { warnings: [], violations: [] };
   const resolvedRoot = path.resolve(rootDir);
 
   const pkgList = packages ?? discoverPlacementPackages(resolvedRoot, policy);
@@ -56,5 +57,5 @@ export const checkGenericBuckets = (rootDir: string, policy: ResolvedLintPlaceme
   const hits: string[] = [];
 
   scanBucketDirs(resolvedRoot, resolvedRoot, bucketSet, policy, pkgList, pkgList.some((p) => p.relDir !== '.'), hits);
-  return policy.mode === 'warn' ? { warnings: hits, violations: [] } : { warnings: [], violations: hits };
+  return policy.mode === INVARIANT_RATCHET_MODE.WARN ? { warnings: hits, violations: [] } : { warnings: [], violations: hits };
 };

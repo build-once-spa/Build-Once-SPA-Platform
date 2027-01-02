@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { TS_SOURCE_EXT } from '#lint/lintPathUtils.ts';
 import { DEFAULT_LINT_CONFIG } from '../config/defaults/lintDefaults.ts';
 import {
   detectWorkspacePackageCycles,
@@ -20,7 +21,7 @@ const collectTsModules = (
 
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) collectTsModules(rootDir, skipDirs, full, out);
-    else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts')) {
+    else if (entry.name.endsWith(TS_SOURCE_EXT) && !entry.name.endsWith('.d.ts')) {
       const rel = path.relative(rootDir, full).replace(/\\/g, '/');
       if (!rel.includes('__tests__') && !rel.startsWith('tests/')) out.push(rel);
     }

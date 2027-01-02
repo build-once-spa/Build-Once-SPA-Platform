@@ -1,6 +1,7 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { GOV_ENV_VAR } from '#config/defaults/envDefaults.ts';
 import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import type { PrGateInput } from '#pr/prGate.ts';
 import { createGitHubAppTokenProvider, type IssueTrackerAdapter } from '#tracker/index.ts';
@@ -11,6 +12,7 @@ import {
   getOptionalNumberFlag,
   parseRepoSlug,
 } from '../core/flagUtils.ts';
+import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 import { handleCheckChangeset } from '../governance/changesetController.ts';
@@ -22,10 +24,10 @@ export const buildTrackerAdapter = (
 ): IssueTrackerAdapter => {
   if (event.services.trackerAdapter) return event.services.trackerAdapter;
 
-  const apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? cfg.apiBaseUrl;
-  const explicitToken = getOptionalFlag(event.flags, 'token');
-  const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
-  const appPrivateKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
+  const apiBaseUrl = getOptionalFlag(event.flags, GOV_CLI_FLAG.API_BASE_URL) ?? cfg.apiBaseUrl;
+  const explicitToken = getOptionalFlag(event.flags, GOV_CLI_FLAG.TOKEN);
+  const appId = getOptionalFlag(event.flags, GOV_CLI_FLAG.APP_ID) ?? event.services.resolveEnv(GOV_ENV_VAR.APP_ID);
+  const appPrivateKey = event.services.resolveEnv(GOV_ENV_VAR.APP_PRIVATE_KEY);
 
   const getToken =
     !explicitToken && appId && appPrivateKey
@@ -59,10 +61,10 @@ export const handleCheckPr = async (event: GovernanceCliEvent): Promise<Governan
     return handleCheckChangeset(event);
   }
 
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const rootDir = getOptionalFlag(event.flags, GOV_CLI_FLAG.ROOT) ?? event.cwd;
   const loaded = await event.services.loadGovernanceConfig(
     rootDir,
-    getOptionalFlag(event.flags, 'config'),
+    getOptionalFlag(event.flags, GOV_CLI_FLAG.CONFIG),
   );
   const policy = loaded.config.prPolicy;
 

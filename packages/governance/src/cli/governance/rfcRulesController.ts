@@ -9,7 +9,8 @@ import {
 } from '#rfc/rfcRuleLifecycle.ts';
 import type { RfcManifest, RfcScoreOptions } from '#rfc/types/score.ts';
 import { getOptionalFlag } from '../core/flagUtils.ts';
-import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
+import { CLI_ERROR_TYPE, createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 
 const isLocalOrUrlRevision = (revision: string): boolean => {
@@ -44,7 +45,7 @@ const manifestOptions = (
 };
 
 const loadSingle = async (event: GovernanceCliEvent, rootDir: string): Promise<{ manifest: RfcManifest; cfg: RfcScoreCliConfig }> => {
-  const loadedCfg = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+  const loadedCfg = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, GOV_CLI_FLAG.CONFIG));
   const loaded = await event.services.loadRfcManifest(manifestOptions(event, rootDir, loadedCfg.config.rfcScore));
   return { manifest: loaded.manifest, cfg: loadedCfg.config.rfcScore };
 };
@@ -65,7 +66,7 @@ const listPayload = (manifest: RfcManifest) => {
 /** Handles `build-once-gov rfc-rules <list|resolve|diff|validate|migration-map>`. */
 export const handleRfcRules = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const subcommand = event.args?.[0] ?? 'list';
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const rootDir = getOptionalFlag(event.flags, GOV_CLI_FLAG.ROOT) ?? event.cwd;
   try {
     if (subcommand === 'list') {
       const { manifest } = await loadSingle(event, rootDir);
@@ -74,7 +75,7 @@ export const handleRfcRules = async (event: GovernanceCliEvent): Promise<Governa
 
     if (subcommand === 'resolve') {
       const id = getOptionalFlag(event.flags, 'id');
-      if (!id) return createGovFailure('Missing Required Flag', 'Missing required flag "--id <rule-id>".', HTTP_STATUS.BAD_REQUEST);
+      if (!id) return createGovFailure(CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG, 'Missing required flag "--id <rule-id>".', HTTP_STATUS.BAD_REQUEST);
 
       const { manifest } = await loadSingle(event, rootDir);
       const resolution = resolveRfcRuleId(manifest, id);
@@ -89,9 +90,9 @@ export const handleRfcRules = async (event: GovernanceCliEvent): Promise<Governa
     if (subcommand === 'diff') {
       const from = getOptionalFlag(event.flags, 'from');
       const to = getOptionalFlag(event.flags, 'to');
-      if (!from || !to) return createGovFailure('Missing Required Flag', 'rfc-rules diff requires --from <ref|path> and --to <ref|path>.', HTTP_STATUS.BAD_REQUEST);
+      if (!from || !to) return createGovFailure(CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG, 'rfc-rules diff requires --from <ref|path> and --to <ref|path>.', HTTP_STATUS.BAD_REQUEST);
 
-      const loadedCfg = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+      const loadedCfg = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, GOV_CLI_FLAG.CONFIG));
       const cfg = loadedCfg.config.rfcScore;
       const loadRevision = async (revision: string) =>
         (await event.services.loadRfcManifest(manifestOptions(event, rootDir, cfg, revision))).manifest;

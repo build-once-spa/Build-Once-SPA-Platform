@@ -1,5 +1,11 @@
+import { CLI_RESPONSE_TYPE } from '@build-once-spa/contracts/cli';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import type { GovernanceCliResponse } from './types.ts';
+
+/** Canonical CLI failure envelope error titles. */
+export const CLI_ERROR_TYPE = /*#__PURE__*/ Object.freeze({
+  MISSING_REQUIRED_FLAG: 'Missing Required Flag',
+} as const);
 
 export const GOVERNANCE_CLI_USAGE = `build-once-gov <command> [options]
 
@@ -67,7 +73,7 @@ export const createGovSuccess = <T>(
     ...(rawText === undefined ? {} : { rawText }),
     body: {
       code: statusCode,
-      type: 'OK',
+      type: CLI_RESPONSE_TYPE.OK,
       message,
       data,
     },

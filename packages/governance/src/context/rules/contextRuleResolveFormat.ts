@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import type { ResolvedRuleExamples } from '#rfc/score/rfcExamplesResolver.ts';
 import type { RfcRuleSpec } from '#rfc/types/score.ts';
 import type { ContextRuleRecord } from '../types.ts';
@@ -78,7 +79,7 @@ export const buildRuleResolveSuccess = (
 
   return {
     ok: true,
-    statusCode: 200,
+    statusCode: HTTP_STATUS.OK,
     exitCode: 0,
     message: `Resolved rule "${requestedId}"`,
     rawText,

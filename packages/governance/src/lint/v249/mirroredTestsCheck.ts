@@ -1,7 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import { findSourceDirectories, isAllowedLintFile, isTestFileName } from '../lintPathUtils.ts';
+import {
+  BARREL_INDEX_FILE,
+  findSourceDirectories,
+  isAllowedLintFile,
+  isTestFileName,
+  TS_SOURCE_EXT,
+} from '../lintPathUtils.ts';
 import {
   CATALOG_FILE_RE,
   collectLocalBindings,
@@ -16,7 +22,7 @@ export interface MirroredTestsConfig {
   readonly allowedDirs: ReadonlySet<string>;
 }
 
-const EXEMPT_NAMES: ReadonlySet<string> = new Set(['index.ts', 'types.ts', 'main.ts']);
+const EXEMPT_NAMES: ReadonlySet<string> = new Set([BARREL_INDEX_FILE, 'types.ts', 'main.ts']);
 const TYPES_SUBDIR_RE = /(?:^|\/)types\/[^/]+\.ts$/;
 
 const hasFolderContractTest = (dir: string): boolean => {
@@ -44,7 +50,7 @@ export const checkMirroredUnitTests = (
     const folderHasContractTest = hasFolderContractTest(dir);
 
     for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      if (!entry.isFile() || !entry.name.endsWith('.ts') || entry.name.endsWith('.d.ts')) continue;
+      if (!entry.isFile() || !entry.name.endsWith(TS_SOURCE_EXT) || entry.name.endsWith('.d.ts')) continue;
       if (isTestFileName(entry.name) || EXEMPT_NAMES.has(entry.name)) continue;
 
       const relPath = `${relDir}/${entry.name}`;

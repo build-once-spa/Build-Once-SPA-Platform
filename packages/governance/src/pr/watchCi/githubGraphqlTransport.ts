@@ -1,11 +1,10 @@
+import { USER_AGENT } from '#tracker/httpDefaults.ts';
 import { WATCH_CI_DEFAULTS } from '#config/defaults/watchCiCliDefaults.ts';
 import { fetchFailedJobLogTail } from './githubJobLogTransport.ts';
 import { buildBatchedWatchQuery, parseBatchedWatchResponse } from './githubGraphqlParser.ts';
 import type { WatchCiTransport } from './types.ts';
 
 export { buildBatchedWatchQuery, parseBatchedWatchResponse };
-
-const USER_AGENT = 'build-once-spa-governance';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

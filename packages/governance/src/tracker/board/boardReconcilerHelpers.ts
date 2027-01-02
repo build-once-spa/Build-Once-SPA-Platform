@@ -1,3 +1,4 @@
+import { USER_AGENT } from '../httpDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 
 /** Normalized repository issue entry returned by `listAllRepoIssues`. */
@@ -37,7 +38,7 @@ export const listAllRepoIssues = async (
 ): Promise<readonly RawRepoIssue[]> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'build-once-spa-governance',
+    'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
   const issues: RawRepoIssue[] = [];
@@ -71,7 +72,7 @@ export const boardRestCall = async (
 ): Promise<number> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'build-once-spa-governance',
+    'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
   };

@@ -1,3 +1,4 @@
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import {
   hasValidIndivisibleRationale,
   resolveCriteriaCount,
@@ -17,7 +18,7 @@ import type {
 
 /** Default task-size soft-cap and 30-day PR calibration thresholds (`#435`). */
 export const DEFAULT_TASK_SOFT_CAP_POLICY: ResolvedTaskSoftCapPolicy = {
-  mode: 'warn',
+  mode: INVARIANT_RATCHET_MODE.WARN,
   storyThresholdPoints: 3,
   storyThresholdRepos: 3,
   storyThresholdCriteria: 9,
@@ -36,7 +37,7 @@ export const evaluateTaskSoftCap = (
   policy: TaskSoftCapPolicy = {},
 ): readonly TicketCreationFinding[] => {
   const cfg: ResolvedTaskSoftCapPolicy = { ...DEFAULT_TASK_SOFT_CAP_POLICY, ...policy };
-  if (cfg.mode === 'off') return [];
+  if (cfg.mode === INVARIANT_RATCHET_MODE.OFF) return [];
 
   const lowered = new Set(input.labels.map((l) => l.trim().toLowerCase()).filter(Boolean));
   if (lowered.has(TICKET_TYPE_LABEL.EPIC) || hasValidIndivisibleRationale(input.body)) return [];

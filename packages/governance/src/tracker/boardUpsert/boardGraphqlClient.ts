@@ -1,6 +1,6 @@
 import { DEFAULT_RETRY_DELAY_MS } from '@build-once-spa/contracts/governance';
 import { resolveDirectGraphqlUrl } from '../board/projectBoardDirectGraphql.ts';
-import { HTTP_DEFAULTS } from '../httpDefaults.ts';
+import { HTTP_DEFAULTS, USER_AGENT } from '../httpDefaults.ts';
 import type { BoardGraphQlContext, DiscoverRepositoriesOptions } from './types.ts';
 
 const isRecord = (value: unknown): value is Record<string, unknown> => {
@@ -60,7 +60,7 @@ export const runBoardGraphQl = async (
 ): Promise<{ readonly ok: boolean; readonly data?: Record<string, unknown>; readonly error?: string }> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json', 'Content-Type': 'application/json',
-    'User-Agent': 'build-once-spa-governance', ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    'User-Agent': USER_AGENT, ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 
   for (let attempt = 0; attempt <= ctx.maxRetries; attempt += 1) {

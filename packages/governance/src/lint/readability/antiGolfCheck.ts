@@ -1,3 +1,4 @@
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import type * as TsModule from 'typescript';
 import { collectAntiGolfScannerContext, collectConstNonEmptyStrings } from './antiGolfScanner.ts';
 import type { AntiGolfConfig, AntiGolfRuleCode } from './types.ts';
@@ -93,7 +94,7 @@ export const checkAntiGolf = (
   rel: string,
   config?: AntiGolfConfig,
 ): string[] => {
-  if (config?.mode === 'off') return [];
+  if (config?.mode === INVARIANT_RATCHET_MODE.OFF) return [];
   const maxLineLength = config?.maxLineLength ?? 140;
   const lines = text.split(/\r?\n/);
   const hits: string[] = [];

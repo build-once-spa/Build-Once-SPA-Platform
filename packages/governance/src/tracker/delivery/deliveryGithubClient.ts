@@ -1,3 +1,4 @@
+import { USER_AGENT } from '../httpDefaults.ts';
 import { createGitHubTrackerAdapter } from '../adapters/githubAdapter.ts';
 import { syncParentIssue } from '../audit/syncParentIssue.ts';
 import type { ApplyDeliveryTransitionOptions, DeliveryTransitionPlan } from '../types/delivery.ts';
@@ -20,7 +21,7 @@ export const githubRequest = async (
 ): Promise<{ status: number; json: unknown }> => {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'build-once-spa-governance',
+    'User-Agent': USER_AGENT,
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';

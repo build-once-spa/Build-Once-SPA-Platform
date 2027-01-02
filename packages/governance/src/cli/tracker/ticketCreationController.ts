@@ -9,7 +9,8 @@ import {
   type TicketCreationPolicy,
 } from '#tracker/index.ts';
 import { getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
-import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
+import { CLI_ERROR_TYPE, createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliFlags, GovernanceCliResponse } from '../core/types.ts';
 import { buildTicketInputFromFlags, loadTicketInputFromFile } from './ticketCreationInput.ts';
 
@@ -43,7 +44,7 @@ const parseSoftCapPolicy = (flags: GovernanceCliFlags): TaskSoftCapPolicy | null
 
 /** Handles `build-once-gov ticket-create-validate` validating ticket creation fields, ProjectV2 memberships, and task soft caps. */
 export const handleTicketCreateValidate = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
-  const floor = parseFloor(getOptionalFlag(event.flags, 'floor'));
+  const floor = parseFloor(getOptionalFlag(event.flags, GOV_CLI_FLAG.FLOOR));
   if (!floor) return createGovFailure('Invalid Flag Value', '--floor must be all, standard, minimal, or off.', HTTP_STATUS.BAD_REQUEST);
   const softCap = parseSoftCapPolicy(event.flags);
   if (!softCap) return createGovFailure('Invalid Flag Value', '--soft-cap-mode must be off, warn, or enforce.', HTTP_STATUS.BAD_REQUEST);
@@ -55,8 +56,8 @@ export const handleTicketCreateValidate = async (event: GovernanceCliEvent): Pro
     if (typeof loaded === 'string') return createGovFailure('Invalid Ticket Input', loaded, HTTP_STATUS.BAD_REQUEST);
     input = loaded;
   } else {
-    const repo = getOptionalFlag(event.flags, 'repo');
-    if (!repo) return createGovFailure('Missing Required Flag', 'ticket-create-validate requires --input <file> or --repo <owner/repo>.', HTTP_STATUS.BAD_REQUEST);
+    const repo = getOptionalFlag(event.flags, GOV_CLI_FLAG.REPO);
+    if (!repo) return createGovFailure(CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG, 'ticket-create-validate requires --input <file> or --repo <owner/repo>.', HTTP_STATUS.BAD_REQUEST);
     input = buildTicketInputFromFlags(event.flags, event.cwd, repo);
   }
 

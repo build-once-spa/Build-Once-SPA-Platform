@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 import type { ResolvedLintModuleExportsConfig } from '#config/types/encapsulationPolicy.ts';
+import { BARREL_INDEX_FILE } from '#lint/lintPathUtils.ts';
 import { ENCAPSULATION_MODES, ENCAPSULATION_RULE_IDS } from './constants.ts';
 import { resolveTargetTsFiles } from './newFilesResolver.ts';
 
@@ -24,7 +25,7 @@ const shouldSkipModuleFile = (relPath: string, policy: ResolvedLintModuleExports
   const base = path.basename(relPath);
   const isTest = relPath.includes('__tests__') || relPath.startsWith('tests/') || relPath.includes('.test.');
   if (policy.excludeTests && isTest) return true;
-  if (policy.excludeBarrels && (base === 'index.ts' || base === 'index.mts')) return true;
+  if (policy.excludeBarrels && (base === BARREL_INDEX_FILE || base === 'index.mts')) return true;
   if (policy.excludeTypeModules && (base === 'types.ts' || relPath.includes('/types/') || relPath.startsWith('types/'))) return true;
   return matchesAllowlist(relPath, policy.allowlist);
 };

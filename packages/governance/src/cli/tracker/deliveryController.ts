@@ -1,7 +1,8 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
+import { GOV_CLI_FLAG } from '../core/govCliFlagEnums.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
-import { createGovFailure, createGovSuccess } from '../core/responses.ts';
+import { CLI_ERROR_TYPE, createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
 import { parseIssueNumbers, resolveDeliveryGithubContext } from './deliveryAuthHelpers.ts';
 import { handleWorkItemDelivery, validateDeliveryFlags } from './deliveryWorkItemHandler.ts';
@@ -21,7 +22,7 @@ export const handleTicketDelivery = async (
     return handleWorkItemDelivery(event, flags);
   }
   if (!flags.parsedRepo) {
-    return createGovFailure('Missing Required Flag', 'ticket-delivery requires --repo <owner/repo> or --work-items <PROJ-123,...>.', HTTP_STATUS.BAD_REQUEST);
+    return createGovFailure(CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG, 'ticket-delivery requires --repo <owner/repo> or --work-items <PROJ-123,...>.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const issues = parseIssueNumbers(getCsvFlag(event.flags, 'issues'));
@@ -32,11 +33,11 @@ export const handleTicketDelivery = async (
   const fromCommit = getOptionalFlag(event.flags, 'from-commit');
   const pendingProd = Boolean(event.flags['pending-prod']);
   if (issues.length === 0 && !flags.sourceText && !fromCommit && !pendingProd) {
-    return createGovFailure('Missing Required Flag', 'ticket-delivery requires --issues <1,2>, --text <str>, --from-commit <sha>, or --pending-prod.', HTTP_STATUS.BAD_REQUEST);
+    return createGovFailure(CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG, 'ticket-delivery requires --issues <1,2>, --text <str>, --from-commit <sha>, or --pending-prod.', HTTP_STATUS.BAD_REQUEST);
   }
 
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
-  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
+  const rootDir = getOptionalFlag(event.flags, GOV_CLI_FLAG.ROOT) ?? event.cwd;
+  const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, GOV_CLI_FLAG.CONFIG));
   const ctx = resolveDeliveryGithubContext(event, loaded.config);
   const cfgFloor = flags.verificationStage === 'pre-prod'
     ? loaded.config.delivery.verification.preProdFloor

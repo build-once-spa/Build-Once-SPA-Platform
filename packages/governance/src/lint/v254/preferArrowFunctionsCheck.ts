@@ -1,3 +1,4 @@
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import type * as TsModule from 'typescript';
 import type { ResolvedLintFunctionsConfig } from '#config/types/lintPolicy.ts';
 import { isAllowedLintFile } from '#lint/lintPathUtils.ts';
@@ -63,7 +64,7 @@ export const checkPreferArrowFunctions = (
   policy: ResolvedLintFunctionsConfig,
   isNewFile?: boolean,
 ): string[] => {
-  if (policy.mode === 'off') return [];
+  if (policy.mode === INVARIANT_RATCHET_MODE.OFF) return [];
   const allowedFiles = new Set(policy.allowedFiles);
   if (isAllowedLintFile(relPath, allowedFiles)) return [];
   if (
