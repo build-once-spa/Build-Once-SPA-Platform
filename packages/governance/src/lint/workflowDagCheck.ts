@@ -22,13 +22,21 @@ const parseWorkflowJobs = (content: string): ParsedWorkflowJob[] => {
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? '';
-    if (/^jobs:\s*$/.test(line)) { inJobs = true; continue; }
+    if (/^jobs:\s*$/.test(line)) {
+      inJobs = true;
+      continue;
+    }
     if (inJobs && /^[a-zA-Z0-9_-]+:/.test(line)) break;
     if (!inJobs) continue;
 
     const jobMatch = /^ {2}([a-zA-Z0-9_-]+):\s*(?:#.*)?$/.exec(line);
     if (jobMatch?.[1]) {
-      current = { id: jobMatch[1], line: i + 1, hasNeeds: false, ifLine: '' };
+      current = {
+        id: jobMatch[1],
+        line: i + 1,
+        hasNeeds: false,
+        ifLine: '',
+      };
       jobs.push(current);
       continue;
     }

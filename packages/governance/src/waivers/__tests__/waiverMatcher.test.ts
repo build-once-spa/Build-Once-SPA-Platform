@@ -37,7 +37,13 @@ describe('waiverMatcher', () => {
       activeWaivers: [SAMPLE_WAIVER],
       expiredWaivers: [],
       errors: [],
-      telemetry: { activeCount: 1, expiredCount: 0, errorCount: 0, nearestExpiry: SAMPLE_WAIVER.expiresAt, owners: ['@alice'] },
+      telemetry: {
+        activeCount: 1,
+        expiredCount: 0,
+        errorCount: 0,
+        nearestExpiry: SAMPLE_WAIVER.expiresAt,
+        owners: ['@alice'],
+      },
     } satisfies WaiverRegistryResult);
     assert.match(summary, /PASS waivers: active=1, expired=0, errors=0/);
     assert.match(summary, /@alice/);

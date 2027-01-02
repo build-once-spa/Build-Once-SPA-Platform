@@ -197,7 +197,15 @@ describe('deploy-cli governance: coverage-gate', () => {
     assert.equal(missingRes.statusCode, 400);
 
     const okRes = await dispatchGovernanceCli(
-      ['coverage-gate', '--tests', 'tests/*.test.mjs', '--min-lines', '85', '--include', 'src/**'],
+      [
+        'coverage-gate',
+        '--tests',
+        'tests/*.test.mjs',
+        '--min-lines',
+        '85',
+        '--include',
+        'src/**',
+      ],
       {
         serviceOverrides: {
           runCoverageGate: () => ({

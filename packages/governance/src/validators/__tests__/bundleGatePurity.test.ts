@@ -35,7 +35,11 @@ describe('evaluateBundleGate dist purity scanner', () => {
       assert.ok(blocked.violations.some((v) => v.includes('mockServiceWorker.js')));
       assert.ok(blocked.violations.some((v) => v.includes('node_modules/msw/lib/core/index.mjs')));
 
-      const allowed = await evaluateBundleGate({ rootDir: dir, mode: 'error', allowMockImports: true });
+      const allowed = await evaluateBundleGate({
+        rootDir: dir,
+        mode: 'error',
+        allowMockImports: true,
+      });
       assert.equal(allowed.ok, true);
     } finally {
       await fs.rm(dir, { recursive: true, force: true });

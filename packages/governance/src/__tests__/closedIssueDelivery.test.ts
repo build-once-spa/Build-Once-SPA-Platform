@@ -105,7 +105,13 @@ function createFakeClosedApi(overrides: Partial<FakeIssueState> = {}): FakeClose
     return { ok: true, status: 200, async text() { return '{}'; } };
   };
 
-  return { issue, calls, restMutations, comments, fetchImpl };
+  return {
+    issue,
+    calls,
+    restMutations,
+    comments,
+    fetchImpl,
+  };
 }
 
 describe('closed-issue delivery FSM trigger for cross-repo closing PRs (#202)', () => {
@@ -144,7 +150,12 @@ describe('closed-issue delivery FSM trigger for cross-repo closing PRs (#202)', 
     assert.equal(notPlanned.restMutations.length, 0);
 
     const unmerged = createFakeClosedApi({
-      closedBy: [{ number: 5, url: 'https://github.com/o/r/pull/5', merged: false, repository: { nameWithOwner: 'o/r' } }],
+      closedBy: [{
+        number: 5,
+        url: 'https://github.com/o/r/pull/5',
+        merged: false,
+        repository: { nameWithOwner: 'o/r' },
+      }],
     });
     const second = await applyClosedIssueDeliveryTransition({
       owner: 'o', repo: 'r', issueNumber: 10, fetchImpl: unmerged.fetchImpl, syncProjects: false, cascadeParentRollup: false,

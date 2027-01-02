@@ -39,8 +39,20 @@ describe('runCoverageGateAsync', () => {
                   {
                     url: pathToFileURL(modPath).href,
                     functions: [
-                      { functionName: '', ranges: [{ startOffset: 0, endOffset: source.length, count: 1 }] },
-                      { functionName: 'add', ranges: [{ startOffset: 19, endOffset: source.length - 2, count: 1 }] },
+                      {
+                        functionName: '', ranges: [{
+                          startOffset: 0,
+                          endOffset: source.length,
+                          count: 1,
+                        }]
+                      },
+                      {
+                        functionName: 'add', ranges: [{
+                          startOffset: 19,
+                          endOffset: source.length - 2,
+                          count: 1,
+                        }]
+                      },
                     ],
                   },
                 ],

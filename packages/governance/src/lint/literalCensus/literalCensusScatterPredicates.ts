@@ -1,10 +1,29 @@
 import type * as TsModule from 'typescript';
 
-const LOG_CALLS = new Set(['log', 'warn', 'error', 'info', 'debug', 'trace', 'assert', 'write', 'createGovFailure', 'createGovSuccess']);
+const LOG_CALLS = new Set([
+  'log',
+  'warn',
+  'error',
+  'info',
+  'debug',
+  'trace',
+  'assert',
+  'write',
+  'createGovFailure',
+  'createGovSuccess',
+]);
 const DISCRIMINANT_KEYS = new Set([
   'type', 'kind', 'status', 'state', 'mode', 'tier', 'role', 'event', 'action', 'code', 'level', 'category', 'format', 'variant', 'method',
 ]);
-const LOOKUP_CALLS = new Set(['get', 'set', 'has', 'delete', 'includes', 'startsWith', 'endsWith']);
+const LOOKUP_CALLS = new Set([
+  'get',
+  'set',
+  'has',
+  'delete',
+  'includes',
+  'startsWith',
+  'endsWith',
+]);
 
 const getEnclosingCallName = (ts: typeof TsModule, node: TsModule.Node): string | undefined => {
   const parent = node.parent;

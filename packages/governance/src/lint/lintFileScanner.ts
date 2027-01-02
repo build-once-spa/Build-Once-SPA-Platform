@@ -101,7 +101,11 @@ export const lintSingleFile = (
     };
 
     if (inv.noReflectAnyEscape !== INVARIANT_RATCHET_MODE.OFF) {
-      route(inv.noReflectAnyEscape, checkReflectAnyEscape(ts, sf, text, rel, { isTest, inPlatform, allowCast }));
+      route(inv.noReflectAnyEscape, checkReflectAnyEscape(ts, sf, text, rel, {
+        isTest,
+        inPlatform,
+        allowCast,
+      }));
     }
 
     if (inv.noSynonymAliases !== INVARIANT_RATCHET_MODE.OFF) {

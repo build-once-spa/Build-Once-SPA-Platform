@@ -64,7 +64,14 @@ export const DOTNET_AND_CPP_TYPING_RULES: readonly PolyglotTypingRule[] = [
   },
   {
     id: 'POLY-CPP-NO-UNSAFE-CSTR', rfc: 'RFC-003', section: '§2.6', languages: ['cpp'],
-    extensions: ['.c', '.cc', '.cpp', '.cxx', '.h', '.hpp'], tau: 0.1,
+    extensions: [
+      '.c',
+      '.cc',
+      '.cpp',
+      '.cxx',
+      '.h',
+      '.hpp',
+    ], tau: 0.1,
     title: 'Forbid unbounded C-string calls (gets, strcpy, sprintf)',
     pattern: /\b(?:gets|strcpy|sprintf)\s*\(/,
     why: 'Unbounded C-string operations cause stack/heap buffer overflows.',
@@ -82,7 +89,14 @@ export const DOTNET_AND_CPP_TYPING_RULES: readonly PolyglotTypingRule[] = [
   },
   {
     id: 'POLY-CPP-NO-WARNING-DISABLE', rfc: 'RFC-001', section: '§10.4', languages: ['cpp'],
-    extensions: ['.c', '.cc', '.cpp', '.cxx', '.h', '.hpp'], tau: 0.6,
+    extensions: [
+      '.c',
+      '.cc',
+      '.cpp',
+      '.cxx',
+      '.h',
+      '.hpp',
+    ], tau: 0.6,
     title: 'Forbid #pragma warning(disable:...) suppressions',
     pattern: /#\s*pragma\s+warning\s*\(\s*disable\s*:/,
     why: 'Disabling compiler diagnostics hides undefined behavior and narrowing bugs.',
@@ -91,7 +105,14 @@ export const DOTNET_AND_CPP_TYPING_RULES: readonly PolyglotTypingRule[] = [
   },
   {
     id: 'POLY-CPP-NO-STUB-TODO', rfc: 'RFC-004', section: '§3.6', languages: ['cpp'],
-    extensions: ['.c', '.cc', '.cpp', '.cxx', '.h', '.hpp'], tau: 0.8,
+    extensions: [
+      '.c',
+      '.cc',
+      '.cpp',
+      '.cxx',
+      '.h',
+      '.hpp',
+    ], tau: 0.8,
     title: 'Forbid unimplemented TODO/STUB markers in production C++',
     pattern: /\/\/\s*(?:TODO|STUB)\b/,
     why: 'Unimplemented stubs ship broken code paths in native binaries and recompilation targets.',

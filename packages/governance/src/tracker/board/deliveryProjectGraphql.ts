@@ -51,11 +51,19 @@ export const syncIssueCardsWithToken = async (
     owner: options.owner, repo: options.repo, number: options.issueNumber,
   });
   if (queryRes.status === 401 || queryRes.status === 403) {
-    return { synced: 0, updated: 0, skippedReason: `GitHub Projects v2 skipped (HTTP ${queryRes.status} insufficient scope).` };
+    return {
+      synced: 0,
+      updated: 0,
+      skippedReason: `GitHub Projects v2 skipped (HTTP ${queryRes.status} insufficient scope).`,
+    };
   }
 
   const extracted = extractProjectErrorsAndNodes(queryRes.parsed);
-  if (extracted.scopeError) return { synced: 0, updated: 0, skippedReason: `GitHub Projects v2 skipped (${extracted.scopeError}).` };
+  if (extracted.scopeError) return {
+    synced: 0,
+    updated: 0,
+    skippedReason: `GitHub Projects v2 skipped (${extracted.scopeError}).`,
+  };
 
   let synced = 0;
   let updated = 0;
@@ -72,11 +80,20 @@ export const syncIssueCardsWithToken = async (
         const mutRes = await postProjectGraphQl(fetchImpl, graphqlUrl, token, timeoutMs, UPDATE_STATUS_MUTATION, {
           projectId, itemId, fieldId, optionId: option.id,
         });
+
         if (mutRes.status === 401 || mutRes.status === 403) {
-          return { synced, updated, skippedReason: `GitHub Projects v2 mutation skipped (HTTP ${mutRes.status}).` };
+          return {
+            synced,
+            updated,
+            skippedReason: `GitHub Projects v2 mutation skipped (HTTP ${mutRes.status}).`,
+          };
         }
         const mutScope = extractProjectErrorsAndNodes(mutRes.parsed).scopeError;
-        if (mutScope) return { synced, updated, skippedReason: `GitHub Projects v2 mutation skipped (${mutScope}).` };
+        if (mutScope) return {
+          synced,
+          updated,
+          skippedReason: `GitHub Projects v2 mutation skipped (${mutScope}).`,
+        };
       }
     }
 

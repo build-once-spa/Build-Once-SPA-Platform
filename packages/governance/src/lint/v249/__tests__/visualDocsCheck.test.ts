@@ -55,8 +55,24 @@ describe('checkLivingVisualDocs (RFC-005-LIVING-VISUAL-DOCS)', () => {
         path.join(dir, 'public', 'previews', 'visual-manifest.json'),
         JSON.stringify({
           entries: [
-            { asset: 'og-preview.jpg', surface: 'og', route: '/', viewport: '1200x630', owner: 'portfolio', capturedAt: '2026-12-27T08:00:00Z', sourceCommit: 'abc1234' },
-            { asset: 'previews/card.jpg', surface: 'card', route: '/systems', viewport: '1280x720', owner: 'portfolio', capturedAt: '2026-12-27T08:00:00Z', sourceCommit: 'abc1234' },
+            {
+              asset: 'og-preview.jpg',
+              surface: 'og',
+              route: '/',
+              viewport: '1200x630',
+              owner: 'portfolio',
+              capturedAt: '2026-12-27T08:00:00Z',
+              sourceCommit: 'abc1234',
+            },
+            {
+              asset: 'previews/card.jpg',
+              surface: 'card',
+              route: '/systems',
+              viewport: '1280x720',
+              owner: 'portfolio',
+              capturedAt: '2026-12-27T08:00:00Z',
+              sourceCommit: 'abc1234',
+            },
           ],
         }),
       );

@@ -7,21 +7,21 @@ export type ChangesetProviderKind = 'github-pr' | 'gitlab-mr' | 'local-git';
 /** Provider-specific reference locating a changeset to inspect. */
 export type ChangesetRef =
   | {
-      readonly provider: 'github-pr';
-      readonly owner: string;
-      readonly repo: string;
-      readonly number: number;
-    }
+    readonly provider: 'github-pr';
+    readonly owner: string;
+    readonly repo: string;
+    readonly number: number;
+  }
   | {
-      readonly provider: 'gitlab-mr';
-      readonly projectPath: string;
-      readonly iid: number;
-    }
+    readonly provider: 'gitlab-mr';
+    readonly projectPath: string;
+    readonly iid: number;
+  }
   | {
-      readonly provider: 'local-git';
-      readonly baseRef?: string;
-      readonly headRef?: string;
-    };
+    readonly provider: 'local-git';
+    readonly baseRef?: string;
+    readonly headRef?: string;
+  };
 
 /** Git runner signature used by local git adapters and freshness probes. */
 export type GitRunner = (args: readonly string[], cwd: string) => string;

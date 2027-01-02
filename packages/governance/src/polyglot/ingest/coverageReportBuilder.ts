@@ -51,5 +51,15 @@ export const buildCoverageReport = (
     funcsPct: toPct(functionsHit, functionsTotal),
   };
 
-  return { format, linesHit, linesTotal, branchesHit, branchesTotal, functionsHit, functionsTotal, totals, files };
+  return {
+    format,
+    linesHit,
+    linesTotal,
+    branchesHit,
+    branchesTotal,
+    functionsHit,
+    functionsTotal,
+    totals,
+    files,
+  };
 };

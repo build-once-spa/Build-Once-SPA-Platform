@@ -79,7 +79,11 @@ describe('loadWaiverRegistry', () => {
       }),
     );
 
-    const res = loadWaiverRegistry({ rootDir: dir, now: new Date('2026-06-01T00:00:00Z'), maxDays: 90 });
+    const res = loadWaiverRegistry({
+      rootDir: dir,
+      now: new Date('2026-06-01T00:00:00Z'),
+      maxDays: 90,
+    });
     assert.equal(res.ok, false);
     assert.equal(res.expiredWaivers.length, 1);
     assert.ok(res.errors.some((e) => e.code === 'EXPIRED'));

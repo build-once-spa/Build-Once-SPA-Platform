@@ -20,7 +20,12 @@ describe('evaluatePolyglotAndSarifFindings', () => {
 
       const evaluated = evaluatePolyglotAndSarifFindings(
         ['app.py', 'missing.py'],
-        { rootDir: dir, target: { language: 'python' }, typingStrictness: 1, sarifIn: ['ext.sarif'] },
+        {
+          rootDir: dir,
+          target: { language: 'python' },
+          typingStrictness: 1,
+          sarifIn: ['ext.sarif'],
+        },
         false,
       );
       assert.equal(evaluated.sarifFindingsCount, 1);

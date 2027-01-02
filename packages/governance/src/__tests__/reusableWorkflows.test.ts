@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { checkWorkflowHygiene, checkWorkflowHygieneWarnings, checkWorkflowStageDag, DEFAULT_STRUCTURE_CONFIG } from '../index.ts';
+import {
+  checkWorkflowHygiene,
+  checkWorkflowHygieneWarnings,
+  checkWorkflowStageDag,
+  DEFAULT_STRUCTURE_CONFIG,
+} from '../index.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../../..');
 const WORKFLOWS_DIR = path.join(REPO_ROOT, '.github/workflows');
@@ -152,7 +157,12 @@ describe('reusable build-once artifact and npm publish workflows', () => {
     assert.match(reusable, /if: \$\{\{ steps\.ticket_delivery\.outcome == 'failure' \}\}[\s\S]*::warning title=Ticket delivery sync failed \(non-blocking\)::/);
 
     // Scheduled reconciliation modes remain fail-closed (no continue-on-error)
-    for (const mode of ['drift-audit', 'delivery-status-sync', 'priority-score-sync', 'board-upsert']) {
+    for (const mode of [
+      'drift-audit',
+      'delivery-status-sync',
+      'priority-score-sync',
+      'board-upsert',
+    ]) {
       const idx = reusable.indexOf(`if: inputs.mode == '${mode}'`);
       assert.ok(idx !== -1, `Expected mode ${mode} in reusable-ticket-sync.yml`);
       const nextStepIdx = reusable.indexOf('\n      - name:', idx);

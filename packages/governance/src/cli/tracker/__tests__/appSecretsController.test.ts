@@ -32,7 +32,12 @@ describe('appSecretsController', () => {
           appId: '123',
           pemPath: '/tmp/key.pem',
           pemDisposition: 'kept',
-          targets: [{ scope: 'org', target: 'acme', secretName: 'GOV_APP_ID', visibility: 'all' }],
+          targets: [{
+            scope: 'org',
+            target: 'acme',
+            secretName: 'GOV_APP_ID',
+            visibility: 'all',
+          }],
         }),
       }),
     });

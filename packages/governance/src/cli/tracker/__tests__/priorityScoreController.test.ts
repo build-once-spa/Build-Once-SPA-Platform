@@ -5,7 +5,11 @@ import { createGovernanceServices } from '#cli/core/router.ts';
 import { handleReconcilePriorityScore } from '../priorityScoreController.ts';
 
 describe('priorityScoreController', () => {
-  const defaultCfg = async () => ({ config: DEFAULT_GOVERNANCE_CONFIG, sourcePath: null, sourceKind: 'default' as const });
+  const defaultCfg = async () => ({
+    config: DEFAULT_GOVERNANCE_CONFIG,
+    sourcePath: null,
+    sourceKind: 'default' as const,
+  });
 
   it('blocks on kill switch, requires project IDs, and returns early when priorityScore mode is off', async () => {
     const halted = await handleReconcilePriorityScore({

@@ -107,7 +107,13 @@ export const classifyArchitectureLayers = (
       const targetLayer = classifyFileLayer(imp);
       const hit = FORBIDDEN_LAYER_EDGES.find(([f, t]) => f === layer && t === targetLayer);
       if (hit) {
-        misclassifications.push({ relPath: entry.relPath, fromLayer: layer, importedTarget: imp, targetLayer, reason: hit[2] });
+        misclassifications.push({
+          relPath: entry.relPath,
+          fromLayer: layer,
+          importedTarget: imp,
+          targetLayer,
+          reason: hit[2],
+        });
       }
     }
   }
@@ -116,7 +122,12 @@ export const classifyArchitectureLayers = (
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([owner, rec]) => {
       const distinctLayers = [...rec.layers].sort();
-      return { owner, fileCount: rec.files, distinctLayers, breadthScore: Number((distinctLayers.length / 7).toFixed(2)) };
+      return {
+        owner,
+        fileCount: rec.files,
+        distinctLayers,
+        breadthScore: Number((distinctLayers.length / 7).toFixed(2)),
+      };
     });
 
   return {

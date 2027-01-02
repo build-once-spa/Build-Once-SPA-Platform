@@ -3,10 +3,28 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { dispatchGovernanceCli, renderConditionalBodySectionsMarkdown, resolveConditionalBodySections, validateConditionalBodySections } from '../index.ts';
+import {
+  dispatchGovernanceCli,
+  renderConditionalBodySectionsMarkdown,
+  resolveConditionalBodySections,
+  validateConditionalBodySections,
+} from '../index.ts';
 import type { ConditionalPrBodySectionConfig } from '../index.ts';
 
-const SECTIONS: readonly ConditionalPrBodySectionConfig[] = [{ section: 'Merge Queue', mode: 'error', changedFileGlobs: ['.github/workflows/**'], guidance: 'Write the ordered queue or a no-queue exemption.' }, { section: 'Commands/Method', mode: 'error', labelsAny: ['context:provenance'] }, { section: 'Progress/Checkpoints', mode: 'warn', changedFileGlobs: ['packages/governance/src/handoff/**'] }];
+const SECTIONS: readonly ConditionalPrBodySectionConfig[] = [{
+  section: 'Merge Queue',
+  mode: 'error',
+  changedFileGlobs: ['.github/workflows/**'],
+  guidance: 'Write the ordered queue or a no-queue exemption.',
+}, {
+  section: 'Commands/Method',
+  mode: 'error',
+  labelsAny: ['context:provenance'],
+}, {
+  section: 'Progress/Checkpoints',
+  mode: 'warn',
+  changedFileGlobs: ['packages/governance/src/handoff/**'],
+}];
 const BODY = '## Overview\nx\n\nCloses #42\n\n## Description\nx\n\n## Testing Instructions\nx\n\n## Operational Readiness Checklist\n- [x] Rollback: revert\n- [x] Backward compatibility: additive\n- [x] Monitoring: post-merge smoke\n- [x] Safety: deterministic gates\n';
 
 describe('context-triggered PR body sections', () => {
@@ -31,14 +49,44 @@ describe('context-triggered PR body sections', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gov-dynamic-sections-'));
     try {
       fs.writeFileSync(path.join(dir, 'build-once-spa.config.json'), JSON.stringify({ changesetPolicy: { conditionalPrBodySections: SECTIONS } }));
-      const renderRes = await dispatchGovernanceCli(['render-checklist', '--root', dir, '--files', '.github/workflows/ci.yml,packages/governance/src/handoff/artifactGate.ts', '--labels', 'context:provenance', '--format', 'json'], { cwd: dir });
+      const renderRes = await dispatchGovernanceCli([
+        'render-checklist',
+        '--root',
+        dir,
+        '--files',
+        '.github/workflows/ci.yml,packages/governance/src/handoff/artifactGate.ts',
+        '--labels',
+        'context:provenance',
+        '--format',
+        'json',
+      ], { cwd: dir });
       assert.deepEqual((renderRes.body.data as { conditionalSections: readonly string[] }).conditionalSections, ['Merge Queue', 'Commands/Method', 'Progress/Checkpoints']);
 
-      const failed = await dispatchGovernanceCli(['check-changeset', '--root', dir, '--title', 'feat(ci): update workflow', '--body', BODY, '--labels', 'context:provenance'], { cwd: dir });
+      const failed = await dispatchGovernanceCli([
+        'check-changeset',
+        '--root',
+        dir,
+        '--title',
+        'feat(ci): update workflow',
+        '--body',
+        BODY,
+        '--labels',
+        'context:provenance',
+      ], { cwd: dir });
       assert.equal(failed.ok, false);
       assert.ok((failed.body.data as { findings: readonly { code: string }[] }).findings.some((f) => f.code === 'CONDITIONAL_BODY_SECTION_ERROR'));
       const fixed = `${BODY}\n## Commands/Method\nnpm test — source: workflow tests; computed: assertions.\n`;
-      const passed = await dispatchGovernanceCli(['check-changeset', '--root', dir, '--title', 'feat(ci): update workflow', '--body', fixed, '--labels', 'context:provenance'], { cwd: dir });
+      const passed = await dispatchGovernanceCli([
+        'check-changeset',
+        '--root',
+        dir,
+        '--title',
+        'feat(ci): update workflow',
+        '--body',
+        fixed,
+        '--labels',
+        'context:provenance',
+      ], { cwd: dir });
       assert.equal(passed.ok, true);
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });

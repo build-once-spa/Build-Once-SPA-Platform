@@ -3,10 +3,26 @@ import os from 'node:os';
 import { PARALLEL_TASK_STATUS } from './parallelStatusEnums.ts';
 import { runOneTask, terminateChild } from './processRunner.ts';
 import { resolveParallelTasks } from './taskResolver.ts';
-import type { ParallelRunReport, ParallelRunnerOptions, ParallelTaskResult, ResolvedParallelTask } from './types.ts';
+import type {
+  ParallelRunReport,
+  ParallelRunnerOptions,
+  ParallelTaskResult,
+  ResolvedParallelTask,
+} from './types.ts';
 
 const cancelledResult = (task: ResolvedParallelTask): ParallelTaskResult => {
-  return { id: task.id, label: task.label, rawTarget: task.rawTarget, kind: task.kind, status: PARALLEL_TASK_STATUS.CANCELLED, exitCode: null, signal: null, durationMs: 0, stdout: '', stderr: '' };
+  return {
+    id: task.id,
+    label: task.label,
+    rawTarget: task.rawTarget,
+    kind: task.kind,
+    status: PARALLEL_TASK_STATUS.CANCELLED,
+    exitCode: null,
+    signal: null,
+    durationMs: 0,
+    stdout: '',
+    stderr: '',
+  };
 };
 
 const buildReport = (
@@ -21,7 +37,17 @@ const buildReport = (
   const cancelled = results.filter((r) => r.status === PARALLEL_TASK_STATUS.CANCELLED).length;
 
   return {
-    report: { ok: failed === 0 && cancelled === 0, cwd, concurrency, failFast, totalDurationMs, passed, failed, cancelled, results },
+    report: {
+      ok: failed === 0 && cancelled === 0,
+      cwd,
+      concurrency,
+      failFast,
+      totalDurationMs,
+      passed,
+      failed,
+      cancelled,
+      results,
+    },
   };
 };
 

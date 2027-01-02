@@ -24,7 +24,12 @@ export const extractTestingSection = (body: string): {
   const nextHeading = /\n##\s+/.exec(rest);
   const end = nextHeading ? headingEnd + nextHeading.index : body.length;
 
-  return { start: match.index, end, headingEnd, content: body.slice(headingEnd, end) };
+  return {
+    start: match.index,
+    end,
+    headingEnd,
+    content: body.slice(headingEnd, end),
+  };
 };
 
 /** Idempotently injects or replaces the deployed ephemeral preview URL inside `## Testing Instructions`. */

@@ -253,7 +253,12 @@ Test
     };
 
     const result = await syncChangesetPreview({
-      target: { provider: 'github-pr', owner: 'bbcawodu', repo: 'portfolio', number: 57 },
+      target: {
+        provider: 'github-pr',
+        owner: 'bbcawodu',
+        repo: 'portfolio',
+        number: 57,
+      },
       previewUrl: 'https://bbcawodu-portfolio--pr-57-sktz31x4.web.app/',
       manifestUrl: 'https://bbcawodu-portfolio--pr-57-sktz31x4.web.app/version.json',
       commitSha: 'da75124000000000',

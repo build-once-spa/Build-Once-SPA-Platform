@@ -88,12 +88,12 @@ export const mergeCoverage = (
     ...(provenance === undefined
       ? {}
       : {
-          provenance: {
-            file: provenance.file,
-            externalPrefixes: [...(provenance.externalPrefixes ?? [])],
-            ...(externalRoot === undefined ? {} : { externalRoot }),
-          },
-        }),
+        provenance: {
+          file: provenance.file,
+          externalPrefixes: [...(provenance.externalPrefixes ?? [])],
+          ...(externalRoot === undefined ? {} : { externalRoot }),
+        },
+      }),
   };
 };
 

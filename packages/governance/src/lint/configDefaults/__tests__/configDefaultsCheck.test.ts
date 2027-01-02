@@ -51,7 +51,11 @@ describe('checkRepeatedConfigDefaults (no-repeated-config-defaults)', () => {
     const errRes = checkRepeatedConfigDefaults(ts, root, { mode: 'error', allowedFiles: [] });
     assert.equal(errRes.violations.length, 3);
 
-    const rfcRes = await runRfcLint({ rootDir: root, configDefaults: { mode: 'error', allowedFiles: [] }, skipWaivers: true });
+    const rfcRes = await runRfcLint({
+      rootDir: root,
+      configDefaults: { mode: 'error', allowedFiles: [] },
+      skipWaivers: true,
+    });
     assert.equal(rfcRes.ok, false);
     assert.ok(rfcRes.violations.some((v) => v.includes('[no-repeated-config-defaults]')));
   });

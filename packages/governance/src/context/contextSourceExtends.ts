@@ -30,19 +30,34 @@ export const readExtendedPacks = (
   for (const entry of settings.extends) {
     const resolved = path.isAbsolute(entry) ? entry : path.resolve(rootDir, entry);
     if (seen.has(resolved)) {
-      findings.push({ code: 'extends-duplicate', severity: 'error', path: entry, message: `Duplicate extends entry "${entry}".` });
+      findings.push({
+        code: 'extends-duplicate',
+        severity: 'error',
+        path: entry,
+        message: `Duplicate extends entry "${entry}".`,
+      });
       continue;
     }
     seen.add(resolved);
 
     if (!fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory()) {
-      findings.push({ code: 'extends-missing', severity: 'error', path: entry, message: `Extended context pack not found at "${entry}".` });
+      findings.push({
+        code: 'extends-missing',
+        severity: 'error',
+        path: entry,
+        message: `Extended context pack not found at "${entry}".`,
+      });
       continue;
     }
 
     const pack = readPack(resolved, settings);
     if (!pack) {
-      findings.push({ code: 'extends-missing', severity: 'error', path: entry, message: `Extended context pack at "${entry}" is missing its core file "${settings.coreFile}".` });
+      findings.push({
+        code: 'extends-missing',
+        severity: 'error',
+        path: entry,
+        message: `Extended context pack at "${entry}" is missing its core file "${settings.coreFile}".`,
+      });
       continue;
     }
     packs.push(pack);

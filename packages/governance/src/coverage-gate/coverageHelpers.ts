@@ -104,7 +104,11 @@ export const defaultAsyncCoverageRunner = (
   env?: NodeJS.ProcessEnv,
 ): Promise<CoverageCommandResult> => {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [...nodeArgs], { cwd, ...(env ? { env } : {}), stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [...nodeArgs], {
+      cwd,
+      ...(env ? { env } : {}),
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
     const stdoutChunks: string[] = [];
     const stderrChunks: string[] = [];
 
@@ -112,8 +116,17 @@ export const defaultAsyncCoverageRunner = (
     child.stderr.setEncoding('utf8');
     child.stdout.on('data', (chunk: string) => stdoutChunks.push(chunk));
     child.stderr.on('data', (chunk: string) => stderrChunks.push(chunk));
-    child.on('error', (err) => resolve({ status: 1, stdout: stdoutChunks.join(''), stderr: `${stderrChunks.join('')}\n${err.message}` }));
-    child.on('close', (code) => resolve({ status: code, stdout: stdoutChunks.join(''), stderr: stderrChunks.join('') }));
+
+    child.on('error', (err) => resolve({
+      status: 1,
+      stdout: stdoutChunks.join(''),
+      stderr: `${stderrChunks.join('')}\n${err.message}`,
+    }));
+    child.on('close', (code) => resolve({
+      status: code,
+      stdout: stdoutChunks.join(''),
+      stderr: stderrChunks.join(''),
+    }));
   });
 };
 

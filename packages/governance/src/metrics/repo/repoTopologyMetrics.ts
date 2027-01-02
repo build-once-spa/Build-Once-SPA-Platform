@@ -19,7 +19,12 @@ const classifyPlacementHits = (hits: readonly string[]): RepoPlacementHits => {
     else lifecycle += 1;
   }
 
-  return { total: hits.length, lifecycle, islands, gravity };
+  return {
+    total: hits.length,
+    lifecycle,
+    islands,
+    gravity,
+  };
 };
 
 const resolveRepoPolicies = async (

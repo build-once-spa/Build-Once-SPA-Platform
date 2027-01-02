@@ -19,7 +19,12 @@ describe('runRfcLint', () => {
       const report = await runRfcLint({
         rootDir: dir,
         noFrameworks: true,
-        emptyDirs: { enabled: true, mode: 'audit', excludeDirs: [], allowlist: [] },
+        emptyDirs: {
+          enabled: true,
+          mode: 'audit',
+          excludeDirs: [],
+          allowlist: [],
+        },
       });
 
       assert.equal(report.ok, false);
@@ -62,7 +67,13 @@ describe('runRfcLint', () => {
 
       const report = await runRfcLint({
         rootDir: dir,
-        functions: { ...DEFAULT_FUNCTIONS_CONFIG, mode: 'enforce', strictness: 0.25, newFilesStrictness: 1.0, baseRef: 'main' },
+        functions: {
+          ...DEFAULT_FUNCTIONS_CONFIG,
+          mode: 'enforce',
+          strictness: 0.25,
+          newFilesStrictness: 1.0,
+          baseRef: 'main',
+        },
       });
       assert.equal(report.ok, false);
       assert.equal(report.violations.some((v) => v.includes('src/existing.ts')), false);

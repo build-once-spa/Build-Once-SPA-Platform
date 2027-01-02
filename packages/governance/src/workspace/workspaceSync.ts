@@ -25,7 +25,11 @@ export const syncWorkspace = (
 
   let state = inspectWorkspaceRepo(resolvedRoot, mainBranch);
   if (!state.isGitRepo) {
-    skipped.push({ target: resolvedRoot, reason: 'NOT_GIT_REPO', detail: 'Target directory is not a git repository.' });
+    skipped.push({
+      target: resolvedRoot,
+      reason: 'NOT_GIT_REPO',
+      detail: 'Target directory is not a git repository.',
+    });
     return {
       ok: false,
       mode,

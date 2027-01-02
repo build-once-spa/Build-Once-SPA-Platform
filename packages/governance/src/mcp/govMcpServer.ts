@@ -65,7 +65,11 @@ export const handleGovMcpMessage = async (
   }
 
   if (request.method !== 'tools/call') {
-    return { jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${request.method}` } };
+    return {
+      jsonrpc: '2.0',
+      id,
+      error: { code: -32601, message: `Method not found: ${request.method}` },
+    };
   }
 
   const params = request.params ?? {};

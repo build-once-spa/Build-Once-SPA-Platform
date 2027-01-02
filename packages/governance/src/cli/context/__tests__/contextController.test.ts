@@ -26,7 +26,7 @@ describe('contextController', () => {
         args: ['init'],
         flags: { root: dir },
         cwd: dir,
-        services: createGovernanceServices({ warn: () => {} }),
+        services: createGovernanceServices({ warn: () => { } }),
       });
       assert.equal(initRes.ok, true);
       assert.equal(fs.existsSync(path.join(dir, '.ai/core.md')), true);

@@ -10,7 +10,17 @@ describe('syncParentIssue', () => {
     const adapter: IssueTrackerAdapter = {
       getPullRequest: async () => { throw new Error('unused'); },
       getIssueHierarchy: async () => ({
-        issue: { ref: { owner: 'a', repo: 'b', number: 2 }, title: 'Child', state: 'CLOSED', url: 'u2', labels: ['delivery:live-verified'] },
+        issue: {
+          ref: {
+            owner: 'a',
+            repo: 'b',
+            number: 2,
+          },
+          title: 'Child',
+          state: 'CLOSED',
+          url: 'u2',
+          labels: ['delivery:live-verified'],
+        },
         parent: {
           ref: { owner: 'a', repo: 'b', number: 1 },
           title: 'Epic',
@@ -18,21 +28,39 @@ describe('syncParentIssue', () => {
           url: 'u1',
           labels: [],
           subIssues: [
-            { ref: { owner: 'a', repo: 'b', number: 2 }, title: 'Child', state: 'CLOSED', url: 'u2', labels: ['delivery:live-verified'] },
+            {
+              ref: {
+                owner: 'a',
+                repo: 'b',
+                number: 2,
+              },
+              title: 'Child',
+              state: 'CLOSED',
+              url: 'u2',
+              labels: ['delivery:live-verified'],
+            },
           ],
         },
       }),
       updateIssueState: async (_ref, state) => { stateUpdates.push(state); },
-      upsertMarkedComment: async () => {},
+      upsertMarkedComment: async () => { },
       listRecentMergedPrs: async () => [],
       listOpenIssues: async () => [],
     };
 
-    const dry = await syncParentIssue(adapter, { owner: 'a', repo: 'b', number: 2 }, DEFAULT_TICKET_SYNC_POLICY, true);
+    const dry = await syncParentIssue(adapter, {
+      owner: 'a',
+      repo: 'b',
+      number: 2,
+    }, DEFAULT_TICKET_SYNC_POLICY, true);
     assert.equal(dry.closedParent, false);
     assert.equal(stateUpdates.length, 0);
 
-    const live = await syncParentIssue(adapter, { owner: 'a', repo: 'b', number: 2 }, DEFAULT_TICKET_SYNC_POLICY, false);
+    const live = await syncParentIssue(adapter, {
+      owner: 'a',
+      repo: 'b',
+      number: 2,
+    }, DEFAULT_TICKET_SYNC_POLICY, false);
     assert.equal(live.closedParent, true);
     assert.deepEqual(stateUpdates, ['closed']);
   });

@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
-import { pickTargetString, readJsonMap, resolveFileCandidate, toObjectMap } from '#lint/encapsulation/specifierHelpers.ts';
+import {
+  pickTargetString,
+  readJsonMap,
+  resolveFileCandidate,
+  toObjectMap,
+} from '#lint/encapsulation/specifierHelpers.ts';
 
 const resolveAnyEntryFile = (pkgDir: string, rawTarget: string): string | null => {
   const tsCandidate = resolveFileCandidate(pkgDir, rawTarget);
@@ -48,7 +53,10 @@ const resolveLocalReexport = (pkgDir: string, fromFile: string, specifier: strin
 };
 
 const collectDirectStatementExports = (ts: typeof TsModule, st: TsModule.Statement, out: Set<string>): void => {
-  if (ts.isExportAssignment(st)) { out.add('default'); return; }
+  if (ts.isExportAssignment(st)) {
+    out.add('default');
+    return;
+  }
   if (ts.isExportDeclaration(st) && !st.moduleSpecifier && st.exportClause && ts.isNamedExports(st.exportClause)) {
     for (const el of st.exportClause.elements) out.add(el.name.text);
     return;
@@ -56,7 +64,10 @@ const collectDirectStatementExports = (ts: typeof TsModule, st: TsModule.Stateme
 
   const mods = ts.canHaveModifiers(st) ? ts.getModifiers(st) : undefined;
   if (!mods?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) return;
-  if (mods.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword)) { out.add('default'); return; }
+  if (mods.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword)) {
+    out.add('default');
+    return;
+  }
 
   if (ts.isVariableStatement(st)) {
     for (const decl of st.declarationList.declarations) if (ts.isIdentifier(decl.name)) out.add(decl.name.text);

@@ -37,7 +37,11 @@ describe('checkRegexDiscipline (regex-discipline)', () => {
       'export const next = (s: string): RegExpExecArray | null => STICKY_RE.exec(s);',
     ].join('\n'));
 
-    const res = checkRegexDiscipline(ts, root, { statefulMode: 'error', repeatedMode: 'warn', allowedFiles: [] });
+    const res = checkRegexDiscipline(ts, root, {
+      statefulMode: 'error',
+      repeatedMode: 'warn',
+      allowedFiles: [],
+    });
     assert.equal(res.violations.length, 2);
     assert.ok(res.violations.every((v) => v.includes('[regex-discipline]')));
 
@@ -57,7 +61,11 @@ describe('checkRegexDiscipline (regex-discipline)', () => {
       'export const statelessTest = (s: string): boolean => LOCAL_RE.test(s);',
     ].join('\n'));
 
-    const res = checkRegexDiscipline(ts, root, { statefulMode: 'error', repeatedMode: 'warn', allowedFiles: [] });
+    const res = checkRegexDiscipline(ts, root, {
+      statefulMode: 'error',
+      repeatedMode: 'warn',
+      allowedFiles: [],
+    });
     assert.deepEqual(res.violations, []);
   });
 
@@ -74,7 +82,11 @@ describe('checkRegexDiscipline (regex-discipline)', () => {
       'export const normSlash = (s: string): string => s.replace(/\\\\/g, "/");',
     ].join('\n'));
 
-    const res = checkRegexDiscipline(ts, root, { statefulMode: 'error', repeatedMode: 'warn', allowedFiles: [] });
+    const res = checkRegexDiscipline(ts, root, {
+      statefulMode: 'error',
+      repeatedMode: 'warn',
+      allowedFiles: [],
+    });
     assert.deepEqual(res.violations, []);
     assert.equal(res.warnings.length, 1);
     assert.ok(res.warnings[0]?.includes('[regex-discipline]'));

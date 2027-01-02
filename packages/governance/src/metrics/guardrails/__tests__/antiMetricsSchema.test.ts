@@ -11,7 +11,12 @@ describe('antiMetricsSchema', () => {
       scope: 'eng-metrics',
       config: { minConsecutivePeriodsForLevelDecision: 2 },
       legacyAssessments: [
-        { filePath: 'src/a.ts', scope: 'changed-lines', penaltyApplied: 0, isLegacyFile: true },
+        {
+          filePath: 'src/a.ts',
+          scope: 'changed-lines',
+          penaltyApplied: 0,
+          isLegacyFile: true,
+        },
       ],
       collaborationSignals: [
         { contributorId: 'u1', departureOrSupportEvents: 1, punitivePenaltyApplied: 0 },

@@ -45,7 +45,13 @@ describe('aggregateV8Coverage', () => {
             {
               url,
               functions: [
-                { functionName: '', ranges: [{ startOffset: 0, endOffset: source.length, count: 1 }] },
+                {
+                  functionName: '', ranges: [{
+                    startOffset: 0,
+                    endOffset: source.length,
+                    count: 1,
+                  }]
+                },
                 {
                   functionName: 'pick',
                   ranges: [
@@ -67,7 +73,13 @@ describe('aggregateV8Coverage', () => {
             {
               url,
               functions: [
-                { functionName: '', ranges: [{ startOffset: 0, endOffset: source.length, count: 1 }] },
+                {
+                  functionName: '', ranges: [{
+                    startOffset: 0,
+                    endOffset: source.length,
+                    count: 1,
+                  }]
+                },
                 {
                   functionName: 'pick',
                   ranges: [

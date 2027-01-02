@@ -24,7 +24,12 @@ const assertGitHubRef = (ref: WorkItemRef): RepoScopedWorkItemRef => {
 const toGitHubNode = (node: SubIssueNode, labels: readonly string[] = []): WorkItemNode => {
   const deliveryState = resolveCurrentDeliveryState(labels);
   return {
-    ref: { provider: 'github', owner: node.ref.owner, repo: node.ref.repo, number: node.ref.number },
+    ref: {
+      provider: 'github',
+      owner: node.ref.owner,
+      repo: node.ref.repo,
+      number: node.ref.number,
+    },
     title: node.title,
     state: node.state,
     labels,
@@ -46,7 +51,11 @@ export const createGitHubTaskTrackerAdapter = (options: GitHubTrackerAdapterOpti
 
     async getWorkItemHierarchy(ref: WorkItemRef): Promise<WorkItemHierarchy> {
       const gh = assertGitHubRef(ref);
-      const rec = await legacy.getIssueHierarchy({ owner: gh.owner, repo: gh.repo, number: gh.number });
+      const rec = await legacy.getIssueHierarchy({
+        owner: gh.owner,
+        repo: gh.repo,
+        number: gh.number,
+      });
 
       return {
         item: toGitHubNode(rec.issue, rec.issue.labels ?? []),
@@ -83,12 +92,22 @@ export const createGitHubTaskTrackerAdapter = (options: GitHubTrackerAdapterOpti
       const first = report.results[0];
       if (!first) throw new Error(`No transition result returned for ${gh.owner}/${gh.repo}#${gh.number}.`);
 
-      return { ref: gh, plan: first.plan, mutated: first.mutated, syncedBoards: 0, ...(first.verification ? { verification: first.verification } : {}) };
+      return {
+        ref: gh,
+        plan: first.plan,
+        mutated: first.mutated,
+        syncedBoards: 0,
+        ...(first.verification ? { verification: first.verification } : {}),
+      };
     },
 
     async upsertIdempotentComment(ref: WorkItemRef, marker: string, body: string): Promise<void> {
       const gh = assertGitHubRef(ref);
-      await legacy.upsertMarkedComment({ owner: gh.owner, repo: gh.repo, number: gh.number }, marker, body);
+      await legacy.upsertMarkedComment({
+        owner: gh.owner,
+        repo: gh.repo,
+        number: gh.number,
+      }, marker, body);
     },
 
     async syncBoardFields(ref: WorkItemRef, state: DeliveryState): Promise<number> {
@@ -110,7 +129,12 @@ export const createGitHubTaskTrackerAdapter = (options: GitHubTrackerAdapterOpti
 
       const openIssues = await legacy.listOpenIssues(owner, repo);
       const openItems = openIssues.map((item) => ({
-        ref: { provider: 'github' as const, owner: item.ref.owner, repo: item.ref.repo, number: item.ref.number },
+        ref: {
+          provider: 'github' as const,
+          owner: item.ref.owner,
+          repo: item.ref.repo,
+          number: item.ref.number,
+        },
         title: item.title, url: item.url, labels: item.labels,
         childCount: item.subIssueCount, closedChildCount: item.closedSubIssueCount, mergedChangesetAt: item.mergedLinkedPrAt,
       }));

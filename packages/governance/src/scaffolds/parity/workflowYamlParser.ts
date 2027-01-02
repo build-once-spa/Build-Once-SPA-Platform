@@ -37,7 +37,11 @@ export const parseWorkflowFile = (fileName: string, content: string): ParsedWork
 
     if (indent === jobIndent) {
       const m = /^([A-Za-z0-9_-]+):\s*(?:#.*)?$/.exec(trimmed);
-      if (m?.[1]) { currentJob = { id: m[1] }; jobs.push(currentJob); propIndent = -1; }
+      if (m?.[1]) {
+        currentJob = { id: m[1] };
+        jobs.push(currentJob);
+        propIndent = -1;
+      }
       continue;
     }
 
@@ -45,8 +49,14 @@ export const parseWorkflowFile = (fileName: string, content: string): ParsedWork
     if (propIndent === -1) propIndent = indent;
     if (indent !== propIndent) continue;
 
-    if (trimmed.startsWith('name:')) { const v = stripYamlScalar(trimmed.slice(5)); if (v) currentJob.name = v; }
-    else if (trimmed.startsWith('uses:')) { const v = stripYamlScalar(trimmed.slice(5)); if (v) currentJob.uses = v; }
+    if (trimmed.startsWith('name:')) {
+      const v = stripYamlScalar(trimmed.slice(5));
+      if (v) currentJob.name = v;
+    }
+    else if (trimmed.startsWith('uses:')) {
+      const v = stripYamlScalar(trimmed.slice(5));
+      if (v) currentJob.uses = v;
+    }
   }
 
   return { fileName, ...(workflowName !== undefined ? { name: workflowName } : {}), jobs };

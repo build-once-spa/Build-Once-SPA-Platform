@@ -70,11 +70,23 @@ describe('lint/v254 preferArrowFunctionsCheck', () => {
       'export function handleClick(this: { id: string }): string { return this.id; }',
     ].join('\n');
 
-    assert.equal(runOnCode(sample, { strictness: 0.25, newFilesStrictness: 1.0, newFiles: ['src/new.ts'] }, 'src/old.ts').length, 0);
-    const newHits = runOnCode(sample, { strictness: 0.25, newFilesStrictness: 1.0, newFiles: ['src/new.ts'] }, 'src/new.ts');
+    assert.equal(runOnCode(sample, {
+      strictness: 0.25,
+      newFilesStrictness: 1.0,
+      newFiles: ['src/new.ts'],
+    }, 'src/old.ts').length, 0);
+    const newHits = runOnCode(sample, {
+      strictness: 0.25,
+      newFilesStrictness: 1.0,
+      newFiles: ['src/new.ts'],
+    }, 'src/new.ts');
     assert.equal(newHits.length, 2);
     assert.ok(newHits.every((hit) => hit.includes('strictness=1')));
-    const capped = runOnCode(sample, { strictness: 0.75, newFilesStrictness: 0.25, newFiles: ['src/new.ts'] }, 'src/new.ts');
+    const capped = runOnCode(sample, {
+      strictness: 0.75,
+      newFilesStrictness: 0.25,
+      newFiles: ['src/new.ts'],
+    }, 'src/new.ts');
     assert.equal(capped.length, 1);
     assert.ok(capped[0]?.includes('strictness=0.75'));
   });

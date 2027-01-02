@@ -68,12 +68,12 @@ export const handleSophAttribution = async (
     return report.ok
       ? createGovSuccess('Sophistication attribution complete', report, HTTP_STATUS.OK, rawText)
       : createGovFailure(
-          'Sophistication Regression',
-          `Net sophistication delta (${report.totals.netSophDelta}) is negative for scope "${report.scope}".`,
-          HTTP_STATUS.UNPROCESSABLE_ENTITY,
-          report,
-          rawText,
-        );
+        'Sophistication Regression',
+        `Net sophistication delta (${report.totals.netSophDelta}) is negative for scope "${report.scope}".`,
+        HTTP_STATUS.UNPROCESSABLE_ENTITY,
+        report,
+        rawText,
+      );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     const type = err instanceof SophAttributionValidationError ? `Validation Error (${err.code})` : 'Invalid Input';

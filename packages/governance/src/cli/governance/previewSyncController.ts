@@ -2,7 +2,12 @@ import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { syncChangesetPreview, type SyncPreviewTarget } from '#pr/previewSync.ts';
 import { createGitHubAppTokenProvider } from '#tracker/index.ts';
 import { PROVIDER_DEFAULTS } from '#tracker/providerDefaults.ts';
-import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '../core/flagUtils.ts';
+import {
+  getCsvFlag,
+  getOptionalFlag,
+  getOptionalNumberFlag,
+  parseRepoSlug,
+} from '../core/flagUtils.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
@@ -59,13 +64,22 @@ export const handleSyncPreview = async (event: GovernanceCliEvent): Promise<Gove
     const parsed = parseRepoSlug(repoFlag);
     if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoFlag}".`, HTTP_STATUS.BAD_REQUEST);
 
-    target = { provider: 'github-pr', owner: parsed.owner, repo: parsed.repo, number: prNum };
+    target = {
+      provider: 'github-pr',
+      owner: parsed.owner,
+      repo: parsed.repo,
+      number: prNum,
+    };
     apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? loaded.config.ticketSync.apiBaseUrl;
     const explicitToken = getOptionalFlag(event.flags, 'token');
     const appId = getOptionalFlag(event.flags, 'app-id') ?? event.services.resolveEnv('GOV_APP_ID');
     const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
 
-    getToken = !explicitToken && appId && appKey ? createGitHubAppTokenProvider({ appId, privateKeyPem: appKey, apiBaseUrl }) : undefined;
+    getToken = !explicitToken && appId && appKey ? createGitHubAppTokenProvider({
+      appId,
+      privateKeyPem: appKey,
+      apiBaseUrl,
+    }) : undefined;
     fallbackToken = event.services.resolveEnv('SYNC_TOKEN') ?? event.services.resolveEnv('GITHUB_TOKEN');
     token = explicitToken ?? fallbackToken;
   }

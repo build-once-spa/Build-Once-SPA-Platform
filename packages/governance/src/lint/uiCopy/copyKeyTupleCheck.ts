@@ -4,7 +4,17 @@ import type * as TsModule from 'typescript';
 import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import type { InlineUiCopyCheckResult, ResolvedLintInlineUiCopyConfig } from './types.ts';
 
-const DEFAULT_SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage']);
+const DEFAULT_SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  'dist-packages',
+  'dist-workbench',
+  '.git',
+  'cdk.out',
+  'coverage',
+]);
 const SOURCE_EXT_RE = /\.(?:ts|tsx|mts|js|jsx|mjs)$/;
 const TEST_FILE_RE = /(?:^|\/)__tests__\/|\.(?:test|spec)\.[cm]?[jt]sx?$|\.d\.ts$/;
 const LABEL_KEYS_NAME_RE = /_LABEL_KEYS$/;

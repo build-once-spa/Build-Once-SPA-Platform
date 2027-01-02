@@ -14,15 +14,24 @@ const pushDelimitedExpansionEdits = (
 ): void => {
   if (items.length === 0) return;
   edits.push({ start: node.getStart(sf) + 1, end: node.getStart(sf) + 1, newText: '\n' });
+
   for (let i = 0; i < items.length - 1; i += 1) {
     const curr = items[i];
     const next = items[i + 1];
     if (!curr || !next) continue;
     const commaOffset = text.slice(curr.getEnd(), next.getStart(sf)).indexOf(',');
-    if (commaOffset >= 0) edits.push({ start: curr.getEnd() + commaOffset + 1, end: curr.getEnd() + commaOffset + 1, newText: '\n' });
+    if (commaOffset >= 0) edits.push({
+      start: curr.getEnd() + commaOffset + 1,
+      end: curr.getEnd() + commaOffset + 1,
+      newText: '\n',
+    });
   }
   const last = items[items.length - 1];
-  if (last) edits.push({ start: last.getEnd(), end: node.getEnd() - 1, newText: hasTrailingComma ? '\n' : ',\n' });
+  if (last) edits.push({
+    start: last.getEnd(),
+    end: node.getEnd() - 1,
+    newText: hasTrailingComma ? '\n' : ',\n',
+  });
 };
 
 const pushInlineJsDocEdits = (

@@ -71,12 +71,22 @@ export const classifyPackageRuntime = (
   const hasGypfile = manifest['gypfile'] === true;
 
   if (manifest['private'] === true) {
-    return { runtimeClass: 'class-c-private', hasBin, hasGypfile, nodeProtocolImports: [] };
+    return {
+      runtimeClass: 'class-c-private',
+      hasBin,
+      hasGypfile,
+      nodeProtocolImports: [],
+    };
   }
 
   const nodeProtocolImports = collectNodeProtocolImports(pkgDir);
   const runtimeClass: PackageRuntimeClass =
     hasBin || hasGypfile || nodeProtocolImports.length > 0 ? 'class-b-node' : 'class-a-browser';
 
-  return { runtimeClass, hasBin, hasGypfile, nodeProtocolImports };
+  return {
+    runtimeClass,
+    hasBin,
+    hasGypfile,
+    nodeProtocolImports,
+  };
 };

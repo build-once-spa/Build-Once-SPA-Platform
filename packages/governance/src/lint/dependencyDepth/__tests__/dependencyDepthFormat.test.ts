@@ -6,8 +6,24 @@ import { formatDependencyDepthMarkdown, formatDependencyDepthTable } from '../de
 describe('dependencyDepthFormat', () => {
   const sample: WorkspaceDependencyDepthReport = {
     packages: [
-      { name: '@acme/core', dir: 'packages/core', depth: 1, fanIn: 1, fanOut: 0, dependencies: [], excluded: false },
-      { name: '@acme/app', dir: 'packages/app', depth: 2, fanIn: 0, fanOut: 1, dependencies: ['@acme/core'], excluded: false },
+      {
+        name: '@acme/core',
+        dir: 'packages/core',
+        depth: 1,
+        fanIn: 1,
+        fanOut: 0,
+        dependencies: [],
+        excluded: false,
+      },
+      {
+        name: '@acme/app',
+        dir: 'packages/app',
+        depth: 2,
+        fanIn: 0,
+        fanOut: 1,
+        dependencies: ['@acme/core'],
+        excluded: false,
+      },
     ],
     internalEdges: 1,
     waveCount: 2,

@@ -61,7 +61,12 @@ export const checkClosedWorldEnums = (
     const relPath = path.relative(rootDir, filePath).replace(/\\/g, '/');
     const packageRoot = resolvePackageRoot(filePath, rootDir);
     const sf = ts.createSourceFile(filePath, fs.readFileSync(filePath, 'utf8'), ts.ScriptTarget.Latest, true);
-    return { filePath, relPath, packageRoot, sf };
+    return {
+      filePath,
+      relPath,
+      packageRoot,
+      sf,
+    };
   });
 
   const filesByPkg = new Map<string, ParsedSourceFile[]>();

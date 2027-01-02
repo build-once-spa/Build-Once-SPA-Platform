@@ -8,7 +8,12 @@ import {
   syncParentWorkItem,
   type IssueTrackerAdapter,
 } from '#tracker/index.ts';
-import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '../core/flagUtils.ts';
+import {
+  getCsvFlag,
+  getOptionalFlag,
+  getOptionalNumberFlag,
+  parseRepoSlug,
+} from '../core/flagUtils.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '../core/types.ts';
@@ -32,8 +37,14 @@ const resolveSyncAuth = (event: GovernanceCliEvent, cfg: ResolvedGovernanceConfi
   const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
 
   const getToken = !explicitToken && appId && appKey
-    ? createGitHubAppTokenProvider({ appId, privateKeyPem: appPrivateKeyOrThrow(appKey), apiBaseUrl, timeoutMs: cfg.timeoutMs })
+    ? createGitHubAppTokenProvider({
+      appId,
+      privateKeyPem: appPrivateKeyOrThrow(appKey),
+      apiBaseUrl,
+      timeoutMs: cfg.timeoutMs,
+    })
     : undefined;
+
   const fallbackToken =
     explicitToken ??
     event.services.resolveEnv('SYNC_TOKEN') ??
@@ -87,9 +98,9 @@ export const handleSyncParentIssue = async (event: GovernanceCliEvent): Promise<
 
     const repoReport = reposCsv && reposCsv.length > 0
       ? await reconcileRepositoryTicketsAndBoards({
-          repos: reposCsv, reconcileBoards: Boolean(event.flags['reconcile-boards']), dryRun,
-          policy: loaded.config.ticketSync, ...auth,
-        })
+        repos: reposCsv, reconcileBoards: Boolean(event.flags['reconcile-boards']), dryRun,
+        policy: loaded.config.ticketSync, ...auth,
+      })
       : undefined;
 
     const targetProjects = projectIdsCsv && projectIdsCsv.length > 0 ? projectIdsCsv : auth.extraProjectIds;

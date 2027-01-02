@@ -1,4 +1,10 @@
-import type { GitHubTokenProvider, IssueRef, PullRequestRecord, SubIssueNode, TrackerFetchLike } from '../types/tracker.ts';
+import type {
+  GitHubTokenProvider,
+  IssueRef,
+  PullRequestRecord,
+  SubIssueNode,
+  TrackerFetchLike,
+} from '../types/tracker.ts';
 
 /** Raw GitHub issue payload normalized from REST JSON. */
 export interface RawGitHubIssue {

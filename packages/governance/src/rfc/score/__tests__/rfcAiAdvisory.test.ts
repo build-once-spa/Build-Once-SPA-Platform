@@ -50,7 +50,18 @@ describe('runRfcAiAdvisory', () => {
         aiAdvisory: true,
         resolveEnv: (k) => (k === 'RFC_AI_TOKEN' ? 'tok' : undefined),
         fetchImpl: async () => new Response(JSON.stringify({
-          choices: [{ message: { content: JSON.stringify({ findings: [{ ruleId: 'RFC-SEM-1', file: 'src/a.ts', line: 1, message: 'Rename x' }] }) } }],
+          choices: [{
+            message: {
+              content: JSON.stringify({
+                findings: [{
+                  ruleId: 'RFC-SEM-1',
+                  file: 'src/a.ts',
+                  line: 1,
+                  message: 'Rename x',
+                }]
+              })
+            }
+          }],
         }), { status: 200 }),
       });
       assert.equal(okRes.findings.length, 1);

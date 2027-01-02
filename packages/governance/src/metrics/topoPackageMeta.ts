@@ -106,6 +106,12 @@ export const resolveTopoImportSpecifier = (
   if (!candidateBase) return null;
 
   const stem = candidateBase.replace(/\.(?:[cm]?js|[cm]?ts)$/, '');
-  const hits = [candidateBase, `${stem}.ts`, `${stem}.mts`, `${stem}/index.ts`, `${stem}/index.mts`];
+  const hits = [
+    candidateBase,
+    `${stem}.ts`,
+    `${stem}.mts`,
+    `${stem}/index.ts`,
+    `${stem}/index.mts`,
+  ];
   return hits.find((c) => knownSet.has(c)) ?? null;
 };

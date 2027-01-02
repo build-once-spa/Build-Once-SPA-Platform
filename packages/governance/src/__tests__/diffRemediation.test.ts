@@ -27,7 +27,11 @@ describe('diff-ceiling split-PR remediation (#279)', () => {
       rootDir: os.tmpdir(),
       title: 'feat(governance): small atomic slice',
       body: VALID_BODY,
-      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 120, deletions: 10 }],
+      changedFiles: [{
+        path: 'packages/governance/src/pr/prGate.ts',
+        additions: 120,
+        deletions: 10,
+      }],
     });
 
     assert.equal(report.ok, true);
@@ -39,7 +43,11 @@ describe('diff-ceiling split-PR remediation (#279)', () => {
       {
         title: 'feat(governance): oversized change',
         body: VALID_BODY,
-        changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 1050, deletions: 0 }],
+        changedFiles: [{
+          path: 'packages/governance/src/pr/prGate.ts',
+          additions: 1050,
+          deletions: 0,
+        }],
       },
       { ...DEFAULT_PR_POLICY, diffSizeBudget: { ...DEFAULT_PR_POLICY.diffSizeBudget, mode: 'error' } },
     );
@@ -62,7 +70,11 @@ describe('diff-ceiling split-PR remediation (#279)', () => {
       rootDir: os.tmpdir(),
       title: 'feat(governance): warn-band change',
       body: VALID_BODY,
-      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 450, deletions: 0 }],
+      changedFiles: [{
+        path: 'packages/governance/src/pr/prGate.ts',
+        additions: 450,
+        deletions: 0,
+      }],
     });
 
     assert.equal(warnReport.ok, true);
@@ -73,7 +85,11 @@ describe('diff-ceiling split-PR remediation (#279)', () => {
       title: 'feat(governance): exempt oversized change',
       body: VALID_BODY,
       labels: ['chore:large-diff-approved'],
-      changedFiles: [{ path: 'packages/governance/src/pr/prGate.ts', additions: 1050, deletions: 0 }],
+      changedFiles: [{
+        path: 'packages/governance/src/pr/prGate.ts',
+        additions: 1050,
+        deletions: 0,
+      }],
     });
 
     assert.equal(exemptReport.ok, true);

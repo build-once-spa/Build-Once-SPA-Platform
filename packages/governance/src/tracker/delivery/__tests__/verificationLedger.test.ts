@@ -24,10 +24,18 @@ describe('verificationLedger', () => {
       stage: 'post-prod', tier: 'qa', status: 'pass', commitSha: 's1', verifier: 'qa-eng', recordedAt: '2026-01-02',
     });
 
-    const devFloor = evaluateVerificationFloor(ledger, { stage: 'post-prod', commitSha: 's1', floor: 'dev' });
+    const devFloor = evaluateVerificationFloor(ledger, {
+      stage: 'post-prod',
+      commitSha: 's1',
+      floor: 'dev',
+    });
     assert.equal(devFloor.satisfied, true);
 
-    const qaFloor = evaluateVerificationFloor(ledger, { stage: 'post-prod', commitSha: 's1', floor: 'qa' });
+    const qaFloor = evaluateVerificationFloor(ledger, {
+      stage: 'post-prod',
+      commitSha: 's1',
+      floor: 'qa',
+    });
     assert.equal(qaFloor.satisfied, false);
     assert.deepEqual(qaFloor.missingTiers, ['dev']);
   });

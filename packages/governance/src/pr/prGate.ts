@@ -95,23 +95,50 @@ export const evaluateChangeset = (
   const rootDir = input.rootDir ?? process.cwd();
   const transitivelyImpactedSurfaces =
     policy.visualEvidence.enabled && policy.visualEvidence.surfaces.length > 0 && changedPaths.length > 0
-      ? resolveTransitiveSurfaceImpact({ rootDir, changedPaths, policy: policy.visualEvidence }).affectedSurfaces
+      ? resolveTransitiveSurfaceImpact({
+        rootDir,
+        changedPaths,
+        policy: policy.visualEvidence,
+      }).affectedSurfaces
       : [];
 
   const visualFindings = evaluateVisualEvidence(
-    { body: input.body, ...(input.labels === undefined ? {} : { labels: input.labels }), changedPaths, changedFiles, transitivelyImpactedSurfaces },
+    {
+      body: input.body,
+      ...(input.labels === undefined ? {} : { labels: input.labels }),
+      changedPaths,
+      changedFiles,
+      transitivelyImpactedSurfaces,
+    },
     policy.visualEvidence,
   );
   findings.push(...visualFindings);
 
-  findings.push(...evaluatePreviewTesting({ body: input.body, ...(input.author === undefined ? {} : { author: input.author }), ...(input.labels === undefined ? {} : { labels: input.labels }), changedPaths }, policy.previewTesting));
+  findings.push(...evaluatePreviewTesting({
+    body: input.body,
+    ...(input.author === undefined ? {} : { author: input.author }),
+    ...(input.labels === undefined ? {} : { labels: input.labels }),
+    changedPaths,
+  }, policy.previewTesting));
   findings.push(...validateOperationalChecklist(input.body, changedPaths, policy.operationalChecklist).findings);
+
   if (visualFindings.some((f) => f.code === 'MISSING_VISUAL_EVIDENCE') && hasCheckedUiSurfaceChecklistItem(input.body)) {
-    findings.push({ code: 'OPERATIONAL_CHECKLIST_ERROR', severity: 'error', message: 'Operational Readiness Checklist marks "[x] UI Surface" as verified while MISSING_VISUAL_EVIDENCE is present; add Before & After visual evidence or uncheck UI Surface.' });
+    findings.push({
+      code: 'OPERATIONAL_CHECKLIST_ERROR',
+      severity: 'error',
+      message: 'Operational Readiness Checklist marks "[x] UI Surface" as verified while MISSING_VISUAL_EVIDENCE is present; add Before & After visual evidence or uncheck UI Surface.',
+    });
   }
+
   findings.push(...detectWorkflowRulesetParityWarnings(changedFiles));
   findings.push(...checkEscapeHatchAdditions(input));
-  findings.push(...checkChangesetPresence({ rootDir, changedFiles, body: input.body, ...(input.labels === undefined ? {} : { labels: input.labels }), ...(input.headBranch === undefined ? {} : { headBranch: input.headBranch }) }));
+  findings.push(...checkChangesetPresence({
+    rootDir,
+    changedFiles,
+    body: input.body,
+    ...(input.labels === undefined ? {} : { labels: input.labels }),
+    ...(input.headBranch === undefined ? {} : { headBranch: input.headBranch }),
+  }));
 
   const staleBaseFinding = evaluateStaleBaseBranch(input.baseFreshness, policy.staleBaseBranch);
   if (staleBaseFinding) findings.push(staleBaseFinding);

@@ -32,7 +32,15 @@ export const validateProductSpecContract = (rootDir: string, options?: ProductSp
   const specPath = options?.specPath ?? DEFAULT_SPEC_PATH;
   const absSpec = path.resolve(rootDir, specPath);
   if (!fs.existsSync(absSpec)) {
-    return { present: false, skipped: true, ok: true, specPath, invariantCount: 0, blockingChecked: 0, violations: [] };
+    return {
+      present: false,
+      skipped: true,
+      ok: true,
+      specPath,
+      invariantCount: 0,
+      blockingChecked: 0,
+      violations: [],
+    };
   }
 
   let parsed: unknown;
@@ -40,19 +48,44 @@ export const validateProductSpecContract = (rootDir: string, options?: ProductSp
     parsed = JSON.parse(fs.readFileSync(absSpec, 'utf8'));
   } catch (err) {
     const msg = `Invalid JSON in ${specPath}: ${err instanceof Error ? err.message : String(err)}`;
-    return { present: true, skipped: false, ok: false, specPath, invariantCount: 0, blockingChecked: 0, violations: [specFail(msg)] };
+    return {
+      present: true,
+      skipped: false,
+      ok: false,
+      specPath,
+      invariantCount: 0,
+      blockingChecked: 0,
+      violations: [specFail(msg)],
+    };
   }
 
   if (!isSpecRecord(parsed)) {
-    return { present: true, skipped: false, ok: false, specPath, invariantCount: 0, blockingChecked: 0, violations: [specFail(`${specPath} root must be a JSON object.`)] };
+    return {
+      present: true,
+      skipped: false,
+      ok: false,
+      specPath,
+      invariantCount: 0,
+      blockingChecked: 0,
+      violations: [specFail(`${specPath} root must be a JSON object.`)],
+    };
   }
 
   const violations: ProductSpecViolation[] = [];
   if (parsed['schemaVersion'] !== '1.0') violations.push(specFail(`${specPath} must declare "schemaVersion": "1.0".`));
   const rawInvariants = parsed['invariants'];
+
   if (!Array.isArray(rawInvariants) || rawInvariants.length === 0) {
     violations.push(specFail(`${specPath} must define a non-empty "invariants" array.`));
-    return { present: true, skipped: false, ok: false, specPath, invariantCount: 0, blockingChecked: 0, violations };
+    return {
+      present: true,
+      skipped: false,
+      ok: false,
+      specPath,
+      invariantCount: 0,
+      blockingChecked: 0,
+      violations,
+    };
   }
 
   const seenIds = new Set<string>();
@@ -65,5 +98,13 @@ export const validateProductSpecContract = (rootDir: string, options?: ProductSp
     violations.push(...res.violations);
   }
 
-  return { present: true, skipped: false, ok: violations.length === 0, specPath, invariantCount: rawInvariants.length, blockingChecked, violations };
+  return {
+    present: true,
+    skipped: false,
+    ok: violations.length === 0,
+    specPath,
+    invariantCount: rawInvariants.length,
+    blockingChecked,
+    violations,
+  };
 };

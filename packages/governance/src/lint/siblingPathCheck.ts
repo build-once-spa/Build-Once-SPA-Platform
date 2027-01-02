@@ -14,7 +14,19 @@ export interface SiblingPathViolation {
   readonly snippet: string;
 }
 
-const SCANNED_EXTENSIONS = new Set(['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs', '.py', '.sh', '.yml', '.yaml', '.json']);
+const SCANNED_EXTENSIONS = new Set([
+  '.ts',
+  '.mts',
+  '.cts',
+  '.js',
+  '.mjs',
+  '.cjs',
+  '.py',
+  '.sh',
+  '.yml',
+  '.yaml',
+  '.json',
+]);
 
 const escapeRegex = (value: string): string => {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

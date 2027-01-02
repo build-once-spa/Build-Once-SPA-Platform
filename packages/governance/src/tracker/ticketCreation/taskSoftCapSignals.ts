@@ -1,6 +1,12 @@
 import type { TicketCreationInput } from './types.ts';
 
-const TSHIRT_POINTS: Readonly<Record<string, number>> = { xs: 1, s: 2, m: 3, l: 5, xl: 8 };
+const TSHIRT_POINTS: Readonly<Record<string, number>> = {
+  xs: 1,
+  s: 2,
+  m: 3,
+  l: 5,
+  xl: 8,
+};
 const NON_REPO_PREFIXES = new Set([
   'src', 'dist', 'bin', 'lib', 'docs', 'tests', 'packages', 'examples', 'tools',
   'node_modules', 'http', 'https', 'application', 'text', 'image', 'and', 'or', 'ci', 'ui', 'ux', 'qa', 'dev', 'roi',

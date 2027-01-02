@@ -29,7 +29,12 @@ describe('STALE_BASE_BRANCH freshness gate', () => {
       {
         title: 'feat(gov): fresh branch check',
         body: '## Overview\nOk\n\n## Description\nOk\n\n## Testing Instructions\nOk\n\n## Operational Readiness Checklist\n- [x] Verified\n\nCloses #669',
-        baseFreshness: { baseRef: 'origin/main', commitsBehind: 2, mergeBaseAgeHours: 1, hasConflict: false },
+        baseFreshness: {
+          baseRef: 'origin/main',
+          commitsBehind: 2,
+          mergeBaseAgeHours: 1,
+          hasConflict: false,
+        },
       },
       DEFAULT_CHANGESET_POLICY,
     );
@@ -68,9 +73,17 @@ describe('STALE_BASE_BRANCH freshness gate', () => {
   });
 
   it('respects configurable thresholds and disabled mode', () => {
-    const custom = { ...DEFAULT_STALE_BASE_BRANCH_POLICY, maxCommitsBehind: 50, maxMergeBaseAgeHours: 120 };
+    const custom = {
+      ...DEFAULT_STALE_BASE_BRANCH_POLICY,
+      maxCommitsBehind: 50,
+      maxMergeBaseAgeHours: 120,
+    };
     assert.equal(
-      evaluateStaleBaseBranch({ baseRef: 'origin/main', commitsBehind: 30, mergeBaseAgeHours: 100 }, custom),
+      evaluateStaleBaseBranch({
+        baseRef: 'origin/main',
+        commitsBehind: 30,
+        mergeBaseAgeHours: 100,
+      }, custom),
       null,
     );
     assert.equal(

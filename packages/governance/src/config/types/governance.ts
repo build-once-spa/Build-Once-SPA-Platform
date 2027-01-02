@@ -3,7 +3,12 @@ import type { DocBudgetConfig, RepoScaffoldsConfig } from '#scaffolds/types/scaf
 import type { DeliveryConfig } from '#tracker/types/verification.ts';
 import type { ChangesetPolicyConfig, PrPolicyConfig } from './changesetPolicy.ts';
 import type { AiContextInstallConfig, AiContextRulesConfig } from './contextRulesAndInstall.ts';
-import type { AiContextBundleConfig, AiContextCoverageConfig, AiContextDuplicatesConfig, AiContextHooksConfig } from './contextToolsAndVerify.ts';
+import type {
+  AiContextBundleConfig,
+  AiContextCoverageConfig,
+  AiContextDuplicatesConfig,
+  AiContextHooksConfig,
+} from './contextToolsAndVerify.ts';
 import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { AntiGolfConfig } from '#lint/readability/types.ts';
 import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
@@ -17,7 +22,13 @@ import type { LintOrphanDeferredConfig } from '#lint/orphanDeferred/types.ts';
 import type { LintInlineUiCopyConfig } from '#lint/uiCopy/types.ts';
 import type { LintConfigDefaultsConfig } from '#lint/configDefaults/types.ts';
 import type { LintRegexDisciplineConfig } from '#lint/regexDiscipline/types.ts';
-import type { LintEmptyDirsConfig, LintFunctionsConfig, LintPlacementConfig, LintSiblingPathsConfig, LintStrictHygieneConfig } from './lintPolicy.ts';
+import type {
+  LintEmptyDirsConfig,
+  LintFunctionsConfig,
+  LintPlacementConfig,
+  LintSiblingPathsConfig,
+  LintStrictHygieneConfig,
+} from './lintPolicy.ts';
 import type { LintStructureConfig } from './structurePolicy.ts';
 import type { RepoHygieneConfig, TicketSyncConfig } from './ticketSync.ts';
 

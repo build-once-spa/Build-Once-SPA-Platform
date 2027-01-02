@@ -72,12 +72,20 @@ export const createMcpCommandHandler = (dispatch: GovMcpDispatcher) => {
         parsed = parseJsonRpcRequest(trimmed);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: `Parse error: ${msg}` } })}\n`);
+        process.stdout.write(`${JSON.stringify({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32700, message: `Parse error: ${msg}` },
+        })}\n`);
         continue;
       }
 
       if (!parsed) {
-        process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } })}\n`);
+        process.stdout.write(`${JSON.stringify({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32600, message: 'Invalid Request' },
+        })}\n`);
         continue;
       }
 

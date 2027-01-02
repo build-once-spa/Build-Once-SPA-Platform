@@ -69,7 +69,12 @@ describe('sophAttribution', () => {
       scope: 'regression-case',
       config: { failOnNetRegression: true },
       firstAuthorMap: { 'src/app.ts': 'alice' },
-      changes: [{ filePath: 'src/app.ts', authorId: 'bob', isNewFile: false, sophDelta: -2 }],
+      changes: [{
+        filePath: 'src/app.ts',
+        authorId: 'bob',
+        isNewFile: false,
+        sophDelta: -2,
+      }],
     });
 
     assert.equal(report.ok, false);
@@ -94,7 +99,12 @@ describe('sophAttribution', () => {
           scope: 'strict-first-author',
           config: { requireFirstAuthorForModified: true },
           firstAuthorMap: {},
-          changes: [{ filePath: 'src/missing.ts', authorId: 'bob', isNewFile: false, sophDelta: 1 }],
+          changes: [{
+            filePath: 'src/missing.ts',
+            authorId: 'bob',
+            isNewFile: false,
+            sophDelta: 1,
+          }],
         }),
       (err: unknown) =>
         err instanceof SophAttributionValidationError &&

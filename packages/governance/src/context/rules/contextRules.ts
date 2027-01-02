@@ -53,7 +53,11 @@ export const evaluateRuleRegistry = (
   }
 
   const schemaVersion = meta.schemaVersion ?? '1.0';
-  const registry: ContextRuleRegistry = { schemaVersion, ...(meta.version === undefined ? {} : { version: meta.version }), rules: records };
+  const registry: ContextRuleRegistry = {
+    schemaVersion,
+    ...(meta.version === undefined ? {} : { version: meta.version }),
+    rules: records,
+  };
   const failed = findings.some((finding) => finding.severity === 'error');
   return { registry: failed ? null : registry, findings };
 };

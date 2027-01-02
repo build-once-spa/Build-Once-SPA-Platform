@@ -60,7 +60,13 @@ export const validateOperationalChecklist = (
   const resolved = resolveOperationalChecklist(changedPaths, config);
 
   if (!enabled) {
-    return { ok: true, triggeredDomains: resolved.domains, missingFloorIds: [], missingDomains: [], findings: [] };
+    return {
+      ok: true,
+      triggeredDomains: resolved.domains,
+      missingFloorIds: [],
+      missingDomains: [],
+      findings: [],
+    };
   }
 
   const section = extractChecklistSection(body);

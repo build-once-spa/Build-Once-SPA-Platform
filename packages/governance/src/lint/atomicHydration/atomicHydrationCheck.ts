@@ -7,7 +7,17 @@ import { checkUnguardedOverlayHydration } from './overlayHydrationCheck.ts';
 import { checkPrematureRouteAttributeFlip } from './routeAttributeCheck.ts';
 import type { AtomicHydrationCheckResult, ResolvedLintAtomicHydrationConfig } from './types.ts';
 
-const DEFAULT_SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage']);
+const DEFAULT_SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  'dist-packages',
+  'dist-workbench',
+  '.git',
+  'cdk.out',
+  'coverage',
+]);
 const TEST_FILE_RE = /(?:^|\/)__tests__\/|\.(?:test|spec)\.[cm]?[jt]sx?$|\.d\.ts$/;
 
 const collectTargetFiles = (rootDir: string, skipDirs: ReadonlySet<string>): { tsFiles: string[]; cssFiles: string[] } => {

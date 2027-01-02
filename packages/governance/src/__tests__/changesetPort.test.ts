@@ -47,7 +47,14 @@ describe('Provider-agnostic Changeset port (#79)', () => {
   it('should extract GitHub, GitLab subgroup/MR, and Jira/Linear ticket refs and respect allowCrossRepo', () => {
     const body = 'Closes #12, fixes owner/repo#34, resolves group/sub/repo#56, closes !78, fixes group/sub/repo!90, and resolves PROJ-123.';
     const all = extractClosingTicketRefs(body);
-    assert.deepEqual(all, ['#12', 'owner/repo#34', 'group/sub/repo#56', '!78', 'group/sub/repo!90', 'PROJ-123']);
+    assert.deepEqual(all, [
+      '#12',
+      'owner/repo#34',
+      'group/sub/repo#56',
+      '!78',
+      'group/sub/repo!90',
+      'PROJ-123',
+    ]);
 
     const localOnly = extractClosingTicketRefs(body, undefined, false);
     assert.deepEqual(localOnly, ['#12', '!78', 'PROJ-123']);
@@ -83,8 +90,16 @@ describe('Provider-agnostic Changeset port (#79)', () => {
     const apiBaseUrl = process.env['GITLAB_LIVE_URL'] ?? `http://127.0.0.1:${port}/api/v4`;
 
     try {
-      const adapter = createGitLabChangesetAdapter({ apiBaseUrl, token: 'glpat-test', tokenHeader: 'PRIVATE-TOKEN' });
-      const cs = await adapter.getChangeset({ provider: 'gitlab-mr', projectPath: 'acme/platform/web', iid: 42 });
+      const adapter = createGitLabChangesetAdapter({
+        apiBaseUrl,
+        token: 'glpat-test',
+        tokenHeader: 'PRIVATE-TOKEN',
+      });
+      const cs = await adapter.getChangeset({
+        provider: 'gitlab-mr',
+        projectPath: 'acme/platform/web',
+        iid: 42,
+      });
       assert.equal(cs.provider, 'gitlab-mr');
       assert.equal(cs.changedFiles?.[0]?.additions, 2);
       assert.equal(cs.changedFiles?.[0]?.deletions, 1);
@@ -109,7 +124,12 @@ describe('Provider-agnostic Changeset port (#79)', () => {
     const server = http.createServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       if ((req.url ?? '').includes('/files')) {
-        res.end(JSON.stringify([{ filename: 'src/app.ts', additions: 10, deletions: 2, patch: '+const x = 1;' }]));
+        res.end(JSON.stringify([{
+          filename: 'src/app.ts',
+          additions: 10,
+          deletions: 2,
+          patch: '+const x = 1;',
+        }]));
         return;
       }
       res.end(
@@ -130,7 +150,12 @@ describe('Provider-agnostic Changeset port (#79)', () => {
 
     try {
       const adapter = createGitHubChangesetAdapter({ apiBaseUrl: `http://127.0.0.1:${port}`, token: 'ghs_test' });
-      const cs = await adapter.getChangeset({ provider: 'github-pr', owner: 'acme', repo: 'web', number: 7 });
+      const cs = await adapter.getChangeset({
+        provider: 'github-pr',
+        owner: 'acme',
+        repo: 'web',
+        number: 7,
+      });
       const report = evaluateChangeset(cs);
       assert.equal(report.ok, true);
       assert.equal(report.countedDiffLines, 12);
@@ -155,8 +180,16 @@ describe('Provider-agnostic Changeset port (#79)', () => {
       execFileSync('git', ['add', '.'], { cwd: dir });
       execFileSync('git', ['commit', '-m', 'feat: update'], { cwd: dir });
 
-      const localAdapter = createLocalGitChangesetAdapter({ cwd: dir, title: 'feat: local update', body: VALID_BODY });
-      const cs = await localAdapter.getChangeset({ provider: 'local-git', baseRef: 'HEAD~1', headRef: 'HEAD' });
+      const localAdapter = createLocalGitChangesetAdapter({
+        cwd: dir,
+        title: 'feat: local update',
+        body: VALID_BODY,
+      });
+      const cs = await localAdapter.getChangeset({
+        provider: 'local-git',
+        baseRef: 'HEAD~1',
+        headRef: 'HEAD',
+      });
       assert.equal(cs.changedFiles?.[0]?.path, 'index.ts');
       assert.equal(evaluateChangeset(cs).ok, true);
 

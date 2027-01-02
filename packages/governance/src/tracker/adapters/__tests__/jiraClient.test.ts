@@ -12,7 +12,12 @@ import {
 
 describe('jiraClient', () => {
   it('parses Jira issues, comments, transitions, search results, and converts to WorkItemNode', () => {
-    assert.throws(() => assertJiraRef({ provider: 'github', owner: 'a', repo: 'b', number: 1 }), /expects provider "jira"/);
+    assert.throws(() => assertJiraRef({
+      provider: 'github',
+      owner: 'a',
+      repo: 'b',
+      number: 1,
+    }), /expects provider "jira"/);
 
     const raw = parseRawJiraIssue({
       key: 'PROJ-42',

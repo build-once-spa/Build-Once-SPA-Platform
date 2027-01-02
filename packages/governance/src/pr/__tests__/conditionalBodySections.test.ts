@@ -8,7 +8,12 @@ import {
 
 describe('conditionalBodySections', () => {
   const rules = [
-    { section: 'Merge Queue', mode: 'error' as const, changedFileGlobs: ['packages/**'], guidance: 'List PRs.' },
+    {
+      section: 'Merge Queue',
+      mode: 'error' as const,
+      changedFileGlobs: ['packages/**'],
+      guidance: 'List PRs.',
+    },
     { section: 'Visual Check', mode: 'warn' as const, labelsAny: ['ui'] },
   ];
 

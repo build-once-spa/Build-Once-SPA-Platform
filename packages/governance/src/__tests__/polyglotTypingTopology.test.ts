@@ -178,7 +178,11 @@ describe('SARIF 2.1.0 external analyzer ingestion and rfc-score CLI integration'
           tool: {
             driver: {
               name: 'mypy',
-              rules: [{ id: 'arg-type', shortDescription: { text: 'Incompatible argument type' }, helpUri: 'https://mypy.readthedocs.io/' }],
+              rules: [{
+                id: 'arg-type',
+                shortDescription: { text: 'Incompatible argument type' },
+                helpUri: 'https://mypy.readthedocs.io/',
+              }],
             },
           },
           results: [

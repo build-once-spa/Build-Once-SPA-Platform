@@ -9,11 +9,21 @@ describe('workItemRefParser', () => {
     if (jira) assert.equal(formatWorkItemRef(jira), 'PROJ-42');
 
     const gh = parseWorkItemRef('acme/web#9');
-    assert.deepEqual(gh, { provider: 'github', owner: 'acme', repo: 'web', number: 9 });
+    assert.deepEqual(gh, {
+      provider: 'github',
+      owner: 'acme',
+      repo: 'web',
+      number: 9,
+    });
     if (gh) assert.equal(formatWorkItemRef(gh), 'acme/web#9');
 
     const local = parseWorkItemRef('#15', { owner: 'acme', repo: 'web' });
-    assert.deepEqual(local, { provider: 'github', owner: 'acme', repo: 'web', number: 15 });
+    assert.deepEqual(local, {
+      provider: 'github',
+      owner: 'acme',
+      repo: 'web',
+      number: 15,
+    });
     assert.equal(parseWorkItemRef('invalid-ref'), null);
 
     const extracted = extractDeliveryWorkItemRefs('Closes PROJ-42, Fixes #15, Closes PROJ-42', { owner: 'acme', repo: 'web' });

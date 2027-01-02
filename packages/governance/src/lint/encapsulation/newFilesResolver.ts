@@ -33,10 +33,23 @@ export const resolveNewlyAddedTsFiles = (
   if (!isInsideGitWorkTree(resolvedRoot)) return [];
 
   const candidateSet = new Set(candidateTsFiles.map((f) => path.resolve(resolvedRoot, f)));
-  const relCandidates = new Set<string>(runGitLines(resolvedRoot, ['ls-files', '--others', '--exclude-standard', '--', '*.ts']));
+  const relCandidates = new Set<string>(runGitLines(resolvedRoot, [
+    'ls-files',
+    '--others',
+    '--exclude-standard',
+    '--',
+    '*.ts',
+  ]));
 
   if (gitRefExists(resolvedRoot, baseRef)) {
-    for (const rel of runGitLines(resolvedRoot, ['diff', '--name-only', '--diff-filter=A', baseRef, '--', '*.ts'])) {
+    for (const rel of runGitLines(resolvedRoot, [
+      'diff',
+      '--name-only',
+      '--diff-filter=A',
+      baseRef,
+      '--',
+      '*.ts',
+    ])) {
       relCandidates.add(rel);
     }
   }

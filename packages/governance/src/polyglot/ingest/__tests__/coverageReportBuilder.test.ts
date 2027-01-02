@@ -9,7 +9,13 @@ describe('coverageReportBuilder', () => {
     assert.equal(parseXmlAttr('type="LINE" covered="9"', 'type'), 'LINE');
 
     const report = buildCoverageReport('lcov', [
-      { file: 'a.go', linesHit: 9, linesTotal: 10, branchesHit: 3, branchesTotal: 4 },
+      {
+        file: 'a.go',
+        linesHit: 9,
+        linesTotal: 10,
+        branchesHit: 3,
+        branchesTotal: 4,
+      },
     ]);
     assert.equal(report.totals.linesPct, 90);
     assert.equal(report.totals.branchesPct, 75);

@@ -25,9 +25,23 @@ describe('evaluateBundleGate', () => {
         JSON.stringify({
           entry: 'assets/app-123.js',
           chunks: [
-            { fileName: 'assets/app-123.js', isEntry: true, imports: ['assets/core-runtime-abc.js'], dynamicImports: ['assets/player-xyz.js'], moduleIds: ['apps/workbench/main.ts'] },
-            { fileName: 'assets/core-runtime-abc.js', imports: [], moduleIds: ['packages/core/src/index.ts'] },
-            { fileName: 'assets/player-xyz.js', imports: [], moduleIds: ['packages/playback-driver-shaka/src/index.ts'] },
+            {
+              fileName: 'assets/app-123.js',
+              isEntry: true,
+              imports: ['assets/core-runtime-abc.js'],
+              dynamicImports: ['assets/player-xyz.js'],
+              moduleIds: ['apps/workbench/main.ts'],
+            },
+            {
+              fileName: 'assets/core-runtime-abc.js',
+              imports: [],
+              moduleIds: ['packages/core/src/index.ts'],
+            },
+            {
+              fileName: 'assets/player-xyz.js',
+              imports: [],
+              moduleIds: ['packages/playback-driver-shaka/src/index.ts'],
+            },
           ],
         }),
       );
@@ -56,7 +70,12 @@ describe('evaluateBundleGate', () => {
         path.join(tmp, 'dist', 'bundle-manifest.json'),
         JSON.stringify({
           entry: 'assets/app-123.js',
-          chunks: [{ fileName: 'assets/app-123.js', isEntry: true, imports: [], moduleIds: ['packages/ui-player/src/index.ts'] }],
+          chunks: [{
+            fileName: 'assets/app-123.js',
+            isEntry: true,
+            imports: [],
+            moduleIds: ['packages/ui-player/src/index.ts'],
+          }],
         }),
       );
 

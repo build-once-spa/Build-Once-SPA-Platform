@@ -17,7 +17,17 @@ describe('contextRuleMerge', () => {
 
     const map = new Map<string, ContextRuleRecord>([[base.id, base]]);
     applyRulePatches(map, [
-      { op: 'add', rule: { id: 'R-2', scope: 'workspace', tier: 'SHOULD', title: 'Added', cues: ['DOCS'], module: 'm', anchor: 'a2' } },
+      {
+        op: 'add', rule: {
+          id: 'R-2',
+          scope: 'workspace',
+          tier: 'SHOULD',
+          title: 'Added',
+          cues: ['DOCS'],
+          module: 'm',
+          anchor: 'a2',
+        }
+      },
       { op: 'override', id: 'R-1', changes: { title: 'Updated Base' } },
       { op: 'disable', id: 'R-2' },
       { op: 'disable', id: 'NOPE' },

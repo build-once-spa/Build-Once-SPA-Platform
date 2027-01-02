@@ -19,11 +19,21 @@ describe('checkLifecycleBoundaries', () => {
       fs.writeFileSync(path.join(dir, 'packages/pure/package.json'), JSON.stringify({ name: '@acme/pure' }));
 
       const uiFile = path.join(uiDir, 'view.ts');
-      fs.writeFileSync(uiFile, ["import fs from 'node:fs';", "import { describe } from 'vitest';", "import { chromium } from 'playwright';", "import { build } from 'esbuild';", 'export const x = [fs, describe, chromium, build];'].join('\n'));
+      fs.writeFileSync(uiFile, [
+        "import fs from 'node:fs';",
+        "import { describe } from 'vitest';",
+        "import { chromium } from 'playwright';",
+        "import { build } from 'esbuild';",
+        'export const x = [fs, describe, chromium, build];',
+      ].join('\n'));
       const pureFile = path.join(pureDir, 'calc.ts');
       fs.writeFileSync(pureFile, ['export const readTitle = (doc: { document: string }): string => doc.document;', 'export const bad = (el: HTMLElement): string => `${window.location.href}:${document.title}:${el.tagName}`;'].join('\n'));
 
-      const policy = { ...DEFAULT_PLACEMENT_CONFIG, mode: 'enforce' as const, packages: { '@acme/ui': { lifecycle: 'prod-runtime' as const, environment: 'browser-dom' as const }, '@acme/pure': { lifecycle: 'prod-runtime' as const, environment: 'isomorphic-pure' as const } } };
+      const policy = {
+        ...DEFAULT_PLACEMENT_CONFIG,
+        mode: 'enforce' as const,
+        packages: { '@acme/ui': { lifecycle: 'prod-runtime' as const, environment: 'browser-dom' as const }, '@acme/pure': { lifecycle: 'prod-runtime' as const, environment: 'isomorphic-pure' as const } },
+      };
       const res = checkLifecycleBoundaries(ts, dir, [uiFile, pureFile], policy);
       assert.equal(res.warnings.length, 0);
       assert.equal(res.violations.filter((v) => v.includes('packages/ui/src/view.ts')).length, 4);

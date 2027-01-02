@@ -8,7 +8,11 @@ export type GitVcsRunner = (args: readonly string[], cwd: string) => string | nu
 
 const defaultGitRunner: GitVcsRunner = (args, cwd) => {
   try {
-    return execFileSync('git', [...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    return execFileSync('git', [...args], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
   } catch {
     return null;
   }

@@ -32,7 +32,12 @@ const readPreSubmitInput = async (event: GovernanceCliEvent, rootDir: string): P
   const baseRef = getOptionalFlag(event.flags, 'base');
 
   const baseInput = baseRef
-    ? await createLocalGitChangesetAdapter({ cwd: rootDir, title, body, labels }).getChangeset({ provider: 'local-git', baseRef })
+    ? await createLocalGitChangesetAdapter({
+      cwd: rootDir,
+      title,
+      body,
+      labels,
+    }).getChangeset({ provider: 'local-git', baseRef })
     : undefined;
 
   return {

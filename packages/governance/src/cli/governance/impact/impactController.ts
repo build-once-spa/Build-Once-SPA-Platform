@@ -18,7 +18,12 @@ const runRegressionCommand = (command: string, cwd: string): RegressionExecution
   const res = spawnSync('sh', ['-c', command], { cwd, encoding: 'utf8', stdio: 'pipe' });
   const exitCode = res.status ?? 1;
   const output = `${res.stdout ?? ''}${res.stderr ?? ''}`.trim();
-  return { command, ok: exitCode === 0, exitCode, ...(output.length > 0 ? { output } : {}) };
+  return {
+    command,
+    ok: exitCode === 0,
+    exitCode,
+    ...(output.length > 0 ? { output } : {}),
+  };
 };
 
 const resolveChangedPaths = async (event: GovernanceCliEvent, rootDir: string): Promise<readonly string[]> => {

@@ -30,7 +30,11 @@ const buildManifest = (astRule: string): RfcManifest => ({
 describe('handleAuditMechanical', () => {
   it('returns 200 when all mechanical rules have registered AST checks and 422 when uncovered', async () => {
     const okServices = createGovernanceServices({
-      loadRfcManifest: async () => ({ manifest: buildManifest('no-any'), source: 'mock', sourceMode: 'local' }),
+      loadRfcManifest: async () => ({
+        manifest: buildManifest('no-any'),
+        source: 'mock',
+        sourceMode: 'local',
+      }),
     });
     const okRes = await handleAuditMechanical({
       command: 'audit-mechanical',
@@ -44,7 +48,11 @@ describe('handleAuditMechanical', () => {
     assert.equal(okRes.statusCode, 200);
 
     const failServices = createGovernanceServices({
-      loadRfcManifest: async () => ({ manifest: buildManifest('missing-ast-rule'), source: 'mock', sourceMode: 'local' }),
+      loadRfcManifest: async () => ({
+        manifest: buildManifest('missing-ast-rule'),
+        source: 'mock',
+        sourceMode: 'local',
+      }),
     });
     const failRes = await handleAuditMechanical({
       command: 'audit-mechanical',

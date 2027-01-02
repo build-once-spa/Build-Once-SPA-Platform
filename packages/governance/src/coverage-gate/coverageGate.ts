@@ -64,7 +64,13 @@ export const evaluateThresholds = (
   if (totals.branchesPct < thresholds.branches) failures.push(`branches ${totals.branchesPct}% < ${thresholds.branches}%`);
   if (totals.funcsPct < thresholds.functions) failures.push(`functions ${totals.funcsPct}% < ${thresholds.functions}%`);
 
-  return { ok: failures.length === 0, testFiles: testCount, totals, thresholds, failures };
+  return {
+    ok: failures.length === 0,
+    testFiles: testCount,
+    totals,
+    thresholds,
+    failures,
+  };
 };
 
 /** Resolves thresholds, expanded test globs, and scope-audit findings for coverage gate runs. */
@@ -81,22 +87,34 @@ export const resolveGateSetup = (options: CoverageGateOptions) => {
   const scopeFailures =
     expandedTests.length > 0 && options.auditScope
       ? auditCoverageScope({
-          rootDir: options.cwd,
-          sourceRoots: options.sourceRoots ?? ['src', 'packages'],
-          includes,
-          excludes,
-          ...(options.documentedExclusions ? { documentedExclusions: options.documentedExclusions } : {}),
-        }).violations
+        rootDir: options.cwd,
+        sourceRoots: options.sourceRoots ?? ['src', 'packages'],
+        includes,
+        excludes,
+        ...(options.documentedExclusions ? { documentedExclusions: options.documentedExclusions } : {}),
+      }).violations
       : [];
 
-  return { thresholds, expandedTests, includes, excludes, scopeFailures };
+  return {
+    thresholds,
+    expandedTests,
+    includes,
+    excludes,
+    scopeFailures,
+  };
 };
 
 /** Runs Node native test coverage synchronously and enforces RFC-001 §10.4 safety floors. */
 export const runCoverageGate = (options: CoverageGateOptions): CoverageGateReport => {
   const { thresholds, expandedTests, includes, excludes, scopeFailures } = resolveGateSetup(options);
   if (expandedTests.length === 0) {
-    return { ok: false, testFiles: 0, totals: null, thresholds, failures: ['zero test files matched'] };
+    return {
+      ok: false,
+      testFiles: 0,
+      totals: null,
+      thresholds,
+      failures: ['zero test files matched'],
+    };
   }
 
   const nodeArgs = [

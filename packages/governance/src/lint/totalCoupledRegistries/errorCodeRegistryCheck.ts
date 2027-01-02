@@ -83,7 +83,11 @@ export const checkErrorCodeRegistries = (
   for (const file of files) {
     const visit = (node: TsModule.Node): void => {
       if ((ts.isTypeAliasDeclaration(node) || ts.isEnumDeclaration(node)) && ERROR_CODE_NAME_RE.test(node.name.text)) {
-        errorCodeDecls.push({ name: node.name.text, relPath: file.relPath, line: getLine(file.sf, node) });
+        errorCodeDecls.push({
+          name: node.name.text,
+          relPath: file.relPath,
+          line: getLine(file.sf, node),
+        });
       }
 
       if (ts.isTypeReferenceNode(node)) {

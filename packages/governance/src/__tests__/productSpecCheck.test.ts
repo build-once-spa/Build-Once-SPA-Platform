@@ -102,10 +102,26 @@ describe('validateProductSpecContract (RFC-005 opt-in thin product contract)', (
       'spec/product-spec.json': JSON.stringify({
         schemaVersion: '2.0',
         invariants: [
-          { id: 'SPEC-VIS-001', category: 'business', verification: { testFile: 'tests/missing.test.ts', testTag: 'SPEC-VIS-001' } },
-          { id: 'SPEC-VIS-001', category: 'visual', verification: { testFile: 'tests/ok.test.ts' } },
-          { id: 'SPEC-INT-001', category: 'interaction', verification: { testFile: 'tests/ok.test.ts', testTag: 'SPEC-INT-999' } },
-          { id: 'SPEC-BIZ-001', category: 'business', verification: { testFile: '../outside.test.ts', testTag: 'SPEC-BIZ-001' } },
+          {
+            id: 'SPEC-VIS-001',
+            category: 'business',
+            verification: { testFile: 'tests/missing.test.ts', testTag: 'SPEC-VIS-001' },
+          },
+          {
+            id: 'SPEC-VIS-001',
+            category: 'visual',
+            verification: { testFile: 'tests/ok.test.ts' },
+          },
+          {
+            id: 'SPEC-INT-001',
+            category: 'interaction',
+            verification: { testFile: 'tests/ok.test.ts', testTag: 'SPEC-INT-999' },
+          },
+          {
+            id: 'SPEC-BIZ-001',
+            category: 'business',
+            verification: { testFile: '../outside.test.ts', testTag: 'SPEC-BIZ-001' },
+          },
           { id: 'SPEC-PERF-001', category: 'performance' },
           { id: 'BAD-ID' },
         ],

@@ -104,8 +104,8 @@ export interface RepoScaffoldsConfig { readonly workflows?: RepoWorkflowsScaffol
 /** One planned generated repository scaffold file. */
 export interface PlannedScaffoldFile {
   readonly kind:
-    | 'merge-gate' | 'pr-fast-gates' | 'pr-policy' | 'ticket-sync' | 'verify' | 'preview-cleanup'
-    | 'rfc-compliance' | 'npm-publish' | 'build-once-delivery' | 'pr-template' | 'pre-push-hook';
+  | 'merge-gate' | 'pr-fast-gates' | 'pr-policy' | 'ticket-sync' | 'verify' | 'preview-cleanup'
+  | 'rfc-compliance' | 'npm-publish' | 'build-once-delivery' | 'pr-template' | 'pre-push-hook';
   readonly path: string;
   readonly content: string;
 }

@@ -27,9 +27,29 @@ export const createDefaultPipelineSpec = (overrides: Partial<PipelineSpec> = {})
   requireCleanTree: overrides.requireCleanTree ?? true,
   requireLockfileParity: overrides.requireLockfileParity ?? true,
   steps: overrides.steps ?? [
-    { id: 'typecheck', kind: 'typecheck', command: 'npm run typecheck', required: true },
-    { id: 'lint', kind: 'lint', command: 'npm run lint', required: true },
-    { id: 'quality', kind: 'quality', command: 'npm run quality:check', required: true },
-    { id: 'test', kind: 'test', command: 'npm test', required: true },
+    {
+      id: 'typecheck',
+      kind: 'typecheck',
+      command: 'npm run typecheck',
+      required: true,
+    },
+    {
+      id: 'lint',
+      kind: 'lint',
+      command: 'npm run lint',
+      required: true,
+    },
+    {
+      id: 'quality',
+      kind: 'quality',
+      command: 'npm run quality:check',
+      required: true,
+    },
+    {
+      id: 'test',
+      kind: 'test',
+      command: 'npm test',
+      required: true,
+    },
   ],
 });

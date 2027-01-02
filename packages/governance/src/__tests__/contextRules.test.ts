@@ -21,8 +21,25 @@ function writeRuleFixture(dir: string, extraRules: readonly Record<string, unkno
       schemaVersion: '1.0',
       version: '1',
       rules: [
-        { id: 'WS-TEST-01', scope: 'workspace', tier: 'SHOULD', title: 'Workspace rule', cues: ['PRE-EDIT'], module: 'release', anchor: 'WS-TEST-01' },
-        { id: 'CORE-TEST-01', scope: 'global', tier: 'MUST', title: 'Core test rule', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01', aliases: ['CORE-OLD-01'] },
+        {
+          id: 'WS-TEST-01',
+          scope: 'workspace',
+          tier: 'SHOULD',
+          title: 'Workspace rule',
+          cues: ['PRE-EDIT'],
+          module: 'release',
+          anchor: 'WS-TEST-01',
+        },
+        {
+          id: 'CORE-TEST-01',
+          scope: 'global',
+          tier: 'MUST',
+          title: 'Core test rule',
+          cues: ['ALWAYS'],
+          module: 'communication-core',
+          anchor: 'CORE-TEST-01',
+          aliases: ['CORE-OLD-01'],
+        },
         ...extraRules,
       ],
     }),
@@ -60,7 +77,13 @@ describe('aiContext.rules config merge', () => {
     assert.equal(enabled.aiContext.rules.digest.enabled, true);
 
     const custom = mergeGovernanceConfig(DEFAULT_GOVERNANCE_CONFIG, {
-      aiContext: { rules: { registryPath: 'r.json', scope: 'workspace', digest: { verbatimIds: ['CORE-1'] } } },
+      aiContext: {
+        rules: {
+          registryPath: 'r.json',
+          scope: 'workspace',
+          digest: { verbatimIds: ['CORE-1'] },
+        }
+      },
     });
     assert.equal(custom.aiContext.rules.scope, 'workspace');
     assert.deepEqual(custom.aiContext.rules.digest.verbatimIds, ['CORE-1']);
@@ -73,7 +96,12 @@ describe('rule registry evaluation and digest rendering', () => {
     try {
       writeRuleFixture(dir);
       const settings = rulesSettings();
-      const synced = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      const synced = await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       assert.equal(synced.findings.length, 0);
       assert.equal(synced.entries[0]?.status, 'created');
       const checked = await checkContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0' });
@@ -118,15 +146,28 @@ describe('rule registry evaluation and digest rendering', () => {
     const dir = makeContextRepo();
     try {
       const missingSettings = rulesSettings({ registryPath: 'rules/missing.json' });
-      const missingSync = await syncContext({ rootDir: dir, settings: missingSettings, rfcScoreRef: 'v1.0', dryRun: false });
+      const missingSync = await syncContext({
+        rootDir: dir,
+        settings: missingSettings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       assert.equal(missingSync.entries.length, 0);
       assert.ok(missingSync.findings.some((f) => f.code === 'rules-registry-missing'));
       assert.equal(fs.existsSync(path.join(dir, 'AGENTS.md')), false);
-      assert.equal((await checkContext({ rootDir: dir, settings: missingSettings, rfcScoreRef: 'v1.0' })).ok, false);
+      assert.equal((await checkContext({
+        rootDir: dir,
+        settings: missingSettings,
+        rfcScoreRef: 'v1.0',
+      })).ok, false);
 
       fs.mkdirSync(path.join(dir, 'rules'), { recursive: true });
       fs.writeFileSync(path.join(dir, 'rules', 'registry.json'), '{not json');
-      const invalid = await checkContext({ rootDir: dir, settings: rulesSettings(), rfcScoreRef: 'v1.0' });
+      const invalid = await checkContext({
+        rootDir: dir,
+        settings: rulesSettings(),
+        rfcScoreRef: 'v1.0',
+      });
       assert.ok(invalid.findings.some((f) => f.code === 'rules-registry-invalid'));
     } finally {
       cleanup(dir);
@@ -137,14 +178,80 @@ describe('rule registry evaluation and digest rendering', () => {
     const dir = makeContextRepo();
     try {
       writeRuleFixture(dir, [
-        { id: 'CORE-TEST-01', scope: 'global', tier: 'MUST', title: 'Duplicate', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01' },
-        { id: 'BAD-01', scope: 'global', tier: 'MAY', title: 'Bad tier', cues: [], module: 'missing', anchor: 'X', aliases: ['CORE-OLD-01'] },
-        { id: 'ALIAS-02', scope: 'global', tier: 'SHOULD', title: 'Alias collision', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01', aliases: ['CORE-OLD-01'] },
-        { id: 'MISSING-ANCHOR', scope: 'global', tier: 'SHOULD', title: 'Missing anchor', cues: ['ALWAYS'], module: 'communication-core', anchor: 'NOPE' },
-        { id: 'ALIAS-ID-01', scope: 'global', tier: 'SHOULD', title: 'Alias equals active id', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01', aliases: ['WS-TEST-01'] },
-        { id: 'WRONG-ANCHOR', scope: 'global', tier: 'SHOULD', title: 'Anchor in wrong module', cues: ['ALWAYS'], module: 'release', anchor: 'CORE-TEST-01' },
-        { id: 'BAD-SCOPE-01', scope: 'invalid', tier: 'MUST', title: 'Invalid scope', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01' },
-        { id: 'BAD-MISSING-01', tier: 'MUST', title: 'Missing scope', cues: ['ALWAYS'], module: 'communication-core', anchor: 'CORE-TEST-01' },
+        {
+          id: 'CORE-TEST-01',
+          scope: 'global',
+          tier: 'MUST',
+          title: 'Duplicate',
+          cues: ['ALWAYS'],
+          module: 'communication-core',
+          anchor: 'CORE-TEST-01',
+        },
+        {
+          id: 'BAD-01',
+          scope: 'global',
+          tier: 'MAY',
+          title: 'Bad tier',
+          cues: [],
+          module: 'missing',
+          anchor: 'X',
+          aliases: ['CORE-OLD-01'],
+        },
+        {
+          id: 'ALIAS-02',
+          scope: 'global',
+          tier: 'SHOULD',
+          title: 'Alias collision',
+          cues: ['ALWAYS'],
+          module: 'communication-core',
+          anchor: 'CORE-TEST-01',
+          aliases: ['CORE-OLD-01'],
+        },
+        {
+          id: 'MISSING-ANCHOR',
+          scope: 'global',
+          tier: 'SHOULD',
+          title: 'Missing anchor',
+          cues: ['ALWAYS'],
+          module: 'communication-core',
+          anchor: 'NOPE',
+        },
+        {
+          id: 'ALIAS-ID-01',
+          scope: 'global',
+          tier: 'SHOULD',
+          title: 'Alias equals active id',
+          cues: ['ALWAYS'],
+          module: 'communication-core',
+          anchor: 'CORE-TEST-01',
+          aliases: ['WS-TEST-01'],
+        },
+        {
+          id: 'WRONG-ANCHOR',
+          scope: 'global',
+          tier: 'SHOULD',
+          title: 'Anchor in wrong module',
+          cues: ['ALWAYS'],
+          module: 'release',
+          anchor: 'CORE-TEST-01',
+        },
+        {
+          id: 'BAD-SCOPE-01',
+          scope: 'invalid',
+          tier: 'MUST',
+          title: 'Invalid scope',
+          cues: ['ALWAYS'],
+          module: 'communication-core',
+          anchor: 'CORE-TEST-01',
+        },
+        {
+          id: 'BAD-MISSING-01',
+          tier: 'MUST',
+          title: 'Missing scope',
+          cues: ['ALWAYS'],
+          module: 'communication-core',
+          anchor: 'CORE-TEST-01',
+        },
       ]);
       const settings = rulesSettings({ digest: { enabled: true, verbatimIds: ['UNKNOWN-ID'] } });
       const sources = loadContextSources(dir, settings);
@@ -170,12 +277,22 @@ describe('rule registry evaluation and digest rendering', () => {
     try {
       writeRuleFixture(dir);
       const settings = rulesSettings();
-      const first = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      const first = await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       const firstAdapter = fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8');
       assert.equal(first.entries[0]?.status, 'created');
       assert.equal(first.findings.length, 0);
 
-      const second = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      const second = await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       assert.equal(second.entries[0]?.status, 'unchanged');
       assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), firstAdapter);
 
@@ -184,7 +301,12 @@ describe('rule registry evaluation and digest rendering', () => {
       registry.rules.reverse();
       fs.writeFileSync(registryPath, JSON.stringify(registry));
 
-      const third = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      const third = await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       assert.equal(third.entries[0]?.status, 'unchanged');
       assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), firstAdapter);
     } finally {
@@ -197,11 +319,21 @@ describe('rule registry evaluation and digest rendering', () => {
     try {
       writeRuleFixture(dir);
       const settings = rulesSettings();
-      await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       const before = fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8');
 
       fs.writeFileSync(path.join(dir, 'rules', 'registry.json'), '{invalid');
-      const failed = await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+      const failed = await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
       assert.equal(failed.entries.length, 0);
       assert.ok(failed.findings.some((finding) => finding.code === 'rules-registry-invalid'));
       assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), before);

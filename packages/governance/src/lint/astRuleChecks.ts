@@ -15,7 +15,12 @@ export interface CoreAstCheckInput {
 }
 
 const PLATFORM_NAV_PROPS: ReadonlySet<string> = new Set(['userAgent', 'platform', 'maxTouchPoints']);
-const PLATFORM_VENDOR_GLOBALS: ReadonlySet<string> = new Set(['tizen', 'webOS', 'VIZIO', 'Hisense']);
+const PLATFORM_VENDOR_GLOBALS: ReadonlySet<string> = new Set([
+  'tizen',
+  'webOS',
+  'VIZIO',
+  'Hisense',
+]);
 
 const matchesForbiddenImport = (specifier: string, forbidden: readonly string[]): boolean => {
   return forbidden.some((pkg) => specifier === pkg || specifier.startsWith(`${pkg}/`));

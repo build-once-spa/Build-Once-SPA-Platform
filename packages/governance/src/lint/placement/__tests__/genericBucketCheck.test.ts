@@ -21,9 +21,19 @@ describe('checkGenericBuckets', () => {
       fs.writeFileSync(path.join(ownedPkg, 'package.json'), JSON.stringify({ name: '@acme/docs', agentskills: { skills: [{ name: 'pdf', path: './skills/pdf' }] } }));
 
       assert.equal(checkGenericBuckets(dir, { ...DEFAULT_PLACEMENT_CONFIG, mode: 'enforce' }).violations.length, 0);
-      const res = checkGenericBuckets(dir, { ...DEFAULT_PLACEMENT_CONFIG, mode: 'enforce', genericBuckets: true, exemptSubdirs: ['shared'] });
+      const res = checkGenericBuckets(dir, {
+        ...DEFAULT_PLACEMENT_CONFIG,
+        mode: 'enforce',
+        genericBuckets: true,
+        exemptSubdirs: ['shared'],
+      });
       assert.deepEqual(res.violations.map((v) => v.split(':')[0]), ['packages/docs/src/helpers', 'skills', 'utils']);
-      assert.equal(checkGenericBuckets(dir, { ...DEFAULT_PLACEMENT_CONFIG, mode: 'warn', genericBuckets: true, genericBucketNames: ['utils'] }).warnings.length, 1);
+      assert.equal(checkGenericBuckets(dir, {
+        ...DEFAULT_PLACEMENT_CONFIG,
+        mode: 'warn',
+        genericBuckets: true,
+        genericBucketNames: ['utils'],
+      }).warnings.length, 1);
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 });

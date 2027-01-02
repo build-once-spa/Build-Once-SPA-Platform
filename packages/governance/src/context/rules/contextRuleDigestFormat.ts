@@ -1,6 +1,13 @@
 import type { ContextRuleRecord } from '../types.ts';
 
-const CANONICAL_CUE_ORDER: readonly string[] = ['ALWAYS', 'PRE-EDIT', 'PRE-PR', 'PRE-VERIFY', 'DOCS', 'SECRET'];
+const CANONICAL_CUE_ORDER: readonly string[] = [
+  'ALWAYS',
+  'PRE-EDIT',
+  'PRE-PR',
+  'PRE-VERIFY',
+  'DOCS',
+  'SECRET',
+];
 const DEFAULT_L0_BUDGET_BYTES = 16384;
 
 const sortCues = (cues: Iterable<string>): string[] => {

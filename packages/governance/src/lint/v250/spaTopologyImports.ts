@@ -16,7 +16,13 @@ interface LayerRef { readonly layer: string; readonly scope: string; }
 type LayerTarget = LayerRef | 'main' | 'index' | null;
 
 const BOUNDARY_RULE = 'RFC-001-SPA-LAYER-BOUNDARIES';
-const LAYER_RANK: Readonly<Record<string, number>> = { shared: 0, components: 1, features: 2, routes: 3, app: 4 };
+const LAYER_RANK: Readonly<Record<string, number>> = {
+  shared: 0,
+  components: 1,
+  features: 2,
+  routes: 3,
+  app: 4,
+};
 
 const normalizeRel = (rel: string): string => {
   return rel.replace(/\\/g, '/').replace(/^\.\//, '');
@@ -41,7 +47,12 @@ const classifyLayer = (relToRoot: string): LayerTarget => {
 
 const resolveCandidate = (rel: string, absRoot: string): string => {
   const stripped = rel.replace(/\.(?:m?js)$/, '');
-  const candidates = rel.endsWith('.ts') ? [rel] : [rel, `${rel}.ts`, `${stripped}.ts`, `${rel}/index.ts`];
+  const candidates = rel.endsWith('.ts') ? [rel] : [
+    rel,
+    `${rel}.ts`,
+    `${stripped}.ts`,
+    `${rel}/index.ts`,
+  ];
   const found = candidates.find((c) => fs.existsSync(path.join(absRoot, c)) && fs.statSync(path.join(absRoot, c)).isFile());
   return normalizeRel(found ?? rel);
 };

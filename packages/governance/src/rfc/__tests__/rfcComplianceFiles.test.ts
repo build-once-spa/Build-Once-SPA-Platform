@@ -16,7 +16,11 @@ describe('collectComplianceFiles', () => {
       fs.writeFileSync(path.join(dir, 'dist/a.js'), '');
 
       assert.deepEqual(collectComplianceFiles({ rootDir: dir, files: ['src/a.ts', 'src/missing.ts'] }), ['src/a.ts']);
-      assert.deepEqual(collectComplianceFiles({ rootDir: dir, allFiles: true, skipDirs: ['dist'] }), ['src/a.ts']);
+      assert.deepEqual(collectComplianceFiles({
+        rootDir: dir,
+        allFiles: true,
+        skipDirs: ['dist'],
+      }), ['src/a.ts']);
       assert.deepEqual(collectComplianceFiles({ rootDir: dir, skipDirs: ['dist'] }), ['src/a.ts']);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

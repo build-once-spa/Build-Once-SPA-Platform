@@ -156,11 +156,25 @@ describe('syncWorkspace', () => {
 
   it('wires into CLI with --check/--apply/--root/--compact', async () => {
     const { repoDir } = initRepoWithBareOrigin();
-    const res = await dispatchGovernanceCli(['workspace', 'sync', '--check', '--root', repoDir, '--compact']);
+    const res = await dispatchGovernanceCli([
+      'workspace',
+      'sync',
+      '--check',
+      '--root',
+      repoDir,
+      '--compact',
+    ]);
     assert.equal(res.ok, true);
     assert.match(res.rawText ?? '', /^PASS workspace sync \(check\):/);
 
-    const bad = await dispatchGovernanceCli(['workspace', 'sync', '--check', '--apply', '--root', repoDir]);
+    const bad = await dispatchGovernanceCli([
+      'workspace',
+      'sync',
+      '--check',
+      '--apply',
+      '--root',
+      repoDir,
+    ]);
     assert.equal(bad.ok, false);
     assert.equal(bad.statusCode, 400);
   });

@@ -7,7 +7,12 @@ import { collectRepoExtendedEnv } from '../repoExtendedEnv.ts';
 import type { RepoBundleSpaceMetrics } from '../repoMetricsModel.ts';
 
 const emptyBundleSpace = (): RepoBundleSpaceMetrics => ({
-  distDirs: [{ path: 'dist-lib', fileCount: 2, rawBytes: 20480, gzipBytes: 10240 }],
+  distDirs: [{
+    path: 'dist-lib',
+    fileCount: 2,
+    rawBytes: 20480,
+    gzipBytes: 10240,
+  }],
   totalRawBytes: 20480,
   totalGzipBytes: 10240,
   totalDistFiles: 2,
@@ -22,7 +27,13 @@ describe('repoExtendedEnv', () => {
     try {
       fs.writeFileSync(
         path.join(tmp, 'package.json'),
-        JSON.stringify({ scripts: { typecheck: 'tsc --noEmit', build: 'vite build', 'bench:tv': 'node b.ts' } }),
+        JSON.stringify({
+          scripts: {
+            typecheck: 'tsc --noEmit',
+            build: 'vite build',
+            'bench:tv': 'node b.ts',
+          }
+        }),
       );
       fs.writeFileSync(path.join(tmp, 'AGENTS.md'), 'hello agents');
       fs.mkdirSync(path.join(tmp, '.ai'));
@@ -31,7 +42,12 @@ describe('repoExtendedEnv', () => {
         tmp,
         [path.join(tmp, 'src', 'a.ts'), path.join(tmp, 'src', 'a.test.ts')],
         emptyBundleSpace(),
-        [{ command: 'npm test', ok: true, exitCode: 0, durationMs: 42 }],
+        [{
+          command: 'npm test',
+          ok: true,
+          exitCode: 0,
+          durationMs: 42,
+        }],
       );
 
       assert.equal(env.dxLatency.availableScripts.typecheck, 'typecheck');

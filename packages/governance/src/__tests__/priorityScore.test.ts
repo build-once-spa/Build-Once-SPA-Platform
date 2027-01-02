@@ -49,20 +49,102 @@ function createFakeApi(): FakeApi {
       { id: 'f-rank', name: 'Rank', dataType: 'NUMBER' },
     ],
     items: [
-      { id: 'M1', issue: { repo: 'acme/demo', number: 1, state: 'OPEN', title: 'One' }, numbers: new Map([['f-roi', 7], ['f-effort', 0.5], ['f-score', 14], ['f-rank', 1]]) },
-      { id: 'M2', issue: { repo: 'acme/demo', number: 2, state: 'OPEN', title: 'Two' }, numbers: new Map([['f-roi', 6], ['f-effort', 4], ['f-score', 1.4], ['f-rank', 2]]) },
-      { id: 'M3', issue: { repo: 'acme/demo', number: 3, state: 'CLOSED', title: 'Three' }, numbers: new Map() },
-      { id: 'M4', issue: { repo: 'acme/demo', number: 4, state: 'OPEN', title: 'Four' }, numbers: new Map([['f-roi', 6], ['f-effort', 0], ['f-score', 9]]) },
-      { id: 'M5', issue: { repo: 'acme/demo', number: 5, state: 'OPEN', title: 'Five' }, numbers: new Map([['f-score', 5]]) },
+      {
+        id: 'M1',
+        issue: {
+          repo: 'acme/demo',
+          number: 1,
+          state: 'OPEN',
+          title: 'One',
+        },
+        numbers: new Map([
+          ['f-roi', 7],
+          ['f-effort', 0.5],
+          ['f-score', 14],
+          ['f-rank', 1],
+        ]),
+      },
+      {
+        id: 'M2',
+        issue: {
+          repo: 'acme/demo',
+          number: 2,
+          state: 'OPEN',
+          title: 'Two',
+        },
+        numbers: new Map([
+          ['f-roi', 6],
+          ['f-effort', 4],
+          ['f-score', 1.4],
+          ['f-rank', 2],
+        ]),
+      },
+      {
+        id: 'M3',
+        issue: {
+          repo: 'acme/demo',
+          number: 3,
+          state: 'CLOSED',
+          title: 'Three',
+        },
+        numbers: new Map(),
+      },
+      {
+        id: 'M4',
+        issue: {
+          repo: 'acme/demo',
+          number: 4,
+          state: 'OPEN',
+          title: 'Four',
+        },
+        numbers: new Map([['f-roi', 6], ['f-effort', 0], ['f-score', 9]]),
+      },
+      {
+        id: 'M5',
+        issue: {
+          repo: 'acme/demo',
+          number: 5,
+          state: 'OPEN',
+          title: 'Five',
+        },
+        numbers: new Map([['f-score', 5]]),
+      },
     ],
   };
   const org: FakeBoard = {
     projectId: 'PVT_org',
     fields: [],
     items: [
-      { id: 'O1', issue: { repo: 'acme/demo', number: 1, state: 'OPEN', title: 'One' }, numbers: new Map() },
-      { id: 'O2', issue: { repo: 'acme/demo', number: 2, state: 'OPEN', title: 'Two' }, numbers: new Map() },
-      { id: 'O3', issue: { repo: 'acme/other', number: 9, state: 'OPEN', title: 'No metrics' }, numbers: new Map() },
+      {
+        id: 'O1',
+        issue: {
+          repo: 'acme/demo',
+          number: 1,
+          state: 'OPEN',
+          title: 'One',
+        },
+        numbers: new Map(),
+      },
+      {
+        id: 'O2',
+        issue: {
+          repo: 'acme/demo',
+          number: 2,
+          state: 'OPEN',
+          title: 'Two',
+        },
+        numbers: new Map(),
+      },
+      {
+        id: 'O3',
+        issue: {
+          repo: 'acme/other',
+          number: 9,
+          state: 'OPEN',
+          title: 'No metrics',
+        },
+        numbers: new Map(),
+      },
     ],
   };
   const boards = new Map([[master.projectId, master], [org.projectId, org]]);
@@ -73,13 +155,21 @@ function createFakeApi(): FakeApi {
     const body = JSON.parse(String(init?.body ?? '{}')) as { query?: string; variables?: Record<string, unknown> };
     const query = body.query ?? '';
     const variables = body.variables ?? {};
-    const respond = (data: unknown) => ({ ok: true, status: 200, async text() { return JSON.stringify({ data }); } });
+    const respond = (data: unknown) => ({
+      ok: true,
+      status: 200,
+      async text() { return JSON.stringify({ data }); },
+    });
 
     if (query.includes('createProjectV2Field')) {
       const projectId = String(variables['projectId']);
       const board = boards.get(projectId)!;
       created += 1;
-      const field: FakeField = { id: `f-created-${created}`, name: String(variables['name']), dataType: 'NUMBER' };
+      const field: FakeField = {
+        id: `f-created-${created}`,
+        name: String(variables['name']),
+        dataType: 'NUMBER',
+      };
       board.fields.push(field);
       calls.push(`create:${projectId}`);
       return respond({ createProjectV2Field: { projectV2Field: field } });
@@ -114,7 +204,11 @@ function createFakeApi(): FakeApi {
 
     const projectId = String(variables['projectId']);
     const board = boards.get(projectId);
-    if (!board) return { ok: false, status: 404, async text() { return JSON.stringify({ errors: [{ message: 'not found' }] }); } };
+    if (!board) return {
+      ok: false,
+      status: 404,
+      async text() { return JSON.stringify({ errors: [{ message: 'not found' }] }); },
+    };
     const fieldName = (id: string) => board.fields.find((field) => field.id === id)?.name ?? '';
     return {
       ok: true,
@@ -197,16 +291,29 @@ describe('computed Priority Score policy and reconciliation', () => {
     const api = createFakeApi();
     const policy = resolvePriorityScorePolicy();
 
-    await reconcilePriorityScore({ projectIds: ['PVT_master', 'PVT_org'], policy, fetchImpl: api.fetchImpl });
+    await reconcilePriorityScore({
+      projectIds: ['PVT_master', 'PVT_org'],
+      policy,
+      fetchImpl: api.fetchImpl,
+    });
     api.boards.get('PVT_master')?.items.splice(3, 2);
-    const clean = await reconcilePriorityScore({ projectIds: ['PVT_master', 'PVT_org'], policy, fetchImpl: api.fetchImpl });
+    const clean = await reconcilePriorityScore({
+      projectIds: ['PVT_master', 'PVT_org'],
+      policy,
+      fetchImpl: api.fetchImpl,
+    });
     assert.equal(clean.ok, true);
     assert.equal(clean.changesDetected, 0);
     assert.equal(clean.rankAdvisories.length, 0);
 
     const item = api.boards.get('PVT_master')?.items.find((entry) => entry.id === 'M2');
     item?.numbers.set('f-rank', 1);
-    const advisory = await reconcilePriorityScore({ projectIds: ['PVT_master', 'PVT_org'], policy, dryRun: true, fetchImpl: api.fetchImpl });
+    const advisory = await reconcilePriorityScore({
+      projectIds: ['PVT_master', 'PVT_org'],
+      policy,
+      dryRun: true,
+      fetchImpl: api.fetchImpl,
+    });
     assert.equal(advisory.rankAdvisories.length, 1);
     assert.equal(advisory.rankAdvisories[0]?.issueNumber, 2);
   });

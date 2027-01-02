@@ -4,7 +4,14 @@ import { isAllowedLintFile } from '#lint/lintPathUtils.ts';
 
 const RULE_ID = 'RFC-001-NO-UNNECESSARY-JS-FILES';
 const JS_EXT_RE = /\.(?:js|mjs|cjs)$/;
-const IGNORED_DIRS = new Set(['node_modules', 'dist', 'coverage', 'cdk.out', '.git', 'build']);
+const IGNORED_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'coverage',
+  'cdk.out',
+  '.git',
+  'build',
+]);
 
 const matchesAllowlistPattern = (relPath: string, patterns: readonly string[]): boolean => {
   for (const pat of patterns) {

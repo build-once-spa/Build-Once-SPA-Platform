@@ -34,13 +34,24 @@ describe('initController', () => {
     fs.mkdirSync(path.join(dir, 'src', 'utils'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'src', 'utils', 'legacy.ts'), 'export const legacy = (x: any) => x;\n');
 
-    const dryRes = await dispatchGovernanceCli(['init', '--root', dir, '--brownfield', '--dry-run'], { cwd: dir });
+    const dryRes = await dispatchGovernanceCli([
+      'init',
+      '--root',
+      dir,
+      '--brownfield',
+      '--dry-run',
+    ], { cwd: dir });
     assert.equal(dryRes.ok, true);
     assert.match(dryRes.rawText ?? '', /Ratchet baseline: would write/);
     assert.match(dryRes.rawText ?? '', /Next \(Week-1 brownfield\):/);
     assert.equal(fs.existsSync(path.join(dir, '.build-once', 'ratchet-baseline.json')), false);
 
-    const writeRes = await dispatchGovernanceCli(['init', '--root', dir, '--brownfield'], { cwd: dir });
+    const writeRes = await dispatchGovernanceCli([
+      'init',
+      '--root',
+      dir,
+      '--brownfield',
+    ], { cwd: dir });
     assert.equal(writeRes.ok, true);
     assert.match(writeRes.rawText ?? '', /Created .*build-once-spa\.config\.ts/);
     assert.equal(fs.existsSync(path.join(dir, 'build-once-spa.config.ts')), true);

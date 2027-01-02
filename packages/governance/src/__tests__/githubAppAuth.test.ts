@@ -97,7 +97,12 @@ describe('GitHub App RS256 JWT & Per-Owner Installation Token Provider', () => {
         apiAuthHeaders[key] = [...(apiAuthHeaders[key] ?? []), auth];
 
         if (key === 'GET /repos/bbcawodu/portfolio/issues/11') {
-          return jsonResponse({ number: 11, title: 'Remove shim', state: 'closed', html_url: 'https://g/p/11' });
+          return jsonResponse({
+            number: 11,
+            title: 'Remove shim',
+            state: 'closed',
+            html_url: 'https://g/p/11',
+          });
         }
         if (key === 'GET /repos/bbcawodu/portfolio/issues/11/parent') {
           return jsonResponse({
@@ -133,7 +138,11 @@ describe('GitHub App RS256 JWT & Per-Owner Installation Token Provider', () => {
       },
     });
 
-    const result = await syncParentIssue(adapter, { owner: 'bbcawodu', repo: 'portfolio', number: 11 });
+    const result = await syncParentIssue(adapter, {
+      owner: 'bbcawodu',
+      repo: 'portfolio',
+      number: 11,
+    });
     assert.equal(result.closedParent, true);
     assert.equal(result.closedCount, 2);
     assert.equal(result.totalCount, 2);

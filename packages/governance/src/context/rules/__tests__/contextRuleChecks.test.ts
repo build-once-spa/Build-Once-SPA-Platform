@@ -15,7 +15,12 @@ describe('contextRuleChecks', () => {
       id: 'R-1', scope: 'global', tier: 'MUST', title: 'Rule 1',
       cues: ['ALWAYS'], module: 'mod-a', anchor: 'a-1', aliases: ['R-1', 'ALIAS-1'],
     };
-    const rule2: ContextRuleRecord = { ...rule, id: 'R-2', aliases: ['ALIAS-1'], anchor: 'missing' };
+    const rule2: ContextRuleRecord = {
+      ...rule,
+      id: 'R-2',
+      aliases: ['ALIAS-1'],
+      anchor: 'missing',
+    };
 
     checkRuleAliases([rule, rule2], 'reg.json', findings);
     assert.equal(findings.filter((f) => f.code === 'rule-duplicate-alias').length, 2);

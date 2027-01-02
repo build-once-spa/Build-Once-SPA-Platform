@@ -56,9 +56,9 @@ const parseDirectPayload = (raw: unknown): DirectGraphQlPayload => {
 
   const errors = Array.isArray(raw['errors'])
     ? raw['errors'].filter(isRecord).map((e) => ({
-        ...(typeof e['type'] === 'string' ? { type: e['type'] } : {}),
-        ...(typeof e['message'] === 'string' ? { message: e['message'] } : {}),
-      }))
+      ...(typeof e['type'] === 'string' ? { type: e['type'] } : {}),
+      ...(typeof e['message'] === 'string' ? { message: e['message'] } : {}),
+    }))
     : undefined;
 
   return {

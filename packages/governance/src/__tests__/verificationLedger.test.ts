@@ -28,25 +28,49 @@ describe('Tiered Verification Ledger & Delivery FSM v2 (#56)', () => {
     let ledger = upsertVerificationRecord({ entries: [] }, {
       stage: 'post-prod', tier: 'qa', status: 'pass', commitSha: 'sha-1', verifier: 'qa-lead', recordedAt: '2026-12-22T00:00:00Z',
     });
-    assert.equal(evaluateVerificationFloor(ledger, { stage: 'post-prod', commitSha: 'sha-1', floor: 'agentic' }).satisfied, true);
-    assert.equal(evaluateVerificationFloor(ledger, { stage: 'post-prod', commitSha: 'sha-1', floor: 'dev' }).satisfied, false);
-    assert.equal(evaluateVerificationFloor(ledger, { stage: 'post-prod', commitSha: 'sha-2', floor: 'agentic' }).satisfied, false);
+    assert.equal(evaluateVerificationFloor(ledger, {
+      stage: 'post-prod',
+      commitSha: 'sha-1',
+      floor: 'agentic',
+    }).satisfied, true);
+    assert.equal(evaluateVerificationFloor(ledger, {
+      stage: 'post-prod',
+      commitSha: 'sha-1',
+      floor: 'dev',
+    }).satisfied, false);
+    assert.equal(evaluateVerificationFloor(ledger, {
+      stage: 'post-prod',
+      commitSha: 'sha-2',
+      floor: 'agentic',
+    }).satisfied, false);
 
     ledger = upsertVerificationRecord(ledger, {
       stage: 'post-prod', tier: 'agentic', status: 'pass', commitSha: 'sha-1', verifier: 'ci', recordedAt: '2026-12-22T00:01:00Z',
     });
-    const devEval = evaluateVerificationFloor(ledger, { stage: 'post-prod', commitSha: 'sha-1', floor: 'dev' });
+    const devEval = evaluateVerificationFloor(ledger, {
+      stage: 'post-prod',
+      commitSha: 'sha-1',
+      floor: 'dev',
+    });
     assert.equal(devEval.satisfied, true);
     assert.equal(formatVerificationBoardOption(devEval), 'Agentic + Dev');
 
-    const qaEvalPending = evaluateVerificationFloor(ledger, { stage: 'post-prod', commitSha: 'sha-1', floor: 'qa' });
+    const qaEvalPending = evaluateVerificationFloor(ledger, {
+      stage: 'post-prod',
+      commitSha: 'sha-1',
+      floor: 'qa',
+    });
     assert.equal(qaEvalPending.satisfied, false);
     assert.deepEqual(qaEvalPending.missingTiers, ['dev']);
 
     ledger = upsertVerificationRecord(ledger, {
       stage: 'post-prod', tier: 'dev', status: 'pass', commitSha: 'sha-1', verifier: 'eng', recordedAt: '2026-12-22T00:02:00Z',
     });
-    const goldEval = evaluateVerificationFloor(ledger, { stage: 'post-prod', commitSha: 'sha-1', floor: 'all' });
+    const goldEval = evaluateVerificationFloor(ledger, {
+      stage: 'post-prod',
+      commitSha: 'sha-1',
+      floor: 'all',
+    });
     assert.equal(goldEval.satisfied, true);
     assert.equal(formatVerificationBoardOption(goldEval), 'All 3 (Gold)');
 
@@ -120,7 +144,13 @@ describe('Tiered Verification Ledger & Delivery FSM v2 (#56)', () => {
         : res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(payload));
 
       if (req.method === 'GET' && url.pathname === '/rest/api/3/issue/PROJ-56') {
-        send(200, { key: 'PROJ-56', fields: { summary: 'Tiered', status: { name: jiraClosed ? 'Done' : 'In Progress', statusCategory: { key: jiraClosed ? 'done' : 'indeterminate' } }, labels: jiraLabels } });
+        send(200, {
+          key: 'PROJ-56', fields: {
+            summary: 'Tiered',
+            status: { name: jiraClosed ? 'Done' : 'In Progress', statusCategory: { key: jiraClosed ? 'done' : 'indeterminate' } },
+            labels: jiraLabels,
+          }
+        });
       } else if (req.method === 'PUT' && url.pathname.includes('/comment/')) {
         const found = jiraComments.find((c) => c.id === url.pathname.split('/').pop());
         if (found) found.body = body['body'];
@@ -149,37 +179,100 @@ describe('Tiered Verification Ledger & Delivery FSM v2 (#56)', () => {
     try {
       const ghUrl = `http://127.0.0.1:${(ghServer.address() as AddressInfo).port}`;
       const jiraUrl = `http://127.0.0.1:${(jiraServer.address() as AddressInfo).port}`;
-      const ghAdapter = createGitHubTaskTrackerAdapter({ apiBaseUrl: ghUrl, graphqlUrl: `${ghUrl}/graphql`, token: 't' });
+      const ghAdapter = createGitHubTaskTrackerAdapter({
+        apiBaseUrl: ghUrl,
+        graphqlUrl: `${ghUrl}/graphql`,
+        token: 't',
+      });
       const jiraAdapter = createJiraTaskTrackerAdapter({ baseUrl: jiraUrl, bearerToken: 't' });
-      const ghRef = { provider: 'github' as const, owner: 'acme', repo: 'web', number: 56 };
+      const ghRef = {
+        provider: 'github' as const,
+        owner: 'acme',
+        repo: 'web',
+        number: 56,
+      };
       const jiraRef = { provider: 'jira' as const, key: 'PROJ-56', projectKey: 'PROJ' };
 
-      const s1 = await applyWorkItemDeliveryTransitions(ghAdapter, [ghRef], 'live-verified', { commitSha: 'abc', verificationTier: 'agentic', verificationFloor: 'qa' });
+      const s1 = await applyWorkItemDeliveryTransitions(ghAdapter, [ghRef], 'live-verified', {
+        commitSha: 'abc',
+        verificationTier: 'agentic',
+        verificationFloor: 'qa',
+      });
       assert.equal(s1.results[0]?.plan.nextState, 'delivery:merged-pending-prod');
       assert.equal(ghState, 'open');
 
-      const s2 = await applyWorkItemDeliveryTransitions(ghAdapter, [ghRef], 'live-verified', { commitSha: 'abc', verificationTier: 'dev', verifier: 'alice', verificationFloor: 'qa' });
+      const s2 = await applyWorkItemDeliveryTransitions(ghAdapter, [ghRef], 'live-verified', {
+        commitSha: 'abc',
+        verificationTier: 'dev',
+        verifier: 'alice',
+        verificationFloor: 'qa',
+      });
       assert.equal(s2.results[0]?.plan.nextState, 'delivery:merged-pending-prod');
       assert.equal(ghComments.length, 1);
 
-      const s3 = await applyWorkItemDeliveryTransitions(ghAdapter, [ghRef], 'live-verified', { commitSha: 'abc', verificationTier: 'qa', verifier: 'bob', verificationFloor: 'qa' });
+      const s3 = await applyWorkItemDeliveryTransitions(ghAdapter, [ghRef], 'live-verified', {
+        commitSha: 'abc',
+        verificationTier: 'qa',
+        verifier: 'bob',
+        verificationFloor: 'qa',
+      });
       assert.equal(s3.results[0]?.plan.nextState, 'delivery:live-verified');
       assert.equal(ghState, 'closed');
 
-      const j1 = await applyWorkItemDeliveryTransitions(jiraAdapter, [jiraRef], 'live-verified', { commitSha: 'abc', verificationTier: 'agentic', verificationFloor: 'dev' });
+      const j1 = await applyWorkItemDeliveryTransitions(jiraAdapter, [jiraRef], 'live-verified', {
+        commitSha: 'abc',
+        verificationTier: 'agentic',
+        verificationFloor: 'dev',
+      });
       assert.equal(j1.results[0]?.plan.nextState, 'delivery:merged-pending-prod');
       assert.equal(jiraClosed, false);
 
-      const j2 = await applyWorkItemDeliveryTransitions(jiraAdapter, [jiraRef], 'live-verified', { commitSha: 'abc', verificationTier: 'dev', verifier: 'alice', verificationFloor: 'dev' });
+      const j2 = await applyWorkItemDeliveryTransitions(jiraAdapter, [jiraRef], 'live-verified', {
+        commitSha: 'abc',
+        verificationTier: 'dev',
+        verifier: 'alice',
+        verificationFloor: 'dev',
+      });
       assert.equal(j2.results[0]?.plan.nextState, 'delivery:live-verified');
       assert.equal(jiraClosed, true);
       assert.equal(jiraComments.length, 1);
 
-      const badTier = await dispatchGovernanceCli(['ticket-delivery', '--event', 'live-verified', '--work-items', 'PROJ-56', '--tier', 'bogus']);
+      const badTier = await dispatchGovernanceCli([
+        'ticket-delivery',
+        '--event',
+        'live-verified',
+        '--work-items',
+        'PROJ-56',
+        '--tier',
+        'bogus',
+      ]);
       assert.equal(badTier.statusCode, 400);
-      const badFloor = await dispatchGovernanceCli(['ticket-delivery', '--event', 'live-verified', '--work-items', 'PROJ-56', '--floor', 'bogus']);
+      const badFloor = await dispatchGovernanceCli([
+        'ticket-delivery',
+        '--event',
+        'live-verified',
+        '--work-items',
+        'PROJ-56',
+        '--floor',
+        'bogus',
+      ]);
       assert.equal(badFloor.statusCode, 400);
-      const okCli = await dispatchGovernanceCli(['ticket-delivery', '--event', 'live-verified', '--work-items', 'PROJ-56', '--jira-url', jiraUrl, '--tier', 'qa', '--floor', 'qa', '--sha', 'abc', '--dry-run']);
+      const okCli = await dispatchGovernanceCli([
+        'ticket-delivery',
+        '--event',
+        'live-verified',
+        '--work-items',
+        'PROJ-56',
+        '--jira-url',
+        jiraUrl,
+        '--tier',
+        'qa',
+        '--floor',
+        'qa',
+        '--sha',
+        'abc',
+        '--dry-run',
+      ]);
       assert.equal(okCli.ok, true);
     } finally {
       ghServer.close();

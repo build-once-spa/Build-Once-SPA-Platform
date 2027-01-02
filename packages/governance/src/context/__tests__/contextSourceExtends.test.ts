@@ -17,7 +17,16 @@ describe('contextSourceExtends', () => {
       const settings = { ...DEFAULT_AI_CONTEXT_CONFIG, extends: ['base', 'base', 'missing-pack'] };
       const res = readExtendedPacks(dir, settings, (d) =>
         fs.existsSync(path.join(d, 'core.md'))
-          ? { dir: d, core: fs.readFileSync(path.join(d, 'core.md'), 'utf8'), modules: [{ name: 'b', description: 'db', body: 'b' }], environment: [] }
+          ? {
+            dir: d,
+            core: fs.readFileSync(path.join(d, 'core.md'), 'utf8'),
+            modules: [{
+              name: 'b',
+              description: 'db',
+              body: 'b',
+            }],
+            environment: [],
+          }
           : null,
       );
       assert.equal(res.packs.length, 1);
@@ -26,7 +35,16 @@ describe('contextSourceExtends', () => {
 
       const composed = composeContextSources(
         res.packs,
-        { dir, core: '# Local', modules: [{ name: 'a', description: 'da', body: 'a' }], environment: [{ text: 'f1', verifiedAt: null }] },
+        {
+          dir,
+          core: '# Local',
+          modules: [{
+            name: 'a',
+            description: 'da',
+            body: 'a',
+          }],
+          environment: [{ text: 'f1', verifiedAt: null }],
+        },
         undefined,
         [],
       );
@@ -35,7 +53,12 @@ describe('contextSourceExtends', () => {
 
       const deduped = composeContextSources(
         res.packs,
-        { dir, core: '# Base\n\n# Local', modules: [], environment: [] },
+        {
+          dir,
+          core: '# Base\n\n# Local',
+          modules: [],
+          environment: [],
+        },
         undefined,
         [],
         { dedupeInheritedCore: true },

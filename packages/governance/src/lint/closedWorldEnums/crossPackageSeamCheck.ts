@@ -98,8 +98,22 @@ export const checkCrossPackageSeamDuplicates = (
   frozenEnums: readonly DiscoveredFrozenEnum[],
 ): string[] => {
   const definitions: ClosedWorldDefinition[] = [
-    ...unions.map((u) => ({ packageRoot: u.packageRoot, name: u.typeName, kind: 'union' as const, literals: u.literals, relPath: u.relPath, line: u.line })),
-    ...frozenEnums.map((e) => ({ packageRoot: e.packageRoot, name: e.objName, kind: 'frozen-enum' as const, literals: e.values, relPath: path.relative(rootDir, e.filePath).replace(/\\/g, '/'), line: 1 })),
+    ...unions.map((u) => ({
+      packageRoot: u.packageRoot,
+      name: u.typeName,
+      kind: 'union' as const,
+      literals: u.literals,
+      relPath: u.relPath,
+      line: u.line,
+    })),
+    ...frozenEnums.map((e) => ({
+      packageRoot: e.packageRoot,
+      name: e.objName,
+      kind: 'frozen-enum' as const,
+      literals: e.values,
+      relPath: path.relative(rootDir, e.filePath).replace(/\\/g, '/'),
+      line: 1,
+    })),
     ...collectConstArrays(ts, parsedFiles),
   ];
 

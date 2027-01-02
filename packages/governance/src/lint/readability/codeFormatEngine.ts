@@ -47,7 +47,11 @@ const formatWithLanguageService = (
 
   return applyEdits(
     text,
-    tsEdits.map((e) => ({ start: e.span.start, end: e.span.start + e.span.length, newText: e.newText })),
+    tsEdits.map((e) => ({
+      start: e.span.start,
+      end: e.span.start + e.span.length,
+      newText: e.newText,
+    })),
   );
 };
 

@@ -7,7 +7,13 @@ import { matchesGlobPatterns } from '../rfcRuleEvaluator.ts';
 import { formatRfcScoreMarkdown, formatRfcScoreSarif } from './rfcScoreFormatters.ts';
 import { createRfcFinding, createRfcFindingFromRule } from './rfcFindingFactory.ts';
 import { RFC_RULE_TIER } from './rfcRuleTierEnums.ts';
-import type { RfcBreakdownEntry, RfcRuleSpec, RfcScoreFinding, RfcScoreOptions, RfcScoreReport } from '../types/score.ts';
+import type {
+  RfcBreakdownEntry,
+  RfcRuleSpec,
+  RfcScoreFinding,
+  RfcScoreOptions,
+  RfcScoreReport,
+} from '../types/score.ts';
 
 const RFC005_DOC_URL = DEFAULT_RFC_DOC_URLS.rfc005ProductSpec;
 

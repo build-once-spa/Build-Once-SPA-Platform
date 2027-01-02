@@ -9,14 +9,52 @@ describe('auditTicketDrift', () => {
     const adapter: IssueTrackerAdapter = {
       getPullRequest: async () => { throw new Error('unused'); },
       getIssueHierarchy: async () => { throw new Error('unused'); },
-      updateIssueState: async () => {},
-      upsertMarkedComment: async () => {},
+      updateIssueState: async () => { },
+      upsertMarkedComment: async () => { },
       listRecentMergedPrs: async () => [
-        { ref: { owner: 'a', repo: 'b', number: 1 }, title: 'Unlinked', body: 'no ref', author: 'dev', headBranch: 'f', labels: [], mergedAt: '2026-12-27T00:00:00Z', linkedIssueRefs: [], url: 'u1' },
+        {
+          ref: {
+            owner: 'a',
+            repo: 'b',
+            number: 1,
+          },
+          title: 'Unlinked',
+          body: 'no ref',
+          author: 'dev',
+          headBranch: 'f',
+          labels: [],
+          mergedAt: '2026-12-27T00:00:00Z',
+          linkedIssueRefs: [],
+          url: 'u1',
+        },
       ],
       listOpenIssues: async () => [
-        { ref: { owner: 'a', repo: 'b', number: 10 }, title: 'Epic', url: 'u10', labels: [], mergedLinkedPrAt: null, subIssueCount: 2, closedSubIssueCount: 2 },
-        { ref: { owner: 'a', repo: 'b', number: 11 }, title: 'Partial', url: 'u11', labels: [], mergedLinkedPrAt: '2026-12-25T00:00:00Z', subIssueCount: 2, closedSubIssueCount: 1 },
+        {
+          ref: {
+            owner: 'a',
+            repo: 'b',
+            number: 10,
+          },
+          title: 'Epic',
+          url: 'u10',
+          labels: [],
+          mergedLinkedPrAt: null,
+          subIssueCount: 2,
+          closedSubIssueCount: 2,
+        },
+        {
+          ref: {
+            owner: 'a',
+            repo: 'b',
+            number: 11,
+          },
+          title: 'Partial',
+          url: 'u11',
+          labels: [],
+          mergedLinkedPrAt: '2026-12-25T00:00:00Z',
+          subIssueCount: 2,
+          closedSubIssueCount: 1,
+        },
       ],
     };
 

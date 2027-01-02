@@ -50,7 +50,12 @@ describe('cli/governance/gate/watchCiController', () => {
 
     const response = await handleWatchCi({
       command: WATCH_CI_CLI_COMMAND,
-      flags: { repo: 'acme/web', pr: '14', expected: 'build', notify: true },
+      flags: {
+        repo: 'acme/web',
+        pr: '14',
+        expected: 'build',
+        notify: true,
+      },
       cwd: '.',
       services: createGovernanceServices({
         resolveEnv: (name) => (name === 'SYNC_TOKEN' ? 'tok_sync_123' : undefined),
@@ -70,7 +75,12 @@ describe('cli/governance/gate/watchCiController', () => {
                       oid: 'abc1234',
                       statusCheckRollup: {
                         contexts: {
-                          nodes: [{ __typename: 'CheckRun', name: 'build', status: 'COMPLETED', conclusion: 'SUCCESS' }],
+                          nodes: [{
+                            __typename: 'CheckRun',
+                            name: 'build',
+                            status: 'COMPLETED',
+                            conclusion: 'SUCCESS',
+                          }],
                         },
                       },
                     },

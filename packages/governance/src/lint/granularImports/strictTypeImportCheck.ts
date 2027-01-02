@@ -17,7 +17,11 @@ const collectValueSyntaxBindings = (ts: typeof TsModule, sf: TsModule.SourceFile
     const spec = st.moduleSpecifier.text;
 
     if (st.importClause.name) {
-      out.push({ name: st.importClause.name.text, specifier: spec, line: lineOf(st.importClause.name) });
+      out.push({
+        name: st.importClause.name.text,
+        specifier: spec,
+        line: lineOf(st.importClause.name),
+      });
     }
 
     const nb = st.importClause.namedBindings;

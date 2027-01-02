@@ -31,7 +31,12 @@ describe('applySingleIssueGithubMutations', () => {
       },
       ensuredLabels: ensured,
       ledgerUpdate: undefined,
-      options: { owner: 'a', repo: 'b', event: 'live-verified', syncProjects: false },
+      options: {
+        owner: 'a',
+        repo: 'b',
+        event: 'live-verified',
+        syncProjects: false,
+      },
       boardPolicy: resolveBoardSyncPolicy(),
       boardTokens: [],
     });

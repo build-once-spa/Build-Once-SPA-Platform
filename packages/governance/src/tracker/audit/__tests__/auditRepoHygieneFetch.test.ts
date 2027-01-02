@@ -7,7 +7,11 @@ describe('auditSingleRepoHygiene', () => {
     const privOk = await auditSingleRepoHygiene(
       'acme/priv',
       'https://api.example.test',
-      { repos: ['acme/priv'], expectedHomepage: 'https://acme.test', forbiddenDescriptionTerms: ['legacy'] },
+      {
+        repos: ['acme/priv'],
+        expectedHomepage: 'https://acme.test',
+        forbiddenDescriptionTerms: ['legacy'],
+      },
       async (url) => {
         if (url.endsWith('/rulesets')) return new Response('forbidden', { status: 403 });
         return new Response(JSON.stringify({

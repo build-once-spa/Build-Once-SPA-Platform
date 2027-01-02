@@ -74,7 +74,12 @@ export const collectModuleSpecifiers = (
 /** Collects all declared dependency ranges from a `package.json` `JsonMap`. */
 export const collectDeclaredDependencyRanges = (pkgMap: JsonMap): ReadonlyMap<string, string> => {
   const out = new Map<string, string>();
-  for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies'] as const) {
+  for (const field of [
+    'dependencies',
+    'peerDependencies',
+    'optionalDependencies',
+    'devDependencies',
+  ] as const) {
     const depMap = toObjectMap(pkgMap.get(field));
     if (!depMap) continue;
     for (const [dep, range] of depMap.entries()) {

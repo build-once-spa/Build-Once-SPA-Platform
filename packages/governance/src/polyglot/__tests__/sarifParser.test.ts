@@ -9,7 +9,11 @@ describe('parseSarifRuns', () => {
         tool: {
           driver: {
             name: 'mypy',
-            rules: [{ id: 'arg-type', shortDescription: { text: 'Type mismatch' }, helpUri: 'https://mypy.test' }, 'skip'],
+            rules: [{
+              id: 'arg-type',
+              shortDescription: { text: 'Type mismatch' },
+              helpUri: 'https://mypy.test',
+            }, 'skip'],
           },
         },
         results: [{

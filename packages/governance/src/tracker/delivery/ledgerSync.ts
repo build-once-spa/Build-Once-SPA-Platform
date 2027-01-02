@@ -1,6 +1,11 @@
 import { GOVERNANCE_DEFAULTS } from '../governanceDefaults.ts';
 import type { DeliveryEvent } from '../types/delivery.ts';
-import type { VerificationFloor, VerificationFloorEvaluation, VerificationStage, VerificationTier } from '../types/verification.ts';
+import type {
+  VerificationFloor,
+  VerificationFloorEvaluation,
+  VerificationStage,
+  VerificationTier,
+} from '../types/verification.ts';
 import { DEFAULT_VERIFICATION_LEDGER_MARKER, VERIFICATION_STATUS } from './deliveryConstants.ts';
 import {
   evaluateVerificationFloor,

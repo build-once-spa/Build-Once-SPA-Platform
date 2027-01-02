@@ -16,16 +16,32 @@ const FAKE_PROBE: HandoffProbe = {
   currentBranch: () => 'feat/x',
   headSha: () => 'abc1234',
   isDirty: () => false,
-  listOpenPrs: (repo) => [{ repo, number: 7, title: 'Add thing', branch: 'feat/x', deliveryState: 'delivery:in-progress' }],
+  listOpenPrs: (repo) => [{
+    repo,
+    number: 7,
+    title: 'Add thing',
+    branch: 'feat/x',
+    deliveryState: 'delivery:in-progress',
+  }],
 };
 
 async function findingsFor(core: string, env?: string) {
   const dir = makeContextRepo({ core, ...(env === undefined ? {} : { env }) });
   try {
     const settings = fixtureSettings();
-    await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
+    await syncContext({
+      rootDir: dir,
+      settings,
+      rfcScoreRef: 'v1.0',
+      dryRun: false,
+    });
 
-    return await checkContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', now: NOW });
+    return await checkContext({
+      rootDir: dir,
+      settings,
+      rfcScoreRef: 'v1.0',
+      now: NOW,
+    });
   } finally {
     cleanup(dir);
   }
@@ -42,8 +58,18 @@ describe('context safety scans', () => {
     const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ctx-out-'));
     try {
       const settings = fixtureSettings({ targets: [{ kind: 'portable-profile', path: path.join(outDir, 'profile.md') }] });
-      await syncContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', dryRun: false });
-      const result = await checkContext({ rootDir: dir, settings, rfcScoreRef: 'v1.0', now: NOW });
+      await syncContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        dryRun: false,
+      });
+      const result = await checkContext({
+        rootDir: dir,
+        settings,
+        rfcScoreRef: 'v1.0',
+        now: NOW,
+      });
       assert.equal(result.findings.some((f) => f.code === 'absolute-path'), false);
     } finally {
       cleanup(dir);
@@ -75,7 +101,13 @@ describe('context handoff', () => {
   it('should emit all seven required sections in order using fake services', async () => {
     const markdown = await buildHandoff({
       rootDir: '.',
-      settings: fixtureSettings({ handoff: { path: '.ai/handoff.md', repos: ['o/r'], staleEnvDays: 30 } }),
+      settings: fixtureSettings({
+        handoff: {
+          path: '.ai/handoff.md',
+          repos: ['o/r'],
+          staleEnvDays: 30,
+        }
+      }),
       sources: null,
       now: NOW,
       probe: FAKE_PROBE,
@@ -89,7 +121,14 @@ describe('context handoff', () => {
     const notes = '## Decisions made\n- chose option C\n\n## Next steps\n1. open PR\n';
     assert.equal(parseHandoffNotes(notes).get('Decisions made')?.trim(), '- chose option C');
 
-    const markdown = await buildHandoff({ rootDir: '.', settings: fixtureSettings(), sources: null, notes, now: NOW, probe: FAKE_PROBE });
+    const markdown = await buildHandoff({
+      rootDir: '.',
+      settings: fixtureSettings(),
+      sources: null,
+      notes,
+      now: NOW,
+      probe: FAKE_PROBE,
+    });
     assert.match(markdown, /## Decisions made\n\n- chose option C/);
     assert.match(markdown, /## Pending decisions \+ owner\n\n_None recorded\._/);
   });
@@ -98,7 +137,13 @@ describe('context handoff', () => {
     const dir = makeContextRepo({ env: '- old (verifiedAt: 2020-01-01)\n' });
     try {
       const sources = loadContextSources(dir, fixtureSettings());
-      const markdown = await buildHandoff({ rootDir: dir, settings: fixtureSettings(), sources, now: NOW, probe: FAKE_PROBE });
+      const markdown = await buildHandoff({
+        rootDir: dir,
+        settings: fixtureSettings(),
+        sources,
+        now: NOW,
+        probe: FAKE_PROBE,
+      });
       assert.match(markdown, /not verified within 30 days/);
     } finally {
       cleanup(dir);
@@ -111,10 +156,20 @@ describe('context init', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ctx-init-'));
     try {
       const settings = fixtureSettings();
-      const first = initContext({ rootDir: dir, settings, force: false, dryRun: false });
+      const first = initContext({
+        rootDir: dir,
+        settings,
+        force: false,
+        dryRun: false,
+      });
       assert.deepEqual(first.map((a) => a.status), ['created', 'created', 'gitignore-updated']);
 
-      const second = initContext({ rootDir: dir, settings, force: false, dryRun: false });
+      const second = initContext({
+        rootDir: dir,
+        settings,
+        force: false,
+        dryRun: false,
+      });
       assert.deepEqual(second.map((a) => a.status), ['skipped-exists', 'skipped-exists', 'gitignore-ok']);
       assert.equal(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8').split('\n').filter((l) => l === '.ai/handoff.md').length, 1);
       const scaffold = fs.readFileSync(path.join(dir, '.ai', 'core.md'), 'utf8');
@@ -129,11 +184,26 @@ describe('context init', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ctx-init-'));
     try {
       const settings = fixtureSettings();
-      initContext({ rootDir: dir, settings, force: false, dryRun: false });
+      initContext({
+        rootDir: dir,
+        settings,
+        force: false,
+        dryRun: false,
+      });
       fs.writeFileSync(path.join(dir, '.ai', 'core.md'), 'custom');
-      initContext({ rootDir: dir, settings, force: false, dryRun: false });
+      initContext({
+        rootDir: dir,
+        settings,
+        force: false,
+        dryRun: false,
+      });
       assert.equal(fs.readFileSync(path.join(dir, '.ai', 'core.md'), 'utf8'), 'custom');
-      const forced = initContext({ rootDir: dir, settings, force: true, dryRun: false });
+      const forced = initContext({
+        rootDir: dir,
+        settings,
+        force: true,
+        dryRun: false,
+      });
       assert.equal(forced[0]?.status, 'overwritten');
     } finally {
       cleanup(dir);

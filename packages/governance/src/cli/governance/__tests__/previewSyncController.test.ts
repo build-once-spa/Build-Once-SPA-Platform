@@ -15,7 +15,13 @@ describe('previewSyncController', () => {
 
     const dry = await handleSyncPreview({
       command: 'sync-preview',
-      flags: { repo: 'acme/web', pr: '12', 'preview-url': 'https://p.test', sha: '12345678', 'dry-run': true },
+      flags: {
+        repo: 'acme/web',
+        pr: '12',
+        'preview-url': 'https://p.test',
+        sha: '12345678',
+        'dry-run': true,
+      },
       cwd: '.',
       services: createGovernanceServices(),
     });

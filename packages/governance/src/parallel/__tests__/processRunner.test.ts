@@ -16,9 +16,21 @@ describe('processRunner', () => {
       const streamed: string[] = [];
       const active = new Set<ChildProcess>();
       const okRes = await runOneTask(
-        { id: 0, label: 'hello', rawTarget: 'hello.mjs', kind: 'node-script', command: process.execPath, args: [okScript], cwd: dir },
+        {
+          id: 0,
+          label: 'hello',
+          rawTarget: 'hello.mjs',
+          kind: 'node-script',
+          command: process.execPath,
+          args: [okScript],
+          cwd: dir,
+        },
         active,
-        { cwd: dir, stream: true, onStreamLine: (lbl, st, line) => streamed.push(`${lbl}:${st}:${line}`) },
+        {
+          cwd: dir,
+          stream: true,
+          onStreamLine: (lbl, st, line) => streamed.push(`${lbl}:${st}:${line}`),
+        },
       );
 
       assert.equal(okRes.status, 'pass');
@@ -27,7 +39,15 @@ describe('processRunner', () => {
       assert.ok(streamed.includes('hello:stderr:err1'));
 
       const failRes = await runOneTask(
-        { id: 1, label: 'bad', rawTarget: 'bad', kind: 'executable', command: path.join(dir, 'nope-bin'), args: [], cwd: dir },
+        {
+          id: 1,
+          label: 'bad',
+          rawTarget: 'bad',
+          kind: 'executable',
+          command: path.join(dir, 'nope-bin'),
+          args: [],
+          cwd: dir,
+        },
         active,
         { cwd: dir },
       );

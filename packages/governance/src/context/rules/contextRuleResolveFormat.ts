@@ -27,7 +27,12 @@ export const buildRuleResolveFailure = (
   exitCode: 1 | 2,
   message: string,
 ): ContextRuleResolveOutcome => {
-  return { ok: false, statusCode, exitCode, message };
+  return {
+    ok: false,
+    statusCode,
+    exitCode,
+    message,
+  };
 };
 
 const formatExamplesText = (examples: ResolvedRuleExamples, compact: boolean): string => {

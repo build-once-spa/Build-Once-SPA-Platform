@@ -38,7 +38,12 @@ const parseUnifiedDiffAdditions = (diffText: string): ChangedLineAddition[] => {
 
     if (rawLine.startsWith('+')) {
       const text = rawLine.slice(1);
-      additions.push({ file: currentFile, line: newLine, text, prevText });
+      additions.push({
+        file: currentFile,
+        line: newLine,
+        text,
+        prevText,
+      });
       prevText = text;
       newLine += 1;
     } else if (!rawLine.startsWith('-')) {

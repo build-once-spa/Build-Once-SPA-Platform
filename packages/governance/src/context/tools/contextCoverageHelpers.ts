@@ -58,7 +58,12 @@ export const extractCoverageLeads = (markdown: string): CoverageLead[] => {
     const text = bold !== null ? bold[1] ?? '' : body.split(/\s+/).slice(0, 6).join(' ');
 
     if (normalizeCoverageText(text).split(' ').length < 2 && indent > 0) return;
-    leads.push({ text, indent, must: /MUST/.test(body.slice(0, 220)), line: index + 1 });
+    leads.push({
+      text,
+      indent,
+      must: /MUST/.test(body.slice(0, 220)),
+      line: index + 1,
+    });
   });
   return leads;
 };

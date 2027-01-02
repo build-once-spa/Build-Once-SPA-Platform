@@ -103,7 +103,12 @@ export const inspectWorkspaceRepo = (rootDir: string, mainBranch = 'main'): Work
   const branchWorktrees = wtRes.ok ? parseWorktreeList(wtRes.stdout) : new Map<string, string>();
   const mainWorktreePath = branchWorktrees.get(mainBranch) ?? null;
 
-  const mergedRes = runGit(resolvedRoot, ['branch', '--merged', mainBranch, '--format=%(refname:short)']);
+  const mergedRes = runGit(resolvedRoot, [
+    'branch',
+    '--merged',
+    mainBranch,
+    '--format=%(refname:short)',
+  ]);
   const mergedSet = new Set(
     mergedRes.ok ? mergedRes.stdout.split(/\r?\n/).map((s) => s.trim()).filter(Boolean) : [],
   );

@@ -411,7 +411,11 @@ describe('deterministic 5-state ticket delivery lifecycle FSM', () => {
         }
 
         mutations.push(parsed.variables);
-        return { ok: true, status: 200, async text() { return JSON.stringify({ data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: parsed.variables['itemId'] } } } }); } };
+        return {
+          ok: true,
+          status: 200,
+          async text() { return JSON.stringify({ data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: parsed.variables['itemId'] } } } }); },
+        };
       };
 
       const res = await syncIssueProjectV2Status({
@@ -426,8 +430,18 @@ describe('deterministic 5-state ticket delivery lifecycle FSM', () => {
       assert.equal(res.syncedProjects, 2);
       assert.equal(res.skippedReason, undefined);
       assert.deepEqual(mutations, [
-        { projectId: 'PVT_ORG', itemId: 'PVTI_1', fieldId: 'PVTSSF_1', optionId: 'opt_live' },
-        { projectId: 'PVT_PERSONAL', itemId: 'PVTI_2', fieldId: 'PVTSSF_2', optionId: 'opt_live_2' },
+        {
+          projectId: 'PVT_ORG',
+          itemId: 'PVTI_1',
+          fieldId: 'PVTSSF_1',
+          optionId: 'opt_live',
+        },
+        {
+          projectId: 'PVT_PERSONAL',
+          itemId: 'PVTI_2',
+          fieldId: 'PVTSSF_2',
+          optionId: 'opt_live_2',
+        },
       ]);
     });
 
@@ -498,7 +512,11 @@ describe('deterministic 5-state ticket delivery lifecycle FSM', () => {
         }
 
         if ((init?.method ?? 'GET') === 'GET') {
-          return { ok: true, status: 200, async text() { return JSON.stringify({ state: 'open', labels: ['delivery:in-progress'] }); } };
+          return {
+            ok: true,
+            status: 200,
+            async text() { return JSON.stringify({ state: 'open', labels: ['delivery:in-progress'] }); },
+          };
         }
         return { ok: true, status: 201, async text() { return '{}'; } };
       };

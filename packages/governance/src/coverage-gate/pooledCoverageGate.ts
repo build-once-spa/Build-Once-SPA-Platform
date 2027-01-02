@@ -35,7 +35,13 @@ export const runCoverageGateAsync = async (options: CoverageGateOptions): Promis
 
   const { thresholds, expandedTests, includes, excludes, scopeFailures } = resolveGateSetup(options);
   if (expandedTests.length === 0) {
-    return { ok: false, testFiles: 0, totals: null, thresholds, failures: ['zero test files matched'] };
+    return {
+      ok: false,
+      testFiles: 0,
+      totals: null,
+      thresholds,
+      failures: ['zero test files matched'],
+    };
   }
 
   const { stateless, isolated } = partitionTestFiles(expandedTests, options.isolatedTests ?? [], options.cwd);
@@ -84,9 +90,20 @@ export const runCoverageGateAsync = async (options: CoverageGateOptions): Promis
       };
     }
 
-    const totals = aggregateV8Coverage({ v8CoverageDir, cwd: options.cwd, includes, excludes });
+    const totals = aggregateV8Coverage({
+      v8CoverageDir,
+      cwd: options.cwd,
+      includes,
+      excludes,
+    });
     if (!totals) {
-      return { ok: false, testFiles: expandedTests.length, totals: null, thresholds, failures: ['test exit=0, parsedTotals=false'] };
+      return {
+        ok: false,
+        testFiles: expandedTests.length,
+        totals: null,
+        thresholds,
+        failures: ['test exit=0, parsedTotals=false'],
+      };
     }
 
     return evaluateThresholds(expandedTests.length, totals, thresholds, scopeFailures);

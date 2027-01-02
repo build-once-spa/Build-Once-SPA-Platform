@@ -5,7 +5,12 @@ import { handleWorkItemDelivery, validateDeliveryFlags } from '../deliveryWorkIt
 
 describe('deliveryWorkItemHandler', () => {
   it('validates event, repo, tier, stage, and floor flags', () => {
-    const badEvent = validateDeliveryFlags({ command: 'ticket-delivery', flags: {}, cwd: '.', services: createGovernanceServices() });
+    const badEvent = validateDeliveryFlags({
+      command: 'ticket-delivery',
+      flags: {},
+      cwd: '.',
+      services: createGovernanceServices(),
+    });
     assert.equal(badEvent.ok, false);
 
     const badTier = validateDeliveryFlags({
@@ -18,7 +23,13 @@ describe('deliveryWorkItemHandler', () => {
 
     const ok = validateDeliveryFlags({
       command: 'ticket-delivery',
-      flags: { event: 'live-verified', repo: 'acme/web', tier: 'qa', stage: 'post-prod', floor: 'qa' },
+      flags: {
+        event: 'live-verified',
+        repo: 'acme/web',
+        tier: 'qa',
+        stage: 'post-prod',
+        floor: 'qa',
+      },
       cwd: '.',
       services: createGovernanceServices(),
     });
@@ -28,7 +39,12 @@ describe('deliveryWorkItemHandler', () => {
 
   it('rejects unparseable or missing work items cleanly', async () => {
     const missing = await handleWorkItemDelivery(
-      { command: 'ticket-delivery', flags: { event: 'pr-merged' }, cwd: '.', services: createGovernanceServices() },
+      {
+        command: 'ticket-delivery',
+        flags: { event: 'pr-merged' },
+        cwd: '.',
+        services: createGovernanceServices(),
+      },
       { eventFlag: 'pr-merged', parsedRepo: null },
     );
     assert.equal(missing.statusCode, 400);

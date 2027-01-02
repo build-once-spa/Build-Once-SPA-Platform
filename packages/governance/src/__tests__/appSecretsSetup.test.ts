@@ -61,9 +61,19 @@ describe('setupGitHubAppSecrets & setup-app-secrets CLI', () => {
       fs.writeFileSync(pemFile, privateKey, 'utf8');
       fs.writeFileSync(badPem, 'not-a-valid-key', 'utf8');
 
-      assert.throws(() => setupGitHubAppSecrets({ appId: '1', pemPath: badPem, orgs: ['a'] }), /PEM/);
+      assert.throws(() => setupGitHubAppSecrets({
+        appId: '1',
+        pemPath: badPem,
+        orgs: ['a'],
+      }), /PEM/);
       assert.throws(
-        () => setupGitHubAppSecrets({ appId: '1', pemPath: pemFile, orgs: ['a'], moveToVault: true, cleanupPem: true }),
+        () => setupGitHubAppSecrets({
+          appId: '1',
+          pemPath: pemFile,
+          orgs: ['a'],
+          moveToVault: true,
+          cleanupPem: true,
+        }),
         /Cannot combine/,
       );
 

@@ -32,10 +32,20 @@ export const validateConditionalBodySections = (body: string, input: Conditional
     if (!missingSections.includes(rule.section)) continue;
     const severity = rule.mode ?? GOVERNANCE_DEFAULTS.defaultMode;
     const code = severity === 'error' ? 'CONDITIONAL_BODY_SECTION_ERROR' : 'CONDITIONAL_BODY_SECTION_WARN';
-    findings.push({ code, severity, section: rule.section, message: `PR body missing context-triggered section "${rule.section}". Run "build-once-gov render-checklist" to generate required sections.` });
+    findings.push({
+      code,
+      severity,
+      section: rule.section,
+      message: `PR body missing context-triggered section "${rule.section}". Run "build-once-gov render-checklist" to generate required sections.`,
+    });
   }
 
-  return { ok: !findings.some((finding) => finding.severity === 'error'), triggeredSections, missingSections, findings };
+  return {
+    ok: !findings.some((finding) => finding.severity === 'error'),
+    triggeredSections,
+    missingSections,
+    findings,
+  };
 };
 
 /** Renders only context-triggered PR body sections as copy-paste-ready Markdown. */

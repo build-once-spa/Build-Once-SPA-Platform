@@ -8,7 +8,17 @@ import { checkUncoupledPairedRegistries } from './pairedRegistryCheck.ts';
 import { checkSilentFallbackResolvers } from './silentFallbackCheck.ts';
 import type { ResolvedLintTotalCoupledRegistriesConfig, TotalCoupledRegistriesCheckResult } from './types.ts';
 
-const DEFAULT_SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage']);
+const DEFAULT_SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  'dist-packages',
+  'dist-workbench',
+  '.git',
+  'cdk.out',
+  'coverage',
+]);
 const TEST_FILE_RE = /(?:^|\/)__tests__\/|\.(?:test|spec)\.[cm]?[jt]sx?$|\.d\.ts$/;
 
 const collectTargetTsFiles = (rootDir: string, skipDirs: ReadonlySet<string>): string[] => {

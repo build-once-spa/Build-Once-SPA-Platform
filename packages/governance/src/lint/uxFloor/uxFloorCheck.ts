@@ -5,7 +5,17 @@ import { checkUxFloorCss } from './uxFloorCssCheck.ts';
 import { checkUxFloorTemplates } from './uxFloorTemplateCheck.ts';
 import type { ResolvedLintUxFloorConfig, UxFloorCheckResult } from './types.ts';
 
-const DEFAULT_SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage']);
+const DEFAULT_SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  'dist-packages',
+  'dist-workbench',
+  '.git',
+  'cdk.out',
+  'coverage',
+]);
 const TEST_FILE_RE = /(?:^|\/)(?:__tests__|__fixtures__|__mocks__)\/|\.(?:test|spec|stories)\.[cm]?[jt]sx?$|\.d\.ts$/;
 
 const collectUxTargetFiles = (rootDir: string, skipDirs: ReadonlySet<string>): { cssFiles: string[]; htmlFiles: string[]; codeFiles: string[] } => {

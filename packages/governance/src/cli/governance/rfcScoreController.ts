@@ -113,7 +113,11 @@ export const handleRfcScore = async (event: GovernanceCliEvent): Promise<Governa
       ...(cliTarget === undefined ? {} : { target: cliTarget }),
       ...(cliStrictness === undefined ? {} : { typingStrictness: cliStrictness }),
       ...(ingest.sarifIn === undefined ? {} : { sarifIn: ingest.sarifIn }),
-      ...(ingest.coverageIn === undefined ? {} : { coverageIn: ingest.coverageIn, coverageMinLines: loaded.config.coverage.minLines, coverageMinBranches: loaded.config.coverage.minBranches }),
+      ...(ingest.coverageIn === undefined ? {} : {
+        coverageIn: ingest.coverageIn,
+        coverageMinLines: loaded.config.coverage.minLines,
+        coverageMinBranches: loaded.config.coverage.minBranches,
+      }),
       ...(ingest.lintersIn === undefined ? {} : { lintersIn: ingest.lintersIn }),
       resolveEnv: event.services.resolveEnv,
     });

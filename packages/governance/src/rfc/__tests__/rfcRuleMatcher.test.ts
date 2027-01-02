@@ -12,8 +12,16 @@ describe('rfcRuleMatcher', () => {
     assert.equal(matchesGlobPatterns('packages/gov/src/a.ts', ['packages/**/*.ts'], ['**/__tests__/**']), true);
     assert.equal(matchesGlobPatterns('packages/gov/src/__tests__/a.test.ts', ['packages/**/*.ts'], ['**/__tests__/**']), false);
 
-    assert.deepEqual(parseViolationLocation('src/a.ts:12: bad code'), { file: 'src/a.ts', line: 12, message: 'bad code' });
-    assert.deepEqual(parseViolationLocation('src/a.ts: bad code'), { file: 'src/a.ts', line: 1, message: 'bad code' });
+    assert.deepEqual(parseViolationLocation('src/a.ts:12: bad code'), {
+      file: 'src/a.ts',
+      line: 12,
+      message: 'bad code',
+    });
+    assert.deepEqual(parseViolationLocation('src/a.ts: bad code'), {
+      file: 'src/a.ts',
+      line: 1,
+      message: 'bad code',
+    });
   });
 
   it('classifies AST violation strings and validates rfc-allow reason comments', () => {

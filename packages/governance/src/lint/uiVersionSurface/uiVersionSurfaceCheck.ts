@@ -73,7 +73,15 @@ const repoReferencesVersionJson = (rootDir: string, skipDirs: ReadonlySet<string
 export const checkUiVersionSurface = (rootDir: string, options?: UiVersionSurfaceOptions): UiVersionSurfaceResult => {
   const mode = options?.mode ?? UI_VERSION_SURFACE_MODE.ERROR;
   if (mode === UI_VERSION_SURFACE_MODE.OFF) {
-    return { ok: true, status: UI_VERSION_SURFACE_STATUS.SKIPPED, referencesVersionJson: false, filesScanned: 0, matchedMarkers: [], violations: [], warnings: [] };
+    return {
+      ok: true,
+      status: UI_VERSION_SURFACE_STATUS.SKIPPED,
+      referencesVersionJson: false,
+      filesScanned: 0,
+      matchedMarkers: [],
+      violations: [],
+      warnings: [],
+    };
   }
 
   const skipDirs = options?.skipDirs ?? DEFAULT_SKIP_DIRS;
@@ -84,7 +92,15 @@ export const checkUiVersionSurface = (rootDir: string, options?: UiVersionSurfac
   const referencesVersionJson = repoReferencesVersionJson(rootDir, skipDirs);
 
   if (!referencesVersionJson || uiFiles.length === 0) {
-    return { ok: true, status: UI_VERSION_SURFACE_STATUS.SKIPPED, referencesVersionJson, filesScanned: uiFiles.length, matchedMarkers: [], violations: [], warnings: [] };
+    return {
+      ok: true,
+      status: UI_VERSION_SURFACE_STATUS.SKIPPED,
+      referencesVersionJson,
+      filesScanned: uiFiles.length,
+      matchedMarkers: [],
+      violations: [],
+      warnings: [],
+    };
   }
 
   const found = new Set<UiVersionSurfaceMarker>();
@@ -96,11 +112,35 @@ export const checkUiVersionSurface = (rootDir: string, options?: UiVersionSurfac
   }
 
   if (found.size > 0) {
-    return { ok: true, status: UI_VERSION_SURFACE_STATUS.PASSED, referencesVersionJson: true, filesScanned: uiFiles.length, matchedMarkers: [...found], violations: [], warnings: [] };
+    return {
+      ok: true,
+      status: UI_VERSION_SURFACE_STATUS.PASSED,
+      referencesVersionJson: true,
+      filesScanned: uiFiles.length,
+      matchedMarkers: [...found],
+      violations: [],
+      warnings: [],
+    };
   }
 
   const msg = `${rootDir}: repo emits or references version.json but no user-visible version surface (${ALL_MARKERS.join(', ')}) was found in src/ or apps/`;
   return mode === UI_VERSION_SURFACE_MODE.WARN
-    ? { ok: true, status: UI_VERSION_SURFACE_STATUS.MISSING_SURFACE, referencesVersionJson: true, filesScanned: uiFiles.length, matchedMarkers: [], violations: [], warnings: [msg] }
-    : { ok: false, status: UI_VERSION_SURFACE_STATUS.MISSING_SURFACE, referencesVersionJson: true, filesScanned: uiFiles.length, matchedMarkers: [], violations: [msg], warnings: [] };
+    ? {
+      ok: true,
+      status: UI_VERSION_SURFACE_STATUS.MISSING_SURFACE,
+      referencesVersionJson: true,
+      filesScanned: uiFiles.length,
+      matchedMarkers: [],
+      violations: [],
+      warnings: [msg],
+    }
+    : {
+      ok: false,
+      status: UI_VERSION_SURFACE_STATUS.MISSING_SURFACE,
+      referencesVersionJson: true,
+      filesScanned: uiFiles.length,
+      matchedMarkers: [],
+      violations: [msg],
+      warnings: [],
+    };
 };

@@ -30,7 +30,12 @@ describe('reconcilePriorityScore', () => {
                 pageInfo: { hasNextPage: false, endCursor: null },
                 nodes: [{
                   id: 'I1',
-                  content: { number: 10, state: 'OPEN', title: 'Task', repository: { nameWithOwner: 'acme/web' } },
+                  content: {
+                    number: 10,
+                    state: 'OPEN',
+                    title: 'Task',
+                    repository: { nameWithOwner: 'acme/web' },
+                  },
                   fieldValues: {
                     nodes: [
                       { number: 9, field: { name: 'ROI' } },

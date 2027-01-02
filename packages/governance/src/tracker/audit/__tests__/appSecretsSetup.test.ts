@@ -20,7 +20,13 @@ describe('setupGitHubAppSecrets', () => {
       fs.writeFileSync(pemPath, privateKey);
 
       assert.throws(
-        () => setupGitHubAppSecrets({ appId: '12', pemPath, orgs: ['acme'], moveToVault: true, cleanupPem: true }),
+        () => setupGitHubAppSecrets({
+          appId: '12',
+          pemPath,
+          orgs: ['acme'],
+          moveToVault: true,
+          cleanupPem: true,
+        }),
         /Cannot combine --vault and --cleanup-pem/,
       );
 

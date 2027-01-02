@@ -37,7 +37,13 @@ const mergeProjectBoard = (
     ...(projectIds === undefined ? {} : { projectIds }),
     ...(ownerLogins === undefined ? {} : { ownerLogins }),
     ...(hasMapping
-      ? { statusMapping: { ...DEFAULT_DELIVERY_STATUS_MAPPING, ...base?.statusMapping, ...override?.statusMapping } }
+      ? {
+        statusMapping: {
+          ...DEFAULT_DELIVERY_STATUS_MAPPING,
+          ...base?.statusMapping,
+          ...override?.statusMapping,
+        }
+      }
       : {}),
   };
 };

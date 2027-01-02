@@ -26,7 +26,11 @@ describe('evaluatePreviewTesting', () => {
 
   it('respects bot authors, exempt labels, and No deployed preview lines', () => {
     assert.deepEqual(
-      evaluatePreviewTesting({ body: '## Testing Instructions\n', author: 'dependabot[bot]', changedPaths: ['src/app.ts'] }, policy),
+      evaluatePreviewTesting({
+        body: '## Testing Instructions\n',
+        author: 'dependabot[bot]',
+        changedPaths: ['src/app.ts'],
+      }, policy),
       [],
     );
     assert.deepEqual(

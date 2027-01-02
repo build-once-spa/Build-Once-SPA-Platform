@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
-import { getNodeLine, hasExportModifier, isFrozenEnumObjectInitializer, isStringLiteralType } from '../astHelpers.ts';
+import {
+  getNodeLine,
+  hasExportModifier,
+  isFrozenEnumObjectInitializer,
+  isStringLiteralType,
+} from '../astHelpers.ts';
 
 describe('strictClosedParams/astHelpers', () => {
   it('detects export modifiers, frozen enum initializers, and string literal types', () => {

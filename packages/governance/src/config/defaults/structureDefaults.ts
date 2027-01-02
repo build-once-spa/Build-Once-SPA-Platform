@@ -53,7 +53,16 @@ export const DEFAULT_DIRECTORY_LANDING_READMES_CONFIG: ResolvedLintDirectoryLand
 export const DEFAULT_SPA_SRC_TOPOLOGY_CONFIG: ResolvedLintSpaSrcTopologyConfig = {
   mode: 'off',
   roots: ['src'],
-  allowedRootDirs: ['app', 'routes', 'features', 'components', 'shared', 'assets', '__tests__', '__fixtures__'],
+  allowedRootDirs: [
+    'app',
+    'routes',
+    'features',
+    'components',
+    'shared',
+    'assets',
+    '__tests__',
+    '__fixtures__',
+  ],
   allowedRootFiles: ['index.ts', 'main.ts'],
 };
 

@@ -32,7 +32,12 @@ describe('reconcileProjectV2BoardsById', () => {
                 nodes: [{
                   id: 'I1',
                   statusValue: { optionId: 'O_BACKLOG' },
-                  content: { number: 3, state: 'OPEN', repository: { nameWithOwner: 'acme/web' }, labels: { nodes: [{ name: 'delivery:in-progress' }] } },
+                  content: {
+                    number: 3,
+                    state: 'OPEN',
+                    repository: { nameWithOwner: 'acme/web' },
+                    labels: { nodes: [{ name: 'delivery:in-progress' }] },
+                  },
                 }],
               },
             },

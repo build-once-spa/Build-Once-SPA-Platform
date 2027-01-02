@@ -16,7 +16,12 @@ describe('RFC-004 §3.6 deterministic AI placeholder-stub lint guard', () => {
       const badCommentFile = path.join(srcDir, 'stubComment.ts');
       fs.writeFileSync(
         badCommentFile,
-        ['export function compute(x: number): number {', '  // TODO: implement real calculation', '  return x;', '}'].join('\n'),
+        [
+          'export function compute(x: number): number {',
+          '  // TODO: implement real calculation',
+          '  return x;',
+          '}',
+        ].join('\n'),
         'utf8',
       );
 

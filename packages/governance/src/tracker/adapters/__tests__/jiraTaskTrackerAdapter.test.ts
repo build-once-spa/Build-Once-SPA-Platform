@@ -11,14 +11,37 @@ describe('createJiraTaskTrackerAdapter', () => {
       fetchImpl: async (url, init) => {
         methods.push(`${init?.method ?? 'GET'} ${url}`);
         if (url.includes('/issue/PROJ-2?')) {
-          return new Response(JSON.stringify({ key: 'PROJ-2', fields: { summary: 'Sub', status: { name: 'In Progress' }, labels: [], parent: { key: 'PROJ-1' } } }), { status: 200 });
+          return new Response(JSON.stringify({
+            key: 'PROJ-2', fields: {
+              summary: 'Sub',
+              status: { name: 'In Progress' },
+              labels: [],
+              parent: { key: 'PROJ-1' },
+            }
+          }), { status: 200 });
         }
         if (url.includes('/issue/PROJ-1?')) {
-          return new Response(JSON.stringify({ key: 'PROJ-1', fields: { summary: 'Parent', status: { name: 'In Progress' }, labels: [], subtasks: [] } }), { status: 200 });
+          return new Response(JSON.stringify({
+            key: 'PROJ-1', fields: {
+              summary: 'Parent',
+              status: { name: 'In Progress' },
+              labels: [],
+              subtasks: [],
+            }
+          }), { status: 200 });
         }
         if (url.endsWith('/comment')) return new Response(JSON.stringify({ comments: [{ id: '10', body: '<!-- m --> old' }] }), { status: 200 });
         if (url.endsWith('/comment/10')) return new Response('{}', { status: 200 });
-        if (url.endsWith('/search/jql')) return new Response(JSON.stringify({ issues: [{ key: 'PROJ-2', fields: { summary: 'Sub', status: { name: 'In Progress' }, labels: [], subtasks: [] } }] }), { status: 200 });
+        if (url.endsWith('/search/jql')) return new Response(JSON.stringify({
+          issues: [{
+            key: 'PROJ-2', fields: {
+              summary: 'Sub',
+              status: { name: 'In Progress' },
+              labels: [],
+              subtasks: [],
+            }
+          }]
+        }), { status: 200 });
         return new Response('{}', { status: 200 });
       },
     });

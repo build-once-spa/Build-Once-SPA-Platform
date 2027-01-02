@@ -65,7 +65,12 @@ export const createGovSuccess = <T>(
     statusCode,
     ok: true,
     ...(rawText === undefined ? {} : { rawText }),
-    body: { code: statusCode, type: 'OK', message, data },
+    body: {
+      code: statusCode,
+      type: 'OK',
+      message,
+      data,
+    },
   };
 };
 

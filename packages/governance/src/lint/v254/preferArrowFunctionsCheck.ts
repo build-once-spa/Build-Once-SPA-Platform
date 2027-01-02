@@ -48,7 +48,7 @@ const hasAssertsPredicate = (ts: typeof TsModule, fn: TsModule.FunctionDeclarati
 const isExportedDeclaration = (ts: typeof TsModule, decl: TsModule.FunctionDeclaration): boolean =>
   Boolean(
     ts.canHaveModifiers(decl) &&
-      ts.getModifiers(decl)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword || m.kind === ts.SyntaxKind.DefaultKeyword),
+    ts.getModifiers(decl)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword || m.kind === ts.SyntaxKind.DefaultKeyword),
   );
 
 /**

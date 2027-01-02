@@ -26,7 +26,15 @@ describe('antiMetricsController', () => {
       }));
 
       const passRes = await dispatchGovernanceCli(
-        ['anti-metrics-guardrails', '--input', 'valid.json', '--json', 'out.json', '--md', 'out.md'],
+        [
+          'anti-metrics-guardrails',
+          '--input',
+          'valid.json',
+          '--json',
+          'out.json',
+          '--md',
+          'out.md',
+        ],
         { cwd: dir },
       );
       assert.equal(passRes.ok, true);

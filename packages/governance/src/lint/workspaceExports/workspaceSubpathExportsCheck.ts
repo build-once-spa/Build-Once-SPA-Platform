@@ -5,7 +5,12 @@ import { toObjectMap } from '#lint/encapsulation/specifierHelpers.ts';
 import { buildWorkspacePackageMap, type WorkspacePackageEntry } from '#lint/encapsulation/specifierResolver.ts';
 import { collectTsFiles } from '#lint/lintPathUtils.ts';
 import { readGitBaselineManifest, type WorkspaceExportsBaselineManifest } from './baselineManifest.ts';
-import { collectDeclaredDependencyRanges, collectModuleSpecifiers, matchesExportsMap, parsePackageSpecifier } from './exportsCheckHelpers.ts';
+import {
+  collectDeclaredDependencyRanges,
+  collectModuleSpecifiers,
+  matchesExportsMap,
+  parsePackageSpecifier,
+} from './exportsCheckHelpers.ts';
 import { satisfiesSemverRange } from './semverRange.ts';
 
 /** Frozen violation categories emitted by the workspace subpath-exports validator. */

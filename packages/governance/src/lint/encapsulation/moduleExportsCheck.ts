@@ -43,7 +43,10 @@ export const countModuleExports = (ts: typeof TsModule, sf: TsModule.SourceFile)
       continue;
     }
 
-    if (ts.isExportAssignment(st)) { valueExports += 1; continue; }
+    if (ts.isExportAssignment(st)) {
+      valueExports += 1;
+      continue;
+    }
     const mods = ts.canHaveModifiers(st) ? ts.getModifiers(st) : undefined;
     if (!mods?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
 
@@ -52,7 +55,12 @@ export const countModuleExports = (ts: typeof TsModule, sf: TsModule.SourceFile)
     else valueExports += 1;
   }
 
-  return { valueExports, typeExports, reexports, totalExports: valueExports + typeExports + reexports };
+  return {
+    valueExports,
+    typeExports,
+    reexports,
+    totalExports: valueExports + typeExports + reexports,
+  };
 };
 
 /** Enforces configurable runtime-value and total-export ceilings per target module (`RFC-001-MODULE-EXPORT-CEILING`). */

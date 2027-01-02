@@ -6,7 +6,12 @@ import { parseGoVetOutput } from './goVetParser.ts';
 import { POLYGLOT_LINTER_KIND } from './ingestRegistries.ts';
 import { normalizeIngestPath } from './ingestSpecs.ts';
 import { parseSarifToNormalizedDiagnostics } from '../sarifIngest.ts';
-import type { LinterAdapterInput, NormalizedDiagnostic, PolyglotDiagnosticSeverity, PolyglotLinterKind } from './types.ts';
+import type {
+  LinterAdapterInput,
+  NormalizedDiagnostic,
+  PolyglotDiagnosticSeverity,
+  PolyglotLinterKind,
+} from './types.ts';
 import type { SarifIngestOptions } from '../types.ts';
 
 const isRecord = (value: unknown): value is Record<string, unknown> => {

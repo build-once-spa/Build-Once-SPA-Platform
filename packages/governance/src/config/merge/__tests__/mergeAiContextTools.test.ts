@@ -20,7 +20,12 @@ describe('mergeAiContextTools', () => {
     assert.equal(install?.files.length, 1);
 
     const bundle = mergeBundle(null, {
-      sections: [{ kind: 'file', path: 's.md', heading: 'Sec', extensions: ['.md'] }],
+      sections: [{
+        kind: 'file',
+        path: 's.md',
+        heading: 'Sec',
+        extensions: ['.md'],
+      }],
     });
     assert.equal(bundle?.output, 'dist/portable-knowledge.md');
     assert.deepEqual(bundle?.sections[0]?.extensions, ['.md']);

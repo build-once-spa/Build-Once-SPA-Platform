@@ -64,7 +64,11 @@ const readModules = (modulesDir: string, environmentPath: string): ContextModule
     .map(({ file, full }) => {
       const parsed = parseModuleDescription(fs.readFileSync(full, 'utf8'));
 
-      return { name: file.replace(/\.md$/, ''), description: parsed.description, body: parsed.body };
+      return {
+        name: file.replace(/\.md$/, ''),
+        description: parsed.description,
+        body: parsed.body,
+      };
     });
 };
 

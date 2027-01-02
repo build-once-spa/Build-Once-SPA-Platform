@@ -14,19 +14,49 @@ describe('rfcRulesController', () => {
   it('handles list, resolve, diff, validate, migration-map, and unknown subcommands', async () => {
     const services = createGovernanceServices({ loadRfcManifest });
 
-    const listed = await handleRfcRules({ command: 'rfc-rules', args: ['list'], flags: {}, cwd: '.', services });
+    const listed = await handleRfcRules({
+      command: 'rfc-rules',
+      args: ['list'],
+      flags: {},
+      cwd: '.',
+      services,
+    });
     assert.equal(listed.ok, true);
 
-    const resolved = await handleRfcRules({ command: 'rfc-rules', args: ['resolve'], flags: { id: 'RFC-001-TS-NO-ANY' }, cwd: '.', services });
+    const resolved = await handleRfcRules({
+      command: 'rfc-rules',
+      args: ['resolve'],
+      flags: { id: 'RFC-001-TS-NO-ANY' },
+      cwd: '.',
+      services,
+    });
     assert.equal(resolved.ok, true);
 
-    const missingId = await handleRfcRules({ command: 'rfc-rules', args: ['resolve'], flags: {}, cwd: '.', services });
+    const missingId = await handleRfcRules({
+      command: 'rfc-rules',
+      args: ['resolve'],
+      flags: {},
+      cwd: '.',
+      services,
+    });
     assert.equal(missingId.statusCode, 400);
 
-    const mapMd = await handleRfcRules({ command: 'rfc-rules', args: ['migration-map'], flags: { format: 'markdown' }, cwd: '.', services });
+    const mapMd = await handleRfcRules({
+      command: 'rfc-rules',
+      args: ['migration-map'],
+      flags: { format: 'markdown' },
+      cwd: '.',
+      services,
+    });
     assert.match(mapMd.rawText ?? '', /# RFC Rule Migration Map/);
 
-    const unknown = await handleRfcRules({ command: 'rfc-rules', args: ['bad'], flags: {}, cwd: '.', services });
+    const unknown = await handleRfcRules({
+      command: 'rfc-rules',
+      args: ['bad'],
+      flags: {},
+      cwd: '.',
+      services,
+    });
     assert.equal(unknown.statusCode, 400);
   });
 });

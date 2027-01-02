@@ -69,10 +69,15 @@ const collectSection = (rootDir: string, section: ContextBundleSettings['section
   const full = resolvePath(rootDir, section.path);
   const strip = section.stripFrontMatter !== false;
   const extensions = section.extensions === undefined ? ['.md'] : [...section.extensions];
+
   const item = (filePath: string, entryPath: string, heading?: string, bodyOverride?: string): RenderedItem => {
     const body = bodyOverride ?? fs.readFileSync(filePath, 'utf8');
     const normalized = sanitize(strip ? stripFrontMatter(body) : body.trim());
-    return { entry: { path: entryPath, ...(heading === undefined ? {} : { heading }) }, body: normalized, ...(heading === undefined ? {} : { heading }) };
+    return {
+      entry: { path: entryPath, ...(heading === undefined ? {} : { heading }) },
+      body: normalized,
+      ...(heading === undefined ? {} : { heading }),
+    };
   };
 
   if (section.kind === 'file') return { items: [item(full, section.path, section.heading, readText(full, section.path))] };
@@ -123,7 +128,12 @@ export const buildContextBundle = (rootDir: string, settings: ContextBundleSetti
   if (findings.length > 0) {
     throw new ContextBundleError('unsafe-output', settings.output, `Refusing to emit unsafe bundle: ${findings[0]?.message ?? 'unsafe content'}`);
   }
-  return { output, bytes: Buffer.byteLength(output, 'utf8'), entries, sections: settings.sections.length };
+  return {
+    output,
+    bytes: Buffer.byteLength(output, 'utf8'),
+    entries,
+    sections: settings.sections.length,
+  };
 };
 
 /** Builds and writes the configured portable bundle (or only reports when `dryRun`). */

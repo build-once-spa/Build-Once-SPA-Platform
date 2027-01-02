@@ -26,18 +26,25 @@ const collectReachableDeps = (startFile: string, directDeps: ReadonlyMap<string,
   const seen = new Set<string>([startFile]);
   const queue = [startFile];
   const deps = new Set<string>();
+
   while (queue.length > 0) {
     const cur = queue.shift();
     if (!cur) continue;
     for (const d of directDeps.get(cur) ?? []) deps.add(d);
-    for (const next of intraEdges.get(cur) ?? []) if (!seen.has(next)) { seen.add(next); queue.push(next); }
+    for (const next of intraEdges.get(cur) ?? []) if (!seen.has(next)) {
+      seen.add(next);
+      queue.push(next);
+    }
   }
   return deps;
 };
 
 const analyzePackageGravity = (ts: typeof TsModule, resolvedRoot: string, pkg: PlacementPackageContext, pkgFiles: readonly string[], pkgByName: ReadonlyMap<string, PlacementPackageContext>, exemptSubdirs: readonly string[], workspacePkgs: ReturnType<typeof buildWorkspacePackageMap>): string[] => {
   const hasSrcDir = pkgFiles.some((f) => path.relative(pkg.dir, f).replace(/\\/g, '/').startsWith('src/'));
-  const scoped = pkgFiles.filter((f) => { const r = path.relative(pkg.dir, f).replace(/\\/g, '/'); return (!hasSrcDir || r.startsWith('src/')) && !BARREL_FILES.has(r); }).sort();
+  const scoped = pkgFiles.filter((f) => {
+    const r = path.relative(pkg.dir, f).replace(/\\/g, '/');
+    return (!hasSrcDir || r.startsWith('src/')) && !BARREL_FILES.has(r);
+  }).sort();
   const scopedSet = new Set(scoped);
   const directDeps = new Map<string, Set<string>>();
   const intraEdges = new Map<string, Set<string>>();
@@ -89,6 +96,9 @@ export const checkDependencyGravity = (ts: typeof TsModule, rootDir: string, tsF
     if (owner && owner.dependencies.length >= 2 && owner.depth >= 2) filesByPkg.set(owner.dir, [...(filesByPkg.get(owner.dir) ?? []), absPath]);
   }
 
-  const hits = pkgList.flatMap((pkg) => { const f = filesByPkg.get(pkg.dir); return f?.length ? analyzePackageGravity(ts, resolvedRoot, pkg, f, pkgByName, policy.exemptSubdirs, workspacePkgs) : []; });
+  const hits = pkgList.flatMap((pkg) => {
+    const f = filesByPkg.get(pkg.dir);
+    return f?.length ? analyzePackageGravity(ts, resolvedRoot, pkg, f, pkgByName, policy.exemptSubdirs, workspacePkgs) : [];
+  });
   return policy.mode === 'warn' ? { warnings: hits, violations: [] } : { warnings: [], violations: hits };
 };

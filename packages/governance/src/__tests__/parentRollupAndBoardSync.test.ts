@@ -78,7 +78,11 @@ describe('syncIssueProjectV2Status multi-token fallback and no-op guard', () => 
 
       if (payload.query?.includes('updateProjectV2ItemFieldValue')) {
         mutations.push(`${auth}:${payload.variables?.projectId}`);
-        return { ok: true, status: 200, text: async () => JSON.stringify({ data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: 'i1' } } } }) };
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({ data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: 'i1' } } } }),
+        };
       }
 
       if (auth === 'Bearer app-tok') {
@@ -140,46 +144,107 @@ describe('direct Epic lookup, parent cascade on ticket-delivery, and drift detec
       init?: { readonly method?: string; readonly body?: string },
     ): Promise<{ ok: boolean; status: number; text(): Promise<string> }> => {
       const method = init?.method ?? 'GET';
-      if (url.endsWith('/issues/54/parent')) return { ok: false, status: 404, text: async () => '' };
+      if (url.endsWith('/issues/54/parent')) return {
+        ok: false,
+        status: 404,
+        text: async () => '',
+      };
       if (url.endsWith('/issues/64/parent') || url.endsWith('/issues/65/parent')) {
         return {
           ok: true, status: 200,
-          text: async () => JSON.stringify({ number: 54, title: 'Epic 54', state: 'open', html_url: 'https://example/54', labels: [{ name: 'type:epic' }] }),
+          text: async () => JSON.stringify({
+            number: 54,
+            title: 'Epic 54',
+            state: 'open',
+            html_url: 'https://example/54',
+            labels: [{ name: 'type:epic' }],
+          }),
         };
       }
       if (url.endsWith('/issues/54/sub_issues?per_page=100')) {
         return {
           ok: true, status: 200,
           text: async () => JSON.stringify([
-            { number: 64, title: 'Child 64', state: 'open', html_url: 'https://example/64', labels: [{ name: 'delivery:in-progress' }] },
-            { number: 65, title: 'Child 65', state: 'open', html_url: 'https://example/65', labels: [{ name: 'delivery:in-progress' }] },
-            { number: 66, title: 'Child 66', state: 'open', html_url: 'https://example/66', labels: [] },
+            {
+              number: 64,
+              title: 'Child 64',
+              state: 'open',
+              html_url: 'https://example/64',
+              labels: [{ name: 'delivery:in-progress' }],
+            },
+            {
+              number: 65,
+              title: 'Child 65',
+              state: 'open',
+              html_url: 'https://example/65',
+              labels: [{ name: 'delivery:in-progress' }],
+            },
+            {
+              number: 66,
+              title: 'Child 66',
+              state: 'open',
+              html_url: 'https://example/66',
+              labels: [],
+            },
           ]),
         };
       }
       if (url.endsWith('/issues/54') && method === 'GET') {
         return {
           ok: true, status: 200,
-          text: async () => JSON.stringify({ number: 54, title: 'Epic 54', state: 'open', html_url: 'https://example/54', labels: [{ name: 'type:epic' }], sub_issues_summary: { total: 3, completed: 0 } }),
+          text: async () => JSON.stringify({
+            number: 54,
+            title: 'Epic 54',
+            state: 'open',
+            html_url: 'https://example/54',
+            labels: [{ name: 'type:epic' }],
+            sub_issues_summary: { total: 3, completed: 0 },
+          }),
         };
       }
       if ((url.endsWith('/issues/64') || url.endsWith('/issues/65')) && method === 'GET') {
         const num = url.endsWith('/64') ? 64 : 65;
-        return { ok: true, status: 200, text: async () => JSON.stringify({ number: num, title: `Child ${num}`, state: 'open', html_url: `https://example/${num}`, labels: [] }) };
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({
+            number: num,
+            title: `Child ${num}`,
+            state: 'open',
+            html_url: `https://example/${num}`,
+            labels: [],
+          }),
+        };
       }
       if (url.includes('/labels') && method === 'POST') {
         const body = JSON.parse(init?.body ?? '{}') as { labels?: string[]; name?: string };
         if (body.labels) addedLabels.push(`${url}:${body.labels.join(',')}`);
         return { ok: true, status: 201, text: async () => '{}' };
       }
-      if (url.includes('/comments') && method === 'GET') return { ok: true, status: 200, text: async () => '[]' };
-      if (url.includes('/comments') && method === 'POST') return { ok: true, status: 201, text: async () => '{}' };
-      if (url.endsWith('/graphql')) return { ok: true, status: 200, text: async () => JSON.stringify({ data: { repository: { issue: { projectItems: { nodes: [] } } } } }) };
+      if (url.includes('/comments') && method === 'GET') return {
+        ok: true,
+        status: 200,
+        text: async () => '[]',
+      };
+      if (url.includes('/comments') && method === 'POST') return {
+        ok: true,
+        status: 201,
+        text: async () => '{}',
+      };
+      if (url.endsWith('/graphql')) return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ data: { repository: { issue: { projectItems: { nodes: [] } } } } }),
+      };
       return { ok: true, status: 200, text: async () => '{}' };
     };
 
     const adapter = createGitHubTrackerAdapter({ token: 'tok', fetchImpl });
-    const directRes = await syncParentIssue(adapter, { owner: 'openwebclient', repo: 'openwebclient', number: 54 }, undefined, false, { token: 'tok', fetchImpl });
+    const directRes = await syncParentIssue(adapter, {
+      owner: 'openwebclient',
+      repo: 'openwebclient',
+      number: 54,
+    }, undefined, false, { token: 'tok', fetchImpl });
     assert.equal(directRes.hasParent, true);
     assert.equal(directRes.parentDeliveryState, 'delivery:in-progress');
     assert.equal(directRes.boardColumn, 'In Progress');
@@ -202,8 +267,8 @@ describe('direct Epic lookup, parent cascade on ticket-delivery, and drift detec
     const mockAdapter: IssueTrackerAdapter = {
       async getPullRequest() { throw new Error('unused'); },
       async getIssueHierarchy() { throw new Error('unused'); },
-      async updateIssueState() {},
-      async upsertMarkedComment() {},
+      async updateIssueState() { },
+      async upsertMarkedComment() { },
       async listRecentMergedPrs() { return []; },
       async listOpenIssues() {
         return [{
@@ -224,7 +289,12 @@ describe('direct Epic lookup, parent cascade on ticket-delivery, and drift detec
       fetchImpl: async () => ({
         ok: true,
         status: 200,
-        text: async () => JSON.stringify([{ number: 70, state: 'open', labels: [], sub_issues_summary: { total: 0 } }]),
+        text: async () => JSON.stringify([{
+          number: 70,
+          state: 'open',
+          labels: [],
+          sub_issues_summary: { total: 0 },
+        }]),
       }),
     });
     assert.equal(dryReport.ok, true);
@@ -240,7 +310,11 @@ describe('direct Epic lookup, parent cascade on ticket-delivery, and drift detec
       const payload = JSON.parse(init?.body ?? '{}') as { query?: string; variables?: { itemId?: string; optionId?: string } };
       if (payload.query?.includes('updateProjectV2ItemFieldValue')) {
         updated.push(`${payload.variables?.itemId}->${payload.variables?.optionId}`);
-        return { ok: true, status: 200, text: async () => JSON.stringify({ data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: payload.variables?.itemId } } } }) };
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({ data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: payload.variables?.itemId } } } }),
+        };
       }
       return {
         ok: true,
@@ -263,17 +337,32 @@ describe('direct Epic lookup, parent cascade on ticket-delivery, and drift detec
                   {
                     id: 'card-49',
                     statusValue: null,
-                    content: { number: 49, state: 'CLOSED', repository: { nameWithOwner: 'build-once-spa/Build-Once-SPA-Platform' }, labels: { nodes: [{ name: 'delivery:live-verified' }] } },
+                    content: {
+                      number: 49,
+                      state: 'CLOSED',
+                      repository: { nameWithOwner: 'build-once-spa/Build-Once-SPA-Platform' },
+                      labels: { nodes: [{ name: 'delivery:live-verified' }] },
+                    },
                   },
                   {
                     id: 'card-54',
                     statusValue: { optionId: 'opt-backlog' },
-                    content: { number: 54, state: 'OPEN', repository: { nameWithOwner: 'openwebclient/openwebclient' }, labels: { nodes: [{ name: 'delivery:in-progress' }] } },
+                    content: {
+                      number: 54,
+                      state: 'OPEN',
+                      repository: { nameWithOwner: 'openwebclient/openwebclient' },
+                      labels: { nodes: [{ name: 'delivery:in-progress' }] },
+                    },
                   },
                   {
                     id: 'card-35',
                     statusValue: { optionId: 'opt-ip' },
-                    content: { number: 35, state: 'OPEN', repository: { nameWithOwner: 'bbcawodu/engineering-rfcs' }, labels: { nodes: [{ name: 'delivery:in-progress' }] } },
+                    content: {
+                      number: 35,
+                      state: 'OPEN',
+                      repository: { nameWithOwner: 'bbcawodu/engineering-rfcs' },
+                      labels: { nodes: [{ name: 'delivery:in-progress' }] },
+                    },
                   },
                 ],
               },

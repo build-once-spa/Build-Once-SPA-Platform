@@ -46,7 +46,11 @@ export const readWorkspacePackageNodes = (
         for (const dep of Object.keys(bag)) rawDeps.add(dep);
       }
     }
-    nodes.push({ name, dir: path.relative(rootDir, path.join(pkgsRoot, entry.name)).replace(/\\/g, '/'), rawDeps: [...rawDeps] });
+    nodes.push({
+      name,
+      dir: path.relative(rootDir, path.join(pkgsRoot, entry.name)).replace(/\\/g, '/'),
+      rawDeps: [...rawDeps],
+    });
   }
 
   return nodes;

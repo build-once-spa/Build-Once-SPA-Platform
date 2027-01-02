@@ -6,7 +6,19 @@ import { discoverPlacementPackages, findOwningPlacementPackage, isExemptPlacemen
 import type { PlacementCheckResult, PlacementPackageContext } from './types.ts';
 
 const RULE_ID = 'RFC-001-PLACEMENT-COHESION';
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', 'coverage', 'cdk.out', '__tests__', '__fixtures__']);
+const SKIP_DIRS = new Set([
+  '.git',
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  'dist-packages',
+  'dist-workbench',
+  'coverage',
+  'cdk.out',
+  '__tests__',
+  '__fixtures__',
+]);
 
 interface AgentSkillsSpec { readonly declared: boolean; readonly validDirs: ReadonlySet<string>; readonly errors: readonly string[]; }
 
@@ -16,15 +28,28 @@ const readAgentSkillsSpec = (pkgDir: string, resolvedRoot: string): AgentSkillsS
   const relPkg = path.relative(resolvedRoot, path.join(pkgDir, 'package.json')).replace(/\\/g, '/');
   const rawSkills = toObjectMap(raw)?.get('skills');
   const list = Array.isArray(raw) ? raw : Array.isArray(rawSkills) ? rawSkills : null;
-  if (!list) return { declared: true, validDirs: new Set(), errors: [`${relPkg}:1: "agentskills" must declare a "skills" array (${RULE_ID})`] };
+  if (!list) return {
+    declared: true,
+    validDirs: new Set(),
+    errors: [`${relPkg}:1: "agentskills" must declare a "skills" array (${RULE_ID})`],
+  };
 
   const validDirs = new Set<string>();
   const errors: string[] = [];
+
   for (const item of list) {
     const rawPath = typeof item === 'string' ? item : toObjectMap(item)?.get('path');
-    if (typeof rawPath !== 'string' || !rawPath.trim()) { errors.push(`${relPkg}:1: "agentskills" entry is missing a valid "path" (${RULE_ID})`); continue; }
+    if (typeof rawPath !== 'string' || !rawPath.trim()) {
+      errors.push(`${relPkg}:1: "agentskills" entry is missing a valid "path" (${RULE_ID})`);
+      continue;
+    }
+
     const absSkill = path.resolve(pkgDir, rawPath);
-    if (!fs.existsSync(path.join(absSkill, 'SKILL.md'))) { errors.push(`${relPkg}:1: "agentskills" entry "${rawPath}" does not resolve to a directory with SKILL.md (${RULE_ID})`); continue; }
+    if (!fs.existsSync(path.join(absSkill, 'SKILL.md'))) {
+      errors.push(`${relPkg}:1: "agentskills" entry "${rawPath}" does not resolve to a directory with SKILL.md (${RULE_ID})`);
+      continue;
+    }
+
     validDirs.add(absSkill);
   }
   return { declared: true, validDirs, errors };
@@ -66,7 +91,10 @@ export const checkSkillDomainAffinity = (rootDir: string, policy: ResolvedLintPl
     const pkgRel = owner ? path.relative(owner.dir, skillDir).replace(/\\/g, '/') : relSkill;
     if (isExemptPlacementPath(`${relSkill}/`, policy.exemptSubdirs) || isExemptPlacementPath(`${pkgRel}/`, policy.exemptSubdirs) || rootSpec.validDirs.has(skillDir)) continue;
 
-    if (!owner) { hits.push(`${relSkill}/SKILL.md:1: skill directory "${relSkill}" lives outside any domain-owning package and lacks explicit "agentskills" mapping (${RULE_ID})`); continue; }
+    if (!owner) {
+      hits.push(`${relSkill}/SKILL.md:1: skill directory "${relSkill}" lives outside any domain-owning package and lacks explicit "agentskills" mapping (${RULE_ID})`);
+      continue;
+    }
 
     const ownerSpec = pkgSpecs.get(owner.dir);
     if (ownerSpec?.declared) {

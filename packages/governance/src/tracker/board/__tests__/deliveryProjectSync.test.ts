@@ -30,7 +30,12 @@ describe('syncIssueProjectV2Status', () => {
                   nodes: [{
                     id: 'ITEM_7',
                     statusValue: { optionId: 'OPT_OLD' },
-                    content: { number: 7, state: 'CLOSED', repository: { nameWithOwner: 'a/b' }, labels: { nodes: [] } },
+                    content: {
+                      number: 7,
+                      state: 'CLOSED',
+                      repository: { nameWithOwner: 'a/b' },
+                      labels: { nodes: [] },
+                    },
                   }],
                 },
               },

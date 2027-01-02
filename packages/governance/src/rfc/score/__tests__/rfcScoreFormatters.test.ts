@@ -21,7 +21,13 @@ describe('rfcScoreFormatters', () => {
     mustFindings: 1,
     shouldFindings: 0,
     advisoryFindings: 0,
-    breakdown: [{ rfc: 'RFC-001', rulesEvaluated: 1, mustFindings: 1, shouldFindings: 0, penalty: 15 }],
+    breakdown: [{
+      rfc: 'RFC-001',
+      rulesEvaluated: 1,
+      mustFindings: 1,
+      shouldFindings: 0,
+      penalty: 15,
+    }],
     findings: [{
       ruleId: 'RFC-001-TS-NO-ANY',
       rfc: 'RFC-001',

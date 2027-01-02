@@ -87,7 +87,12 @@ describe('RFC rule lifecycle validation and resolution', () => {
     const deprecated = {
       ...RETIRED_RULE,
       lifecycle: 'deprecated' as const,
-      deprecation: { since: 'v2.38', reason: 'Superseded by alpha.', owner: 'bbcawodu', supersededBy: BASE_RULE.id },
+      deprecation: {
+        since: 'v2.38',
+        reason: 'Superseded by alpha.',
+        owner: 'bbcawodu',
+        supersededBy: BASE_RULE.id,
+      },
     };
     const result = validateRfcRuleLifecycle(manifest({ rules: [BASE_RULE, deprecated], ruleAliases: [] }));
     assert.equal(result.ok, true);
@@ -103,11 +108,26 @@ describe('RFC rule lifecycle validation and resolution', () => {
         BASE_RULE,
         { ...BASE_RULE },
         { ...RETIRED_RULE, lifecycle: 'deprecated' as const },
-        { ...RETIRED_RULE, id: 'RFC-001-BAD-LIFECYCLE', lifecycle: 'retired' as never, deprecation: { since: 'bad', reason: '', owner: '', supersededBy: 'NOPE' } },
+        {
+          ...RETIRED_RULE,
+          id: 'RFC-001-BAD-LIFECYCLE',
+          lifecycle: 'retired' as never,
+          deprecation: {
+            since: 'bad',
+            reason: '',
+            owner: '',
+            supersededBy: 'NOPE',
+          },
+        },
       ],
       ruleAliases: [
         expired,
-        { ...validAlias(), id: 'RFC-001-BETA-OLD', reason: '', owner: '' },
+        {
+          ...validAlias(),
+          id: 'RFC-001-BETA-OLD',
+          reason: '',
+          owner: '',
+        },
         { ...validAlias(), id: BASE_RULE.id },
         { ...validAlias(), id: 'RFC-001-GAMMA-OLD', canonicalId: 'RFC-001-MISSING' },
         { ...validAlias(), id: 'RFC-001-DELTA-OLD', canonicalId: 'RFC-001-DELTA-OLD' },
@@ -132,7 +152,12 @@ describe('RFC rule lifecycle validation and resolution', () => {
     const deprecated = {
       ...RETIRED_RULE,
       lifecycle: 'deprecated' as const,
-      deprecation: { since: 'v2.38', reason: 'Superseded by alpha.', owner: 'bbcawodu', supersededBy: BASE_RULE.id },
+      deprecation: {
+        since: 'v2.38',
+        reason: 'Superseded by alpha.',
+        owner: 'bbcawodu',
+        supersededBy: BASE_RULE.id,
+      },
     };
     const m = manifest({ rules: [BASE_RULE, deprecated] });
     const invalidTarget = validateRfcRuleLifecycle(manifest({ rules: [BASE_RULE, deprecated], ruleAliases: [{ ...validAlias(), canonicalId: RETIRED_RULE.id }] }));
@@ -172,12 +197,21 @@ describe('RFC rule lifecycle validation and resolution', () => {
   });
 
   it('should diff added, removed, changed, and alias entries deterministically', () => {
-    const nextRule = { ...BASE_RULE, tier: 'SHOULD' as const, title: 'Beta rule', id: 'RFC-001-BETA' };
+    const nextRule = {
+      ...BASE_RULE,
+      tier: 'SHOULD' as const,
+      title: 'Beta rule',
+      id: 'RFC-001-BETA',
+    };
     const from = manifest({ version: 'v2.37', ruleAliases: [{ ...validAlias(), id: 'RFC-001-OLD-REMOVED' }] });
     const to = manifest({
       version: 'v2.38',
       rules: [{ ...BASE_RULE, title: 'Alpha rule updated' }, nextRule],
-      ruleAliases: [validAlias(), { ...validAlias(), id: 'RFC-001-NEW-ALIAS', canonicalId: nextRule.id }],
+      ruleAliases: [validAlias(), {
+        ...validAlias(),
+        id: 'RFC-001-NEW-ALIAS',
+        canonicalId: nextRule.id,
+      }],
     });
     const diff = diffRfcManifests(from, to);
     assert.deepEqual(diff.addedRuleIds, ['RFC-001-BETA']);
@@ -241,7 +275,11 @@ describe('manifest loader, scoring, and CLI integration', () => {
       () => runRfcScore({ rootDir: repo, rfcSource: 'invalid.json', files: ['src/ok.ts'] }),
       /Invalid RFC manifest lifecycle metadata/,
     );
-    const report = await runRfcScore({ rootDir: repo, rfcSource: 'valid.json', files: ['src/ok.ts'] });
+    const report = await runRfcScore({
+      rootDir: repo,
+      rfcSource: 'valid.json',
+      files: ['src/ok.ts'],
+    });
     assert.equal(report.ok, true);
     assert.equal(report.score, 100);
     assert.equal(report.findings.length, 0);
@@ -257,42 +295,103 @@ describe('manifest loader, scoring, and CLI integration', () => {
     const warnings: string[] = [];
     const opts = { cwd: repo, serviceOverrides: { warn: (message: string) => warnings.push(message) } };
 
-    const list = await dispatchGovernanceCli(['rfc-rules', 'list', '--rfc-source', 'manifest.json'], opts);
+    const list = await dispatchGovernanceCli([
+      'rfc-rules',
+      'list',
+      '--rfc-source',
+      'manifest.json',
+    ], opts);
     assert.equal(list.ok, true);
     assert.equal((list.body.data as { aliasCount?: number }).aliasCount, undefined);
     assert.equal((list.body.data as { ruleCount: number }).ruleCount, 1);
 
-    const resolve = await dispatchGovernanceCli(['rfc-rules', 'resolve', '--rfc-source', 'manifest.json', '--id', RETIRED_RULE.id], opts);
+    const resolve = await dispatchGovernanceCli([
+      'rfc-rules',
+      'resolve',
+      '--rfc-source',
+      'manifest.json',
+      '--id',
+      RETIRED_RULE.id,
+    ], opts);
     assert.equal(resolve.ok, true);
     assert.equal((resolve.body.data as { canonicalId: string }).canonicalId, BASE_RULE.id);
     assert.equal(warnings.length, 1);
 
-    const missingId = await dispatchGovernanceCli(['rfc-rules', 'resolve', '--rfc-source', 'manifest.json'], opts);
+    const missingId = await dispatchGovernanceCli([
+      'rfc-rules',
+      'resolve',
+      '--rfc-source',
+      'manifest.json',
+    ], opts);
     assert.equal(missingId.statusCode, 400);
-    const missingRule = await dispatchGovernanceCli(['rfc-rules', 'resolve', '--rfc-source', 'manifest.json', '--id', 'NOPE'], opts);
+    const missingRule = await dispatchGovernanceCli([
+      'rfc-rules',
+      'resolve',
+      '--rfc-source',
+      'manifest.json',
+      '--id',
+      'NOPE',
+    ], opts);
     assert.equal(missingRule.statusCode, 404);
 
-    const diff = await dispatchGovernanceCli(['rfc-rules', 'diff', '--from', 'before.json', '--to', 'after.json'], opts);
+    const diff = await dispatchGovernanceCli([
+      'rfc-rules',
+      'diff',
+      '--from',
+      'before.json',
+      '--to',
+      'after.json',
+    ], opts);
     assert.equal(diff.ok, true);
     assert.equal((diff.body.data as { addedAliases: unknown[] }).addedAliases.length, 1);
-    const badDiff = await dispatchGovernanceCli(['rfc-rules', 'diff', '--from', 'before.json'], opts);
+    const badDiff = await dispatchGovernanceCli([
+      'rfc-rules',
+      'diff',
+      '--from',
+      'before.json',
+    ], opts);
     assert.equal(badDiff.statusCode, 400);
 
-    const validate = await dispatchGovernanceCli(['rfc-rules', 'validate', '--rfc-source', 'manifest.json', '--check-references'], opts);
+    const validate = await dispatchGovernanceCli([
+      'rfc-rules',
+      'validate',
+      '--rfc-source',
+      'manifest.json',
+      '--check-references',
+    ], opts);
     assert.equal(validate.ok, true);
     assert.equal((validate.body.data as { references: { findings: unknown[] } }).references.findings.length, 1);
     const failRefs = await dispatchGovernanceCli(
-      ['rfc-rules', 'validate', '--rfc-source', 'manifest.json', '--check-references', '--fail-on-references'],
+      [
+        'rfc-rules',
+        'validate',
+        '--rfc-source',
+        'manifest.json',
+        '--check-references',
+        '--fail-on-references',
+      ],
       opts,
     );
     assert.equal(failRefs.statusCode, 422);
 
-    const map = await dispatchGovernanceCli(['rfc-rules', 'migration-map', '--rfc-source', 'manifest.json', '--format', 'markdown'], opts);
+    const map = await dispatchGovernanceCli([
+      'rfc-rules',
+      'migration-map',
+      '--rfc-source',
+      'manifest.json',
+      '--format',
+      'markdown',
+    ], opts);
     assert.equal(map.ok, true);
     assert.match(map.rawText ?? '', /RFC-001-ALPHA-OLD/);
     assert.equal((map.body.data as { retiredRules: unknown[] }).retiredRules.length, 1);
 
-    const badSub = await dispatchGovernanceCli(['rfc-rules', 'bogus', '--rfc-source', 'manifest.json'], opts);
+    const badSub = await dispatchGovernanceCli([
+      'rfc-rules',
+      'bogus',
+      '--rfc-source',
+      'manifest.json',
+    ], opts);
     assert.equal(badSub.statusCode, 400);
   });
 });

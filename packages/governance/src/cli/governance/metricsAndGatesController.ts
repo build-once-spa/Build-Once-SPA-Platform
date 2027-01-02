@@ -74,7 +74,11 @@ export const buildMetricsAndGatesHandlers = (): Readonly<Record<string, (e: Gove
 
       const baseline = readSnapshotJson(path.resolve(event.cwd, baselineFlag));
       const current = readSnapshotJson(path.resolve(event.cwd, currentFlag));
-      const report = evaluateInvariantRatchet({ scope: getOptionalFlag(event.flags, 'scope') ?? 'repo', baseline, current });
+      const report = evaluateInvariantRatchet({
+        scope: getOptionalFlag(event.flags, 'scope') ?? 'repo',
+        baseline,
+        current,
+      });
 
       return report.ok
         ? createGovSuccess('Invariant ratchet passed', report)

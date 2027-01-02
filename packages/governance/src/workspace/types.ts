@@ -5,14 +5,14 @@ export type WorkspaceSyncMode = 'check' | 'apply';
 export interface WorkspaceSkippedItem {
   readonly target: string;
   readonly reason:
-    | 'NOT_GIT_REPO'
-    | 'DIRTY_TREE'
-    | 'ACTIVE_GIT_OPERATION'
-    | 'DETACHED_HEAD'
-    | 'MAIN_IN_LINKED_WORKTREE'
-    | 'FF_DIVERGED'
-    | 'BRANCH_IN_WORKTREE'
-    | 'UNMERGED_OR_ACTIVE_BRANCH';
+  | 'NOT_GIT_REPO'
+  | 'DIRTY_TREE'
+  | 'ACTIVE_GIT_OPERATION'
+  | 'DETACHED_HEAD'
+  | 'MAIN_IN_LINKED_WORKTREE'
+  | 'FF_DIVERGED'
+  | 'BRANCH_IN_WORKTREE'
+  | 'UNMERGED_OR_ACTIVE_BRANCH';
   readonly detail: string;
 }
 

@@ -18,7 +18,11 @@ describe('repoTopologyMetrics', () => {
       fs.writeFileSync(path.join(dir, 'packages', 'core', 'src', 'core.ts'), "export const core = 1;\n");
       fs.writeFileSync(path.join(dir, 'packages', 'core', 'src', 'orphan', 'leaf.ts'), "export const leaf = 2;\n");
       fs.writeFileSync(path.join(dir, 'packages', 'core', 'src', 'orphan', 'index.ts'), "export { leaf } from './leaf.ts';\n");
-      fs.writeFileSync(path.join(dir, 'packages', 'app', 'package.json'), JSON.stringify({ name: '@acme/app', dependencies: { '@acme/core': '1.0.0' }, exports: { '.': './src/index.ts' } }));
+      fs.writeFileSync(path.join(dir, 'packages', 'app', 'package.json'), JSON.stringify({
+        name: '@acme/app',
+        dependencies: { '@acme/core': '1.0.0' },
+        exports: { '.': './src/index.ts' },
+      }));
       fs.writeFileSync(path.join(dir, 'packages', 'app', 'src', 'index.ts'), "import { core } from '@acme/core';\nexport const app = core;\n");
 
       const files = collectTsFiles(dir, new Set(['node_modules', 'dist', '.git']));

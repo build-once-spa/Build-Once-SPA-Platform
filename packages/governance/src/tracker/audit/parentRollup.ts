@@ -28,34 +28,83 @@ export const computeParentDeliveryRollup = (
   const activeCount = children.filter((c) => c.state === TRACKER_ISSUE_STATE.CLOSED || c.deliveryState !== undefined).length;
 
   if (totalCount === 0) {
-    return { deliveryState: undefined, boardColumn: 'Backlog', issueState: 'open', completedCount: 0, activeCount: 0, totalCount: 0 };
+    return {
+      deliveryState: undefined,
+      boardColumn: 'Backlog',
+      issueState: 'open',
+      completedCount: 0,
+      activeCount: 0,
+      totalCount: 0,
+    };
   }
 
   if (children.some((c) => c.deliveryState === 'delivery:verification-failed')) {
-    return { deliveryState: 'delivery:verification-failed', boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:verification-failed'], issueState: 'open', completedCount, activeCount, totalCount };
+    return {
+      deliveryState: 'delivery:verification-failed',
+      boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:verification-failed'],
+      issueState: 'open',
+      completedCount,
+      activeCount,
+      totalCount,
+    };
   }
 
   if (children.some((c) => c.deliveryState === 'delivery:remediating')) {
-    return { deliveryState: 'delivery:remediating', boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:remediating'], issueState: 'open', completedCount, activeCount, totalCount };
+    return {
+      deliveryState: 'delivery:remediating',
+      boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:remediating'],
+      issueState: 'open',
+      completedCount,
+      activeCount,
+      totalCount,
+    };
   }
 
   const hasPendingProd = children.some((c) => c.deliveryState === 'delivery:merged-pending-prod');
   if (completedCount === totalCount && !hasPendingProd) {
-    return { deliveryState: 'delivery:live-verified', boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:live-verified'], issueState: 'closed', completedCount, activeCount, totalCount };
+    return {
+      deliveryState: 'delivery:live-verified',
+      boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:live-verified'],
+      issueState: 'closed',
+      completedCount,
+      activeCount,
+      totalCount,
+    };
   }
 
   const allMergedOrComplete = children.every(
     (c) => c.state === TRACKER_ISSUE_STATE.CLOSED || c.deliveryState === 'delivery:live-verified' || c.deliveryState === 'delivery:merged-pending-prod',
   );
   if (allMergedOrComplete && hasPendingProd) {
-    return { deliveryState: 'delivery:merged-pending-prod', boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:merged-pending-prod'], issueState: 'open', completedCount, activeCount, totalCount };
+    return {
+      deliveryState: 'delivery:merged-pending-prod',
+      boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:merged-pending-prod'],
+      issueState: 'open',
+      completedCount,
+      activeCount,
+      totalCount,
+    };
   }
 
   if (activeCount > 0) {
-    return { deliveryState: 'delivery:in-progress', boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:in-progress'], issueState: 'open', completedCount, activeCount, totalCount };
+    return {
+      deliveryState: 'delivery:in-progress',
+      boardColumn: DELIVERY_STATE_TO_PROJECT_STATUS['delivery:in-progress'],
+      issueState: 'open',
+      completedCount,
+      activeCount,
+      totalCount,
+    };
   }
 
-  return { deliveryState: undefined, boardColumn: 'Backlog', issueState: 'open', completedCount, activeCount, totalCount };
+  return {
+    deliveryState: undefined,
+    boardColumn: 'Backlog',
+    issueState: 'open',
+    completedCount,
+    activeCount,
+    totalCount,
+  };
 };
 
 /** Maps a rolled-up `DeliveryState` to the canonical `DeliveryEvent` for provider-agnostic adapters. */

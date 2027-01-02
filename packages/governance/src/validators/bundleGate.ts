@@ -63,7 +63,13 @@ export const evaluateBundleGate = async (options: BundleGateOptions): Promise<Bu
     const meta = chunkMap.get(file);
     buffers.push(buf);
     eagerRawBytes += buf.length;
-    eagerChunks.push({ fileName: file, rawBytes: buf.length, gzipBytes: gz, gzipKb: Number((gz / 1024).toFixed(2)), moduleCount: meta?.moduleIds?.length ?? 0 });
+    eagerChunks.push({
+      fileName: file,
+      rawBytes: buf.length,
+      gzipBytes: gz,
+      gzipKb: Number((gz / 1024).toFixed(2)),
+      moduleCount: meta?.moduleIds?.length ?? 0,
+    });
 
     const deps = meta?.imports ? meta.imports.map(toPosixRel) : parseStaticImports(buf.toString('utf8'), file);
     for (const dep of deps) if (!visited.has(dep)) queue.push(dep);

@@ -52,7 +52,11 @@ const hasWorkspacePackages = (dirPath: string): boolean => {
 
 const readPackageMeta = (rootDir: string): { readonly hasPackageJson: boolean; readonly packageName: string | null; readonly hasWorkspaces: boolean } => {
   const pkgPath = path.join(rootDir, 'package.json');
-  if (!fs.existsSync(pkgPath)) return { hasPackageJson: false, packageName: null, hasWorkspaces: false };
+  if (!fs.existsSync(pkgPath)) return {
+    hasPackageJson: false,
+    packageName: null,
+    hasWorkspaces: false,
+  };
   const parsed: unknown = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
   if (!isRecord(parsed)) return { hasPackageJson: true, packageName: null, hasWorkspaces: false };
 

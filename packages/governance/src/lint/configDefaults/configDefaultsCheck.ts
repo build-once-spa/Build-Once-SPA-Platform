@@ -9,7 +9,17 @@ import {
 } from './configDefaultsExtractor.ts';
 import type { ConfigDefaultsCheckResult, ResolvedLintConfigDefaultsConfig } from './types.ts';
 
-const DEFAULT_SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage']);
+const DEFAULT_SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  'dist-packages',
+  'dist-workbench',
+  '.git',
+  'cdk.out',
+  'coverage',
+]);
 
 interface FileHitRecord {
   readonly relPath: string;
@@ -70,8 +80,14 @@ export const checkRepeatedConfigDefaults = (
         group = { pkgLabel: pkg.pkgLabel, files: new Map() };
         grouped.set(groupKey, group);
       }
+
       if (!group.files.has(relPath)) {
-        group.files.set(relPath, { relPath, line: occ.line, kind: occ.kind, display: occ.display });
+        group.files.set(relPath, {
+          relPath,
+          line: occ.line,
+          kind: occ.kind,
+          display: occ.display,
+        });
       }
     }
   }

@@ -1,6 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isAllowedLintFile } from '../lintPathUtils.ts';
+import {
+  checkMarkdownRelativeLinks,
+  collectMarkdownUnderDir,
+  collectPackageRoots,
+} from './livingDocsLinks.ts';
 
 /** Options for validating living package READMEs, relative doc links, and public API coverage. */
 export interface LivingDocsSyncOptions {
@@ -10,72 +15,13 @@ export interface LivingDocsSyncOptions {
 }
 
 const RULE_ID = 'RFC-001-LIVING-PACKAGE-DOCS-SYNC';
-const DEFAULT_SKIP_DIRS: ReadonlySet<string> = new Set(['node_modules', '.git', 'cdk.out', 'coverage']);
-const EXTERNAL_TARGET_RE = /^(?:https?:\/\/|mailto:|file:\/\/|data:|javascript:|#)/i;
+const DEFAULT_SKIP_DIRS: ReadonlySet<string> = new Set([
+  'node_modules',
+  '.git',
+  'cdk.out',
+  'coverage',
+]);
 const API_SECTION_RE = /^#{1,6}\s+.*(?:api|exports?|reference|public\s+symbols?|modules?)\b/im;
-
-const shouldSkipDir = (name: string, skipDirs: ReadonlySet<string>): boolean =>
-  skipDirs.has(name) || name === 'node_modules' || name === 'dist' || name.startsWith('dist-');
-
-const collectMarkdownUnderDir = (dir: string, skipDirs: ReadonlySet<string>, out: string[] = []): string[] => {
-  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return out;
-
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (shouldSkipDir(entry.name, skipDirs)) continue;
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) collectMarkdownUnderDir(full, skipDirs, out);
-    else if (entry.name.endsWith('.md')) out.push(full);
-  }
-  return out;
-};
-
-const collectPackageRoots = (rootDir: string, skipDirs: ReadonlySet<string>): string[] => {
-  const hasPkgFiles = (d: string): boolean => fs.existsSync(path.join(d, 'package.json')) && fs.existsSync(path.join(d, 'README.md'));
-  const roots = hasPkgFiles(rootDir) ? [rootDir] : [];
-  const pkgsDir = path.join(rootDir, 'packages');
-  if (!fs.existsSync(pkgsDir) || !fs.statSync(pkgsDir).isDirectory()) return roots;
-
-  for (const entry of fs.readdirSync(pkgsDir, { withFileTypes: true })) {
-    const pkgDir = path.join(pkgsDir, entry.name);
-    if (entry.isDirectory() && !shouldSkipDir(entry.name, skipDirs) && hasPkgFiles(pkgDir)) roots.push(pkgDir);
-  }
-  return roots;
-};
-
-const resolveDocTarget = (docDir: string, rawInner: string): { target: string; resolved: string } | null => {
-  const trimmed = rawInner.trim();
-  const target = (trimmed.startsWith('<') && trimmed.indexOf('>') > 1)
-    ? trimmed.slice(1, trimmed.indexOf('>')).trim()
-    : (trimmed.split(/\s+/)[0] ?? '').trim();
-  if (!target || EXTERNAL_TARGET_RE.test(target)) return null;
-
-  const filePart = (target.split('#')[0] ?? '').split('?')[0] ?? '';
-  if (!filePart) return null;
-
-  try { return { target, resolved: path.resolve(docDir, decodeURIComponent(filePart)) }; }
-  catch { return { target, resolved: path.resolve(docDir, filePart) }; }
-};
-
-const checkMarkdownRelativeLinks = (rootDir: string, docPath: string, allowedFiles: ReadonlySet<string>): string[] => {
-  const relDoc = path.relative(rootDir, docPath).replace(/\\/g, '/');
-  if (isAllowedLintFile(relDoc, allowedFiles)) return [];
-
-  const lines = fs.readFileSync(docPath, 'utf8').split('\n');
-  const hits: string[] = [];
-  let activeFence: string | null = null;
-
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i] ?? '';
-    const fence = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]?.[0] ?? null;
-    if (fence) { activeFence = activeFence === fence ? null : activeFence ?? fence; continue; }
-    if (activeFence !== null) continue;
-    for (const match of line.replace(/`[^`]*`/g, '').matchAll(/(?<!!)\[[^\]]*\]\(([^)]+)\)/g)) {
-      const check = resolveDocTarget(path.dirname(docPath), match[1] ?? '');
-      if (check && !fs.existsSync(check.resolved)) hits.push(`${relDoc}:${i + 1}: broken relative Markdown link "${check.target}" (${RULE_ID})`);
-    }
-  }
-  return hits;
-};
 
 const readPackageMeta = (pkgDir: string): { name: string; isPrivate: boolean; subpaths: string[] } | null => {
   try {
@@ -85,7 +31,11 @@ const readPackageMeta = (pkgDir: string): { name: string; isPrivate: boolean; su
     const nameVal = Reflect.get(parsed, 'name');
     const exp = Reflect.get(parsed, 'exports');
     const subpaths = typeof exp === 'object' && exp !== null && !Array.isArray(exp) ? Object.keys(exp).filter((k) => k !== '.' && k !== './package.json') : [];
-    return { name: typeof nameVal === 'string' ? nameVal : '', isPrivate: Reflect.get(parsed, 'private') === true, subpaths };
+    return {
+      name: typeof nameVal === 'string' ? nameVal : '',
+      isPrivate: Reflect.get(parsed, 'private') === true,
+      subpaths,
+    };
   } catch {
     // Unparseable package.json fails install/build checks elsewhere; avoid masking link diagnostics.
     return null;

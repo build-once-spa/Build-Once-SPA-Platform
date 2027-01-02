@@ -13,9 +13,24 @@ describe('pr/ciCompleteness/evaluateCiCompleteness', () => {
       expectedHeadSha: HEAD_SHA,
       expectedChecks: ['build', 'test'],
       observedChecks: [
-        { name: 'build', headSha: HEAD_SHA, status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.SUCCESS },
-        { name: 'test', headSha: HEAD_SHA, status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.SUCCESS },
-        { name: 'optional-note', headSha: HEAD_SHA, status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.SKIPPED },
+        {
+          name: 'build',
+          headSha: HEAD_SHA,
+          status: CHECK_RUN_STATUS.COMPLETED,
+          conclusion: CHECK_RUN_CONCLUSION.SUCCESS,
+        },
+        {
+          name: 'test',
+          headSha: HEAD_SHA,
+          status: CHECK_RUN_STATUS.COMPLETED,
+          conclusion: CHECK_RUN_CONCLUSION.SUCCESS,
+        },
+        {
+          name: 'optional-note',
+          headSha: HEAD_SHA,
+          status: CHECK_RUN_STATUS.COMPLETED,
+          conclusion: CHECK_RUN_CONCLUSION.SKIPPED,
+        },
       ],
     });
 
@@ -34,7 +49,12 @@ describe('pr/ciCompleteness/evaluateCiCompleteness', () => {
       expectedHeadSha: HEAD_SHA,
       expectedChecks: ['build'],
       observedChecks: [
-        { name: 'build', headSha: STALE_SHA, status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.SUCCESS },
+        {
+          name: 'build',
+          headSha: STALE_SHA,
+          status: CHECK_RUN_STATUS.COMPLETED,
+          conclusion: CHECK_RUN_CONCLUSION.SUCCESS,
+        },
       ],
     });
 
@@ -49,7 +69,12 @@ describe('pr/ciCompleteness/evaluateCiCompleteness', () => {
       expectedHeadSha: HEAD_SHA,
       expectedChecks: ['build', 'test'],
       observedChecks: [
-        { name: 'build', headSha: HEAD_SHA, status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.SUCCESS },
+        {
+          name: 'build',
+          headSha: HEAD_SHA,
+          status: CHECK_RUN_STATUS.COMPLETED,
+          conclusion: CHECK_RUN_CONCLUSION.SUCCESS,
+        },
       ],
     });
 
@@ -63,8 +88,18 @@ describe('pr/ciCompleteness/evaluateCiCompleteness', () => {
       expectedHeadSha: HEAD_SHA,
       expectedChecks: ['build', 'test'],
       observedChecks: [
-        { name: 'build', headSha: HEAD_SHA, status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.SUCCESS },
-        { name: 'test', headSha: HEAD_SHA, status: CHECK_RUN_STATUS.IN_PROGRESS, conclusion: null },
+        {
+          name: 'build',
+          headSha: HEAD_SHA,
+          status: CHECK_RUN_STATUS.COMPLETED,
+          conclusion: CHECK_RUN_CONCLUSION.SUCCESS,
+        },
+        {
+          name: 'test',
+          headSha: HEAD_SHA,
+          status: CHECK_RUN_STATUS.IN_PROGRESS,
+          conclusion: null,
+        },
       ],
     });
 
@@ -78,8 +113,18 @@ describe('pr/ciCompleteness/evaluateCiCompleteness', () => {
       expectedHeadSha: HEAD_SHA,
       expectedChecks: ['build', 'test'],
       observedChecks: [
-        { name: 'build', headSha: HEAD_SHA, status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.SKIPPED },
-        { name: 'test', headSha: HEAD_SHA, status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.TIMED_OUT },
+        {
+          name: 'build',
+          headSha: HEAD_SHA,
+          status: CHECK_RUN_STATUS.COMPLETED,
+          conclusion: CHECK_RUN_CONCLUSION.SKIPPED,
+        },
+        {
+          name: 'test',
+          headSha: HEAD_SHA,
+          status: CHECK_RUN_STATUS.COMPLETED,
+          conclusion: CHECK_RUN_CONCLUSION.TIMED_OUT,
+        },
       ],
     });
 

@@ -29,7 +29,13 @@ describe('cli/tracker/ticketCreationInput', () => {
       }
 
       const fromFlags = buildTicketInputFromFlags(
-        { title: 'T', body: 'B', labels: 'type:task,priority:p1', 'effort-points': '3', roi: '6' },
+        {
+          title: 'T',
+          body: 'B',
+          labels: 'type:task,priority:p1',
+          'effort-points': '3',
+          roi: '6',
+        },
         tmpDir,
         'bbcawodu/portfolio',
       );

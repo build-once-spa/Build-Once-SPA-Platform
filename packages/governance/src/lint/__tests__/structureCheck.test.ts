@@ -23,7 +23,12 @@ describe('structureCheck', () => {
       const hits = checkRepoStructure(
         ts,
         dir,
-        [{ relPath: 'src/feat/big.ts', isTest: false, loc: 300, exportedClasses: 2 }],
+        [{
+          relPath: 'src/feat/big.ts',
+          isTest: false,
+          loc: 300,
+          exportedClasses: 2,
+        }],
         new Set(),
         {
           ...DEFAULT_STRUCTURE_CONFIG,

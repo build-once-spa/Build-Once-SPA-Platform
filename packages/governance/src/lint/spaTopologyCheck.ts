@@ -100,7 +100,11 @@ export const checkSpaSrcTopology = (
     const rootAbs = path.join(rootDir, rootRel);
     if (!fs.existsSync(rootAbs) || !fs.statSync(rootAbs).isDirectory()) continue;
     checkRootLayout(rootDir, rootRel, policy, skipDirs, allowedFiles, allowedDirs, hits);
-    hits.push(...checkSpaImportBoundaries(ts, rootDir, rootRel, { skipDirs, allowedFiles, allowedDirs }));
+    hits.push(...checkSpaImportBoundaries(ts, rootDir, rootRel, {
+      skipDirs,
+      allowedFiles,
+      allowedDirs,
+    }));
   }
   return hits.sort();
 };

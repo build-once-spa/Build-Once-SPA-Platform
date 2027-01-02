@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ANTI_METRICS_SCHEMA_VERSION, LEGACY_ASSESSMENT_SCOPE, isLegacyAssessmentScope } from '../antiMetricsScopeRegistries.ts';
-import { EVALUATION_TRACK, METRIC_SIGNAL_KIND, isEvaluationTrack, isMetricSignalKind } from '../antiMetricsSignalRegistries.ts';
+import {
+  EVALUATION_TRACK,
+  METRIC_SIGNAL_KIND,
+  isEvaluationTrack,
+  isMetricSignalKind,
+} from '../antiMetricsSignalRegistries.ts';
 
 describe('antiMetricsScopeAndSignalRegistries', () => {
   it('freezes scope, signal, and track registries with runtime guards', () => {

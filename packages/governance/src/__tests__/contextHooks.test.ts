@@ -26,8 +26,24 @@ function hooksRepo(): string {
     dir,
     'hooks/hooks.json',
     JSON.stringify({
-      alpha: { PreToolUse: [{ matcher: 'run_command', hooks: [{ type: 'command', command: 'node ./hooks/alpha.ts', timeout: 5 }] }] },
-      beta: { PreToolUse: [{ matcher: 'run_command', hooks: [{ type: 'command', command: 'node ./hooks/beta.ts', timeout: 5 }] }] },
+      alpha: {
+        PreToolUse: [{
+          matcher: 'run_command', hooks: [{
+            type: 'command',
+            command: 'node ./hooks/alpha.ts',
+            timeout: 5,
+          }]
+        }]
+      },
+      beta: {
+        PreToolUse: [{
+          matcher: 'run_command', hooks: [{
+            type: 'command',
+            command: 'node ./hooks/beta.ts',
+            timeout: 5,
+          }]
+        }]
+      },
     }),
   );
   return dir;

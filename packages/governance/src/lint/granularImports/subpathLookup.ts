@@ -75,7 +75,10 @@ export const getPackageSubpathIndex = (
 
     for (const sym of collectExportedSymbolsFromEntry(ts, pkgDir, rawTarget)) {
       let set = subpathsBySymbol.get(sym);
-      if (!set) { set = new Set(); subpathsBySymbol.set(sym, set); }
+      if (!set) {
+        set = new Set();
+        subpathsBySymbol.set(sym, set);
+      }
       set.add(subKey);
     }
   }

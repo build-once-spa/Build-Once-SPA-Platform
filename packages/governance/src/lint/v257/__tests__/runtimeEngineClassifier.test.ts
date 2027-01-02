@@ -7,7 +7,9 @@ import { classifyPackageRuntime } from '../runtimeEngineClassifier.ts';
 
 const withTempPkg = (setup: (dir: string) => void): void => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-v257-cls-'));
-  try { setup(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  try {
+    setup(dir);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 };
 
 describe('runtimeEngineClassifier', () => {
@@ -15,7 +17,11 @@ describe('runtimeEngineClassifier', () => {
     withTempPkg((dir) => {
       fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
       fs.writeFileSync(path.join(dir, 'src', 'index.ts'), "import fs from 'node:fs';\nexport const x = fs;\n");
-      assert.equal(classifyPackageRuntime(dir, { name: 'mono', private: true, bin: { cli: './bin/cli.mjs' } }).runtimeClass, 'class-c-private');
+      assert.equal(classifyPackageRuntime(dir, {
+        name: 'mono',
+        private: true,
+        bin: { cli: './bin/cli.mjs' },
+      }).runtimeClass, 'class-c-private');
     });
   });
 

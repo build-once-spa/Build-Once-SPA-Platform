@@ -4,7 +4,14 @@ import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } fro
 
 describe('flagUtils', () => {
   it('parses string, numeric, CSV, and owner/repo slug flags safely', () => {
-    const flags = { str: ' val ', empty: '  ', bool: true, num: '42', bad: 'abc', csv: 'a, b , ,c' };
+    const flags = {
+      str: ' val ',
+      empty: '  ',
+      bool: true,
+      num: '42',
+      bad: 'abc',
+      csv: 'a, b , ,c',
+    };
     assert.equal(getOptionalFlag(flags, 'str'), 'val');
     assert.equal(getOptionalFlag(flags, 'empty'), undefined);
     assert.equal(getOptionalFlag(flags, 'bool'), undefined);

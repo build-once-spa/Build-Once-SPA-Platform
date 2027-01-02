@@ -27,7 +27,13 @@ describe('deliveryParityScan', () => {
                 nodes: [{
                   id: `I${page}`,
                   statusValue: { optionId: 'O1', name: 'In Progress' },
-                  content: { number: page, state: 'OPEN', title: 'T', repository: { nameWithOwner: 'acme/web' }, labels: { nodes: [] } },
+                  content: {
+                    number: page,
+                    state: 'OPEN',
+                    title: 'T',
+                    repository: { nameWithOwner: 'acme/web' },
+                    labels: { nodes: [] },
+                  },
                 }],
               },
             },

@@ -59,8 +59,14 @@ export const handleReconcilePriorityScore = async (event: GovernanceCliEvent): P
   const appKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
 
   const getToken = !explicitToken && appId && appKey
-    ? createGitHubAppTokenProvider({ appId, privateKeyPem: appKey, apiBaseUrl, timeoutMs: cfg.timeoutMs })
+    ? createGitHubAppTokenProvider({
+      appId,
+      privateKeyPem: appKey,
+      apiBaseUrl,
+      timeoutMs: cfg.timeoutMs,
+    })
     : undefined;
+
   const fallbackToken = explicitToken ?? event.services.resolveEnv('SYNC_TOKEN')
     ?? event.services.resolveEnv('GH_TOKEN') ?? event.services.resolveEnv('GITHUB_TOKEN');
   const dryRun = Boolean(event.flags['dry-run']);

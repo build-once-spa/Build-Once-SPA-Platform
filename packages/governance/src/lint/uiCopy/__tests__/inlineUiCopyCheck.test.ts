@@ -55,7 +55,11 @@ describe('checkInlineUiCopy (no-inline-ui-copy)', () => {
     assert.equal(errRes.warnings.length, 0);
     assert.equal(errRes.violations.length, warnRes.warnings.length);
 
-    const rfcRes = await runRfcLint({ rootDir: root, inlineUiCopy: { mode: 'error', allowedFiles: [] }, skipWaivers: true });
+    const rfcRes = await runRfcLint({
+      rootDir: root,
+      inlineUiCopy: { mode: 'error', allowedFiles: [] },
+      skipWaivers: true,
+    });
     assert.equal(rfcRes.ok, false);
     assert.ok(rfcRes.violations.some((v) => v.includes('[no-inline-ui-copy]')));
   });

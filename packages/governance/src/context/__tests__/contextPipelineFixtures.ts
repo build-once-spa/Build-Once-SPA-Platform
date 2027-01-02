@@ -73,15 +73,15 @@ export const createContractSettings = (
   targets:
     scope === 'global'
       ? [
-          { kind: 'agents-md', path: 'dist/AGENTS.global.md' },
-          { kind: 'claude-md', path: 'dist/CLAUDE.global.md' },
-          { kind: 'gemini-md', path: 'dist/GEMINI.global.md' },
-        ]
+        { kind: 'agents-md', path: 'dist/AGENTS.global.md' },
+        { kind: 'claude-md', path: 'dist/CLAUDE.global.md' },
+        { kind: 'gemini-md', path: 'dist/GEMINI.global.md' },
+      ]
       : [
-          { kind: 'agents-md', path: 'AGENTS.md' },
-          { kind: 'cursor-rules', path: '.cursor/rules/core.mdc' },
-          { kind: 'copilot-instructions', path: '.github/copilot-instructions.md' },
-        ],
+        { kind: 'agents-md', path: 'AGENTS.md' },
+        { kind: 'cursor-rules', path: '.cursor/rules/core.mdc' },
+        { kind: 'copilot-instructions', path: '.github/copilot-instructions.md' },
+      ],
   rules: {
     registryPath: 'rules/registry.json',
     scope,

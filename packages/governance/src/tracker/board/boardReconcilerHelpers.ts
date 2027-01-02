@@ -44,7 +44,11 @@ export const listAllRepoIssues = async (
 
   for (let page = 1; page <= 5; page += 1) {
     const url = `${apiBase}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues?state=all&per_page=100&page=${page}`;
-    const res = await fetchImpl(url, { method: 'GET', headers, signal: AbortSignal.timeout(timeoutMs) });
+    const res = await fetchImpl(url, {
+      method: 'GET',
+      headers,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
     if (!res.ok) throw new Error(`Failed to list issues for ${owner}/${repo} (HTTP ${res.status}).`);
 
     const raw: unknown = JSON.parse(await res.text());

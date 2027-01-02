@@ -122,17 +122,17 @@ export const evaluatePolyglotTyping = (
         const zoneSuffix = resolved.matchedZone ? ` [zone=${resolved.matchedZone}]` : '';
         const finding: RfcScoreFinding = isBlockingLevel
           ? {
-              ruleId: rule.id, rfc: rule.rfc, section: rule.section, tier: 'MUST', engine: 'pattern',
-              blocking: !warnOnly, file: file.relPath, line: i + 1,
-              message: `${rule.title} (tau=${rule.tau.toFixed(2)} <= level=${resolved.effectiveLevel.toFixed(2)}${zoneSuffix}).`,
-              why: rule.why, fixSuggestion: rule.fixSuggestion, docUrl: rule.docUrl, penalty: rule.weight,
-            }
+            ruleId: rule.id, rfc: rule.rfc, section: rule.section, tier: 'MUST', engine: 'pattern',
+            blocking: !warnOnly, file: file.relPath, line: i + 1,
+            message: `${rule.title} (tau=${rule.tau.toFixed(2)} <= level=${resolved.effectiveLevel.toFixed(2)}${zoneSuffix}).`,
+            why: rule.why, fixSuggestion: rule.fixSuggestion, docUrl: rule.docUrl, penalty: rule.weight,
+          }
           : {
-              ruleId: rule.id, rfc: rule.rfc, section: rule.section, tier: 'SHOULD', engine: 'pattern',
-              blocking: false, file: file.relPath, line: i + 1,
-              message: `[Lookahead Preview] ${rule.title} activates at tau=${rule.tau.toFixed(2)} (current=${resolved.effectiveLevel.toFixed(2)}, horizon=+${resolved.previewHorizon.toFixed(2)}${zoneSuffix}).`,
-              why: rule.why, fixSuggestion: rule.fixSuggestion, docUrl: rule.docUrl, penalty: 0,
-            };
+            ruleId: rule.id, rfc: rule.rfc, section: rule.section, tier: 'SHOULD', engine: 'pattern',
+            blocking: false, file: file.relPath, line: i + 1,
+            message: `[Lookahead Preview] ${rule.title} activates at tau=${rule.tau.toFixed(2)} (current=${resolved.effectiveLevel.toFixed(2)}, horizon=+${resolved.previewHorizon.toFixed(2)}${zoneSuffix}).`,
+            why: rule.why, fixSuggestion: rule.fixSuggestion, docUrl: rule.docUrl, penalty: 0,
+          };
 
         if (isBlockingLevel) blockingFindings.push(finding);
         else lookaheadWarnings.push(finding);
@@ -140,5 +140,10 @@ export const evaluatePolyglotTyping = (
     }
   }
 
-  return { target, blockingFindings, lookaheadWarnings, findings: [...blockingFindings, ...lookaheadWarnings] };
+  return {
+    target,
+    blockingFindings,
+    lookaheadWarnings,
+    findings: [...blockingFindings, ...lookaheadWarnings],
+  };
 };

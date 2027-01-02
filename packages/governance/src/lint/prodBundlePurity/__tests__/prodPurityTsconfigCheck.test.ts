@@ -12,7 +12,14 @@ describe('prodPurityTsconfigCheck', () => {
     try {
       fs.writeFileSync(
         path.join(dir, 'tsconfig.base.json'),
-        JSON.stringify({ exclude: ['**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/*.stories.*'] }),
+        JSON.stringify({
+          exclude: [
+            '**/__tests__/**',
+            '**/*.test.*',
+            '**/*.spec.*',
+            '**/*.stories.*',
+          ]
+        }),
       );
       fs.writeFileSync(path.join(dir, 'tsconfig.json'), JSON.stringify({ extends: './tsconfig.base.json', compilerOptions: { outDir: 'dist' } }));
       fs.writeFileSync(path.join(dir, 'tsconfig.lint.json'), JSON.stringify({ compilerOptions: { noEmit: true } }));

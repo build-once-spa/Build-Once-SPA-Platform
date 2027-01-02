@@ -19,8 +19,20 @@ describe('priorityScorePolicy', () => {
     assert.deepEqual(computePriorityScore(5, 0), { ok: false, reason: 'invalid-effort' });
 
     const ordered = orderByPriorityScore([
-      { repo: 'a/b', issueNumber: 2, score: 2, roi: 4, effortDays: 2 },
-      { repo: 'a/b', issueNumber: 1, score: 5, roi: 10, effortDays: 2 },
+      {
+        repo: 'a/b',
+        issueNumber: 2,
+        score: 2,
+        roi: 4,
+        effortDays: 2,
+      },
+      {
+        repo: 'a/b',
+        issueNumber: 1,
+        score: 5,
+        roi: 10,
+        effortDays: 2,
+      },
     ]);
     assert.equal(ordered[0]?.issueNumber, 1);
   });

@@ -11,14 +11,34 @@ describe('polyglot CLI ingestion (--sarif, --coverage, --linter)', () => {
     try {
       fs.writeFileSync(path.join(dir, 'lcov.info'), 'SF:src/main.go\nLF:10\nLH:9\nBRF:4\nBRH:4\nend_of_record\n');
       const passRes = await dispatchGovernanceCli(
-        ['coverage-gate', '--root', dir, '--coverage', 'lcov:lcov.info', '--min-lines', '80', '--min-branches', '75', '--compact'],
+        [
+          'coverage-gate',
+          '--root',
+          dir,
+          '--coverage',
+          'lcov:lcov.info',
+          '--min-lines',
+          '80',
+          '--min-branches',
+          '75',
+          '--compact',
+        ],
         { cwd: dir },
       );
       assert.equal(passRes.ok, true);
       assert.match(passRes.rawText ?? '', /^PASS coverage-gate: lines=90\.0% branches=100\.0%/);
 
       const failRes = await dispatchGovernanceCli(
-        ['coverage-gate', '--root', dir, '--coverage', 'lcov:lcov.info', '--min-lines', '95', '--compact'],
+        [
+          'coverage-gate',
+          '--root',
+          dir,
+          '--coverage',
+          'lcov:lcov.info',
+          '--min-lines',
+          '95',
+          '--compact',
+        ],
         { cwd: dir },
       );
       assert.equal(failRes.ok, false);
@@ -40,7 +60,13 @@ describe('polyglot CLI ingestion (--sarif, --coverage, --linter)', () => {
         rules: [],
       }));
       fs.writeFileSync(path.join(dir, 'gosec.sarif'), JSON.stringify({
-        runs: [{ tool: { driver: { name: 'gosec' } }, results: [{ ruleId: 'G101', level: 'error', message: { text: 'Hardcoded secret' } }] }],
+        runs: [{
+          tool: { driver: { name: 'gosec' } }, results: [{
+            ruleId: 'G101',
+            level: 'error',
+            message: { text: 'Hardcoded secret' },
+          }]
+        }],
       }));
       fs.writeFileSync(path.join(dir, 'vet.txt'), './cmd/main.go:10:2: unreachable code\n');
       fs.writeFileSync(path.join(dir, 'jacoco.xml'), '<report name="svc"><counter type="LINE" missed="5" covered="45"/><counter type="BRANCH" missed="1" covered="9"/></report>');
@@ -53,7 +79,15 @@ describe('polyglot CLI ingestion (--sarif, --coverage, --linter)', () => {
       }));
 
       const res = await dispatchGovernanceCli(
-        ['rfc-score', '--root', dir, '--rfc-source', 'manifest.json', '--all', '--compact'],
+        [
+          'rfc-score',
+          '--root',
+          dir,
+          '--rfc-source',
+          'manifest.json',
+          '--all',
+          '--compact',
+        ],
         { cwd: dir },
       );
       assert.equal(res.ok, false);
@@ -62,7 +96,22 @@ describe('polyglot CLI ingestion (--sarif, --coverage, --linter)', () => {
       assert.match(res.rawText ?? '', /go-vet:vet/);
 
       const explicitRes = await dispatchGovernanceCli(
-        ['rfc-score', '--root', dir, '--rfc-source', 'manifest.json', '--all', '--sarif', 'gosec.sarif', '--coverage', 'jacoco:jacoco.xml', '--linter', 'go-vet:vet.txt', '--warn-only', '--compact'],
+        [
+          'rfc-score',
+          '--root',
+          dir,
+          '--rfc-source',
+          'manifest.json',
+          '--all',
+          '--sarif',
+          'gosec.sarif',
+          '--coverage',
+          'jacoco:jacoco.xml',
+          '--linter',
+          'go-vet:vet.txt',
+          '--warn-only',
+          '--compact',
+        ],
         { cwd: dir },
       );
       assert.equal(explicitRes.ok, true);

@@ -7,7 +7,12 @@ import type {
 } from '../types.ts';
 
 const errorFinding = (code: ContextFinding['code'], path: string, message: string): ContextFinding => {
-  return { code, severity: 'error', path, message };
+  return {
+    code,
+    severity: 'error',
+    path,
+    message,
+  };
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => {
@@ -101,7 +106,11 @@ export const applyRulePatches = (
       continue;
     }
 
-    const updated = parseRuleRecord({ ...existing, ...patch.changes, id: existing.id }, patchPath, findings);
+    const updated = parseRuleRecord({
+      ...existing,
+      ...patch.changes,
+      id: existing.id,
+    }, patchPath, findings);
     if (updated !== null) ruleMap.set(existing.id, updated);
   }
 };

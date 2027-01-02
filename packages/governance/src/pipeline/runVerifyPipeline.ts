@@ -35,7 +35,11 @@ export interface RunVerifyPipelineResult {
 
 const defaultStepRunner: PipelineStepRunner = (command, cwd) => {
   try {
-    const out = execFileSync('sh', ['-c', command], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = execFileSync('sh', ['-c', command], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
     return { ok: true, exitCode: 0, output: out };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -53,7 +57,14 @@ export const runVerifyPipeline = (options: RunVerifyPipelineOptions): RunVerifyP
   const pipelineHash = computePipelineHash(spec);
 
   if (spec.requireCleanTree && !vcs.isWorkingTreeClean(rootDir)) {
-    return { ok: false, stampPath: null, stamp: null, pipelineHash, passedSteps: [], reason: 'working tree is dirty' };
+    return {
+      ok: false,
+      stampPath: null,
+      stamp: null,
+      pipelineHash,
+      passedSteps: [],
+      reason: 'working tree is dirty',
+    };
   }
 
   let lockfileReport: LockfileParityReport | undefined;

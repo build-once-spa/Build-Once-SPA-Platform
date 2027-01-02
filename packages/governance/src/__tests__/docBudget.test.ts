@@ -13,12 +13,26 @@ describe('check-doc-budget command', () => {
       fs.mkdirSync(path.join(dir, 'docs'), { recursive: true });
       fs.writeFileSync(path.join(dir, 'docs/guide.md'), 'alpha beta gamma\n', 'utf8');
 
-      const passRes = await dispatchGovernanceCli(['check-doc-budget', '--root', dir, '--max-words', '5', '--compact'], { cwd: dir });
+      const passRes = await dispatchGovernanceCli([
+        'check-doc-budget',
+        '--root',
+        dir,
+        '--max-words',
+        '5',
+        '--compact',
+      ], { cwd: dir });
       assert.equal(passRes.ok, true);
       assert.match(passRes.rawText ?? '', /PASS check-doc-budget: 2 file\(s\) <= 5 words/);
 
       fs.writeFileSync(path.join(dir, 'README.md'), 'one two three four five six\n', 'utf8');
-      const failRes = await dispatchGovernanceCli(['check-doc-budget', '--root', dir, '--max-words', '5', '--compact'], { cwd: dir });
+      const failRes = await dispatchGovernanceCli([
+        'check-doc-budget',
+        '--root',
+        dir,
+        '--max-words',
+        '5',
+        '--compact',
+      ], { cwd: dir });
       assert.equal(failRes.ok, false);
       assert.equal(failRes.statusCode, 422);
       assert.match(failRes.rawText ?? '', /README\.md \(6\/5\)/);

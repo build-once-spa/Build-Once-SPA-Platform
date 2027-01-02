@@ -27,7 +27,12 @@ describe('compactHandoffLedger', () => {
       const lines = Array.from({ length: 120 }, (_, i) => `- Checkpoint #${i + 1}: completed item ${'x'.repeat(80)}`);
       fs.writeFileSync(path.join(dir, 'HANDOFF.md'), `# Handoff ledger\n\n## Decisions made\n\n${lines.join('\n')}\n`);
 
-      const res = compactHandoffLedger({ rootDir: dir, settings, maxBytes: 2048, now: new Date('2026-12-29T00:00:00Z') });
+      const res = compactHandoffLedger({
+        rootDir: dir,
+        settings,
+        maxBytes: 2048,
+        now: new Date('2026-12-29T00:00:00Z'),
+      });
       assert.equal(res.compacted, true);
       assert.ok(res.activeBytes <= 2048, `expected <= 2048 B, got ${res.activeBytes}`);
       assert.ok(res.archivedCount > 0);

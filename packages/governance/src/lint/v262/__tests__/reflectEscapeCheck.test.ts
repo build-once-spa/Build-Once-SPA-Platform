@@ -31,14 +31,22 @@ describe('checkReflectAnyEscape', () => {
     ].join('\n');
     const sfClean = ts.createSourceFile('src/demo.ts', clean, ts.ScriptTarget.Latest, true);
     assert.deepEqual(
-      checkReflectAnyEscape(ts, sfClean, clean, 'src/demo.ts', { isTest: false, inPlatform: false, allowCast: false }),
+      checkReflectAnyEscape(ts, sfClean, clean, 'src/demo.ts', {
+        isTest: false,
+        inPlatform: false,
+        allowCast: false,
+      }),
       [],
     );
 
     const dirty = "export const x = Reflect.get({ a: 1 }, 'a');";
     const sfDirty = ts.createSourceFile('src/domGuards.ts', dirty, ts.ScriptTarget.Latest, true);
     assert.deepEqual(
-      checkReflectAnyEscape(ts, sfDirty, dirty, 'src/domGuards.ts', { isTest: false, inPlatform: false, allowCast: false }),
+      checkReflectAnyEscape(ts, sfDirty, dirty, 'src/domGuards.ts', {
+        isTest: false,
+        inPlatform: false,
+        allowCast: false,
+      }),
       [],
     );
   });

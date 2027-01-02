@@ -48,7 +48,12 @@ export const syncGitHubPreview = async (
   const prUrl = `${baseUrl}/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/pulls/${target.number}`;
   const prRes = await sendPreviewRequest(fetchImpl, prUrl, 'GET', headers, timeoutMs);
   if (!prRes.ok) {
-    return { commentAction, bodyUpdated: false, commentBody, warning: `Skipped PR body sync (GET ${prRes.status}).` };
+    return {
+      commentAction,
+      bodyUpdated: false,
+      commentBody,
+      warning: `Skipped PR body sync (GET ${prRes.status}).`,
+    };
   }
 
   const injected = injectPreviewUrlIntoBody(readStringField(prRes.text, 'body'), opts.previewUrl, opts.manifestUrl);
@@ -60,7 +65,12 @@ export const syncGitHubPreview = async (
   }
 
   if (!patchRes.ok) {
-    return { commentAction, bodyUpdated: false, commentBody, warning: `PR body preview-URL backfill skipped (PATCH ${patchRes.status}).` };
+    return {
+      commentAction,
+      bodyUpdated: false,
+      commentBody,
+      warning: `PR body preview-URL backfill skipped (PATCH ${patchRes.status}).`,
+    };
   }
 
   return { commentAction, bodyUpdated: true, commentBody };
@@ -95,13 +105,23 @@ export const syncGitLabPreview = async (
 
   const mrUrl = `${baseUrl}/projects/${encoded}/merge_requests/${target.iid}`;
   const mrRes = await sendPreviewRequest(fetchImpl, mrUrl, 'GET', headers, timeoutMs);
-  if (!mrRes.ok) return { commentAction, bodyUpdated: false, commentBody, warning: `Skipped MR description sync (GET ${mrRes.status}).` };
+  if (!mrRes.ok) return {
+    commentAction,
+    bodyUpdated: false,
+    commentBody,
+    warning: `Skipped MR description sync (GET ${mrRes.status}).`,
+  };
 
   const injected = injectPreviewUrlIntoBody(readStringField(mrRes.text, 'description'), opts.previewUrl, opts.manifestUrl);
   if (!injected.updated) return { commentAction, bodyUpdated: false, commentBody };
 
   const putRes = await sendPreviewRequest(fetchImpl, mrUrl, 'PUT', headers, timeoutMs, { description: injected.body });
-  if (!putRes.ok) return { commentAction, bodyUpdated: false, commentBody, warning: `MR description preview-URL backfill skipped (PUT ${putRes.status}).` };
+  if (!putRes.ok) return {
+    commentAction,
+    bodyUpdated: false,
+    commentBody,
+    warning: `MR description preview-URL backfill skipped (PUT ${putRes.status}).`,
+  };
 
   return { commentAction, bodyUpdated: true, commentBody };
 };

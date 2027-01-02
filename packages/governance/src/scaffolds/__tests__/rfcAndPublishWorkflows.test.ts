@@ -4,7 +4,11 @@ import { renderNpmPublishWorkflow, renderRfcComplianceWorkflow } from '../rfcAnd
 
 describe('rfcAndPublishWorkflows', () => {
   it('renders RFC compliance workflow and scoped npm publish workflow', () => {
-    const rfcYaml = renderRfcComplianceWorkflow({ configPath: 'build-once-spa.config.ts', rfcRef: 'v2.48', allFiles: true });
+    const rfcYaml = renderRfcComplianceWorkflow({
+      configPath: 'build-once-spa.config.ts',
+      rfcRef: 'v2.48',
+      allFiles: true,
+    });
     assert.match(rfcYaml, /^name: RFC Gate$/m);
     assert.match(rfcYaml, /rfc-compliance:\n    name: Compliance/);
     assert.match(rfcYaml, /types: \[opened, synchronize, reopened, ready_for_review, edited\]/);

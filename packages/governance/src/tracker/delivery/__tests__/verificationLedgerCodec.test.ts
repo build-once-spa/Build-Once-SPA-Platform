@@ -10,8 +10,22 @@ describe('verificationLedgerCodec', () => {
   it('round-trips ledger comments via embedded JSON and maps ProjectV2 Verification options', () => {
     const ledger = {
       entries: [
-        { stage: 'post-prod' as const, tier: 'agentic' as const, status: 'pass' as const, commitSha: 's1', verifier: 'ci', recordedAt: '2026-12-27' },
-        { stage: 'post-prod' as const, tier: 'dev' as const, status: 'pass' as const, commitSha: 's1', verifier: 'dev', recordedAt: '2026-12-27' },
+        {
+          stage: 'post-prod' as const,
+          tier: 'agentic' as const,
+          status: 'pass' as const,
+          commitSha: 's1',
+          verifier: 'ci',
+          recordedAt: '2026-12-27',
+        },
+        {
+          stage: 'post-prod' as const,
+          tier: 'dev' as const,
+          status: 'pass' as const,
+          commitSha: 's1',
+          verifier: 'dev',
+          recordedAt: '2026-12-27',
+        },
       ],
     };
     const evalDev = {

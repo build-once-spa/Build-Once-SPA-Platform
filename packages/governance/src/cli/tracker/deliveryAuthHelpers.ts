@@ -30,7 +30,12 @@ export const resolveDeliveryGithubContext = (
   const appPrivateKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
 
   const getToken = !explicitToken && appId && appPrivateKey
-    ? createGitHubAppTokenProvider({ appId, privateKeyPem: appPrivateKey, apiBaseUrl, timeoutMs: cfg.timeoutMs })
+    ? createGitHubAppTokenProvider({
+      appId,
+      privateKeyPem: appPrivateKey,
+      apiBaseUrl,
+      timeoutMs: cfg.timeoutMs,
+    })
     : undefined;
   const fallbackToken =
     explicitToken ??

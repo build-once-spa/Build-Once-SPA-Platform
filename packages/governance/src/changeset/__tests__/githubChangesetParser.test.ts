@@ -30,7 +30,12 @@ describe('githubChangesetParser', () => {
     const files = parseGitHubFiles([
       null,
       'skip',
-      { filename: 'src/x.ts', additions: 3, deletions: 'bad', patch: '@@' },
+      {
+        filename: 'src/x.ts',
+        additions: 3,
+        deletions: 'bad',
+        patch: '@@',
+      },
     ]);
     assert.deepEqual(files, [{ filename: 'src/x.ts', additions: 3, patch: '@@' }]);
   });

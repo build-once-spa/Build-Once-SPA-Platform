@@ -16,12 +16,27 @@ describe('sophAttributionController', () => {
           schemaVersion: '1.0',
           scope: 'cli-smoke',
           firstAuthorMap: { 'src/core.ts': 'alice' },
-          changes: [{ filePath: 'src/core.ts', authorId: 'bob', isNewFile: false, sophDelta: 4 }],
+          changes: [{
+            filePath: 'src/core.ts',
+            authorId: 'bob',
+            isNewFile: false,
+            sophDelta: 4,
+          }],
         }),
       );
 
       const passRes = await dispatchGovernanceCli(
-        ['soph-attribution', '--input', 'valid.json', '--json', 'out.json', '--md', 'out.md', '--csv', 'out.csv'],
+        [
+          'soph-attribution',
+          '--input',
+          'valid.json',
+          '--json',
+          'out.json',
+          '--md',
+          'out.md',
+          '--csv',
+          'out.csv',
+        ],
         { cwd: dir },
       );
       assert.equal(passRes.ok, true);
@@ -36,12 +51,24 @@ describe('sophAttributionController', () => {
         JSON.stringify({
           scope: 'cli-regression',
           firstAuthorMap: { 'src/core.ts': 'alice' },
-          changes: [{ filePath: 'src/core.ts', authorId: 'bob', isNewFile: false, sophDelta: -3 }],
+          changes: [{
+            filePath: 'src/core.ts',
+            authorId: 'bob',
+            isNewFile: false,
+            sophDelta: -3,
+          }],
         }),
       );
 
       const failRes = await dispatchGovernanceCli(
-        ['soph-attribution', '--input', 'regression.json', '--fail-on-regression', '--format', 'csv'],
+        [
+          'soph-attribution',
+          '--input',
+          'regression.json',
+          '--fail-on-regression',
+          '--format',
+          'csv',
+        ],
         { cwd: dir },
       );
       assert.equal(failRes.ok, false);

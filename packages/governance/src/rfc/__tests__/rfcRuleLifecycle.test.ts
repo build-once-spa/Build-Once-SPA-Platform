@@ -11,12 +11,24 @@ describe('rfcRuleLifecycle', () => {
       ...baseRule,
       id: 'RFC-001-DEP',
       lifecycle: 'deprecated' as const,
-      deprecation: { since: 'v2.40', reason: 'Old', owner: 'team', supersededBy: baseRule.id },
+      deprecation: {
+        since: 'v2.40',
+        reason: 'Old',
+        owner: 'team',
+        supersededBy: baseRule.id,
+      },
     };
     const manifest = {
       ...FALLBACK_RFC_MANIFEST,
       rules: [baseRule, depRule],
-      ruleAliases: [{ id: 'RFC-001-OLD', canonicalId: baseRule.id, since: 'v2.39', retiredIn: 'v2.40', reason: 'Moved', owner: 'team' }],
+      ruleAliases: [{
+        id: 'RFC-001-OLD',
+        canonicalId: baseRule.id,
+        since: 'v2.39',
+        retiredIn: 'v2.40',
+        reason: 'Moved',
+        owner: 'team',
+      }],
     };
 
     const validation = validateRfcRuleLifecycle(manifest, new Date('2026-01-01'));

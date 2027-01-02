@@ -13,13 +13,25 @@ describe('rfcRuleLifecycleDiff', () => {
     assert.equal(isNonEmptyString(' ok '), true);
     assert.equal(isNonEmptyString('  '), false);
 
-    const errs = collectLifecycleMetadataErrors('Alias', 'A1', { since: 'v1', reason: 'r', owner: 'o', expiresAt: '2020-01-01' }, new Date('2026-01-01'));
+    const errs = collectLifecycleMetadataErrors('Alias', 'A1', {
+      since: 'v1',
+      reason: 'r',
+      owner: 'o',
+      expiresAt: '2020-01-01',
+    }, new Date('2026-01-01'));
     assert.match(errs[0] ?? '', /expired on 2020-01-01/);
 
     const m1 = {
       ...FALLBACK_RFC_MANIFEST,
       version: 'v1.0',
-      ruleAliases: [{ id: 'OLD-1', canonicalId: 'RFC-001-TS-NO-ANY', since: 'v0.9', retiredIn: 'v1.0', reason: 'r', owner: 'o' }],
+      ruleAliases: [{
+        id: 'OLD-1',
+        canonicalId: 'RFC-001-TS-NO-ANY',
+        since: 'v0.9',
+        retiredIn: 'v1.0',
+        reason: 'r',
+        owner: 'o',
+      }],
     };
     const firstRule = FALLBACK_RFC_MANIFEST.rules[0];
     assert.ok(firstRule);

@@ -10,7 +10,17 @@ import {
 import { checkProdPurityTsconfigs } from './prodPurityTsconfigCheck.ts';
 import type { ProdBundlePurityCheckResult, ResolvedLintProdBundlePurityConfig } from './types.ts';
 
-const DEFAULT_SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-lib', 'dist-legacy', 'dist-packages', 'dist-workbench', '.git', 'cdk.out', 'coverage']);
+const DEFAULT_SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'dist-lib',
+  'dist-legacy',
+  'dist-packages',
+  'dist-workbench',
+  '.git',
+  'cdk.out',
+  'coverage',
+]);
 const TEST_OR_STORY_FILE_RE = /(?:^|\/)(?:__tests__|__fixtures__|__mocks__)\/|\.(?:test|spec|stories)\.[cm]?[jt]sx?$|\.d\.ts$/;
 
 const collectProdSourceFiles = (rootDir: string, skipDirs: ReadonlySet<string>): string[] => {

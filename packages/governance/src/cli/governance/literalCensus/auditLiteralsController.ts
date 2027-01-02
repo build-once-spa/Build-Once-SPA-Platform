@@ -33,7 +33,13 @@ const collectRepoArgs = (event: GovernanceCliEvent): string[] => {
 
 const resolveCommitSha = (rootDir: string): string => {
   try {
-    return execFileSync('git', ['-C', rootDir, 'rev-parse', '--short=8', 'HEAD'], { encoding: 'utf8' }).trim() || 'unknown';
+    return execFileSync('git', [
+      '-C',
+      rootDir,
+      'rev-parse',
+      '--short=8',
+      'HEAD',
+    ], { encoding: 'utf8' }).trim() || 'unknown';
   } catch {
     return 'unknown';
   }
@@ -76,9 +82,14 @@ export const handleAuditLiterals = async (event: GovernanceCliEvent): Promise<Go
     }
   }
 
-  const report = await runLiteralCensus({ repos, topLimit, ...(classFilter.length > 0 ? { classFilter } : {}) });
+  const report = await runLiteralCensus({
+    repos,
+    topLimit,
+    ...(classFilter.length > 0 ? { classFilter } : {}),
+  });
   const markdown = formatLiteralCensusMarkdown(report);
   const markdownOut = getOptionalFlag(event.flags, 'markdown-out');
+
   if (markdownOut) {
     const outPath = path.resolve(event.cwd, markdownOut);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });

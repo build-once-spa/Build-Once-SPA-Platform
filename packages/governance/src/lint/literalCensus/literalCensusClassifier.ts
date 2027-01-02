@@ -68,13 +68,24 @@ export const collectFileLiterals = (
       const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
       classCounts[literalClass] += 1;
       totalLiterals += 1;
-      records.push({ literalClass, value: node.text, file: relPath, line: line + 1 });
+      records.push({
+        literalClass,
+        value: node.text,
+        file: relPath,
+        line: line + 1,
+      });
     }
     ts.forEachChild(node, visit);
   };
 
   visit(sf);
-  return { file: relPath, totalLiterals, templateExpressionCount, classCounts, records };
+  return {
+    file: relPath,
+    totalLiterals,
+    templateExpressionCount,
+    classCounts,
+    records,
+  };
 };
 
 /** Verifies that the sum of all 8 class counts equals `totalLiterals`. */

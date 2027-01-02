@@ -21,8 +21,18 @@ describe('check-ci-completeness CLI controller', () => {
       return new Response(
         JSON.stringify({
           check_runs: [
-            { name: 'build', head_sha: HEAD_SHA, status: 'completed', conclusion: 'success' },
-            { name: 'test', head_sha: HEAD_SHA, status: 'completed', conclusion: 'success' },
+            {
+              name: 'build',
+              head_sha: HEAD_SHA,
+              status: 'completed',
+              conclusion: 'success',
+            },
+            {
+              name: 'test',
+              head_sha: HEAD_SHA,
+              status: 'completed',
+              conclusion: 'success',
+            },
           ],
         }),
         { status: 200 },
@@ -30,7 +40,15 @@ describe('check-ci-completeness CLI controller', () => {
     };
 
     const res = await dispatchGovernanceCli(
-      ['check-ci-completeness', '--repo', 'acme/web', '--pr', '42', '--expected', 'build,test'],
+      [
+        'check-ci-completeness',
+        '--repo',
+        'acme/web',
+        '--pr',
+        '42',
+        '--expected',
+        'build,test',
+      ],
       { serviceOverrides: { fetchImpl } },
     );
     assert.equal(res.statusCode, 200);
@@ -42,7 +60,17 @@ describe('check-ci-completeness CLI controller', () => {
       new Response(JSON.stringify({ head: { sha: HEAD_SHA } }), { status: 200 });
 
     const res = await dispatchGovernanceCli(
-      ['check-ci-completeness', '--repo', 'acme/web', '--pr', '42', '--sha', 'stale000', '--expected', 'build'],
+      [
+        'check-ci-completeness',
+        '--repo',
+        'acme/web',
+        '--pr',
+        '42',
+        '--sha',
+        'stale000',
+        '--expected',
+        'build',
+      ],
       { serviceOverrides: { fetchImpl } },
     );
     assert.equal(res.statusCode, 422);

@@ -26,7 +26,12 @@ describe('CLI commandHandlers <-> usage <-> MCP tools span parity', () => {
     const handlers = buildGovernanceCommandHandlers(async () => ({
       statusCode: 200,
       ok: true,
-      body: { code: 200, type: 'OK', message: 'ok', data: null },
+      body: {
+        code: 200,
+        type: 'OK',
+        message: 'ok',
+        data: null,
+      },
     }));
     const handlerKeys = new Set(Object.keys(handlers).filter((k) => k !== 'help' && k !== '--help'));
     const documented = parseDocumentedCommands(GOVERNANCE_CLI_USAGE);
@@ -42,7 +47,12 @@ describe('CLI commandHandlers <-> usage <-> MCP tools span parity', () => {
     const handlers = buildGovernanceCommandHandlers(async () => ({
       statusCode: 200,
       ok: true,
-      body: { code: 200, type: 'OK', message: 'ok', data: null },
+      body: {
+        code: 200,
+        type: 'OK',
+        message: 'ok',
+        data: null,
+      },
     }));
     const handlerKeys = new Set(Object.keys(handlers));
 

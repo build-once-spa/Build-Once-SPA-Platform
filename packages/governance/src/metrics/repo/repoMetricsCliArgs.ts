@@ -28,7 +28,14 @@ export interface ParsedMetricsCliArgs {
   readonly error?: string;
 }
 
-const VALUE_ONLY_FLAGS = new Set(['--root', '--repo', '--cmd', '--dist-dir', '--before', '--after']);
+const VALUE_ONLY_FLAGS = new Set([
+  '--root',
+  '--repo',
+  '--cmd',
+  '--dist-dir',
+  '--before',
+  '--after',
+]);
 
 const applyValueFlag = (state: MutableCliState, tok: string, val: string): void => {
   if (tok === '--root' || tok === '--repo') state.roots.push(val);
@@ -40,13 +47,30 @@ const applyValueFlag = (state: MutableCliState, tok: string, val: string): void 
 
 /** Parses raw `metrics <capture|diff>` CLI arguments while preserving repeated `--repo` and `--cmd` flags. */
 export const parseMetricsCliArgs = (rawArgs: readonly string[]): ParsedMetricsCliArgs => {
-  const state: MutableCliState = { roots: [], commands: [], distDirs: [], pack: false, extended: false, jsonStdout: false };
+  const state: MutableCliState = {
+    roots: [],
+    commands: [],
+    distDirs: [],
+    pack: false,
+    extended: false,
+    jsonStdout: false,
+  };
 
   for (let i = 0; i < rawArgs.length; i += 1) {
     const tok = rawArgs[i] ?? '';
-    if (!tok.startsWith('--') && state.subcommand === undefined) { state.subcommand = tok; continue; }
-    if (tok === '--pack') { state.pack = true; continue; }
-    if (tok === '--extended') { state.extended = true; continue; }
+    if (!tok.startsWith('--') && state.subcommand === undefined) {
+      state.subcommand = tok;
+      continue;
+    }
+    if (tok === '--pack') {
+      state.pack = true;
+      continue;
+    }
+
+    if (tok === '--extended') {
+      state.extended = true;
+      continue;
+    }
 
     if (VALUE_ONLY_FLAGS.has(tok)) {
       const val = rawArgs[i + 1];

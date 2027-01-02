@@ -35,7 +35,11 @@ describe('rfc/rfcInlineLinksCheck', () => {
     ].join('\n');
 
     const res = checkRfcInlineLinks({
-      files: [{ filePath: 'rfcs/rfc-001/README.md', content, activeRuleCodes: ['RFC-001-STRICT-TSCONFIG', 'RFC-001-NO-ANY'] }],
+      files: [{
+        filePath: 'rfcs/rfc-001/README.md',
+        content,
+        activeRuleCodes: ['RFC-001-STRICT-TSCONFIG', 'RFC-001-NO-ANY'],
+      }],
     });
     assert.equal(res.ok, true);
     assert.equal(res.rulesChecked, 2);
@@ -65,14 +69,22 @@ describe('rfc/rfcInlineLinksCheck', () => {
   it('supports warn and off modes', () => {
     const warnRes = checkRfcInlineLinks({
       mode: RFC_INLINE_LINKS_MODE.WARN,
-      files: [{ filePath: 'rfcs/rfc-001/README.md', content: '**Rule Examples:**', activeRuleCodes: [] }],
+      files: [{
+        filePath: 'rfcs/rfc-001/README.md',
+        content: '**Rule Examples:**',
+        activeRuleCodes: [],
+      }],
     });
     assert.equal(warnRes.ok, true);
     assert.equal(warnRes.warnings.length, 1);
 
     const offRes = checkRfcInlineLinks({
       mode: RFC_INLINE_LINKS_MODE.OFF,
-      files: [{ filePath: 'rfcs/rfc-001/README.md', content: '**Rule Examples:**', activeRuleCodes: [] }],
+      files: [{
+        filePath: 'rfcs/rfc-001/README.md',
+        content: '**Rule Examples:**',
+        activeRuleCodes: [],
+      }],
     });
     assert.equal(offRes.ok, true);
     assert.equal(offRes.filesChecked, 0);

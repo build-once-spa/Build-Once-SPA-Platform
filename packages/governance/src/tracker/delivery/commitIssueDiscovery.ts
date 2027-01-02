@@ -37,7 +37,11 @@ const fetchGithubJson = async (
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  const res = await fetchImpl(url, { method: 'GET', headers, signal: AbortSignal.timeout(timeoutMs) });
+  const res = await fetchImpl(url, {
+    method: 'GET',
+    headers,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
   const text = await res.text();
   const json: unknown = text ? JSON.parse(text) : {};
   return { status: res.status, json };

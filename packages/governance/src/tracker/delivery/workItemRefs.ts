@@ -36,7 +36,13 @@ export const applyWorkItemDeliveryTransitions = async (
     results.push({ ...res, syncedBoards });
   }
 
-  return { ok: true, provider: adapter.provider, event, dryRun, results };
+  return {
+    ok: true,
+    provider: adapter.provider,
+    event,
+    dryRun,
+    results,
+  };
 };
 
 const renderWorkItemRollup = (marker: string, children: readonly WorkItemNode[], allClosed: boolean): string => {
@@ -58,7 +64,15 @@ export const syncParentWorkItem = async (
 ): Promise<ParentSyncResult> => {
   const hierarchy = await adapter.getWorkItemHierarchy(target);
   if (!hierarchy.parent) {
-    return { ok: true, hasParent: false, closedCount: 0, totalCount: 0, closedParent: false, updatedComment: false, summary: `${formatWorkItemRef(target)} has no parent work item; nothing to sync.` };
+    return {
+      ok: true,
+      hasParent: false,
+      closedCount: 0,
+      totalCount: 0,
+      closedParent: false,
+      updatedComment: false,
+      summary: `${formatWorkItemRef(target)} has no parent work item; nothing to sync.`,
+    };
   }
 
   const { parent } = hierarchy;

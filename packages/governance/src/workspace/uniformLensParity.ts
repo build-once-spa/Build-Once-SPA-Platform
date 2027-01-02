@@ -82,7 +82,12 @@ export const checkUniformLensParity = (options: UniformLensParityOptions): Unifo
     const resolvedRoot = path.resolve(target.rootDir);
     const { targetName, governanceVersion } = readPackageGovernanceInfo(resolvedRoot, governancePackageName);
     const rfcManifestPins = readTargetRfcPins(resolvedRoot, contextFiles);
-    return { name: target.name ?? targetName, rootDir: resolvedRoot, governanceVersion, rfcManifestPins };
+    return {
+      name: target.name ?? targetName,
+      rootDir: resolvedRoot,
+      governanceVersion,
+      rfcManifestPins,
+    };
   });
 
   const observedGovVersions = snapshots.map((s) => s.governanceVersion).filter((v): v is string => v !== null);

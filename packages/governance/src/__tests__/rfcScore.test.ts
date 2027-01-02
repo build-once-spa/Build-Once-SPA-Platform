@@ -151,7 +151,11 @@ describe('rfcManifestLoader (injectable source & FM-1/FM-4 invariants)', () => {
     assert.ok(fallback.manifest.rules.length > 0);
 
     await assert.rejects(
-      () => loadRfcManifest({ rootDir: process.cwd(), strictRemote: true, fetchImpl: failingFetch }),
+      () => loadRfcManifest({
+        rootDir: process.cwd(),
+        strictRemote: true,
+        fetchImpl: failingFetch,
+      }),
       /Strict remote RFC manifest fetch failed/,
     );
   });
@@ -328,7 +332,16 @@ describe('runRfcScore (deterministic scoring, remediation, SARIF & FM-2 advisory
     });
 
     const res = await dispatchGovernanceCli(
-      ['rfc-score', '--root', repo, '--rfc-source', 'manifest.json', '--all', '--format', 'markdown'],
+      [
+        'rfc-score',
+        '--root',
+        repo,
+        '--rfc-source',
+        'manifest.json',
+        '--all',
+        '--format',
+        'markdown',
+      ],
       { cwd: repo },
     );
 

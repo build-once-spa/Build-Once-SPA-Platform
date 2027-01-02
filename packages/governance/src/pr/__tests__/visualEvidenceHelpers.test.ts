@@ -37,6 +37,10 @@ describe('visualEvidenceHelpers', () => {
     const section = extractMarkdownSection('## Visual\nBio surface updated\n## Next\nx', /^##\s+Visual/m);
     assert.ok(section);
     assert.equal(surfaceMentionedInSection(section, { id: 'bio', label: 'Bio', globs: [] }), true);
-    assert.equal(surfaceExemptInBody('No visual change (bio): spacing unchanged.', { id: 'bio', label: 'Bio', globs: [] }), true);
+    assert.equal(surfaceExemptInBody('No visual change (bio): spacing unchanged.', {
+      id: 'bio',
+      label: 'Bio',
+      globs: [],
+    }), true);
   });
 });

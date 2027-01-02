@@ -10,7 +10,21 @@ const TOKEN_OR_ICON_RE = /^(?:[a-z][a-z0-9]*(?:[-_:][a-z0-9]+)+|(?:icon|mdi|fa|b
 const CAMEL_ID_RE = /^[a-z]+(?:[A-Z][a-z0-9]*)+$/;
 const MULTI_LETTER_RE = /[A-Za-z]{2,}/;
 
-const NAV_SIBLING_KEYS = new Set(['path', 'route', 'href', 'to', 'tab', 'tabId', 'nav', 'icon', 'badge', 'children', 'items', 'view', 'panel']);
+const NAV_SIBLING_KEYS = new Set([
+  'path',
+  'route',
+  'href',
+  'to',
+  'tab',
+  'tabId',
+  'nav',
+  'icon',
+  'badge',
+  'children',
+  'items',
+  'view',
+  'panel',
+]);
 const NAV_CONTEXT_NAME_RE = /nav|route|tab|menu|sidebar|breadcrumb|link|step/i;
 
 /** Returns `true` when `relPath` is a UI source file subject to `no-inline-ui-copy`. */

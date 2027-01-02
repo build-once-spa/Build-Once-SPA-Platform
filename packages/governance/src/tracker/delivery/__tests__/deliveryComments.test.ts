@@ -21,13 +21,31 @@ describe('deliveryComments', () => {
 
     const ok = formatLiveVerifiedComment(
       { event: 'live-verified', commitSha: '1234abcd', liveUrl: 'https://app.test' },
-      { stage: 'post-prod', commitSha: '1234abcd', floor: 'dev', requiredTiers: ['agentic', 'dev'], passedTiers: ['agentic', 'dev'], missingTiers: [], failedTiers: [], satisfied: true },
+      {
+        stage: 'post-prod',
+        commitSha: '1234abcd',
+        floor: 'dev',
+        requiredTiers: ['agentic', 'dev'],
+        passedTiers: ['agentic', 'dev'],
+        missingTiers: [],
+        failedTiers: [],
+        satisfied: true,
+      },
     );
     assert.match(ok, /Verification Floor \(`dev`\)/);
 
     const pending = formatPendingTierComment(
       { event: 'live-verified', commitSha: '1234abcd' },
-      { stage: 'post-prod', commitSha: '1234abcd', floor: 'qa', requiredTiers: ['agentic', 'dev', 'qa'], passedTiers: ['agentic'], missingTiers: ['dev', 'qa'], failedTiers: [], satisfied: false },
+      {
+        stage: 'post-prod',
+        commitSha: '1234abcd',
+        floor: 'qa',
+        requiredTiers: ['agentic', 'dev', 'qa'],
+        passedTiers: ['agentic'],
+        missingTiers: ['dev', 'qa'],
+        failedTiers: [],
+        satisfied: false,
+      },
     );
     assert.match(pending, /Remaining Required Tiers:\*\* dev, qa/);
   });

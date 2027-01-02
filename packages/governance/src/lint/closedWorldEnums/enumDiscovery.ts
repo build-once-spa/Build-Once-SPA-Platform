@@ -108,7 +108,13 @@ export const discoverPackageEnums = (
           const literals = extractClosedStringUnion(ts, stmt.type);
           if (literals) {
             const { line } = file.sf.getLineAndCharacterOfPosition(stmt.getStart(file.sf));
-            unions.push({ packageRoot: file.packageRoot, typeName: stmt.name.text, literals, relPath: file.relPath, line: line + 1 });
+            unions.push({
+              packageRoot: file.packageRoot,
+              typeName: stmt.name.text,
+              literals,
+              relPath: file.relPath,
+              line: line + 1,
+            });
           }
         }
       }
@@ -118,7 +124,12 @@ export const discoverPackageEnums = (
           const objLit = unwrapFrozenObjectLiteral(ts, decl.initializer);
           if (!objLit) continue;
           const keyByValue = extractEnumEntries(ts, objLit);
-          if (keyByValue) rawFrozen.push({ packageRoot: file.packageRoot, objName: decl.name.text, keyByValue, filePath: file.filePath });
+          if (keyByValue) rawFrozen.push({
+            packageRoot: file.packageRoot,
+            objName: decl.name.text,
+            keyByValue,
+            filePath: file.filePath,
+          });
         }
       }
     }

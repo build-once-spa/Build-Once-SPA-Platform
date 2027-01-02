@@ -30,7 +30,11 @@ export const runV249StructureChecks = (
   const relTsFiles = needsTsFiles ? collectRelativeTsFiles(rootDir, skipDirs) : [];
 
   if (policy.requireMirroredUnitTests) {
-    hits.push(...checkMirroredUnitTests(ts, rootDir, skipDirs, { sourceRoots: policy.sourceRoots, allowedFiles, allowedDirs }));
+    hits.push(...checkMirroredUnitTests(ts, rootDir, skipDirs, {
+      sourceRoots: policy.sourceRoots,
+      allowedFiles,
+      allowedDirs,
+    }));
   }
 
   if (policy.coverageScopeAudit) {

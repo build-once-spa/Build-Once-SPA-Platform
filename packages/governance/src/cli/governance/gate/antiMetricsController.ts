@@ -71,12 +71,12 @@ export const handleAntiMetricsGuardrails = async (
     return report.ok
       ? createGovSuccess('Anti-metrics guardrails passed', report, HTTP_STATUS.OK, rawText)
       : createGovFailure(
-          'Anti-Metrics Guardrail Violation',
-          report.violations.map((v) => `[${v.code}] ${v.subject}: ${v.message}`).join('\n'),
-          HTTP_STATUS.UNPROCESSABLE_ENTITY,
-          report,
-          rawText,
-        );
+        'Anti-Metrics Guardrail Violation',
+        report.violations.map((v) => `[${v.code}] ${v.subject}: ${v.message}`).join('\n'),
+        HTTP_STATUS.UNPROCESSABLE_ENTITY,
+        report,
+        rawText,
+      );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     const type = err instanceof AntiMetricsValidationError ? 'Validation Error' : 'Invalid Input';

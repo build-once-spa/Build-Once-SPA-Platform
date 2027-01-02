@@ -30,7 +30,12 @@ describe('pr/watchCi/watchCiLoop', () => {
         prNumber: 10,
         headRefOid: SHA_1,
         mergeable: PR_MERGEABLE_STATE.MERGEABLE,
-        checks: [{ name: 'build', headSha: SHA_1, status: CHECK_RUN_STATUS.IN_PROGRESS, conclusion: null }],
+        checks: [{
+          name: 'build',
+          headSha: SHA_1,
+          status: CHECK_RUN_STATUS.IN_PROGRESS,
+          conclusion: null,
+        }],
       }],
       [{
         owner: 'acme',
@@ -38,7 +43,12 @@ describe('pr/watchCi/watchCiLoop', () => {
         prNumber: 10,
         headRefOid: SHA_1,
         mergeable: PR_MERGEABLE_STATE.MERGEABLE,
-        checks: [{ name: 'build', headSha: SHA_1, status: CHECK_RUN_STATUS.IN_PROGRESS, conclusion: null }],
+        checks: [{
+          name: 'build',
+          headSha: SHA_1,
+          status: CHECK_RUN_STATUS.IN_PROGRESS,
+          conclusion: null,
+        }],
       }],
       [{
         owner: 'acme',
@@ -46,7 +56,12 @@ describe('pr/watchCi/watchCiLoop', () => {
         prNumber: 10,
         headRefOid: SHA_2,
         mergeable: PR_MERGEABLE_STATE.MERGEABLE,
-        checks: [{ name: 'build', headSha: SHA_2, status: CHECK_RUN_STATUS.IN_PROGRESS, conclusion: null }],
+        checks: [{
+          name: 'build',
+          headSha: SHA_2,
+          status: CHECK_RUN_STATUS.IN_PROGRESS,
+          conclusion: null,
+        }],
       }],
       [{
         owner: 'acme',
@@ -54,7 +69,12 @@ describe('pr/watchCi/watchCiLoop', () => {
         prNumber: 10,
         headRefOid: SHA_2,
         mergeable: PR_MERGEABLE_STATE.MERGEABLE,
-        checks: [{ name: 'build', headSha: SHA_2, status: CHECK_RUN_STATUS.COMPLETED, conclusion: CHECK_RUN_CONCLUSION.SUCCESS }],
+        checks: [{
+          name: 'build',
+          headSha: SHA_2,
+          status: CHECK_RUN_STATUS.COMPLETED,
+          conclusion: CHECK_RUN_CONCLUSION.SUCCESS,
+        }],
       }],
     ];
 
@@ -130,7 +150,12 @@ describe('pr/watchCi/watchCiLoop', () => {
           prNumber: 8,
           headRefOid: SHA_1,
           mergeable: PR_MERGEABLE_STATE.MERGEABLE,
-          checks: [{ name: 'build', headSha: SHA_1, status: CHECK_RUN_STATUS.QUEUED, conclusion: null }],
+          checks: [{
+            name: 'build',
+            headSha: SHA_1,
+            status: CHECK_RUN_STATUS.QUEUED,
+            conclusion: null,
+          }],
         }],
       },
     });

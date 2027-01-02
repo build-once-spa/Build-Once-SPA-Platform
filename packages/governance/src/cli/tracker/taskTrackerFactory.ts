@@ -58,7 +58,12 @@ export const createTaskTrackerFromCli = (
   const appPrivateKey = event.services.resolveEnv('GOV_APP_PRIVATE_KEY');
 
   const getToken = !explicitToken && appId && appPrivateKey
-    ? createGitHubAppTokenProvider({ appId, privateKeyPem: appPrivateKey, apiBaseUrl, timeoutMs: cfg.timeoutMs })
+    ? createGitHubAppTokenProvider({
+      appId,
+      privateKeyPem: appPrivateKey,
+      apiBaseUrl,
+      timeoutMs: cfg.timeoutMs,
+    })
     : undefined;
   const token = getToken ? undefined : (explicitToken ?? event.services.resolveEnv('SYNC_TOKEN') ?? event.services.resolveEnv('GITHUB_TOKEN'));
 

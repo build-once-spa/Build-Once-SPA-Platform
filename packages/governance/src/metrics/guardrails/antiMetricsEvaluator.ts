@@ -19,13 +19,13 @@ const checkLegacyAssessments = (
   !config.forbidWholeFileLegacyPenalty
     ? []
     : assessments
-        .filter((item) => item.isLegacyFile && item.scope === LEGACY_ASSESSMENT_SCOPE.WHOLE_FILE && item.penaltyApplied > 0)
-        .map((item) => ({
-          code: ANTI_METRICS_VIOLATION_CODE.WHOLE_FILE_LEGACY_PENALTY,
-          subject: item.filePath,
-          message: `Whole-file legacy penalty (${item.penaltyApplied}) applied to "${item.filePath}".`,
-          remediation: 'Restrict quality penalties to changed-lines scope on legacy files.',
-        }));
+      .filter((item) => item.isLegacyFile && item.scope === LEGACY_ASSESSMENT_SCOPE.WHOLE_FILE && item.penaltyApplied > 0)
+      .map((item) => ({
+        code: ANTI_METRICS_VIOLATION_CODE.WHOLE_FILE_LEGACY_PENALTY,
+        subject: item.filePath,
+        message: `Whole-file legacy penalty (${item.penaltyApplied}) applied to "${item.filePath}".`,
+        remediation: 'Restrict quality penalties to changed-lines scope on legacy files.',
+      }));
 
 const checkCollaborationSignals = (
   signals: readonly CollaborationSignalInput[],
@@ -34,13 +34,13 @@ const checkCollaborationSignals = (
   !config.forbidPunitiveCollaborationScoring
     ? []
     : signals
-        .filter((item) => item.punitivePenaltyApplied > 0)
-        .map((item) => ({
-          code: ANTI_METRICS_VIOLATION_CODE.PUNITIVE_COLLABORATION_SCORE,
-          subject: item.contributorId,
-          message: `Punitive collaboration/departure penalty (${item.punitivePenaltyApplied}) applied to "${item.contributorId}".`,
-          remediation: 'Remove punitive scoring on collaboration, support, or departure events.',
-        }));
+      .filter((item) => item.punitivePenaltyApplied > 0)
+      .map((item) => ({
+        code: ANTI_METRICS_VIOLATION_CODE.PUNITIVE_COLLABORATION_SCORE,
+        subject: item.contributorId,
+        message: `Punitive collaboration/departure penalty (${item.punitivePenaltyApplied}) applied to "${item.contributorId}".`,
+        remediation: 'Remove punitive scoring on collaboration, support, or departure events.',
+      }));
 
 const checkLevelCandidates = (
   candidates: readonly LevelDecisionCandidateInput[],

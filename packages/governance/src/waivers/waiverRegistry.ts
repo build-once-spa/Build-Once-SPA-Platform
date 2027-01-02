@@ -42,7 +42,12 @@ export const loadWaiverRegistry = (options: WaiverLoadOptions): WaiverRegistryRe
   if (!fs.existsSync(waiversPath)) {
     return {
       ok: true, exists: false, waiversPath, activeWaivers: [], expiredWaivers: [], errors: [],
-      telemetry: { activeCount: 0, expiredCount: 0, errorCount: 0, owners: [] },
+      telemetry: {
+        activeCount: 0,
+        expiredCount: 0,
+        errorCount: 0,
+        owners: [],
+      },
     };
   }
 
@@ -52,13 +57,29 @@ export const loadWaiverRegistry = (options: WaiverLoadOptions): WaiverRegistryRe
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     const errors: WaiverValidationError[] = [createWaiverValidationError(-1, 'INVALID_JSON', `Invalid JSON in ${waiversPath}: ${msg}`)];
-    return { ok: false, exists: true, waiversPath, activeWaivers: [], expiredWaivers: [], errors, telemetry: buildTelemetry([], [], errors) };
+    return {
+      ok: false,
+      exists: true,
+      waiversPath,
+      activeWaivers: [],
+      expiredWaivers: [],
+      errors,
+      telemetry: buildTelemetry([], [], errors),
+    };
   }
 
   const rawEntries = Array.isArray(parsed) ? parsed : isRecord(parsed) && Array.isArray(parsed['waivers']) ? parsed['waivers'] : undefined;
   if (!rawEntries) {
     const errors: WaiverValidationError[] = [createWaiverValidationError(-1, 'INVALID_SCHEMA', `${waiversPath} must be an array or { "waivers": [...] }.`)];
-    return { ok: false, exists: true, waiversPath, activeWaivers: [], expiredWaivers: [], errors, telemetry: buildTelemetry([], [], errors) };
+    return {
+      ok: false,
+      exists: true,
+      waiversPath,
+      activeWaivers: [],
+      expiredWaivers: [],
+      errors,
+      telemetry: buildTelemetry([], [], errors),
+    };
   }
 
   const nowMs = (options.now ?? new Date()).getTime();

@@ -40,7 +40,12 @@ describe('evaluateVisualEvidence', () => {
       {
         body: '## Before & After Visual Evidence\n![a](https://cdn.example.test/a.png)\n![b](https://cdn.example.test/b.png)',
         changedPaths: ['packages/core/src/math.ts'],
-        transitivelyImpactedSurfaces: [{ id: 'web', label: 'Web App', globs: ['apps/web/**'], packages: ['@org/web'] }],
+        transitivelyImpactedSurfaces: [{
+          id: 'web',
+          label: 'Web App',
+          globs: ['apps/web/**'],
+          packages: ['@org/web'],
+        }],
       },
       policy,
     );
@@ -50,7 +55,12 @@ describe('evaluateVisualEvidence', () => {
       {
         body: '## Before & After Visual Evidence\n### Web App\n![a](https://cdn.example.test/a.png)\n![b](https://cdn.example.test/b.png)',
         changedPaths: ['packages/core/src/math.ts'],
-        transitivelyImpactedSurfaces: [{ id: 'web', label: 'Web App', globs: ['apps/web/**'], packages: ['@org/web'] }],
+        transitivelyImpactedSurfaces: [{
+          id: 'web',
+          label: 'Web App',
+          globs: ['apps/web/**'],
+          packages: ['@org/web'],
+        }],
       },
       policy,
     );
@@ -72,7 +82,11 @@ describe('evaluateVisualEvidence', () => {
     assert.deepEqual(verified, []);
 
     const labeled = evaluateVisualEvidence(
-      { body: 'Refactor only', labels: ['chore:no-ui-visual-change'], changedPaths: ['src/views/home.ts'] },
+      {
+        body: 'Refactor only',
+        labels: ['chore:no-ui-visual-change'],
+        changedPaths: ['src/views/home.ts'],
+      },
       strictPolicy,
     );
     assert.deepEqual(labeled, []);

@@ -17,7 +17,11 @@ export const syncIssueProjectV2Status = async (
   options: SyncIssueProjectV2StatusOptions,
 ): Promise<SyncIssueProjectV2StatusResult> => {
   const targetColumn = options.targetColumn ?? (options.nextState ? DELIVERY_STATE_TO_PROJECT_STATUS[options.nextState] : undefined);
-  if (!targetColumn) return { syncedProjects: 0, updatedProjects: 0, skippedReason: 'No target column resolved.' };
+  if (!targetColumn) return {
+    syncedProjects: 0,
+    updatedProjects: 0,
+    skippedReason: 'No target column resolved.',
+  };
 
   const candidates = [...new Set([options.token, options.fallbackToken, ...(options.tokenCandidates ?? [])].filter((t): t is string => Boolean(t)))];
   const syncedProjectIds = new Set<string>();
@@ -53,5 +57,9 @@ export const syncIssueProjectV2Status = async (
 
   return skippedReason && synced === 0
     ? { syncedProjects: 0, updatedProjects: 0, skippedReason }
-    : { syncedProjects: synced, updatedProjects: updated, ...(skippedReason ? { skippedReason } : {}) };
+    : {
+      syncedProjects: synced,
+      updatedProjects: updated,
+      ...(skippedReason ? { skippedReason } : {}),
+    };
 };

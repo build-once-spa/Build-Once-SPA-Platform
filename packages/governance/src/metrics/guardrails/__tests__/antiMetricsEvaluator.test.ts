@@ -5,7 +5,12 @@ import { evaluateAntiMetricsGuardrails } from '../antiMetricsEvaluator.ts';
 import { formatAntiMetricsReportMarkdown } from '../antiMetricsFormatter.ts';
 import { ANTI_METRICS_VIOLATION_CODE, isAntiMetricsViolationCode } from '../antiMetricsRegistries.ts';
 import { ANTI_METRICS_SCHEMA_VERSION } from '../antiMetricsScopeRegistries.ts';
-import { EVALUATION_TRACK, METRIC_SIGNAL_KIND, isEvaluationTrack, isMetricSignalKind } from '../antiMetricsSignalRegistries.ts';
+import {
+  EVALUATION_TRACK,
+  METRIC_SIGNAL_KIND,
+  isEvaluationTrack,
+  isMetricSignalKind,
+} from '../antiMetricsSignalRegistries.ts';
 
 describe('antiMetricsEvaluator', () => {
   it('passes when legacy debt is scoped to changed-lines, signals are multi-dimensional, and 2 periods qualify', () => {
@@ -13,8 +18,18 @@ describe('antiMetricsEvaluator', () => {
       schemaVersion: ANTI_METRICS_SCHEMA_VERSION,
       scope: 'platform-eng',
       legacyAssessments: [
-        { filePath: 'src/legacy.ts', scope: 'changed-lines', penaltyApplied: 1, isLegacyFile: true },
-        { filePath: 'src/new.ts', scope: 'whole-file', penaltyApplied: 2, isLegacyFile: false },
+        {
+          filePath: 'src/legacy.ts',
+          scope: 'changed-lines',
+          penaltyApplied: 1,
+          isLegacyFile: true,
+        },
+        {
+          filePath: 'src/new.ts',
+          scope: 'whole-file',
+          penaltyApplied: 2,
+          isLegacyFile: false,
+        },
       ],
       collaborationSignals: [
         { contributorId: 'eng-1', departureOrSupportEvents: 3, punitivePenaltyApplied: 0 },
@@ -49,7 +64,12 @@ describe('antiMetricsEvaluator', () => {
     const report = evaluateAntiMetricsGuardrails({
       scope: 'q4-calibration',
       legacyAssessments: [
-        { filePath: 'src/old.ts', scope: 'whole-file', penaltyApplied: 5, isLegacyFile: true },
+        {
+          filePath: 'src/old.ts',
+          scope: 'whole-file',
+          penaltyApplied: 5,
+          isLegacyFile: true,
+        },
       ],
       collaborationSignals: [
         { contributorId: 'eng-9', departureOrSupportEvents: 2, punitivePenaltyApplied: 3 },
@@ -82,7 +102,11 @@ describe('antiMetricsEvaluator', () => {
     const disabled = evaluateAntiMetricsGuardrails({
       scope: 'opt-out',
       config: { enabled: false },
-      collaborationSignals: [{ contributorId: 'eng-1', departureOrSupportEvents: 1, punitivePenaltyApplied: 10 }],
+      collaborationSignals: [{
+        contributorId: 'eng-1',
+        departureOrSupportEvents: 1,
+        punitivePenaltyApplied: 10,
+      }],
     });
     assert.equal(disabled.ok, true);
     assert.equal(disabled.enabled, false);

@@ -23,7 +23,12 @@ describe('cli/tracker/boardUpsertController', () => {
 
     const ok = await handleBoardUpsert({
       command: 'board-upsert',
-      flags: { 'project-ids': 'PVT_1', owners: 'openwebclient', 'dry-run': true, format: 'markdown' },
+      flags: {
+        'project-ids': 'PVT_1',
+        owners: 'openwebclient',
+        'dry-run': true,
+        format: 'markdown',
+      },
       cwd: process.cwd(),
       services: createGovernanceServices({
         resolveEnv: () => undefined,

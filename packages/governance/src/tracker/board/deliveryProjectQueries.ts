@@ -40,9 +40,9 @@ const parseFieldOptions = (rawField: unknown): { readonly id?: string; readonly 
   const id = typeof rawField['id'] === 'string' ? rawField['id'] : undefined;
   const options = Array.isArray(rawField['options'])
     ? rawField['options'].filter(isRecord).map((o) => ({
-        ...(typeof o['id'] === 'string' ? { id: o['id'] } : {}),
-        ...(typeof o['name'] === 'string' ? { name: o['name'] } : {}),
-      }))
+      ...(typeof o['id'] === 'string' ? { id: o['id'] } : {}),
+      ...(typeof o['name'] === 'string' ? { name: o['name'] } : {}),
+    }))
     : [];
   return { ...(id === undefined ? {} : { id }), options };
 };

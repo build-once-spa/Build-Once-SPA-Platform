@@ -19,7 +19,11 @@ describe('deliveryParityController', () => {
       flags: {},
       cwd: '.',
       services: createGovernanceServices({
-        loadGovernanceConfig: async () => ({ config: DEFAULT_GOVERNANCE_CONFIG, sourcePath: null, sourceKind: 'default' }),
+        loadGovernanceConfig: async () => ({
+          config: DEFAULT_GOVERNANCE_CONFIG,
+          sourcePath: null,
+          sourceKind: 'default',
+        }),
         resolveEnv: () => undefined,
       }),
     });

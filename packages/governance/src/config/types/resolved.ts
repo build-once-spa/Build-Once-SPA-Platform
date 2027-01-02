@@ -13,7 +13,8 @@ import type { ResolvedLintClosedWorldEnumsConfig } from '#lint/closedWorldEnums/
 import type { ResolvedLintUxFloorConfig } from '#lint/uxFloor/types.ts';
 import type { ResolvedLintPortKernelConfig } from '#lint/portKernel/types.ts';
 import type { ResolvedLintOrphanDeferredConfig } from '#lint/orphanDeferred/types.ts';
-import type { ResolvedLintInlineUiCopyConfig } from '#lint/uiCopy/types.ts'; import type { ResolvedLintConfigDefaultsConfig } from '#lint/configDefaults/types.ts';
+import type { ResolvedLintInlineUiCopyConfig } from '#lint/uiCopy/types.ts';
+import type { ResolvedLintConfigDefaultsConfig } from '#lint/configDefaults/types.ts';
 import type { ResolvedLintRegexDisciplineConfig } from '#lint/regexDiscipline/types.ts';
 import type {
   ResolvedLintEmptyDirsConfig, ResolvedLintFunctionsConfig, ResolvedLintPlacementConfig,

@@ -73,7 +73,13 @@ export const collectAntiGolfScannerContext = (
     [...stringLineCounts.entries()].filter(([, count]) => count === 1).map(([l]) => l),
   );
 
-  return { codeLines, commentOnlyLines, inlineJsDocLines, exemptLiteralLines, singleStringLines };
+  return {
+    codeLines,
+    commentOnlyLines,
+    inlineJsDocLines,
+    exemptLiteralLines,
+    singleStringLines,
+  };
 };
 
 /** Collects identifiers bound to non-empty `as const` string literals in the same file. */

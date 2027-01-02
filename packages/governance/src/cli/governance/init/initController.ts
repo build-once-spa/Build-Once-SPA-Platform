@@ -42,7 +42,12 @@ export const handleInit = async (event: GovernanceCliEvent): Promise<GovernanceC
   const useJson = Boolean(event.flags['json']);
 
   try {
-    const result = runInitQuickstart({ rootDir, force, dryRun, brownfield });
+    const result = runInitQuickstart({
+      rootDir,
+      force,
+      dryRun,
+      brownfield,
+    });
     const rawText = useJson ? undefined : formatInitSummary(result);
     return createGovSuccess('Governance quickstart initialized', result, HTTP_STATUS.OK, rawText);
   } catch (err) {
