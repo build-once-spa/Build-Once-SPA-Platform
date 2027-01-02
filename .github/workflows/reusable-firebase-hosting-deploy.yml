@@ -39,6 +39,9 @@ jobs:
     name: Deploy
     if: ${{ !(github.event_name == 'pull_request' && (github.event.action == 'closed' || github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) }}
     runs-on: ubuntu-latest
+    outputs:
+      live-url: ${{ steps.fb-deploy.outputs.url }}
+      live-verify-outcome: ${{ steps.live-verify.outcome }}
     steps:
       - uses: actions/checkout@v4
       - if: inputs.artifact-name == ''
@@ -470,26 +473,6 @@ jobs:
             }
           EOF
           fi
-      - name: Transition linked delivery tickets on live verification outcome
-        if: inputs.channel-id == 'live' && (steps.live-verify.outcome == 'success' || steps.live-verify.outcome == 'failure')
-        env:
-          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
-          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
-          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          DELIVERY_EVENT: ${{ steps.live-verify.outcome == 'success' && 'live-verified' || 'verification-failed' }}
-        run: |
-          GOV_ROOT_ARGS=()
-          if [ -n "${{ inputs.artifact-name }}" ]; then
-            GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")
-          fi
-          ARGS=(ticket-delivery "${GOV_ROOT_ARGS[@]}" --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --from-commit "$GITHUB_SHA" --sha "$GITHUB_SHA" --live-url "${{ steps.fb-deploy.outputs.url }}" --tier agentic --run-url "$RUN_URL")
-          if [ "$DELIVERY_EVENT" = "live-verified" ]; then ARGS+=(--pending-prod); else ARGS+=(--reason "Firebase Hosting live verification failed"); fi
-          if [ -n "${{ inputs.artifact-name }}" ]; then
-            (cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.gov-cli }} "${ARGS[@]}")
-          else
-            ${{ inputs.gov-cli }} "${ARGS[@]}"
-          fi
       - name: Automated origin rollback & unmerged revert PR on live verification failure
         if: inputs.channel-id == 'live' && steps.live-verify.outcome == 'failure' && (inputs.auto-rollback-on-failure || inputs.auto-revert-pr-on-failure)
         continue-on-error: true
@@ -508,6 +491,44 @@ jobs:
       - name: Enforce post-deploy regression outcome
         if: steps.live-verify.outcome == 'failure'
         run: exit 1
+
+  sync-delivery-tickets:
+    name: Ticket Delivery Sync
+    needs: [firebase-deploy]
+    if: always() && inputs.channel-id == 'live' && (needs.firebase-deploy.outputs.live-verify-outcome == 'success' || needs.firebase-deploy.outputs.live-verify-outcome == 'failure')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - if: inputs.artifact-name == ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+          cache: npm
+      - if: inputs.artifact-name != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+      - if: inputs.artifact-name == ''
+        run: npm ci
+      - name: Transition linked delivery tickets on live verification outcome
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DELIVERY_EVENT: ${{ needs.firebase-deploy.outputs.live-verify-outcome == 'success' && 'live-verified' || 'verification-failed' }}
+        run: |
+          GOV_ROOT_ARGS=()
+          if [ -n "${{ inputs.artifact-name }}" ]; then
+            GOV_ROOT_ARGS=(--root "${RUNNER_TEMP:-/tmp}")
+          fi
+          ARGS=(ticket-delivery "${GOV_ROOT_ARGS[@]}" --event "$DELIVERY_EVENT" --repo "$GITHUB_REPOSITORY" --from-commit "$GITHUB_SHA" --sha "$GITHUB_SHA" --live-url "${{ needs.firebase-deploy.outputs.live-url }}" --tier agentic --run-url "$RUN_URL")
+          if [ "$DELIVERY_EVENT" = "live-verified" ]; then ARGS+=(--pending-prod); else ARGS+=(--reason "Firebase Hosting live verification failed"); fi
+          if [ -n "${{ inputs.artifact-name }}" ]; then
+            (cd "${RUNNER_TEMP:-/tmp}" && npm_config_workspaces=false ${{ inputs.gov-cli }} "${ARGS[@]}")
+          else
+            ${{ inputs.gov-cli }} "${ARGS[@]}"
+          fi
 
   cleanup-preview:
     name: Cleanup

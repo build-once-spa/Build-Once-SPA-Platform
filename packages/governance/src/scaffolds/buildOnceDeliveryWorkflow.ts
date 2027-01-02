@@ -87,7 +87,7 @@ export const renderBuildOnceDeliveryWorkflow = (cfg: RepoBuildOnceDeliveryScaffo
 
   return [
     HEADER,
-    `name: ${cfg.name ?? 'CI'}`,
+    `name: ${cfg.name ?? 'CI & Deploy'}`,
     '',
     'on:',
     '  push:',
