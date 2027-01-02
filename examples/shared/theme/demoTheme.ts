@@ -69,7 +69,7 @@ export const bindDemoThemeToggle = (
   onToggle?: (theme: DemoTheme) => void,
 ): () => void => {
   const btn = root.querySelector<HTMLButtonElement>('#theme-toggle');
-  if (!btn) return () => {};
+  if (!btn) return () => { };
 
   const syncButton = (theme: DemoTheme): void => {
     const isLight = theme === 'light';

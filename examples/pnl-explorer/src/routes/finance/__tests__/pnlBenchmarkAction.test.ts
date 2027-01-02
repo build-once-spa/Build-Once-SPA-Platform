@@ -85,7 +85,7 @@ function makeHarness(compute: () => BenchmarkComparison) {
     rootEl: root,
     state: createActionRunState(),
     compute,
-    onBenchmark: () => {},
+    onBenchmark: () => { },
     onStamp: (stamp) => stamps.push(stamp),
     scheduleAfterPaint: scheduler.schedule,
     now: () => {
@@ -95,7 +95,16 @@ function makeHarness(compute: () => BenchmarkComparison) {
     },
     clock: () => new Date(2026, 11, 27, 12, 6, 8),
   });
-  return { controller, scheduler, proof, hero, status, metrics, section, stamps };
+  return {
+    controller,
+    scheduler,
+    proof,
+    hero,
+    status,
+    metrics,
+    section,
+    stamps,
+  };
 }
 
 describe('pnl-explorer 50K benchmark action feedback', () => {

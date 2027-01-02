@@ -107,14 +107,25 @@ export const runActionWithFeedback = async <T>(options: RunActionOptions<T>): Pr
     });
     const value = await options.run();
 
-    const stamp: ActionRunStamp = { at: clock(), runCount, elapsedMs: now() - startedAt, ok: true };
+    const stamp: ActionRunStamp = {
+      at: clock(),
+      runCount,
+      elapsedMs: now() - startedAt,
+      ok: true,
+    };
     options.onSuccess?.(value, stamp);
     finalizeFeedback(options, stamp, 'settled');
     resolveFocus(options)?.focus?.({ preventScroll: true });
     return { kind: 'success', value, stamp };
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
-    const stamp: ActionRunStamp = { at: clock(), runCount, elapsedMs: now() - startedAt, ok: false, detail };
+    const stamp: ActionRunStamp = {
+      at: clock(),
+      runCount,
+      elapsedMs: now() - startedAt,
+      ok: false,
+      detail,
+    };
 
     options.onError?.(error, stamp);
     finalizeFeedback(options, stamp, 'error');

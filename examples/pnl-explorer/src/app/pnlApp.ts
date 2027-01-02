@@ -69,12 +69,12 @@ export const mountPnlExplorer = (rootEl: HTMLElement | null): void => {
   let versionSha = 'loading version.json...';
 
   let pendingFocusSelector = '';
-  let cleanupDrawer: () => void = () => {};
-  let cleanupDogfood: () => void = () => {};
-  let cleanupDevTools: () => void = () => {};
+  let cleanupDrawer: () => void = () => { };
+  let cleanupDogfood: () => void = () => { };
+  let cleanupDevTools: () => void = () => { };
 
-  let cleanupTheme: () => void = () => {};
-  let disposeVirtual: () => void = () => {};
+  let cleanupTheme: () => void = () => { };
+  let disposeVirtual: () => void = () => { };
   let networkProof: PnlNetworkProof = createInitialPnlProof(realBasePath);
   const benchmarkAction = createPnlBenchmarkController({
     rootEl,
@@ -85,7 +85,10 @@ export const mountPnlExplorer = (rootEl: HTMLElement | null): void => {
   });
 
   const render = (): void => {
-    cleanupDrawer(); cleanupDogfood(); cleanupDevTools(); cleanupTheme();
+    cleanupDrawer();
+    cleanupDogfood();
+    cleanupDevTools();
+    cleanupTheme();
     disposeVirtual();
 
     const browserPathname = initialRoute.href ?? realBasePath;
@@ -116,7 +119,11 @@ export const mountPnlExplorer = (rootEl: HTMLElement | null): void => {
         if (filter.region !== 'ALL' || filter.assetClass !== 'ALL' || filter.desk !== 'ALL') markTourStepComplete(tour, 'slice-region');
         render();
       },
-      onChartModeChange: (next) => { chartMode = next; markTourStepComplete(tour, 'switch-chart'); render(); },
+      onChartModeChange: (next) => {
+        chartMode = next;
+        markTourStepComplete(tour, 'switch-chart');
+        render();
+      },
       onRerunBenchmark: (scrollIntoView, triggerId) => {
         markTourStepComplete(tour, 'run-benchmark');
         void benchmarkAction.run(triggerId, scrollIntoView);
@@ -125,7 +132,10 @@ export const mountPnlExplorer = (rootEl: HTMLElement | null): void => {
     });
 
     bindGuidedTourBar(rootEl, tour, render);
-    bindRolePerspectiveTabs(rootEl, (nextRole) => { activeRole = nextRole; render(); }, (sel) => { pendingFocusSelector = sel; }, (open) => { rolePerspectiveOpen = open; });
+    bindRolePerspectiveTabs(rootEl, (nextRole) => {
+      activeRole = nextRole;
+      render();
+    }, (sel) => { pendingFocusSelector = sel; }, (open) => { rolePerspectiveOpen = open; });
     bindInPageSectionNav(rootEl);
     attachDemoGlossary(rootEl, FINANCE_GLOSSARY);
     bindPnlRovingTablists(rootEl, (sel) => { pendingFocusSelector = sel; });

@@ -67,11 +67,38 @@ export const buildHelixSegments = (dna: string, highlightCodonIndex: number): He
         ? [0.22, 0.74, 0.97]
         : [0.06, 0.73, 0.51];
 
-    segs.push({ x1: ax, y1: y, z1: az, x2: bx, y2: y, z2: bz, color: rungColor, glow: isHighlighted });
+    segs.push({
+      x1: ax,
+      y1: y,
+      z1: az,
+      x2: bx,
+      y2: y,
+      z2: bz,
+      color: rungColor,
+      glow: isHighlighted,
+    });
 
     if (prevA && prevB) {
-      segs.push({ x1: prevA[0], y1: prevA[1], z1: prevA[2], x2: ax, y2: y, z2: az, color: [0.62, 0.72, 0.86], glow: false });
-      segs.push({ x1: prevB[0], y1: prevB[1], z1: prevB[2], x2: bx, y2: y, z2: bz, color: [0.52, 0.63, 0.78], glow: false });
+      segs.push({
+        x1: prevA[0],
+        y1: prevA[1],
+        z1: prevA[2],
+        x2: ax,
+        y2: y,
+        z2: az,
+        color: [0.62, 0.72, 0.86],
+        glow: false,
+      });
+      segs.push({
+        x1: prevB[0],
+        y1: prevB[1],
+        z1: prevB[2],
+        x2: bx,
+        y2: y,
+        z2: bz,
+        color: [0.52, 0.63, 0.78],
+        glow: false,
+      });
     }
 
     prevA = [ax, y, az];

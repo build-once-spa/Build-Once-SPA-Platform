@@ -22,7 +22,7 @@ export const mountMedicalSliceViewer = (
   initialSettings: SliceViewerSettings,
 ): SliceViewerHandle => {
   if (!canvas) {
-    return { backend: 'canvas-2d', update: () => {}, dispose: () => {} };
+    return { backend: 'canvas-2d', update: () => { }, dispose: () => { } };
   }
 
   canvas.width = PHANTOM_SIZE;
@@ -34,7 +34,7 @@ export const mountMedicalSliceViewer = (
     return {
       backend: 'canvas-2d',
       update: (phantom, settings) => renderPhantomTo2dCanvas(canvas, phantom, settings),
-      dispose: () => {},
+      dispose: () => { },
     };
   }
 
@@ -46,7 +46,7 @@ export const mountMedicalSliceViewer = (
     return {
       backend: 'canvas-2d',
       update: (phantom, settings) => renderPhantomTo2dCanvas(canvas, phantom, settings),
-      dispose: () => {},
+      dispose: () => { },
     };
   }
 
@@ -57,7 +57,17 @@ export const mountMedicalSliceViewer = (
 
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -1,
+    -1,
+    1,
+    -1,
+    -1,
+    1,
+    1,
+    1,
+  ]), gl.STATIC_DRAW);
+
   const posLoc = gl.getAttribLocation(prog, 'a_pos');
   gl.enableVertexAttribArray(posLoc);
   gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);

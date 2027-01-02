@@ -5,10 +5,34 @@ export const DEFAULT_REFERENCE_DNA = 'ATGGGCTACCTGAAGGACTTCTAA';
 
 /** Curated 1-click point-mutation presets demonstrating Silent, Missense, and Nonsense outcomes. */
 export const MUTATION_PRESETS: ReadonlyArray<MutationPresetSpec> = Object.freeze([
-  { id: 'silent', label: 'Silent (C6→T: Tyr→Tyr)', baseIndex: 8, nextBase: 'T', expectedKind: 'silent' },
-  { id: 'missense', label: 'Missense (G4→A: Gly→Asp)', baseIndex: 4, nextBase: 'A', expectedKind: 'missense' },
-  { id: 'nonsense', label: 'Nonsense (C9→A: Tyr→STOP)', baseIndex: 8, nextBase: 'A', expectedKind: 'nonsense' },
-  { id: 'reset', label: 'Reset Wild-Type', baseIndex: 8, nextBase: 'C', expectedKind: 'none' },
+  {
+    id: 'silent',
+    label: 'Silent (C6→T: Tyr→Tyr)',
+    baseIndex: 8,
+    nextBase: 'T',
+    expectedKind: 'silent',
+  },
+  {
+    id: 'missense',
+    label: 'Missense (G4→A: Gly→Asp)',
+    baseIndex: 4,
+    nextBase: 'A',
+    expectedKind: 'missense',
+  },
+  {
+    id: 'nonsense',
+    label: 'Nonsense (C9→A: Tyr→STOP)',
+    baseIndex: 8,
+    nextBase: 'A',
+    expectedKind: 'nonsense',
+  },
+  {
+    id: 'reset',
+    label: 'Reset Wild-Type',
+    baseIndex: 8,
+    nextBase: 'C',
+    expectedKind: 'none',
+  },
 ]);
 
 /** Complete 64-codon Standard Genetic Code table mapping RNA triplets to amino acid codes and names. */

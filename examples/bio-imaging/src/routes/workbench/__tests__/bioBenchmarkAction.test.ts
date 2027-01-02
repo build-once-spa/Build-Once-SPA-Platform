@@ -93,7 +93,17 @@ function makeHarness(compute: () => Dna2BitBenchmarkResult) {
     },
     clock: () => new Date(2026, 11, 27, 11, 5, 7),
   });
-  return { controller, scheduler, race, hero, status, metrics, section, stamps, benchmarks };
+  return {
+    controller,
+    scheduler,
+    race,
+    hero,
+    status,
+    metrics,
+    section,
+    stamps,
+    benchmarks,
+  };
 }
 
 const BENCH = runDna2BitBenchmark(4000, 'GATTACA', 2);

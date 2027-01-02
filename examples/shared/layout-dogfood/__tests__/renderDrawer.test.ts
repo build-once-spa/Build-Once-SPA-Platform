@@ -10,7 +10,14 @@ describe('examples/shared layoutDogfood renderDrawer', () => {
 
     const state = createInitialDogfoodState();
     const lockedHtml = renderLayoutDogfoodDrawer(
-      { ...DISPLAY_LAYOUT_MATRIX['desktop-standard'], strictBinding: true, isOverridden: false, overrideSource: 'none', effectiveWidthPx: 1280, scale01: 0.6 },
+      {
+        ...DISPLAY_LAYOUT_MATRIX['desktop-standard'],
+        strictBinding: true,
+        isOverridden: false,
+        overrideSource: 'none',
+        effectiveWidthPx: 1280,
+        scale01: 0.6,
+      },
       state,
     );
     assert.ok(lockedHtml.includes('Strict Binding: ON'));
@@ -18,7 +25,14 @@ describe('examples/shared layoutDogfood renderDrawer', () => {
 
     state.isOpen = true;
     const openHtml = renderLayoutDogfoodDrawer(
-      { ...DISPLAY_LAYOUT_MATRIX['mobile-compact'], strictBinding: false, isOverridden: true, overrideSource: 'api', effectiveWidthPx: 390, scale01: 0.04 },
+      {
+        ...DISPLAY_LAYOUT_MATRIX['mobile-compact'],
+        strictBinding: false,
+        isOverridden: true,
+        overrideSource: 'api',
+        effectiveWidthPx: 390,
+        scale01: 0.04,
+      },
       state,
     );
     assert.ok(openHtml.includes('Strict Binding: OFF'));

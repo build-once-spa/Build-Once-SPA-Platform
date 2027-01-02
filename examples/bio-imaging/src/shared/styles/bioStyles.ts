@@ -1,4 +1,9 @@
-import { ACTION_FEEDBACK_STYLES, DEMO_LIGHT_THEME_STYLES, DISPLAY_MATRIX_STYLES, LAYOUT_DOGFOOD_STYLES } from '#shared';
+import {
+  ACTION_FEEDBACK_STYLES,
+  DEMO_LIGHT_THEME_STYLES,
+  DISPLAY_MATRIX_STYLES,
+  LAYOUT_DOGFOOD_STYLES,
+} from '#shared';
 import { BIO_BASE_STYLES } from './bioBaseStyles.ts';
 
 /** Complete Bio-Imaging & 2-Bit Genetic Codec Workbench stylesheet. */

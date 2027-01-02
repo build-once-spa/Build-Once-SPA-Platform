@@ -10,9 +10,24 @@ import { PNL_EXPLORER_LABEL_KEY, resolvePnlExplorerLabel } from './pnlCopy.ts';
 
 /** Guided walkthrough steps for the Global Financial PnL & Forecast Time-Series Explorer. */
 export const PNL_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
-  { id: 'run-benchmark', prompt: 'Click "Run Live 50K Benchmark"', why: 'Races plain JS objects against packed TypedArrays live in your browser using real milliseconds.', targetSelector: '#btn-hero-benchmark' },
-  { id: 'slice-region', prompt: 'Filter by Region or Asset Class', why: 'Watch 50,000 rows re-aggregate instantly while keeping only ~26 visible rows in the page.', targetSelector: '#pnl-grid' },
-  { id: 'switch-chart', prompt: 'Inspect the Calibration Curve tab', why: 'See whether predicted probabilities match actual outcomes along the ideal y = x diagonal.', targetSelector: '#pnl-charts' },
+  {
+    id: 'run-benchmark',
+    prompt: 'Click "Run Live 50K Benchmark"',
+    why: 'Races plain JS objects against packed TypedArrays live in your browser using real milliseconds.',
+    targetSelector: '#btn-hero-benchmark',
+  },
+  {
+    id: 'slice-region',
+    prompt: 'Filter by Region or Asset Class',
+    why: 'Watch 50,000 rows re-aggregate instantly while keeping only ~26 visible rows in the page.',
+    targetSelector: '#pnl-grid',
+  },
+  {
+    id: 'switch-chart',
+    prompt: 'Inspect the Calibration Curve tab',
+    why: 'See whether predicted probabilities match actual outcomes along the ideal y = x diagonal.',
+    targetSelector: '#pnl-charts',
+  },
 ]);
 
 /** Renders the PnL Explorer topbar and mobile navigation drawer. */

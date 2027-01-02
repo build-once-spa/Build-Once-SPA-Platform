@@ -28,20 +28,42 @@ describe('shared action-feedback status stamp and live region', () => {
     const at = new Date(2026, 11, 27, 9, 4, 5);
     assert.equal(formatClockTime(at), '09:04:05');
     assert.equal(
-      formatActionStamp({ at, runCount: 2, elapsedMs: 12.6, ok: true }),
+      formatActionStamp({
+        at,
+        runCount: 2,
+        elapsedMs: 12.6,
+        ok: true,
+      }),
       'Updated 09:04:05 · run #2 · 13ms',
     );
     assert.equal(
-      formatActionStamp({ at, runCount: 1, elapsedMs: -2, ok: false, detail: 'network down' }),
+      formatActionStamp({
+        at,
+        runCount: 1,
+        elapsedMs: -2,
+        ok: false,
+        detail: 'network down',
+      }),
       'Failed 09:04:05 · run #1 · 0ms — network down',
     );
     assert.deepEqual(createActionRunState(), { runCount: 0, busy: false });
     assert.deepEqual(actionStatusView(null), {});
-    assert.deepEqual(actionStatusView({ at, runCount: 1, elapsedMs: 4, ok: true }), {
+    assert.deepEqual(actionStatusView({
+      at,
+      runCount: 1,
+      elapsedMs: 4,
+      ok: true,
+    }), {
       text: 'Updated 09:04:05 · run #1 · 4ms',
       state: 'settled',
     });
-    assert.equal(actionStatusView({ at, runCount: 1, elapsedMs: 4, ok: false, detail: 'x' }).state, 'error');
+    assert.equal(actionStatusView({
+      at,
+      runCount: 1,
+      elapsedMs: 4,
+      ok: false,
+      detail: 'x',
+    }).state, 'error');
   });
 
   it('renders a polite status region with escaped content and updates state in place', () => {

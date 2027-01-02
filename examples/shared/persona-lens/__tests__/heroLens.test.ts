@@ -20,8 +20,22 @@ describe('examples/shared heroLens', () => {
     persistDemoLens('designer');
     const html = renderHeroLensStrip(
       [
-        { id: 'staff', label: 'Staff Eng', headline: 'Zero rebuilds', focusTag: 'arch', bullets: [], metrics: [] },
-        { id: 'cto', label: 'CTO', headline: 'Lower TCO', focusTag: 'cost', bullets: [], metrics: [] },
+        {
+          id: 'staff',
+          label: 'Staff Eng',
+          headline: 'Zero rebuilds',
+          focusTag: 'arch',
+          bullets: [],
+          metrics: [],
+        },
+        {
+          id: 'cto',
+          label: 'CTO',
+          headline: 'Lower TCO',
+          focusTag: 'cost',
+          bullets: [],
+          metrics: [],
+        },
       ],
       'cto',
     );
@@ -39,20 +53,24 @@ describe('examples/shared heroLens', () => {
         protocol: 'https:',
         href: 'https://example.com/portal/?lens=staff&keep=1#top',
         origin: 'https://example.com',
-        replace() {},
-        assign() {},
+        replace() { },
+        assign() { },
       },
       history: {
         state: { persisted: true },
-        pushState() {},
+        pushState() { },
         replaceState: (data: unknown, _unused: string, url?: string | URL | null) => {
           replaced.push({ data, url });
         },
       },
-      addEventListener() {},
-      removeEventListener() {},
+      addEventListener() { },
+      removeEventListener() { },
     };
-    Object.defineProperty(globalThis, 'window', { value: mockWindow, configurable: true, writable: true });
+    Object.defineProperty(globalThis, 'window', {
+      value: mockWindow,
+      configurable: true,
+      writable: true,
+    });
     try {
       persistDemoLens('cto');
     } finally {

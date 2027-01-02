@@ -39,22 +39,22 @@ export const renderHelixAndMutationSection = (
           <div class="control-group-label">${BIO_ICONS['dna']}<span>Mutate 1 DNA Letter</span></div>
           <div class="btn-row" role="tablist" aria-label="${resolveBioLabLabel(BIO_LAB_LABEL_KEY.MUTATION_PRESETS_ARIA)}">
             ${MUTATION_PRESETS.map((preset) => {
-              const on = activePresetId === preset.id;
-              return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="btn mutation-btn${on ? ' active' : ''}" data-mutation-preset="${preset.id}">${escapeBioHtml(preset.label)}</button>`;
-            }).join('')}
+    const on = activePresetId === preset.id;
+    return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="btn mutation-btn${on ? ' active' : ''}" data-mutation-preset="${preset.id}">${escapeBioHtml(preset.label)}</button>`;
+  }).join('')}
           </div>
           <div id="mutation-verdict" class="mutation-banner ${mutation.kind}" role="status" aria-live="polite">
             <strong>${badgeLabel}:</strong> ${escapeBioHtml(mutation.explanation)}
           </div>
           <div class="codon-strip" aria-label="${resolveBioLabLabel(BIO_LAB_LABEL_KEY.CODON_STRIP_ARIA)}">
             ${codons.map((c) => {
-              const cls = c.index === mutation.codonIndex ? (c.isStop ? 'stop' : 'mutated') : c.isStop ? 'stop' : '';
-              return `
+    const cls = c.index === mutation.codonIndex ? (c.isStop ? 'stop' : 'mutated') : c.isStop ? 'stop' : '';
+    return `
                 <div class="codon-chip ${cls}">
                   <span class="codon-dna">${c.dnaCodon}</span>
                   <span class="codon-aa">${c.aminoCode}</span>
                 </div>`;
-            }).join('')}
+  }).join('')}
           </div>
           <div class="kv-grid">
             <div class="kv-box metric-card readout"><span class="kv-label"><span>24-Base ASCII Size</span><span class="readout-tag">READOUT</span></span><span class="kv-val">${mutation.mutatedDna.length} bytes</span></div>

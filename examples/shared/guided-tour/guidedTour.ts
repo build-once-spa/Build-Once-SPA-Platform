@@ -66,9 +66,9 @@ export const renderGuidedTourBar = (
       </div>
       <ol class="tour-steps">
         ${steps.map((step, index) => {
-          const done = state.completedIds.has(step.id);
-          const isNext = !done && nextStep?.id === step.id;
-          return `
+    const done = state.completedIds.has(step.id);
+    const isNext = !done && nextStep?.id === step.id;
+    return `
             <li class="tour-step ${done ? 'done' : ''} ${isNext ? 'current' : ''}" data-tour-step="${escapeHtml(step.id)}">
               <div class="tour-step-head">
                 <span class="tour-badge" aria-hidden="true">${done ? CHECK_ICON : String(index + 1)}</span>
@@ -77,7 +77,7 @@ export const renderGuidedTourBar = (
               <p class="tour-step-why">${escapeHtml(step.why)}</p>
               ${step.targetSelector && !done ? `<button type="button" class="tour-jump-btn" data-tour-jump="${escapeHtml(step.targetSelector)}">Take me there →</button>` : ''}
             </li>`;
-        }).join('')}
+  }).join('')}
       </ol>
     </section>`;
 };

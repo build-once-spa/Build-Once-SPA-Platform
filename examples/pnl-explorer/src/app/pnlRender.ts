@@ -70,12 +70,12 @@ export const renderPnlExplorerHtml = (vm: PnlExplorerViewModel): string => {
         <button type="button" class="primary" id="btn-hero-benchmark">${PNL_ICONS['zap']}<span data-action-label>${rerunBenchmark ? 'Re-Run Live 50K Benchmark' : 'Run Live 50K Benchmark'}</span></button>
       </header>
       ${renderRolePerspectiveSection(
-        FINANCE_PERSPECTIVES,
-        vm.activeRole,
-        '6-Role Stakeholder Deep Dive',
-        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect columnar TypedArrays, 60fps virtualization, and build-once edge FinOps.',
-        Boolean(vm.rolePerspectiveOpen),
-      )}
+    FINANCE_PERSPECTIVES,
+    vm.activeRole,
+    '6-Role Stakeholder Deep Dive',
+    'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect columnar TypedArrays, 60fps virtualization, and build-once edge FinOps.',
+    Boolean(vm.rolePerspectiveOpen),
+  )}
       ${renderGuidedTourBar('Explore 50,000 Ticks & TypedArray Speed in 3 Clicks', PNL_TOUR_STEPS, tour)}
       <section class="cold-start-strip" aria-label="30-Second Guided Walk-In Proof">
         <div class="subhead-row">
@@ -96,15 +96,15 @@ export const renderPnlExplorerHtml = (vm: PnlExplorerViewModel): string => {
         <div class="filter-bar">
           <div class="btn-row" role="tablist" aria-label="Region Filter">
             ${regions.map((r) => {
-              const on = vm.filter.region === r;
-              return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-region-tab="${r}">${r === 'ALL' ? 'All Regions' : r}</button>`;
-            }).join('')}
+    const on = vm.filter.region === r;
+    return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-region-tab="${r}">${r === 'ALL' ? 'All Regions' : r}</button>`;
+  }).join('')}
           </div>
           <div class="btn-row" role="tablist" aria-label="Asset Class Filter">
             ${assets.map((a) => {
-              const on = vm.filter.assetClass === a;
-              return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-asset-tab="${a}">${a === 'ALL' ? 'All Assets' : a}</button>`;
-            }).join('')}
+    const on = vm.filter.assetClass === a;
+    return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-asset-tab="${a}">${a === 'ALL' ? 'All Assets' : a}</button>`;
+  }).join('')}
           </div>
           <input id="pnl-search" class="search-input" type="search" value="${escapePnlHtml(vm.filter.searchQuery)}" placeholder="Filter desk, asset, or tick #..." aria-label="Search ticks by desk, asset class, or tick ID" />
           ${vm.filter.desk !== 'ALL' || vm.filter.searchQuery ? '<button type="button" id="btn-reset-filters">Reset Filters</button>' : ''}
@@ -115,10 +115,10 @@ export const renderPnlExplorerHtml = (vm: PnlExplorerViewModel): string => {
       ${renderChartsSection(vm.aggregation, vm.chartMode)}
       ${renderBenchmarkAndProofSection(vm.benchmark, vm.networkProof, vm.browserPathname, vm.versionSha, vm.benchmarkRunStamp)}
       ${renderDemoGlossaryPanel(
-        FINANCE_GLOSSARY,
-        'Terminology & Plain-English Reference',
-        'Formal expansions & clear meanings for PnL, columnar TypedArrays & forecast calibration',
-      )}
+    FINANCE_GLOSSARY,
+    'Terminology & Plain-English Reference',
+    'Formal expansions & clear meanings for PnL, columnar TypedArrays & forecast calibration',
+  )}
     </main>
     ${renderLayoutDogfoodDrawer(vm.layout, vm.dogfood)}
     ${renderDemoDevToolsDock()}

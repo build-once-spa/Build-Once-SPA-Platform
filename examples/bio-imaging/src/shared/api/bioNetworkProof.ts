@@ -31,7 +31,14 @@ export const runBioNetworkProbe = async (basePath: string): Promise<BioNetworkPr
   let liveSha256 = 'offline-digest';
 
   if (typeof fetch !== 'function') {
-    return { brokenUrl, brokenHttpStatus, liveUrl, liveHttpStatus, liveBytes, liveSha256 };
+    return {
+      brokenUrl,
+      brokenHttpStatus,
+      liveUrl,
+      liveHttpStatus,
+      liveBytes,
+      liveSha256,
+    };
   }
 
   try {
@@ -51,5 +58,12 @@ export const runBioNetworkProbe = async (basePath: string): Promise<BioNetworkPr
     liveHttpStatus = 'Offline Local Bundle';
   }
 
-  return { brokenUrl, brokenHttpStatus, liveUrl, liveHttpStatus, liveBytes, liveSha256 };
+  return {
+    brokenUrl,
+    brokenHttpStatus,
+    liveUrl,
+    liveHttpStatus,
+    liveBytes,
+    liveSha256,
+  };
 };

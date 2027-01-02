@@ -1,0 +1,105 @@
+import type { DeskCatalogEntry } from '#pnl/shared/types';
+
+const RAW_SYNTHETIC_DESKS: ReadonlyArray<DeskCatalogEntry> = [
+  {
+    code: 0,
+    name: 'NY-UST-Rates',
+    regionCode: 0,
+    assetCode: 0,
+    region: 'Americas',
+    assetClass: 'Rates',
+  },
+  {
+    code: 1,
+    name: 'NY-G10-FX',
+    regionCode: 0,
+    assetCode: 1,
+    region: 'Americas',
+    assetClass: 'FX',
+  },
+  {
+    code: 2,
+    name: 'NY-Index-Vol',
+    regionCode: 0,
+    assetCode: 2,
+    region: 'Americas',
+    assetClass: 'Equities',
+  },
+  {
+    code: 3,
+    name: 'NY-IG-Credit',
+    regionCode: 0,
+    assetCode: 3,
+    region: 'Americas',
+    assetClass: 'Credit',
+  },
+  {
+    code: 4,
+    name: 'LDN-EUR-Swaps',
+    regionCode: 1,
+    assetCode: 0,
+    region: 'EMEA',
+    assetClass: 'Rates',
+  },
+  {
+    code: 5,
+    name: 'LDN-Spot-FX',
+    regionCode: 1,
+    assetCode: 1,
+    region: 'EMEA',
+    assetClass: 'FX',
+  },
+  {
+    code: 6,
+    name: 'LDN-Euro-Eq',
+    regionCode: 1,
+    assetCode: 2,
+    region: 'EMEA',
+    assetClass: 'Equities',
+  },
+  {
+    code: 7,
+    name: 'LDN-HY-Credit',
+    regionCode: 1,
+    assetCode: 3,
+    region: 'EMEA',
+    assetClass: 'Credit',
+  },
+  {
+    code: 8,
+    name: 'TYO-JGB-Rates',
+    regionCode: 2,
+    assetCode: 0,
+    region: 'APAC',
+    assetClass: 'Rates',
+  },
+  {
+    code: 9,
+    name: 'SGP-EM-FX',
+    regionCode: 2,
+    assetCode: 1,
+    region: 'APAC',
+    assetClass: 'FX',
+  },
+  {
+    code: 10,
+    name: 'HKG-DeltaOne',
+    regionCode: 2,
+    assetCode: 2,
+    region: 'APAC',
+    assetClass: 'Equities',
+  },
+  {
+    code: 11,
+    name: 'SYD-Corp-Credit',
+    regionCode: 2,
+    assetCode: 3,
+    region: 'APAC',
+    assetClass: 'Credit',
+  },
+];
+
+/** Clean-room synthetic institutional trading desks spanning Americas, EMEA, and APAC. */
+export const SYNTHETIC_DESK_CATALOG: ReadonlyArray<DeskCatalogEntry> = Object.freeze(
+  RAW_SYNTHETIC_DESKS.map((entry) => Object.freeze(entry)),
+);

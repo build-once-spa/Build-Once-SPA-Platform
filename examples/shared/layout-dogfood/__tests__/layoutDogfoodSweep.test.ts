@@ -6,7 +6,13 @@ import { runLiveContainmentSweep } from '../layoutDogfoodSweep.ts';
 describe('examples/shared layoutDogfood layoutDogfoodSweep', () => {
   it('sweeps 5 scale breakpoints and restores prior strictBinding state', () => {
     const controller = bindContainerDisplayMatrix(
-      { clientWidth: 1280, clientHeight: 800, getBoundingClientRect: () => ({ width: 1280, height: 800 }), setAttribute: () => undefined, style: { setProperty: () => undefined } },
+      {
+        clientWidth: 1280,
+        clientHeight: 800,
+        getBoundingClientRect: () => ({ width: 1280, height: 800 }),
+        setAttribute: () => undefined,
+        style: { setProperty: () => undefined },
+      },
       { clientClass: 'desktop', inputMode: 'pointer' },
     );
     const fakeRoot = { querySelectorAll: () => [] };

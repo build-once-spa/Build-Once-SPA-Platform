@@ -23,7 +23,12 @@ function createButton(initialLabel: string) {
       focusCalls.push(options);
     },
   };
-  return { button, label, attrs, focusCalls };
+  return {
+    button,
+    label,
+    attrs,
+    focusCalls,
+  };
 }
 
 function createStatus() {

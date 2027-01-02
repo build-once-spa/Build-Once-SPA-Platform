@@ -28,7 +28,13 @@ import { createBioBenchmarkController } from '../routes/workbench/bioBenchmarkAc
 import { bindBioMobileDrawer, bindBioRovingTablists } from '../components/bioInteractions.ts';
 import { renderBioWorkbenchHtml } from './bioRender.ts';
 import { BIO_IMAGING_STYLES } from '../shared/styles/bioStyles.ts';
-import { DEFAULT_BENCHMARK_BASES, DEFAULT_REFERENCE_DNA, MUTATION_PRESETS, applyPointMutation, runDna2BitBenchmark } from '../features/codec/index.ts';
+import {
+  DEFAULT_BENCHMARK_BASES,
+  DEFAULT_REFERENCE_DNA,
+  MUTATION_PRESETS,
+  applyPointMutation,
+  runDna2BitBenchmark,
+} from '../features/codec/index.ts';
 import { generateSheppLoganPhantom } from '../features/imaging/index.ts';
 import type { BioNetworkProof } from '../shared/types.ts';
 import {
@@ -68,10 +74,10 @@ export const mountBioWorkbench = (rootEl: HTMLElement | null): void => {
   let helixBackend: 'webgl' | 'canvas-2d' = 'webgl';
 
   let pendingFocusSelector = '';
-  let cleanupDrawer: () => void = () => {};
-  let cleanupDogfood: () => void = () => {};
-  let cleanupDevTools: () => void = () => {};
-  let cleanupTheme: () => void = () => {};
+  let cleanupDrawer: () => void = () => { };
+  let cleanupDogfood: () => void = () => { };
+  let cleanupDevTools: () => void = () => { };
+  let cleanupTheme: () => void = () => { };
 
   let sliceHandle: SliceViewerHandle | null = null;
   let helixHandle: HelixViewerHandle | null = null;
@@ -85,8 +91,12 @@ export const mountBioWorkbench = (rootEl: HTMLElement | null): void => {
   });
 
   const render = (): void => {
-    cleanupDrawer(); cleanupDogfood(); cleanupDevTools(); cleanupTheme();
-    sliceHandle?.dispose(); helixHandle?.dispose();
+    cleanupDrawer();
+    cleanupDogfood();
+    cleanupDevTools();
+    cleanupTheme();
+    sliceHandle?.dispose();
+    helixHandle?.dispose();
 
     const browserPathname = initialRoute.href ?? realBasePath;
     rootEl.innerHTML = renderBioWorkbenchHtml({
@@ -110,7 +120,11 @@ export const mountBioWorkbench = (rootEl: HTMLElement | null): void => {
         if (regen) phantom = generateSheppLoganPhantom(sliceSettings.sliceZ);
         sliceHandle?.update(phantom, sliceSettings);
       },
-      onLutChange: (lut) => { sliceSettings.lut = lut; markTourStepComplete(tour, 'switch-lut'); render(); },
+      onLutChange: (lut) => {
+        sliceSettings.lut = lut;
+        markTourStepComplete(tour, 'switch-lut');
+        render();
+      },
       onMutationPreset: (presetId) => {
         const preset = MUTATION_PRESETS.find((p) => p.id === presetId);
         if (!preset) return;
@@ -126,7 +140,11 @@ export const mountBioWorkbench = (rootEl: HTMLElement | null): void => {
     });
 
     bindGuidedTourBar(rootEl, tour, render);
-    bindRolePerspectiveTabs(rootEl, (nextRole) => { activeRole = nextRole; markTourStepComplete(tour, 'switch-role'); render(); }, (sel) => { pendingFocusSelector = sel; }, (open) => { rolePerspectiveOpen = open; });
+    bindRolePerspectiveTabs(rootEl, (nextRole) => {
+      activeRole = nextRole;
+      markTourStepComplete(tour, 'switch-role');
+      render();
+    }, (sel) => { pendingFocusSelector = sel; }, (open) => { rolePerspectiveOpen = open; });
     bindInPageSectionNav(rootEl);
     attachDemoGlossary(rootEl, BIO_GLOSSARY);
     bindBioRovingTablists(rootEl, (sel) => { pendingFocusSelector = sel; });

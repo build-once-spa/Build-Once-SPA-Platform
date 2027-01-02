@@ -16,7 +16,7 @@ export const mountDnaHelixViewer = (
   initialCodonIndex: number,
 ): HelixViewerHandle => {
   if (!canvas) {
-    return { backend: 'canvas-2d', setSequence: () => {}, dispose: () => {} };
+    return { backend: 'canvas-2d', setSequence: () => { }, dispose: () => { } };
   }
 
   canvas.width = 420;
@@ -43,7 +43,11 @@ export const mountDnaHelixViewer = (
     }
   };
 
-  const onDown = (e: PointerEvent): void => { dragging = true; lastX = e.clientX; lastY = e.clientY; };
+  const onDown = (e: PointerEvent): void => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  };
   const onMove = (e: PointerEvent): void => {
     if (!dragging) return;
     yaw += (e.clientX - lastX) * 0.012;
