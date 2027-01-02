@@ -71,9 +71,9 @@ export const renderLayoutDogfoodDrawer = (layout: ResolvedDisplayLayout, state: 
           <span class="dogfood-label">2. Real DeviceContext Presets</span>
           <div class="btn-row">
             ${DOGFOOD_DEVICE_PRESETS.map((p) => {
-              const on = !locked && state.activePresetId === p.id;
-              return `<button type="button" class="${on ? 'active' : ''}" data-dogfood-preset="${escapeHtml(p.id)}"${disabledAttrs}>${escapeHtml(p.label)}</button>`;
-            }).join('')}
+    const on = !locked && state.activePresetId === p.id;
+    return `<button type="button" class="${on ? 'active' : ''}" data-dogfood-preset="${escapeHtml(p.id)}"${disabledAttrs}>${escapeHtml(p.label)}</button>`;
+  }).join('')}
           </div>
         </div>
         <div class="dogfood-card">

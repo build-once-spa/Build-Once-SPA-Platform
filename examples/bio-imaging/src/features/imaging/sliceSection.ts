@@ -38,9 +38,9 @@ export const renderSliceViewerSection = (
           <div class="control-group-label">${BIO_ICONS['sliders']}<span>GPU Shader Colormap</span></div>
           <div class="btn-row" role="tablist" aria-label="Medical Colormap Lookup Table">
             ${LUT_OPTIONS.map((opt) => {
-              const on = settings.lut === opt.id;
-              return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="btn colormap-btn${on ? ' active' : ''}" data-lut-mode="${opt.id}">${opt.label}</button>`;
-            }).join('')}
+    const on = settings.lut === opt.id;
+    return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="btn colormap-btn${on ? ' active' : ''}" data-lut-mode="${opt.id}">${opt.label}</button>`;
+  }).join('')}
           </div>
         </div>
         <div class="bio-card">

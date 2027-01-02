@@ -41,7 +41,12 @@ export const runLiveContainmentSweep = (
   for (const s of SWEEP_SCALES) {
     const resolved = controller.setOverrideScale(s);
     const violations = countDomBoxViolations(rootEl);
-    samples.push({ scale01: s, widthPx: scaleToContainerWidth(s), mode: resolved.mode, violations });
+    samples.push({
+      scale01: s,
+      widthPx: scaleToContainerWidth(s),
+      mode: resolved.mode,
+      violations,
+    });
   }
 
   controller.setOverrideScale(null);
@@ -54,5 +59,11 @@ export const runLiveContainmentSweep = (
     ? `PASS: ${samples.length}/${samples.length} breakpoints (320px..1920px) · 0 box-containment leaks`
     : `FAIL: ${violationCount} containment leak(s) detected across ${samples.length} breakpoints`;
 
-  return { samplesTested: samples.length, violationCount, passed, summary, samples };
+  return {
+    samplesTested: samples.length,
+    violationCount,
+    passed,
+    summary,
+    samples,
+  };
 };

@@ -38,7 +38,12 @@ export const paintVirtualGridSlice = (
     rowsLayerEl.style.transform = 'translateY(0px)';
     rowsLayerEl.innerHTML = '<div class="vgrid-empty">No ticks match the active region, asset class, desk, or search filter.</div>';
     if (statusEl) statusEl.textContent = '0 matching rows · 0 DOM row nodes mounted';
-    return { startIndex: 0, endIndex: 0, mountedCount: 0, totalCount: 0 };
+    return {
+      startIndex: 0,
+      endIndex: 0,
+      mountedCount: 0,
+      totalCount: 0,
+    };
   }
 
   const scrollTop = viewportEl.scrollTop;
@@ -60,15 +65,15 @@ export const paintVirtualGridSlice = (
 
     chunks.push(
       `<div class="vgrid-row" role="row" data-row-index="${pos}">` +
-        `<span class="vcell mono">#${tickId[idx] ?? 0}</span>` +
-        `<span class="vcell">${REGION_LIST[regionCode[idx] ?? 0] ?? DEFAULT_REGION_LABEL}</span>` +
-        `<span class="vcell">${ASSET_CLASS_LIST[assetCode[idx] ?? 0] ?? DEFAULT_ASSET_CLASS_LABEL}</span>` +
-        `<span class="vcell mono">${deskName}</span>` +
-        `<span class="vcell mono">${formatTradingMinute(minuteSlot[idx] ?? 0)}</span>` +
-        `<span class="vcell mono num">$${(notionalM[idx] ?? 0).toFixed(2)}M</span>` +
-        `<span class="vcell mono num ${pnlClass}">${formatUsdSigned(pnl)}</span>` +
-        `<span class="vcell mono num">${((forecastProb[idx] ?? 0) * 100).toFixed(1)}%</span>` +
-        `<span class="vcell"><span class="hit-pill ${hit ? 'hit-yes' : 'hit-no'}">${hit ? 'HIT (1)' : 'MISS (0)'}</span></span>` +
+      `<span class="vcell mono">#${tickId[idx] ?? 0}</span>` +
+      `<span class="vcell">${REGION_LIST[regionCode[idx] ?? 0] ?? DEFAULT_REGION_LABEL}</span>` +
+      `<span class="vcell">${ASSET_CLASS_LIST[assetCode[idx] ?? 0] ?? DEFAULT_ASSET_CLASS_LABEL}</span>` +
+      `<span class="vcell mono">${deskName}</span>` +
+      `<span class="vcell mono">${formatTradingMinute(minuteSlot[idx] ?? 0)}</span>` +
+      `<span class="vcell mono num">$${(notionalM[idx] ?? 0).toFixed(2)}M</span>` +
+      `<span class="vcell mono num ${pnlClass}">${formatUsdSigned(pnl)}</span>` +
+      `<span class="vcell mono num">${((forecastProb[idx] ?? 0) * 100).toFixed(1)}%</span>` +
+      `<span class="vcell"><span class="hit-pill ${hit ? 'hit-yes' : 'hit-no'}">${hit ? 'HIT (1)' : 'MISS (0)'}</span></span>` +
       `</div>`,
     );
   }
@@ -81,7 +86,12 @@ export const paintVirtualGridSlice = (
     statusEl.textContent = `Showing rows ${(startIndex + 1).toLocaleString()}–${endIndex.toLocaleString()} of ${totalCount.toLocaleString()} (${mountedCount} DOM rows mounted)`;
   }
 
-  return { startIndex, endIndex, mountedCount, totalCount };
+  return {
+    startIndex,
+    endIndex,
+    mountedCount,
+    totalCount,
+  };
 };
 
 /** Binds 60fps rAF-throttled scroll rendering to the virtualized 50,000-row PnL grid viewport. */
@@ -95,8 +105,13 @@ export const bindVirtualGridScroll = (
 ): { repaint: () => VirtualWindowStats; dispose: () => void } => {
   if (!viewportEl || !spacerEl || !rowsLayerEl) {
     return {
-      repaint: () => ({ startIndex: 0, endIndex: 0, mountedCount: 0, totalCount: 0 }),
-      dispose: () => {},
+      repaint: () => ({
+        startIndex: 0,
+        endIndex: 0,
+        mountedCount: 0,
+        totalCount: 0,
+      }),
+      dispose: () => { },
     };
   }
 

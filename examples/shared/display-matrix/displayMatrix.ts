@@ -44,7 +44,12 @@ export const containerWidthToScale = (
 
 /** Parses `?layout=<mode|auto>`, `?layoutScale=<0..1>`, and `?strictLayout=<true|false>` query parameters. */
 export const parseLayoutQueryParams = (search: string): ParsedLayoutQuery => {
-  if (!search) return { mode: null, scale01: null, strictFlag: null, requestedAuto: false };
+  if (!search) return {
+    mode: null,
+    scale01: null,
+    strictFlag: null,
+    requestedAuto: false,
+  };
 
   const rawLayout = parseLayoutQueryOverride(search);
   const requestedAuto = rawLayout === 'auto';
@@ -56,7 +61,12 @@ export const parseLayoutQueryParams = (search: string): ParsedLayoutQuery => {
   const rawStrict = params.get('strictLayout')?.trim().toLowerCase() ?? '';
   const strictFlag = rawStrict === 'false' ? false : rawStrict === 'true' ? true : null;
 
-  return { mode, scale01, strictFlag, requestedAuto };
+  return {
+    mode,
+    scale01,
+    strictFlag,
+    requestedAuto,
+  };
 };
 
 const normalizeOptions = (

@@ -86,15 +86,24 @@ export const buildFilteredSortedIndices = (store: ColumnarPnlStore, filter: PnlF
   copy.sort((a, b) => {
     let cmp = 0;
     switch (filter.sortKey) {
-      case 'tickId': cmp = (tickId[a] ?? 0) - (tickId[b] ?? 0); break;
-      case 'region': cmp = (regionCode[a] ?? 0) - (regionCode[b] ?? 0); break;
-      case 'assetClass': cmp = (aArr[a] ?? 0) - (aArr[b] ?? 0); break;
-      case 'desk': cmp = (dArr[a] ?? 0) - (dArr[b] ?? 0); break;
-      case 'minuteSlot': cmp = (minuteSlot[a] ?? 0) - (minuteSlot[b] ?? 0); break;
-      case 'notionalM': cmp = (notionalM[a] ?? 0) - (notionalM[b] ?? 0); break;
-      case 'pnlUsd': cmp = (pnlUsd[a] ?? 0) - (pnlUsd[b] ?? 0); break;
-      case 'forecastProb': cmp = (forecastProb[a] ?? 0) - (forecastProb[b] ?? 0); break;
-      case 'realized': cmp = (realized[a] ?? 0) - (realized[b] ?? 0); break;
+      case 'tickId': cmp = (tickId[a] ?? 0) - (tickId[b] ?? 0);
+        break;
+      case 'region': cmp = (regionCode[a] ?? 0) - (regionCode[b] ?? 0);
+        break;
+      case 'assetClass': cmp = (aArr[a] ?? 0) - (aArr[b] ?? 0);
+        break;
+      case 'desk': cmp = (dArr[a] ?? 0) - (dArr[b] ?? 0);
+        break;
+      case 'minuteSlot': cmp = (minuteSlot[a] ?? 0) - (minuteSlot[b] ?? 0);
+        break;
+      case 'notionalM': cmp = (notionalM[a] ?? 0) - (notionalM[b] ?? 0);
+        break;
+      case 'pnlUsd': cmp = (pnlUsd[a] ?? 0) - (pnlUsd[b] ?? 0);
+        break;
+      case 'forecastProb': cmp = (forecastProb[a] ?? 0) - (forecastProb[b] ?? 0);
+        break;
+      case 'realized': cmp = (realized[a] ?? 0) - (realized[b] ?? 0);
+        break;
     }
     return cmp !== 0 ? cmp * dir : a - b;
   });

@@ -43,9 +43,9 @@ export const renderDeskPivotCards = (
   return `
     <div class="pivot-grid" aria-label="${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.DESK_ROLLUP_ARIA)}">
       ${visible.map((item) => {
-        const selected = filter.desk === item.desk.name;
-        const pnlCls = item.pnlUsd >= 0 ? 'pnl-pos' : 'pnl-neg';
-        return `
+    const selected = filter.desk === item.desk.name;
+    const pnlCls = item.pnlUsd >= 0 ? 'pnl-pos' : 'pnl-neg';
+    return `
           <button type="button" class="pivot-card ${selected ? 'selected' : ''}" data-desk-pick="${escapePnlHtml(item.desk.name)}">
             <div class="pivot-card-head">
               <span>${escapePnlHtml(item.desk.name)}</span>
@@ -53,7 +53,7 @@ export const renderDeskPivotCards = (
             </div>
             <div class="pivot-card-meta">${escapePnlHtml(item.desk.region)} · ${escapePnlHtml(item.desk.assetClass)} · ${item.count.toLocaleString()} ticks · Brier ${item.brierScore.toFixed(3)}</div>
           </button>`;
-      }).join('')}
+  }).join('')}
     </div>`;
 };
 
@@ -64,10 +64,10 @@ export const renderVirtualGridShell = (filter: PnlFilterState): string => {
       <div class="vgrid-inner">
         <div class="vgrid-head" role="row">
           ${GRID_COLUMNS.map((col) => {
-            const active = filter.sortKey === col.key;
-            const arrow = active ? (filter.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
-            return `<button type="button" class="vgrid-sort-btn ${active ? 'active-sort' : ''}" data-sort-key="${col.key}">${col.label}${arrow}</button>`;
-          }).join('')}
+    const active = filter.sortKey === col.key;
+    const arrow = active ? (filter.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
+    return `<button type="button" class="vgrid-sort-btn ${active ? 'active-sort' : ''}" data-sort-key="${col.key}">${col.label}${arrow}</button>`;
+  }).join('')}
         </div>
         <div id="vgrid-viewport" class="vgrid-viewport" tabindex="0" aria-label="${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.GRID_VIEWPORT_ARIA)}">
           <div id="vgrid-spacer" class="vgrid-spacer">

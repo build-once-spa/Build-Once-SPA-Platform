@@ -76,9 +76,9 @@ export const renderHeroLensStrip = (
         <span class="hero-lens-label">Viewing as:</span>
         <div class="hero-lens-pills" role="tablist" aria-label="Quick Stakeholder Lens Switcher">
           ${tabs.map((tab) => {
-            const on = tab.id === active.id;
-            return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="hero-lens-btn${on ? ' active' : ''}" data-hero-lens-tab="${escapeHtml(tab.id)}">${escapeHtml(tab.label)}</button>`;
-          }).join('')}
+    const on = tab.id === active.id;
+    return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="hero-lens-btn${on ? ' active' : ''}" data-hero-lens-tab="${escapeHtml(tab.id)}">${escapeHtml(tab.label)}</button>`;
+  }).join('')}
         </div>
       </div>
       <p class="hero-lens-callout" id="hero-lens-callout" aria-live="polite">

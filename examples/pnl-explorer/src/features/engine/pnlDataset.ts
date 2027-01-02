@@ -1,37 +1,30 @@
-import type { AssetClassId, ColumnarPnlStore, DeskCatalogEntry, PnlTickRow, RegionId } from '#pnl/shared/types';
+import type {
+  AssetClassId,
+  ColumnarPnlStore,
+  PnlTickRow,
+  RegionId,
+} from '#pnl/shared/types';
+import { SYNTHETIC_DESK_CATALOG } from './pnlDeskCatalog.ts';
 import { DEFAULT_ASSET_CLASS_LABEL, DEFAULT_REGION_LABEL } from './pnlDefaults.ts';
+
+export { SYNTHETIC_DESK_CATALOG } from './pnlDeskCatalog.ts';
 
 /** Canonical trading regions indexed 0..2 for compact TypedArray encoding. */
 export const REGION_LIST: readonly RegionId[] = Object.freeze(['Americas', 'EMEA', 'APAC']);
 
 /** Canonical asset classes indexed 0..3 for compact TypedArray encoding. */
-export const ASSET_CLASS_LIST: readonly AssetClassId[] = Object.freeze(['Rates', 'FX', 'Equities', 'Credit']);
+export const ASSET_CLASS_LIST: readonly AssetClassId[] = Object.freeze([
+  'Rates',
+  'FX',
+  'Equities',
+  'Credit',
+]);
 
 /** Default synthetic institutional tick volume proving 60fps virtualization & columnar throughput. */
 export const DEFAULT_TICK_COUNT = 50_000;
 
 /** Total intraday trading minutes (08:00 to 16:00 = 480 minutes). */
 export const TRADING_DAY_MINUTES = 480;
-
-const RAW_SYNTHETIC_DESKS: ReadonlyArray<DeskCatalogEntry> = [
-  { code: 0, name: 'NY-UST-Rates', regionCode: 0, assetCode: 0, region: 'Americas', assetClass: 'Rates' },
-  { code: 1, name: 'NY-G10-FX', regionCode: 0, assetCode: 1, region: 'Americas', assetClass: 'FX' },
-  { code: 2, name: 'NY-Index-Vol', regionCode: 0, assetCode: 2, region: 'Americas', assetClass: 'Equities' },
-  { code: 3, name: 'NY-IG-Credit', regionCode: 0, assetCode: 3, region: 'Americas', assetClass: 'Credit' },
-  { code: 4, name: 'LDN-EUR-Swaps', regionCode: 1, assetCode: 0, region: 'EMEA', assetClass: 'Rates' },
-  { code: 5, name: 'LDN-Spot-FX', regionCode: 1, assetCode: 1, region: 'EMEA', assetClass: 'FX' },
-  { code: 6, name: 'LDN-Euro-Eq', regionCode: 1, assetCode: 2, region: 'EMEA', assetClass: 'Equities' },
-  { code: 7, name: 'LDN-HY-Credit', regionCode: 1, assetCode: 3, region: 'EMEA', assetClass: 'Credit' },
-  { code: 8, name: 'TYO-JGB-Rates', regionCode: 2, assetCode: 0, region: 'APAC', assetClass: 'Rates' },
-  { code: 9, name: 'SGP-EM-FX', regionCode: 2, assetCode: 1, region: 'APAC', assetClass: 'FX' },
-  { code: 10, name: 'HKG-DeltaOne', regionCode: 2, assetCode: 2, region: 'APAC', assetClass: 'Equities' },
-  { code: 11, name: 'SYD-Corp-Credit', regionCode: 2, assetCode: 3, region: 'APAC', assetClass: 'Credit' },
-];
-
-/** Clean-room synthetic institutional trading desks spanning Americas, EMEA, and APAC. */
-export const SYNTHETIC_DESK_CATALOG: ReadonlyArray<DeskCatalogEntry> = Object.freeze(
-  RAW_SYNTHETIC_DESKS.map((entry) => Object.freeze(entry)),
-);
 
 /** Paired row-object and columnar TypedArray datasets generated from the exact same deterministic seed. */
 export interface GeneratedPnlBundle {
@@ -75,8 +68,22 @@ export const generatePnlDatasets = (rowCount: number = DEFAULT_TICK_COUNT, seed:
   const pnlUsd = new Float64Array(safeCount);
   const forecastProb = new Float32Array(safeCount);
   const realized = new Uint8Array(safeCount);
+
   const rows: PnlTickRow[] = new Array(safeCount);
-  const deskBias = [44, 28, 62, -18, 31, -12, 48, 22, 19, 36, 52, -14];
+  const deskBias = [
+    44,
+    28,
+    62,
+    -18,
+    31,
+    -12,
+    48,
+    22,
+    19,
+    36,
+    52,
+    -14,
+  ];
 
   for (let i = 0; i < safeCount; i += 1) {
     const dCode = Math.floor(rand() * SYNTHETIC_DESK_CATALOG.length);

@@ -12,7 +12,12 @@ import {
 describe('examples/shared demoGlossary', () => {
   it('builds dictionaries, registers elements safely in Node, and renders escaped glossary HTML', () => {
     const dict = buildGlossaryDictionary([
-      { term: 'SHA-256', formalExpansion: 'Digest', plainLanguage: 'Fingerprint <tag>', aliases: ['hash'] },
+      {
+        term: 'SHA-256',
+        formalExpansion: 'Digest',
+        plainLanguage: 'Fingerprint <tag>',
+        aliases: ['hash'],
+      },
     ]);
     assert.equal(dict['sha-256']?.term, 'SHA-256');
     assert.ok(CLINICAL_GLOSSARY['abac']);

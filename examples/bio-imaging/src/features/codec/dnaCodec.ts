@@ -1,5 +1,10 @@
 import { DEFAULT_DNA_BASE } from '#bio/shared/dnaEnums';
-import type { CodonTranslation, DnaBase, MutationKind, PointMutationReport } from '#bio/shared/types';
+import type {
+  CodonTranslation,
+  DnaBase,
+  MutationKind,
+  PointMutationReport,
+} from '#bio/shared/types';
 import { CODON_TABLE, normalizeDnaBase } from './codonTable.ts';
 
 const CRC32_TABLE = (() => {
@@ -100,7 +105,15 @@ export const applyPointMutation = (
   const origChain = translateMrna(transcribeToMrna(referenceDna));
   const mutChain = translateMrna(transcribeToMrna(mutatedDna));
   const codonIndex = Math.floor(safeIdx / 3);
-  const originalCodon = origChain[codonIndex] ?? { index: codonIndex, dnaCodon: 'AAA', rnaCodon: 'AAA', aminoCode: 'Lys', aminoName: 'Lysine', isStop: false };
+
+  const originalCodon = origChain[codonIndex] ?? {
+    index: codonIndex,
+    dnaCodon: 'AAA',
+    rnaCodon: 'AAA',
+    aminoCode: 'Lys',
+    aminoName: 'Lysine',
+    isStop: false,
+  };
   const mutatedCodon = mutChain[codonIndex] ?? originalCodon;
 
   let kind: MutationKind = 'none';

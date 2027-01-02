@@ -10,7 +10,12 @@ describe('examples/shared guidedTour', () => {
   it('tracks step completion transitions and renders expanded vs dismissed tour bars', () => {
     const state = createGuidedTourState();
     const steps = [
-      { id: 's1', prompt: 'Step one', why: 'Why one', targetSelector: '#sec-1' },
+      {
+        id: 's1',
+        prompt: 'Step one',
+        why: 'Why one',
+        targetSelector: '#sec-1',
+      },
       { id: 's2', prompt: 'Step two', why: 'Why two' },
     ];
 

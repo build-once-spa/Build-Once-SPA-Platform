@@ -8,7 +8,12 @@ describe('examples/shared layoutDogfood drawerHelpers', () => {
     assert.equal(isEditableElement(null), false);
 
     const nodes = new Map<string, { textContent: string; value?: string; classList: { toggle(): void }; setAttribute(): void }>();
-    const fakeNode = { textContent: '', value: '', classList: { toggle: () => undefined }, setAttribute: () => undefined };
+    const fakeNode = {
+      textContent: '',
+      value: '',
+      classList: { toggle: () => undefined },
+      setAttribute: () => undefined,
+    };
     nodes.set('[data-dogfood-readout="mode"]', { ...fakeNode });
     nodes.set('[data-dogfood-readout="width"]', { ...fakeNode });
 

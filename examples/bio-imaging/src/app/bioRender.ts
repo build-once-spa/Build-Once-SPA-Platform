@@ -51,10 +51,30 @@ export interface BioWorkbenchViewModel {
 }
 
 const BIO_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
-  { id: 'run-race', prompt: 'Click "Run Speed & Memory Race"', why: 'Proves 2-bit DNA bit-packing shrinks 100 KB → 25 KB (exact 4.00× lossless) live in your browser.', targetSelector: '#btn-hero-race' },
-  { id: 'switch-lut', prompt: 'Switch Medical Colormap to Sobel Edge', why: 'Watch the 16-bit Shepp-Logan phantom highlight anatomical boundaries via live 3×3 convolution.', targetSelector: '#medical-slice' },
-  { id: 'mutate-dna', prompt: 'Click "Nonsense (C9→A: Tyr→STOP)"', why: 'See how flipping 1 single DNA letter turns an amino acid into a premature STOP signal on the 3D helix.', targetSelector: '#dna-helix-lab' },
-  { id: 'switch-role', prompt: 'Inspect a Stakeholder Lens below', why: 'Compare Product Designer, Staff Engineer, EM/PM, CTO, Founder/CEO, and CS Researcher impact.', targetSelector: '#role-perspectives' },
+  {
+    id: 'run-race',
+    prompt: 'Click "Run Speed & Memory Race"',
+    why: 'Proves 2-bit DNA bit-packing shrinks 100 KB → 25 KB (exact 4.00× lossless) live in your browser.',
+    targetSelector: '#btn-hero-race',
+  },
+  {
+    id: 'switch-lut',
+    prompt: 'Switch Medical Colormap to Sobel Edge',
+    why: 'Watch the 16-bit Shepp-Logan phantom highlight anatomical boundaries via live 3×3 convolution.',
+    targetSelector: '#medical-slice',
+  },
+  {
+    id: 'mutate-dna',
+    prompt: 'Click "Nonsense (C9→A: Tyr→STOP)"',
+    why: 'See how flipping 1 single DNA letter turns an amino acid into a premature STOP signal on the 3D helix.',
+    targetSelector: '#dna-helix-lab',
+  },
+  {
+    id: 'switch-role',
+    prompt: 'Inspect a Stakeholder Lens below',
+    why: 'Compare Product Designer, Staff Engineer, EM/PM, CTO, Founder/CEO, and CS Researcher impact.',
+    targetSelector: '#role-perspectives',
+  },
 ]);
 
 const renderTopbar = (dogfoodOpen: boolean): string => {
@@ -118,21 +138,21 @@ export const renderBioWorkbenchHtml = (vm: BioWorkbenchViewModel): string => {
         <button type="button" class="btn primary race-btn" id="btn-hero-race">${BIO_ICONS['zap']}<span data-action-label>${rerunBenchmark ? 'Re-Run 100K-Base Speed Race' : 'Run 100K-Base Speed Race'}</span></button>
       </header>
       ${renderRolePerspectiveSection(
-        BIO_PERSPECTIVES,
-        vm.activeRole,
-        '6-Role Stakeholder Deep Dive',
-        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect zero-bloat WebGL shaders, 2-bit genetic codecs, and polyglot RFC governance.',
-        Boolean(vm.rolePerspectiveOpen),
-      )}
+    BIO_PERSPECTIVES,
+    vm.activeRole,
+    '6-Role Stakeholder Deep Dive',
+    'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect zero-bloat WebGL shaders, 2-bit genetic codecs, and polyglot RFC governance.',
+    Boolean(vm.rolePerspectiveOpen),
+  )}
       ${renderGuidedTourBar('Explore Medical Shaders, 3D DNA & 4.00× Compression in 4 Steps', BIO_TOUR_STEPS, tour)}
       ${renderSliceViewerSection(vm.sliceSettings, vm.sliceBackend)}
       ${renderHelixAndMutationSection(vm.mutation, vm.activePresetId, vm.helixBackend)}
       ${renderBenchmarkAndProofSection(vm.benchmark, vm.networkProof, vm.browserPathname, vm.versionSha, vm.benchmarkRunStamp)}
       ${renderDemoGlossaryPanel(
-        BIO_GLOSSARY,
-        'Terminology & Plain-English Reference',
-        'Formal expansions & clear meanings for WebGL GLSL shaders, medical phantoms & 2-bit genomics',
-      )}
+    BIO_GLOSSARY,
+    'Terminology & Plain-English Reference',
+    'Formal expansions & clear meanings for WebGL GLSL shaders, medical phantoms & 2-bit genomics',
+  )}
     </main>
     ${renderLayoutDogfoodDrawer(vm.layout, vm.dogfood)}
     ${renderDemoDevToolsDock()}

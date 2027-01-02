@@ -55,5 +55,12 @@ export const runPnlNetworkProbe = async (realBasePath: string): Promise<PnlNetwo
     liveHttpStatus = 'offline-bundle';
   }
 
-  return { brokenUrl, brokenHttpStatus, liveUrl, liveHttpStatus, liveBytes, liveSha256 };
+  return {
+    brokenUrl,
+    brokenHttpStatus,
+    liveUrl,
+    liveHttpStatus,
+    liveBytes,
+    liveSha256,
+  };
 };

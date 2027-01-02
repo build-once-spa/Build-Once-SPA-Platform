@@ -27,11 +27,11 @@ export const renderRolePerspectiveSection = (
         <p class="problem-note">${escapeHtml(sectionSubtitle)}</p>
         <div class="role-tabs" role="tablist" aria-label="Role Perspective Switcher">
           ${tabs
-            .map((tab) => {
-              const on = tab.id === active.id;
-              return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-role-tab="${escapeHtml(tab.id)}">${escapeHtml(tab.label)}</button>`;
-            })
-            .join('')}
+      .map((tab) => {
+        const on = tab.id === active.id;
+        return `<button type="button" role="tab" tabindex="${on ? '0' : '-1'}" aria-selected="${on}" class="${on ? 'active' : ''}" data-role-tab="${escapeHtml(tab.id)}">${escapeHtml(tab.label)}</button>`;
+      })
+      .join('')}
         </div>
         <div class="role-card" role="tabpanel" aria-label="${escapeHtml(active.label)} Perspective">
           <div class="role-head">
@@ -43,15 +43,15 @@ export const renderRolePerspectiveSection = (
           </ul>
           <div class="role-metrics-grid">
             ${active.metrics
-              .map(
-                (m) => `
+      .map(
+        (m) => `
               <div class="role-metric">
                 <span class="role-metric-label">${escapeHtml(m.label)}</span>
                 <span class="role-metric-val">${escapeHtml(m.value)}</span>
                 <span class="role-metric-delta">${escapeHtml(m.delta)}</span>
               </div>`,
-              )
-              .join('')}
+      )
+      .join('')}
           </div>
         </div>
       </div>

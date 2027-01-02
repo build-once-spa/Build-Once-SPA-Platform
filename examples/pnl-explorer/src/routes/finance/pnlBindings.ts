@@ -1,4 +1,10 @@
-import type { AssetClassId, ChartViewMode, PnlFilterState, PnlSortKey, RegionId } from '#pnl/shared/types';
+import type {
+  AssetClassId,
+  ChartViewMode,
+  PnlFilterState,
+  PnlSortKey,
+  RegionId,
+} from '#pnl/shared/types';
 
 /** Callbacks coordinating filter, sort, chart-mode, and benchmark interactions with pnlApp. */
 export interface PnlControlCallbacks {

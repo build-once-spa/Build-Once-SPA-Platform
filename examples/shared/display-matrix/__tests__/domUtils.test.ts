@@ -32,8 +32,18 @@ describe('examples/shared displayMatrix domUtils', () => {
     assert.equal(attrs.get('data-layout-mode'), 'tablet-split');
     assert.equal(styles.get('--layout-grid-cols'), '2');
 
-    assert.equal(resolveInitialStrictFlag({}, { mode: 'mobile-compact', scale01: null, strictFlag: null, requestedAuto: false }), false);
-    assert.equal(resolveInitialStrictFlag({}, { mode: null, scale01: null, strictFlag: null, requestedAuto: true }), true);
+    assert.equal(resolveInitialStrictFlag({}, {
+      mode: 'mobile-compact',
+      scale01: null,
+      strictFlag: null,
+      requestedAuto: false,
+    }), false);
+    assert.equal(resolveInitialStrictFlag({}, {
+      mode: null,
+      scale01: null,
+      strictFlag: null,
+      requestedAuto: true,
+    }), true);
     assert.equal(escapeHtml(`<x "y" & 'z'>`), '&lt;x &quot;y&quot; &amp; &#39;z&#39;&gt;');
   });
 });

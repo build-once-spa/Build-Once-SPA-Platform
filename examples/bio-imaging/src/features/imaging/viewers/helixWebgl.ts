@@ -40,8 +40,22 @@ export const drawHelixWebgl = (
   const verts = new Float32Array(segs.length * 12);
   for (const [i, s] of segs.entries()) {
     const o = i * 12;
-    verts.set([s.x1, s.y1, s.z1, s.color[0], s.color[1], s.color[2]], o);
-    verts.set([s.x2, s.y2, s.z2, s.color[0], s.color[1], s.color[2]], o + 6);
+    verts.set([
+      s.x1,
+      s.y1,
+      s.z1,
+      s.color[0],
+      s.color[1],
+      s.color[2],
+    ], o);
+    verts.set([
+      s.x2,
+      s.y2,
+      s.z2,
+      s.color[0],
+      s.color[1],
+      s.color[2],
+    ], o + 6);
   }
 
   gl.viewport(0, 0, canvas.width, canvas.height);

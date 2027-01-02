@@ -17,7 +17,15 @@ export interface DemoDevToolsDockOptions {
   readonly onThemeChange?: (presetId: string) => void;
 }
 
-const VALID_MODES = new Set(['mobile-compact', 'mobile-landscape', 'tablet-split', 'desktop-standard', 'desktop-wide', 'tv-compact', 'tv-10ft']);
+const VALID_MODES = new Set([
+  'mobile-compact',
+  'mobile-landscape',
+  'tablet-split',
+  'desktop-standard',
+  'desktop-wide',
+  'tv-compact',
+  'tv-10ft',
+]);
 const isMode = (raw: unknown): raw is DisplayLayoutMode => typeof raw === 'string' && VALID_MODES.has(raw);
 const readDetail = <T>(ev: Event, key: string): T | undefined =>
   ev instanceof CustomEvent && typeof ev.detail === 'object' && ev.detail !== null ? Reflect.get(ev.detail, key) : undefined;
@@ -86,13 +94,18 @@ export const bindDemoDevToolsDock = (root: HTMLElement, opts: DemoDevToolsDockOp
     const themeId = readDetail<string>(ev, 'themeId');
     if (!themeId) return;
     void applyDemoThemePreset(themeId, true).then((preset) => {
-      syncDevTools(); pushToast(`Theme: ${preset.label ?? themeId}`); opts.onThemeChange?.(themeId);
+      syncDevTools();
+      pushToast(`Theme: ${preset.label ?? themeId}`);
+      opts.onThemeChange?.(themeId);
     });
   };
 
   const onLayoutStrict = (ev: Event): void => {
     const enabled = readDetail<boolean>(ev, 'strictBinding');
-    if (typeof enabled === 'boolean') { matrix.setStrictBinding(enabled); syncDevTools(); }
+    if (typeof enabled === 'boolean') {
+      matrix.setStrictBinding(enabled);
+      syncDevTools();
+    }
   };
 
   const onLayoutMode = (ev: Event): void => {
@@ -104,16 +117,22 @@ export const bindDemoDevToolsDock = (root: HTMLElement, opts: DemoDevToolsDockOp
 
   const onLayoutScale = (ev: Event): void => {
     const scale01 = readDetail<number>(ev, 'scale01');
-    if (typeof scale01 === 'number') { matrix.setOverrideScale(scale01); syncDevTools(); }
+    if (typeof scale01 === 'number') {
+      matrix.setOverrideScale(scale01);
+      syncDevTools();
+    }
   };
 
   const onKeyDown = (ev: KeyboardEvent): void => {
     const tag = ev.target instanceof Element ? ev.target.tagName : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (ev.shiftKey && (ev.key === 'D' || ev.key === 'd') && inspectorEl) {
-      ev.preventDefault(); if (devToolsEl?.open) devToolsEl.open = false; inspectorEl.open = !inspectorEl.open;
+      ev.preventDefault();
+      if (devToolsEl?.open) devToolsEl.open = false;
+      inspectorEl.open = !inspectorEl.open;
     } else if (ev.key === 'Escape') {
-      if (inspectorEl?.open) inspectorEl.open = false; if (devToolsEl?.open) devToolsEl.open = false;
+      if (inspectorEl?.open) inspectorEl.open = false;
+      if (devToolsEl?.open) devToolsEl.open = false;
     }
   };
 
