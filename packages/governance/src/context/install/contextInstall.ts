@@ -1,5 +1,5 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative, sep } from 'node:path';
 import type {
   ContextInstallApplyResult,
   ContextInstallDrift,
@@ -8,10 +8,16 @@ import type {
   ContextInstallReport,
 } from './types.ts';
 
+const isPythonCacheEntry = (name: string): boolean => name === '__pycache__' || name.endsWith('.pyc');
+
+const isPythonCachePath = (filePath: string): boolean =>
+  filePath.split(sep).includes('__pycache__') || basename(filePath).endsWith('.pyc');
+
 const listFiles = (dir: string, base = dir): readonly string[] => {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .flatMap((entry) => {
+      if (isPythonCacheEntry(entry)) return [];
       const full = join(dir, entry);
       return statSync(full).isDirectory() ? listFiles(full, base) : [relative(base, full)];
     })
@@ -117,7 +123,7 @@ export const applyContextInstallPlan = (
       record(`sync ${from} -> ${to}`);
       if (!dryRun) {
         mkdirSync(dirname(to), { recursive: true });
-        cpSync(from, to, { force: true });
+        cpSync(from, to, { force: true, filter: (src) => !isPythonCachePath(src) });
       }
     }
   }

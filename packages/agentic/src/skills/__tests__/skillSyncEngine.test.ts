@@ -20,6 +20,9 @@ describe('skills/skillSyncEngine (#481)', () => {
       assert.equal(res.ok && fs.existsSync(path.join(storeDir, 'package.json')), true);
       assert.deepEqual(calls[0]?.args.slice(0, 5), ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--no-save']);
       makeSkill(fromDir, 'alpha'); makeSkill(fromDir, 'oc-only', 'compatibility:\n  harnesses: [opencode]\n');
+      fs.mkdirSync(path.join(fromDir, 'alpha', '__pycache__'), { recursive: true });
+      fs.writeFileSync(path.join(fromDir, 'alpha', '__pycache__', 'helper.cpython-312.pyc'), 'pyc');
+      fs.writeFileSync(path.join(fromDir, 'alpha', 'stray.pyc'), 'pyc');
       fs.mkdirSync(path.join(proj, '.agents/skills/stale'), { recursive: true });
       fs.writeFileSync(path.join(proj, '.agents/skills/stale/SKILL.md'), '# stale\n');
       const pRes = exposeSkills({ rootDir: proj, projectDir: proj, homeDir: home, fromDirs: [fromDir], harnesses: ['opencode', 'agents'], scope: 'project', mode: 'symlink', prune: true });
@@ -28,7 +31,7 @@ describe('skills/skillSyncEngine (#481)', () => {
       assert.deepEqual(pRes.targets.find((t) => t.harness === 'agents')?.skipped.map((s) => s.name), ['oc-only']);
       assert.deepEqual(pRes.targets.find((t) => t.harness === 'agents')?.pruned, ['stale']);
       const uRes = syncSkills({ rootDir: proj, projectDir: proj, homeDir: home, fromDirs: [fromDir], harnesses: ['opencode', 'agents'], scope: 'user', mode: 'copy' });
-      assert.equal(uRes.ok && fs.existsSync(path.join(home, '.config/opencode/skills/alpha/SKILL.md')) && fs.existsSync(path.join(home, '.agents/skills/alpha/SKILL.md')) && !fs.existsSync(path.join(home, '.config/opencode/opencode.json')) && exposeSkills({ rootDir: proj, projectDir: proj, homeDir: home, fromDirs: [fromDir], harnesses: ['opencode'], scope: 'user', mode: 'copy', check: true }).ok && !runSkillsDoctor({ rootDir: proj, homeDir: home, storeDir: path.join(tmp, 'empty'), strict: true }).ok, true);
+      assert.equal(uRes.ok && fs.existsSync(path.join(home, '.config/opencode/skills/alpha/SKILL.md')) && !fs.existsSync(path.join(home, '.config/opencode/skills/alpha/__pycache__')) && !fs.existsSync(path.join(home, '.config/opencode/skills/alpha/stray.pyc')) && fs.existsSync(path.join(home, '.agents/skills/alpha/SKILL.md')) && !fs.existsSync(path.join(home, '.config/opencode/opencode.json')) && exposeSkills({ rootDir: proj, projectDir: proj, homeDir: home, fromDirs: [fromDir], harnesses: ['opencode'], scope: 'user', mode: 'copy', check: true }).ok && !runSkillsDoctor({ rootDir: proj, homeDir: home, storeDir: path.join(tmp, 'empty'), strict: true }).ok, true);
       assert.throws(() => exposeSkills({ rootDir: proj, fromDirs: [fromDir], targetDir: path.join(home, '.gemini/antigravity-cli/settings.json') }), ProtectedHarnessSettingsError);
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   });

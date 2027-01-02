@@ -15,9 +15,11 @@ describe('contextInstall', () => {
       const dstDir = path.join(dir, 'dst/mods');
       const pointerFile = path.join(dir, 'dst/POINTER.md');
 
-      fs.mkdirSync(srcDir, { recursive: true });
+      fs.mkdirSync(path.join(srcDir, '__pycache__'), { recursive: true });
       fs.writeFileSync(srcFile, 'hello');
       fs.writeFileSync(path.join(srcDir, 'a.md'), 'mod-a');
+      fs.writeFileSync(path.join(srcDir, '__pycache__', 'audit_guide.cpython-312.pyc'), 'pyc');
+      fs.writeFileSync(path.join(srcDir, 'stray.pyc'), 'pyc');
 
       const plan = {
         files: [{ from: srcFile, to: dstFile }],
@@ -36,6 +38,8 @@ describe('contextInstall', () => {
       const applied = applyContextInstallPlan(plan);
       assert.equal(applied.written, 3);
       assert.equal(computeContextInstallDrift(plan).ok, true);
+      assert.equal(fs.existsSync(path.join(dstDir, '__pycache__')), false);
+      assert.equal(fs.existsSync(path.join(dstDir, 'stray.pyc')), false);
 
       const noop = applyContextInstallPlan(plan);
       assert.equal(noop.written, 0);

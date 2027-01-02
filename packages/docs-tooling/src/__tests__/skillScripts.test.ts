@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -19,13 +20,14 @@ describe('@build-once-spa/docs-tooling skill Python scripts', () => {
       assert.equal(fs.existsSync(full), true, `Missing skill script ${rel}`);
       const source = fs.readFileSync(full, 'utf8');
       assert.doesNotMatch(source, /\/Users\/|\/home\/|Brads Playground|bradley|awodu|shared-browser|best-media|build-once-spa-platform/i);
+      const pycacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-tooling-pycompile-'));
       try {
         execFileSync('python3', ['-B', '-m', 'py_compile', full], {
           encoding: 'utf8',
-          env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
+          env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONPYCACHEPREFIX: pycacheDir },
         });
       } finally {
-        fs.rmSync(path.join(path.dirname(full), '__pycache__'), { recursive: true, force: true });
+        fs.rmSync(pycacheDir, { recursive: true, force: true });
       }
     }
   });

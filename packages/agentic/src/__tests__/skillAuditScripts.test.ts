@@ -40,13 +40,14 @@ test('bundled Python audit scripts exist, compile cleanly, and contain no privat
       /\/Users\/|\/home\/|Brads Playground|bradley|awodu|shared-browser|best-media|build-once-spa-platform/i,
     );
 
+    const pycacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-pycompile-'));
     try {
       execFileSync('python3', ['-B', '-m', 'py_compile', full], {
         encoding: 'utf8',
-        env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
+        env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONPYCACHEPREFIX: pycacheDir },
       });
     } finally {
-      fs.rmSync(path.join(path.dirname(full), '__pycache__'), { recursive: true, force: true });
+      fs.rmSync(pycacheDir, { recursive: true, force: true });
     }
   }
 });
