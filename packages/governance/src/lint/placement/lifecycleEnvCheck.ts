@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -80,7 +81,7 @@ export const checkLifecycleBoundaries = (ts: typeof TsModule, rootDir: string, t
     const absPath = path.resolve(resolvedRoot, filePath);
     const relPath = path.relative(resolvedRoot, absPath).replace(/\\/g, '/');
     const base = path.basename(relPath);
-    if (relPath.endsWith('.d.ts') || base.endsWith('.config.ts') || isTestFileName(base) || /(?:^|\/)(?:__tests__|__fixtures__|tests)\//.test(relPath)) continue;
+    if (relPath.endsWith(DTS_EXTENSION) || base.endsWith('.config.ts') || isTestFileName(base) || /(?:^|\/)(?:__tests__|__fixtures__|tests)\//.test(relPath)) continue;
 
     const pkg = findOwningPlacementPackage(absPath, pkgList);
     if (isExemptPlacementPath(pkg ? path.relative(pkg.dir, absPath).replace(/\\/g, '/') : relPath, policy.exemptSubdirs)) continue;

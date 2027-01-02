@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -65,7 +66,7 @@ export const checkDisconnectedIslands = (ts: typeof TsModule, rootDir: string, t
 
   for (const filePath of tsFiles) {
     const absPath = path.resolve(resolvedRoot, filePath);
-    if (absPath.endsWith('.d.ts') || isTestFileName(path.basename(absPath)) || /(?:^|\/)(?:__tests__|__fixtures__)(?:\/|$)/.test(absPath)) continue;
+    if (absPath.endsWith(DTS_EXTENSION) || isTestFileName(path.basename(absPath)) || /(?:^|\/)(?:__tests__|__fixtures__)(?:\/|$)/.test(absPath)) continue;
     const owner = findOwningPlacementPackage(absPath, pkgList);
     if (owner && !multiSet.has(owner.name) && !multiSet.has(owner.relDir)) filesByPkg.set(owner.dir, [...(filesByPkg.get(owner.dir) ?? []), absPath]);
   }

@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -5,7 +6,7 @@ const UNSAFE_WIN_CMD_CHARS = /[\r\n"&|<>^%]/;
 
 /** Reads `scripts` from `cwd/package.json` if present, returning a parse error if invalid JSON. */
 export const readPackageScripts = (cwd: string): { readonly scripts: Record<string, string>; readonly error?: string } => {
-  const pkgPath = path.join(cwd, 'package.json');
+  const pkgPath = path.join(cwd, PACKAGE_MANIFEST_FILENAME);
   if (!fs.existsSync(pkgPath)) return { scripts: {} };
 
   try {

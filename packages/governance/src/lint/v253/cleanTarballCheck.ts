@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isAllowedLintFile } from '#lint/lintPathUtils.ts';
@@ -19,11 +20,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
 
 const collectPublishablePackageDirs = (rootDir: string): string[] => {
   const dirs: string[] = [];
-  if (fs.existsSync(path.join(rootDir, 'package.json'))) dirs.push(rootDir);
+  if (fs.existsSync(path.join(rootDir, PACKAGE_MANIFEST_FILENAME))) dirs.push(rootDir);
   const pkgsDir = path.join(rootDir, 'packages');
   if (fs.existsSync(pkgsDir) && fs.statSync(pkgsDir).isDirectory()) {
     for (const ent of fs.readdirSync(pkgsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      if (ent.isDirectory() && fs.existsSync(path.join(pkgsDir, ent.name, 'package.json'))) {
+      if (ent.isDirectory() && fs.existsSync(path.join(pkgsDir, ent.name, PACKAGE_MANIFEST_FILENAME))) {
         dirs.push(path.join(pkgsDir, ent.name));
       }
     }
@@ -40,7 +41,7 @@ export const checkCleanNpmTarballConfig = (
   const hits: string[] = [];
 
   for (const dir of collectPublishablePackageDirs(resolvedRoot)) {
-    const pkgPath = path.join(dir, 'package.json');
+    const pkgPath = path.join(dir, PACKAGE_MANIFEST_FILENAME);
     const relPkg = path.relative(resolvedRoot, pkgPath).replace(/\\/g, '/');
     if (isAllowedLintFile(relPkg, allowedFiles)) continue;
 

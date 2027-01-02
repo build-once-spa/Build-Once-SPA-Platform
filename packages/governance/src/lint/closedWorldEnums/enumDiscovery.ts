@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -8,7 +9,7 @@ export const resolvePackageRoot = (filePath: string, rootDir: string): string =>
   let cur = path.dirname(filePath);
   const resolvedRoot = path.resolve(rootDir);
   while (cur.startsWith(resolvedRoot)) {
-    if (fs.existsSync(path.join(cur, 'package.json'))) return cur;
+    if (fs.existsSync(path.join(cur, PACKAGE_MANIFEST_FILENAME))) return cur;
     if (cur === resolvedRoot) break;
     const parent = path.dirname(cur);
     if (parent === cur) break;

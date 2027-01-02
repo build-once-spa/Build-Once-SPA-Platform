@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import { satisfiesSimpleRange } from './semverRange.ts';
@@ -100,7 +101,7 @@ export const checkOfflineLockfileParity = (rootDir: string): LockfileParityRepor
   let checkedDependencies = 0;
 
   for (const relDir of manifestDirs) {
-    const pkgRelPath = relDir === '.' ? 'package.json' : `${relDir}/package.json`;
+    const pkgRelPath = relDir === '.' ? PACKAGE_MANIFEST_FILENAME : `${relDir}/package.json`;
     const manifest = readJsonRecord(path.join(rootDir, pkgRelPath));
     if (!manifest) continue;
 

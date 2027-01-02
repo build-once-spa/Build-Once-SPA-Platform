@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { HTTP_DEFAULTS } from '../tracker/httpDefaults.ts';
 import { PROVIDER_DEFAULTS } from '../tracker/providerDefaults.ts';
 import type { TrackerFetchLike } from '../tracker/types/tracker.ts';
@@ -110,7 +111,7 @@ export const createGitLabChangesetAdapter = (
         throw new Error(`GitLabChangesetAdapter cannot handle provider "${ref.provider}".`);
       }
 
-      const headers: Record<string, string> = { Accept: 'application/json' };
+      const headers: Record<string, string> = { Accept: CONTENT_TYPE.JSON };
       if (options.token) {
         headers[tokenHeader === 'PRIVATE-TOKEN' ? 'PRIVATE-TOKEN' : 'Authorization'] =
           tokenHeader === 'PRIVATE-TOKEN' ? options.token : `Bearer ${options.token}`;
@@ -122,7 +123,11 @@ export const createGitLabChangesetAdapter = (
       const timer = setTimeout(() => controller.abort(), timeoutMs);
 
       try {
-        const res = await fetchImpl(url, { method: 'GET', headers, signal: controller.signal });
+        const res = await fetchImpl(url, {
+          method: HTTP_METHOD.GET,
+          headers,
+          signal: controller.signal,
+        });
         const text = await res.text();
         if (!res.ok) throw new Error(`GitLab API HTTP ${res.status} for ${url}: ${text.slice(0, 200)}`);
 

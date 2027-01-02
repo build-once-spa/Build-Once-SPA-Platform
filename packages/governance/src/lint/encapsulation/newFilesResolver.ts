@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import path from 'node:path';
 import type { EncapsulationCheckScope } from '#config/types/encapsulationPolicy.ts';
 import { ENCAPSULATION_SCOPES } from './constants.ts';
@@ -7,7 +8,7 @@ const runGitLines = (rootDir: string, args: readonly string[]): readonly string[
   try {
     const out = execFileSync('git', ['-C', rootDir, ...args], {
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.PIPE],
     });
     return out.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   } catch {

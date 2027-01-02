@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ResolvedLintDependencyDepthConfig } from '#config/types/dependencyDepthPolicy.ts';
@@ -24,7 +25,7 @@ export const readWorkspacePackageNodes = (
 
   for (const entry of fs.readdirSync(pkgsRoot, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (!entry.isDirectory()) continue;
-    const pkgPath = path.join(pkgsRoot, entry.name, 'package.json');
+    const pkgPath = path.join(pkgsRoot, entry.name, PACKAGE_MANIFEST_FILENAME);
     if (!fs.existsSync(pkgPath)) continue;
 
     let parsed: unknown;

@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import { DEFAULT_SCAFFOLD_CLI, DEFAULT_SCAFFOLD_REFS } from './defaults.ts';
 import { SCAFFOLD_DEFAULTS } from './core/scaffoldDefaults.ts';
 import type { RepoNpmPublishScaffoldConfig, RepoRfcComplianceScaffoldConfig } from './types/delivery.ts';
@@ -46,7 +47,7 @@ export const renderRfcComplianceWorkflow = (cfg: RepoRfcComplianceScaffoldConfig
 
 /** Renders `.github/workflows/publish-packages.yml` delegating to `reusable-npm-publish.yml`. */
 export const renderNpmPublishWorkflow = (cfg: RepoNpmPublishScaffoldConfig): string => {
-  const triggerPaths = cfg.triggerPaths ?? ['package.json', 'packages/*/package.json'];
+  const triggerPaths = cfg.triggerPaths ?? [PACKAGE_MANIFEST_FILENAME, 'packages/*/package.json'];
   const withEntries: string[] = [
     `      scope: ${q(cfg.scope)}`,
     `      packages-dir: ${cfg.packagesDir ?? SCAFFOLD_DEFAULTS.packagesDir}`,

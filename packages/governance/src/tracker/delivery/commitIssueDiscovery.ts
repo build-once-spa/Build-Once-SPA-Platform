@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { HTTP_DEFAULTS, USER_AGENT } from '../httpDefaults.ts';
 import { PROVIDER_DEFAULTS } from '../providerDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
@@ -32,13 +33,13 @@ const fetchGithubJson = async (
   timeoutMs: number,
 ): Promise<{ readonly status: number; readonly json: unknown }> => {
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
     'User-Agent': USER_AGENT,
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const res = await fetchImpl(url, {
-    method: 'GET',
+    method: HTTP_METHOD.GET,
     headers,
     signal: AbortSignal.timeout(timeoutMs),
   });

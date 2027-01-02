@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -56,7 +57,7 @@ export const runArchitectureGate = (
   }
 
   for (const rel of graphs.nodes) {
-    if (isTestFileName(path.basename(rel)) || rel.endsWith('.d.ts')) continue;
+    if (isTestFileName(path.basename(rel)) || rel.endsWith(DTS_EXTENSION)) continue;
     const abs = path.join(rootDir, rel);
     const loc = countLines(abs);
     const inDeg = fanIn.get(rel) ?? 0;

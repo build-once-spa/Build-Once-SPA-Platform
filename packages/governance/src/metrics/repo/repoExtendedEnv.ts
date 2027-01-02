@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type {
@@ -27,7 +28,7 @@ const readJsonObject = (filePath: string): Record<string, unknown> | null => {
 };
 
 const readPackageScripts = (absRoot: string): Readonly<Record<string, string>> => {
-  const pkg = readJsonObject(path.join(absRoot, 'package.json'));
+  const pkg = readJsonObject(path.join(absRoot, PACKAGE_MANIFEST_FILENAME));
   const rawScripts = pkg?.['scripts'];
   if (typeof rawScripts !== 'object' || rawScripts === null || Array.isArray(rawScripts)) return {};
   const out: Record<string, string> = {};

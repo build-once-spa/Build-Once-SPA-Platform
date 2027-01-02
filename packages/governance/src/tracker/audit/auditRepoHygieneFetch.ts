@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { USER_AGENT } from '../httpDefaults.ts';
 import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 
@@ -85,7 +86,7 @@ const auditAboutMetadata = (
 
 const resolveHeaders = async (repo: string, options: AuditRepoHygieneOptions): Promise<Record<string, string>> => {
   const token = options.getToken ? await options.getToken(repo) : options.token;
-  const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': USER_AGENT };
+  const headers: Record<string, string> = { Accept: CONTENT_TYPE.GITHUB_JSON, 'User-Agent': USER_AGENT };
   if (token?.trim()) headers['Authorization'] = `Bearer ${token.trim()}`;
   return headers;
 };
@@ -98,7 +99,7 @@ export const auditSingleRepoHygiene = async (
   fetchFn: TrackerFetchLike,
 ): Promise<RepoHygieneRecord> => {
   const headers = await resolveHeaders(repo, options);
-  const repoRes = await fetchFn(`${apiBase}/repos/${repo}`, { method: 'GET', headers });
+  const repoRes = await fetchFn(`${apiBase}/repos/${repo}`, { method: HTTP_METHOD.GET, headers });
   if (!repoRes.ok) {
     return {
       repo,
@@ -119,7 +120,7 @@ export const auditSingleRepoHygiene = async (
   }
   findings.push(...auditAboutMetadata(repo, meta, options));
 
-  const rsRes = await fetchFn(`${apiBase}/repos/${repo}/rulesets`, { method: 'GET', headers });
+  const rsRes = await fetchFn(`${apiBase}/repos/${repo}/rulesets`, { method: HTTP_METHOD.GET, headers });
   let rulesetStatus: RepoHygieneRecord['rulesetStatus'] = 'missing';
 
   if (rsRes.status === 403 && meta.private) {

@@ -1,3 +1,4 @@
+import { DTS_EXTENSION, PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -37,7 +38,7 @@ const collectWorkspaceSourceConditions = (rootDir: string): string[] => {
   const conditions = new Set<string>();
   for (const entry of fs.readdirSync(packagesDir, { withFileTypes: true })) {
     if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
-    const pkgPath = path.join(packagesDir, entry.name, 'package.json');
+    const pkgPath = path.join(packagesDir, entry.name, PACKAGE_MANIFEST_FILENAME);
     if (!fs.existsSync(pkgPath)) continue;
     try {
       const parsed: unknown = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
@@ -88,7 +89,7 @@ const hasTsFiles = (dir: string): boolean => {
     if (SKIP_SCAN_DIRS.has(entry.name) || entry.name.startsWith('.')) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory() && hasTsFiles(full)) return true;
-    if (entry.isFile() && (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) && !entry.name.endsWith('.d.ts')) return true;
+    if (entry.isFile() && (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) && !entry.name.endsWith(DTS_EXTENSION)) return true;
   }
   return false;
 };

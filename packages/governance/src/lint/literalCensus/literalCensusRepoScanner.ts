@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -32,7 +33,7 @@ const shouldSkipDir = (name: string, relDir: string): boolean =>
   relDir.includes('/tests/helpers/');
 
 const shouldIncludeFile = (name: string): boolean => {
-  if (name.endsWith('.d.ts') || name.includes('.test.') || name.includes('.spec.')) return false;
+  if (name.endsWith(DTS_EXTENSION) || name.includes('.test.') || name.includes('.spec.')) return false;
   return SOURCE_EXTS.has(path.extname(name));
 };
 

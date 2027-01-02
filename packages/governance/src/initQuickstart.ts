@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -46,12 +47,12 @@ const loadTypeScript = (): typeof TsModule => {
 const hasWorkspacePackages = (dirPath: string): boolean => {
   if (!fs.existsSync(dirPath) || !fs.statSync(dirPath).isDirectory()) return false;
   return fs.readdirSync(dirPath, { withFileTypes: true }).some(
-    (entry) => entry.isDirectory() && fs.existsSync(path.join(dirPath, entry.name, 'package.json')),
+    (entry) => entry.isDirectory() && fs.existsSync(path.join(dirPath, entry.name, PACKAGE_MANIFEST_FILENAME)),
   );
 };
 
 const readPackageMeta = (rootDir: string): { readonly hasPackageJson: boolean; readonly packageName: string | null; readonly hasWorkspaces: boolean } => {
-  const pkgPath = path.join(rootDir, 'package.json');
+  const pkgPath = path.join(rootDir, PACKAGE_MANIFEST_FILENAME);
   if (!fs.existsSync(pkgPath)) return {
     hasPackageJson: false,
     packageName: null,

@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_LINT_CONFIG } from '../config/defaults/lintDefaults.ts';
@@ -43,7 +44,7 @@ export const collectComplianceFiles = (options: {
     const raw = execFileSync('git', ['diff', '--name-only', `${baseRef}...HEAD`], {
       cwd: options.rootDir,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.IGNORE],
     });
     const changed = raw
       .split('\n')

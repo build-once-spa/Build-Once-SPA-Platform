@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import fs from 'node:fs';
 import path from 'node:path';
 import { matchesGlobPatterns } from '../rfc/rfcRuleEvaluator.ts';
@@ -107,7 +108,7 @@ export const defaultAsyncCoverageRunner = (
     const child = spawn(process.execPath, [...nodeArgs], {
       cwd,
       ...(env ? { env } : {}),
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.PIPE],
     });
     const stdoutChunks: string[] = [];
     const stderrChunks: string[] = [];

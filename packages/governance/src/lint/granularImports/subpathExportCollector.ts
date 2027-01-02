@@ -1,3 +1,4 @@
+import { DTS_EXTENSION, PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -13,7 +14,7 @@ const resolveAnyEntryFile = (pkgDir: string, rawTarget: string): string | null =
   if (tsCandidate) return tsCandidate;
 
   const abs = path.isAbsolute(rawTarget) ? rawTarget : path.resolve(pkgDir, rawTarget);
-  const dtsGuesses = [abs, abs.replace(/\.(?:m?js)$/, '.d.ts'), `${abs}.d.ts`];
+  const dtsGuesses = [abs, abs.replace(/\.(?:m?js)$/, DTS_EXTENSION), `${abs}${DTS_EXTENSION}`];
   for (const guess of dtsGuesses) {
     if (fs.existsSync(guess) && fs.statSync(guess).isFile()) return path.resolve(guess);
   }
@@ -26,7 +27,7 @@ const resolveLocalReexport = (pkgDir: string, fromFile: string, specifier: strin
   }
   if (!specifier.startsWith('#')) return null;
 
-  const importsMap = toObjectMap(readJsonMap(path.join(pkgDir, 'package.json'))?.get('imports'));
+  const importsMap = toObjectMap(readJsonMap(path.join(pkgDir, PACKAGE_MANIFEST_FILENAME))?.get('imports'));
   if (!importsMap) return null;
 
   const direct = importsMap.get(specifier);

@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { HTTP_DEFAULTS, USER_AGENT } from '../tracker/httpDefaults.ts';
 import { PROVIDER_DEFAULTS } from '../tracker/providerDefaults.ts';
 import type { TrackerFetchLike } from '../tracker/types/tracker.ts';
@@ -28,7 +29,11 @@ const fetchJson = async (
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await fetchImpl(url, { method: 'GET', headers, signal: controller.signal });
+    const res = await fetchImpl(url, {
+      method: HTTP_METHOD.GET,
+      headers,
+      signal: controller.signal,
+    });
     const text = await res.text();
     if (!res.ok) throw new Error(`GitHub API HTTP ${res.status} for ${url}: ${text.slice(0, 200)}`);
 
@@ -56,7 +61,7 @@ export const createGitHubChangesetAdapter = (
 
       const token = options.getToken ? await options.getToken(ref.owner) : options.token;
       const headers: Record<string, string> = {
-        Accept: 'application/vnd.github+json',
+        Accept: CONTENT_TYPE.GITHUB_JSON,
         'User-Agent': USER_AGENT,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       };

@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 
 /** An open pull request as surfaced in the handoff ledger. */
 export interface HandoffPr {
@@ -23,7 +24,7 @@ const run = (file: string, args: readonly string[], cwd: string): string | undef
     return execFileSync(file, [...args], {
       cwd,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.IGNORE],
     }).trim();
   } catch {
     // Probe failures degrade to "unknown" rather than failing the ledger.

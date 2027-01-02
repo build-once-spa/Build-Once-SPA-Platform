@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { USER_AGENT } from '../httpDefaults.ts';
 import { createGitHubTrackerAdapter } from '../adapters/githubAdapter.ts';
 import { syncParentIssue } from '../audit/syncParentIssue.ts';
@@ -20,11 +21,11 @@ export const githubRequest = async (
   body?: unknown,
 ): Promise<{ status: number; json: unknown }> => {
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
     'User-Agent': USER_AGENT,
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (body !== undefined) headers['Content-Type'] = CONTENT_TYPE.JSON;
 
   const res = await fetchImpl(url, {
     method,
@@ -71,7 +72,7 @@ export const ensureDeliveryLabel = async (
   labelName: DeliveryTransitionPlan['labelToAdd'],
 ): Promise<void> => {
   const spec = DELIVERY_LABEL_SPECS[labelName];
-  const res = await githubRequest(fetchImpl, `${base}/labels`, 'POST', token, timeoutMs, spec);
+  const res = await githubRequest(fetchImpl, `${base}/labels`, HTTP_METHOD.POST, token, timeoutMs, spec);
   if (res.status !== 201 && res.status !== 422) {
     throw new Error(`Failed to ensure label "${labelName}" (HTTP ${res.status}).`);
   }

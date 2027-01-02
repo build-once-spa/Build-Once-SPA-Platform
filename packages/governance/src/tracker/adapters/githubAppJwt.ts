@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { CONTENT_TYPE } from '@build-once-spa/contracts/http';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 
 const toBase64Url = (input: Buffer | string): string => {
@@ -57,7 +58,7 @@ export const requestAppJson = async (
     const res = await fetchImpl(`${baseUrl}${endpointPath}`, {
       method,
       headers: {
-        accept: 'application/vnd.github+json',
+        accept: CONTENT_TYPE.GITHUB_JSON,
         authorization: `Bearer ${jwt}`,
         'x-github-api-version': '2022-11-28',
       },

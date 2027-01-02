@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { PackageJsonFieldCoverage, RepoManifestCompletenessMetrics } from './repoMetricsModel.ts';
@@ -8,7 +9,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const readManifestObject = (pkgDir: string): Record<string, unknown> | null => {
-  const pkgPath = path.join(pkgDir, 'package.json');
+  const pkgPath = path.join(pkgDir, PACKAGE_MANIFEST_FILENAME);
   if (!fs.existsSync(pkgPath)) return null;
   try {
     const parsed: unknown = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
@@ -30,7 +31,7 @@ export const discoverRepoPackageDirs = (rootDir: string, skipDirs: ReadonlySet<s
   const seen = new Set<string>();
   const addIfPkg = (dir: string): void => {
     const abs = path.resolve(dir);
-    if (!seen.has(abs) && fs.existsSync(path.join(abs, 'package.json'))) {
+    if (!seen.has(abs) && fs.existsSync(path.join(abs, PACKAGE_MANIFEST_FILENAME))) {
       seen.add(abs);
       dirs.push(abs);
     }

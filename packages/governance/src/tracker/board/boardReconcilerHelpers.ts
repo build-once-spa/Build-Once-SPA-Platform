@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { USER_AGENT } from '../httpDefaults.ts';
 import type { TrackerFetchLike } from '../types/tracker.ts';
 
@@ -37,7 +38,7 @@ export const listAllRepoIssues = async (
   timeoutMs: number,
 ): Promise<readonly RawRepoIssue[]> => {
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
     'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
@@ -46,7 +47,7 @@ export const listAllRepoIssues = async (
   for (let page = 1; page <= 5; page += 1) {
     const url = `${apiBase}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues?state=all&per_page=100&page=${page}`;
     const res = await fetchImpl(url, {
-      method: 'GET',
+      method: HTTP_METHOD.GET,
       headers,
       signal: AbortSignal.timeout(timeoutMs),
     });
@@ -71,10 +72,10 @@ export const boardRestCall = async (
   body?: unknown,
 ): Promise<number> => {
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
+    Accept: CONTENT_TYPE.GITHUB_JSON,
     'User-Agent': USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    ...(body !== undefined ? { 'Content-Type': CONTENT_TYPE.JSON } : {}),
   };
   const res = await fetchImpl(url, {
     method,

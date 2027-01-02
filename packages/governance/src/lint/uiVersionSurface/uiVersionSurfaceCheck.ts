@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import { UI_VERSION_SURFACE_MARKER, UI_VERSION_SURFACE_MODE } from './enums.ts';
@@ -55,7 +56,7 @@ const collectFiles = (dir: string, extRe: RegExp, skipDirs: ReadonlySet<string>,
 
 const repoReferencesVersionJson = (rootDir: string, skipDirs: ReadonlySet<string>): boolean => {
   const candidates = [
-    path.join(rootDir, 'package.json'),
+    path.join(rootDir, PACKAGE_MANIFEST_FILENAME),
     path.join(rootDir, 'index.html'),
     ...collectFiles(path.join(rootDir, 'src'), VERSION_REF_EXT_RE, skipDirs, true, rootDir),
     ...collectFiles(path.join(rootDir, 'apps'), VERSION_REF_EXT_RE, skipDirs, true, rootDir),

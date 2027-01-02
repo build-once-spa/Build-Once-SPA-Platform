@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import { createGitVcsAdapter } from '../vcs/gitVcsAdapter.ts';
 import type { VcsPort } from '../vcs/types.ts';
 import { checkOfflineLockfileParity } from './lockfileParity.ts';
@@ -38,7 +39,7 @@ const defaultStepRunner: PipelineStepRunner = (command, cwd) => {
     const out = execFileSync('sh', ['-c', command], {
       cwd,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.PIPE],
     });
     return { ok: true, exitCode: 0, output: out };
   } catch (err) {

@@ -1,3 +1,4 @@
+import { CONTENT_TYPE, HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { readGovernanceEnv } from '#config/defaults/envDefaults.ts';
 import { DEFAULT_RFC_SOURCE_CONFIG } from '#config/defaults/governanceDefaults.ts';
 import { matchesGlobPatterns } from '../rfcRuleEvaluator.ts';
@@ -69,11 +70,11 @@ export const runRfcAiAdvisory = async (
 
   try {
     const res = await fetchImpl(endpoint, {
-      method: 'POST',
+      method: HTTP_METHOD.POST,
       signal: controller.signal,
       headers: {
         authorization: `Bearer ${token}`,
-        'content-type': 'application/json',
+        'content-type': CONTENT_TYPE.JSON,
       },
       body: JSON.stringify({
         model,

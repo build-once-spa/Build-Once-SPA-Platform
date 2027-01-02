@@ -1,3 +1,4 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import { PARALLEL_TASK_STATUS } from './parallelStatusEnums.ts';
 import type { ParallelRunReport, ParallelTaskResult } from './types.ts';
 
@@ -27,11 +28,11 @@ export const formatParallelReport = (
   }
 
   const lines = report.results.map((r) => {
-    const tag = r.status === PARALLEL_TASK_STATUS.PASS ? 'PASS' : r.status === PARALLEL_TASK_STATUS.FAIL ? 'FAIL' : 'CANCELLED';
+    const tag = r.status === PARALLEL_TASK_STATUS.PASS ? CHECK_STATUS.PASS : r.status === PARALLEL_TASK_STATUS.FAIL ? CHECK_STATUS.FAIL : 'CANCELLED';
     const exit = r.exitCode === null ? (r.signal ? `signal=${r.signal}` : 'aborted') : `exit=${r.exitCode}`;
     return `${tag} [${r.kind}] ${r.label} (${r.durationMs}ms, ${exit})`;
   });
-  const totalLine = `${report.ok ? 'PASS' : 'FAIL'} run-parallel: ${report.passed} passed, ${report.failed} failed, ${report.cancelled} cancelled in ${report.totalDurationMs}ms`;
+  const totalLine = `${report.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} run-parallel: ${report.passed} passed, ${report.failed} failed, ${report.cancelled} cancelled in ${report.totalDurationMs}ms`;
   const detailResults = options.verbose ? report.results : failedTasks;
   const details = detailResults.map(formatOutputBlock).filter(Boolean);
 

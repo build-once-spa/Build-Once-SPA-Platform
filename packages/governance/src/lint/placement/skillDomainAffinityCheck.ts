@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ResolvedLintPlacementConfig } from '#config/types/lintPolicy.ts';
@@ -23,9 +24,9 @@ const SKIP_DIRS = new Set([
 interface AgentSkillsSpec { readonly declared: boolean; readonly validDirs: ReadonlySet<string>; readonly errors: readonly string[]; }
 
 const readAgentSkillsSpec = (pkgDir: string, resolvedRoot: string): AgentSkillsSpec => {
-  const raw = readJsonMap(path.join(pkgDir, 'package.json'))?.get('agentskills');
+  const raw = readJsonMap(path.join(pkgDir, PACKAGE_MANIFEST_FILENAME))?.get('agentskills');
   if (raw === undefined) return { declared: false, validDirs: new Set(), errors: [] };
-  const relPkg = path.relative(resolvedRoot, path.join(pkgDir, 'package.json')).replace(/\\/g, '/');
+  const relPkg = path.relative(resolvedRoot, path.join(pkgDir, PACKAGE_MANIFEST_FILENAME)).replace(/\\/g, '/');
   const rawSkills = toObjectMap(raw)?.get('skills');
   const list = Array.isArray(raw) ? raw : Array.isArray(rawSkills) ? rawSkills : null;
   if (!list) return {

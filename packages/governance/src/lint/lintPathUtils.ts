@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -14,7 +15,7 @@ export const collectTsFiles = (dir: string, skipDirs: ReadonlySet<string>, out: 
 
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) collectTsFiles(full, skipDirs, out);
-    else if (entry.name.endsWith(TS_SOURCE_EXT) && !entry.name.endsWith('.d.ts')) out.push(full);
+    else if (entry.name.endsWith(TS_SOURCE_EXT) && !entry.name.endsWith(DTS_EXTENSION)) out.push(full);
   }
 
   return out;

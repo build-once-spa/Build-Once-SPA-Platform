@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +24,7 @@ const SKIP_DIRS = new Set([
 
 const isOwnedSkillsBucket = (dirPath: string, owner: PlacementPackageContext | undefined, hasWorkspacePkgs: boolean): boolean => {
   if (!owner || (hasWorkspacePkgs && owner.relDir === '.')) return false;
-  return fs.existsSync(path.join(dirPath, 'manifest.json')) || (readJsonMap(path.join(owner.dir, 'package.json'))?.has('agentskills') ?? false);
+  return fs.existsSync(path.join(dirPath, 'manifest.json')) || (readJsonMap(path.join(owner.dir, PACKAGE_MANIFEST_FILENAME))?.has('agentskills') ?? false);
 };
 
 const scanBucketDirs = (dir: string, resolvedRoot: string, bucketSet: ReadonlySet<string>, policy: ResolvedLintPlacementConfig, packages: readonly PlacementPackageContext[], hasWorkspacePkgs: boolean, hits: string[]): void => {
@@ -34,7 +35,7 @@ const scanBucketDirs = (dir: string, resolvedRoot: string, bucketSet: ReadonlySe
     const rel = path.relative(resolvedRoot, full).replace(/\\/g, '/');
     const name = entry.name.toLowerCase();
 
-    if (bucketSet.has(name) && !fs.existsSync(path.join(full, 'package.json'))) {
+    if (bucketSet.has(name) && !fs.existsSync(path.join(full, PACKAGE_MANIFEST_FILENAME))) {
       const owner = findOwningPlacementPackage(full, packages);
       const pkgRel = owner ? path.relative(owner.dir, full).replace(/\\/g, '/') : rel;
       if (!isExemptPlacementPath(`${pkgRel}/`, policy.exemptSubdirs) && !isExemptPlacementPath(`${rel}/`, policy.exemptSubdirs)) {

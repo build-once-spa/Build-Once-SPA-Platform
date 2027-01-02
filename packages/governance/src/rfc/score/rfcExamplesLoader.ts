@@ -1,3 +1,4 @@
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readGovernanceEnv } from '#config/defaults/envDefaults.ts';
@@ -39,7 +40,7 @@ const fetchDocumentText = async (url: string, fetchImpl: RfcFetchLike, timeoutMs
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetchImpl(url, { method: 'GET', signal: controller.signal });
+    const res = await fetchImpl(url, { method: HTTP_METHOD.GET, signal: controller.signal });
     return res.ok ? await res.text() : null;
   } catch {
     return null;

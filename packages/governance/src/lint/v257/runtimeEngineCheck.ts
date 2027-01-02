@@ -1,3 +1,4 @@
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ResolvedRuntimeEnginesPolicyConfig } from '#config/types/runtimeEnginesPolicy.ts';
@@ -46,7 +47,7 @@ const checkClassCRoot = (
 ): void => {
   if (info.nodeRange !== undefined) {
     const pkgName = typeof info.pkg['name'] === 'string' ? info.pkg['name'] : '';
-    validateNodeEngineRange('package.json', pkgName, null, info.nodeRange, info.pkg['gypfile'] === true, cfg, hits);
+    validateNodeEngineRange(PACKAGE_MANIFEST_FILENAME, pkgName, null, info.nodeRange, info.pkg['gypfile'] === true, cfg, hits);
   }
 
   const nvmrcPath = path.join(resolvedRoot, '.nvmrc');
@@ -115,8 +116,8 @@ export const checkRuntimeEngines = (
 
   const resolvedRoot = path.resolve(rootDir);
   const hits: string[] = [];
-  const rootPkgPath = path.join(resolvedRoot, 'package.json');
-  const rootInfo = fs.existsSync(rootPkgPath) && !isAllowedLintFile('package.json', allowedFiles) ? readManifestEngineInfo(rootPkgPath) : null;
+  const rootPkgPath = path.join(resolvedRoot, PACKAGE_MANIFEST_FILENAME);
+  const rootInfo = fs.existsSync(rootPkgPath) && !isAllowedLintFile(PACKAGE_MANIFEST_FILENAME, allowedFiles) ? readManifestEngineInfo(rootPkgPath) : null;
   if (rootInfo && classifyPackageRuntime(resolvedRoot, rootInfo.pkg).runtimeClass === 'class-c-private') {
     checkClassCRoot(resolvedRoot, rootInfo, policy.runtimeEngines, hits);
   }
@@ -128,7 +129,7 @@ export const checkRuntimeEngines = (
     if (!ent.isDirectory()) continue;
     const pkgDir = path.join(pkgsDir, ent.name);
     const relPkg = `packages/${ent.name}/package.json`;
-    const pkgPath = path.join(pkgDir, 'package.json');
+    const pkgPath = path.join(pkgDir, PACKAGE_MANIFEST_FILENAME);
 
     const info = fs.existsSync(pkgPath) && !isAllowedLintFile(relPkg, allowedFiles) ? readManifestEngineInfo(pkgPath) : null;
     if (info) checkWorkspacePackage(pkgDir, ent.name, relPkg, info, policy.runtimeEngines, hits);

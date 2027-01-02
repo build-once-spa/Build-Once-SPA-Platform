@@ -1,3 +1,4 @@
+import { DTS_EXTENSION } from '@build-once-spa/contracts/projectFiles';
 import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
@@ -50,7 +51,7 @@ export const checkMirroredUnitTests = (
     const folderHasContractTest = hasFolderContractTest(dir);
 
     for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      if (!entry.isFile() || !entry.name.endsWith(TS_SOURCE_EXT) || entry.name.endsWith('.d.ts')) continue;
+      if (!entry.isFile() || !entry.name.endsWith(TS_SOURCE_EXT) || entry.name.endsWith(DTS_EXTENSION)) continue;
       if (isTestFileName(entry.name) || EXEMPT_NAMES.has(entry.name)) continue;
 
       const relPath = `${relDir}/${entry.name}`;

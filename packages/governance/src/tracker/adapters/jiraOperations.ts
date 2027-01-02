@@ -1,3 +1,4 @@
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { computeDeliveryTransition, resolveCurrentDeliveryState } from '../delivery/deliveryFsm.ts';
 import { isTieredLedgerActive, resolveVerificationLedgerUpdate } from '../delivery/ledgerSync.ts';
 import type { DeliveryEvent } from '../types/delivery.ts';
@@ -22,12 +23,12 @@ export const executeJiraDeliveryTransition = async (
 ): Promise<WorkItemTransitionResult> => {
   const jiraRef = assertJiraRef(ref);
   const key = encodeURIComponent(jiraRef.key);
-  const raw = parseRawJiraIssue(await jiraRequest('GET', `/rest/api/3/issue/${key}?fields=summary,status,labels`));
+  const raw = parseRawJiraIssue(await jiraRequest(HTTP_METHOD.GET, `/rest/api/3/issue/${key}?fields=summary,status,labels`));
   if (!raw) throw new Error(`Jira issue ${jiraRef.key} not found.`);
 
   const ledgerUpdate = isTieredLedgerActive(event, context)
     ? await resolveVerificationLedgerUpdate(event, context, async () =>
-      parseJiraComments(await jiraRequest('GET', `/rest/api/3/issue/${key}/comment`)),
+      parseJiraComments(await jiraRequest(HTTP_METHOD.GET, `/rest/api/3/issue/${key}/comment`)),
     )
     : undefined;
   const currentState = resolveCurrentDeliveryState(raw.labels);
@@ -51,21 +52,21 @@ export const executeJiraDeliveryTransition = async (
 
   if (!context.dryRun) {
     const nextLabels = [...raw.labels.filter((l) => !plan.labelsToRemove.some((r) => r === l) && l !== plan.labelToAdd), plan.labelToAdd];
-    await jiraRequest('PUT', `/rest/api/3/issue/${key}`, { fields: { labels: nextLabels } });
+    await jiraRequest(HTTP_METHOD.PUT, `/rest/api/3/issue/${key}`, { fields: { labels: nextLabels } });
 
     if (plan.closeIssue || plan.reopenIssue) {
-      const transitions = parseJiraTransitions(await jiraRequest('GET', `/rest/api/3/issue/${key}/transitions`));
+      const transitions = parseJiraTransitions(await jiraRequest(HTTP_METHOD.GET, `/rest/api/3/issue/${key}/transitions`));
       const target = transitions.find((t) => (plan.closeIssue ? isJiraClosedStatus(t.to) : !isJiraClosedStatus(t.to)));
-      if (target) await jiraRequest('POST', `/rest/api/3/issue/${key}/transitions`, { transition: { id: target.id } });
+      if (target) await jiraRequest(HTTP_METHOD.POST, `/rest/api/3/issue/${key}/transitions`, { transition: { id: target.id } });
     }
 
     if (ledgerUpdate) {
       const targetPath = ledgerUpdate.existingCommentId
         ? `/rest/api/3/issue/${key}/comment/${encodeURIComponent(ledgerUpdate.existingCommentId)}`
         : `/rest/api/3/issue/${key}/comment`;
-      await jiraRequest(ledgerUpdate.existingCommentId ? 'PUT' : 'POST', targetPath, { body: textToAdf(ledgerUpdate.commentBody) });
+      await jiraRequest(ledgerUpdate.existingCommentId ? HTTP_METHOD.PUT : HTTP_METHOD.POST, targetPath, { body: textToAdf(ledgerUpdate.commentBody) });
     } else if (plan.commentBody) {
-      await jiraRequest('POST', `/rest/api/3/issue/${key}/comment`, { body: textToAdf(plan.commentBody) });
+      await jiraRequest(HTTP_METHOD.POST, `/rest/api/3/issue/${key}/comment`, { body: textToAdf(plan.commentBody) });
     }
   }
 

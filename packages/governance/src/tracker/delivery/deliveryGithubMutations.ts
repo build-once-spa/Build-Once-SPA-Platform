@@ -1,3 +1,4 @@
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { syncIssueProjectV2Status } from '../board/deliveryProjectSync.ts';
 import type { ApplyDeliveryTransitionOptions, DeliveryTransitionPlan } from '../types/delivery.ts';
 import type { ResolvedBoardSyncPolicy } from '../types/policy.ts';
@@ -34,14 +35,14 @@ export const applySingleIssueGithubMutations = async (params: {
 
   for (const stale of plan.labelsToRemove) {
     if (labelNames.includes(stale)) {
-      await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/labels/${encodeURIComponent(stale)}`, 'DELETE', token, timeoutMs);
+      await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/labels/${encodeURIComponent(stale)}`, HTTP_METHOD.DELETE, token, timeoutMs);
     }
   }
   if (!labelNames.includes(plan.labelToAdd)) {
-    await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/labels`, 'POST', token, timeoutMs, { labels: [plan.labelToAdd] });
+    await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/labels`, HTTP_METHOD.POST, token, timeoutMs, { labels: [plan.labelToAdd] });
   }
   if (plan.reopenIssue || plan.closeIssue) {
-    await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}`, 'PATCH', token, timeoutMs, {
+    await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}`, HTTP_METHOD.PATCH, token, timeoutMs, {
       state: plan.reopenIssue ? 'open' : 'closed',
     });
   }
@@ -50,9 +51,9 @@ export const applySingleIssueGithubMutations = async (params: {
     const url = ledgerUpdate.existingCommentId
       ? `${repoBase}/issues/comments/${ledgerUpdate.existingCommentId}`
       : `${repoBase}/issues/${issueNumber}/comments`;
-    await githubRequest(fetchImpl, url, ledgerUpdate.existingCommentId ? 'PATCH' : 'POST', token, timeoutMs, { body: ledgerUpdate.commentBody });
+    await githubRequest(fetchImpl, url, ledgerUpdate.existingCommentId ? HTTP_METHOD.PATCH : HTTP_METHOD.POST, token, timeoutMs, { body: ledgerUpdate.commentBody });
   } else if (plan.commentBody) {
-    await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/comments`, 'POST', token, timeoutMs, { body: plan.commentBody });
+    await githubRequest(fetchImpl, `${repoBase}/issues/${issueNumber}/comments`, HTTP_METHOD.POST, token, timeoutMs, { body: plan.commentBody });
   }
 
   if (options.syncProjects === false) return undefined;
