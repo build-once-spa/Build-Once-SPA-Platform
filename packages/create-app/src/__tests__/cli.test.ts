@@ -92,7 +92,13 @@ describe('dispatchCliCommand', () => {
 
   it('runs bin/cli.mjs end-to-end as a subprocess', async () => {
     const cliPath = fileURLToPath(new URL('../../bin/cli.mjs', import.meta.url));
-    const { stdout } = await execFileAsync(process.execPath, [cliPath, '--dry-run', '--framework', 'vue', 'sub-vue']);
+    const { stdout } = await execFileAsync(process.execPath, [
+      cliPath,
+      '--dry-run',
+      '--framework',
+      'vue',
+      'sub-vue',
+    ]);
     assert.match(stdout, /\[dry-run\] Would write/);
     assert.match(stdout, /vue\/vite/);
   });

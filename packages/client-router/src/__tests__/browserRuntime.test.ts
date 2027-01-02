@@ -9,7 +9,13 @@ import {
 import type { BrowserNavigationRequest, RouterHistoryLike, RouterLocationLike } from '../index.ts';
 
 function makeLocation(patch: Partial<RouterLocationLike> = {}): RouterLocationLike {
-  return { pathname: '/app/', search: '', hash: '', protocol: 'https:', ...patch };
+  return {
+    pathname: '/app/',
+    search: '',
+    hash: '',
+    protocol: 'https:',
+    ...patch,
+  };
 }
 
 describe('client-router browserRuntime adapter', () => {
@@ -57,7 +63,11 @@ describe('client-router browserRuntime adapter', () => {
   it('reads browser-facing hrefs from complete or partial locations', () => {
     assert.equal(readBrowserHref(undefined), undefined);
     assert.equal(readBrowserHref({}), undefined);
-    assert.equal(readBrowserHref(makeLocation({ pathname: '/x', search: '?a=1', hash: '#h' })), '/x?a=1#h');
+    assert.equal(readBrowserHref(makeLocation({
+      pathname: '/x',
+      search: '?a=1',
+      hash: '#h',
+    })), '/x?a=1#h');
     assert.equal(readBrowserHref(makeLocation({ pathname: '/x', search: '', hash: '' })), '/x');
   });
 
@@ -76,7 +86,11 @@ describe('client-router browserRuntime adapter', () => {
       mode: 'history',
       packaged: false,
     };
-    const replaceRequest: BrowserNavigationRequest = { ...pushRequest, action: 'replace', href: '/replaced' };
+    const replaceRequest: BrowserNavigationRequest = {
+      ...pushRequest,
+      action: 'replace',
+      href: '/replaced',
+    };
 
     applyBrowserNavigation(windowLike, pushRequest);
     applyBrowserNavigation(windowLike, replaceRequest);
@@ -103,7 +117,11 @@ describe('client-router browserRuntime adapter', () => {
       mode: 'hash',
       packaged: false,
     };
-    const hostedReplace: BrowserNavigationRequest = { ...hostedPush, action: 'replace', href: '/defense/#/enclave/b' };
+    const hostedReplace: BrowserNavigationRequest = {
+      ...hostedPush,
+      action: 'replace',
+      href: '/defense/#/enclave/b',
+    };
 
     applyBrowserNavigation({ location: hostedLocation, history }, hostedPush);
     applyBrowserNavigation({ location: hostedLocation, history }, hostedReplace);
@@ -123,7 +141,12 @@ describe('client-router browserRuntime adapter', () => {
     assert.equal(packagedLocation.hash, '#/enclave/a');
 
     const replaceLocation = makeLocation({ protocol: 'file:' });
-    applyBrowserNavigation({ location: replaceLocation, history }, { ...hashPush, action: 'replace', href: '#/enclave/b', hashFragment: '#/enclave/b' });
+    applyBrowserNavigation({ location: replaceLocation, history }, {
+      ...hashPush,
+      action: 'replace',
+      href: '#/enclave/b',
+      hashFragment: '#/enclave/b',
+    });
     assert.deepEqual(replaced, ['/defense/#/enclave/b', '#/enclave/b']);
 
     const throwingHistory: RouterHistoryLike = {
@@ -135,11 +158,21 @@ describe('client-router browserRuntime adapter', () => {
       protocol: 'file:',
       replace: (url) => { replacedUrls.push(url); },
     });
-    applyBrowserNavigation({ location: replaceFallback, history: throwingHistory }, { ...hashPush, action: 'replace', href: '#/enclave/c', hashFragment: '#/enclave/c' });
+    applyBrowserNavigation({ location: replaceFallback, history: throwingHistory }, {
+      ...hashPush,
+      action: 'replace',
+      href: '#/enclave/c',
+      hashFragment: '#/enclave/c',
+    });
     assert.deepEqual(replacedUrls, ['#/enclave/c']);
 
     const hashFallback = makeLocation({ protocol: 'file:' });
-    applyBrowserNavigation({ location: hashFallback, history: throwingHistory }, { ...hashPush, action: 'replace', href: '#/enclave/d', hashFragment: '#/enclave/d' });
+    applyBrowserNavigation({ location: hashFallback, history: throwingHistory }, {
+      ...hashPush,
+      action: 'replace',
+      href: '#/enclave/d',
+      hashFragment: '#/enclave/d',
+    });
     assert.equal(hashFallback.hash, '#/enclave/d');
 
     const hostedFallback = makeLocation({ pathname: '/defense/' });

@@ -86,20 +86,20 @@ export type SpaBootPipelineOptions<
   readonly env?: ((helpers: BootStepHelpers) => TEnv | Promise<TEnv>) | undefined;
   readonly prepare?: ((ctx: BootEnvContext<NoInfer<TEnv>>) => TPrepared | Promise<TPrepared>) | undefined;
   readonly services?:
-    | ((ctx: BootPrepareContext<NoInfer<TEnv>, NoInfer<TPrepared>>) => TServices | Promise<TServices>)
-    | undefined;
+  | ((ctx: BootPrepareContext<NoInfer<TEnv>, NoInfer<TPrepared>>) => TServices | Promise<TServices>)
+  | undefined;
   readonly mount?:
-    | ((ctx: BootServicesContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>>) => TMounted | Promise<TMounted>)
-    | undefined;
+  | ((ctx: BootServicesContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>>) => TMounted | Promise<TMounted>)
+  | undefined;
   readonly preloadRoute?:
-    | ((ctx: BootMountContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>, NoInfer<TMounted>>) => void | Promise<void>)
-    | undefined;
+  | ((ctx: BootMountContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>, NoInfer<TMounted>>) => void | Promise<void>)
+  | undefined;
   readonly start?:
-    | ((ctx: BootMountContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>, NoInfer<TMounted>>) => void | Promise<void>)
-    | undefined;
+  | ((ctx: BootMountContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>, NoInfer<TMounted>>) => void | Promise<void>)
+  | undefined;
   readonly dispose?:
-    | ((ctx: BootDisposeContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>, NoInfer<TMounted>>) => void | Promise<void>)
-    | undefined;
+  | ((ctx: BootDisposeContext<NoInfer<TEnv>, NoInfer<TPrepared>, NoInfer<TServices>, NoInfer<TMounted>>) => void | Promise<void>)
+  | undefined;
   readonly onPhase?: ((entry: BootTraceEntry) => void) | undefined;
   readonly pageHideTarget?: PageHideTargetLike | null | undefined;
   readonly now?: (() => number) | undefined;

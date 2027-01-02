@@ -36,7 +36,11 @@ describe('client-router browserWindow adapter', () => {
       addEventListener: (type: string) => { listeners.push(`add:${type}`); },
       removeEventListener: (type: string) => { listeners.push(`remove:${type}`); },
     };
-    Object.defineProperty(globalThis, 'window', { value: mockWindow, configurable: true, writable: true });
+    Object.defineProperty(globalThis, 'window', {
+      value: mockWindow,
+      configurable: true,
+      writable: true,
+    });
 
     try {
       const adapter = createDefaultWindow();
@@ -62,7 +66,7 @@ describe('client-router browserWindow adapter', () => {
         ['replace', { r: 2 }, '', '/replaced'],
       ]);
 
-      const listener = () => {};
+      const listener = () => { };
       adapter.addEventListener?.('popstate', listener);
       adapter.removeEventListener?.('popstate', listener);
       assert.deepEqual(listeners, ['add:popstate', 'remove:popstate']);

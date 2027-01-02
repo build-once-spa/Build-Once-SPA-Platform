@@ -27,7 +27,14 @@ export const computeVirtualWindowRange = ({
   const safeViewport = Math.max(safeItemSize, Number.isFinite(viewportSize) && viewportSize > 0 ? viewportSize : 1080);
   const safeScroll = Math.max(0, Number.isFinite(scrollOffset) ? scrollOffset : 0);
   const safeOverscan = Math.max(0, Math.floor(Number.isFinite(overscan) ? overscan : 0));
-  if (safeTotal === 0) return { startIndex: 0, endIndex: -1, visibleCount: 0, offsetPx: 0, totalSizePx: 0 };
+
+  if (safeTotal === 0) return {
+    startIndex: 0,
+    endIndex: -1,
+    visibleCount: 0,
+    offsetPx: 0,
+    totalSizePx: 0,
+  };
 
   const firstVisible = Math.floor(safeScroll / safeItemSize);
   const startIndex = Math.max(0, firstVisible - safeOverscan);

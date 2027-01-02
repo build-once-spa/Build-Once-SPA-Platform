@@ -55,7 +55,12 @@ export const runBootPhase = async <T>(
   } catch (err) {
     const durationMs = Math.max(0, options.now() - startedAt);
     const detail = formatErrorDetail(err);
-    recordEntry(options, { phase, status: 'error', durationMs, detail });
+    recordEntry(options, {
+      phase,
+      status: 'error',
+      durationMs,
+      detail,
+    });
     throw err;
   }
 };

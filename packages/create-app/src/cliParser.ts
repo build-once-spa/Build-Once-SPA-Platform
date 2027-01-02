@@ -22,7 +22,13 @@ interface ParsedCliArgs {
 
 const FRAMEWORKS = new Set<SpaFramework>(['react', 'vue', 'zero-dep']);
 const BUNDLERS = new Set<SpaBundler>(['vite', 'webpack', 'tsc-esm']);
-const DEPLOYS = new Set<DeployTarget>(['firebase', 'github-pages', 'cloudflare', 'aws-cdk', 'none']);
+const DEPLOYS = new Set<DeployTarget>([
+  'firebase',
+  'github-pages',
+  'cloudflare',
+  'aws-cdk',
+  'none',
+]);
 const GOVERNANCES = new Set<GovernanceMode>(['minimal', 'strict']);
 const AGENTICS = new Set<AgenticMode>(['none', 'base']);
 const PRESETS = new Set<LivingTemplatePresetId>([
@@ -75,29 +81,38 @@ export const parseCliArgs = (argv: readonly string[]): ParsedCliArgs => {
     else if (arg === '--check-sync') checkSync = true;
     else if (arg === '--sync-templates') syncTemplates = true;
     else if (arg === '--install') install = true;
-    else if (arg === '--name') { appName = readFlagValue(argv, i, arg); i += 1; }
+    else if (arg === '--name') {
+      appName = readFlagValue(argv, i, arg);
+      i += 1;
+    }
     else if (arg === '--framework') {
-      const val = readFlagValue(argv, i, arg); i += 1;
+      const val = readFlagValue(argv, i, arg);
+      i += 1;
       if (!isOneOf(val, FRAMEWORKS)) throw new Error(`Invalid --framework "${val}".`);
       framework = val;
     } else if (arg === '--bundler') {
-      const val = readFlagValue(argv, i, arg); i += 1;
+      const val = readFlagValue(argv, i, arg);
+      i += 1;
       if (!isOneOf(val, BUNDLERS)) throw new Error(`Invalid --bundler "${val}".`);
       bundler = val;
     } else if (arg === '--deploy') {
-      const val = readFlagValue(argv, i, arg); i += 1;
+      const val = readFlagValue(argv, i, arg);
+      i += 1;
       if (!isOneOf(val, DEPLOYS)) throw new Error(`Invalid --deploy "${val}".`);
       deploy = val;
     } else if (arg === '--governance') {
-      const val = readFlagValue(argv, i, arg); i += 1;
+      const val = readFlagValue(argv, i, arg);
+      i += 1;
       if (!isOneOf(val, GOVERNANCES)) throw new Error(`Invalid --governance "${val}".`);
       governance = val;
     } else if (arg === '--agentic') {
-      const val = readFlagValue(argv, i, arg); i += 1;
+      const val = readFlagValue(argv, i, arg);
+      i += 1;
       if (!isOneOf(val, AGENTICS)) throw new Error(`Invalid --agentic "${val}".`);
       agentic = val;
     } else if (arg === '--preset') {
-      const val = readFlagValue(argv, i, arg); i += 1;
+      const val = readFlagValue(argv, i, arg);
+      i += 1;
       if (!isOneOf(val, PRESETS)) throw new Error(`Invalid --preset "${val}".`);
       preset = val;
     } else if (arg.startsWith('-')) {

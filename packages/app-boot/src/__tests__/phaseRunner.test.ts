@@ -68,7 +68,12 @@ describe('app-boot phaseRunner', () => {
     );
 
     assert.deepEqual(trace, [
-      { phase: 'mount', status: 'error', durationMs: 12, detail: 'root element missing' },
+      {
+        phase: 'mount',
+        status: 'error',
+        durationMs: 12,
+        detail: 'root element missing',
+      },
     ]);
   });
 

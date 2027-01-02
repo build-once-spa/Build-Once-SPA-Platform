@@ -26,7 +26,11 @@ describe('runtime-base-path assetUrl', () => {
   it('builds app redirect URLs for hosted subpaths, packaged hash routes, and explicit origins', () => {
     assert.equal(resolveAppRedirectUrl('/login?next=/app', { basePath: '/releases/v1' }), '/releases/v1/login?next=/app');
     assert.equal(resolveAppRedirectUrl('/login?next=/app', { protocol: 'file:' }), '#/login?next=/app');
-    assert.equal(resolveAppRedirectUrl('/login', { protocol: 'file:', origin: 'https://auth.example.com/', basePath: '/app' }), 'https://auth.example.com/app/login');
+    assert.equal(resolveAppRedirectUrl('/login', {
+      protocol: 'file:',
+      origin: 'https://auth.example.com/',
+      basePath: '/app',
+    }), 'https://auth.example.com/app/login');
     assert.equal(resolveAppRedirectUrl('https://sso.example.com/auth'), 'https://sso.example.com/auth');
   });
 });

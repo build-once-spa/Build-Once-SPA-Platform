@@ -16,7 +16,13 @@ export interface PdfRenderResult { readonly outputPath: string; readonly bytes: 
 const DEFAULT_TIMEOUT_MS = 15_000;
 const DEFAULT_MAX_SOURCE_BYTES = 256 * 1024;
 /** Ordered system Chrome/Chromium executable candidates probed when `CHROME_PATH` is unset. */
-export const SYSTEM_CHROME_CANDIDATES: readonly string[] = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', 'google-chrome', 'chromium', 'chromium-browser'];
+export const SYSTEM_CHROME_CANDIDATES: readonly string[] = [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  'google-chrome',
+  'chromium',
+  'chromium-browser',
+];
 const escapeHtml = (v: string): string => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const buildMarkdownPrintHtml = (title: string, md: string): string =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>${escapeHtml(title)}</title><style>@page{size:letter;margin:0.6in;}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#111827;line-height:1.5;font-size:11px;}pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;}</style></head><body><pre>${escapeHtml(md)}</pre></body></html>`;
@@ -48,10 +54,24 @@ export const renderHtmlToPdf = (html: string, outputPdfPath: string, options: Ch
   const startedAt = Date.now();
   try {
     fs.writeFileSync(htmlTarget, html, 'utf8');
-    const args = ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer', `--print-to-pdf=${resolvedPdf}`, pathToFileURL(htmlTarget).href];
+    const args = [
+      '--headless=new',
+      '--disable-gpu',
+      '--no-sandbox',
+      '--no-pdf-header-footer',
+      `--print-to-pdf=${resolvedPdf}`,
+      pathToFileURL(htmlTarget).href,
+    ];
+
     const res = spawnSync(chrome, args, { timeout: options.timeoutMs ?? DEFAULT_TIMEOUT_MS, encoding: 'utf8' });
     if (res.status !== 0 || !fs.existsSync(resolvedPdf)) throw new Error(`Chrome PDF render failed for ${path.basename(resolvedPdf)}: ${res.stderr || `exit ${String(res.status)}`}`);
-    return { outputPath: resolvedPdf, bytes: fs.statSync(resolvedPdf).size, durationMs: Date.now() - startedAt, ...(options.keepHtml ? { htmlPath: htmlTarget } : {}) };
+
+    return {
+      outputPath: resolvedPdf,
+      bytes: fs.statSync(resolvedPdf).size,
+      durationMs: Date.now() - startedAt,
+      ...(options.keepHtml ? { htmlPath: htmlTarget } : {}),
+    };
   } finally { fs.rmSync(tmpDir, { recursive: true, force: true }); }
 };
 

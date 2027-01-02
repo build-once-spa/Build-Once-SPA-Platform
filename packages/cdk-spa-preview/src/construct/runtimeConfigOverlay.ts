@@ -57,7 +57,12 @@ const canonicalPayload = (
   issuedAt: string,
   values: Readonly<Record<string, string>>,
 ): string => {
-  return JSON.stringify({ schemaVersion, environment, issuedAt, values });
+  return JSON.stringify({
+    schemaVersion,
+    environment,
+    issuedAt,
+    values,
+  });
 };
 
 /** Builds a signed, schema-versioned runtime-config overlay JSON artifact with no-secret guards. */

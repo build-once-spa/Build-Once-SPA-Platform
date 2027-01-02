@@ -52,21 +52,21 @@ function createMockCompiler(
     },
     ...(options.withUpdateAsset !== false
       ? {
-          updateAsset(file: string, next: WebpackAssetSourceLike) {
-            assets[file] = next;
-          },
-        }
+        updateAsset(file: string, next: WebpackAssetSourceLike) {
+          assets[file] = next;
+        },
+      }
       : {}),
   };
 
   const compiler: WebpackCompilerLike = {
     ...(options.withRawSource
       ? {
-          webpack: {
-            Compilation: { PROCESS_ASSETS_STAGE_SUMMARIZE: 2000 },
-            sources: { RawSource: MockRawSource },
-          },
-        }
+        webpack: {
+          Compilation: { PROCESS_ASSETS_STAGE_SUMMARIZE: 2000 },
+          sources: { RawSource: MockRawSource },
+        },
+      }
       : {}),
     hooks: {
       thisCompilation: {
@@ -157,7 +157,7 @@ describe('webpack-adapter BuildOnceSpaWebpackPlugin', () => {
 
     const changed = transformWebpackHtmlAssets({
       assets: { 'nested/frame.html': { source: () => SAMPLE_HTML } },
-      hooks: { processAssets: { tap() {} } },
+      hooks: { processAssets: { tap() { } } },
     });
     assert.deepEqual(changed, ['nested/frame.html']);
   });

@@ -14,7 +14,11 @@ describe('runtime-base-path webpackPublicPath', () => {
 
   it('sets relative ./ publicPath for packaged Smart TV containers and explicit basePath', () => {
     const tvGlobal: { __webpack_public_path__?: string } = {};
-    assert.equal(setWebpackPublicPath({ runtimeGlobal: tvGlobal, protocol: 'file:', basePath: '/ignored' }), './');
+    assert.equal(setWebpackPublicPath({
+      runtimeGlobal: tvGlobal,
+      protocol: 'file:',
+      basePath: '/ignored',
+    }), './');
     assert.equal(tvGlobal.__webpack_public_path__, './');
 
     assert.equal(setWebpackPublicPath({ basePath: '/custom/mount' }), '/custom/mount/');

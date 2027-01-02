@@ -45,7 +45,7 @@ describe('client-router routerTransport', () => {
     let removed = 0;
     const runtimeGlobal: RouterRuntimeGlobalLike = {
       location: { protocol: 'file:', pathname: '/opt/app/index.html', hash: '#/home' },
-      history: { pushState() {}, replaceState() {} },
+      history: { pushState() { }, replaceState() { } },
       addEventListener: (type, listener) => { handlers.set(type, listener); },
       removeEventListener: (type, listener) => {
         removed += 1;

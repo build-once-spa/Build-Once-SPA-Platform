@@ -23,8 +23,18 @@ describe('resolveScaffoldOptions', () => {
 describe('planScaffold', () => {
   it('produces deterministic sorted files for react, vue, and zero-dep', () => {
     const reactPlan = planScaffold({ framework: 'react', appName: 'demo-react', bundler: 'vite' });
-    const vuePlan = planScaffold({ framework: 'vue', appName: 'demo-vue', bundler: 'webpack', deploy: 'aws-cdk' });
-    const zeroPlan = planScaffold({ framework: 'zero-dep', appName: 'demo-zero', bundler: 'tsc-esm', agentic: 'base' });
+    const vuePlan = planScaffold({
+      framework: 'vue',
+      appName: 'demo-vue',
+      bundler: 'webpack',
+      deploy: 'aws-cdk',
+    });
+    const zeroPlan = planScaffold({
+      framework: 'zero-dep',
+      appName: 'demo-zero',
+      bundler: 'tsc-esm',
+      agentic: 'base',
+    });
 
     const reactPaths = reactPlan.files.map((f) => f.path);
     assert.deepEqual(reactPaths, [...reactPaths].sort((a, b) => a.localeCompare(b)));

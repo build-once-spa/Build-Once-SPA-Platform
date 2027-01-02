@@ -43,10 +43,10 @@ const handleSyncTemplates = async (
   return json
     ? { ok: true, exitCode: 0, body: { data: { templates: results } } }
     : {
-        ok: true,
-        exitCode: 0,
-        rawText: `${checkOnly ? 'Verified' : 'Synced'} ${results.length} living templates in ${path.resolve(baseDir)}.`,
-      };
+      ok: true,
+      exitCode: 0,
+      rawText: `${checkOnly ? 'Verified' : 'Synced'} ${results.length} living templates in ${path.resolve(baseDir)}.`,
+    };
 };
 
 /** Executes `@build-once-spa/create-app` CLI commands and returns a structured response. */
@@ -80,8 +80,16 @@ export const dispatchCliCommand = async (
     if (parsed.checkSync) {
       const syncResult = await checkScaffoldSync(plan, targetDir);
       return syncResult.inSync
-        ? { ok: true, exitCode: 0, ...(parsed.json ? { body: { data: syncResult } } : { rawText: `In sync: ${syncResult.targetDir}` }) }
-        : { ok: false, exitCode: 1, body: { message: `Drift detected in ${syncResult.targetDir}`, data: syncResult } };
+        ? {
+          ok: true,
+          exitCode: 0,
+          ...(parsed.json ? { body: { data: syncResult } } : { rawText: `In sync: ${syncResult.targetDir}` }),
+        }
+        : {
+          ok: false,
+          exitCode: 1,
+          body: { message: `Drift detected in ${syncResult.targetDir}`, data: syncResult },
+        };
     }
 
     const writeResult = await writeScaffold(plan, targetDir, parsed.dryRun);
@@ -92,10 +100,10 @@ export const dispatchCliCommand = async (
     return parsed.json
       ? { ok: true, exitCode: 0, body: { data: writeResult } }
       : {
-          ok: true,
-          exitCode: 0,
-          rawText: `${parsed.dryRun ? '[dry-run] Would write' : 'Scaffolded'} ${writeResult.writtenFiles.length} files to ${writeResult.targetDir} (${writeResult.config.framework}/${writeResult.config.bundler}).`,
-        };
+        ok: true,
+        exitCode: 0,
+        rawText: `${parsed.dryRun ? '[dry-run] Would write' : 'Scaffolded'} ${writeResult.writtenFiles.length} files to ${writeResult.targetDir} (${writeResult.config.framework}/${writeResult.config.bundler}).`,
+      };
   } catch (error) {
     return {
       ok: false,

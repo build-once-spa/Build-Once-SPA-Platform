@@ -11,7 +11,12 @@ describe('cdk-spa-preview createCachePolicies', () => {
     const policies = createSpaCachePolicies(stack, {
       appName: 'demo',
       environment: 'prod',
-      canary: { canaryReleasePath: '/releases/v2', rolloutPercentage: 25, cookieName: 'rel_c', queryParamName: 'rel_q' },
+      canary: {
+        canaryReleasePath: '/releases/v2',
+        rolloutPercentage: 25,
+        cookieName: 'rel_c',
+        queryParamName: 'rel_q',
+      },
     });
 
     assert.ok(policies.assetCachePolicy);

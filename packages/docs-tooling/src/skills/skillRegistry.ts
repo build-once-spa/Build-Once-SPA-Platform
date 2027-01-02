@@ -16,11 +16,18 @@ const isRecord = (val: unknown): val is Record<string, unknown> => typeof val ==
 export const readDocsToolingSkillsManifest = (skillsDir: string = DOCS_TOOLING_SKILLS_DIR): DocsToolingSkillsManifest => {
   const parsed: unknown = JSON.parse(fs.readFileSync(path.join(skillsDir, 'manifest.json'), 'utf8'));
   if (!isRecord(parsed) || parsed['schemaVersion'] !== '1.0' || !Array.isArray(parsed['skills'])) throw new Error(`Invalid skills manifest at ${path.join(skillsDir, 'manifest.json')}`);
+
   const skills: DocsToolingSkillEntry[] = parsed['skills'].map((item) => {
     if (!isRecord(item) || typeof item['name'] !== 'string' || typeof item['description'] !== 'string' || typeof item['entry'] !== 'string') throw new Error('Invalid skill entry in manifest.json.');
     return { name: item['name'], description: item['description'], entry: item['entry'] };
   });
-  return { schemaVersion: '1.0', version: typeof parsed['version'] === 'string' ? parsed['version'] : '1', name: typeof parsed['name'] === 'string' ? parsed['name'] : '@build-once-spa/docs-tooling/skills', skills };
+
+  return {
+    schemaVersion: '1.0',
+    version: typeof parsed['version'] === 'string' ? parsed['version'] : '1',
+    name: typeof parsed['name'] === 'string' ? parsed['name'] : '@build-once-spa/docs-tooling/skills',
+    skills,
+  };
 };
 
 /** Resolves the absolute `SKILL.md` path for a named skill in `@build-once-spa/docs-tooling`. */

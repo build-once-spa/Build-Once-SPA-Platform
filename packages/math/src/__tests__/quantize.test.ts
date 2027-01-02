@@ -20,7 +20,12 @@ describe('@build-once-spa/math/quantize', () => {
     assert.equal(q.resolve(0.25), 'expressions');
     assert.equal(q.resolve(0.75), 'exported');
     assert.equal(q.resolve(1.5), 'strict-this');
-    assert.deepEqual(q.resolveCumulative(0.75), ['advisory', 'expressions', 'internal', 'exported']);
+    assert.deepEqual(q.resolveCumulative(0.75), [
+      'advisory',
+      'expressions',
+      'internal',
+      'exported',
+    ]);
     assert.equal(q.normalize(50, 0, 100), 0.5);
   });
 

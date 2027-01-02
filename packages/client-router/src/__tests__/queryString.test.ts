@@ -29,7 +29,14 @@ describe('client-router queryString helpers', () => {
 
   it('serializes queries, skipping nullish values and encoding reserved characters', () => {
     assert.equal(
-      serializeQuery({ q: 'a b', count: 2, flag: false, empty: '', drop: null, missing: undefined }),
+      serializeQuery({
+        q: 'a b',
+        count: 2,
+        flag: false,
+        empty: '',
+        drop: null,
+        missing: undefined,
+      }),
       'q=a%20b&count=2&flag=false&empty=',
     );
     assert.equal(serializeQuery({ drop: null }), '');

@@ -23,11 +23,16 @@ export const selectUcb1Index = (arms: ReadonlyArray<Ucb1ArmLike>, explorationC =
 
   let bestIdx = 0;
   let bestScore = -Infinity;
+
   for (let i = 0; i < arms.length; i += 1) {
     const arm = arms[i];
     if (!arm) continue;
     const score = ucb1Score(arm.rewards, arm.impressions, totalImpressions, explorationC);
-    if (score > bestScore) { bestScore = score; bestIdx = i; }
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = i;
+    }
   }
+
   return bestIdx;
 };

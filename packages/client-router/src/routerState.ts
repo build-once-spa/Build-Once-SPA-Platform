@@ -14,7 +14,12 @@ export const createRouterState = <TView extends string = string>(
   eventBus: RouterEventBusLike | null = null,
 ): RouterStateContainer<TView> => {
   const listeners = new Set<(state: RouteState<TView>) => void>();
-  let current: RouteState<TView> = { path: '/', params: {}, query: {}, matched: null };
+  let current: RouteState<TView> = {
+    path: '/',
+    params: {},
+    query: {},
+    matched: null,
+  };
 
   const getCurrent = (): RouteState<TView> => current;
 

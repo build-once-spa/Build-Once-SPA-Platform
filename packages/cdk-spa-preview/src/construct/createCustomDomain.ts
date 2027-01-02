@@ -34,14 +34,14 @@ export const resolveCustomDomain = (
 
   const certificate = domain.certificateArn
     ? acm.Certificate.fromCertificateArn(
-        scope,
-        'ImportedCertificate',
-        domain.certificateArn,
-      )
+      scope,
+      'ImportedCertificate',
+      domain.certificateArn,
+    )
     : new acm.Certificate(scope, 'SiteCertificate', {
-        domainName: domain.domainName,
-        validation: acm.CertificateValidation.fromDns(hostedZone),
-      });
+      domainName: domain.domainName,
+      validation: acm.CertificateValidation.fromDns(hostedZone),
+    });
 
   return { hostedZone, certificate };
 };

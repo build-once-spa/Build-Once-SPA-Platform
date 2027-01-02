@@ -23,7 +23,12 @@ describe('runtime-base-path appShellTransform', () => {
       mode: 'prerender',
       prerenderHtml: '<main class="hero"><h1>Instant Shell</h1></main>',
       criticalCss: '.hero { color: #f8fafc; }',
-      modulePreloads: ['/assets/entry.js', '/assets/chunk.js', '/assets/entry.js', 'javascript:alert(1)'],
+      modulePreloads: [
+        '/assets/entry.js',
+        '/assets/chunk.js',
+        '/assets/entry.js',
+        'javascript:alert(1)',
+      ],
     });
 
     assert.ok(out.includes('<div id="app"><main class="hero"><h1>Instant Shell</h1></main></div>'));

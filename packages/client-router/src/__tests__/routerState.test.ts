@@ -16,7 +16,12 @@ describe('client-router routerState', () => {
     };
 
     const state = createRouterState<View>(eventBus);
-    assert.deepEqual(state.getCurrent(), { path: '/', params: {}, query: {}, matched: null });
+    assert.deepEqual(state.getCurrent(), {
+      path: '/',
+      params: {},
+      query: {},
+      matched: null,
+    });
 
     const observed: Array<RouteState<View>> = [];
     const unsubscribe = state.subscribe((next) => { observed.push(next); });
@@ -36,7 +41,12 @@ describe('client-router routerState', () => {
 
     unsubscribe();
     unsubscribe();
-    state.notify({ path: '/', params: {}, query: {}, matched: { path: '/', view: 'home' } });
+    state.notify({
+      path: '/',
+      params: {},
+      query: {},
+      matched: { path: '/', view: 'home' },
+    });
     assert.equal(observed.length, 1);
     assert.equal(events.length, 2);
   });
