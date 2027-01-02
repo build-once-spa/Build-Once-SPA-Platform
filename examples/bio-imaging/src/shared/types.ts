@@ -1,11 +1,7 @@
-/** Single canonical DNA nucleotide letter in the 4-symbol alphabet Σ = {A, C, G, T}. */
-export type DnaBase = 'A' | 'C' | 'G' | 'T';
+import type { DnaBase } from './dnaEnums.ts';
+import type { ColormapLut, MutationKind } from './imagingEnums.ts';
 
-/** Real-time GPU / software colormap lookup table modes for the 16-bit medical slice viewer. */
-export type ColormapLut = 'grayscale' | 'viridis' | 'thermal' | 'sobel';
-
-/** Biological classification of a single-nucleotide point substitution in a coding sequence. */
-export type MutationKind = 'none' | 'silent' | 'missense' | 'nonsense';
+export type { ColormapLut, DnaBase, MutationKind };
 
 /** Interactive parameters controlling the 16-bit Shepp-Logan medical imaging slice shader. */
 export interface SliceViewerSettings {

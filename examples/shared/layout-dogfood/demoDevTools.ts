@@ -4,7 +4,11 @@ import {
 } from '@openwebclient/ui-chrome';
 import { SbcNotificationCenter, type NotificationItem } from '@openwebclient/ui-kit';
 import { THEME_CATALOG, getActiveTheme } from '@openwebclient/ui-tokens/theme';
-import { applyDemoThemePreset, resolveInitialDemoThemePresetId } from '../theme/demoThemePresets.ts';
+import {
+  DEFAULT_DEMO_THEME_PRESET_ID,
+  applyDemoThemePreset,
+  resolveInitialDemoThemePresetId,
+} from '../theme/demoThemePresets.ts';
 
 /** Options configuring the shared `@openwebclient/ui-chrome` DevTools & Layout Inspector dock across platform demos. */
 export interface DemoDevToolsDockOptions {
@@ -60,7 +64,7 @@ export const bindDemoDevToolsDock = (root: HTMLElement, opts: DemoDevToolsDockOp
   const syncDevTools = (): void => {
     if (!devToolsEl) return;
     const layout = matrix.getLayout();
-    const themeId = getActiveTheme().id ?? 'midnight-cinema';
+    const themeId = getActiveTheme().id ?? DEFAULT_DEMO_THEME_PRESET_ID;
 
     devToolsEl.snapshot = {
       targetId: 'desktop-web', themeId, themeOptions: THEME_CATALOG.map(({ id, label }) => ({ id, label })),

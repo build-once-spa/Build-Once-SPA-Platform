@@ -1,10 +1,5 @@
-import type {
-  AssetClassId,
-  ColumnarPnlStore,
-  DeskCatalogEntry,
-  PnlTickRow,
-  RegionId,
-} from '#pnl/shared/types';
+import type { AssetClassId, ColumnarPnlStore, DeskCatalogEntry, PnlTickRow, RegionId } from '#pnl/shared/types';
+import { DEFAULT_ASSET_CLASS_LABEL, DEFAULT_REGION_LABEL } from './pnlDefaults.ts';
 
 /** Canonical trading regions indexed 0..2 for compact TypedArray encoding. */
 export const REGION_LIST: readonly RegionId[] = Object.freeze(['Americas', 'EMEA', 'APAC']);
@@ -114,8 +109,8 @@ export const generatePnlDatasets = (rowCount: number = DEFAULT_TICK_COUNT, seed:
 
     rows[i] = {
       tickId: idVal,
-      region: REGION_LIST[desk.regionCode] ?? 'Americas',
-      assetClass: ASSET_CLASS_LIST[desk.assetCode] ?? 'Rates',
+      region: REGION_LIST[desk.regionCode] ?? DEFAULT_REGION_LABEL,
+      assetClass: ASSET_CLASS_LIST[desk.assetCode] ?? DEFAULT_ASSET_CLASS_LABEL,
       desk: desk.name,
       minuteSlot: min,
       notionalM: notional,

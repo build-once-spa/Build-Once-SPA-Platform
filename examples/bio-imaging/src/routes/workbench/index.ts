@@ -1,5 +1,6 @@
 export * from './bioBenchmarkAction.ts';
 export * from './bioBindings.ts';
+export * from './bioCopy.ts';
 export {
   renderBenchmarkAndProofSection,
   renderDnaBenchmarkMetricCards,

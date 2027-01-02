@@ -1,3 +1,4 @@
+import { DEFAULT_DNA_BASE } from '#bio/shared/dnaEnums';
 import type { CodonTranslation, DnaBase, MutationKind, PointMutationReport } from '#bio/shared/types';
 import { CODON_TABLE, normalizeDnaBase } from './codonTable.ts';
 
@@ -46,7 +47,7 @@ export const decodeDna2Bit = (bytes: Uint8Array, length: number): string => {
   for (let i = 0; i < length; i += 1) {
     const byteVal = bytes[i >>> 2] ?? 0;
     const shift = 6 - ((i & 3) << 1);
-    chars[i] = BASE_DECODE[(byteVal >>> shift) & 3] ?? 'A';
+    chars[i] = BASE_DECODE[(byteVal >>> shift) & 3] ?? DEFAULT_DNA_BASE;
   }
 
   return chars.join('');

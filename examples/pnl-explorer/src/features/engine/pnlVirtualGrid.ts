@@ -1,5 +1,6 @@
 import type { ColumnarPnlStore } from '#pnl/shared/types';
 import { ASSET_CLASS_LIST, REGION_LIST, formatTradingMinute } from './pnlDataset.ts';
+import { DEFAULT_ASSET_CLASS_LABEL, DEFAULT_REGION_LABEL } from './pnlDefaults.ts';
 
 /** Fixed row height (px) powering O(1) virtualized offset math across 50,000 rows. */
 export const VIRTUAL_ROW_HEIGHT_PX = 34;
@@ -60,8 +61,8 @@ export const paintVirtualGridSlice = (
     chunks.push(
       `<div class="vgrid-row" role="row" data-row-index="${pos}">` +
         `<span class="vcell mono">#${tickId[idx] ?? 0}</span>` +
-        `<span class="vcell">${REGION_LIST[regionCode[idx] ?? 0] ?? 'Americas'}</span>` +
-        `<span class="vcell">${ASSET_CLASS_LIST[assetCode[idx] ?? 0] ?? 'Rates'}</span>` +
+        `<span class="vcell">${REGION_LIST[regionCode[idx] ?? 0] ?? DEFAULT_REGION_LABEL}</span>` +
+        `<span class="vcell">${ASSET_CLASS_LIST[assetCode[idx] ?? 0] ?? DEFAULT_ASSET_CLASS_LABEL}</span>` +
         `<span class="vcell mono">${deskName}</span>` +
         `<span class="vcell mono">${formatTradingMinute(minuteSlot[idx] ?? 0)}</span>` +
         `<span class="vcell mono num">$${(notionalM[idx] ?? 0).toFixed(2)}M</span>` +

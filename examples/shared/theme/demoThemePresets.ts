@@ -17,6 +17,9 @@ import {
 const DEMO_THEME_STORAGE_KEY = 'bos-demo-theme';
 const DEMO_THEME_PRESET_STORAGE_KEY = 'bos-demo-theme-preset-v1';
 
+/** Default dark WCAG AA theme preset ID shared across demo shell and DevTools dock. */
+export const DEFAULT_DEMO_THEME_PRESET_ID = 'midnight-cinema';
+
 /** Shared cinema motion, surface, interactive, and DevTools dock styles for all demos. */
 export const DEMO_CINEMA_TOKEN_STYLES = [
   SBC_DESIGN_TOKENS,
@@ -71,11 +74,11 @@ export const applyDemoThemePreset = async (presetId: string, persist = true): Pr
 /** Toggles between the active preset's paired dark/light WCAG AA theme preset. */
 export const toggleDemoThemePolarity = async (): Promise<ThemeDefinition> => {
   const active = getActiveTheme();
-  const entry = getThemeCatalogEntry(active.id ?? 'midnight-cinema');
+  const entry = getThemeCatalogEntry(active.id ?? DEFAULT_DEMO_THEME_PRESET_ID);
   const current = resolveInitialTheme(DEMO_THEME_STORAGE_KEY);
   const targetId = entry && entry.polarity === current
     ? entry.pairedId
-    : current === 'light' ? 'midnight-cinema' : 'daylight-cinema';
+    : current === 'light' ? DEFAULT_DEMO_THEME_PRESET_ID : 'daylight-cinema';
 
   return applyDemoThemePreset(targetId, true);
 };

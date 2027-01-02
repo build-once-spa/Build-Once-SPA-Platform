@@ -1,4 +1,5 @@
 import { baseToTwoBits, crc32, decodeDna2Bit, encodeDna2Bit } from './dnaCodec.ts';
+import { DEFAULT_DNA_BASE } from '#bio/shared/dnaEnums';
 import type { Dna2BitBenchmarkResult } from '#bio/shared/types';
 
 const ALPHABET = ['A', 'C', 'G', 'T'] as const;
@@ -13,7 +14,7 @@ export const generateSyntheticGenome = (length = DEFAULT_BENCHMARK_BASES, seed =
 
   for (let i = 0; i < length; i += 1) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    chars[i] = ALPHABET[(state >>> 30) & 3] ?? 'A';
+    chars[i] = ALPHABET[(state >>> 30) & 3] ?? DEFAULT_DNA_BASE;
   }
 
   return chars.join('');
