@@ -1,5 +1,11 @@
 # @build-once-spa/runtime-base-path
 
+## 0.3.1
+
+### Patch Changes
+
+- fbc70e8: Consolidate cross-package closed-world seam enums, `1+1` cross-package defaults, and `DEFAULT_META_TAG_NAME` into `@build-once-spa/contracts` and `@build-once-spa/runtime-base-path` (`#800`).
+
 ## 0.3.0
 
 ### Minor Changes
