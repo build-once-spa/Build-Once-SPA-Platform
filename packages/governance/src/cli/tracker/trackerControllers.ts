@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   createGitHubAppTokenProvider,
   formatDriftAuditMarkdown,
@@ -16,7 +17,7 @@ export const handleAuditTicketDrift = async (
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const repos = getCsvFlag(event.flags, 'repos') ?? [];
   if (repos.length === 0) {
-    return createGovFailure('Missing Required Flag', 'audit-ticket-drift requires --repos <owner/repo,...>.', 400);
+    return createGovFailure('Missing Required Flag', 'audit-ticket-drift requires --repos <owner/repo,...>.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const loaded = await event.services.loadGovernanceConfig(
@@ -42,13 +43,13 @@ export const handleAuditTicketDrift = async (
     return createGovFailure(
       'Ticket Drift Detected',
       `Detected ${report.anomalies.length} ticket drift anomaly(ies).`,
-      422,
+      HTTP_STATUS.UNPROCESSABLE_ENTITY,
       report,
       rawText,
     );
   }
 
-  return createGovSuccess('Zero ticket drift anomalies detected', report, 200, rawText);
+  return createGovSuccess('Zero ticket drift anomalies detected', report, HTTP_STATUS.OK, rawText);
 };
 
 /** Audits repositories for uniform `delete_branch_on_merge=true` and `Protect main` ruleset hygiene (`PM-004`). */
@@ -58,7 +59,7 @@ export const handleAuditRepoHygiene = async (
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const repos = getCsvFlag(event.flags, 'repos') ?? [];
   if (repos.length === 0) {
-    return createGovFailure('Missing Required Flag', 'audit-repo-hygiene requires --repos <owner/repo,...>.', 400);
+    return createGovFailure('Missing Required Flag', 'audit-repo-hygiene requires --repos <owner/repo,...>.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
@@ -92,8 +93,8 @@ export const handleAuditRepoHygiene = async (
   const rawText = format === 'markdown' ? formatRepoHygieneMarkdown(report) : undefined;
 
   if (!report.ok) {
-    return createGovFailure('Repo Hygiene Drift', `Detected ${report.findingCount} repo hygiene finding(s).`, 422, report, rawText);
+    return createGovFailure('Repo Hygiene Drift', `Detected ${report.findingCount} repo hygiene finding(s).`, HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
   }
 
-  return createGovSuccess(`Repo hygiene verified across ${report.reposChecked} repo(s)`, report, 200, rawText);
+  return createGovSuccess(`Repo hygiene verified across ${report.reposChecked} repo(s)`, report, HTTP_STATUS.OK, rawText);
 };

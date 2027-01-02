@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { auditMechanicalRuleCoverage, formatMechanicalCoverageReport } from '#rfc/mechanicalCoverageAudit.ts';
 import { getOptionalFlag } from '../core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
@@ -34,14 +35,14 @@ export const handleAuditMechanical = async (event: GovernanceCliEvent): Promise<
       return createGovFailure(
         'Mechanical Rule Coverage Audit Failed',
         `${report.uncoveredRules.length} mechanical/AST rule(s) lack registered checks.`,
-        422,
+        HTTP_STATUS.UNPROCESSABLE_ENTITY,
         report,
         rawText,
       );
     }
 
-    return createGovSuccess('Mechanical rule coverage audit passed', report, 200, rawText);
+    return createGovSuccess('Mechanical rule coverage audit passed', report, HTTP_STATUS.OK, rawText);
   } catch (err) {
-    return createGovFailure('Mechanical Coverage Audit Error', err instanceof Error ? err.message : String(err), 400);
+    return createGovFailure('Mechanical Coverage Audit Error', err instanceof Error ? err.message : String(err), HTTP_STATUS.BAD_REQUEST);
   }
 };

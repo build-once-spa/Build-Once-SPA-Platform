@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createGovFailure } from './responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from './types.ts';
 
@@ -13,7 +14,7 @@ export const checkGovernanceKillSwitch = (
     return createGovFailure(
       'Kill Switch Active',
       `AGENTIC_KILL_SWITCH is active; ${operation} halted (pass --dry-run to preview).`,
-      409,
+      HTTP_STATUS.CONFLICT,
     );
   }
 

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { resolvePolyglotIngestOptions } from '#polyglot/ingest/ingestSpecs.ts';
 import { isSupportedRuntimeForLanguage, resolveTargetSpec } from '#polyglot/targetMatrix.ts';
 import type { TargetLanguage, TargetSpec } from '#polyglot/types.ts';
@@ -124,7 +125,7 @@ export const handleRfcScore = async (event: GovernanceCliEvent): Promise<Governa
       return createGovFailure(
         'RFC Compliance Failed',
         `RFC compliance score ${report.score}/100 failed gate (MUST=${report.mustFindings}, threshold=${report.failUnder}).`,
-        422,
+        HTTP_STATUS.UNPROCESSABLE_ENTITY,
         report,
         rawText,
       );
@@ -132,12 +133,12 @@ export const handleRfcScore = async (event: GovernanceCliEvent): Promise<Governa
 
     return createGovSuccess(
       `RFC compliance ${report.status.toUpperCase()} (${report.score}/100)`,
-      report, 200, rawText,
+      report, HTTP_STATUS.OK, rawText,
     );
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     return createGovFailure(
-      'RFC Score Configuration Error', msg, 400, undefined, undefined,
+      'RFC Score Configuration Error', msg, HTTP_STATUS.BAD_REQUEST, undefined, undefined,
       err instanceof Error ? err.cause : undefined,
     );
   }

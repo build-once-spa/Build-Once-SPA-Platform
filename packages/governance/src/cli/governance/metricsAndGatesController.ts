@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +54,7 @@ export const buildMetricsAndGatesHandlers = (): Readonly<Record<string, (e: Gove
       const report = classifyArchitectureLayers(files);
       return report.ok
         ? createGovSuccess('Layer classification complete', report)
-        : createGovFailure('Layer Misclassification Detected', JSON.stringify(report, null, 2), 422, report);
+        : createGovFailure('Layer Misclassification Detected', JSON.stringify(report, null, 2), HTTP_STATUS.UNPROCESSABLE_ENTITY, report);
     },
     'arch-gate': async (event) => {
       const rootDir = path.resolve(event.cwd, getOptionalFlag(event.flags, 'root') ?? '.');
@@ -62,13 +63,13 @@ export const buildMetricsAndGatesHandlers = (): Readonly<Record<string, (e: Gove
       const report = runArchitectureGate(tsMod, { rootDir, targetSubdir: scope });
       return report.ok
         ? createGovSuccess('Architecture gate passed', report)
-        : createGovFailure('Architecture Gate Failed', report.violations.join('\n'), 422, report);
+        : createGovFailure('Architecture Gate Failed', report.violations.join('\n'), HTTP_STATUS.UNPROCESSABLE_ENTITY, report);
     },
     ratchet: async (event) => {
       const baselineFlag = getOptionalFlag(event.flags, 'baseline');
       const currentFlag = getOptionalFlag(event.flags, 'current');
       if (!baselineFlag || !currentFlag) {
-        return createGovFailure('Usage Error', 'Usage: ratchet --baseline <file.json> --current <file.json>', 400);
+        return createGovFailure('Usage Error', 'Usage: ratchet --baseline <file.json> --current <file.json>', HTTP_STATUS.BAD_REQUEST);
       }
 
       const baseline = readSnapshotJson(path.resolve(event.cwd, baselineFlag));
@@ -77,7 +78,7 @@ export const buildMetricsAndGatesHandlers = (): Readonly<Record<string, (e: Gove
 
       return report.ok
         ? createGovSuccess('Invariant ratchet passed', report)
-        : createGovFailure('Invariant Ratchet Regressed', report.regressions.map((r) => r.message).join('\n'), 422, report);
+        : createGovFailure('Invariant Ratchet Regressed', report.regressions.map((r) => r.message).join('\n'), HTTP_STATUS.UNPROCESSABLE_ENTITY, report);
     },
     'changed-type-gate': async (event) => {
       const rootDir = path.resolve(event.cwd, getOptionalFlag(event.flags, 'root') ?? '.');
@@ -89,7 +90,7 @@ export const buildMetricsAndGatesHandlers = (): Readonly<Record<string, (e: Gove
       const report = evaluateChangedLinesTypeGate({ diffText });
       return report.ok
         ? createGovSuccess('Changed-lines type gate passed', report)
-        : createGovFailure('Changed-Lines Type Gate Failed', report.violations.join('\n'), 422, report);
+        : createGovFailure('Changed-Lines Type Gate Failed', report.violations.join('\n'), HTTP_STATUS.UNPROCESSABLE_ENTITY, report);
     },
   };
 };

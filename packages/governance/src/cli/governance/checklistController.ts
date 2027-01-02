@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
 import { renderConditionalBodySectionsMarkdown, resolveConditionalBodySections } from '#pr/conditionalBodySections.ts';
 import { renderOperationalChecklistMarkdown, resolveOperationalChecklist } from '#pr/operationalChecklist.ts';
@@ -48,7 +49,7 @@ export const handleRenderChecklist = async (
       conditionalSections: resolveConditionalBodySections(sectionInput, sectionConfig).map((rule) => rule.section),
       markdown,
     },
-    200,
+    HTTP_STATUS.OK,
     rawText,
   );
 };

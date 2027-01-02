@@ -19,6 +19,10 @@ describe('literalCensusScanner', () => {
       fs.writeFileSync(path.join(srcDir, 'a.ts'), "const a = 'alpha'; const b = 'alpha'; const n = 42;\n");
       fs.writeFileSync(path.join(srcDir, 'a.test.ts'), "const ignored = 'should-not-count';\n");
       fs.writeFileSync(path.join(distDir, 'a.js'), "const ignoredDist = 'dist-ignored';\n");
+      for (const excluded of [path.join(tmp, 'tests', 'helpers'), path.join(srcDir, '__fixtures__'), path.join(srcDir, '__mocks__')]) {
+        fs.mkdirSync(excluded, { recursive: true });
+        fs.writeFileSync(path.join(excluded, 'stub.ts'), "const excludedLiteral = 'must-not-count';\n");
+      }
 
       const report = await runLiteralCensus({
         repos: [{ name: 'sample-repo', rootDir: tmp, commitSha: '12345678' }],

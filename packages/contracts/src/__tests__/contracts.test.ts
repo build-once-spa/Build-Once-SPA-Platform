@@ -89,6 +89,7 @@ describe('@build-once-spa/contracts package surface', () => {
     const runtimeModule = await import('../index.ts');
     assert.ok(Object.keys(runtimeModule).includes('ENV_TIER'));
     assert.ok(Object.keys(runtimeModule).includes('isEnvTier'));
+    assert.ok(Object.keys(runtimeModule).includes('HTTP_STATUS'));
     assert.equal(sig.get(), 1);
     assert.equal(store.getState().count, 1);
     assert.equal(registry.list().length, 0);

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { checkContext } from '#context/contextCheck.ts';
 import { initContext } from '#context/contextInit.ts';
 import { formatContextReport } from '#context/contextReport.ts';
@@ -58,7 +59,7 @@ export const handleContext = async (event: GovernanceCliEvent): Promise<Governan
 
     if (sub === 'init') {
       const actions = initContext({ rootDir, settings, force: Boolean(event.flags['force']), dryRun });
-      return createGovSuccess('Context scaffold', { actions, dryRun, ...DEPRECATION_META }, 200, text(actions.map((a) => `${a.status} ${a.path}`).join('\n')));
+      return createGovSuccess('Context scaffold', { actions, dryRun, ...DEPRECATION_META }, HTTP_STATUS.OK, text(actions.map((a) => `${a.status} ${a.path}`).join('\n')));
     }
 
     if (sub === 'sync') {
@@ -73,11 +74,11 @@ export const handleContext = async (event: GovernanceCliEvent): Promise<Governan
       if (result.sourceMissing) return contextUsageError('No .ai/core.md found; run `build-once-gov context init` first.');
       if (result.findings.some((finding) => finding.severity === 'error')) {
         const detail = result.findings.map((finding) => `${finding.code} ${finding.path}: ${finding.message}`).join('\n');
-        return withContextExit(createGovFailure('Context Rule Registry Invalid', 'Context sync aborted due to rule registry findings.', 422, { ...result, report, ...DEPRECATION_META }, json ? undefined : detail), 1);
+        return withContextExit(createGovFailure('Context Rule Registry Invalid', 'Context sync aborted due to rule registry findings.', HTTP_STATUS.UNPROCESSABLE_ENTITY, { ...result, report, ...DEPRECATION_META }, json ? undefined : detail), 1);
       }
 
       const lines = result.entries.map((e) => `${e.status} ${e.path}`).join('\n');
-      return createGovSuccess('Context synced', { ...result, report, ...DEPRECATION_META }, 200, text(`${lines}${reportText}`));
+      return createGovSuccess('Context synced', { ...result, report, ...DEPRECATION_META }, HTTP_STATUS.OK, text(`${lines}${reportText}`));
     }
 
     const nowDate = event.services.now?.();
@@ -91,13 +92,13 @@ export const handleContext = async (event: GovernanceCliEvent): Promise<Governan
     const body = text(`${formatContextFindings(result.findings)}${reportText}`);
 
     if (result.findings.some((f) => f.code === 'source-missing')) {
-      return withContextExit(createGovFailure('Context Source Missing', 'No .ai/core.md found; run `context init`.', 400, { ...result, report }, body), 2);
+      return withContextExit(createGovFailure('Context Source Missing', 'No .ai/core.md found; run `context init`.', HTTP_STATUS.BAD_REQUEST, { ...result, report }, body), 2);
     }
     if (!result.ok) {
-      return withContextExit(createGovFailure('Context Check Failed', 'Context check found errors.', 422, { ...result, report }, body), 1);
+      return withContextExit(createGovFailure('Context Check Failed', 'Context check found errors.', HTTP_STATUS.UNPROCESSABLE_ENTITY, { ...result, report }, body), 1);
     }
 
-    return createGovSuccess('Context check passed', { ...result, report, ...DEPRECATION_META }, 200, body);
+    return createGovSuccess('Context check passed', { ...result, report, ...DEPRECATION_META }, HTTP_STATUS.OK, body);
   } catch (err) {
     return contextUsageError(err instanceof Error ? err.message : String(err));
   }

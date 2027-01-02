@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
@@ -59,7 +60,7 @@ export const handleCheckPr = async (event: GovernanceCliEvent): Promise<Governan
 
   if (repoFlag && prNum !== undefined) {
     const parsed = parseRepoSlug(repoFlag);
-    if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoFlag}".`, 400);
+    if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoFlag}".`, HTTP_STATUS.BAD_REQUEST);
 
     const adapter = buildTrackerAdapter(event, loaded.config.ticketSync);
     const pr = await adapter.getPullRequest({ owner: parsed.owner, repo: parsed.repo, number: prNum });
@@ -96,8 +97,8 @@ export const handleCheckPr = async (event: GovernanceCliEvent): Promise<Governan
   const rawText = event.flags['compact'] ? formatCompactPr(report) : undefined;
 
   if (!report.ok) {
-    return createGovFailure('PR Gate Failed', 'Pull request failed governance policy checks.', 422, report, rawText);
+    return createGovFailure('PR Gate Failed', 'Pull request failed governance policy checks.', HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
   }
 
-  return createGovSuccess('PR governance gate passed', report, 200, rawText);
+  return createGovSuccess('PR governance gate passed', report, HTTP_STATUS.OK, rawText);
 };

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { DEFAULT_TIMEOUT_SECONDS } from '@build-once-spa/contracts/governance';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '#cli/core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
@@ -74,8 +75,8 @@ const pollCheckRuns = async (
 
   while (true) {
     const runsRes = await fetchGithubJson(fetchImpl, runsUrl, token);
-    if (runsRes.status >= 400) {
-      return { error: createGovFailure('GitHub Check-Runs Lookup Failed', `Unable to fetch check-runs for ${expectedHeadSha.slice(0, 7)} (HTTP ${runsRes.status}).`, 502) };
+    if (runsRes.status >= HTTP_STATUS.BAD_REQUEST) {
+      return { error: createGovFailure('GitHub Check-Runs Lookup Failed', `Unable to fetch check-runs for ${expectedHeadSha.slice(0, 7)} (HTTP ${runsRes.status}).`, HTTP_STATUS.BAD_GATEWAY) };
     }
 
     const report = evaluateCiCompleteness({
@@ -99,7 +100,7 @@ export const handleCheckCiCompleteness = async (event: GovernanceCliEvent): Prom
   const parsed = repoSlug ? parseRepoSlug(repoSlug) : null;
 
   if (!parsed || prNum === undefined || !Number.isSafeInteger(prNum) || prNum <= 0) {
-    return createGovFailure('Missing CI Completeness Flags', 'check-ci-completeness requires --repo <owner/repo> and --pr <num>.', 400);
+    return createGovFailure('Missing CI Completeness Flags', 'check-ci-completeness requires --repo <owner/repo> and --pr <num>.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const fetchImpl = event.services.fetchImpl ?? fetch;
@@ -108,8 +109,8 @@ export const handleCheckCiCompleteness = async (event: GovernanceCliEvent): Prom
 
   const prRes = await fetchGithubJson(fetchImpl, `${apiBase}/repos/${parsed.owner}/${parsed.repo}/pulls/${prNum}`, token);
   const prHeadSha = isRecord(prRes.json) && isRecord(prRes.json['head']) && typeof prRes.json['head']['sha'] === 'string' ? prRes.json['head']['sha'] : '';
-  if (prRes.status >= 400 || !prHeadSha) {
-    return createGovFailure('GitHub PR Lookup Failed', `Unable to resolve head SHA for ${repoSlug}#${prNum} (HTTP ${prRes.status}).`, 502);
+  if (prRes.status >= HTTP_STATUS.BAD_REQUEST || !prHeadSha) {
+    return createGovFailure('GitHub PR Lookup Failed', `Unable to resolve head SHA for ${repoSlug}#${prNum} (HTTP ${prRes.status}).`, HTTP_STATUS.BAD_GATEWAY);
   }
 
   const explicitSha = getOptionalFlag(event.flags, CI_COMPLETENESS_CLI_FLAG.SHA);
@@ -121,7 +122,7 @@ export const handleCheckCiCompleteness = async (event: GovernanceCliEvent): Prom
       expectedChecks,
       observedChecks: [{ name: 'pr-head', headSha: prHeadSha, status: CHECK_RUN_STATUS.COMPLETED, conclusion: null }],
     });
-    return createGovFailure('CI Completeness Gate Failed', mismatch.message, 422, mismatch);
+    return createGovFailure('CI Completeness Gate Failed', mismatch.message, HTTP_STATUS.UNPROCESSABLE_ENTITY, mismatch);
   }
 
   const expectedHeadSha = explicitSha ?? prHeadSha;
@@ -130,9 +131,9 @@ export const handleCheckCiCompleteness = async (event: GovernanceCliEvent): Prom
   const timeoutSec = getOptionalNumberFlag(event.flags, CI_COMPLETENESS_CLI_FLAG.TIMEOUT_SEC) ?? DEFAULT_TIMEOUT_SEC;
 
   const outcome = await pollCheckRuns(fetchImpl, runsUrl, token, expectedHeadSha, expectedChecks, wait, timeoutSec);
-  if (outcome.error || !outcome.report) return outcome.error ?? createGovFailure('CI Completeness Error', 'No report.', 500);
+  if (outcome.error || !outcome.report) return outcome.error ?? createGovFailure('CI Completeness Error', 'No report.', HTTP_STATUS.INTERNAL_SERVER_ERROR);
 
   return outcome.report.ok
-    ? createGovSuccess(outcome.report.message, outcome.report, 200)
-    : createGovFailure('CI Completeness Gate Failed', outcome.report.message, 422, outcome.report);
+    ? createGovSuccess(outcome.report.message, outcome.report, HTTP_STATUS.OK)
+    : createGovFailure('CI Completeness Gate Failed', outcome.report.message, HTTP_STATUS.UNPROCESSABLE_ENTITY, outcome.report);
 };

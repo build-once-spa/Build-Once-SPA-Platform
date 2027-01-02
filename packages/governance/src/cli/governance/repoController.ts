@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { evaluateDocBudget } from '#scaffolds/docBudget.ts';
 import { checkRepoScaffolds, planRepoScaffolds, syncRepoScaffolds } from '#scaffolds/repoSync.ts';
 import { getOptionalFlag, getOptionalNumberFlag } from '../core/flagUtils.ts';
@@ -10,7 +11,7 @@ export const handleRepoCommand = async (
 ): Promise<GovernanceCliResponse> => {
   const sub = event.args?.[0];
   if (sub !== 'sync' && sub !== 'check') {
-    return createGovFailure('Invalid Usage', 'Usage: build-once-gov repo <sync|check> [--root <dir>] [--config <path>] [--dry-run] [--compact]', 400);
+    return createGovFailure('Invalid Usage', 'Usage: build-once-gov repo <sync|check> [--root <dir>] [--config <path>] [--dry-run] [--compact]', HTTP_STATUS.BAD_REQUEST);
   }
 
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
@@ -24,7 +25,7 @@ export const handleRepoCommand = async (
     return createGovFailure(
       'Missing Config',
       'No repoScaffolds targets configured in build-once-spa.config.*',
-      400,
+      HTTP_STATUS.BAD_REQUEST,
     );
   }
 
@@ -33,7 +34,7 @@ export const handleRepoCommand = async (
     const rawText = compact
       ? `PASS repo sync: written=${report.written.length} unchanged=${report.unchanged.length}`
       : undefined;
-    return createGovSuccess('Repository scaffolds synchronized', report, 200, rawText);
+    return createGovSuccess('Repository scaffolds synchronized', report, HTTP_STATUS.OK, rawText);
   }
 
   const report = checkRepoScaffolds(rootDir, loaded.config);
@@ -44,10 +45,10 @@ export const handleRepoCommand = async (
     : undefined;
 
   if (!report.ok) {
-    return createGovFailure('Scaffold Drift', 'Generated workflows or PR template have drifted from config.', 422, report, rawText);
+    return createGovFailure('Scaffold Drift', 'Generated workflows or PR template have drifted from config.', HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
   }
 
-  return createGovSuccess('Repository scaffolds verified', report, 200, rawText);
+  return createGovSuccess('Repository scaffolds verified', report, HTTP_STATUS.OK, rawText);
 };
 
 /** Handles `build-once-gov check-doc-budget` against Markdown word limits. */
@@ -70,8 +71,8 @@ export const handleCheckDocBudget = async (
     : undefined;
 
   if (!report.ok) {
-    return createGovFailure('Doc Budget Exceeded', 'One or more Markdown files exceed the word budget.', 422, report, rawText);
+    return createGovFailure('Doc Budget Exceeded', 'One or more Markdown files exceed the word budget.', HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
   }
 
-  return createGovSuccess('Markdown doc budget verified', report, 200, rawText);
+  return createGovSuccess('Markdown doc budget verified', report, HTTP_STATUS.OK, rawText);
 };

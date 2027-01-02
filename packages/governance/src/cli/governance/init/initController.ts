@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { runInitQuickstart, type InitQuickstartResult } from '#initQuickstart.ts';
 import { getOptionalFlag } from '#cli/core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
@@ -43,9 +44,9 @@ export const handleInit = async (event: GovernanceCliEvent): Promise<GovernanceC
   try {
     const result = runInitQuickstart({ rootDir, force, dryRun, brownfield });
     const rawText = useJson ? undefined : formatInitSummary(result);
-    return createGovSuccess('Governance quickstart initialized', result, 200, rawText);
+    return createGovSuccess('Governance quickstart initialized', result, HTTP_STATUS.OK, rawText);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return createGovFailure('Init Failed', message, 400);
+    return createGovFailure('Init Failed', message, HTTP_STATUS.BAD_REQUEST);
   }
 };

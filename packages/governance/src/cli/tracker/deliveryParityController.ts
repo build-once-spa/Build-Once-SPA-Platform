@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   createGitHubAppTokenProvider,
   formatDeliveryParityMarkdown,
@@ -44,7 +45,7 @@ export const handleReconcileTicketStatus = async (event: GovernanceCliEvent): Pr
     return createGovFailure(
       'Missing Required Flag',
       'reconcile-ticket-status requires --project-ids <PVT_...>, GOV_PROJECT_IDS, or ticketSync.projectBoard.projectIds/projectId.',
-      400,
+      HTTP_STATUS.BAD_REQUEST,
     );
   }
 
@@ -86,7 +87,7 @@ export const handleReconcileTicketStatus = async (event: GovernanceCliEvent): Pr
     return createGovFailure(
       'Delivery Parity Drift',
       `Detected ${count} delivery label/state/board parity drift item(s).`,
-      422,
+      HTTP_STATUS.UNPROCESSABLE_ENTITY,
       report,
       rawText,
     );
@@ -95,5 +96,5 @@ export const handleReconcileTicketStatus = async (event: GovernanceCliEvent): Pr
   const summary = report.ok
     ? `Delivery parity clean across ${report.boardsScanned} board(s) and ${report.issuesScanned} issue(s)`
     : `Delivery parity ${dryRun ? 'dry-run' : 'reconcile'} detected ${report.changesDetected} change(s), applied ${report.changesApplied}`;
-  return createGovSuccess(summary, report, 200, rawText);
+  return createGovSuccess(summary, report, HTTP_STATUS.OK, rawText);
 };

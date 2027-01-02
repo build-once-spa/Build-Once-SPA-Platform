@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getOptionalFlag } from '#cli/core/flagUtils.ts';
@@ -15,7 +16,7 @@ const writeArtifact = (cwd: string, relOrAbs: string, content: string): void => 
 };
 
 const formatUsageFailure = (type: string, message: string): GovernanceCliResponse => ({
-  ...createGovFailure(type, message, 400),
+  ...createGovFailure(type, message, HTTP_STATUS.BAD_REQUEST),
   exitCode: 2,
 });
 
@@ -65,11 +66,11 @@ export const handleSophAttribution = async (
     const rawText = format === 'json' ? undefined : format === 'csv' ? csv : md;
 
     return report.ok
-      ? createGovSuccess('Sophistication attribution complete', report, 200, rawText)
+      ? createGovSuccess('Sophistication attribution complete', report, HTTP_STATUS.OK, rawText)
       : createGovFailure(
           'Sophistication Regression',
           `Net sophistication delta (${report.totals.netSophDelta}) is negative for scope "${report.scope}".`,
-          422,
+          HTTP_STATUS.UNPROCESSABLE_ENTITY,
           report,
           rawText,
         );

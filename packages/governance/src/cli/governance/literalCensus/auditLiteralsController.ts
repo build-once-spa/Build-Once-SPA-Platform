@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,19 +52,19 @@ export const handleAuditLiterals = async (event: GovernanceCliEvent): Promise<Go
   const formatFlag = getOptionalFlag(event.flags, 'format');
   const format = formatFlag ?? (Boolean(event.flags['json']) ? LITERAL_CENSUS_FORMAT.JSON : LITERAL_CENSUS_FORMAT.MARKDOWN);
   if (!isLiteralCensusFormat(format)) {
-    return createGovFailure('Invalid Format', `Unsupported --format "${format}". Expected json or markdown.`, 400);
+    return createGovFailure('Invalid Format', `Unsupported --format "${format}". Expected json or markdown.`, HTTP_STATUS.BAD_REQUEST);
   }
 
   const classFilter: LiteralCensusClass[] = [];
   for (const item of getCsvFlag(event.flags, 'classes') ?? []) {
     if (!isLiteralCensusClass(item)) {
-      return createGovFailure('Invalid Class Filter', `Unknown LITERAL_CENSUS_CLASS "${item}".`, 400);
+      return createGovFailure('Invalid Class Filter', `Unknown LITERAL_CENSUS_CLASS "${item}".`, HTTP_STATUS.BAD_REQUEST);
     }
     classFilter.push(item);
   }
 
   const topLimit = getOptionalNumberFlag(event.flags, 'top') ?? 15;
-  if (topLimit < 1) return createGovFailure('Invalid Top Limit', '--top must be >= 1.', 400);
+  if (topLimit < 1) return createGovFailure('Invalid Top Limit', '--top must be >= 1.', HTTP_STATUS.BAD_REQUEST);
 
   const repoSpecs = collectRepoArgs(event);
   const fallbackRoot = path.resolve(getOptionalFlag(event.flags, 'root') ?? event.cwd);
@@ -71,7 +72,7 @@ export const handleAuditLiterals = async (event: GovernanceCliEvent): Promise<Go
 
   for (const repo of repos) {
     if (!fs.existsSync(repo.rootDir) || !fs.statSync(repo.rootDir).isDirectory()) {
-      return createGovFailure('Invalid Repository Root', `Directory does not exist: ${repo.rootDir}`, 400);
+      return createGovFailure('Invalid Repository Root', `Directory does not exist: ${repo.rootDir}`, HTTP_STATUS.BAD_REQUEST);
     }
   }
 
@@ -85,5 +86,5 @@ export const handleAuditLiterals = async (event: GovernanceCliEvent): Promise<Go
   }
 
   const rawText = format === LITERAL_CENSUS_FORMAT.MARKDOWN ? markdown : formatLiteralCensusJson(report);
-  return createGovSuccess('Literal census completed', report, 200, rawText);
+  return createGovSuccess('Literal census completed', report, HTTP_STATUS.OK, rawText);
 };

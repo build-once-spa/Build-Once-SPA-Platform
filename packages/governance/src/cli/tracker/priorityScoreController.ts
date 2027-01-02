@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   createGitHubAppTokenProvider,
   formatPriorityScoreMarkdown,
@@ -45,7 +46,7 @@ export const handleReconcilePriorityScore = async (event: GovernanceCliEvent): P
     return createGovFailure(
       'Missing Required Flag',
       'reconcile-priority-score requires --project-ids <PVT_...>, GOV_PROJECT_IDS, or ticketSync.projectBoard.projectIds/projectId.',
-      400,
+      HTTP_STATUS.BAD_REQUEST,
     );
   }
   if (policy.mode === 'off') {
@@ -85,7 +86,7 @@ export const handleReconcilePriorityScore = async (event: GovernanceCliEvent): P
     return createGovFailure(
       'Priority Score Drift',
       `Detected ${count} Priority Score schema/value drift item(s).`,
-      422,
+      HTTP_STATUS.UNPROCESSABLE_ENTITY,
       report,
       rawText,
     );
@@ -94,5 +95,5 @@ export const handleReconcilePriorityScore = async (event: GovernanceCliEvent): P
   const summary = report.ok
     ? `Priority Score clean across ${report.boardsScanned} board(s) and ${report.issuesScanned} issue(s)`
     : `Priority Score ${dryRun ? 'dry-run' : 'reconcile'} detected ${report.changesDetected} change(s), applied ${report.changesApplied}`;
-  return createGovSuccess(summary, report, 200, rawText);
+  return createGovSuccess(summary, report, HTTP_STATUS.OK, rawText);
 };

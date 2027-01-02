@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
@@ -20,18 +21,18 @@ export const handleTicketDelivery = async (
     return handleWorkItemDelivery(event, flags);
   }
   if (!flags.parsedRepo) {
-    return createGovFailure('Missing Required Flag', 'ticket-delivery requires --repo <owner/repo> or --work-items <PROJ-123,...>.', 400);
+    return createGovFailure('Missing Required Flag', 'ticket-delivery requires --repo <owner/repo> or --work-items <PROJ-123,...>.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const issues = parseIssueNumbers(getCsvFlag(event.flags, 'issues'));
   if (issues === null) {
-    return createGovFailure('Invalid Issues Flag', '--issues must be a comma-separated list of positive integers (e.g. --issues 12,18).', 400);
+    return createGovFailure('Invalid Issues Flag', '--issues must be a comma-separated list of positive integers (e.g. --issues 12,18).', HTTP_STATUS.BAD_REQUEST);
   }
 
   const fromCommit = getOptionalFlag(event.flags, 'from-commit');
   const pendingProd = Boolean(event.flags['pending-prod']);
   if (issues.length === 0 && !flags.sourceText && !fromCommit && !pendingProd) {
-    return createGovFailure('Missing Required Flag', 'ticket-delivery requires --issues <1,2>, --text <str>, --from-commit <sha>, or --pending-prod.', 400);
+    return createGovFailure('Missing Required Flag', 'ticket-delivery requires --issues <1,2>, --text <str>, --from-commit <sha>, or --pending-prod.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
@@ -48,11 +49,11 @@ export const handleTicketDelivery = async (
 
   if (event.flags['resolve-closing-prs']) {
     if (flags.eventFlag !== 'pr-merged') {
-      return createGovFailure('Invalid Event For Closing-PR Resolution', '--resolve-closing-prs requires --event pr-merged.', 400);
+      return createGovFailure('Invalid Event For Closing-PR Resolution', '--resolve-closing-prs requires --event pr-merged.', HTTP_STATUS.BAD_REQUEST);
     }
     const [issueNumber] = issues;
     if (issues.length !== 1 || issueNumber === undefined) {
-      return createGovFailure('Invalid Issues Flag', '--resolve-closing-prs requires exactly one --issues <N> value.', 400);
+      return createGovFailure('Invalid Issues Flag', '--resolve-closing-prs requires exactly one --issues <N> value.', HTTP_STATUS.BAD_REQUEST);
     }
 
     const resolved = await event.services.applyClosedIssueDeliveryTransition({

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import {
   createGitHubAppTokenProvider,
@@ -31,7 +32,7 @@ export const createTaskTrackerFromCli = (
         error: createGovFailure(
           'Missing Required Flag',
           'Jira tracker requires --jira-url <url> or JIRA_BASE_URL / JIRA_LIVE_URL.',
-          400,
+          HTTP_STATUS.BAD_REQUEST,
         ),
       };
     }
