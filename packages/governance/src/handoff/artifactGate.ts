@@ -1,11 +1,24 @@
+import { createEnumGuard } from '@build-once-spa/contracts/enums';
 import { okFromFindings } from './artifactText.ts';
 import type { HandoffGateFinding } from './artifactText.ts';
 import { evaluateMergeQueue } from './mergeQueueRules.ts';
 import { evaluateProvenance } from './provenanceRules.ts';
 import { renderHandoffArtifactTemplate } from './workLogTemplate.ts';
 
+/** Closed-world rule-pack selectors for handoff artifact validation. */
+export const HANDOFF_ARTIFACT_REQUIREMENT = /*#__PURE__*/ Object.freeze({
+  ALL: 'all',
+  MERGE_QUEUE: 'merge-queue',
+  PROVENANCE: 'provenance',
+} as const);
+
 /** Which handoff artifact rule pack(s) to evaluate (`all` runs both). */
-export type HandoffArtifactRequirement = 'all' | 'merge-queue' | 'provenance';
+export type HandoffArtifactRequirement =
+  (typeof HANDOFF_ARTIFACT_REQUIREMENT)[keyof typeof HANDOFF_ARTIFACT_REQUIREMENT];
+
+/** Runtime type guard for `HandoffArtifactRequirement`. */
+export const isHandoffArtifactRequirement: (value: unknown) => value is HandoffArtifactRequirement =
+  createEnumGuard(HANDOFF_ARTIFACT_REQUIREMENT);
 
 /** Options for deterministic handoff artifact validation. */
 export interface HandoffArtifactGateOptions {
@@ -36,7 +49,7 @@ export const validateHandoffArtifacts = (
   markdown: string,
   options: HandoffArtifactGateOptions = {},
 ): HandoffArtifactGateResult => {
-  const requirement = options.require ?? 'all';
+  const requirement = options.require ?? HANDOFF_ARTIFACT_REQUIREMENT.ALL;
   const findings: HandoffGateFinding[] = [];
 
   const skippedQueue: {
@@ -45,10 +58,10 @@ export const validateHandoffArtifacts = (
     readonly targets: readonly string[];
   } = { findings: [], kind: 'skipped', targets: [] };
 
-  const queueResult = requirement === 'provenance' ? skippedQueue : evaluateMergeQueue(markdown);
+  const queueResult = requirement === HANDOFF_ARTIFACT_REQUIREMENT.PROVENANCE ? skippedQueue : evaluateMergeQueue(markdown);
   findings.push(...queueResult.findings);
 
-  const provenanceFindings = requirement === 'merge-queue' ? [] : evaluateProvenance(markdown);
+  const provenanceFindings = requirement === HANDOFF_ARTIFACT_REQUIREMENT.MERGE_QUEUE ? [] : evaluateProvenance(markdown);
   findings.push(...provenanceFindings);
 
   return {
@@ -58,8 +71,8 @@ export const validateHandoffArtifacts = (
     findings,
     targets: queueResult.targets,
     checks: {
-      mergeQueue: requirement === 'provenance' ? 'skipped' : (queueResult.findings.length === 0 ? 'pass' : 'fail'),
-      provenance: requirement === 'merge-queue' ? 'skipped' : (provenanceFindings.length === 0 ? 'pass' : 'fail'),
+      mergeQueue: requirement === HANDOFF_ARTIFACT_REQUIREMENT.PROVENANCE ? 'skipped' : (queueResult.findings.length === 0 ? 'pass' : 'fail'),
+      provenance: requirement === HANDOFF_ARTIFACT_REQUIREMENT.MERGE_QUEUE ? 'skipped' : (provenanceFindings.length === 0 ? 'pass' : 'fail'),
     },
   };
 };

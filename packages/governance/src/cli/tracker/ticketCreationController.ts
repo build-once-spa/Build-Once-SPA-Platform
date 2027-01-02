@@ -1,6 +1,9 @@
+import { isEnforcementSeverity } from '@build-once-spa/contracts/governance';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import path from 'node:path';
 import {
+  isTicketCreationFloor,
+  TICKET_CREATION_FLOOR,
   validateTicketCreation,
   type TaskSoftCapMode,
   type TaskSoftCapPolicy,
@@ -15,13 +18,13 @@ import type { GovernanceCliEvent, GovernanceCliFlags, GovernanceCliResponse } fr
 import { buildTicketInputFromFlags, loadTicketInputFromFile } from './ticketCreationInput.ts';
 
 const parseFloor = (raw: string | undefined): TicketCreationFloor | null => {
-  if (!raw) return 'all';
-  return raw === 'all' || raw === 'standard' || raw === 'minimal' || raw === 'off' ? raw : null;
+  if (!raw) return TICKET_CREATION_FLOOR.ALL;
+  return isTicketCreationFloor(raw) ? raw : null;
 };
 
 const parseSoftCapMode = (raw: string | undefined): TaskSoftCapMode | undefined | null => {
   if (!raw) return undefined;
-  return raw === 'off' || raw === 'warn' || raw === 'enforce' ? raw : null;
+  return isEnforcementSeverity(raw) ? raw : null;
 };
 
 const parseSoftCapPolicy = (flags: GovernanceCliFlags): TaskSoftCapPolicy | null => {

@@ -1,5 +1,7 @@
+import type { InvariantRatchetMode } from '@build-once-spa/contracts/governance';
+
 /** Enforcement mode for `regex-discipline` AST checks. */
-export type RegexDisciplineMode = 'off' | 'warn' | 'error';
+export type RegexDisciplineMode = InvariantRatchetMode;
 
 /** Optional user override for `lint.regexDiscipline`. */
 export interface LintRegexDisciplineConfig {

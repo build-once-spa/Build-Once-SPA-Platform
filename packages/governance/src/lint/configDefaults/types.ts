@@ -1,5 +1,7 @@
+import type { InvariantRatchetMode } from '@build-once-spa/contracts/governance';
+
 /** Enforcement mode for `no-repeated-config-defaults` AST checks. */
-export type ConfigDefaultsMode = 'off' | 'warn' | 'error';
+export type ConfigDefaultsMode = InvariantRatchetMode;
 
 /** Optional user override for `lint.configDefaults`. */
 export interface LintConfigDefaultsConfig {

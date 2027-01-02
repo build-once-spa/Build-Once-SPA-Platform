@@ -1,5 +1,7 @@
+import type { InvariantRatchetMode } from '@build-once-spa/contracts/governance';
+
 /** Enforcement mode for workspace internal package dependency-depth and cycle checks. */
-export type DependencyDepthMode = 'off' | 'warn' | 'error';
+export type DependencyDepthMode = InvariantRatchetMode;
 
 /** Configuration for workspace package dependency-depth and cycle guardrails (`#447`). */
 export interface LintDependencyDepthConfig {

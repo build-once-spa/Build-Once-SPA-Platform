@@ -6,6 +6,7 @@ import type {
   DeliveryTransitionInput,
   DeliveryTransitionPlan,
 } from '../types/delivery.ts';
+import type { VerificationFloorEvaluation } from '../types/verification.ts';
 import {
   formatLiveVerifiedComment,
   formatMergeTerminalVerifiedComment,
@@ -13,15 +14,30 @@ import {
   formatVerificationFailedComment,
 } from './deliveryComments.ts';
 import {
+  DELIVERY_EVENT,
   DELIVERY_EVENTS,
   DELIVERY_LABEL_SPECS,
   DELIVERY_MODES,
+  DELIVERY_STATE,
   DELIVERY_STATES,
+  VERIFICATION_FLOOR,
   VERIFICATION_STATUS,
+  VERIFICATION_TIER,
+  isDeliveryEvent,
+  isDeliveryState,
 } from './deliveryConstants.ts';
 import { evaluateVerificationFloor } from './verificationLedger.ts';
 
-export { DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_MODES, DELIVERY_STATES };
+export {
+  DELIVERY_EVENT,
+  DELIVERY_EVENTS,
+  DELIVERY_LABEL_SPECS,
+  DELIVERY_MODES,
+  DELIVERY_STATE,
+  DELIVERY_STATES,
+  isDeliveryEvent,
+  isDeliveryState,
+};
 export type {
   DeliveryEvent,
   DeliveryLabelSpec,
@@ -50,69 +66,85 @@ export const resolveCurrentDeliveryState = (
   return DELIVERY_STATES.find((state) => labels.includes(state));
 };
 
+interface TransitionOutcome {
+  readonly nextState: DeliveryState;
+  readonly commentBody?: string;
+  readonly verification?: VerificationFloorEvaluation;
+}
+
+const resolvePrChecksRunning = (input: DeliveryTransitionInput): TransitionOutcome => ({
+  nextState:
+    input.currentState === DELIVERY_STATE.VERIFICATION_FAILED
+      ? DELIVERY_STATE.REMEDIATING
+      : DELIVERY_STATE.PR_CHECKS_RUNNING,
+});
+
+const resolvePrMerged = (input: DeliveryTransitionInput): TransitionOutcome =>
+  input.autoVerifyOnMerge || input.deliveryMode === 'merge-terminal'
+    ? { nextState: DELIVERY_STATE.LIVE_VERIFIED, commentBody: formatMergeTerminalVerifiedComment(input) }
+    : { nextState: DELIVERY_STATE.MERGED_PENDING_PROD };
+
+const resolveLiveVerified = (input: DeliveryTransitionInput): TransitionOutcome => {
+  const stage = input.verificationStage ?? 'post-prod';
+  const floor = input.verificationFloor ?? VERIFICATION_FLOOR.AGENTIC;
+  const tier = input.verificationTier ?? VERIFICATION_TIER.AGENTIC;
+  const commitSha = input.commitSha ?? GOVERNANCE_DEFAULTS.unknownValue;
+
+  const verification =
+    input.verificationEvaluation ??
+    evaluateVerificationFloor(
+      {
+        entries: [{
+          stage,
+          tier,
+          status: VERIFICATION_STATUS.PASS,
+          commitSha,
+          verifier: input.verifier ?? 'ci',
+          recordedAt: '',
+        }],
+      },
+      { stage, commitSha, floor },
+    );
+
+  if (stage === 'pre-prod') {
+    return { nextState: input.currentState ?? DELIVERY_STATE.IN_PROGRESS, verification };
+  }
+  if (!verification.satisfied) {
+    return {
+      nextState: DELIVERY_STATE.MERGED_PENDING_PROD,
+      commentBody: formatPendingTierComment(input, verification),
+      verification,
+    };
+  }
+  return {
+    nextState: DELIVERY_STATE.LIVE_VERIFIED,
+    commentBody: formatLiveVerifiedComment(input, input.verificationFloor || input.verificationEvaluation ? verification : undefined),
+    verification,
+  };
+};
+
+const DELIVERY_EVENT_TRANSITIONS: Readonly<Record<DeliveryEvent, (input: DeliveryTransitionInput) => TransitionOutcome>> = Object.freeze({
+  [DELIVERY_EVENT.PR_OPENED]: resolvePrChecksRunning,
+  [DELIVERY_EVENT.PR_SYNC]: resolvePrChecksRunning,
+  [DELIVERY_EVENT.PR_CHECKS_RUNNING]: resolvePrChecksRunning,
+  [DELIVERY_EVENT.READY_FOR_REVIEW]: () => ({ nextState: DELIVERY_STATE.READY_FOR_REVIEW }),
+  [DELIVERY_EVENT.FIX_PR_OPENED]: () => ({ nextState: DELIVERY_STATE.REMEDIATING }),
+  [DELIVERY_EVENT.PR_MERGED]: resolvePrMerged,
+  [DELIVERY_EVENT.VERIFICATION_FAILED]: (input) => ({
+    nextState: DELIVERY_STATE.VERIFICATION_FAILED,
+    commentBody: formatVerificationFailedComment(input),
+  }),
+  [DELIVERY_EVENT.LIVE_VERIFIED]: resolveLiveVerified,
+});
+
 /** Pure deterministic 5-state FSM transition planner enforcing single-state label exclusion and tiered floors. */
 export const computeDeliveryTransition = (
   input: DeliveryTransitionInput,
 ): DeliveryTransitionPlan => {
-  let verification = input.verificationEvaluation;
-  let nextState: DeliveryState;
-  let commentBody: string | undefined;
-
-  if (input.event === 'pr-opened' || input.event === 'pr-sync' || input.event === 'pr-checks-running') {
-    nextState =
-      input.currentState === 'delivery:verification-failed'
-        ? 'delivery:remediating'
-        : 'delivery:pr-checks-running';
-  } else if (input.event === 'ready-for-review') {
-    nextState = 'delivery:ready-for-review';
-  } else if (input.event === 'fix-pr-opened') {
-    nextState = 'delivery:remediating';
-  } else if (input.event === 'pr-merged') {
-    if (input.autoVerifyOnMerge || input.deliveryMode === 'merge-terminal') {
-      nextState = 'delivery:live-verified';
-      commentBody = formatMergeTerminalVerifiedComment(input);
-    } else {
-      nextState = 'delivery:merged-pending-prod';
-    }
-  } else if (input.event === 'verification-failed') {
-    nextState = 'delivery:verification-failed';
-    commentBody = formatVerificationFailedComment(input);
-  } else {
-    const stage = input.verificationStage ?? 'post-prod';
-    const floor = input.verificationFloor ?? 'agentic';
-    const tier = input.verificationTier ?? 'agentic';
-    const commitSha = input.commitSha ?? GOVERNANCE_DEFAULTS.unknownValue;
-
-    verification =
-      verification ??
-      evaluateVerificationFloor(
-        {
-          entries: [{
-            stage,
-            tier,
-            status: VERIFICATION_STATUS.PASS,
-            commitSha,
-            verifier: input.verifier ?? 'ci',
-            recordedAt: '',
-          }]
-        },
-        { stage, commitSha, floor },
-      );
-
-    if (stage === 'pre-prod') {
-      nextState = input.currentState ?? 'delivery:in-progress';
-    } else if (!verification.satisfied) {
-      nextState = 'delivery:merged-pending-prod';
-      commentBody = formatPendingTierComment(input, verification);
-    } else {
-      nextState = 'delivery:live-verified';
-      commentBody = formatLiveVerifiedComment(input, input.verificationFloor || input.verificationEvaluation ? verification : undefined);
-    }
-  }
-
+  const { nextState, commentBody, verification } = DELIVERY_EVENT_TRANSITIONS[input.event](input);
   const labelsToRemove = DELIVERY_STATES.filter((state) => state !== nextState);
-  const reopenIssue = nextState !== 'delivery:live-verified' && Boolean(input.issueWasClosed);
-  const closeIssue = nextState === 'delivery:live-verified' && !input.issueWasClosed;
+  const reopenIssue = nextState !== DELIVERY_STATE.LIVE_VERIFIED && Boolean(input.issueWasClosed);
+  const closeIssue = nextState === DELIVERY_STATE.LIVE_VERIFIED && !input.issueWasClosed;
 
   return {
     ...(input.currentState === undefined ? {} : { previousState: input.currentState }),

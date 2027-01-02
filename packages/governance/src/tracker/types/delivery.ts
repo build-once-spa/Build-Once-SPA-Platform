@@ -1,3 +1,4 @@
+import type { DELIVERY_EVENT, DELIVERY_STATE, DeliveryLabelSpec } from '../delivery/deliveryConstants.ts';
 import type { ResolvedBoardSyncPolicy } from './policy.ts';
 import type { GitHubTokenProvider, ParentSyncResult, TrackerFetchLike } from './tracker.ts';
 import type {
@@ -9,32 +10,12 @@ import type {
 } from './verification.ts';
 
 /** Union type of the deterministic ticket delivery lifecycle labels. */
-export type DeliveryState =
-  | 'delivery:in-progress'
-  | 'delivery:pr-checks-running'
-  | 'delivery:ready-for-review'
-  | 'delivery:merged-pending-prod'
-  | 'delivery:verification-failed'
-  | 'delivery:remediating'
-  | 'delivery:live-verified';
+export type DeliveryState = (typeof DELIVERY_STATE)[keyof typeof DELIVERY_STATE];
 
 /** Union type of lifecycle events accepted by `computeDeliveryTransition`. */
-export type DeliveryEvent =
-  | 'pr-opened'
-  | 'pr-sync'
-  | 'pr-checks-running'
-  | 'ready-for-review'
-  | 'pr-merged'
-  | 'verification-failed'
-  | 'fix-pr-opened'
-  | 'live-verified';
+export type DeliveryEvent = (typeof DELIVERY_EVENT)[keyof typeof DELIVERY_EVENT];
 
-/** GitHub label metadata used when auto-ensuring `delivery:*` labels on a repository. */
-export interface DeliveryLabelSpec {
-  readonly name: DeliveryState;
-  readonly color: string;
-  readonly description: string;
-}
+export type { DeliveryLabelSpec };
 
 /** Input parameters for the pure deterministic delivery lifecycle transition planner. */
 export interface DeliveryTransitionInput {

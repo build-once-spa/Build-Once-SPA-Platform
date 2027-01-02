@@ -1,5 +1,7 @@
+import type { InvariantRatchetMode } from '@build-once-spa/contracts/governance';
+
 /** Enforcement mode for module encapsulation, upward-import depth, and unused-symbol guardrails. */
-export type EncapsulationCheckMode = 'off' | 'warn' | 'error';
+export type EncapsulationCheckMode = InvariantRatchetMode;
 
 /** File scope targeted by encapsulation guardrails (`new-files` checks branch additions; `all` scans the repo). */
 export type EncapsulationCheckScope = 'new-files' | 'all';

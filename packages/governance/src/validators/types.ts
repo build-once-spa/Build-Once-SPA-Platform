@@ -1,3 +1,5 @@
+import type { InvariantRatchetMode } from '@build-once-spa/contracts/governance';
+
 /** Category of a deterministic validator in `@build-once-spa/governance` or `@build-once-spa/deploy-cli`. */
 export type DeterministicValidatorCategory =
   | 'lint'
@@ -50,7 +52,7 @@ export interface DeterministicValidatorEntry {
 }
 
 /** Enforcement mode for `build-once-gov check-bundles`. */
-export type BundleGateMode = 'off' | 'warn' | 'error';
+export type BundleGateMode = InvariantRatchetMode;
 
 /** Single chunk entry emitted in a container `bundle-manifest.json`. */
 export interface BundleManifestChunk {

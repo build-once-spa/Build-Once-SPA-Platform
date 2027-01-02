@@ -4,7 +4,6 @@ import type {
   VerificationLedger,
   VerificationRecord,
   VerificationStage,
-  VerificationTier,
 } from '../types/verification.ts';
 import {
   DEFAULT_VERIFICATION_LEDGER_MARKER,
@@ -12,16 +11,13 @@ import {
   VERIFICATION_STATUS,
   VERIFICATION_TIERS,
   isVerificationStatus,
+  isVerificationTier,
 } from './deliveryConstants.ts';
 
 const LEDGER_JSON_REGEX = /<!--\s*bos-verification-ledger-json:(\{[\s\S]*?\})\s*-->/;
 
 const isVerificationStageValue = (value: unknown): value is VerificationStage => {
   return typeof value === 'string' && VERIFICATION_STAGES.some((s) => s === value);
-};
-
-const isVerificationTierValue = (value: unknown): value is VerificationTier => {
-  return typeof value === 'string' && VERIFICATION_TIERS.some((t) => t === value);
 };
 
 const parseVerificationRecord = (raw: unknown): VerificationRecord | null => {
@@ -36,7 +32,7 @@ const parseVerificationRecord = (raw: unknown): VerificationRecord | null => {
   const recordedAt: unknown = Reflect.get(raw, 'recordedAt');
   const evidenceUrl: unknown = Reflect.get(raw, 'evidenceUrl');
 
-  if (!isVerificationStageValue(stage) || !isVerificationTierValue(tier)) return null;
+  if (!isVerificationStageValue(stage) || !isVerificationTier(tier)) return null;
   if (!isVerificationStatus(status)) return null;
   if (typeof commitSha !== 'string') return null;
 

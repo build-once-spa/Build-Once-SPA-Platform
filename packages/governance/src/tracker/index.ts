@@ -58,8 +58,9 @@ export {
 } from './delivery/closedIssueDelivery.ts';
 export { discoverDeliveryIssuesForGithub, type DiscoverDeliveryIssuesOptions } from './delivery/commitIssueDiscovery.ts';
 export {
-  DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_MODES, DELIVERY_STATES, computeDeliveryTransition,
-  extractDeliveryIssueNumbers, resolveCurrentDeliveryState,
+  DELIVERY_EVENT, DELIVERY_EVENTS, DELIVERY_LABEL_SPECS, DELIVERY_MODES, DELIVERY_STATE, DELIVERY_STATES,
+  computeDeliveryTransition, extractDeliveryIssueNumbers, isDeliveryEvent, isDeliveryState,
+  resolveCurrentDeliveryState,
 } from './delivery/deliveryFsm.ts';
 export { applyDeliveryTransitionToGithub } from './delivery/deliveryGithub.ts';
 export {
@@ -67,10 +68,11 @@ export {
   type TieredVerificationContext,
 } from './delivery/ledgerSync.ts';
 export {
-  DEFAULT_VERIFICATION_LEDGER_MARKER, VERIFICATION_FLOORS, VERIFICATION_STAGES, VERIFICATION_TIERS,
-  VERIFICATION_TIER_RANK, evaluateVerificationFloor, formatVerificationBoardOption, isVerificationFloor,
-  isVerificationStage, isVerificationTier, parseVerificationLedgerComment, requiredTiersForFloor,
-  serializeVerificationLedgerComment, upsertVerificationRecord,
+  DEFAULT_VERIFICATION_LEDGER_MARKER, VERIFICATION_FLOOR, VERIFICATION_FLOORS, VERIFICATION_STAGES,
+  VERIFICATION_TIER, VERIFICATION_TIERS, VERIFICATION_TIER_RANK, evaluateVerificationFloor,
+  formatVerificationBoardOption, isVerificationFloor, isVerificationStage, isVerificationTier,
+  parseVerificationLedgerComment, requiredTiersForFloor, serializeVerificationLedgerComment,
+  upsertVerificationRecord,
 } from './delivery/verificationLedger.ts';
 export {
   applyWorkItemDeliveryTransitions, extractDeliveryWorkItemRefs, formatWorkItemRef, parseWorkItemRef,
@@ -93,6 +95,7 @@ export type {
   TicketCreationFinding, TicketCreationFloor, TicketCreationInput, TicketCreationPolicy,
   TicketCreationValidationReport,
 } from './ticketCreation/types.ts';
+export { TICKET_CREATION_FLOOR, isTicketCreationFloor } from './ticketCreation/ticketCreationFloor.ts';
 export { TICKET_TYPE_LABEL, isTicketTypeLabel, type TicketTypeLabel } from './ticketCreation/ticketTypeLabels.ts';
 export { DEFAULT_TICKET_BODY_SECTIONS, DEFAULT_TICKET_LABEL_PREFIXES, validateTicketCreation } from './ticketCreation/validateTicketCreation.ts';
 export type {

@@ -1,5 +1,7 @@
+import type { InvariantRatchetMode } from '@build-once-spa/contracts/governance';
+
 /** Enforcement mode for `no-inline-ui-copy` UI text governance checks. */
-export type InlineUiCopyMode = 'off' | 'warn' | 'error';
+export type InlineUiCopyMode = InvariantRatchetMode;
 
 /** Optional user override for `lint.inlineUiCopy`. */
 export interface LintInlineUiCopyConfig {
