@@ -102,7 +102,14 @@ describe('Global Financial PnL & Forecast Time-Series Explorer', () => {
 
     const html = renderPnlExplorerHtml({
       totalRows: dataset.columnar.length,
-      filter: { region: 'ALL', assetClass: 'ALL', desk: 'ALL', searchQuery: '', sortKey: 'tickId', sortDir: 'asc' },
+      filter: {
+        region: 'ALL',
+        assetClass: 'ALL',
+        desk: 'ALL',
+        searchQuery: '',
+        sortKey: 'tickId',
+        sortDir: 'asc',
+      },
       chartMode: 'split',
       aggregation: aggregateColumnarStore(dataset.columnar),
       deskPivot: pivot,
@@ -136,7 +143,16 @@ describe('Global Financial PnL & Forecast Time-Series Explorer', () => {
     try {
       execFileSync(
         'npm',
-        ['run', 'build', '-w', '@build-once-spa/example-pnl-explorer', '--', '--outDir', isolatedDist, '--bypass-lock'],
+        [
+          'run',
+          'build',
+          '-w',
+          '@build-once-spa/example-pnl-explorer',
+          '--',
+          '--outDir',
+          isolatedDist,
+          '--bypass-lock',
+        ],
         {
           cwd: REPO_ROOT,
           stdio: 'pipe',

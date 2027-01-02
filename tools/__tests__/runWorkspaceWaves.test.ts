@@ -10,14 +10,29 @@ describe('tools/run-workspace-waves', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-waves-'));
     try {
       await executeWorkspaceWaves([[
-        { label: 'ok-1', command: process.execPath, args: ['-e', 'process.exit(0)'], cwd: dir },
-        { label: 'ok-2', command: process.execPath, args: ['-e', 'process.exit(0)'], cwd: dir },
+        {
+          label: 'ok-1',
+          command: process.execPath,
+          args: ['-e', 'process.exit(0)'],
+          cwd: dir,
+        },
+        {
+          label: 'ok-2',
+          command: process.execPath,
+          args: ['-e', 'process.exit(0)'],
+          cwd: dir,
+        },
       ]]);
 
       await assert.rejects(
         () =>
           executeWorkspaceWaves([[
-            { label: 'fail-task', command: process.execPath, args: ['-e', 'console.error("boom"); process.exit(2)'], cwd: dir },
+            {
+              label: 'fail-task',
+              command: process.execPath,
+              args: ['-e', 'console.error("boom"); process.exit(2)'],
+              cwd: dir,
+            },
           ]]),
         /Wave 1 failed in fail-task/,
       );

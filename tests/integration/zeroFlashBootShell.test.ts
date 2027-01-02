@@ -10,10 +10,30 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 const EXAMPLES_DIR = path.join(REPO_ROOT, 'examples');
 
 const EXAMPLE_HTML_TARGETS = [
-  { name: 'pnl-explorer', rootId: 'pnl-root', label: 'Global Financial PnL & Forecast Explorer', accentColor: '#10b981' },
-  { name: 'bio-imaging', rootId: 'bio-root', label: 'WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench', accentColor: '#38bdf8' },
-  { name: 'clinical-portal', rootId: 'portal-root', label: 'Regulated Clinical & GovCloud Enclave Portal', accentColor: '#38d9f5' },
-  { name: 'mission-console', rootId: 'mission-root', label: 'Air-Gapped Mission & FMV Telemetry Console', accentColor: '#38d9f5' },
+  {
+    name: 'pnl-explorer',
+    rootId: 'pnl-root',
+    label: 'Global Financial PnL & Forecast Explorer',
+    accentColor: '#10b981',
+  },
+  {
+    name: 'bio-imaging',
+    rootId: 'bio-root',
+    label: 'WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench',
+    accentColor: '#38bdf8',
+  },
+  {
+    name: 'clinical-portal',
+    rootId: 'portal-root',
+    label: 'Regulated Clinical & GovCloud Enclave Portal',
+    accentColor: '#38d9f5',
+  },
+  {
+    name: 'mission-console',
+    rootId: 'mission-root',
+    label: 'Air-Gapped Mission & FMV Telemetry Console',
+    accentColor: '#38d9f5',
+  },
 ] as const;
 
 const RAW_BOOT_FLASH_RE = /<div[^>]*id="(?:pnl|bio|portal|mission|app)-root?"[^>]*>[^<]*(?:Loading|Booting)\b/i;
@@ -115,7 +135,16 @@ describe('Example SPAs Zero-Flash Boot Shell Contract (#421 / #427)', () => {
         try {
           execFileSync(
             'npm',
-            ['run', 'build', '-w', `@build-once-spa/example-${target.name}`, '--', '--outDir', isolatedDist, '--bypass-lock'],
+            [
+              'run',
+              'build',
+              '-w',
+              `@build-once-spa/example-${target.name}`,
+              '--',
+              '--outDir',
+              isolatedDist,
+              '--bypass-lock',
+            ],
             {
               cwd: REPO_ROOT,
               stdio: 'pipe',

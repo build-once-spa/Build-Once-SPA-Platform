@@ -127,10 +127,22 @@ describe('WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench [SPEC-BIZ-004]', () 
   });
 
   it('should render all 6 stakeholder lenses across all 4 demos and update Guided Tour completion cleanly', () => {
-    for (const suite of [CLINICAL_PERSPECTIVES, DEFENSE_PERSPECTIVES, FINANCE_PERSPECTIVES, BIO_PERSPECTIVES]) {
+    for (const suite of [
+      CLINICAL_PERSPECTIVES,
+      DEFENSE_PERSPECTIVES,
+      FINANCE_PERSPECTIVES,
+      BIO_PERSPECTIVES,
+    ]) {
       assert.equal(suite.length, 6);
       const ids = suite.map((p) => p.id);
-      assert.deepEqual(ids, ['designer', 'staff', 'em-pm', 'cto', 'founder-ceo', 'academic-researcher']);
+      assert.deepEqual(ids, [
+        'designer',
+        'staff',
+        'em-pm',
+        'cto',
+        'founder-ceo',
+        'academic-researcher',
+      ]);
     }
 
     const tour = createGuidedTourState();
@@ -138,7 +150,12 @@ describe('WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench [SPEC-BIZ-004]', () 
     assert.equal(markTourStepComplete(tour, 'run-race'), false);
 
     const html = renderBioWorkbenchHtml({
-      sliceSettings: { windowWidth: 42000, windowLevel: 26000, lut: 'sobel', sliceZ: 0.5 },
+      sliceSettings: {
+        windowWidth: 42000,
+        windowLevel: 26000,
+        lut: 'sobel',
+        sliceZ: 0.5,
+      },
       sliceBackend: 'webgl',
       helixBackend: 'webgl',
       mutation: applyPointMutation(DEFAULT_REFERENCE_DNA, 8, 'A'),
@@ -171,9 +188,24 @@ describe('WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench [SPEC-BIZ-004]', () 
     assert.ok(html.includes('class="kv-box metric-card readout"'));
     assert.equal(html.includes('<style>'), false, 'Stylesheet must mount in document.head rather than inline inside rootEl');
 
-    assert.deepEqual(WINDOW_WIDTH_RANGE, { min: 4000, max: 65535, step: 500, fallback: 42000 });
-    assert.deepEqual(WINDOW_LEVEL_RANGE, { min: 0, max: 65535, step: 500, fallback: 26000 });
-    assert.deepEqual(SLICE_DEPTH_RANGE, { min: 0, max: 1, step: 0.02, fallback: 0.5 });
+    assert.deepEqual(WINDOW_WIDTH_RANGE, {
+      min: 4000,
+      max: 65535,
+      step: 500,
+      fallback: 42000,
+    });
+    assert.deepEqual(WINDOW_LEVEL_RANGE, {
+      min: 0,
+      max: 65535,
+      step: 500,
+      fallback: 26000,
+    });
+    assert.deepEqual(SLICE_DEPTH_RANGE, {
+      min: 0,
+      max: 1,
+      step: 0.02,
+      fallback: 0.5,
+    });
     assert.equal(formatRawIntensity(65535), '65,535');
     assert.ok(html.includes(`id="slider-ww" type="range" min="${WINDOW_WIDTH_RANGE.min}" max="${WINDOW_WIDTH_RANGE.max}"`));
     assert.ok(html.includes(`id="slider-wl" type="range" min="${WINDOW_LEVEL_RANGE.min}" max="${WINDOW_LEVEL_RANGE.max}"`));
