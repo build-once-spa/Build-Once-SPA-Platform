@@ -1,4 +1,5 @@
 import { isExternalUrl } from '@build-once-spa/runtime-base-path';
+import { NAVIGATION_ACTION } from './constants.ts';
 import { queriesEqual } from './queryString.ts';
 import type { CompiledRouteMatcher } from './routeMatcher.ts';
 import type { RouterStateContainer } from './routerState.ts';
@@ -67,7 +68,7 @@ export const createTransitionPipeline = <TView extends string = string>(
       }
 
       const sameLocation = parsed.path === current.path && queriesEqual(parsed.query, current.query);
-      const action = replace || sameLocation ? 'replace' : 'push';
+      const action = replace || sameLocation ? NAVIGATION_ACTION.REPLACE : NAVIGATION_ACTION.PUSH;
       const href = transport.commitNavigation(target, action);
       return state.notify({ ...nextState, href });
     }

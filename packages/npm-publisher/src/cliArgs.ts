@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { PUBLISH_CLI_COMMAND, PUBLISH_CLI_RESPONSE_TYPE } from './config/cliEnums.ts';
 import { REGISTRY_ACCESS } from './config/registryEnums.ts';
 import { parseProvenanceMode } from './provenancePolicy.ts';
@@ -72,7 +73,7 @@ export const buildCliHelpResponse = (command: string): {
     ok: isHelp,
     rawText: helpText,
     body: {
-      code: isHelp ? 200 : 400,
+      code: isHelp ? HTTP_STATUS.OK : HTTP_STATUS.BAD_REQUEST,
       type: isHelp ? PUBLISH_CLI_RESPONSE_TYPE.CLI_HELP : PUBLISH_CLI_RESPONSE_TYPE.UNKNOWN_COMMAND,
       message: isHelp ? 'CLI usage' : `Unknown command: ${command}`,
     },

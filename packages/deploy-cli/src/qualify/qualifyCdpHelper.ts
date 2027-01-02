@@ -4,6 +4,7 @@ import { createCdpSession, type CdpSession } from '../browser/cdpSession.ts';
 import { findSystemChromeExecutable } from '../browser/chromeCdpRunner.ts';
 import { launchChromeCdp } from '../browser/chromeStartup.ts';
 import type { HydrationStabilityProbeInput } from '../browser/hydrationStabilityProbe.ts';
+import { DEPLOY_ARTIFACT_PATHS } from '../providers/constants.ts';
 import type { QualifyReport, QualifyStateKind } from './types.ts';
 import type { UxFloorDomSnapshot } from './uxFloorProbe.ts';
 
@@ -89,7 +90,7 @@ export const evalCdpJson = async (session: CdpSession, expression: string, await
 
 /** Verifies `/version.json` SHA against `expectedSha` on the target origin. */
 export const checkQualifyVersionSha = async (baseUrl: string, expectedSha: string): Promise<QualifyReport['shaCheck']> => {
-  const manifestUrl = new URL('/version.json', baseUrl).toString();
+  const manifestUrl = new URL(DEPLOY_ARTIFACT_PATHS.VERSION_JSON, baseUrl).toString();
   try {
     const res = await fetch(manifestUrl);
     if (!res.ok) return {

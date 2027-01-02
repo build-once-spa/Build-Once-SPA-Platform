@@ -1,11 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { createAwsS3CloudFrontAdapter } from './awsS3CloudFrontAdapter.ts';
+import { HOSTING_PROVIDER_ID } from './constants.ts';
 import { createGcpFirebaseHostingAdapter } from './gcpFirebaseHostingAdapter.ts';
 import type { HostingExecutionPlan, HostingProviderAdapter, HostingProviderId } from './types.ts';
 
 /** Resolves a built-in `HostingProviderAdapter` by provider identifier. */
 export const resolveHostingProviderAdapter = (provider: HostingProviderId): HostingProviderAdapter => {
-  return provider === 'gcp-firebase-hosting' ? createGcpFirebaseHostingAdapter() : createAwsS3CloudFrontAdapter();
+  return provider === HOSTING_PROVIDER_ID.GCP_FIREBASE_HOSTING ? createGcpFirebaseHostingAdapter() : createAwsS3CloudFrontAdapter();
 };
 
 /** Executes every argv-safe step in a `HostingExecutionPlan` unless `dryRun` is true. */

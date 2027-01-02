@@ -1,12 +1,12 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
-import { getOptionalFlag } from './flagUtils.ts';
+import { DEPLOY_CLI_FLAGS, getOptionalFlag } from './flagUtils.ts';
 
 export const lintController = async (
   event: CliCommandEventWithDeps,
 ): Promise<CliResponseEnvelope> => {
-  const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const rootDir = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.ROOT) ?? event.cwd;
   const noFrameworks = Boolean(event.flags['no-frameworks']);
   const report = await event.dependencies.runRfcLint({ rootDir, noFrameworks });
 

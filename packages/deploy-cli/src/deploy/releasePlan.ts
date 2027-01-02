@@ -1,4 +1,5 @@
 import type { AwsCommandStep } from '../deployPlan.ts';
+import { AWS_CLI_SERVICES, DEPLOY_ARTIFACT_PATHS } from '../providers/constants.ts';
 
 /** Generated immutable-release plus root-promotion AWS steps, invalidations, and target URLs. */
 export interface ReleasePlanResult {
@@ -18,7 +19,7 @@ const buildEntrypointCopySteps = (
       description: `${label} index.html to ${s3Target}/index.html (300s cache)`,
       command: 'aws',
       args: [
-        's3',
+        AWS_CLI_SERVICES.S3,
         'cp',
         `${distDir}/index.html`,
         `${s3Target}/index.html`,
@@ -32,7 +33,7 @@ const buildEntrypointCopySteps = (
       description: `${label} version.json to ${s3Target}/version.json (300s cache)`,
       command: 'aws',
       args: [
-        's3',
+        AWS_CLI_SERVICES.S3,
         'cp',
         `${distDir}/version.json`,
         `${s3Target}/version.json`,
@@ -71,7 +72,7 @@ export const buildReleaseSteps = ({
       description: `Publish immutable release assets to ${releaseTarget}/ (1-year immutable)`,
       command: 'aws',
       args: [
-        's3',
+        AWS_CLI_SERVICES.S3,
         'sync',
         `${distDir}/`,
         `${releaseTarget}/`,
@@ -88,7 +89,7 @@ export const buildReleaseSteps = ({
       description: `Promote immutable release assets to ${rootTarget}/ (additive sync)`,
       command: 'aws',
       args: [
-        's3',
+        AWS_CLI_SERVICES.S3,
         'sync',
         `${distDir}/`,
         `${rootTarget}/`,
@@ -105,7 +106,7 @@ export const buildReleaseSteps = ({
 
   return {
     steps,
-    invalidationPaths: ['/index.html', '/version.json'],
+    invalidationPaths: [DEPLOY_ARTIFACT_PATHS.INDEX_HTML, DEPLOY_ARTIFACT_PATHS.VERSION_JSON],
     ...(cleanSiteUrl ? { targetUrl: `${cleanSiteUrl}/`, manifestUrl: `${cleanSiteUrl}/version.json` } : {}),
   };
 };

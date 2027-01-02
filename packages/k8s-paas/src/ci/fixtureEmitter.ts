@@ -5,6 +5,7 @@ import { serializeManifestBundleYaml } from '../compiler/canonicalSerialize.ts';
 import { compileK8sManifests } from '../compiler/compileManifests.ts';
 import { buildEphemeralPrNamespaceBundle } from '../preview/prNamespace.ts';
 import type { WorkloadSpec } from '../types.ts';
+import { DEFAULT_K8S_CONTAINER_PORT, WORKLOAD_SERVICE_PROTOCOL } from '../workloadEnums.ts';
 import { WORKLOAD_SPEC_API_VERSION } from '../workloadSchema.ts';
 import type { EmittedFixtureBundle, FixtureWorkloadOptions, WrittenFixtureFiles } from './types.ts';
 
@@ -27,17 +28,23 @@ export const createCiSmokeWorkloadSpec = (options: FixtureWorkloadOptions = {}):
     containers: {
       web: {
         image: options.image ?? DEFAULT_CI_IMAGE,
-        variables: { LOG_LEVEL: 'info', PORT: '8080' },
+        variables: { LOG_LEVEL: 'info', PORT: String(DEFAULT_K8S_CONTAINER_PORT) },
         resources: {
           requests: { cpu: '50m', memory: '64Mi' },
           limits: { cpu: '250m', memory: '256Mi' },
         },
-        livenessProbe: { path: '/healthz', port: 8080, periodSeconds: 10 },
-        readinessProbe: { path: '/readyz', port: 8080, periodSeconds: 5 },
+        livenessProbe: { path: '/healthz', port: DEFAULT_K8S_CONTAINER_PORT, periodSeconds: 10 },
+        readinessProbe: { path: '/readyz', port: DEFAULT_K8S_CONTAINER_PORT, periodSeconds: 5 },
       },
     },
     service: {
-      ports: { http: { port: 80, targetPort: 8080, protocol: 'TCP' } },
+      ports: {
+        http: {
+          port: 80,
+          targetPort: DEFAULT_K8S_CONTAINER_PORT,
+          protocol: WORKLOAD_SERVICE_PROTOCOL.TCP,
+        }
+      },
     },
     route: {
       host: options.host ?? 'ci-smoke.localtest.me',

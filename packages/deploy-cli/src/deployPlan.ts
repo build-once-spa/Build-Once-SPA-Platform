@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { DEFAULT_RELEASE_PREFIX } from '@build-once-spa/contracts/env';
 import { buildPreviewSteps } from './deploy/previewPlan.ts';
 import { buildReleaseSteps } from './deploy/releasePlan.ts';
+import { AWS_CLI_SERVICES } from './providers/constants.ts';
 
 export type DeployMode = 'preview' | 'release';
 
@@ -84,7 +85,7 @@ export const buildDeployPlan = (options: DeployPlanOptions): DeployPlan => {
       description: `Invalidate CloudFront entrypoints (${built.invalidationPaths.join(', ')})`,
       command: 'aws',
       args: [
-        'cloudfront',
+        AWS_CLI_SERVICES.CLOUDFRONT,
         'create-invalidation',
         '--distribution-id',
         options.distributionId.trim(),

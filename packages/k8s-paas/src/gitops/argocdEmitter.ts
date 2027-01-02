@@ -1,4 +1,5 @@
 import type { CompiledK8sManifests, K8sManifestObject } from '../compiler/types.ts';
+import { PR_NAMESPACE_METADATA } from '../preview/prNamespace.ts';
 import { GITOPS_SYNC_MODE } from './gitopsValidation.ts';
 import type { GitOpsBundleOptions, GitOpsSyncMode } from './types.ts';
 
@@ -34,7 +35,7 @@ export const buildArgoCdApplication = (
       name: `${compiled.workloadName}-${compiled.environment}`,
       namespace: argocdNamespace,
       labels: {
-        'app.kubernetes.io/managed-by': 'build-once-spa-k8s-paas',
+        'app.kubernetes.io/managed-by': PR_NAMESPACE_METADATA.managedByLabel,
         'app.kubernetes.io/name': compiled.workloadName,
         'build-once-spa.io/channel': compiled.channel,
         'build-once-spa.io/environment': compiled.environment,

@@ -3,6 +3,7 @@ import { gzipSync } from 'node:zlib';
 import { evaluateFirebaseSparkQuotas } from './firebaseRestSupport.ts';
 import type { HostingFetchLike, StaticUploadFile } from './firebaseRestSupport.ts';
 import type { FirebaseApiJson } from './firebasePreviewChannels.ts';
+import { DEPLOY_ARTIFACT_PATHS } from './constants.ts';
 
 interface DeployOpsDeps {
   readonly apiJson: FirebaseApiJson;
@@ -54,7 +55,7 @@ export const createFirebaseDeployOps = (deps: DeployOpsDeps) => {
 
     const site = encodeURIComponent(siteId);
     const ver = await apiJson('POST', `/v1beta1/sites/${site}/versions`, {
-      config: { rewrites: [{ glob: '**', path: '/index.html' }] },
+      config: { rewrites: [{ glob: '**', path: DEPLOY_ARTIFACT_PATHS.INDEX_HTML }] },
     });
     const versionName = getStr(ver, 'name') ?? '';
 

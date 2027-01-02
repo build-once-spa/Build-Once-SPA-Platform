@@ -1,3 +1,4 @@
+import { SEMVER_BUMP } from '../config/apiSurfaceEnums.ts';
 import { API_SURFACE_SCHEMA_VERSION, ApiSurfaceError } from './errors.ts';
 import type {
   SemverBump,
@@ -35,12 +36,12 @@ export const classifyVersionBump = (baseVersion: string, proposedVersion: string
   const base = parseStrictSemver(baseVersion);
   const proposed = parseStrictSemver(proposedVersion);
 
-  if (proposed.major > base.major) return 'major';
-  if (proposed.major < base.major) return 'none';
-  if (proposed.minor > base.minor) return 'minor';
-  if (proposed.minor < base.minor) return 'none';
-  if (proposed.patch > base.patch) return 'patch';
-  return 'none';
+  if (proposed.major > base.major) return SEMVER_BUMP.MAJOR;
+  if (proposed.major < base.major) return SEMVER_BUMP.NONE;
+  if (proposed.minor > base.minor) return SEMVER_BUMP.MINOR;
+  if (proposed.minor < base.minor) return SEMVER_BUMP.NONE;
+  if (proposed.patch > base.patch) return SEMVER_BUMP.PATCH;
+  return SEMVER_BUMP.NONE;
 };
 
 /**

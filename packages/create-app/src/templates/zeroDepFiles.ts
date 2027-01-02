@@ -1,3 +1,4 @@
+import { SCAFFOLD_FILE_PATHS, SPA_BUNDLER } from '#create-app/config';
 import type { PlannedFile, ResolvedScaffoldConfig } from '#create-app/types';
 
 const SHARED_CSS = `:root {
@@ -24,7 +25,7 @@ body {
 
 /** Generates zero-dependency strict-TS Web Components / native ESM SPA source files. */
 export const buildZeroDepFiles = (config: ResolvedScaffoldConfig): PlannedFile[] => {
-  const entrySrc = config.bundler === 'tsc-esm' ? './main.js' : '/src/main.ts';
+  const entrySrc = config.bundler === SPA_BUNDLER.TSC_ESM ? './main.js' : '/src/main.ts';
   const indexHtml = `<!doctype html>
 <html lang="en">
   <head>
@@ -116,8 +117,8 @@ describe('${config.appName} runtime base path', () => {
   return [
     { path: 'index.html', content: indexHtml },
     { path: 'src/appShell.ts', content: appShellTs },
-    { path: 'src/__tests__/app.test.ts', content: unitTest },
+    { path: SCAFFOLD_FILE_PATHS.APP_TEST, content: unitTest },
     { path: 'src/main.ts', content: mainTs },
-    { path: 'src/styles.css', content: SHARED_CSS },
+    { path: SCAFFOLD_FILE_PATHS.STYLES_CSS, content: SHARED_CSS },
   ];
 };

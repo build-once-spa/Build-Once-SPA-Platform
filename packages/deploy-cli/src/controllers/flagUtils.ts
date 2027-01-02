@@ -15,6 +15,8 @@ export const DEPLOY_CLI_FLAGS = Object.freeze({
   NOW: 'now',
   FAILED_SHA: 'failed-sha',
   API_BASE_URL: 'api-base-url',
+  ROOT: 'root',
+  CONFIG: 'config',
 } as const);
 
 export const getRequiredFlag = (flags: CliFlags, key: string): string | null => {

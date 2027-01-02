@@ -1,6 +1,6 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
-import { HOSTING_PROVIDERS, isHostingProviderId } from '../providers/constants.ts';
+import { HOSTING_PROVIDER_ID, HOSTING_PROVIDERS, isHostingProviderId } from '../providers/constants.ts';
 import { executeHostingPlan, resolveHostingProviderAdapter } from '../providers/hostingPlanExecutor.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { DEPLOY_CLI_FLAGS, getOptionalFlag, getRequiredFlag } from './flagUtils.ts';
@@ -19,7 +19,7 @@ export const planOrDeployController = async (
     return createFailedResponse('Invalid Provider', `--provider must be one of ${HOSTING_PROVIDERS.join('|')}.`, HTTP_STATUS.BAD_REQUEST);
   }
 
-  const useFirebase = providerFlag === 'gcp-firebase-hosting' || (!providerFlag && !bucketName && Boolean(projectId || siteId));
+  const useFirebase = providerFlag === HOSTING_PROVIDER_ID.GCP_FIREBASE_HOSTING || (!providerFlag && !bucketName && Boolean(projectId || siteId));
 
   if (!mode || !distDir || (!useFirebase && !bucketName)) {
     const msg = useFirebase
@@ -47,7 +47,7 @@ export const planOrDeployController = async (
       return createFailedResponse('Invalid Request', 'gcp-firebase-hosting requires --project <gcpProjectId> and --site <siteId>.', HTTP_STATUS.BAD_REQUEST);
     }
 
-    const adapter = resolveHostingProviderAdapter('gcp-firebase-hosting');
+    const adapter = resolveHostingProviderAdapter(HOSTING_PROVIDER_ID.GCP_FIREBASE_HOSTING);
     const plan = mode === 'preview'
       ? adapter.planPreview({
         distDir, projectId, siteId, prNumber: Number(prRaw),

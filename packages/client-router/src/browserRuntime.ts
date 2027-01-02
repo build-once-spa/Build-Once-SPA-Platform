@@ -1,5 +1,6 @@
 import { stripBasePath } from '@build-once-spa/runtime-base-path';
 import { createDefaultWindow } from './browserWindow.ts';
+import { HISTORY_MODE, NAVIGATION_ACTION } from './constants.ts';
 import { parseQuery } from './queryString.ts';
 import { normalizeAppPath } from './urlPath.ts';
 import type {
@@ -38,7 +39,7 @@ export const readBrowserRoute = (
 ): BrowserRouteLocation => {
   const location = windowLike?.location;
   if (!location) return { path: '/', query: {} };
-  if (context.mode === 'hash') return readHashRoute(location);
+  if (context.mode === HISTORY_MODE.HASH) return readHashRoute(location);
 
   const pathname = location.pathname ?? '/';
   return {
@@ -60,7 +61,7 @@ const applyHistoryNavigation = (
   history: RouterHistoryLike | undefined,
   request: BrowserNavigationRequest,
 ): void => {
-  if (request.action === 'replace') {
+  if (request.action === NAVIGATION_ACTION.REPLACE) {
     if (typeof history?.replaceState === 'function') {
       history.replaceState({}, '', request.href);
     }
@@ -91,8 +92,8 @@ const applyHashNavigation = (
   if (!location) return;
 
   if (request.packaged) {
-    if (request.action === 'replace' && tryReplaceState(history, request.href)) return;
-    if (request.action === 'replace' && request.hashFragment !== null && typeof location.replace === 'function') {
+    if (request.action === NAVIGATION_ACTION.REPLACE && tryReplaceState(history, request.href)) return;
+    if (request.action === NAVIGATION_ACTION.REPLACE && request.hashFragment !== null && typeof location.replace === 'function') {
       location.replace(request.hashFragment);
       return;
     }
@@ -100,8 +101,8 @@ const applyHashNavigation = (
     return;
   }
 
-  if (request.action === 'replace' && tryReplaceState(history, request.href)) return;
-  if (request.action === 'push' && typeof history?.pushState === 'function') {
+  if (request.action === NAVIGATION_ACTION.REPLACE && tryReplaceState(history, request.href)) return;
+  if (request.action === NAVIGATION_ACTION.PUSH && typeof history?.pushState === 'function') {
     history.pushState({}, '', request.href);
     return;
   }
@@ -114,7 +115,7 @@ export const applyBrowserNavigation = (
   request: BrowserNavigationRequest,
 ): void => {
   if (!windowLike?.location) return;
-  if (request.mode === 'hash') {
+  if (request.mode === HISTORY_MODE.HASH) {
     applyHashNavigation(windowLike.location, windowLike.history, request);
     return;
   }

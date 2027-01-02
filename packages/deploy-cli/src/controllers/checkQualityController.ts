@@ -1,12 +1,12 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createSuccessfulResponse } from '../constants/responses.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
-import { getOptionalFlag } from './flagUtils.ts';
+import { DEPLOY_CLI_FLAGS, getOptionalFlag } from './flagUtils.ts';
 
 export const checkQualityController = async (
   event: CliCommandEventWithDeps,
 ): Promise<CliResponseEnvelope> => {
-  const root = getOptionalFlag(event.flags, 'root') ?? event.cwd;
+  const root = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.ROOT) ?? event.cwd;
   const result = await event.dependencies.checkRepoQualityContract(root);
   if (!result.ok) {
     return {

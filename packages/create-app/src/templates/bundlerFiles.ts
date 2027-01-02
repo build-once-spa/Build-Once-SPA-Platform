@@ -1,3 +1,4 @@
+import { SPA_BUNDLER } from '#create-app/config';
 import type { PlannedFile, ResolvedScaffoldConfig } from '#create-app/types';
 
 const buildViteConfig = (config: ResolvedScaffoldConfig): string => {
@@ -94,10 +95,10 @@ ${vuePlugin}    new HtmlWebpackPlugin({ template: './index.html' }),
 
 /** Generates bundler configuration files (`vite.config.ts` or `webpack.config.mjs`). */
 export const buildBundlerFiles = (config: ResolvedScaffoldConfig): PlannedFile[] => {
-  if (config.bundler === 'vite') {
+  if (config.bundler === SPA_BUNDLER.VITE) {
     return [{ path: 'vite.config.ts', content: buildViteConfig(config) }];
   }
-  if (config.bundler === 'webpack') {
+  if (config.bundler === SPA_BUNDLER.WEBPACK) {
     return [{ path: 'webpack.config.mjs', content: buildWebpackConfig(config) }];
   }
   return [];

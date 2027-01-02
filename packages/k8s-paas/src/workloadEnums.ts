@@ -26,3 +26,9 @@ export type WorkloadServiceProtocol = (typeof WORKLOAD_SERVICE_PROTOCOL)[keyof t
 /** Runtime type guard for `WorkloadServiceProtocol`. */
 export const isWorkloadServiceProtocol = (value: unknown): value is WorkloadServiceProtocol =>
   typeof value === 'string' && WORKLOAD_SERVICE_PROTOCOL_SET.has(value);
+
+/** Default container and service port used when a workload port is omitted. */
+export const DEFAULT_K8S_CONTAINER_PORT = 8080 as const;
+
+/** Kubernetes core API group version (`v1`) for `Namespace` and `Service` manifests. */
+export const K8S_CORE_API_VERSION = 'v1' as const;

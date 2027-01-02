@@ -1,3 +1,4 @@
+import { SEMVER_BUMP } from '../config/apiSurfaceEnums.ts';
 import { diffMembers, diffParameters } from './diffMatchers.ts';
 import { compareAscii } from './dtsParseHelpers.ts';
 import { API_SURFACE_SCHEMA_VERSION } from './errors.ts';
@@ -15,7 +16,7 @@ const diffMatchedExport = (before: ApiExportEntry, after: ApiExportEntry): ApiCh
     return [{
       symbol: before.name,
       kind: 'kind-changed',
-      bump: 'major',
+      bump: SEMVER_BUMP.MAJOR,
       breaking: true,
       message: `Changed export kind for "${before.name}" from ${before.kind} to ${after.kind}`,
       before: before.kind,
@@ -29,7 +30,7 @@ const diffMatchedExport = (before: ApiExportEntry, after: ApiExportEntry): ApiCh
       changes.push({
         symbol: before.name,
         kind: 'return-type-changed',
-        bump: 'major',
+        bump: SEMVER_BUMP.MAJOR,
         breaking: true,
         message: `Changed return type of "${before.name}"`,
         ...(before.returnType !== undefined ? { before: before.returnType } : {}),
@@ -47,7 +48,7 @@ const diffMatchedExport = (before: ApiExportEntry, after: ApiExportEntry): ApiCh
     return [{
       symbol: before.name,
       kind: 'type-changed',
-      bump: 'major',
+      bump: SEMVER_BUMP.MAJOR,
       breaking: true,
       message: `Changed type signature of "${before.name}"`,
       before: before.signature,
@@ -79,7 +80,7 @@ export const diffApiSurface = (before: ApiSurfaceSnapshot, after: ApiSurfaceSnap
       changes.push({
         symbol,
         kind: 'removed-export',
-        bump: 'major',
+        bump: SEMVER_BUMP.MAJOR,
         breaking: true,
         message: `Removed public export "${symbol}"`,
         before: b.signature,
@@ -89,7 +90,7 @@ export const diffApiSurface = (before: ApiSurfaceSnapshot, after: ApiSurfaceSnap
       changes.push({
         symbol,
         kind: 'added-export',
-        bump: 'minor',
+        bump: SEMVER_BUMP.MINOR,
         breaking: false,
         message: `Added public export "${symbol}"`,
         after: a.signature,
@@ -105,10 +106,10 @@ export const diffApiSurface = (before: ApiSurfaceSnapshot, after: ApiSurfaceSnap
   deprecations.sort((x, y) => compareAscii(x.symbol, y.symbol));
 
   const breakingCount = changes.filter((c) => c.breaking).length;
-  let recommendedBump: SemverBump = 'none';
-  if (breakingCount > 0) recommendedBump = 'major';
-  else if (changes.some((c) => c.bump === 'minor')) recommendedBump = 'minor';
-  else if (changes.some((c) => c.bump === 'patch')) recommendedBump = 'patch';
+  let recommendedBump: SemverBump = SEMVER_BUMP.NONE;
+  if (breakingCount > 0) recommendedBump = SEMVER_BUMP.MAJOR;
+  else if (changes.some((c) => c.bump === SEMVER_BUMP.MINOR)) recommendedBump = SEMVER_BUMP.MINOR;
+  else if (changes.some((c) => c.bump === SEMVER_BUMP.PATCH)) recommendedBump = SEMVER_BUMP.PATCH;
 
   return {
     schemaVersion: API_SURFACE_SCHEMA_VERSION,

@@ -1,3 +1,4 @@
+import { WORKLOAD_SERVICE_PROTOCOL } from '../workloadEnums.ts';
 import type { K8sCompileContext, K8sManifestObject } from './types.ts';
 
 /** Emits an `autoscaling/v2` `HorizontalPodAutoscaler` when `spec.autoscaling` is defined. */
@@ -85,8 +86,8 @@ export const buildNetworkPolicyManifest = (ctx: K8sCompileContext): K8sManifestO
     {
       to: [{ namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'kube-system' } } }],
       ports: [
-        { protocol: 'UDP', port: 53 },
-        { protocol: 'TCP', port: 53 },
+        { protocol: WORKLOAD_SERVICE_PROTOCOL.UDP, port: 53 },
+        { protocol: WORKLOAD_SERVICE_PROTOCOL.TCP, port: 53 },
       ],
     },
   ];

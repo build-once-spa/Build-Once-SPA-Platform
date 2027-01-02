@@ -1,6 +1,7 @@
 import { canonicalizeValue } from '../compiler/canonicalSerialize.ts';
 import type { K8sManifestObject } from '../compiler/types.ts';
 import { executeSsaApply } from '../ssa/ssaExecutor.ts';
+import { K8S_CORE_API_VERSION } from '../workloadEnums.ts';
 import { WORKLOAD_ERROR_CODE } from '../workloadErrorCode.ts';
 import { isPlainRecord, isValidDnsLabel } from '../validatePrimitives.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
@@ -72,7 +73,7 @@ export const buildEphemeralPrNamespaceBundle = (options: EphemeralPrNamespaceOpt
   const expiresAt = resolveExpiresAt(options.ttlSeconds, options.now);
 
   const namespace = canonicalizeManifest({
-    apiVersion: 'v1',
+    apiVersion: K8S_CORE_API_VERSION,
     kind: 'Namespace',
     metadata: {
       name: namespaceName,
@@ -97,7 +98,7 @@ export const buildEphemeralPrNamespaceBundle = (options: EphemeralPrNamespaceOpt
 
   const q = options.quota ?? {};
   const resourceQuota = canonicalizeManifest({
-    apiVersion: 'v1',
+    apiVersion: K8S_CORE_API_VERSION,
     kind: 'ResourceQuota',
     metadata: {
       name: 'pr-preview-quota',
@@ -119,7 +120,7 @@ export const buildEphemeralPrNamespaceBundle = (options: EphemeralPrNamespaceOpt
 
   const lr = options.limitRange ?? {};
   const limitRange = canonicalizeManifest({
-    apiVersion: 'v1',
+    apiVersion: K8S_CORE_API_VERSION,
     kind: 'LimitRange',
     metadata: {
       name: 'pr-preview-limits',

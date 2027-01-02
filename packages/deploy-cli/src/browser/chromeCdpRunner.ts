@@ -4,6 +4,7 @@ import fsp from 'node:fs/promises';
 import { resolveChromePathEnv } from '../config/defaults.ts';
 import { launchChromeCdp } from './chromeStartup.ts';
 import { createCdpSession, type CdpSession } from './cdpSession.ts';
+import { BROWSER_SMOKE_ENGINE } from './constants.ts';
 import { pollForDomSnapshot } from './selectorPoll.ts';
 import type { BrowserSmokeObservation, ResolvedBrowserSmokeInput } from './types.ts';
 
@@ -101,7 +102,7 @@ export const collectCdpSmokeObservation = async (
   );
 
   return {
-    engine: 'chrome',
+    engine: BROWSER_SMOKE_ENGINE.CHROME,
     finalUrl: extracted.finalUrl,
     title: extracted.title,
     bodyText: extracted.bodyText,

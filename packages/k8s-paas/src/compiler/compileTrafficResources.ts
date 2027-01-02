@@ -1,3 +1,4 @@
+import { K8S_CORE_API_VERSION, WORKLOAD_SERVICE_PROTOCOL } from '../workloadEnums.ts';
 import type { K8sCompileContext, K8sManifestObject } from './types.ts';
 
 /** Emits a `v1` `Service` (`ClusterIP`) routing to the workload's sorted port bindings. */
@@ -13,7 +14,7 @@ export const buildServiceManifest = (ctx: K8sCompileContext): K8sManifestObject 
             name,
             port: entry.port,
             targetPort: entry.targetPort ?? entry.port,
-            protocol: entry.protocol ?? 'TCP',
+            protocol: entry.protocol ?? WORKLOAD_SERVICE_PROTOCOL.TCP,
           },
         ];
       })
@@ -22,12 +23,12 @@ export const buildServiceManifest = (ctx: K8sCompileContext): K8sManifestObject 
         name: 'http',
         port: ctx.primaryPort,
         targetPort: ctx.primaryPort,
-        protocol: 'TCP',
+        protocol: WORKLOAD_SERVICE_PROTOCOL.TCP,
       },
     ];
 
   return {
-    apiVersion: 'v1',
+    apiVersion: K8S_CORE_API_VERSION,
     kind: 'Service',
     metadata: {
       name: ctx.workloadName,

@@ -1,5 +1,6 @@
 import { DEFAULT_RELEASE_PREFIX } from '@build-once-spa/contracts/env';
 import { buildDeployPlan } from '../deployPlan.ts';
+import { AWS_CLI_SERVICES, DEPLOY_ARTIFACT_PATHS } from './constants.ts';
 import type {
   HostingExecutionPlan,
   HostingPreviewCleanupSpec,
@@ -78,7 +79,7 @@ export const createAwsS3CloudFrontAdapter = (): HostingProviderAdapter => {
           description: `Delete ephemeral S3 preview prefix s3://${bucket}/${prefix}/`,
           command: 'aws',
           args: [
-            's3',
+            AWS_CLI_SERVICES.S3,
             'rm',
             `s3://${bucket}/${prefix}/`,
             '--recursive',
@@ -97,7 +98,7 @@ export const createAwsS3CloudFrontAdapter = (): HostingProviderAdapter => {
         description: `Restore immutable release ${source} to s3://${bucket}/`,
         command: 'aws',
         args: [
-          's3',
+          AWS_CLI_SERVICES.S3,
           'sync',
           source,
           `s3://${bucket}/`,
@@ -109,13 +110,13 @@ export const createAwsS3CloudFrontAdapter = (): HostingProviderAdapter => {
           description: 'Invalidate CloudFront entrypoints (/index.html, /version.json)',
           command: 'aws',
           args: [
-            'cloudfront',
+            AWS_CLI_SERVICES.CLOUDFRONT,
             'create-invalidation',
             '--distribution-id',
             spec.distributionId.trim(),
             '--paths',
-            '/index.html',
-            '/version.json',
+            DEPLOY_ARTIFACT_PATHS.INDEX_HTML,
+            DEPLOY_ARTIFACT_PATHS.VERSION_JSON,
           ],
         });
       }
@@ -125,7 +126,7 @@ export const createAwsS3CloudFrontAdapter = (): HostingProviderAdapter => {
         provider: 'aws-s3-cloudfront',
         operation: 'rollback',
         ...(cleanUrl ? { targetUrl: `${cleanUrl}/`, manifestUrl: `${cleanUrl}/version.json` } : {}),
-        invalidationPaths: ['/index.html', '/version.json'],
+        invalidationPaths: [DEPLOY_ARTIFACT_PATHS.INDEX_HTML, DEPLOY_ARTIFACT_PATHS.VERSION_JSON],
         steps,
       };
     },

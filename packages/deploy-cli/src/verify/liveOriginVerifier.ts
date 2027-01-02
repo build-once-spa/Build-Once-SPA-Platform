@@ -1,4 +1,5 @@
 import { DEFAULT_TIMEOUT_SECONDS } from '@build-once-spa/contracts/governance';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { validateVersionManifest, type VersionManifest } from '../manifest.ts';
 import type { VerificationCheckResult } from '../verifyDeployment.ts';
 
@@ -45,7 +46,7 @@ const probeManifest = async (
   headers: Readonly<Record<string, string>>,
 ): Promise<{ readonly check: VerificationCheckResult; readonly manifest?: VersionManifest }> => {
   const res = await fetchImpl(manifestUrl, { headers });
-  if (res.status !== 200) {
+  if (res.status !== HTTP_STATUS.OK) {
     return {
       check: {
         name: 'live-origin-version-manifest',
@@ -97,14 +98,14 @@ export const verifyLiveOrigin = async (
   const contentType = htmlRes.headers.get('content-type') ?? '';
   const cacheControl = htmlRes.headers.get('cache-control') ?? '';
 
-  const htmlBody = htmlRes.status === 200 ? await htmlRes.text() : '';
+  const htmlBody = htmlRes.status === HTTP_STATUS.OK ? await htmlRes.text() : '';
   const isHtmlDoc = contentType.toLowerCase().includes('text/html') && /<(?:!doctype\s+html|html)\b/i.test(htmlBody);
   const hasMarker = options.requiredHtmlMarker ? htmlBody.includes(options.requiredHtmlMarker) : true;
 
   const htmlCheck: VerificationCheckResult = {
     name: 'live-origin-html-document',
-    ok: htmlRes.status === 200 && isHtmlDoc && hasMarker,
-    detail: htmlRes.status === 200 && isHtmlDoc && hasMarker
+    ok: htmlRes.status === HTTP_STATUS.OK && isHtmlDoc && hasMarker,
+    detail: htmlRes.status === HTTP_STATUS.OK && isHtmlDoc && hasMarker
       ? `200 text/html entrypoint served (${htmlBody.length} bytes)`
       : `Invalid HTML entrypoint (${htmlRes.status}, content-type="${contentType || 'none'}")`,
   };

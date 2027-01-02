@@ -1,3 +1,4 @@
+import { SPA_BUNDLER } from '#create-app/config';
 import { PLATFORM_VERSIONS } from '#create-app/presets';
 import type { ResolvedScaffoldConfig } from '#create-app/types';
 
@@ -30,12 +31,12 @@ const buildDevDependencies = (config: ResolvedScaffoldConfig): Record<string, st
     devDeps['@types/react-dom'] = '^19.1.2';
   }
 
-  if (config.bundler === 'vite') {
+  if (config.bundler === SPA_BUNDLER.VITE) {
     devDeps['@build-once-spa/vite'] = PLATFORM_VERSIONS.viteAdapter;
     devDeps['vite'] = '^6.2.0';
     if (config.framework === 'react') devDeps['@vitejs/plugin-react'] = '^4.3.4';
     if (config.framework === 'vue') devDeps['@vitejs/plugin-vue'] = '^5.2.1';
-  } else if (config.bundler === 'webpack') {
+  } else if (config.bundler === SPA_BUNDLER.WEBPACK) {
     devDeps['@build-once-spa/webpack'] = PLATFORM_VERSIONS.webpackAdapter;
     devDeps['html-webpack-plugin'] = '^5.6.3';
     devDeps['ts-loader'] = '^9.5.1';
@@ -62,16 +63,16 @@ const buildDevDependencies = (config: ResolvedScaffoldConfig): Record<string, st
 
 const buildScripts = (config: ResolvedScaffoldConfig): Record<string, string> => {
   const buildCmd =
-    config.bundler === 'vite'
+    config.bundler === SPA_BUNDLER.VITE
       ? 'vite build'
-      : config.bundler === 'webpack'
+      : config.bundler === SPA_BUNDLER.WEBPACK
         ? 'webpack --mode production'
         : 'tsc && cp index.html dist/index.html && cp version.json dist/version.json';
 
   const devCmd =
-    config.bundler === 'vite'
+    config.bundler === SPA_BUNDLER.VITE
       ? 'vite'
-      : config.bundler === 'webpack'
+      : config.bundler === SPA_BUNDLER.WEBPACK
         ? 'webpack serve --mode development'
         : 'tsc --watch';
 

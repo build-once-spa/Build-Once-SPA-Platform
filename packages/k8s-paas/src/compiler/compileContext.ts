@@ -1,6 +1,12 @@
 import type { ResolvedWorkloadOverlay } from '../channelOverlay.ts';
+import { PR_NAMESPACE_METADATA } from '../preview/prNamespace.ts';
 import type { WorkloadSpec } from '../types.ts';
 import { WORKLOAD_ERROR_CODE } from '../workloadErrorCode.ts';
+import {
+  DEFAULT_K8S_CONTAINER_PORT,
+  K8S_CORE_API_VERSION,
+  WORKLOAD_SERVICE_PROTOCOL,
+} from '../workloadEnums.ts';
 import { isPlainRecord, isValidDnsLabel } from '../validatePrimitives.ts';
 import { WorkloadSpecError } from '../workloadSchema.ts';
 import { assertValidWorkloadSpec } from '../workloadValidate.ts';
@@ -20,17 +26,17 @@ const resolvePorts = (
         const entry = spec.service?.ports[name];
         return {
           name,
-          port: entry?.targetPort ?? entry?.port ?? 8080,
-          protocol: entry?.protocol ?? 'TCP',
+          port: entry?.targetPort ?? entry?.port ?? DEFAULT_K8S_CONTAINER_PORT,
+          protocol: entry?.protocol ?? WORKLOAD_SERVICE_PROTOCOL.TCP,
         };
       });
   }
 
   const firstContainerName = Object.keys(spec.containers).sort()[0];
   const firstContainer = firstContainerName ? spec.containers[firstContainerName] : undefined;
-  const fallbackPort = firstContainer?.readinessProbe.port ?? 8080;
+  const fallbackPort = firstContainer?.readinessProbe.port ?? DEFAULT_K8S_CONTAINER_PORT;
 
-  return [{ name: 'http', port: fallbackPort, protocol: 'TCP' }];
+  return [{ name: 'http', port: fallbackPort, protocol: WORKLOAD_SERVICE_PROTOCOL.TCP }];
 };
 
 /** Validates input and resolves deterministic compilation context. */
@@ -57,8 +63,8 @@ export const resolveCompileContext = (
   const containerPorts = resolvePorts(spec);
   const firstServicePortName = spec.service ? Object.keys(spec.service.ports).sort()[0] : undefined;
   const primaryPort = firstServicePortName
-    ? (spec.service?.ports[firstServicePortName]?.port ?? containerPorts[0]?.port ?? 8080)
-    : (containerPorts[0]?.port ?? 8080);
+    ? (spec.service?.ports[firstServicePortName]?.port ?? containerPorts[0]?.port ?? DEFAULT_K8S_CONTAINER_PORT)
+    : (containerPorts[0]?.port ?? DEFAULT_K8S_CONTAINER_PORT);
 
   const selectorLabels: Record<string, string> = {
     'app.kubernetes.io/name': workloadName,
@@ -67,7 +73,7 @@ export const resolveCompileContext = (
   const labels: Record<string, string> = {
     ...spec.metadata.labels,
     'app.kubernetes.io/name': workloadName,
-    'app.kubernetes.io/managed-by': 'build-once-spa-k8s-paas',
+    'app.kubernetes.io/managed-by': PR_NAMESPACE_METADATA.managedByLabel,
     'build-once-spa.io/channel': channel,
     'build-once-spa.io/environment': environment,
   };
@@ -93,12 +99,12 @@ export const resolveCompileContext = (
 
 /** Emits a `Namespace` resource with `pod-security.kubernetes.io/enforce: restricted` posture. */
 export const buildNamespaceManifest = (ctx: K8sCompileContext): K8sManifestObject => ({
-  apiVersion: 'v1',
+  apiVersion: K8S_CORE_API_VERSION,
   kind: 'Namespace',
   metadata: {
     name: ctx.namespace,
     labels: {
-      'app.kubernetes.io/managed-by': 'build-once-spa-k8s-paas',
+      'app.kubernetes.io/managed-by': PR_NAMESPACE_METADATA.managedByLabel,
       'pod-security.kubernetes.io/enforce': 'restricted',
       'pod-security.kubernetes.io/enforce-version': 'latest',
       'pod-security.kubernetes.io/audit': 'restricted',

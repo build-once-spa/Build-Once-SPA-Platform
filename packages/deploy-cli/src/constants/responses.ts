@@ -1,4 +1,5 @@
 import { CLI_RESPONSE_TYPE } from '@build-once-spa/contracts/cli';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import type { CliResponseEnvelope } from '../types/dependencies.ts';
 
 export const CLI_USAGE_TEXT = `build-once-spa <command> [options]
@@ -28,7 +29,7 @@ Commands:
 export const createSuccessfulResponse = <T>(
   message: string,
   data: T,
-  statusCode = 200,
+  statusCode: number = HTTP_STATUS.OK,
 ): CliResponseEnvelope<T> => {
   return {
     statusCode,

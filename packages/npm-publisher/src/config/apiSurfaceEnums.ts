@@ -38,3 +38,11 @@ export const API_SURFACE_ERROR_REGISTRY: Readonly<
     message: 'API surface diff failed SemVer compliance rules.',
   }),
 });
+
+/** Frozen runtime enum-object for SemVer bump levels classified from API surface diffs. */
+export const SEMVER_BUMP = /*#__PURE__*/ Object.freeze({
+  MAJOR: 'major',
+  MINOR: 'minor',
+  PATCH: 'patch',
+  NONE: 'none',
+} as const);

@@ -1,11 +1,12 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { createFailedResponse, createSuccessfulResponse } from '../constants/responses.ts';
-import { HOSTING_PROVIDERS, isHostingProviderId } from '../providers/constants.ts';
+import { HOSTING_PROVIDER_ID, HOSTING_PROVIDERS, isHostingProviderId } from '../providers/constants.ts';
 import { createFirebaseHostingRestClient } from '../providers/firebaseRestClient.ts';
 import { executeHostingPlan, resolveHostingProviderAdapter } from '../providers/hostingPlanExecutor.ts';
 import { isAgenticKillSwitchActive, openAutoRevertPullRequest, resolveLastLiveVerifiedSha } from '../providers/rollbackOrchestrator.ts';
 import type { AutoRevertPrResult } from '../providers/rollbackOrchestrator.ts';
 import type { HostingProviderId } from '../providers/types.ts';
+import { VERIFY_PLATFORM } from '../verify/platforms.ts';
 import type { CliCommandEventWithDeps, CliResponseEnvelope } from '../types/dependencies.ts';
 import { DEPLOY_CLI_FLAGS, getOptionalFlag } from './flagUtils.ts';
 
@@ -13,9 +14,9 @@ const resolveProviderFromFlags = (event: CliCommandEventWithDeps): HostingProvid
   const explicit = getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.PROVIDER);
   if (explicit) return isHostingProviderId(explicit) ? explicit : null;
   if (getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.SITE) || getOptionalFlag(event.flags, DEPLOY_CLI_FLAGS.PROJECT)) {
-    return 'gcp-firebase-hosting';
+    return HOSTING_PROVIDER_ID.GCP_FIREBASE_HOSTING;
   }
-  return 'aws-s3-cloudfront';
+  return HOSTING_PROVIDER_ID.AWS_S3_CLOUDFRONT;
 };
 
 const buildProviderOptions = (event: CliCommandEventWithDeps) => {
@@ -97,7 +98,7 @@ export const rollbackController = async (
 
   let restRollback: { readonly versionName: string; readonly releaseName: string } | undefined;
   if (!dryRun) {
-    if (event.flags['execute-rest'] && provider === 'gcp-firebase-hosting' && siteId) {
+    if (event.flags['execute-rest'] && provider === HOSTING_PROVIDER_ID.GCP_FIREBASE_HOSTING && siteId) {
       const firebaseApiUrl = getOptionalFlag(event.flags, 'firebase-api-url');
       const client = createFirebaseHostingRestClient(firebaseApiUrl !== undefined ? { apiBaseUrl: firebaseApiUrl } : {});
       restRollback = await client.rollbackToCommitSha(siteId, targetReleaseId);
@@ -111,7 +112,7 @@ export const rollbackController = async (
   if (!dryRun && verifyUrl) {
     verification = await event.dependencies.verifyLiveDeployment({
       url: verifyUrl,
-      platform: provider === 'gcp-firebase-hosting' ? 'firebase-hosting' : 'cloudfront',
+      platform: provider === HOSTING_PROVIDER_ID.GCP_FIREBASE_HOSTING ? VERIFY_PLATFORM.FIREBASE_HOSTING : VERIFY_PLATFORM.CLOUDFRONT,
       expectedSha: targetReleaseId,
       retryAttempts: 6,
       retryDelayMs: 5000,

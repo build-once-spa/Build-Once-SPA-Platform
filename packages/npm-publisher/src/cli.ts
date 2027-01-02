@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { handleApiSurfaceCliCommand } from './apiSurface/cliHandler.ts';
 import { runWorkspaceBoundaryLint } from './boundaryLint/runBoundaryLint.ts';
 import {
@@ -52,7 +53,7 @@ export const dispatchPublishCliCommand = async (
       ok: true,
       rawText: npmrc,
       body: {
-        code: 200,
+        code: HTTP_STATUS.OK,
         type: PUBLISH_CLI_RESPONSE_TYPE.NPMRC_RENDERED,
         message: 'Rendered .npmrc',
         data: { npmrc },
@@ -77,7 +78,7 @@ export const dispatchPublishCliCommand = async (
     return {
       ok: report.ok,
       body: {
-        code: report.ok ? 200 : 422,
+        code: report.ok ? HTTP_STATUS.OK : HTTP_STATUS.UNPROCESSABLE_ENTITY,
         type: report.ok ? PUBLISH_CLI_RESPONSE_TYPE.BOUNDARY_LINT_PASSED : PUBLISH_CLI_RESPONSE_TYPE.BOUNDARY_LINT_FAILED,
         message: report.ok ? 'Package boundary & tarball audit passed' : 'One or more packages failed boundary/tarball lint',
         data: report,
@@ -113,7 +114,7 @@ export const dispatchPublishCliCommand = async (
       if (command === PUBLISH_CLI_COMMAND.PLAN) {
         return {
           ok: plan.ok, body: {
-            code: plan.ok ? 200 : 422,
+            code: plan.ok ? HTTP_STATUS.OK : HTTP_STATUS.UNPROCESSABLE_ENTITY,
             type: plan.ok ? PUBLISH_CLI_RESPONSE_TYPE.PUBLISH_PLAN_READY : PUBLISH_CLI_RESPONSE_TYPE.PUBLISH_PLAN_INVALID,
             message: plan.ok ? 'Publish plan validated' : 'One or more packages failed validation',
             data: plan,
@@ -124,7 +125,7 @@ export const dispatchPublishCliCommand = async (
       const report = await executePublishPlan(plan, { dryRun, ...(context.runner !== undefined ? { runner: context.runner } : {}) });
       return {
         ok: report.ok, body: {
-          code: report.ok ? 200 : 500,
+          code: report.ok ? HTTP_STATUS.OK : HTTP_STATUS.INTERNAL_SERVER_ERROR,
           type: report.ok ? PUBLISH_CLI_RESPONSE_TYPE.PUBLISH_COMPLETED : PUBLISH_CLI_RESPONSE_TYPE.PUBLISH_FAILED,
           message: report.ok ? 'Publish completed' : 'Publish execution failed',
           data: report,
@@ -134,7 +135,7 @@ export const dispatchPublishCliCommand = async (
       if (err instanceof PublishPolicyError) {
         return {
           ok: false, body: {
-            code: 422,
+            code: HTTP_STATUS.UNPROCESSABLE_ENTITY,
             type: err.code,
             message: err.message,
             data: err.details,
