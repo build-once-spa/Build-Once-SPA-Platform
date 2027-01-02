@@ -1,6 +1,7 @@
 export {
   AGENTIC_TASK_CLASS,
   CANONICAL_TASK_CLASSES,
+  CHECK_STATUS,
   DEFAULT_RETRY_DELAY_MS,
   DEFAULT_TIMEOUT_SECONDS,
   ENFORCEMENT_SEVERITY,
@@ -8,6 +9,7 @@ export {
   FINDING_SEVERITY,
   INVARIANT_RATCHET_MODE,
   isAgenticTaskClass,
+  isCheckStatus,
   isEnforcementSeverity,
   isFindingSeverity,
   isInvariantRatchetMode,
@@ -17,6 +19,7 @@ export {
 } from './enums.ts';
 export type {
   AgenticTaskClass,
+  CheckStatus,
   EnforcementSeverity,
   FindingSeverity,
   InvariantRatchetMode,

@@ -4,12 +4,15 @@ export {
   DEFAULT_CLI_ERROR_MESSAGE,
   isCliOutputFormat,
   isCliResponseType,
+  isStdioMode,
+  STDIO_MODE,
 } from './cli/index.ts';
 export type {
   CliOutputFormat,
   CliResponseBody,
   CliResponseEnvelope,
   CliResponseType,
+  StdioMode,
 } from './cli/index.ts';
 export { createEnumGuard, createEnumParser, freezeEnumValues } from './enums/index.ts';
 export type { EnumParser } from './enums/index.ts';
@@ -20,6 +23,7 @@ export type { EventBus, EventBusMethod, EventHandler, EventUnsubscribe } from '.
 export {
   AGENTIC_TASK_CLASS,
   CANONICAL_TASK_CLASSES,
+  CHECK_STATUS,
   DEFAULT_RETRY_DELAY_MS,
   DEFAULT_TIMEOUT_SECONDS,
   ENFORCEMENT_SEVERITY,
@@ -27,6 +31,7 @@ export {
   FINDING_SEVERITY,
   INVARIANT_RATCHET_MODE,
   isAgenticTaskClass,
+  isCheckStatus,
   isEnforcementSeverity,
   isFindingSeverity,
   isInvariantRatchetMode,
@@ -36,6 +41,7 @@ export {
 } from './governance/index.ts';
 export type {
   AgenticTaskClass,
+  CheckStatus,
   EnforcementSeverity,
   FindingSeverity,
   InvariantRatchetMode,
@@ -75,5 +81,12 @@ export type {
 } from './span/index.ts';
 export { escapeGlobLiteral, escapeRegExp, globToRegExp } from './regex/index.ts';
 export type { GlobToRegExpOptions } from './regex/index.ts';
-export { HTTP_STATUS } from './http/index.ts';
-export type { HttpStatusCode } from './http/index.ts';
+export {
+  CONTENT_TYPE,
+  HTTP_METHOD,
+  HTTP_STATUS,
+  isContentType,
+  isHttpMethod,
+} from './http/index.ts';
+export type { ContentType, HttpMethod, HttpStatusCode } from './http/index.ts';
+export { DTS_EXTENSION, PACKAGE_MANIFEST_FILENAME } from './projectFiles/index.ts';

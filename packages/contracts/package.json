@@ -82,6 +82,11 @@
       "types": "./dist/http/index.d.ts",
       "import": "./dist/http/index.js"
     },
+    "./projectFiles": {
+      "@openclient/source": "./src/projectFiles/index.ts",
+      "types": "./dist/projectFiles/index.d.ts",
+      "import": "./dist/projectFiles/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
