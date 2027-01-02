@@ -64,11 +64,11 @@ export { checkDirectoryLandingReadmes, resolveDirectoryLandingReadmesMode } from
 export type { SpaImportBoundaryOptions } from './v250/spaTopologyImports.ts';
 export { checkEmptyDirectories, DEFAULT_EMPTY_DIRS_CONFIG, type EmptyDirectoryViolation, type LintEmptyDirsConfig, type ResolvedLintEmptyDirsConfig } from './emptyDirCheck.ts';
 export { checkSemanticReadability } from './readability/readabilityChecks.ts';
-export { checkSingleLifecycleOwner } from './lifecycle/lifecycleOwnerCheck.ts';
-export { checkPairedGlobalListeners } from './lifecycle/pairedGlobalListenersCheck.ts';
-export { checkRuntimeVersionFloor, checkWorkflowHygiene, checkWorkflowHygieneWarnings } from './repoStaticChecks.ts';
-export { runRfcLint } from './rfcLint.ts';
-export type { RfcLintOptions, RfcLintReport } from './rfcLint.ts';
+export { checkAntiGolf } from './readability/antiGolfCheck.ts'; export { formatTypeScriptSource } from './readability/codeFormatEngine.ts';
+export { computeFileLocMetric, countLogicalAstLoc, countModularLoc } from './readability/modularLoc.ts';
+export type { AntiGolfConfig, AntiGolfRuleCode, ModularLocMetric, ModularLocOptions, ResolvedAntiGolfConfig } from './readability/types.ts';
+export { checkSingleLifecycleOwner } from './lifecycle/lifecycleOwnerCheck.ts'; export { checkPairedGlobalListeners } from './lifecycle/pairedGlobalListenersCheck.ts';
+export { checkRuntimeVersionFloor, checkWorkflowHygiene, checkWorkflowHygieneWarnings } from './repoStaticChecks.ts'; export { runRfcLint, type RfcLintOptions, type RfcLintReport } from './rfcLint.ts';
 export { checkSiblingRepoPaths, DEFAULT_SIBLING_PATHS_CONFIG } from './siblingPathCheck.ts';
 export type {
   LintSiblingPathsConfig,

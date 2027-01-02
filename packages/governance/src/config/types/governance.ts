@@ -5,11 +5,17 @@ import type { ChangesetPolicyConfig, PrPolicyConfig } from './changesetPolicy.ts
 import type { AiContextInstallConfig, AiContextRulesConfig } from './contextRulesAndInstall.ts';
 import type { AiContextBundleConfig, AiContextCoverageConfig, AiContextDuplicatesConfig, AiContextHooksConfig } from './contextToolsAndVerify.ts';
 import type { LintInvariantsV262Config } from '#lint/v262/types.ts';
-import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts'; import type { LintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
-import type { LintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts'; import type { LintUxFloorConfig } from '#lint/uxFloor/types.ts';
-import type { LintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts'; import type { LintClosedWorldEnumsConfig } from '#lint/closedWorldEnums/types.ts'; import type { LintPortKernelConfig } from '#lint/portKernel/types.ts';
+import type { AntiGolfConfig } from '#lint/readability/types.ts';
+import type { LintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
+import type { LintAtomicHydrationConfig } from '#lint/atomicHydration/types.ts';
+import type { LintProdBundlePurityConfig } from '#lint/prodBundlePurity/types.ts';
+import type { LintUxFloorConfig } from '#lint/uxFloor/types.ts';
+import type { LintTotalCoupledRegistriesConfig } from '#lint/totalCoupledRegistries/types.ts';
+import type { LintClosedWorldEnumsConfig } from '#lint/closedWorldEnums/types.ts';
+import type { LintPortKernelConfig } from '#lint/portKernel/types.ts';
 import type { LintOrphanDeferredConfig } from '#lint/orphanDeferred/types.ts';
-import type { LintInlineUiCopyConfig } from '#lint/uiCopy/types.ts'; import type { LintConfigDefaultsConfig } from '#lint/configDefaults/types.ts';
+import type { LintInlineUiCopyConfig } from '#lint/uiCopy/types.ts';
+import type { LintConfigDefaultsConfig } from '#lint/configDefaults/types.ts';
 import type { LintRegexDisciplineConfig } from '#lint/regexDiscipline/types.ts';
 import type { LintEmptyDirsConfig, LintFunctionsConfig, LintPlacementConfig, LintSiblingPathsConfig, LintStrictHygieneConfig } from './lintPolicy.ts';
 import type { LintStructureConfig } from './structurePolicy.ts';
@@ -24,6 +30,7 @@ export interface ReadabilityConfig {
   readonly minStatementsForSpanCheck?: number;
   readonly maxBlockLines?: number;
   readonly requireExportedJsDoc?: boolean;
+  readonly antiGolf?: AntiGolfConfig;
 }
 
 /** Architectural boundary folder names checked by the RFC-001 AST linter. */

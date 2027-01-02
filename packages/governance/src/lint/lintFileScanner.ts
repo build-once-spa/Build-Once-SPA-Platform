@@ -13,6 +13,8 @@ import { checkDomainTypeModuleFile } from './domainTypesCheck.ts';
 import { checkSingleLifecycleOwner } from './lifecycle/lifecycleOwnerCheck.ts';
 import { isAllowedLintFile, matchesAnyFolder } from './lintPathUtils.ts';
 import { checkPairedGlobalListeners } from './lifecycle/pairedGlobalListenersCheck.ts';
+import { checkAntiGolf } from './readability/antiGolfCheck.ts';
+import { computeFileLocMetric } from './readability/modularLoc.ts';
 import { checkSemanticReadability } from './readability/readabilityChecks.ts';
 import { checkStrictHygiene } from './strictHygieneChecks.ts';
 import { checkStrictClosedParams } from './strictClosedParams/strictClosedParamsCheck.ts';
@@ -67,6 +69,12 @@ export const lintSingleFile = (
 
   if (!isTest) {
     violations.push(...checkSemanticReadability(ts, sf, text, rel, rules.readability));
+    const antiGolfMode = rules.readability.antiGolf?.mode ?? 'warn';
+    if (antiGolfMode !== 'off') {
+      const antiGolfHits = checkAntiGolf(ts, sf, text, rel, rules.readability.antiGolf);
+      if (antiGolfMode === 'error') violations.push(...antiGolfHits);
+      else warnings.push(...antiGolfHits);
+    }
     violations.push(...checkSingleLifecycleOwner(ts, sf, rel, isTest));
     violations.push(...checkPairedGlobalListeners(ts, sf, rel, isTest));
 
@@ -131,11 +139,22 @@ export const lintSingleFile = (
     !isTest && structureCfg && structureCfg.mode !== 'off'
       ? checkDomainTypeModuleFile(ts, sf, rel, structureCfg)
       : undefined;
+  const locMetric = computeFileLocMetric(ts, sf, text, {
+    excludeImportsAndJsDoc: structureCfg?.excludeImportsAndJsDoc ?? true,
+    useFormattingInvariantLoc: structureCfg?.useFormattingInvariantLoc ?? true,
+  });
 
   return {
     violations, warnings,
     metric: {
-      relPath: rel, isTest, loc: text.split('\n').length, exportedClasses: countExportedClasses(ts, sf),
+      relPath: rel,
+      isTest,
+      loc: locMetric.effectiveLoc,
+      rawLoc: locMetric.rawLoc,
+      modularLoc: locMetric.modularLoc,
+      logicalAstLoc: locMetric.logicalAstLoc,
+      effectiveLoc: locMetric.effectiveLoc,
+      exportedClasses: countExportedClasses(ts, sf),
       ...(domainTypeHits?.length ? { domainTypeHits } : {}),
     },
   };

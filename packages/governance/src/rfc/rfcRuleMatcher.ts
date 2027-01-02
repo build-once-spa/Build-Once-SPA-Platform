@@ -75,6 +75,7 @@ const AST_VIOLATION_RULES: ReadonlyArray<readonly [string, string]> = [
   ['RFC-001-PLACEMENT-COHESION', 'placement-cohesion'],
   ['RFC-001-MODULARITY-CEILING', 'max-loc-hard'],
   ['RFC-001-MODULARITY-TARGET', 'max-loc-soft'],
+  ['RFC-001-LOSSLESS-MODULAR-DECOMPOSITION', 'lossless-modular-decomposition'],
   ['RFC-001-NO-REFLECT-ANY-ESCAPE', 'no-reflect-any-escape'],
   ['RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE', 'workspace-dep-and-dir-hygiene'],
   ['RFC-001-NO-SYNONYM-ALIASES', 'no-synonym-aliases'],

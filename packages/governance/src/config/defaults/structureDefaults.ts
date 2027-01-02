@@ -80,6 +80,8 @@ export const DEFAULT_STRUCTURE_CONFIG: ResolvedLintStructureConfig = {
   mode: 'off',
   softMaxLoc: 150,
   hardMaxLoc: 250,
+  excludeImportsAndJsDoc: true,
+  useFormattingInvariantLoc: true,
   requireBarrels: true,
   noSiblingShims: true,
   oneClassPerFile: true,

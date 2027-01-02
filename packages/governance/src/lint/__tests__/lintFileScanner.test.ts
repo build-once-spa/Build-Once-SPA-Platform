@@ -28,7 +28,8 @@ describe('lintSingleFile', () => {
       });
       assert.equal(auditRes.violations.length, 0);
       assert.equal(auditRes.warnings.length, 1);
-      assert.equal(auditRes.metric.loc, 3);
+      assert.equal(auditRes.metric.loc, 2);
+      assert.equal(auditRes.metric.rawLoc, 3);
 
       const enforceRes = lintSingleFile(ts, file, dir, {
         skipDirs: new Set(),

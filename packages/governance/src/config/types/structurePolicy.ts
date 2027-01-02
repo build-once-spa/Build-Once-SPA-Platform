@@ -39,6 +39,8 @@ export interface LintStructureConfig {
   readonly mode?: StructureCheckMode;
   readonly softMaxLoc?: number;
   readonly hardMaxLoc?: number;
+  readonly excludeImportsAndJsDoc?: boolean;
+  readonly useFormattingInvariantLoc?: boolean;
   readonly requireBarrels?: boolean;
   readonly noSiblingShims?: boolean;
   readonly oneClassPerFile?: boolean;
@@ -95,6 +97,8 @@ export interface ResolvedLintStructureConfig {
   readonly mode: StructureCheckMode;
   readonly softMaxLoc: number;
   readonly hardMaxLoc: number;
+  readonly excludeImportsAndJsDoc: boolean;
+  readonly useFormattingInvariantLoc: boolean;
   readonly requireBarrels: boolean;
   readonly noSiblingShims: boolean;
   readonly oneClassPerFile: boolean;

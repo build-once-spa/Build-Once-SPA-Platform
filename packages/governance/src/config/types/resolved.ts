@@ -2,6 +2,7 @@ import type { ResolvedTargetSpec, TypingStrictnessInput } from '#polyglot/types.
 import type { RepoScaffoldsConfig } from '#scaffolds/types/scaffold.ts';
 import type { DeliveryMode, VerificationFloor } from '#tracker/types/verification.ts';
 import type { GovernancePresetName } from './governance.ts';
+import type { ResolvedAntiGolfConfig } from '#lint/readability/types.ts';
 import type { PriorityScoreConfig, ProjectBoardSyncConfig } from './ticketSync.ts';
 import type { ResolvedLintInvariantsV262Config } from '#lint/v262/types.ts';
 import type { ResolvedLintZeroDepSharedContractsConfig } from '#lint/zeroDepContracts/types.ts';
@@ -44,6 +45,7 @@ export interface ResolvedGovernanceConfig {
       readonly minStatementsForSpanCheck: number;
       readonly maxBlockLines: number;
       readonly requireExportedJsDoc: boolean;
+      readonly antiGolf: ResolvedAntiGolfConfig;
     };
     readonly emptyDirs: ResolvedLintEmptyDirsConfig;
     readonly siblingPaths: ResolvedLintSiblingPathsConfig;
