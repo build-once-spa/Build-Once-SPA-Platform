@@ -176,7 +176,11 @@ describe('clinical portal live probe action feedback', () => {
     const button = makeButton('Re-Run Live fetch() + SHA-256 Check');
     const status = makeNode('Ready');
     const live = makeNode('fetch(resolvedBundle) → probing...');
-    const root = makeRoot({ '#btn-run-probe': button.node, '#probe-status': status, '#probe-live-status': live });
+    const root = makeRoot({
+      '#btn-run-probe': button.node,
+      '#probe-status': status,
+      '#probe-live-status': live,
+    });
     const scheduler = makeScheduler();
     const { now, clock } = makeClock();
     const controller = createPortalProbeController({

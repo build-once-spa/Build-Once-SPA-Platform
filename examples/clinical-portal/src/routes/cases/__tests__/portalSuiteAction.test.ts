@@ -3,7 +3,12 @@ import { describe, it } from 'node:test';
 import { createActionRunState } from '#shared';
 import { CLINICAL_PM_SCORECARD_COPY, runFullBoundaryVerificationSuite } from '#portal/features/abac/index';
 import { SYNTHETIC_INTAKE_CASES } from '#portal/shared/data/portalData';
-import { runPortalBoundarySuite, type PortalSuiteRunState, type SuiteElementLike, type SuiteRootLike } from '../portalSuiteAction.ts';
+import {
+  runPortalBoundarySuite,
+  type PortalSuiteRunState,
+  type SuiteElementLike,
+  type SuiteRootLike,
+} from '../portalSuiteAction.ts';
 
 interface FakeNode extends SuiteElementLike {
   readonly attrs: Map<string, string>;

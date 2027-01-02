@@ -1,7 +1,13 @@
 import { formatTimecode } from '@openwebclient/ui-player';
 import type { ActionRunStamp, ActionRunState } from '#shared';
 import type { EnclaveBoundaryVerdict } from '../enclave-audit/index.ts';
-import { FMV_DURATION_SEC, FMV_FPS, computeTelemetryAtTime, type EnclaveTargetProfile, type FmvSourceTab } from '#mission/shared/data/missionData';
+import {
+  FMV_DURATION_SEC,
+  FMV_FPS,
+  computeTelemetryAtTime,
+  type EnclaveTargetProfile,
+  type FmvSourceTab,
+} from '#mission/shared/data/missionData';
 
 /** Mutable runtime state shared between the mission console shell and its interactive controllers. */
 export interface MissionConsoleState {

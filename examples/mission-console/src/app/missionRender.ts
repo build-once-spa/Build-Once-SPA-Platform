@@ -45,12 +45,12 @@ export const renderMissionConsoleHtml = (vm: MissionConsoleModel): string => {
         <button type="button" class="primary" id="btn-cold-start-audit"><span data-action-label>${vm.boundaryVerdicts.length > 0 ? `Re-Run 4-Enclave Audit (${vm.boundaryVerdicts.length} Logged)` : 'Run 4-Enclave Audit Now'}</span></button>
       </header>
       ${renderRolePerspectiveSection(
-        DEFENSE_PERSPECTIVES,
-        vm.activeRole ?? 'staff',
-        '6-Role Stakeholder Deep Dive',
-        'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect zero-rebuild ATO parity, offline EO/IR flight-test video, and zero-NAT sovereign hosting.',
-        Boolean(vm.rolePerspectiveOpen),
-      )}
+    DEFENSE_PERSPECTIVES,
+    vm.activeRole ?? 'staff',
+    '6-Role Stakeholder Deep Dive',
+    'Switch personas (Designer → Staff Engineer → EM/PM → CTO → Founder/CEO → CS Researcher) to inspect zero-rebuild ATO parity, offline EO/IR flight-test video, and zero-NAT sovereign hosting.',
+    Boolean(vm.rolePerspectiveOpen),
+  )}
       ${renderGuidedTourBar('Verify Zero-Rebuild Enclave Parity in 3 Clicks', MISSION_TOUR_STEPS, tour)}
       <section class="cold-start-strip" aria-label="30-Second Guided Walk-In Proof">
         <div class="panel-head">

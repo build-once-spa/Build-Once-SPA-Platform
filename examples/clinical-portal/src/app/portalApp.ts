@@ -70,7 +70,13 @@ export const createPortalBootPipeline = (rootEl: HTMLElement) => {
         runProbe: () => runLiveBuildOnceProbe(realBasePath, '/assets/clinical-portal.js', 'assets/clinical-portal.js'),
         onProof: (proof) => { networkProof = proof; },
       });
-      return { router, realBasePath, state, probeController, getNetworkProof: () => networkProof };
+      return {
+        router,
+        realBasePath,
+        state,
+        probeController,
+        getNetworkProof: () => networkProof,
+      };
     },
     mount: ({ env, prepared, services, onDispose }) => {
       const { displayCtrl, dogfood, tour } = env;
@@ -105,10 +111,15 @@ export const createPortalBootPipeline = (rootEl: HTMLElement) => {
 
         bindRolePerspectiveTabs(
           rootEl,
-          (nextRole) => { prepared.activeRole = nextRole; markTourStepComplete(tour, 'switch-role'); render(); },
+          (nextRole) => {
+            prepared.activeRole = nextRole;
+            markTourStepComplete(tour, 'switch-role');
+            render();
+          },
           (sel) => { prepared.pendingFocusSelector = sel; },
           (open) => { prepared.rolePerspectiveOpen = open; },
         );
+
         bindInPageSectionNav(rootEl);
         attachDemoGlossary(rootEl, CLINICAL_GLOSSARY);
         bindRovingTablists(rootEl, (sel) => { prepared.pendingFocusSelector = sel; });

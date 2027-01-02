@@ -1,1 +1,1 @@
-export type {} from './app.ts';
+export type { } from './app.ts';

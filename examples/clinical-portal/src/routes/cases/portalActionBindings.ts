@@ -84,7 +84,11 @@ export const bindPortalActionControls = (
       const decision = evaluateAbacAccess(state.activePrincipal, target, action);
       if (decision.allowed && action === 'UpdateStatus') {
         state.cases = state.cases.map((c) =>
-          c.caseId === target.caseId ? { ...c, status: 'completed', slaLabel: `Approved by ${state.activePrincipal.label}` } : c,
+          c.caseId === target.caseId ? {
+            ...c,
+            status: 'completed',
+            slaLabel: `Approved by ${state.activePrincipal.label}`,
+          } : c,
         );
       }
 
@@ -110,12 +114,25 @@ export const bindPortalActionControls = (
   const runBoundarySuite = (triggerId: string): void => {
     const suiteButtonLabel =
       state.abacViewMode === 'isolated-role' ? 'Run Full 7-Probe Boundary Suite' : 'Run Full Boundary Verification Suite (7 Probes)';
-    void runPortalBoundarySuite({ rootEl, state, render, triggerId, scrollSelector: '#abac-audit-panel', suiteButtonLabel });
+    void runPortalBoundarySuite({
+      rootEl,
+      state,
+      render,
+      triggerId,
+      scrollSelector: '#abac-audit-panel',
+      suiteButtonLabel,
+    });
   };
 
   rootEl.querySelector('#btn-run-boundary-suite')?.addEventListener('click', () => runBoundarySuite('btn-run-boundary-suite'));
   rootEl.querySelector('#btn-cold-start-proof')?.addEventListener('click', () => runBoundarySuite('btn-cold-start-proof'));
   rootEl.querySelector('#btn-run-probe')?.addEventListener('click', () => { void refreshProbe(); });
-  rootEl.querySelector('#btn-unlock-preview')?.addEventListener('click', () => { state.previewUnlocked = true; render(); });
-  rootEl.querySelector('#btn-lock-preview')?.addEventListener('click', () => { state.previewUnlocked = false; render(); });
+  rootEl.querySelector('#btn-unlock-preview')?.addEventListener('click', () => {
+    state.previewUnlocked = true;
+    render();
+  });
+  rootEl.querySelector('#btn-lock-preview')?.addEventListener('click', () => {
+    state.previewUnlocked = false;
+    render();
+  });
 };
