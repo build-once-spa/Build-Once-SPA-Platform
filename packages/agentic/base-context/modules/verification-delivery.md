@@ -16,23 +16,11 @@ description: Evidence-first verification, behavioral tests, fail-closed workflow
 - **Fix:** Target ContainerWorkloadPort in application workload specs and isolate Kubernetes L3 primitives (Deployment, Service, HTTPRoute, HPA, PDB, NetworkPolicy) or cloud-vendor APIs inside thin adapters.
 - **Examples:** `examples/rfc-002.md#rfc-002-container-workload-port`
 
-<!-- rule:RFC-002-NO-FILE-LINK-DEPS -->
-## RFC-002-NO-FILE-LINK-DEPS (MUST) — Avoid cross-repo `file:../` dependency links in package.json
-- **Why:** Relative `file:../` links break standalone clean-checkout CI builds and mask tarball packaging bugs.
-- **Fix:** Depend on a semver range (`^0.1.x`) published to `npmjs.org` or test locally via `NPM_REGISTRY_URL=http://127.0.0.1:4873` (Verdaccio).
-- **Examples:** `examples/rfc-002.md#rfc-002-no-file-link-deps`
-
 <!-- rule:RFC-007-AUTOMATED-ROLLBACK-AND-REVERT -->
 ## RFC-007-AUTOMATED-ROLLBACK-AND-REVERT (SHOULD) — Support automated origin rollback with SHA verification, unmerged auto-revert PRs, and uniform AGENTIC_KILL_SWITCH
 - **Why:** Reopening failed tickets without verifying the restored live origin leaves production broken, while inconsistent kill-switch checks leave gaps during incident containment.
 - **Fix:** Wire StaticHostingAndCdnPort.rollbackToRelease(lastLiveVerifiedSha) with --verify-url provenance probing, unmerged auto-revert PRs, and uniform AGENTIC_KILL_SWITCH=1 guards.
 - **Examples:** `examples/rfc-007.md#rfc-007-automated-rollback-and-revert`
-
-<!-- rule:RFC-007-FOCUSED-CONTEXT-PROFILES -->
-## RFC-007-FOCUSED-CONTEXT-PROFILES (SHOULD) — Scope agentic context loading to minimal per-task-class module profiles
-- **Why:** Loading irrelevant domain modules dilutes Principal-level reasoning and wastes prompt tokens.
-- **Fix:** Declare focused per-task-class context profiles and verify byte/token budgets via context check --report.
-- **Examples:** `examples/rfc-007.md#rfc-007-focused-context-profiles`
 
 <!-- rule:RFC-007-LEAST-PRIVILEGE-TOOL-FLOOR -->
 ## RFC-007-LEAST-PRIVILEGE-TOOL-FLOOR (MUST) — Enforce minimum floor-level tool and MCP access per agent task class
@@ -43,5 +31,5 @@ description: Evidence-first verification, behavioral tests, fail-closed workflow
 <!-- rule:RFC-007-SESSION-OBSERVABILITY-LEDGER -->
 ## RFC-007-SESSION-OBSERVABILITY-LEDGER (SHOULD) — Record secret-free structured JSONL session telemetry and empirical quota/cost advisories for agent runs
 - **Why:** Without measured session telemetry and empirical advisories, cost-routing and Goodhart optimization claims remain unverified estimates.
-- **Fix:** Emit append-only secret-free JSONL session records, empirical advisories via observe summary, and optional PR summaries via @build-once-spa/agentic.
+- **Fix:** Emit append-only secret-free JSONL session records, compute empirical advisories via `observe summary`, and include the 11-dimension AI cost ledger in milestone notes without trading Tier 1 gates.
 - **Examples:** `examples/rfc-007.md#rfc-007-session-observability-ledger`

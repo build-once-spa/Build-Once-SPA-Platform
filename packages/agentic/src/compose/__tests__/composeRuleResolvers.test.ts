@@ -17,7 +17,7 @@ describe('composeRuleResolvers', () => {
         rules: {},
         handoff: { path: 'HANDOFF.md', maxEntries: 10 },
       } as never,
-      rfcScoreRef: 'v2.91',
+      rfcScoreRef: 'v2.92',
       sources: {
         core: '',
         modules: [],

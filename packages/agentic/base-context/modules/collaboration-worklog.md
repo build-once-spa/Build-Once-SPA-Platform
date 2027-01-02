@@ -34,12 +34,6 @@ description: Ticket-first flow, human gates, visible work logs, merge queues, ha
 - **Fix:** Keep repository-specific defaults and process.env/config resolution in a dedicated composition-root defaults/entrypoint module overridable via context/env/flags, and require callers of reusable stacks, services, and libraries to pass values explicitly.
 - **Examples:** `examples/rfc-004.md#rfc-004-composition-root-defaults`
 
-<!-- rule:RFC-004-CONSUMER-REFERENCE-HYGIENE -->
-## RFC-004-CONSUMER-REFERENCE-HYGIENE (SHOULD) — Prefer durable consumer references and avoid temporary feature-branch or placeholder wiring
-- **Why:** Temporary feature-branch refs and stale pins force cleanup commits and redeploys, while mandatory public releases or extra gates for every shared change create quality theater and push unfinished components public.
-- **Fix:** Wait for a durable coordinate (released version, internal/pre-release channel, immutable SHA/tag, or workspace path) and keep the consumer PR draft/blocked until ready; if the high-bar exception is truly required, document it in the PR description with an immutable SHA pin, owner, expected durable coordinate, and short expiry, and prefer existing release/review tooling over new mandatory checks.
-- **Examples:** `examples/rfc-004.md#rfc-004-consumer-reference-hygiene`
-
 <!-- rule:RFC-004-EXPLICIT-INSTRUCTIONS-AND-MERGE-QUEUES -->
 ## RFC-004-EXPLICIT-INSTRUCTIONS-AND-MERGE-QUEUES (SHOULD) — Require explicit executable instructions, concrete examples and safe ordered merge queues
 - **Why:** Vague category sequences such as merge platform fixes first then consumers omit exact targets, prerequisites, and stop conditions, so a human or agent can execute the wrong merge order or proceed past an unresolved dependency. Real v2.38 fan-out incidents reported multi-target PRs ready without a persisted merge queue and omitted the approval-gated local install/verification tail step. The v2.40 wave also reported 10 technically independent PRs ready with no persisted order/exemption even though file overlaps, shared cross-repo ticket closures, and post-merge tails existed. Merge queues also omitted auto-generated package release/publish PRs (e.g. chore(release): version packages) from the plan, leaving publishes untracked.
@@ -57,12 +51,6 @@ description: Ticket-first flow, human gates, visible work logs, merge queues, ha
 - **Why:** GitHub immutable OIDC subject claims rejected a legacy-format AWS deploy role twice at AssumeRoleWithWebIdentity while pre-merge synth tests stayed green by re-asserting the same wrong assumption (PM-009, ~13.5h detection latency).
 - **Fix:** Read provider OIDC customization metadata before wiring trust policies, inject numeric owner/repo IDs from workflow context, synthesize the exact target subject format, and assert it against provider metadata in planning/preflight; add no mandatory noisy gate upfront.
 - **Examples:** `examples/rfc-004.md#rfc-004-external-claim-validation`
-
-<!-- rule:RFC-004-FREQUENT-BASE-REBASE -->
-## RFC-004-FREQUENT-BASE-REBASE (SHOULD) — Rebase feature branches frequently onto origin/main to fail fast on conflicts and prevent stale superseded literals
-- **Why:** Stale feature branches accumulate merge conflicts and re-introduce superseded manifest counts, version strings, or retired patterns.
-- **Fix:** Run git fetch origin main && git rebase origin/main before pre-push verification and after upstream merges.
-- **Examples:** `examples/rfc-004.md#rfc-004-frequent-base-rebase`
 
 <!-- rule:RFC-004-GOODHART-INVARIANT-AUDIT -->
 ## RFC-004-GOODHART-INVARIANT-AUDIT (MUST) — Auto-Triggered Goodhart + Anti-Ceremony Combo Analysis & Human-Guarded Changeset Gate
@@ -91,7 +79,7 @@ description: Ticket-first flow, human gates, visible work logs, merge queues, ha
 <!-- rule:RFC-004-PRE-PUSH-PARITY-GATE -->
 ## RFC-004-PRE-PUSH-PARITY-GATE (MUST) — Enforce VCS-agnostic tree-digest verification stamp, offline lockfile parity, pre-submit PR policy, and no --no-verify
 - **Why:** Pushing unverified trees, out-of-sync lockfiles, or incomplete PR metadata wastes CI cycles and lets bypassed hooks ship broken dependency graphs.
-- **Fix:** Run build-once-gov verify to emit .build-once/verified-tree.json, verify lockfile parity offline when package.json changes, validate PR/MR policy via ChangeSubmissionPort (build-once-gov check-changeset), and remove --no-verify.
+- **Fix:** Run `git fetch origin main && git rebase origin/main`, run `build-once-gov verify` for `.build-once/verified-tree.json`, check offline lockfile parity, validate PR metadata via `check-changeset`, and never pass `--no-verify`.
 - **Examples:** `examples/rfc-004.md#rfc-004-pre-push-parity-gate`
 
 <!-- rule:RFC-004-PRIVACY-AND-NO-FABRICATION -->
@@ -115,7 +103,7 @@ description: Ticket-first flow, human gates, visible work logs, merge queues, ha
 <!-- rule:RFC-004-SHARED-DEPENDENCY-FANOUT -->
 ## RFC-004-SHARED-DEPENDENCY-FANOUT (MUST) — Attribute shared-dependency ownership during planning and classify cross-repo consumers into Class A (MUST), Class B (SHOULD), and Class C (EXEMPT)
 - **Why:** Single-repo triage produces consumer-only hacks or unpropagated fixes across sibling sites and metadata mirrors, while blind lockstep fan-out wastes CI and human review budget on unaffected disjoint-subpath consumers.
-- **Fix:** Run audit_consumer_impact.ts during planning, fix shared defects in the owning upstream unit, sequence topological publish/deploy gates, update and live-verify all Class A consumers, and record Class C exemptions explicitly. Stop at each repository Zone 1 human gate and request explicit per-action approval.
+- **Fix:** Classify changeset propagation, run `audit_consumer_impact.ts`, fix upstream first, use durable consumer coordinates (semver/immutable SHA, never mutable branch refs), live-verify Class A consumers, and request explicit Zone 1 approval.
 - **Examples:** `examples/rfc-004.md#rfc-004-shared-dependency-fanout`
 
 <!-- rule:RFC-004-SKILLS-TOOLS-INVENTORY-AND-AUDIT -->
@@ -148,18 +136,6 @@ description: Ticket-first flow, human gates, visible work logs, merge queues, ha
 - **Fix:** Give each parallel agent its own worktree, claim the issue with delivery:in-progress, and hand off using the standard Goal/State/Done/Decisions/Risks/Next fields.
 - **Examples:** `examples/rfc-006.md#rfc-006-collab-claims`
 
-<!-- rule:RFC-006-CONTEXT-BUDGET -->
-## RFC-006-CONTEXT-BUDGET (SHOULD) — Keep the always-loaded AI context core within the 16,384-byte budget (Advisory)
-- **Why:** A 37,488-byte rules file was truncated for another model, so 38.7% of the rules never reached it with no error; a size budget turns silent truncation into a visible finding.
-- **Fix:** Move overflow content into .ai/modules/*.md, index each module in the core with a one-line description, and run build-once-gov context check --report.
-- **Examples:** `examples/rfc-006.md#rfc-006-context-budget`
-
-<!-- rule:RFC-006-COST-LEDGER -->
-## RFC-006-COST-LEDGER (SHOULD) — Record a milestone AI cost ledger across the 11 cost dimensions (Advisory)
-- **Why:** AI cost is dominated by prefix reloads, rework, and human attention rather than token price alone; an unmeasured cost cannot be reduced.
-- **Fix:** Add a short AI cost ledger to the milestone retro using the 11 dimensions; mark unmeasured cells Est. Pending Benchmark.
-- **Examples:** `examples/rfc-006.md#rfc-006-cost-ledger`
-
 <!-- rule:RFC-006-HANDOFF-LEDGER -->
 ## RFC-006-HANDOFF-LEDGER (MUST) — Enforce event-driven handoff ledger checkpoints, Updated ISO-8601 header, live git worktree list parity, 7 sections, and fresh sibling HANDOFF.pdf
 - **Why:** Infrequent HANDOFF.md updates lose active worktrees, branch states, and verification evidence during quota exhaustion or multi-tool takeovers, while updating on pure read-only Q&A turns wastes tokens and quota.
@@ -175,5 +151,5 @@ description: Ticket-first flow, human gates, visible work logs, merge queues, ha
 <!-- rule:RFC-006-SINGLE-SOURCE-ADAPTERS -->
 ## RFC-006-SINGLE-SOURCE-ADAPTERS (MUST) — Generate vendor adapter files from one canonical AGENTS.md source and verify the full source → dist → installed chain
 - **Why:** Three overlapping hand-synced copies of the rules drifted; generating adapters from one source removes the drift class instead of patching each copy. The v2.38 pin fan-out updated canonical sources/dist but left installed workspace/global adapters and skills stale until the user asked for install:local.
-- **Fix:** Edit only the .ai/ sources and run build-once-gov context sync; never hand-edit a file carrying the generated header. After approved `npm run install:local`, verify installed copies with `npm run install:check` and report the result or pending approval explicitly.
+- **Fix:** Edit only `.ai/` sources, keep always-loaded core `<= 16,384` bytes with per-task-class L2 module profiles, run `build-once-gov context sync` and `context check --report`, and verify `install:check` after approved `install:local`.
 - **Examples:** `examples/rfc-006.md#rfc-006-single-source-adapters`

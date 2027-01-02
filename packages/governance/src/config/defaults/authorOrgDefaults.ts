@@ -22,7 +22,7 @@ export const AUTHOR_UI_DEPENDENCY_PATTERNS: readonly string[] = Object.freeze([
 /** Externalized RFC manifest source coordinates for the author's RFC hub. */
 export const AUTHOR_RFC_SOURCE_CONFIG = /*#__PURE__*/ Object.freeze({
   repo: 'bbcawodu/engineering-rfcs',
-  ref: 'v2.91',
+  ref: 'v2.92',
   rawBaseUrl: 'https://raw.githubusercontent.com',
   manifestPath: 'rules/rfc-manifest.json',
   aiEndpoint: 'https://models.github.ai/inference/chat/completions',
