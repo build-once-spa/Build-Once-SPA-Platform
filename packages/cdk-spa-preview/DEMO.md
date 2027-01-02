@@ -13,7 +13,7 @@
 </div>
 
 > [!NOTE]
-> Every HTTP transition and screenshot below executes the exact CloudFront Function JS 2.0 code emitted by `createViewerRequestFunctionCode()` via `tools/local-edge-server/server.mjs`—zero AWS credentials required.
+> Every HTTP transition and screenshot below executes the exact CloudFront Function JS 2.0 code emitted by `createViewerRequestFunctionCode()` via `tools/local-edge-server/server.ts`—zero AWS credentials required.
 
 <details>
 <summary><b>Table of Contents</b></summary>
@@ -102,7 +102,7 @@ npm test --workspace=@build-once-spa/cdk-spa-preview
 npm run test:cdk
 
 # Start local edge simulator with preview gate + 50% canary split
-node tools/local-edge-server/server.mjs --preview-token qa-secret --canary-pct 50
+node tools/local-edge-server/server.ts --preview-token qa-secret --canary-pct 50
 ```
 
 </details>

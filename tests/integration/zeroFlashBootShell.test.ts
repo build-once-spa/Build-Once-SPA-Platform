@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { transformAppShellHtml } from '@build-once-spa/runtime-base-path';
@@ -106,14 +107,25 @@ describe('Example SPAs Zero-Flash Boot Shell Contract (#421 / #427)', () => {
       assertZeroFlashBootHtml(transformed, `${target.name} (transformAppShellHtml)`);
 
       const distHtmlPath = path.join(EXAMPLES_DIR, target.name, 'dist', 'index.html');
-      if (!fs.existsSync(distHtmlPath)) {
-        execFileSync('npm', ['run', 'build', '-w', `@build-once-spa/example-${target.name}`], {
-          cwd: REPO_ROOT,
-          stdio: 'pipe',
-        });
+      let builtHtml: string;
+      if (fs.existsSync(distHtmlPath)) {
+        builtHtml = fs.readFileSync(distHtmlPath, 'utf8');
+      } else {
+        const isolatedDist = fs.mkdtempSync(path.join(os.tmpdir(), `zero-flash-${target.name}-`));
+        try {
+          execFileSync(
+            'npm',
+            ['run', 'build', '-w', `@build-once-spa/example-${target.name}`, '--', '--outDir', isolatedDist, '--bypass-lock'],
+            {
+              cwd: REPO_ROOT,
+              stdio: 'pipe',
+            },
+          );
+          builtHtml = fs.readFileSync(path.join(isolatedDist, 'index.html'), 'utf8');
+        } finally {
+          fs.rmSync(isolatedDist, { recursive: true, force: true });
+        }
       }
-
-      const builtHtml = fs.readFileSync(distHtmlPath, 'utf8');
       assert.ok(builtHtml.includes(`id="${target.rootId}"`), `${target.name}: built dist must retain #${target.rootId}`);
       assertZeroFlashBootHtml(builtHtml, `${target.name} (built dist)`);
     });

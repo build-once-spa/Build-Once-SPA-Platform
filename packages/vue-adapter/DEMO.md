@@ -87,7 +87,7 @@ npm run build --workspace=@build-once-spa/vue
 npm run build --workspace=@build-once-spa/example-vue-webpack
 
 # Mount the compiled Vue dist/ on the local edge server
-node tools/local-edge-server/server.mjs --dist examples/vue-webpack/dist
+node tools/local-edge-server/server.ts --dist examples/vue-webpack/dist
 # Open http://127.0.0.1:4173/ and http://127.0.0.1:4173/previews/pr-142/items/99
 ```
 

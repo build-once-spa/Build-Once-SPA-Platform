@@ -136,7 +136,7 @@ describe('Global Financial PnL & Forecast Time-Series Explorer', () => {
     try {
       execFileSync(
         'npm',
-        ['run', 'build', '-w', '@build-once-spa/example-pnl-explorer', '--', '--outDir', isolatedDist],
+        ['run', 'build', '-w', '@build-once-spa/example-pnl-explorer', '--', '--outDir', isolatedDist, '--bypass-lock'],
         {
           cwd: REPO_ROOT,
           stdio: 'pipe',

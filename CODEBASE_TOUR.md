@@ -59,6 +59,16 @@
 - **Add a new AI harness target or handoff adapter:** Update [`packages/agentic/src/router/defaultTargets.ts`](./packages/agentic/src/router/defaultTargets.ts) and [`packages/agentic/src/handoff/multiToolHandoff.ts`](./packages/agentic/src/handoff/multiToolHandoff.ts), then verify `RFC-004` privacy blocks in [`packages/agentic/src/__tests__/`](./packages/agentic/src/__tests__/).
 - **Test subpath routing & preview gates without cloud credentials:** Run `npm run dev:edge` and follow [**Tutorial 01 →**](./docs/tutorials/01-first-subpath-and-ai-governed-change.md).
 
+### Retained `.js` / `.mjs` Exceptions (`RFC-001-NO-UNNECESSARY-JS-FILES`)
+
+| Pattern | Runtime Rationale |
+| :--- | :--- |
+| `packages/*/bin/cli.mjs` | Thin npm `"bin"` shims delegating to compiled `dist/*.js`; avoids Node `ExperimentalWarning: Type Stripping` and works across consumers without TS stripping inside `node_modules`. |
+| `eslint.config.mjs` | ESLint flat-config loader requires `jiti` to load `.ts` configs. |
+| `examples/*/webpack.config.js` | Webpack CLI requires `ts-node`/`tsx` to load `.ts` configs. |
+| `examples/*/dist-lib/*.js` | Compiled browser-ready ESM outputs. |
+| `tools/local-edge-server/fixture/**` | Synthetic browser chunk fixtures served over HTTP by edge-simulator integration tests. |
+
 ---
 
 ## Where to Go Next
