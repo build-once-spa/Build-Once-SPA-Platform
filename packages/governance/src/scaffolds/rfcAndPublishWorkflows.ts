@@ -10,7 +10,7 @@ const q = (value: string): string => `'${value.replace(/'/g, "''")}'`;
 export const renderRfcComplianceWorkflow = (cfg: RepoRfcComplianceScaffoldConfig): string => {
   const withEntries: string[] = [];
   if (cfg.configPath !== undefined) withEntries.push(`      config-path: ${cfg.configPath}`);
-  withEntries.push(`      rfc-ref: ${cfg.rfcRef ?? 'v2.46'}`);
+  withEntries.push(`      rfc-ref: ${cfg.rfcRef ?? 'v2.91'}`);
   if (cfg.allFiles !== undefined) withEntries.push(`      all-files: ${String(cfg.allFiles)}`);
   withEntries.push(`      gov-cli: ${cfg.govCli ?? DEFAULT_SCAFFOLD_CLI.govCli}`);
 
