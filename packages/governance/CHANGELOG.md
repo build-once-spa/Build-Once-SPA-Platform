@@ -1,5 +1,13 @@
 # @build-once-spa/governance
 
+## 0.57.2
+
+### Patch Changes
+
+- 1ec20af: Add frozen `HTTP_STATUS` constants to `@build-once-spa/contracts`, replace inline status literals across governance CLI controllers, and exclude test/fixture/mock directories while classifying declarative configs and frozen catalogs as `STRUCTURAL_OR_SSOT` in `literalCensus`.
+- Updated dependencies [1ec20af]
+  - @build-once-spa/contracts@0.9.0
+
 ## 0.57.1
 
 ### Patch Changes

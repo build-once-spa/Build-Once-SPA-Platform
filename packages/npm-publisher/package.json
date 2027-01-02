@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/npm-publisher",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Registry-agnostic, topological npm package publisher, .npmrc renderer, and consumer dependency integrator for multi-package component libraries and SPA platforms.",
   "type": "module",
   "sideEffects": false,
@@ -49,7 +49,7 @@
     "test": "node --test src/__tests__/*.test.ts src/**/__tests__/*.test.ts"
   },
   "dependencies": {
-    "@build-once-spa/contracts": "^0.8.0"
+    "@build-once-spa/contracts": "^0.9.0"
   },
   "engines": {
     "node": ">=22.18.0"

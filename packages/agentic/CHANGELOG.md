@@ -1,5 +1,13 @@
 # @build-once-spa/agentic
 
+## 0.32.4
+
+### Patch Changes
+
+- Updated dependencies [1ec20af]
+  - @build-once-spa/contracts@0.9.0
+  - @build-once-spa/governance@0.57.2
+
 ## 0.32.3
 
 ### Patch Changes

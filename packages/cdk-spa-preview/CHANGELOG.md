@@ -1,5 +1,12 @@
 # @build-once-spa/cdk-spa-preview
 
+## 0.3.6
+
+### Patch Changes
+
+- Updated dependencies [1ec20af]
+  - @build-once-spa/contracts@0.9.0
+
 ## 0.3.5
 
 ### Patch Changes
