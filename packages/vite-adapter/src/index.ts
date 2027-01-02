@@ -97,7 +97,11 @@ export const buildOnceSpaVitePlugin = (
 
       return {
         html: rewriteStaticPreloadTags(nextHtml, resolverName),
-        tags: [{ tag: 'script', children: bootstrapScript, injectTo: VITE_HTML_INJECT_TO.HEAD_PREPEND }],
+        tags: [{
+          tag: 'script',
+          children: bootstrapScript,
+          injectTo: VITE_HTML_INJECT_TO.HEAD_PREPEND,
+        }],
       };
     },
   };

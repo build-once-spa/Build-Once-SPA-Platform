@@ -17,7 +17,11 @@ describe('runtime-base-path versionManifest', () => {
       basePath: '/finance/',
       fetchFn: async (input) => {
         requestedUrl = String(input);
-        return new Response(JSON.stringify({ commitSha: 'abcdef1234567890', releaseId: 'rel-9', ref: 'main' }), { status: 200 });
+        return new Response(JSON.stringify({
+          commitSha: 'abcdef1234567890',
+          releaseId: 'rel-9',
+          ref: 'main',
+        }), { status: 200 });
       },
     });
 

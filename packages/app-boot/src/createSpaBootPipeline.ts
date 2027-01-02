@@ -78,15 +78,15 @@ export function createSpaBootPipeline(
     const hasCleanup = Boolean(disposeStep) || stack.size() > 0;
     const disposeFn = hasCleanup
       ? async (): Promise<void> => {
-          const ctx: BootDisposeContext<unknown, unknown, unknown, unknown> = {
-            env: envVal,
-            prepared: preparedVal,
-            services: servicesVal,
-            mounted: mountedVal,
-          };
-          if (disposeStep) await disposeStep(ctx);
-          await stack.drainLifo();
-        }
+        const ctx: BootDisposeContext<unknown, unknown, unknown, unknown> = {
+          env: envVal,
+          prepared: preparedVal,
+          services: servicesVal,
+          mounted: mountedVal,
+        };
+        if (disposeStep) await disposeStep(ctx);
+        await stack.drainLifo();
+      }
       : undefined;
 
     disposePromise = runBootPhase('dispose', disposeFn, undefined, phaseOpts);
@@ -119,7 +119,13 @@ export function createSpaBootPipeline(
       const svcCtx = { ...prepCtx, services: servicesVal };
       mountedVal = await runBootPhase('mount', mountStep ? () => mountStep(svcCtx) : undefined, undefined, phaseOpts);
 
-      const fullCtx = { ...helpers, env: envVal, prepared: preparedVal, services: servicesVal, mounted: mountedVal };
+      const fullCtx = {
+        ...helpers,
+        env: envVal,
+        prepared: preparedVal,
+        services: servicesVal,
+        mounted: mountedVal,
+      };
       await runBootPhase('preloadRoute', preloadStep ? () => preloadStep(fullCtx) : undefined, undefined, phaseOpts);
       await runBootPhase('start', startStep ? () => startStep(fullCtx) : undefined, undefined, phaseOpts);
 

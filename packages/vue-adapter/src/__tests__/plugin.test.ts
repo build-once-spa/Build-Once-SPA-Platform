@@ -32,7 +32,7 @@ describe('vue-adapter plugin', () => {
 
   it('falls back to live snapshot in useRuntimeBasePath and normalizes Vue Router base', () => {
     const originalWarn = console.warn;
-    console.warn = () => {};
+    console.warn = () => { };
     try {
       const api = useRuntimeBasePath({ pathname: '/bio/viewer' });
       assert.equal(typeof api.basePath, 'string');

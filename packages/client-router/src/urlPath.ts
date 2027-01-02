@@ -12,7 +12,12 @@ export const normalizeAppPath = (rawPath: string): string => {
 export const parseAppTarget = (target: string): ParsedAppTarget => {
   const trimmed = target.trim();
   if (!trimmed) {
-    return { path: '/', queryText: '', query: {}, routeWithQuery: '/' };
+    return {
+      path: '/',
+      queryText: '',
+      query: {},
+      routeWithQuery: '/',
+    };
   }
 
   const queryIndex = trimmed.indexOf('?');
@@ -22,7 +27,12 @@ export const parseAppTarget = (target: string): ParsedAppTarget => {
   const path = normalizeAppPath(rawPath || '/');
   const query = parseQuery(queryText);
   const routeWithQuery = queryText ? `${path}?${queryText}` : path;
-  return { path, queryText, query, routeWithQuery };
+  return {
+    path,
+    queryText,
+    query,
+    routeWithQuery,
+  };
 };
 
 /** Builds a hosted pathname href by prefixing the normalized app path with the active base path. */

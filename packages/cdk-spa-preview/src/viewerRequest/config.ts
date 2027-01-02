@@ -42,14 +42,14 @@ export const normalizeViewerRequestConfig = (
   const access = options.previewAccessControl;
   const accessConfig = access
     ? {
-        enabled: true,
-        previewPrefix,
-        allowedTokens: Array.from(access.allowedTokens ?? []).filter(Boolean),
-        allowedIps: Array.from(access.allowedIps ?? []).filter(Boolean),
-        headerName: (access.headerName ?? 'x-preview-token').toLowerCase(),
-        cookieName: access.cookieName ?? 'spa_preview_token',
-        queryParamName: access.queryParamName ?? 'preview_token',
-      }
+      enabled: true,
+      previewPrefix,
+      allowedTokens: Array.from(access.allowedTokens ?? []).filter(Boolean),
+      allowedIps: Array.from(access.allowedIps ?? []).filter(Boolean),
+      headerName: (access.headerName ?? 'x-preview-token').toLowerCase(),
+      cookieName: access.cookieName ?? 'spa_preview_token',
+      queryParamName: access.queryParamName ?? 'preview_token',
+    }
     : { enabled: false };
 
   const canary = options.canary;
@@ -63,12 +63,12 @@ export const normalizeViewerRequestConfig = (
   const canaryConfig =
     canary && normalizedCanaryPath
       ? {
-          enabled: true,
-          releasePath: normalizedCanaryPath,
-          rolloutPercentage: clampedRollout,
-          cookieName: canary.cookieName ?? CANARY_DEFAULTS.cookieName,
-          queryParamName: canary.queryParamName ?? CANARY_DEFAULTS.queryParamName,
-        }
+        enabled: true,
+        releasePath: normalizedCanaryPath,
+        rolloutPercentage: clampedRollout,
+        cookieName: canary.cookieName ?? CANARY_DEFAULTS.cookieName,
+        queryParamName: canary.queryParamName ?? CANARY_DEFAULTS.queryParamName,
+      }
       : { enabled: false };
 
   return { roots, accessConfig, canaryConfig };

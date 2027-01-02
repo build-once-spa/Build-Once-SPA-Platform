@@ -4,7 +4,11 @@ export type TableAlignment = 'left' | 'center' | 'right';
 /** Formatting options for Markdown table rendering. */
 export interface MarkdownTableOptions { readonly alignments?: readonly TableAlignment[]; readonly emptyCell?: string; }
 
-const ALIGN_TOKEN: Readonly<Record<TableAlignment, string>> = { left: ':---', center: ':---:', right: '---:' };
+const ALIGN_TOKEN: Readonly<Record<TableAlignment, string>> = {
+  left: ':---',
+  center: ':---:',
+  right: '---:',
+};
 
 const formatCell = (value: unknown, emptyCell: string): string => {
   if (value === null || value === undefined || value === '') return emptyCell;
@@ -22,17 +26,30 @@ export const parseCsvRows = (csvText: string, delimiter = ','): string[][] => {
     const ch = csvText[i] ?? '';
     const next = csvText[i + 1];
     if (inQuotes) {
-      if (ch === '"' && next === '"') { field += '"'; i += 1; } else if (ch === '"') inQuotes = false; else field += ch;
+      if (ch === '"' && next === '"') {
+        field += '"';
+        i += 1;
+      } else if (ch === '"') inQuotes = false; else field += ch;
       continue;
     }
 
-    if (ch === '"') { inQuotes = true; continue; }
-    if (ch === delimiter) { row.push(field); field = ''; continue; }
+    if (ch === '"') {
+      inQuotes = true;
+      continue;
+    }
+    if (ch === delimiter) {
+      row.push(field);
+      field = '';
+      continue;
+    }
+
     if (ch === '\r' || ch === '\n') {
       if (ch === '\r' && next === '\n') i += 1;
       row.push(field);
       if (row.some((c) => c.length > 0)) rows.push(row);
-      row = []; field = ''; continue;
+      row = [];
+      field = '';
+      continue;
     }
     field += ch;
   }

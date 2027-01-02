@@ -46,7 +46,10 @@ export const findNearestRectCandidate = <T extends { readonly rect: Rect2D }>(
   for (const candidate of candidates) {
     if (candidate.rect.width === 0 && candidate.rect.height === 0) continue;
     const score = directionalDistance(origin, rectCenter(candidate.rect), direction, options);
-    if (score < bestScore) { bestScore = score; best = candidate; }
+    if (score < bestScore) {
+      bestScore = score;
+      best = candidate;
+    }
   }
   return best;
 };

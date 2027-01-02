@@ -24,7 +24,12 @@ function createHistoryRecorder(): {
   const pushed: Array<string | URL | null | undefined> = [];
   const replaced: Array<string | URL | null | undefined> = [];
   const runtime: RouterRuntimeGlobalLike = {
-    location: { protocol: 'https:', pathname: '/', search: '', hash: '' },
+    location: {
+      protocol: 'https:',
+      pathname: '/',
+      search: '',
+      hash: '',
+    },
     history: {
       pushState: (_data, _unused, url) => { pushed.push(url); },
       replaceState: (_data, _unused, url) => { replaced.push(url); },
@@ -63,7 +68,14 @@ describe('client-router createClientRouter', () => {
   it('resolves root mounts, override precedence, and mountPatterns', () => {
     const root = createClientRouter({
       routes,
-      runtimeGlobal: { location: { protocol: 'https:', pathname: '/', search: '', hash: '' } },
+      runtimeGlobal: {
+        location: {
+          protocol: 'https:',
+          pathname: '/',
+          search: '',
+          hash: '',
+        }
+      },
     });
     assert.equal(root.basePath, '/');
     assert.equal(root.publicPath, '/');
@@ -112,9 +124,9 @@ describe('client-router createClientRouter', () => {
         origin: 'null',
         href: 'file:///opt/tv/index.html',
       },
-      history: { pushState() {}, replaceState() {} },
-      addEventListener() {},
-      removeEventListener() {},
+      history: { pushState() { }, replaceState() { } },
+      addEventListener() { },
+      removeEventListener() { },
     };
     const router = createClientRouter({ routes, runtimeGlobal: runtime });
 
@@ -149,7 +161,12 @@ describe('client-router createClientRouter', () => {
     const pushed: Array<string | URL | null | undefined> = [];
     const replaced: Array<string | URL | null | undefined> = [];
     const runtime: RouterRuntimeGlobalLike = {
-      location: { protocol: 'https:', pathname: '/defense/', search: '', hash: '#/enclave/nipr' },
+      location: {
+        protocol: 'https:',
+        pathname: '/defense/',
+        search: '',
+        hash: '#/enclave/nipr',
+      },
       history: {
         pushState: (_data, _unused, url) => { pushed.push(url); },
         replaceState: (_data, _unused, url) => { replaced.push(url); },
@@ -278,10 +295,18 @@ describe('client-router createClientRouter', () => {
     const handlers = new Map<string, () => void>();
     let added = 0;
     let removed = 0;
-    const location = { protocol: 'https:', pathname: '/first', search: '', hash: '' };
+    const location = {
+      protocol: 'https:',
+      pathname: '/first',
+      search: '',
+      hash: '',
+    };
     const runtime: RouterRuntimeGlobalLike = {
       location,
-      addEventListener: (type, listener) => { added += 1; handlers.set(type, listener); },
+      addEventListener: (type, listener) => {
+        added += 1;
+        handlers.set(type, listener);
+      },
       removeEventListener: (type, listener) => {
         removed += 1;
         if (handlers.get(type) === listener) handlers.delete(type);
@@ -307,7 +332,12 @@ describe('client-router createClientRouter', () => {
     assert.equal(handlers.has('popstate'), false);
 
     const hashHandlers = new Map<string, () => void>();
-    const hashLocation = { protocol: 'file:', pathname: '/opt/index.html', search: '', hash: '#/one' };
+    const hashLocation = {
+      protocol: 'file:',
+      pathname: '/opt/index.html',
+      search: '',
+      hash: '#/one',
+    };
     const hashRouter = createClientRouter({
       routes,
       runtimeGlobal: {
@@ -340,7 +370,12 @@ describe('client-router createClientRouter', () => {
 
     const initial = router.resolveCurrent();
     assert.equal(initial.href, undefined);
-    assert.deepEqual(initial, { path: '/', params: {}, query: {}, matched: null });
+    assert.deepEqual(initial, {
+      path: '/',
+      params: {},
+      query: {},
+      matched: null,
+    });
 
     const next = router.navigate('/items/1?x=2');
     assert.equal(next.path, '/items/1');
@@ -352,13 +387,18 @@ describe('client-router createClientRouter', () => {
     const stop = router.start();
     stop();
     stop();
-    const unsubscribe = router.subscribe(() => {});
+    const unsubscribe = router.subscribe(() => { });
     unsubscribe();
     unsubscribe();
   });
 
   it('handles packaged hash navigation fallback branches', () => {
-    const hashLocation = { protocol: 'file:', pathname: '/opt/index.html', hash: '', replace: (url: string) => { replaced.push(url); } };
+    const hashLocation = {
+      protocol: 'file:',
+      pathname: '/opt/index.html',
+      hash: '',
+      replace: (url: string) => { replaced.push(url); },
+    };
     const replaced: string[] = [];
     const runtime: RouterRuntimeGlobalLike = {
       location: hashLocation,

@@ -47,7 +47,11 @@ describe('app-boot routePreload', () => {
 
   it('preloadInitialRoute falls back to resolveFallback when router match is missing', async () => {
     const preloaded: string[] = [];
-    const fallbackRoute: AppRoute = { path: '/settings', view: 'settings', loader: 'settings-chunk' };
+    const fallbackRoute: AppRoute = {
+      path: '/settings',
+      view: 'settings',
+      loader: 'settings-chunk',
+    };
     const router: BootRouterLike<'home' | 'detail' | 'settings'> = {
       resolveCurrent: () => ({ path: '/settings', matched: null }),
     };

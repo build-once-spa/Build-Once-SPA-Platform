@@ -41,7 +41,11 @@ describe('client-router urlPath helpers', () => {
   });
 
   it('resolves history and hash hrefs while leaving external URLs untouched', () => {
-    const historyContext = { basePath: '/previews/pr-142', mode: 'history' as const, packaged: false };
+    const historyContext = {
+      basePath: '/previews/pr-142',
+      mode: 'history' as const,
+      packaged: false,
+    };
     assert.deepEqual(resolveBrowserHref('/items/42?x=1', historyContext), {
       href: '/previews/pr-142/items/42?x=1',
       hashFragment: null,

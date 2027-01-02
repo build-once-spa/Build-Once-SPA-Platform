@@ -4,7 +4,14 @@ import { sampleBeta, sampleGamma, sampleNormal } from '@build-once-spa/math/stat
 
 describe('@build-once-spa/math/statsDistributions', () => {
   it('samples Normal, Gamma, and Beta distributions deterministically', () => {
-    const seq = [0.25, 0.75, 0.5, 0.35, 0.85, 0.45];
+    const seq = [
+      0.25,
+      0.75,
+      0.5,
+      0.35,
+      0.85,
+      0.45,
+    ];
     let idx = 0;
     const rng = (): number => seq[idx++ % seq.length] ?? 0.5;
     assert.ok(Number.isFinite(sampleNormal(rng, 10, 2)));

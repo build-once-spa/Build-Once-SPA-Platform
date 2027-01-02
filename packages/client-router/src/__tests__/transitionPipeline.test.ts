@@ -19,7 +19,12 @@ function createHarness(beforeNavigate?: BeforeNavigateGuard<View>) {
   const pushed: Array<string | URL | null | undefined> = [];
   const replaced: Array<string | URL | null | undefined> = [];
   const runtimeGlobal: RouterRuntimeGlobalLike = {
-    location: { protocol: 'https:', pathname: '/', search: '', hash: '' },
+    location: {
+      protocol: 'https:',
+      pathname: '/',
+      search: '',
+      hash: '',
+    },
     history: {
       pushState: (_data, _unused, url) => { pushed.push(url); },
       replaceState: (_data, _unused, url) => { replaced.push(url); },
@@ -34,7 +39,12 @@ function createHarness(beforeNavigate?: BeforeNavigateGuard<View>) {
     state,
     ...(beforeNavigate !== undefined ? { beforeNavigate } : {}),
   });
-  return { state, pipeline, pushed, replaced };
+  return {
+    state,
+    pipeline,
+    pushed,
+    replaced,
+  };
 }
 
 describe('client-router transitionPipeline', () => {

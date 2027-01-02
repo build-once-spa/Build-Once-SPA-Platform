@@ -49,7 +49,7 @@ describe('client-router querySync helpers', () => {
 
     const malformed = replaceQueryParams({ a: '1' }, {
       location: { href: 'not a valid url' },
-      history: { replaceState: () => {} },
+      history: { replaceState: () => { } },
     });
     assert.equal(malformed, '');
   });
@@ -58,7 +58,7 @@ describe('client-router querySync helpers', () => {
     assert.equal(replaceQueryParams({ lens: 'cto' }), '');
     assert.equal(replaceQueryParams({ lens: 'cto' }, { location: { pathname: '/x' } }), '');
     assert.equal(
-      replaceQueryParams({ lens: 'cto' }, { location: {}, history: { replaceState: () => {} } }),
+      replaceQueryParams({ lens: 'cto' }, { location: {}, history: { replaceState: () => { } } }),
       '',
     );
 
@@ -66,7 +66,13 @@ describe('client-router querySync helpers', () => {
       replaceState: () => { throw new Error('blocked'); },
     };
     assert.equal(
-      replaceQueryParams({ lens: 'cto' }, { location: { pathname: '/x', search: '', hash: '' }, history: throwingHistory }),
+      replaceQueryParams({ lens: 'cto' }, {
+        location: {
+          pathname: '/x',
+          search: '',
+          hash: '',
+        }, history: throwingHistory
+      }),
       '',
     );
   });

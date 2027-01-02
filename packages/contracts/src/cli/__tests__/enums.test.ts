@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { CLI_OUTPUT_FORMAT, CLI_RESPONSE_TYPE, isCliOutputFormat, isCliResponseType } from '../enums.ts';
+import {
+  CLI_OUTPUT_FORMAT,
+  CLI_RESPONSE_TYPE,
+  isCliOutputFormat,
+  isCliResponseType,
+} from '../enums.ts';
 
 describe('@build-once-spa/contracts/cli enums', () => {
   it('freezes CLI_RESPONSE_TYPE and validates values with isCliResponseType', () => {

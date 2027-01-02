@@ -119,7 +119,12 @@ export const buildCommonFiles = (config: ResolvedScaffoldConfig): PlannedFile[] 
     { path: 'tsconfig.json', content: buildTsConfig(config) },
     {
       path: 'version.json',
-      content: `${JSON.stringify({ app: config.appName, framework: config.framework, bundler: config.bundler, version: '0.1.0' }, null, 2)}\n`,
+      content: `${JSON.stringify({
+        app: config.appName,
+        framework: config.framework,
+        bundler: config.bundler,
+        version: '0.1.0',
+      }, null, 2)}\n`,
     },
   ];
 

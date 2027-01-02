@@ -13,7 +13,12 @@ describe('@build-once-spa/contracts/hydration', () => {
     const runtimeModule = await import('../index.ts');
     assert.deepEqual(
       Object.keys(runtimeModule).sort(),
-      ['HYDRATION_READINESS_STATE', 'ROUTE_TRANSITION_PHASE', 'isHydrationReadinessState', 'isRouteTransitionPhase'],
+      [
+        'HYDRATION_READINESS_STATE',
+        'ROUTE_TRANSITION_PHASE',
+        'isHydrationReadinessState',
+        'isRouteTransitionPhase',
+      ],
     );
 
     const readiness: HydrationReadinessState = 'ready';

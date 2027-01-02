@@ -29,7 +29,7 @@ describe('webpack-adapter htmlTransform', () => {
         'index.html': { source: () => SAMPLE_HTML },
         'bundle.js': { source: () => 'console.log(1);' },
       },
-      hooks: { processAssets: { tap() {} } },
+      hooks: { processAssets: { tap() { } } },
     });
 
     assert.deepEqual(changed, ['index.html']);

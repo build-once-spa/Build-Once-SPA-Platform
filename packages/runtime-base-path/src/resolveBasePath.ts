@@ -6,7 +6,12 @@ import type {
 import { getSafeRuntimeGlobal } from './utils/getSafeRuntimeGlobal.ts';
 import { isPackagedAppProtocol, isPackagedAppRuntime } from './utils/isPackagedAppProtocol.ts';
 import { matchBasePathPattern, readMetaBasePath } from './utils/matchBasePathPattern.ts';
-import { normalizeBasePath, stripBasePath, toPublicPath, toRouterBasename } from './utils/normalizeBasePath.ts';
+import {
+  normalizeBasePath,
+  stripBasePath,
+  toPublicPath,
+  toRouterBasename,
+} from './utils/normalizeBasePath.ts';
 
 export {
   DEFAULT_MOUNT_PATTERNS,

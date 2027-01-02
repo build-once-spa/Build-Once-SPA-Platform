@@ -19,10 +19,26 @@ describe('cdk-spa-preview accessAndCanaryTemplate', () => {
     ].join('\n');
     vm.runInNewContext(prelude, ctx);
 
-    const denied = ctx.checkPreviewAccess?.({ viewer: { ip: '1.2.3.4' } }, { headers: {}, cookies: {}, querystring: {} }, '/previews/pr-1/');
+    const denied = ctx.checkPreviewAccess?.({ viewer: { ip: '1.2.3.4' } }, {
+      headers: {},
+      cookies: {},
+      querystring: {},
+    }, '/previews/pr-1/');
     assert.equal(denied?.statusCode, 403);
-    assert.equal(ctx.checkPreviewAccess?.({ viewer: { ip: '10.0.0.1' } }, { headers: {}, cookies: {}, querystring: {} }, '/previews/pr-1/'), null);
-    assert.equal(ctx.shouldRouteToCanary?.({ viewer: {} }, { headers: {}, cookies: {}, querystring: { release: { value: 'canary' } } }), true);
-    assert.equal(ctx.shouldRouteToCanary?.({ viewer: {} }, { headers: {}, cookies: {}, querystring: {} }), false);
+    assert.equal(ctx.checkPreviewAccess?.({ viewer: { ip: '10.0.0.1' } }, {
+      headers: {},
+      cookies: {},
+      querystring: {},
+    }, '/previews/pr-1/'), null);
+    assert.equal(ctx.shouldRouteToCanary?.({ viewer: {} }, {
+      headers: {},
+      cookies: {},
+      querystring: { release: { value: 'canary' } },
+    }), true);
+    assert.equal(ctx.shouldRouteToCanary?.({ viewer: {} }, {
+      headers: {},
+      cookies: {},
+      querystring: {},
+    }), false);
   });
 });
