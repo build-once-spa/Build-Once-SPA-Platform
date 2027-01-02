@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/vue",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Vue 3 plugin, composable, and Vue Router base-path helper for build-once SPAs.",
   "type": "module",
   "sideEffects": false,
@@ -28,7 +28,7 @@
     "build": "tsc"
   },
   "dependencies": {
-    "@build-once-spa/runtime-base-path": "0.3.1"
+    "@build-once-spa/runtime-base-path": "0.3.2"
   },
   "peerDependencies": {
     "vue": ">=3.3.0"

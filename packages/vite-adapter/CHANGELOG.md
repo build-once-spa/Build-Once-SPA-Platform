@@ -1,5 +1,12 @@
 # @build-once-spa/vite
 
+## 0.2.6
+
+### Patch Changes
+
+- Updated dependencies [538dc2e]
+  - @build-once-spa/runtime-base-path@0.3.2
+
 ## 0.2.5
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @build-once-spa/client-router
 
+## 0.3.3
+
+### Patch Changes
+
+- 26e14e3: Rewire bypassed SSOT constants and hoist package-local atomic constants across leaf packages (`deploy-cli`, `k8s-paas`, `npm-publisher`, `create-app`, and `client-router`).
+- 538dc2e: Convert finite string-literal unions in leaf and runtime packages to frozen One-Way SSOT domain objects (`RFC-001 §6.7.9` Pass 2).
+- Updated dependencies [538dc2e]
+  - @build-once-spa/runtime-base-path@0.3.2
+
 ## 0.3.2
 
 ### Patch Changes

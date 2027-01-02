@@ -1,5 +1,12 @@
 # @build-once-spa/vue
 
+## 0.1.7
+
+### Patch Changes
+
+- Updated dependencies [538dc2e]
+  - @build-once-spa/runtime-base-path@0.3.2
+
 ## 0.1.6
 
 ### Patch Changes

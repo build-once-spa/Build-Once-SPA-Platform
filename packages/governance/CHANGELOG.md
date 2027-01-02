@@ -1,5 +1,22 @@
 # @build-once-spa/governance
 
+## 0.59.0
+
+### Minor Changes
+
+- 33691e6: Upgrade `literalCensus` (`audit-literals`) to classify `TemplateExpression` AST nodes into `STRUCTURED_TEMPLATE_CANDIDATE` vs `TEMPLATE_PROSE_OR_GLUE` with 100% template accounting, promote repeated static skeletons across `>= 2` files, and report top repeated template skeletons and `TemplateHead` prefixes in JSON and Markdown output.
+
+### Patch Changes
+
+- 815e31c: Sync bundled `base-context` pack, offline fallback `rfcRef` defaults, and `build-once-spa.config.ts` to the `90`-rule `v2.92` `engineering-rfcs` manifest (`Closes #856`).
+- 16fa0c5: Rewire bypassed SSOT constants (`HTTP_STATUS.OK`, `CLI_RESPONSE_TYPE.OK`, `INVARIANT_RATCHET_MODE`, `CLI_OUTPUT_FORMAT.JSON`, `GOV_CLI_FLAG`, `USER_AGENT`) and hoist high-frequency governance-local atomic constants (`GOV_ENV_VAR`, `CLI_ERROR_TYPE.MISSING_REQUIRED_FLAG`) across `packages/governance`.
+- 9b6c916: Wire `@build-once-spa/contracts/*` L0 primitives (`HTTP_METHOD`, `CONTENT_TYPE`, `CHECK_STATUS`, `STDIO_MODE`, `PACKAGE_MANIFEST_FILENAME`, `DTS_EXTENSION`) across `packages/governance/src`.
+- cd68597: Consolidate 8 duplicate governance lint mode unions onto `InvariantRatchetMode` and freeze `VerificationFloor`, `VerificationTier`, `TicketCreationFloor`, `DeliveryState`, `DeliveryEvent`, and `HandoffArtifactRequirement` with table-driven FSM and CLI dispatch.
+- Updated dependencies [0bb886f]
+- Updated dependencies [538dc2e]
+  - @build-once-spa/contracts@0.10.0
+  - @build-once-spa/math@0.2.2
+
 ## 0.58.1
 
 ### Patch Changes

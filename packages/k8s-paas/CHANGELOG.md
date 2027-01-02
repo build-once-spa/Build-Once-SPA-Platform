@@ -1,5 +1,14 @@
 # @build-once-spa/k8s-paas
 
+## 0.3.6
+
+### Patch Changes
+
+- 26e14e3: Rewire bypassed SSOT constants and hoist package-local atomic constants across leaf packages (`deploy-cli`, `k8s-paas`, `npm-publisher`, `create-app`, and `client-router`).
+- 5b7596e: Wire `@build-once-spa/contracts` L0 primitives (`HTTP_METHOD`, `CONTENT_TYPE`, `CHECK_STATUS`, `STDIO_MODE`, `PACKAGE_MANIFEST_FILENAME`, `DTS_EXTENSION`) via narrow subpath imports across `deploy-cli`, `k8s-paas`, `npm-publisher`, and `create-app`.
+- Updated dependencies [0bb886f]
+  - @build-once-spa/contracts@0.10.0
+
 ## 0.3.5
 
 ### Patch Changes

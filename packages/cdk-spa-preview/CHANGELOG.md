@@ -1,5 +1,13 @@
 # @build-once-spa/cdk-spa-preview
 
+## 0.3.7
+
+### Patch Changes
+
+- 538dc2e: Convert finite string-literal unions in leaf and runtime packages to frozen One-Way SSOT domain objects (`RFC-001 §6.7.9` Pass 2).
+- Updated dependencies [0bb886f]
+  - @build-once-spa/contracts@0.10.0
+
 ## 0.3.6
 
 ### Patch Changes
