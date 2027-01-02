@@ -1,5 +1,13 @@
 # @build-once-spa/cdk-spa-preview
 
+## 0.3.4
+
+### Patch Changes
+
+- fbc70e8: Consolidate cross-package closed-world seam enums, `1+1` cross-package defaults, and `DEFAULT_META_TAG_NAME` into `@build-once-spa/contracts` and `@build-once-spa/runtime-base-path` (`#800`).
+- Updated dependencies [fbc70e8]
+  - @build-once-spa/contracts@0.7.0
+
 ## 0.3.3
 
 ### Patch Changes

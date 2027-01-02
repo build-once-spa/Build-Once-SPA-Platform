@@ -1,5 +1,18 @@
 # @build-once-spa/governance
 
+## 0.56.0
+
+### Minor Changes
+
+- cebac0b: Add `regex-discipline` lint guard (stateful `/g`/`/y` `.test()`/`.exec()` hazard check and cross-file repeated non-trivial regex detector), add `*_LABEL_KEYS = [...] as const` copy-key tuple detection under `no-inline-ui-copy`, and fix stateful `/g` `.exec()` loops in `runtimeEngineClassifier` and `exportMapLint`.
+
+### Patch Changes
+
+- 4964cf2: Rename default `build-once-delivery` workflow scaffold to `CI & Deploy` and separate `sync-delivery-tickets` (`Ticket Delivery Sync`) into a downstream job in reusable deploy workflows.
+- fbc70e8: Consolidate cross-package closed-world seam enums, `1+1` cross-package defaults, and `DEFAULT_META_TAG_NAME` into `@build-once-spa/contracts` and `@build-once-spa/runtime-base-path` (`#800`).
+- Updated dependencies [fbc70e8]
+  - @build-once-spa/contracts@0.7.0
+
 ## 0.55.1
 
 ### Patch Changes
