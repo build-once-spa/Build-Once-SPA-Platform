@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.55.1
+
+### Patch Changes
+
+- e59d01d: Lazy-load the optional `typescript` peer dependency in `initQuickstart` only when `--brownfield` is used so `build-once-gov --help` and non-AST commands succeed without `typescript` installed.
+
 ## 0.55.0
 
 ### Minor Changes
