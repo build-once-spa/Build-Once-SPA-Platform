@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { evaluateBundleGate } from '#validators/bundleGate.ts';
 import type { BundleGateMode, BundleGateReport } from '#validators/types.ts';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
@@ -31,10 +32,10 @@ const formatBundleReportText = (report: BundleGateReport): string => {
 export const handleCheckBundles = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
   const parsedMode = parseMode(getOptionalFlag(event.flags, 'mode'));
-  if (parsedMode.error) return { ...createGovFailure('Usage Error', parsedMode.error, 400), exitCode: 2 };
+  if (parsedMode.error) return { ...createGovFailure('Usage Error', parsedMode.error, HTTP_STATUS.BAD_REQUEST), exitCode: 2 };
 
   const budgetOrErr = parseBudgetKb(getOptionalFlag(event.flags, 'max-eager-gzip-kb'));
-  if (typeof budgetOrErr === 'string') return { ...createGovFailure('Usage Error', budgetOrErr, 400), exitCode: 2 };
+  if (typeof budgetOrErr === 'string') return { ...createGovFailure('Usage Error', budgetOrErr, HTTP_STATUS.BAD_REQUEST), exitCode: 2 };
 
   const distDir = getOptionalFlag(event.flags, 'dist');
   const entry = getOptionalFlag(event.flags, 'entry');
@@ -63,9 +64,9 @@ export const handleCheckBundles = async (event: GovernanceCliEvent): Promise<Gov
 
   if (!report.ok) {
     return {
-      ...createGovFailure('Bundle Gate Failed', `Container bundle gate found ${report.violations.length} violation(s).`, 422, report, rawText),
+      ...createGovFailure('Bundle Gate Failed', `Container bundle gate found ${report.violations.length} violation(s).`, HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText),
       exitCode: 1,
     };
   }
-  return createGovSuccess('Container bundle gate passed', report, 200, rawText);
+  return createGovSuccess('Container bundle gate passed', report, HTTP_STATUS.OK, rawText);
 };

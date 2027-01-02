@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildHandoff, writeHandoff } from '#context/contextHandoff.ts';
@@ -18,7 +19,7 @@ const DEPRECATION_META = {
 
 /** Exit code contract for `context`: 0 ok, 1 findings, 2 usage/config error. */
 export const contextUsageError = (message: string): GovernanceCliResponse => ({
-  ...createGovFailure('Context Usage Error', message, 400),
+  ...createGovFailure('Context Usage Error', message, HTTP_STATUS.BAD_REQUEST),
   exitCode: 2,
 });
 
@@ -74,7 +75,7 @@ export const handleContextRuleSubcommand = async (
   });
   const raw = json ? undefined : outcome.rawText;
   if (outcome.ok) {
-    return { ...createGovSuccess(outcome.message, outcome.data, 200), ...(raw === undefined ? {} : { rawText: raw }) };
+    return { ...createGovSuccess(outcome.message, outcome.data, HTTP_STATUS.OK), ...(raw === undefined ? {} : { rawText: raw }) };
   }
 
   const failed = createGovFailure('Rule Resolve Failed', outcome.message, outcome.statusCode, outcome.data);
@@ -109,7 +110,7 @@ export const handleContextHandoffSubcommand = async (
   return createGovSuccess(
     'Handoff ledger',
     { dryRun, written: written ? settings.handoff.path : null, markdown, ...DEPRECATION_META },
-    200,
+    HTTP_STATUS.OK,
     rawText,
   );
 };

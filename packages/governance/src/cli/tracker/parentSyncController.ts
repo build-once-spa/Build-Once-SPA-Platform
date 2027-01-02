@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import type { ResolvedGovernanceConfig } from '#config/types/resolved.ts';
 import {
   createGitHubAppTokenProvider,
@@ -105,12 +106,12 @@ export const handleSyncParentIssue = async (event: GovernanceCliEvent): Promise<
   if (workItemFlag) {
     const parsedRepo = repoSlug ? parseRepoSlug(repoSlug) : null;
     const ref = parseWorkItemRef(workItemFlag, parsedRepo ?? undefined);
-    if (!ref) return createGovFailure('Invalid Work Item', `Cannot parse work item "${workItemFlag}".`, 400);
+    if (!ref) return createGovFailure('Invalid Work Item', `Cannot parse work item "${workItemFlag}".`, HTTP_STATUS.BAD_REQUEST);
 
     const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
     const built = createTaskTrackerFromCli(event, loaded.config.ticketSync, ref.provider);
     if (built.error || !built.adapter) {
-      return built.error ?? createGovFailure('Tracker Error', 'Failed to initialize task tracker adapter.', 400);
+      return built.error ?? createGovFailure('Tracker Error', 'Failed to initialize task tracker adapter.', HTTP_STATUS.BAD_REQUEST);
     }
 
     const result = await syncParentWorkItem(built.adapter, ref, loaded.config.ticketSync, Boolean(event.flags['dry-run']));
@@ -119,11 +120,11 @@ export const handleSyncParentIssue = async (event: GovernanceCliEvent): Promise<
 
   const issueNum = getOptionalNumberFlag(event.flags, 'issue');
   if (!repoSlug || issueNum === undefined) {
-    return createGovFailure('Missing Required Flag', 'sync-parent-issue requires --repo <owner/repo> --issue <num>, --repos <o/r,...>, --project-ids <PVT_...>, or --work-item <PROJ-123>.', 400);
+    return createGovFailure('Missing Required Flag', 'sync-parent-issue requires --repo <owner/repo> --issue <num>, --repos <o/r,...>, --project-ids <PVT_...>, or --work-item <PROJ-123>.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const parsed = parseRepoSlug(repoSlug);
-  if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoSlug}".`, 400);
+  if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoSlug}".`, HTTP_STATUS.BAD_REQUEST);
 
   const loaded = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
   const adapter = buildAdapter(event, loaded.config.ticketSync);

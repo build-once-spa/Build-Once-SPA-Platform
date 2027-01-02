@@ -96,4 +96,23 @@ describe('literalCensusClassifier', () => {
     assert.equal(byValue.get('206'), LITERAL_CENSUS_CLASS.MAGIC_NUMERIC_CONFIG);
     assert.equal(sumClassCounts(res.classCounts), res.totalLiterals);
   });
+
+  it('classifies declarative *.config.ts and frozen editorial catalogs as STRUCTURAL_OR_SSOT', () => {
+    const cfgSf = ts.createSourceFile(
+      'app.config.ts',
+      `export default defineConfig({ title: 'Portal', retries: 5 });`,
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const cfgRes = collectFileLiterals(ts, cfgSf, 'app.config.ts');
+    assert.equal(cfgRes.classCounts[LITERAL_CENSUS_CLASS.STRUCTURAL_OR_SSOT], 2);
+    assert.equal(sumClassCounts(cfgRes.classCounts), cfgRes.totalLiterals);
+
+    const catRes = classifySource(`
+      export const catalog = Object.freeze([{ label: 'Home', order: 10 }]);
+      export const labels = ['Alpha', 'Beta'] as const;
+    `);
+    assert.equal(catRes.classCounts[LITERAL_CENSUS_CLASS.STRUCTURAL_OR_SSOT], 4);
+    assert.equal(sumClassCounts(catRes.classCounts), catRes.totalLiterals);
+  });
 });

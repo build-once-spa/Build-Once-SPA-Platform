@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import type { GovernanceCliResponse } from './types.ts';
 
 export const GOVERNANCE_CLI_USAGE = `build-once-gov <command> [options]
@@ -56,7 +57,7 @@ Global output flag:  --compact (1-line pass / delta-only failure output on lint,
 export const createGovSuccess = <T>(
   message: string,
   data: T,
-  statusCode = 200,
+  statusCode: number = HTTP_STATUS.OK,
   rawText?: string,
 ): GovernanceCliResponse<T> => {
   return {
@@ -80,7 +81,7 @@ const formatCauseDetail = (cause: unknown): string | undefined => {
 export const createGovFailure = <T = undefined>(
   type: string,
   message: string,
-  statusCode = 400,
+  statusCode: number = HTTP_STATUS.BAD_REQUEST,
   data?: T,
   rawText?: string,
   cause?: unknown,

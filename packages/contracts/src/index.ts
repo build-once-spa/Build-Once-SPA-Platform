@@ -75,3 +75,5 @@ export type {
 } from './span/index.ts';
 export { escapeGlobLiteral, escapeRegExp, globToRegExp } from './regex/index.ts';
 export type { GlobToRegExpOptions } from './regex/index.ts';
+export { HTTP_STATUS } from './http/index.ts';
+export type { HttpStatusCode } from './http/index.ts';

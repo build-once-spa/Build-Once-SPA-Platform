@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { runPublishSafetyAudit, type PublishSafetyAuditReport } from '#validators/index.ts';
 import { CLI_DEFAULTS } from '../core/cliDefaults.ts';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
@@ -51,7 +52,7 @@ export const handleAuditPublishSafety = async (event: GovernanceCliEvent): Promi
       return createGovFailure(
         'Publish Safety Violation',
         `Detected ${report.findings.length} publish-safety finding(s) across ${report.filesScanned} file(s).`,
-        422,
+        HTTP_STATUS.UNPROCESSABLE_ENTITY,
         report,
         rawText,
       );
@@ -60,10 +61,10 @@ export const handleAuditPublishSafety = async (event: GovernanceCliEvent): Promi
     return createGovSuccess(
       `Publish safety clean across ${report.filesScanned} file(s)`,
       report,
-      200,
+      HTTP_STATUS.OK,
       rawText,
     );
   } catch (err) {
-    return createGovFailure('Publish Safety Audit Error', err instanceof Error ? err.message : String(err), 400);
+    return createGovFailure('Publish Safety Audit Error', err instanceof Error ? err.message : String(err), HTTP_STATUS.BAD_REQUEST);
   }
 };

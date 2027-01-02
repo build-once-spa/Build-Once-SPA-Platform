@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { spawnSync } from 'node:child_process';
 import { createLocalGitChangesetAdapter, resolveDefaultLocalBaseRef } from '#changeset/index.ts';
 import { resolveTransitiveSurfaceImpact } from '#pr/impact/transitiveSurfaceImpact.ts';
@@ -75,10 +76,10 @@ export const handleImpact = async (event: GovernanceCliEvent): Promise<Governanc
     return createGovFailure(
       'Impact Regressions Failed',
       `${failed.length} surface regression suite(s) failed: ${failed.map((f) => f.command).join(', ')}`,
-      422,
+      HTTP_STATUS.UNPROCESSABLE_ENTITY,
       data,
     );
   }
 
-  return createGovSuccess('Workspace surface impact resolved', data, 200);
+  return createGovSuccess('Workspace surface impact resolved', data, HTTP_STATUS.OK);
 };

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { CI_COMPLETENESS_CLI_COMMAND } from '#config/defaults/ciCompletenessCliDefaults.ts';
 import { STALE_BASE_CLI_COMMAND } from '#config/defaults/staleBaseCliDefaults.ts';
 import { WATCH_CI_CLI_COMMAND } from '#config/defaults/watchCiCliDefaults.ts';
@@ -49,8 +50,8 @@ export const buildGovernanceCommandHandlers = (
   dispatch: GovMcpDispatcher,
 ): Readonly<Record<string, GovernanceCommandHandler>> => {
   return {
-    help: async () => createGovSuccess('Usage', { usage: GOVERNANCE_CLI_USAGE }, 200, GOVERNANCE_CLI_USAGE),
-    '--help': async () => createGovSuccess('Usage', { usage: GOVERNANCE_CLI_USAGE }, 200, GOVERNANCE_CLI_USAGE),
+    help: async () => createGovSuccess('Usage', { usage: GOVERNANCE_CLI_USAGE }, HTTP_STATUS.OK, GOVERNANCE_CLI_USAGE),
+    '--help': async () => createGovSuccess('Usage', { usage: GOVERNANCE_CLI_USAGE }, HTTP_STATUS.OK, GOVERNANCE_CLI_USAGE),
     init: handleInit,
     lint: handleLint,
     'check-bundles': handleCheckBundles,

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { mergeInvariantsV262Config } from '#config/merge/mergeLintPolicies.ts';
 import { RULE_MODE } from '#config/ruleModeEnums.ts';
 import { runCoverageGate } from '#coverage-gate/coverageGate.ts';
@@ -61,8 +62,8 @@ export const handleLint = async (event: GovernanceCliEvent): Promise<GovernanceC
 
   const rawText = event.flags['compact'] ? formatCompactLint(report) : undefined;
   return report.ok
-    ? createGovSuccess('RFC-001 lint passed', report, 200, rawText)
-    : createGovFailure('RFC-001 Lint Failed', `RFC-001 lint found ${report.violations.length} violation(s).`, 422, report, rawText);
+    ? createGovSuccess('RFC-001 lint passed', report, HTTP_STATUS.OK, rawText)
+    : createGovFailure('RFC-001 Lint Failed', `RFC-001 lint found ${report.violations.length} violation(s).`, HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
 };
 
 /** Handles `build-once-gov coverage-gate` against configured test coverage floors. */
@@ -80,15 +81,15 @@ export const handleCoverageGate = async (event: GovernanceCliEvent): Promise<Gov
     try {
       const report = evaluatePolyglotCoverageGate(cwd, polyglotRaw, { lines: minLines, branches: minBranches, functions: minFuncs });
       const rawText = event.flags['compact'] ? formatCompactCoverage(report) : undefined;
-      return report.ok ? createGovSuccess('Coverage gate passed', report, 200, rawText) : createGovFailure('Coverage Gate Failed', `Coverage gate failed: ${report.failures.join('; ')}`, 422, report, rawText);
+      return report.ok ? createGovSuccess('Coverage gate passed', report, HTTP_STATUS.OK, rawText) : createGovFailure('Coverage Gate Failed', `Coverage gate failed: ${report.failures.join('; ')}`, HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
     } catch (err) {
-      return createGovFailure('Coverage Report Error', err instanceof Error ? err.message : String(err), 400);
+      return createGovFailure('Coverage Report Error', err instanceof Error ? err.message : String(err), HTTP_STATUS.BAD_REQUEST);
     }
   }
 
   const testFiles = getCsvFlag(event.flags, 'tests') ?? [...cfg.tests];
   if (testFiles.length === 0) {
-    return createGovFailure('Missing Required Flag', 'Missing required flag "--tests" or "--coverage" (or configure coverage.tests in build-once-spa.config.ts).', 400);
+    return createGovFailure('Missing Required Flag', 'Missing required flag "--tests" or "--coverage" (or configure coverage.tests in build-once-spa.config.ts).', HTTP_STATUS.BAD_REQUEST);
   }
 
   const structureCfg = loaded.config.lint.structure;
@@ -102,8 +103,8 @@ export const handleCoverageGate = async (event: GovernanceCliEvent): Promise<Gov
   const report = event.services.runCoverageGate === runCoverageGate ? await runCoverageGateAsync(gateOptions) : event.services.runCoverageGate(gateOptions);
   const rawText = event.flags['compact'] ? formatCompactCoverage(report) : undefined;
   return report.ok
-    ? createGovSuccess('Coverage gate passed', report, 200, rawText)
-    : createGovFailure('Coverage Gate Failed', `Coverage gate failed: ${report.failures.join('; ')}`, 422, report, rawText);
+    ? createGovSuccess('Coverage gate passed', report, HTTP_STATUS.OK, rawText)
+    : createGovFailure('Coverage Gate Failed', `Coverage gate failed: ${report.failures.join('; ')}`, HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
 };
 
 /** Handles `build-once-gov check-quality` for repo quality contracts and scaffold drift. */
@@ -138,11 +139,11 @@ export const handleCheckQuality = async (event: GovernanceCliEvent): Promise<Gov
     return createGovFailure(
       'Quality Contract Failed',
       'Repository quality contract validation failed.',
-      422,
+      HTTP_STATUS.UNPROCESSABLE_ENTITY,
       { ...result, ok, scaffoldDrift: scaffoldReport.drift, parityFindings: parityReport.findings },
       rawText,
     );
   }
 
-  return createGovSuccess('Quality contract verified', { ...result, parityFindings: parityReport.findings }, 200, rawText);
+  return createGovSuccess('Quality contract verified', { ...result, parityFindings: parityReport.findings }, HTTP_STATUS.OK, rawText);
 };

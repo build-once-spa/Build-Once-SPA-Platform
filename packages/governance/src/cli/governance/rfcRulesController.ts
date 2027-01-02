@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import type { loadGovernanceConfig } from '#config/loader.ts';
 import { auditRfcRuleReferences, formatRfcRuleMigrationMarkdown } from '#rfc/rfcReferenceAudit.ts';
 import {
@@ -68,27 +69,27 @@ export const handleRfcRules = async (event: GovernanceCliEvent): Promise<Governa
   try {
     if (subcommand === 'list') {
       const { manifest } = await loadSingle(event, rootDir);
-      return createGovSuccess('RFC rule lifecycle listing', listPayload(manifest), 200);
+      return createGovSuccess('RFC rule lifecycle listing', listPayload(manifest), HTTP_STATUS.OK);
     }
 
     if (subcommand === 'resolve') {
       const id = getOptionalFlag(event.flags, 'id');
-      if (!id) return createGovFailure('Missing Required Flag', 'Missing required flag "--id <rule-id>".', 400);
+      if (!id) return createGovFailure('Missing Required Flag', 'Missing required flag "--id <rule-id>".', HTTP_STATUS.BAD_REQUEST);
 
       const { manifest } = await loadSingle(event, rootDir);
       const resolution = resolveRfcRuleId(manifest, id);
 
-      if (!resolution) return createGovFailure('Rule Not Found', `RFC rule "${id}" was not found in manifest ${manifest.version}.`, 404);
+      if (!resolution) return createGovFailure('Rule Not Found', `RFC rule "${id}" was not found in manifest ${manifest.version}.`, HTTP_STATUS.NOT_FOUND);
       if (resolution.warning) event.services.warn?.(resolution.warning);
 
       const rule = manifest.rules.find((candidate) => candidate.id === resolution.canonicalId);
-      return createGovSuccess(`Resolved RFC rule "${id}"`, { ...resolution, rule }, 200);
+      return createGovSuccess(`Resolved RFC rule "${id}"`, { ...resolution, rule }, HTTP_STATUS.OK);
     }
 
     if (subcommand === 'diff') {
       const from = getOptionalFlag(event.flags, 'from');
       const to = getOptionalFlag(event.flags, 'to');
-      if (!from || !to) return createGovFailure('Missing Required Flag', 'rfc-rules diff requires --from <ref|path> and --to <ref|path>.', 400);
+      if (!from || !to) return createGovFailure('Missing Required Flag', 'rfc-rules diff requires --from <ref|path> and --to <ref|path>.', HTTP_STATUS.BAD_REQUEST);
 
       const loadedCfg = await event.services.loadGovernanceConfig(rootDir, getOptionalFlag(event.flags, 'config'));
       const cfg = loadedCfg.config.rfcScore;
@@ -96,7 +97,7 @@ export const handleRfcRules = async (event: GovernanceCliEvent): Promise<Governa
         (await event.services.loadRfcManifest(manifestOptions(event, rootDir, cfg, revision))).manifest;
 
       const diff = diffRfcManifests(await loadRevision(from), await loadRevision(to));
-      return createGovSuccess(`Computed RFC manifest diff ${diff.fromVersion} -> ${diff.toVersion}`, diff, 200);
+      return createGovSuccess(`Computed RFC manifest diff ${diff.fromVersion} -> ${diff.toVersion}`, diff, HTTP_STATUS.OK);
     }
 
     if (subcommand === 'validate') {
@@ -110,10 +111,10 @@ export const handleRfcRules = async (event: GovernanceCliEvent): Promise<Governa
 
       if (!validation.ok || (references && failRefs && !references.ok)) {
         const msg = !validation.ok ? validation.errors.join('; ') : `${references?.findings.length ?? 0} stale retired rule reference(s) found.`;
-        return createGovFailure('RFC Rule Lifecycle Validation Failed', msg, 422, data);
+        return createGovFailure('RFC Rule Lifecycle Validation Failed', msg, HTTP_STATUS.UNPROCESSABLE_ENTITY, data);
       }
 
-      return createGovSuccess('RFC rule lifecycle validation passed', data, 200);
+      return createGovSuccess('RFC rule lifecycle validation passed', data, HTTP_STATUS.OK);
     }
 
     if (subcommand === 'migration-map') {
@@ -125,15 +126,15 @@ export const handleRfcRules = async (event: GovernanceCliEvent): Promise<Governa
         ? `${formatRfcRuleMigrationMarkdown(manifest.version, entries)}\n`
         : undefined;
 
-      return createGovSuccess('RFC rule migration map', data, 200, rawText);
+      return createGovSuccess('RFC rule migration map', data, HTTP_STATUS.OK, rawText);
     }
 
-    return createGovFailure('Unknown rfc-rules Subcommand', `Unknown rfc-rules subcommand "${subcommand}".`, 400);
+    return createGovFailure('Unknown rfc-rules Subcommand', `Unknown rfc-rules subcommand "${subcommand}".`, HTTP_STATUS.BAD_REQUEST);
   } catch (err) {
     return createGovFailure(
       'RFC Rules Command Error',
       err instanceof Error ? err.message : String(err),
-      400,
+      HTTP_STATUS.BAD_REQUEST,
       undefined,
       undefined,
       err instanceof Error ? err.cause : undefined,

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import path from 'node:path';
 import {
   validateTicketCreation,
@@ -43,19 +44,19 @@ const parseSoftCapPolicy = (flags: GovernanceCliFlags): TaskSoftCapPolicy | null
 /** Handles `build-once-gov ticket-create-validate` validating ticket creation fields, ProjectV2 memberships, and task soft caps. */
 export const handleTicketCreateValidate = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const floor = parseFloor(getOptionalFlag(event.flags, 'floor'));
-  if (!floor) return createGovFailure('Invalid Flag Value', '--floor must be all, standard, minimal, or off.', 400);
+  if (!floor) return createGovFailure('Invalid Flag Value', '--floor must be all, standard, minimal, or off.', HTTP_STATUS.BAD_REQUEST);
   const softCap = parseSoftCapPolicy(event.flags);
-  if (!softCap) return createGovFailure('Invalid Flag Value', '--soft-cap-mode must be off, warn, or enforce.', 400);
+  if (!softCap) return createGovFailure('Invalid Flag Value', '--soft-cap-mode must be off, warn, or enforce.', HTTP_STATUS.BAD_REQUEST);
 
   const inputFile = getOptionalFlag(event.flags, 'input');
   let input: TicketCreationInput;
   if (inputFile) {
     const loaded = loadTicketInputFromFile(path.resolve(event.cwd, inputFile));
-    if (typeof loaded === 'string') return createGovFailure('Invalid Ticket Input', loaded, 400);
+    if (typeof loaded === 'string') return createGovFailure('Invalid Ticket Input', loaded, HTTP_STATUS.BAD_REQUEST);
     input = loaded;
   } else {
     const repo = getOptionalFlag(event.flags, 'repo');
-    if (!repo) return createGovFailure('Missing Required Flag', 'ticket-create-validate requires --input <file> or --repo <owner/repo>.', 400);
+    if (!repo) return createGovFailure('Missing Required Flag', 'ticket-create-validate requires --input <file> or --repo <owner/repo>.', HTTP_STATUS.BAD_REQUEST);
     input = buildTicketInputFromFlags(event.flags, event.cwd, repo);
   }
 
@@ -66,6 +67,6 @@ export const handleTicketCreateValidate = async (event: GovernanceCliEvent): Pro
     ...(Object.keys(softCap).length > 0 ? { softCap } : {}),
   };
   const report = validateTicketCreation(input, policy);
-  if (!report.ok) return createGovFailure('Ticket Creation Policy Violation', `Ticket failed ${report.findings.length} creation floor check(s).`, 422, report);
+  if (!report.ok) return createGovFailure('Ticket Creation Policy Violation', `Ticket failed ${report.findings.length} creation floor check(s).`, HTTP_STATUS.UNPROCESSABLE_ENTITY, report);
   return createGovSuccess(`Ticket creation checks passed (floor=${report.floor})`, report);
 };

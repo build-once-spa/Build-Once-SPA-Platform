@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { runAuditRules } from '#auditRules/auditRulesEngine.ts';
 import { formatAuditRulesMarkdown } from '#auditRules/proposalGenerator.ts';
 import type { AuditRulesThresholds } from '#auditRules/types.ts';
@@ -59,7 +60,7 @@ export const handleAuditRules = async (event: GovernanceCliEvent): Promise<Gover
       return createGovFailure(
         'Goodhart Audit Triggered',
         `audit-rules triggered (${fired}); human-guarded review required.`,
-        422,
+        HTTP_STATUS.UNPROCESSABLE_ENTITY,
         report,
         rawText,
       );
@@ -68,14 +69,14 @@ export const handleAuditRules = async (event: GovernanceCliEvent): Promise<Gover
     return createGovSuccess(
       report.triggered ? 'audit-rules completed with triggered signals' : 'audit-rules passed',
       report,
-      200,
+      HTTP_STATUS.OK,
       rawText,
     );
   } catch (err) {
     return createGovFailure(
       'Audit Rules Error',
       err instanceof Error ? err.message : String(err),
-      400,
+      HTTP_STATUS.BAD_REQUEST,
     );
   }
 };

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AntiMetricsValidationError } from '#metrics/guardrails/antiMetricsConfig.ts';
@@ -24,7 +25,7 @@ const parseMinPeriodsFlag = (raw: string | undefined): number | undefined => {
 };
 
 const formatUsageFailure = (type: string, message: string): GovernanceCliResponse => ({
-  ...createGovFailure(type, message, 400),
+  ...createGovFailure(type, message, HTTP_STATUS.BAD_REQUEST),
   exitCode: 2,
 });
 
@@ -68,11 +69,11 @@ export const handleAntiMetricsGuardrails = async (
 
     const rawText = getOptionalFlag(event.flags, 'format') === 'json' ? undefined : md;
     return report.ok
-      ? createGovSuccess('Anti-metrics guardrails passed', report, 200, rawText)
+      ? createGovSuccess('Anti-metrics guardrails passed', report, HTTP_STATUS.OK, rawText)
       : createGovFailure(
           'Anti-Metrics Guardrail Violation',
           report.violations.map((v) => `[${v.code}] ${v.subject}: ${v.message}`).join('\n'),
-          422,
+          HTTP_STATUS.UNPROCESSABLE_ENTITY,
           report,
           rawText,
         );

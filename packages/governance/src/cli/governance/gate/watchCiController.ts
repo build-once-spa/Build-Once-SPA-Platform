@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { execFile } from 'node:child_process';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '#cli/core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
@@ -73,12 +74,12 @@ const resolvePolicy = (flags: GovernanceCliFlags): { readonly policy?: WatchCiPo
 export const handleWatchCi = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const targetResolution = resolveTargets(event.flags);
   if (targetResolution.error || !targetResolution.targets) {
-    return createGovFailure('Invalid Watch CI Flags', targetResolution.error ?? 'Invalid repository targets.', 400);
+    return createGovFailure('Invalid Watch CI Flags', targetResolution.error ?? 'Invalid repository targets.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const policyResolution = resolvePolicy(event.flags);
   if (policyResolution.error || !policyResolution.policy) {
-    return createGovFailure('Invalid Watch CI Policy', policyResolution.error ?? 'Invalid policy flags.', 400);
+    return createGovFailure('Invalid Watch CI Policy', policyResolution.error ?? 'Invalid policy flags.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const fetchImpl = event.services.fetchImpl ?? fetch;
@@ -101,11 +102,11 @@ export const handleWatchCi = async (event: GovernanceCliEvent): Promise<Governan
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return createGovFailure('Watch CI Transport Error', msg, 502);
+    return createGovFailure('Watch CI Transport Error', msg, HTTP_STATUS.BAD_GATEWAY);
   }
 
   const rawText = event.flags[WATCH_CI_CLI_FLAG.JSON] === true ? undefined : formatWatchCiReport(report);
   return report.ok
-    ? createGovSuccess(report.message, report, 200, rawText)
-    : createGovFailure('Watch CI Gate Failed', report.message, 422, report, rawText);
+    ? createGovSuccess(report.message, report, HTTP_STATUS.OK, rawText)
+    : createGovFailure('Watch CI Gate Failed', report.message, HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
 };

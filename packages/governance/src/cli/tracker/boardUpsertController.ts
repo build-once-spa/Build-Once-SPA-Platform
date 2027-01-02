@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import {
   createGitHubAppTokenProvider,
   DEFAULT_BOARD_UPSERT_OWNERS,
@@ -53,12 +54,12 @@ export const handleBoardUpsert = async (event: GovernanceCliEvent): Promise<Gove
   const envProjectIds = (event.services.resolveEnv('GOV_PROJECT_IDS') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const projectIds = getCsvFlag(event.flags, 'project-ids') ?? (envProjectIds.length > 0 ? envProjectIds : boardPolicy.projectIds);
   if (projectIds.length === 0) {
-    return createGovFailure('Missing Required Flag', 'board-upsert requires --project-ids <PVT_...>, GOV_PROJECT_IDS, or ticketSync.projectBoard.projectIds.', 400);
+    return createGovFailure('Missing Required Flag', 'board-upsert requires --project-ids <PVT_...>, GOV_PROJECT_IDS, or ticketSync.projectBoard.projectIds.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const states = parseStates(getCsvFlag(event.flags, 'states'));
   if (!states) {
-    return createGovFailure('Invalid Flag Value', '--states must be OPEN, CLOSED, or OPEN,CLOSED.', 400);
+    return createGovFailure('Invalid Flag Value', '--states must be OPEN, CLOSED, or OPEN,CLOSED.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const repos = getCsvFlag(event.flags, 'repos');
@@ -102,13 +103,13 @@ export const handleBoardUpsert = async (event: GovernanceCliEvent): Promise<Gove
   const format = getOptionalFlag(event.flags, 'format') ?? CLI_DEFAULTS.format;
   const rawText = format === 'markdown' ? formatBoardUpsertMarkdown(report) : undefined;
   if (!report.ok) {
-    return createGovFailure('Board Upsert Failed', `board-upsert encountered ${report.errors.length} error(s).`, 422, report, rawText);
+    return createGovFailure('Board Upsert Failed', `board-upsert encountered ${report.errors.length} error(s).`, HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
   }
 
   return createGovSuccess(
     `Board upsert (${report.dryRun ? 'dry-run' : 'apply'}): scanned ${report.scannedIssues} issue(s) across ${report.discoveredRepos} repo(s), upserted ${report.upserted}`,
     report,
-    200,
+    HTTP_STATUS.OK,
     rawText,
   );
 };

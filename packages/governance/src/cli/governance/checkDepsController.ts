@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import type { DependencyDepthMode, LintDependencyDepthConfig } from '#config/types/dependencyDepthPolicy.ts';
 import { analyzeWorkspaceDependencyDepth } from '#lint/dependencyDepthCheck.ts';
 import { formatDependencyDepthMarkdown, formatDependencyDepthTable } from '#lint/dependencyDepth/dependencyDepthFormat.ts';
@@ -30,17 +31,17 @@ export const handleCheckDeps = async (event: GovernanceCliEvent): Promise<Govern
 
   const parsedMode = parseMode(getOptionalFlag(event.flags, 'mode'));
   if (parsedMode.error) {
-    return { ...createGovFailure('Usage Error', parsedMode.error, 400), exitCode: 2 };
+    return { ...createGovFailure('Usage Error', parsedMode.error, HTTP_STATUS.BAD_REQUEST), exitCode: 2 };
   }
 
   const warnOrErr = parseNonNegativeInt(getOptionalFlag(event.flags, 'warn-depth'), 'warn-depth');
   if (typeof warnOrErr === 'string') {
-    return { ...createGovFailure('Usage Error', warnOrErr, 400), exitCode: 2 };
+    return { ...createGovFailure('Usage Error', warnOrErr, HTTP_STATUS.BAD_REQUEST), exitCode: 2 };
   }
 
   const maxOrErr = parseNonNegativeInt(getOptionalFlag(event.flags, 'max-depth'), 'max-depth');
   if (typeof maxOrErr === 'string') {
-    return { ...createGovFailure('Usage Error', maxOrErr, 400), exitCode: 2 };
+    return { ...createGovFailure('Usage Error', maxOrErr, HTTP_STATUS.BAD_REQUEST), exitCode: 2 };
   }
 
   const packagesDir = getOptionalFlag(event.flags, 'packages-dir') ?? base.packagesDir;
@@ -85,7 +86,7 @@ export const handleCheckDeps = async (event: GovernanceCliEvent): Promise<Govern
       ...createGovFailure(
         'Dependency Depth Gate Failed',
         `Dependency-depth check found ${report.violations.length} violation(s).`,
-        422,
+        HTTP_STATUS.UNPROCESSABLE_ENTITY,
         report,
         rawText,
       ),
@@ -93,5 +94,5 @@ export const handleCheckDeps = async (event: GovernanceCliEvent): Promise<Govern
     };
   }
 
-  return createGovSuccess('Workspace dependency-depth check passed', report, 200, rawText);
+  return createGovSuccess('Workspace dependency-depth check passed', report, HTTP_STATUS.OK, rawText);
 };

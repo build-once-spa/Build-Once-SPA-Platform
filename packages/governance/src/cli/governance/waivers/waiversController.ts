@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { formatWaiverRegistrySummary, loadWaiverRegistry } from '#waivers/index.ts';
 import type { WaiverRegistryResult } from '#waivers/types.ts';
 import { CLI_DEFAULTS } from '#cli/core/cliDefaults.ts';
@@ -41,7 +42,7 @@ export const handleWaiversCommand = async (event: GovernanceCliEvent): Promise<G
     return createGovFailure(
       'Invalid Subcommand',
       `Unknown waivers subcommand "${subcommand}". Expected "list" or "audit".`,
-      400,
+      HTTP_STATUS.BAD_REQUEST,
     );
   }
 
@@ -67,7 +68,7 @@ export const handleWaiversCommand = async (event: GovernanceCliEvent): Promise<G
     return createGovFailure(
       'Waiver Audit Failed',
       `Waiver registry audit failed with ${result.errors.length} error(s) (${result.telemetry.expiredCount} expired).`,
-      422,
+      HTTP_STATUS.UNPROCESSABLE_ENTITY,
       result,
       rawText,
     );
@@ -78,7 +79,7 @@ export const handleWaiversCommand = async (event: GovernanceCliEvent): Promise<G
       ? `Listed ${result.telemetry.activeCount} active and ${result.telemetry.expiredCount} expired waiver(s)`
       : `Waiver registry audit passed (${result.telemetry.activeCount} active)`,
     result,
-    200,
+    HTTP_STATUS.OK,
     rawText,
   );
 };

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { syncChangesetPreview, type SyncPreviewTarget } from '#pr/previewSync.ts';
 import { createGitHubAppTokenProvider } from '#tracker/index.ts';
 import { PROVIDER_DEFAULTS } from '#tracker/providerDefaults.ts';
@@ -17,7 +18,7 @@ export const handleSyncPreview = async (event: GovernanceCliEvent): Promise<Gove
   const commitSha = getOptionalFlag(event.flags, 'sha')?.trim();
 
   if (!previewUrl || !commitSha) {
-    return createGovFailure('Missing Preview Flags', 'sync-preview requires --preview-url <url> and --sha <commitSha>.', 400);
+    return createGovFailure('Missing Preview Flags', 'sync-preview requires --preview-url <url> and --sha <commitSha>.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const normalizedPreview = previewUrl.endsWith('/') ? previewUrl : `${previewUrl}/`;
@@ -44,7 +45,7 @@ export const handleSyncPreview = async (event: GovernanceCliEvent): Promise<Gove
 
   if (provider === 'gitlab-mr') {
     if (!projectFlag || mrFlag === undefined || !Number.isFinite(mrFlag)) {
-      return createGovFailure('Missing GitLab Flags', 'sync-preview with gitlab-mr requires --project <group/repo> and --mr <iid>.', 400);
+      return createGovFailure('Missing GitLab Flags', 'sync-preview with gitlab-mr requires --project <group/repo> and --mr <iid>.', HTTP_STATUS.BAD_REQUEST);
     }
 
     target = { provider: 'gitlab-mr', projectPath: projectFlag, iid: mrFlag };
@@ -52,11 +53,11 @@ export const handleSyncPreview = async (event: GovernanceCliEvent): Promise<Gove
     token = getOptionalFlag(event.flags, 'token') ?? event.services.resolveEnv('GITLAB_TOKEN') ?? event.services.resolveEnv('CI_JOB_TOKEN');
   } else {
     if (!repoFlag || prNum === undefined) {
-      return createGovFailure('Missing GitHub Flags', 'sync-preview with github-pr requires --repo <owner/repo> and --pr <num>.', 400);
+      return createGovFailure('Missing GitHub Flags', 'sync-preview with github-pr requires --repo <owner/repo> and --pr <num>.', HTTP_STATUS.BAD_REQUEST);
     }
 
     const parsed = parseRepoSlug(repoFlag);
-    if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoFlag}".`, 400);
+    if (!parsed) return createGovFailure('Invalid Repo', `Expected owner/repo, received "${repoFlag}".`, HTTP_STATUS.BAD_REQUEST);
 
     target = { provider: 'github-pr', owner: parsed.owner, repo: parsed.repo, number: prNum };
     apiBaseUrl = getOptionalFlag(event.flags, 'api-base-url') ?? loaded.config.ticketSync.apiBaseUrl;

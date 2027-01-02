@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { loadGovernanceConfig } from '#config/loader.ts';
 import { runCoverageGate } from '#coverage-gate/coverageGate.ts';
 import { analyzeWorkspaceDependencyDepth } from '#lint/dependencyDepthCheck.ts';
@@ -95,7 +96,7 @@ export const dispatchGovernanceCli = async (
     return createGovFailure(
       'Unknown Command',
       `Unknown governance command "${command}". Run with --help for usage.`,
-      404,
+      HTTP_STATUS.NOT_FOUND,
     );
   }
 

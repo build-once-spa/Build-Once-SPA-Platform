@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { getCsvFlag, getOptionalFlag } from '../core/flagUtils.ts';
 import { checkGovernanceKillSwitch } from '../core/killSwitch.ts';
 import { createGovFailure, createGovSuccess } from '../core/responses.ts';
@@ -15,7 +16,7 @@ export const handleSetupAppSecrets = async (
     return createGovFailure(
       'Missing Required Flag',
       'setup-app-secrets requires --app-id <id> and at least one --orgs or --repos target.',
-      400,
+      HTTP_STATUS.BAD_REQUEST,
     );
   }
 
@@ -23,7 +24,7 @@ export const handleSetupAppSecrets = async (
   const repos = getCsvFlag(event.flags, 'repos') ?? [];
   const rawVis = getOptionalFlag(event.flags, 'visibility') ?? 'all';
   if (rawVis !== 'all' && rawVis !== 'private' && rawVis !== 'selected') {
-    return createGovFailure('Invalid Flag', '--visibility must be all, private, or selected.', 400);
+    return createGovFailure('Invalid Flag', '--visibility must be all, private, or selected.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const pemPath = getOptionalFlag(event.flags, 'pem');
@@ -52,6 +53,6 @@ export const handleSetupAppSecrets = async (
     return createGovSuccess(summary, result);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return createGovFailure('Setup Failed', msg, 400);
+    return createGovFailure('Setup Failed', msg, HTTP_STATUS.BAD_REQUEST);
   }
 };

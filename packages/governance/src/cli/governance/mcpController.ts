@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import readline from 'node:readline';
 import { handleGovMcpMessage, type GovMcpDispatcher, type JsonRpcRequest } from '#mcp/govMcpServer.ts';
 import {
@@ -43,7 +44,7 @@ export const createMcpCommandHandler = (dispatch: GovMcpDispatcher) => {
       return createGovFailure(
         'Invalid Task Class',
         `--task-class must be one of: ${GOV_MCP_TASK_CLASSES.join(', ')}.`,
-        400,
+        HTTP_STATUS.BAD_REQUEST,
       );
     }
 
@@ -56,7 +57,7 @@ export const createMcpCommandHandler = (dispatch: GovMcpDispatcher) => {
       return createGovSuccess(
         'MCP server schema described',
         { taskClass, tools, budget },
-        200,
+        HTTP_STATUS.OK,
         event.flags['compact'] ? compactLine : undefined,
       );
     }
@@ -90,9 +91,9 @@ export const createMcpCommandHandler = (dispatch: GovMcpDispatcher) => {
     }
 
     return {
-      statusCode: 200,
+      statusCode: HTTP_STATUS.OK,
       ok: true,
-      body: { code: 200, type: 'OK', message: 'MCP stdio session ended' },
+      body: { code: HTTP_STATUS.OK, type: 'OK', message: 'MCP stdio session ended' },
     };
   };
 };

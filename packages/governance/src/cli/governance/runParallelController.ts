@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import path from 'node:path';
 import { formatParallelReport } from '#parallel/parallelFormatter.ts';
 import { runParallelTasks } from '#parallel/parallelRunner.ts';
@@ -92,7 +93,7 @@ const parseParallelArgs = (argv: readonly string[], baseCwd: string): MutablePar
 /** Handles `build-once-gov run-parallel <targets...>` with bounded cross-platform concurrency. */
 export const handleRunParallel = async (event: GovernanceCliEvent): Promise<GovernanceCliResponse> => {
   const parsed = parseParallelArgs(event.rawArgs ?? event.args ?? [], event.cwd);
-  if (parsed.error) return { ...createGovFailure('Usage Error', parsed.error, 400), exitCode: 2 };
+  if (parsed.error) return { ...createGovFailure('Usage Error', parsed.error, HTTP_STATUS.BAD_REQUEST), exitCode: 2 };
 
   const executor = event.services.runParallelTasks ?? runParallelTasks;
   const outcome = await executor(parsed.targets, {
@@ -104,17 +105,17 @@ export const handleRunParallel = async (event: GovernanceCliEvent): Promise<Gove
   });
 
   if (outcome.errors && outcome.errors.length > 0) {
-    return { ...createGovFailure('Usage Error', outcome.errors.join(' '), 400, { errors: outcome.errors }), exitCode: 2 };
+    return { ...createGovFailure('Usage Error', outcome.errors.join(' '), HTTP_STATUS.BAD_REQUEST, { errors: outcome.errors }), exitCode: 2 };
   }
 
   const report = outcome.report;
-  if (!report) return { ...createGovFailure('Execution Error', 'Parallel runner produced no report.', 500), exitCode: 1 };
+  if (!report) return { ...createGovFailure('Execution Error', 'Parallel runner produced no report.', HTTP_STATUS.INTERNAL_SERVER_ERROR), exitCode: 1 };
 
   const rawText = parsed.json ? undefined : formatParallelReport(report, { compact: parsed.compact, verbose: parsed.verbose });
-  if (report.ok) return createGovSuccess('All parallel tasks passed.', report, 200, rawText);
+  if (report.ok) return createGovSuccess('All parallel tasks passed.', report, HTTP_STATUS.OK, rawText);
 
   return {
-    ...createGovFailure('Parallel Tasks Failed', `${report.failed} failed, ${report.cancelled} cancelled.`, 422, report, rawText),
+    ...createGovFailure('Parallel Tasks Failed', `${report.failed} failed, ${report.cancelled} cancelled.`, HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText),
     exitCode: 1,
   };
 };

@@ -5,22 +5,29 @@ import { collectFileLiterals, createEmptyClassCounts, sumClassCounts } from './l
 import { LITERAL_CENSUS_CLASS, LITERAL_CENSUS_CLASSES, type LiteralCensusClass } from './literalCensusEnums.ts';
 import type { ClassCountSummary, HighDensityFileEntry, LiteralCensusOptions, LiteralCensusReport, RepeatedLiteralEntry, RepoLiteralCensusReport } from './types.ts';
 
-const SKIP_DIRS = new Set(['node_modules', 'build', '.git', 'cdk.out', 'coverage', '__tests__', 'fixtures']);
+const SKIP_DIRS = new Set(['node_modules', 'build', '.git', 'cdk.out', 'coverage', '__tests__', '__fixtures__', '__mocks__', 'fixtures']);
 const SOURCE_EXTS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.mjs', '.jsx']);
 
-const shouldSkipDir = (name: string): boolean => SKIP_DIRS.has(name) || name.startsWith('dist');
+const shouldSkipDir = (name: string, relDir: string): boolean =>
+  SKIP_DIRS.has(name) ||
+  name.startsWith('dist') ||
+  relDir === 'tests/helpers' ||
+  relDir.startsWith('tests/helpers/') ||
+  relDir.includes('/tests/helpers/');
 
 const shouldIncludeFile = (name: string): boolean => {
   if (name.endsWith('.d.ts') || name.includes('.test.') || name.includes('.spec.')) return false;
   return SOURCE_EXTS.has(path.extname(name));
 };
 
-const collectRepoSourceFiles = (dir: string, out: string[] = []): string[] => {
+const collectRepoSourceFiles = (dir: string, rootDir: string, out: string[] = []): string[] => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (!shouldSkipDir(entry.name)) collectRepoSourceFiles(path.join(dir, entry.name), out);
+      const relDir = path.relative(rootDir, fullPath).replace(/\\/g, '/');
+      if (!shouldSkipDir(entry.name, relDir)) collectRepoSourceFiles(fullPath, rootDir, out);
     } else if (entry.isFile() && shouldIncludeFile(entry.name)) {
-      out.push(path.join(dir, entry.name));
+      out.push(fullPath);
     }
   }
   return out;
@@ -47,7 +54,7 @@ const scanSingleRepo = (
 ): RepoLiteralCensusReport => {
   const rootDir = path.resolve(target.rootDir);
   const repoName = target.name ?? path.basename(rootDir);
-  const files = collectRepoSourceFiles(rootDir).sort();
+  const files = collectRepoSourceFiles(rootDir, rootDir).sort();
 
   const totals = createEmptyClassCounts();
   const repeatedMap = new Map<string, { literalClass: LiteralCensusClass; value: string; occurrences: number; files: Set<string>; sample: { file: string; line: number } }>();

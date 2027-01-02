@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { syncWorkspace } from '#workspace/workspaceSync.ts';
 import { getOptionalFlag } from '#cli/core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
@@ -12,12 +13,12 @@ export const handleWorkspaceCommand = async (
     return createGovFailure(
       'Invalid Usage',
       'Usage: build-once-gov workspace sync [--check | --apply] [--root <dir>] [--compact]',
-      400,
+      HTTP_STATUS.BAD_REQUEST,
     );
   }
 
   if (event.flags['check'] && event.flags['apply']) {
-    return createGovFailure('Invalid Usage', 'Specify either --check or --apply, not both.', 400);
+    return createGovFailure('Invalid Usage', 'Specify either --check or --apply, not both.', HTTP_STATUS.BAD_REQUEST);
   }
 
   const rootDir = getOptionalFlag(event.flags, 'root') ?? event.cwd;
@@ -30,13 +31,13 @@ export const handleWorkspaceCommand = async (
     : undefined;
 
   if (!report.ok) {
-    return createGovFailure('Workspace Sync Failed', 'Workspace sync encountered errors.', 422, report, rawText);
+    return createGovFailure('Workspace Sync Failed', 'Workspace sync encountered errors.', HTTP_STATUS.UNPROCESSABLE_ENTITY, report, rawText);
   }
 
   return createGovSuccess(
     mode === 'apply' ? 'Workspace sync applied' : 'Workspace sync check completed',
     report,
-    200,
+    HTTP_STATUS.OK,
     rawText,
   );
 };
