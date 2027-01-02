@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import os from 'node:os';
+import { CONFIG_JSON_ERROR } from '#agentic/constants/atomicTokens';
 import { DEFAULT_HARNESS_CONFIG_REGISTRY } from './adapters.ts';
 import { flattenConfigKeys, readDotPath } from './jsonDotPath.ts';
 import { isVerbosityLevel, readJsonConfigObject } from './jsonFileIo.ts';
@@ -81,7 +82,7 @@ export const mineHarnessSettings = (options: HarnessConfigOptions = {}): readonl
       };
     }
 
-    if (loaded.status === 'invalid-json') {
+    if (loaded.status === CONFIG_JSON_ERROR.INVALID_JSON) {
       return {
         harness: adapter.descriptor.id,
         displayName: adapter.descriptor.displayName,
@@ -89,7 +90,7 @@ export const mineHarnessSettings = (options: HarnessConfigOptions = {}): readonl
         skillsDir,
         skillsPresent,
         protected: isProtected,
-        status: 'invalid-json',
+        status: CONFIG_JSON_ERROR.INVALID_JSON,
         verbosity: null,
         keys: [],
         error: loaded.error,

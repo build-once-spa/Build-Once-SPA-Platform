@@ -13,6 +13,7 @@ import { evaluateAllContextProfiles, evaluateContextProfile, formatContextProfil
 import type { AgenticTaskClass, EvaluatedContextProfile } from '../profiles/types.ts';
 import { renderFocusedTaskAdapter } from '../toolFloor/focusedAdapter.ts';
 import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
+import { CLI_RESPONSE_TYPES } from './contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -53,7 +54,7 @@ export const handleRenderProfile = async (
       exitCode: 2,
       body: {
         code: HTTP_STATUS.BAD_REQUEST,
-        type: 'USAGE_ERROR',
+        type: CLI_RESPONSE_TYPES.USAGE_ERROR,
         message: `Missing or invalid --profile. Expected one of: ${CANONICAL_TASK_CLASSES.join(', ')}.`,
       },
     };
@@ -68,7 +69,7 @@ export const handleRenderProfile = async (
       exitCode: 2,
       body: {
         code: HTTP_STATUS.BAD_REQUEST,
-        type: 'USAGE_ERROR',
+        type: CLI_RESPONSE_TYPES.USAGE_ERROR,
         message: 'No .ai/core.md found; run `build-once-agentic context init` first.',
       },
     };
@@ -101,7 +102,7 @@ export const handleRenderProfile = async (
     ...(rawText === undefined ? {} : { rawText }),
     body: {
       code: HTTP_STATUS.OK,
-      type: 'OK',
+      type: CLI_RESPONSE_TYPES.OK,
       message: `Focused adapter rendered (${taskClass})`,
       data: {
         ...rendered,

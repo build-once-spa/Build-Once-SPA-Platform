@@ -1,4 +1,5 @@
 import { computeContextEchoDigest } from '../handoff/multiToolHandoff.ts';
+import { HANDOFF_TOOL_SPECS } from '../handoff/toolSpecs.ts';
 import type { HandoffToolAlias } from '../handoff/types/multiTool.ts';
 import { redactText } from '../skills/miner/minerRedactor.ts';
 import type { DataClassification } from '../router/types.ts';
@@ -7,7 +8,7 @@ import type { DelegationEnvelope } from './types/delegation.ts';
 
 const HARNESS_TO_HANDOFF_ALIAS: Readonly<Record<SubagentHarnessId, HandoffToolAlias>> = {
   agy: 'agy',
-  opencode: 'opencode',
+  opencode: HANDOFF_TOOL_SPECS.opencode.alias,
   claude: 'claude-code',
   codex: 'codex',
   copilot: 'copilot',

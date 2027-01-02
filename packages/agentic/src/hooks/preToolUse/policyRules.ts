@@ -1,3 +1,4 @@
+import { POLICY_VERDICT } from '#agentic/constants/policyVerdicts';
 import type { PreToolUseRequest, PreToolUseRule, PreToolUseRuleOutcome } from './types.ts';
 
 /** Labels that record a human-only decision and must never be added or removed by an agent. */
@@ -34,7 +35,7 @@ const ZONE1_PATTERNS: readonly { readonly pattern: RegExp; readonly action: stri
 ];
 
 const deny = (ruleId: string, code: string, reason: string): PreToolUseRuleOutcome => ({
-  decision: 'deny',
+  decision: POLICY_VERDICT.DENY,
   code,
   reason,
   ruleId,

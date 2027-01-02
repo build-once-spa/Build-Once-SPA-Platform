@@ -1,3 +1,4 @@
+import { CURRENCY_TOKEN } from '#agentic/constants/atomicTokens';
 import type { BudgetState, BudgetWindowExtension, BudgetWindowGrant } from './types.ts';
 
 const readNonNegNum = (map: ReadonlyMap<string, unknown>, key: string, fallback = 0): number => {
@@ -53,7 +54,7 @@ export const parseBudgetState = (raw: unknown): BudgetState => {
     updatedAt,
     counters: {
       tokens: readNonNegNum(counters, 'tokens', 0),
-      usd: readNonNegNum(counters, 'usd', 0),
+      usd: readNonNegNum(counters, CURRENCY_TOKEN.USD, 0),
       transcriptBytes: readNonNegNum(counters, 'transcriptBytes', 0),
       toolCalls: readNonNegNum(counters, 'toolCalls', 0),
       consecutiveRetries: readNonNegNum(counters, 'consecutiveRetries', 0),

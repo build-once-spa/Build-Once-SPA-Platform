@@ -1,3 +1,4 @@
+import { POLICY_VERDICT } from '#agentic/constants/policyVerdicts';
 import { validateScopedApproval } from './approvalValidation.ts';
 import type {
   ApprovalAuditEntry,
@@ -66,7 +67,7 @@ export const buildGuardResult = (
     afterHashes?: Readonly<Record<string, string>>;
   },
 ): PreEditGuardResult => {
-  const decision = allowed ? 'allow' : 'deny';
+  const decision = allowed ? POLICY_VERDICT.ALLOW : POLICY_VERDICT.DENY;
   const protectedOutOfGit = meta.protectedCategories.length > 0;
 
   const auditEntry: ApprovalAuditEntry = {

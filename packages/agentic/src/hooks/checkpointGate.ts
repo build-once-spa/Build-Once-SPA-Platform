@@ -1,3 +1,5 @@
+import { POLICY_VERDICT } from '#agentic/constants/policyVerdicts';
+
 /** Decision returned by `evaluateCheckpointGate` and `evaluateCheckpointGatePayload`. */
 export type CheckpointGateDecision = 'allow' | 'deny';
 
@@ -77,7 +79,7 @@ export const evaluateCheckpointGate = (input: CheckpointGateInput): CheckpointGa
     return {
       schemaVersion: '1.0',
       ok: true,
-      decision: 'allow',
+      decision: POLICY_VERDICT.ALLOW,
       code: 'ZERO_TOOL_EXEMPT',
       failOpen: false,
       toolCallCount: 0,
@@ -92,7 +94,7 @@ export const evaluateCheckpointGate = (input: CheckpointGateInput): CheckpointGa
     return {
       schemaVersion: '1.0',
       ok: true,
-      decision: 'allow',
+      decision: POLICY_VERDICT.ALLOW,
       code: 'CHECKPOINT_PRESENT',
       failOpen: false,
       toolCallCount,
@@ -104,7 +106,7 @@ export const evaluateCheckpointGate = (input: CheckpointGateInput): CheckpointGa
   return {
     schemaVersion: '1.0',
     ok: false,
-    decision: 'deny',
+    decision: POLICY_VERDICT.DENY,
     code: 'MISSING_CHECKPOINT_MARKERS',
     failOpen: false,
     toolCallCount,

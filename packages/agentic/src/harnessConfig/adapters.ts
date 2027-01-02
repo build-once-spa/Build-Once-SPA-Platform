@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { HANDOFF_TOOL_SPECS } from '../handoff/toolSpecs.ts';
 import { isProtectedHarnessSettingsPath } from './protectedBoundary.ts';
 import type {
   HarnessConfigAdapter,
@@ -31,7 +32,7 @@ export const BUILTIN_HARNESS_DESCRIPTORS: readonly HarnessDescriptor[] = [
       'Use /effort or edit ~/.gemini/config/config.json to set ui.verbosity to high, or run build-once-agentic config set --harness gemini-cli --key verbosity --value high --user-interactive.',
   },
   {
-    id: 'opencode',
+    id: HANDOFF_TOOL_SPECS.opencode.alias,
     displayName: 'OpenCode',
     configPath: '.config/opencode/opencode.json',
     protectedPaths: [],

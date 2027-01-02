@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { POLICY_VERDICT } from '#agentic/constants/policyVerdicts';
 import { checkHandoffLedger } from '../handoff/handoffLedgerCheck.ts';
 import type { HandoffCheckInput, HandoffCheckReport } from '../handoff/types/ledger.ts';
 import type { PreToolUseHookProtocol } from './preToolUse/types.ts';
@@ -26,7 +27,7 @@ export const evaluateHandoffStopHook = (input: HandoffCheckInput): HandoffStopHo
     return {
       schemaVersion: '1.0',
       ok: true,
-      decision: 'allow',
+      decision: POLICY_VERDICT.ALLOW,
       exitCode: 0,
       code: 'HANDOFF_LEDGER_FRESH',
       reason: `Handoff ledger is fresh (lag=${report.lagMinutes ?? 0}m <= ${report.maxLagMinutes}m).`,
@@ -39,7 +40,7 @@ export const evaluateHandoffStopHook = (input: HandoffCheckInput): HandoffStopHo
   return {
     schemaVersion: '1.0',
     ok: false,
-    decision: 'block',
+    decision: POLICY_VERDICT.BLOCK,
     exitCode: 1,
     code: 'HANDOFF_LEDGER_STALE_OR_MISSING',
     reason: `Blocked by RFC-006-HANDOFF-LEDGER: ${firstFinding}`,
@@ -53,12 +54,12 @@ export const formatHandoffStopHookDecision = (
   protocol: PreToolUseHookProtocol,
   decision: HandoffStopHookDecision,
 ): Readonly<Record<string, unknown>> => {
-  if (decision.decision === 'allow') {
+  if (decision.decision === POLICY_VERDICT.ALLOW) {
     return protocol === 'opencode-plugin' ? { allow: true, reason: decision.reason } : {};
   }
 
   return {
-    decision: 'block',
+    decision: POLICY_VERDICT.BLOCK,
     code: decision.code,
     reason: `${decision.reason} ${decision.remediation}`,
     remediation: decision.remediation,

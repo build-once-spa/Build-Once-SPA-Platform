@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import { isProtectedHarnessSettingsPath } from '#agentic/harnessConfig/protectedBoundary';
 import { readSessionTelemetryLedger } from '#agentic/observability/telemetryLedger';
 import type {
@@ -97,11 +98,11 @@ export const consumeObserveLedgerUsage = (
 
   const findings: AgentToolingFinding[] = [
     ...repeatedTools.map((tool): AgentToolingFinding => ({
-      code: 'OBSERVED_REPEATED_OPERATION', severity: 'warn', targetId: tool,
+      code: 'OBSERVED_REPEATED_OPERATION', severity: INVARIANT_RATCHET_MODE.WARN, targetId: tool,
       message: `Observed tool "${tool}" used ${counts[tool]} times across sessions without a dedicated skill/workflow entry.`,
     })),
     ...unusedSkills.map((skillId): AgentToolingFinding => ({
-      code: 'OBSERVED_UNUSED_SKILL', severity: 'warn', targetId: skillId,
+      code: 'OBSERVED_UNUSED_SKILL', severity: INVARIANT_RATCHET_MODE.WARN, targetId: skillId,
       message: `Active skill "${skillId}" had 0 observed usages across ${sessions.length} recorded sessions.`,
     })),
   ];

@@ -1,9 +1,10 @@
+import { HANDOFF_TOOL_SPECS } from '../handoff/toolSpecs.ts';
 import type { HarnessLoadContract } from './types.ts';
 
 /** Verified cross-harness adapter load paths, precedence order, and workspace-only dispositions. */
 export const DEFAULT_HARNESS_LOAD_MATRIX: readonly HarnessLoadContract[] = [
   {
-    harness: 'opencode',
+    harness: HANDOFF_TOOL_SPECS.opencode.alias,
     disposition: 'global-and-workspace',
     globalPath: '.config/opencode/AGENTS.md',
     workspacePaths: ['AGENTS.md', 'opencode.json'],

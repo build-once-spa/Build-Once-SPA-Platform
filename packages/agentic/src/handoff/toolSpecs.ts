@@ -14,7 +14,7 @@ export const HANDOFF_TOOL_ALIASES: readonly HandoffToolAlias[] = [
 ] as const;
 
 /** Canonical tool descriptors mapping CLI aliases to router targets and workspace adapter files. */
-export const HANDOFF_TOOL_SPECS: Readonly<Record<HandoffToolAlias, HandoffToolDescriptor>> = {
+export const HANDOFF_TOOL_SPECS = {
   agy: {
     alias: 'agy',
     targetId: 'antigravity-gemini-pool',
@@ -78,7 +78,7 @@ export const HANDOFF_TOOL_SPECS: Readonly<Record<HandoffToolAlias, HandoffToolDe
     adapterFile: 'AGENTS.md',
     launchHint: 'aider --model ollama_chat/qwen2.5-coder:32b',
   },
-};
+} as const satisfies Readonly<Record<HandoffToolAlias, HandoffToolDescriptor>>;
 
 /** Type guard checking whether a CLI string is a supported destination tool alias. */
 export const isHandoffToolAlias = (value: string): value is HandoffToolAlias => {

@@ -1,3 +1,4 @@
+import { HANDOFF_TOOL_SPECS } from '../handoff/toolSpecs.ts';
 import { isAgenticTaskClass } from '../profiles/constants.ts';
 import { resolveToolFloorProfile } from '../toolFloor/toolFloorPolicy.ts';
 import {
@@ -18,7 +19,7 @@ import type {
 /** Canonical 5-harness adapter identifiers for subagent generation. */
 export const SUBAGENT_HARNESS_IDS: readonly SubagentHarnessId[] = [
   'agy',
-  'opencode',
+  HANDOFF_TOOL_SPECS.opencode.alias,
   'claude',
   'codex',
   'copilot',
@@ -28,7 +29,7 @@ export const SUBAGENT_HARNESS_IDS: readonly SubagentHarnessId[] = [
 export const normalizeSubagentHarnessId = (raw: string): SubagentHarnessId | null => {
   const n = raw.trim().toLowerCase();
   if (n === 'agy' || n === 'antigravity') return 'agy';
-  if (n === 'opencode') return 'opencode';
+  if (n === HANDOFF_TOOL_SPECS.opencode.alias) return HANDOFF_TOOL_SPECS.opencode.alias;
 
   if (n === 'claude' || n === 'claude-code') return 'claude';
   if (n === 'codex') return 'codex';

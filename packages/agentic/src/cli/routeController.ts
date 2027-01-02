@@ -10,6 +10,7 @@ import {
   readJsonArgUnknown,
 } from './helpers/routeInputParsers.ts';
 import { parseRoutingPolicy } from './helpers/routePolicyParser.ts';
+import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
 import {
   CLI_RESPONSE_TYPES,
   createCliError,
@@ -76,8 +77,8 @@ export const handleAgenticRoute = async (event: AgenticCliEvent): Promise<Agenti
     };
 
     const route = resolveAgentTarget(task, poolState, policy);
-    const json = Boolean(event.flags['json']);
-    const compact = Boolean(event.flags['compact']);
+    const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
+    const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
     const rawText = json ? undefined : (compact ? formatCompactRouteText(route) : formatRouteText(route));
 
     if (!route.ok) {

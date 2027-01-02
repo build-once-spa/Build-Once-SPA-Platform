@@ -1,4 +1,5 @@
 import os from 'node:os';
+import { CONFIG_JSON_ERROR } from '#agentic/constants/atomicTokens';
 import { DEFAULT_HARNESS_CONFIG_REGISTRY } from './adapters.ts';
 import { isVerbosityLevel } from './jsonFileIo.ts';
 import {
@@ -50,7 +51,7 @@ export const ensureHighVerbosity = (options: HarnessConfigOptions = {}): readonl
       homeDir,
       configPath,
     });
-    if (readRes.status === 'invalid-json') {
+    if (readRes.status === CONFIG_JSON_ERROR.INVALID_JSON) {
       return {
         harness: adapter.descriptor.id,
         displayName: adapter.descriptor.displayName,
@@ -58,7 +59,7 @@ export const ensureHighVerbosity = (options: HarnessConfigOptions = {}): readonl
         verbosityKey: adapter.descriptor.verbosityKey,
         targetVerbosity: target,
         previousVerbosity: null,
-        status: 'invalid-json',
+        status: CONFIG_JSON_ERROR.INVALID_JSON,
         protected: isProtected,
         dryRun,
         ...(readRes.error === undefined ? {} : { error: readRes.error }),

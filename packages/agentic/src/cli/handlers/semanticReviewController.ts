@@ -11,13 +11,14 @@ import { isSemanticReviewError } from '#agentic/semanticReview/errors';
 import { selectDeterministicEvidence } from '#agentic/semanticReview/evidenceSelector';
 import { DEFAULT_RUBRIC_REGISTRY } from '#agentic/semanticReview/rubricRegistry';
 import { runSemanticReviewPass } from '#agentic/semanticReview/runSemanticReviewPass';
+import { CLI_RESPONSE_TYPES } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 
 const usageErr = (message: string): AgenticCliResponse => ({
   statusCode: HTTP_STATUS.BAD_REQUEST,
   ok: false,
   exitCode: 2,
-  body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message },
+  body: { code: HTTP_STATUS.BAD_REQUEST, type: CLI_RESPONSE_TYPES.USAGE_ERROR, message },
 });
 
 const writeOutputFile = (cwd: string, outPath: string, data: unknown): void => {
@@ -41,7 +42,7 @@ export const handleAgenticSemanticReview = async (event: AgenticCliEvent): Promi
         ...(rawText === undefined ? {} : { rawText }),
         body: {
           code: HTTP_STATUS.OK,
-          type: 'OK',
+          type: CLI_RESPONSE_TYPES.OK,
           message: 'Registered semantic review rubrics',
           data: { rubrics },
         },
@@ -69,7 +70,7 @@ export const handleAgenticSemanticReview = async (event: AgenticCliEvent): Promi
         ...(rawText === undefined ? {} : { rawText }),
         body: {
           code: HTTP_STATUS.OK,
-          type: 'OK',
+          type: CLI_RESPONSE_TYPES.OK,
           message: 'Deterministic evidence packet selected',
           data: packet,
         },
@@ -95,7 +96,7 @@ export const handleAgenticSemanticReview = async (event: AgenticCliEvent): Promi
       ...(rawText === undefined ? {} : { rawText }),
       body: {
         code: HTTP_STATUS.OK,
-        type: 'OK',
+        type: CLI_RESPONSE_TYPES.OK,
         message: 'Semantic review pass completed',
         data: result,
       },

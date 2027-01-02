@@ -1,3 +1,5 @@
+import { CURRENCY_TOKEN } from '#agentic/constants/atomicTokens';
+import { POLICY_VERDICT } from '#agentic/constants/policyVerdicts';
 import { estimateTranscriptUsage } from './estimator.ts';
 import { buildCircuitBreakerPrompt } from './circuitBreakerPrompt.ts';
 import type {
@@ -91,7 +93,7 @@ export const evaluateCircuitBreaker = (
   const breached: EfficiencyBreach[] = [];
 
   checkDimension('tokens', usage.tokens, budget.tokens, ext.extraTokens, breached);
-  checkDimension('usd', usage.usd, budget.usd, ext.extraUsd, breached);
+  checkDimension(CURRENCY_TOKEN.USD, usage.usd, budget.usd, ext.extraUsd, breached);
   checkDimension('toolCalls', nonNeg('toolCalls', counters.toolCalls), budget.toolCalls, ext.extraCalls, breached);
   checkDimension('consecutiveRetries', nonNeg('consecutiveRetries', counters.consecutiveRetries), budget.consecutiveRetries, 0, breached);
   checkDimension('subagentSpawns', nonNeg('subagentSpawns', counters.subagentSpawns), budget.subagentSpawns, 0, breached);
@@ -110,7 +112,7 @@ export const evaluateCircuitBreaker = (
   if (hasHard && isAllowlisted) {
     return {
       ...base,
-      decision: 'allow',
+      decision: POLICY_VERDICT.ALLOW,
       code: 'OK',
       exitCode: 0,
       stopAndAskPrompt: null,
@@ -121,10 +123,10 @@ export const evaluateCircuitBreaker = (
   if (hasHard) {
     return {
       ...base,
-      decision: 'block',
+      decision: POLICY_VERDICT.BLOCK,
       code: 'EFFICIENCY_THRESHOLD_EXCEEDED',
       exitCode: 2,
-      stopAndAskPrompt: buildCircuitBreakerPrompt('block', breached, toolName),
+      stopAndAskPrompt: buildCircuitBreakerPrompt(POLICY_VERDICT.BLOCK, breached, toolName),
       allowlistedToolBypassed: false,
     };
   }
@@ -142,7 +144,7 @@ export const evaluateCircuitBreaker = (
 
   return {
     ...base,
-    decision: 'allow',
+    decision: POLICY_VERDICT.ALLOW,
     code: 'OK',
     exitCode: 0,
     stopAndAskPrompt: null,

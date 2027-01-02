@@ -11,6 +11,7 @@ import { LLM_DEFAULTS } from '#agentic/llm/llmDefaults';
 import { isLlmEgressPolicy } from '#agentic/llm/policyConstants';
 import type { LlmEndpointConfig, LlmRoleModelAliases } from '#agentic/llm/types';
 import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
+import { CLI_RESPONSE_TYPES } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const strFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -29,7 +30,7 @@ const usageError = (message: string): AgenticCliResponse => ({
   statusCode: HTTP_STATUS.BAD_REQUEST,
   ok: false,
   exitCode: 2,
-  body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message },
+  body: { code: HTTP_STATUS.BAD_REQUEST, type: CLI_RESPONSE_TYPES.USAGE_ERROR, message },
 });
 
 /** Handles `build-once-agentic benchmark parity --base-url <url> [flags]`. */
@@ -106,11 +107,13 @@ export const handleAgenticBenchmark = async (event: AgenticCliEvent): Promise<Ag
       ...(toolCallSamples !== undefined ? { toolCallSamples } : {}),
     });
 
-    const format = event.flags[AGENTIC_CLI_FLAGS.JSON] ? 'json' : (strFlag(event.flags, 'format') ?? CLI_OUTPUT_FORMAT.MARKDOWN);
+    const format = event.flags[AGENTIC_CLI_FLAGS.JSON]
+      ? CLI_OUTPUT_FORMAT.JSON
+      : (strFlag(event.flags, 'format') ?? CLI_OUTPUT_FORMAT.MARKDOWN);
     const markdown = formatParityScorecardMarkdown(scorecard);
     const outPath = strFlag(event.flags, 'out');
     if (outPath) {
-      const content = format === 'json' ? `${JSON.stringify(scorecard, null, 2)}\n` : `${markdown}\n`;
+      const content = format === CLI_OUTPUT_FORMAT.JSON ? `${JSON.stringify(scorecard, null, 2)}\n` : `${markdown}\n`;
       writeFileSync(resolve(event.cwd, outPath), content, 'utf8');
     }
 
@@ -119,10 +122,10 @@ export const handleAgenticBenchmark = async (event: AgenticCliEvent): Promise<Ag
       statusCode,
       ok: scorecard.overallPassed,
       exitCode: scorecard.overallPassed ? 0 : 1,
-      ...(format === 'json' ? {} : { rawText: markdown }),
+      ...(format === CLI_OUTPUT_FORMAT.JSON ? {} : { rawText: markdown }),
       body: {
         code: statusCode,
-        type: scorecard.overallPassed ? 'OK' : 'BENCHMARK_FAILED',
+        type: scorecard.overallPassed ? CLI_RESPONSE_TYPES.OK : 'BENCHMARK_FAILED',
         message: scorecard.overallPassed ? 'All parity benchmark suites passed.' : 'One or more parity suites failed.',
         data: scorecard,
       },

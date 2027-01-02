@@ -1,5 +1,6 @@
 import type { EfficiencyCounters } from '#agentic/budget/types';
 import type { AgenticCliFlags } from '#agentic/cli/types';
+import { CURRENCY_TOKEN } from '#agentic/constants/atomicTokens';
 import type { AgenticHookReport } from '#agentic/hooks/types';
 
 /** Reads a trimmed non-empty string flag if present. */
@@ -25,7 +26,7 @@ export const parseNonNegHookFlag = (flags: AgenticCliFlags, ...keys: string[]): 
 /** Parses optional efficiency counter overrides from CLI flags. */
 export const parseCountersOverride = (flags: AgenticCliFlags): EfficiencyCounters | undefined => {
   const tokens = parseNonNegHookFlag(flags, 'tokens');
-  const usd = parseNonNegHookFlag(flags, 'usd');
+  const usd = parseNonNegHookFlag(flags, CURRENCY_TOKEN.USD);
   const transcriptBytes = parseNonNegHookFlag(flags, 'transcript-bytes');
   const toolCalls = parseNonNegHookFlag(flags, 'calls', 'tool-calls');
   const consecutiveRetries = parseNonNegHookFlag(flags, 'retries', 'consecutive-retries');

@@ -3,6 +3,7 @@ import { checkHandoffLedger, DEFAULT_MAX_LAG_MINUTES } from '#agentic/handoff/ha
 import { runHandoffCheckpoint } from '#agentic/handoff/handoffCheckpoint';
 import type { HandoffCheckReport } from '#agentic/handoff/types/ledger';
 import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
+import { CLI_RESPONSE_TYPES } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -25,7 +26,7 @@ const usageErr = (message: string): AgenticCliResponse => ({
   statusCode: HTTP_STATUS.BAD_REQUEST,
   ok: false,
   exitCode: 2,
-  body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message },
+  body: { code: HTTP_STATUS.BAD_REQUEST, type: CLI_RESPONSE_TYPES.USAGE_ERROR, message },
 });
 
 const formatCheckText = (report: HandoffCheckReport, compact: boolean): string => {
@@ -89,7 +90,7 @@ export const handleHandoffCheckAction = (event: AgenticCliEvent): AgenticCliResp
     ...(rawText === undefined ? {} : { rawText }),
     body: {
       code: HTTP_STATUS.OK,
-      type: 'OK',
+      type: CLI_RESPONSE_TYPES.OK,
       message: 'Handoff ledger check passed.',
       data: report,
     },
@@ -148,7 +149,7 @@ export const handleHandoffCheckpointAction = (event: AgenticCliEvent): AgenticCl
     ...(rawText === undefined ? {} : { rawText }),
     body: {
       code: HTTP_STATUS.OK,
-      type: 'OK',
+      type: CLI_RESPONSE_TYPES.OK,
       message: 'Handoff checkpoint updated.',
       data: result,
     },

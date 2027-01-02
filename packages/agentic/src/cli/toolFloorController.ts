@@ -6,6 +6,7 @@ import { renderToolFloorAdapterSection } from '../toolFloor/focusedAdapter.ts';
 import { evaluateMcpToolAccess, filterMcpToolsForTaskClass, resolveToolFloorProfile } from '../toolFloor/toolFloorPolicy.ts';
 import type { McpToolDescriptor } from '../toolFloor/types.ts';
 import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
+import { CLI_RESPONSE_TYPES } from './contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -36,7 +37,7 @@ const usageError = (message: string): AgenticCliResponse => {
     exitCode: 2,
     body: {
       code: HTTP_STATUS.BAD_REQUEST,
-      type: 'USAGE_ERROR',
+      type: CLI_RESPONSE_TYPES.USAGE_ERROR,
       message,
     },
   };
@@ -85,7 +86,7 @@ export const handleAgenticToolFloor = async (event: AgenticCliEvent): Promise<Ag
         ...(rawText === undefined ? {} : { rawText }),
         body: {
           code: HTTP_STATUS.OK,
-          type: 'OK',
+          type: CLI_RESPONSE_TYPES.OK,
           message: decision.reason,
           data: {
             taskClass,
@@ -119,7 +120,7 @@ export const handleAgenticToolFloor = async (event: AgenticCliEvent): Promise<Ag
       ...(json ? {} : { rawText: summaryText }),
       body: {
         code: HTTP_STATUS.OK,
-        type: 'OK',
+        type: CLI_RESPONSE_TYPES.OK,
         message: `Tool floor resolved (${taskClass})`,
         data: {
           profile,

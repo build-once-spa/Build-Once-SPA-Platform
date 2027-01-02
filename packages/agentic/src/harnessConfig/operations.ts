@@ -1,4 +1,5 @@
 import os from 'node:os';
+import { CONFIG_JSON_ERROR } from '#agentic/constants/atomicTokens';
 import { DEFAULT_HARNESS_CONFIG_REGISTRY } from './adapters.ts';
 import { parseDotPath, readDotPath, writeDotPath } from './jsonDotPath.ts';
 import { isVerbosityLevel, readJsonConfigObject, writeJsonConfigAtomic } from './jsonFileIo.ts';
@@ -58,7 +59,7 @@ export const loadHarnessSetting = (harnessId: string, key: string, options: Harn
       found: false,
     };
   }
-  if (loaded.status === 'invalid-json') {
+  if (loaded.status === CONFIG_JSON_ERROR.INVALID_JSON) {
     return {
       ok: false,
       harness: adapter.descriptor.id,
@@ -66,7 +67,7 @@ export const loadHarnessSetting = (harnessId: string, key: string, options: Harn
       resolvedKey,
       configPath,
       protected: isProtected,
-      status: 'invalid-json',
+      status: CONFIG_JSON_ERROR.INVALID_JSON,
       value: undefined,
       found: false,
       error: loaded.error,
@@ -122,7 +123,7 @@ export const setHarnessSetting = (harnessId: string, key: string, value: unknown
 
   assertMutableByActor(configPath, actor, adapter.descriptor.protectedPaths);
   const loaded = readJsonConfigObject(configPath);
-  if (loaded.status === 'invalid-json') {
+  if (loaded.status === CONFIG_JSON_ERROR.INVALID_JSON) {
     return {
       ok: false,
       harness: adapter.descriptor.id,
@@ -130,7 +131,7 @@ export const setHarnessSetting = (harnessId: string, key: string, value: unknown
       resolvedKey,
       configPath,
       protected: isProtected,
-      status: 'invalid-json',
+      status: CONFIG_JSON_ERROR.INVALID_JSON,
       dryRun,
       previousValue: undefined,
       newValue: value,

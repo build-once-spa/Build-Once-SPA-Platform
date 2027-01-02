@@ -1,3 +1,4 @@
+import { POLICY_VERDICT } from '#agentic/constants/policyVerdicts';
 import { isProtectedHarnessSettingsPath } from '#agentic/harnessConfig/protectedBoundary';
 import { evaluateCheckpointGate } from '../checkpointGate.ts';
 import { humanOnlyLabelsRule, prepushAndPrGateRule, zone1ApprovalGateRule } from './policyRules.ts';
@@ -12,9 +13,9 @@ export const checkpointGateRule: PreToolUseRule = {
       ...(request.assistantText === undefined ? {} : { assistantText: request.assistantText }),
       toolCalls: request.toolCalls ?? [request.event.toolName],
     });
-    return result.decision === 'deny'
+    return result.decision === POLICY_VERDICT.DENY
       ? {
-        decision: 'deny',
+        decision: POLICY_VERDICT.DENY,
         code: result.code,
         reason: result.reason,
         ruleId: 'checkpoint-gate',
@@ -31,7 +32,7 @@ export const protectedPathRule: PreToolUseRule = {
     if (request.event.kind !== 'file_write') return null;
     if (isProtectedHarnessSettingsPath(request.event.targetPath, request.protectedPaths ?? [])) {
       return {
-        decision: 'deny',
+        decision: POLICY_VERDICT.DENY,
         code: 'PROTECTED_PATH_FORBIDDEN',
         reason: `Denied write to protected harness settings path: ${request.event.targetPath}`,
         ruleId: 'protected-path-guard',

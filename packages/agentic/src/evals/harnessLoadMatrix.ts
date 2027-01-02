@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HANDOFF_TOOL_SPECS } from '../handoff/toolSpecs.ts';
 import { DEFAULT_HARNESS_LOAD_MATRIX } from './harnessLoadCatalog.ts';
 import type {
   EvalHarnessId,
@@ -103,7 +104,7 @@ export const evaluateHarnessLoadMatrix = (options: {
       bytesLoaded += evaluateAdapterFile(path.join(options.workspaceDir, wsRel), wsRel, workspaceBudget, expectedWs, true, checkedPaths, issues, contents);
     }
 
-    const singleLoad = contract.harness === 'opencode' && contract.globalPath !== undefined
+    const singleLoad = contract.harness === HANDOFF_TOOL_SPECS.opencode.alias && contract.globalPath !== undefined
       ? checkOpenCodeSingleLoad(options.workspaceDir, path.join(options.homeDir, contract.globalPath))
       : { ok: true, issues: [] };
     issues.push(...singleLoad.issues);

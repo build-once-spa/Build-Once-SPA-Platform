@@ -16,6 +16,7 @@ import { handleHandoffVerifyEcho } from './helpers/handoffEchoAction.ts';
 import { handleHandoffCheckAction, handleHandoffCheckpointAction } from './handlers/handoffLedgerCliAction.ts';
 import { parseDataClassification, parseRoleTier } from './helpers/routeInputParsers.ts';
 import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
+import { CLI_RESPONSE_TYPES } from './contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -30,7 +31,7 @@ const usageErr = (message: string): AgenticCliResponse => {
     exitCode: 2,
     body: {
       code: HTTP_STATUS.BAD_REQUEST,
-      type: 'USAGE_ERROR',
+      type: CLI_RESPONSE_TYPES.USAGE_ERROR,
       message,
     },
   };
@@ -151,7 +152,7 @@ export const handleAgenticHandoff = async (event: AgenticCliEvent): Promise<Agen
     ...(rawText === undefined ? {} : { rawText }),
     body: {
       code: HTTP_STATUS.OK,
-      type: 'OK',
+      type: CLI_RESPONSE_TYPES.OK,
       message: 'Multi-tool handoff prepared',
       data: { ...packet, dryRun },
     },

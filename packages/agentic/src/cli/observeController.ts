@@ -9,6 +9,7 @@ import {
 import { TelemetryValidationError } from '#agentic/observability/telemetryValidator';
 import { handleObserveRecordSubcommand, parseOptionalNonNegNumber } from './helpers/observeRecordAction.ts';
 import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
+import { CLI_RESPONSE_TYPES } from './contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const SUBCOMMANDS = ['record', 'summary', 'pr-summary'] as const;
@@ -31,7 +32,7 @@ const errRes = (statusCode: number, exitCode: number, type: string, message: str
 export const handleAgenticObserve = async (event: AgenticCliEvent): Promise<AgenticCliResponse> => {
   const sub = event.args?.[0];
   if (!sub || !SUBCOMMANDS.some((item) => item === sub)) {
-    return errRes(HTTP_STATUS.BAD_REQUEST, 2, 'USAGE_ERROR', `Usage: build-once-agentic observe <${SUBCOMMANDS.join('|')}> [flags]`);
+    return errRes(HTTP_STATUS.BAD_REQUEST, 2, CLI_RESPONSE_TYPES.USAGE_ERROR, `Usage: build-once-agentic observe <${SUBCOMMANDS.join('|')}> [flags]`);
   }
 
   const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
@@ -72,7 +73,7 @@ export const handleAgenticObserve = async (event: AgenticCliEvent): Promise<Agen
         ...(rawText === undefined ? {} : { rawText }),
         body: {
           code: HTTP_STATUS.OK,
-          type: 'OK',
+          type: CLI_RESPONSE_TYPES.OK,
           message: 'Telemetry summary',
           data: {
             ledgerPath,
@@ -97,13 +98,13 @@ export const handleAgenticObserve = async (event: AgenticCliEvent): Promise<Agen
       ...(json ? {} : { rawText: markdown }),
       body: {
         code: HTTP_STATUS.OK,
-        type: 'OK',
+        type: CLI_RESPONSE_TYPES.OK,
         message: 'PR summary rendered',
         data: { markdown, sessions: selected },
       },
     };
   } catch (err: unknown) {
     if (err instanceof TelemetryValidationError) return errRes(HTTP_STATUS.UNPROCESSABLE_ENTITY, 1, err.code, err.message);
-    return errRes(HTTP_STATUS.BAD_REQUEST, 2, 'USAGE_ERROR', err instanceof Error ? err.message : String(err));
+    return errRes(HTTP_STATUS.BAD_REQUEST, 2, CLI_RESPONSE_TYPES.USAGE_ERROR, err instanceof Error ? err.message : String(err));
   }
 };
