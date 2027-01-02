@@ -27,17 +27,13 @@ describe('tools/workspace-wave-planner', () => {
       pkgWaves[0]?.map((t) => t.label).sort(),
       [
         '@build-once-spa/app-boot',
-        '@build-once-spa/cdk-spa-preview',
         '@build-once-spa/contracts',
-        '@build-once-spa/create-app',
         '@build-once-spa/docs-tooling',
-        '@build-once-spa/k8s-paas',
         '@build-once-spa/math',
-        '@build-once-spa/npm-publisher',
         '@build-once-spa/runtime-base-path',
       ],
     );
-    assert.equal(pkgWaves[1]?.length, 6);
+    assert.equal(pkgWaves[1]?.length, 10);
     assert.deepEqual(
       pkgWaves[2]?.map((t) => t.label).sort(),
       ['@build-once-spa/agentic', '@build-once-spa/deploy-cli'],

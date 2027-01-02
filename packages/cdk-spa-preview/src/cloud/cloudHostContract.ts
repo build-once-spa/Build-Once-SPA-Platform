@@ -1,3 +1,4 @@
+import { DEFAULT_RELEASE_PREFIX } from '@build-once-spa/contracts/env';
 import {
   CLOUD_PROVIDER_ID,
   isCloudProviderId,
@@ -86,7 +87,7 @@ export const resolveSpaHostPolicy = (spec: SpaHostingSpec): ResolvedSpaHostPolic
     spec.environment.toLowerCase(),
   );
   const previewPrefix = (spec.previewPrefix ?? 'previews').replace(/^\/+|\/+$/g, '');
-  const releasePrefix = (spec.releasePrefix ?? 'releases').replace(/^\/+|\/+$/g, '');
+  const releasePrefix = (spec.releasePrefix ?? DEFAULT_RELEASE_PREFIX).replace(/^\/+|\/+$/g, '');
 
   return Object.freeze({
     appName: spec.appName,

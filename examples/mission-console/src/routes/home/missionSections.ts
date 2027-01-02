@@ -8,6 +8,7 @@ import { ENCLAVE_PM_SCORECARD_COPY, type EnclaveBoundaryVerdict } from '#mission
 import { renderFmvConsoleSection } from '#mission/features/fmv/index';
 import { DEFENSE_COST_ROWS } from '#mission/shared/data/missionCatalog';
 import { ENCLAVE_PROFILES, computeDefenseRoi } from '#mission/shared/data/missionData';
+import { resolveMissionLabel } from './missionCopy.ts';
 import type { MissionConsoleModel } from './types.ts';
 
 export { renderFmvConsoleSection };
@@ -29,7 +30,7 @@ export const renderSkyHighEnclaveMatrix = (vm: MissionConsoleModel): string => {
           <div class="matrix-meta">Tier: <strong>${escapeMissionHtml(p.classificationTier)}</strong></div>
           <div class="matrix-meta">Mount: <code>${escapeMissionHtml(p.pathname)}</code></div>
           <div class="matrix-meta">Artifact SHA-256: <code>${escapeMissionHtml(vm.networkProof.liveSha256)}</code> (0 rebuilds)</div>
-          <button type="button" class="${isCurrent ? 'active' : ''}" data-enclave-id="${escapeMissionHtml(p.id)}">Isolate &amp; Inspect Enclave →</button>
+          <button type="button" class="${isCurrent ? 'active' : ''}" data-enclave-id="${escapeMissionHtml(p.id)}">${resolveMissionLabel('mission.inspectEnclaveBtn')}</button>
         </div>`;
       }).join('')}
     </div>
@@ -92,8 +93,8 @@ export const renderRoiSection = (vm: MissionConsoleModel): string => {
   const roi = computeDefenseRoi(vm.calcEnclaves, vm.calcReleasesPerMonth);
 
   return `
-    <section class="panel" id="enclave-roi" aria-label="Defense Before vs After Cost Breakdown">
-      <h2>3. Interactive Enclave ROI Calculator &amp; Cost Breakdown</h2>
+    <section class="panel" id="enclave-roi" aria-label="${resolveMissionLabel('mission.roiSectionAria')}">
+      <h2>${resolveMissionLabel('mission.roiHeading')}</h2>
       <div class="calc-box">
         <div class="calc-inputs">
           <label>Target Enclaves (2–8 · NIPR / Sovereign IL4-5 / SCIF / Rigs): <strong id="calc-enclaves-val">${vm.calcEnclaves}</strong>
@@ -119,7 +120,7 @@ export const renderRoiSection = (vm: MissionConsoleModel): string => {
       ).join('')}
       <div class="kv-box">
         <span class="kv-label">Architect &amp; Source Code</span>
-        <span class="kv-val">Built by <a href="${DEFAULT_ARCHITECT_SITE_URL}" target="_blank" rel="noopener">Bradley Awodu (Staff Software Engineer) ↗</a> · <a href="${DEFAULT_PLATFORM_REPO_URL}" target="_blank" rel="noopener">Build-Once-SPA-Platform (MIT) ↗</a> · <a href="${DEFAULT_SECURITY_PLANE_REPO_URL}" target="_blank" rel="noopener">Provider-Agnostic Zero-Trust Security Plane ↗</a></span>
+        <span class="kv-val">Built by <a href="${DEFAULT_ARCHITECT_SITE_URL}" target="_blank" rel="noopener">${resolveMissionLabel('mission.architectLink')}</a> · <a href="${DEFAULT_PLATFORM_REPO_URL}" target="_blank" rel="noopener">${resolveMissionLabel('mission.platformRepoLink')}</a> · <a href="${DEFAULT_SECURITY_PLANE_REPO_URL}" target="_blank" rel="noopener">${resolveMissionLabel('mission.securityPlaneLink')}</a></span>
       </div>
     </section>
   `;

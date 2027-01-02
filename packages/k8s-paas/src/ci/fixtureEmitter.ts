@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { DEFAULT_TIMEOUT_SECONDS } from '@build-once-spa/contracts/governance';
 import { serializeManifestBundleYaml } from '../compiler/canonicalSerialize.ts';
 import { compileK8sManifests } from '../compiler/compileManifests.ts';
 import { buildEphemeralPrNamespaceBundle } from '../preview/prNamespace.ts';
@@ -54,7 +55,7 @@ export const emitCiManifestFixtures = (options: FixtureWorkloadOptions = {}): Em
   const prBundle = buildEphemeralPrNamespaceBundle({
     prNumber: options.prNumber ?? 561,
     slug: options.slug ?? 'ci-e2e',
-    ttlSeconds: options.ttlSeconds ?? 300,
+    ttlSeconds: options.ttlSeconds ?? DEFAULT_TIMEOUT_SECONDS,
     now: options.now ?? DEFAULT_CI_NOW,
   });
 

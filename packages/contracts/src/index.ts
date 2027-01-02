@@ -1,6 +1,7 @@
 export {
   CLI_OUTPUT_FORMAT,
   CLI_RESPONSE_TYPE,
+  DEFAULT_CLI_ERROR_MESSAGE,
   isCliOutputFormat,
   isCliResponseType,
 } from './cli/index.ts';
@@ -12,12 +13,35 @@ export type {
 } from './cli/index.ts';
 export { createEnumGuard, createEnumParser, freezeEnumValues } from './enums/index.ts';
 export type { EnumParser } from './enums/index.ts';
-export { ENV_TIER, isEnvTier } from './env/index.ts';
-export type { EnvDescriptor, EnvReader, EnvTier } from './env/index.ts';
+export { DEFAULT_RELEASE_PREFIX, ENV_TIER, isEnvTier, isOverlaySource, OVERLAY_SOURCE } from './env/index.ts';
+export type { EnvDescriptor, EnvReader, EnvTier, OverlaySource } from './env/index.ts';
 export { EVENT_BUS_METHOD, isEventBusMethod } from './events/index.ts';
 export type { EventBus, EventBusMethod, EventHandler, EventUnsubscribe } from './events/index.ts';
-export { INVARIANT_RATCHET_MODE, isInvariantRatchetMode, LINT_MODE } from './governance/index.ts';
-export type { InvariantRatchetMode, LintMode } from './governance/index.ts';
+export {
+  AGENTIC_TASK_CLASS,
+  CANONICAL_TASK_CLASSES,
+  DEFAULT_RETRY_DELAY_MS,
+  DEFAULT_TIMEOUT_SECONDS,
+  ENFORCEMENT_SEVERITY,
+  FALLBACK_SEMVER,
+  FINDING_SEVERITY,
+  INVARIANT_RATCHET_MODE,
+  isAgenticTaskClass,
+  isEnforcementSeverity,
+  isFindingSeverity,
+  isInvariantRatchetMode,
+  isIssueState,
+  ISSUE_STATE,
+  LINT_MODE,
+} from './governance/index.ts';
+export type {
+  AgenticTaskClass,
+  EnforcementSeverity,
+  FindingSeverity,
+  InvariantRatchetMode,
+  IssueState,
+  LintMode,
+} from './governance/index.ts';
 export { isLoadTier, LOAD_TIER } from './loading/index.ts';
 export type { LoadTier } from './loading/index.ts';
 export { isLogLevel, LOG_LEVEL } from './logging/index.ts';

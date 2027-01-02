@@ -1,5 +1,7 @@
+import type { EnforcementSeverity } from '@build-once-spa/contracts/governance';
+
 /** Rollout mode for `RFC-001-NO-TEST-OR-MOCK-IN-PROD-BUNDLE` (`warn` default, `enforce` / `off`). */
-type ProdBundlePurityMode = 'off' | 'warn' | 'enforce';
+type ProdBundlePurityMode = EnforcementSeverity;
 
 /** Configurable policy for static AST + `tsconfig` production bundle purity checks. */
 export interface LintProdBundlePurityConfig {

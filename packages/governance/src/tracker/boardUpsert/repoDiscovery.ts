@@ -1,3 +1,4 @@
+import { DEFAULT_RETRY_DELAY_MS } from '@build-once-spa/contracts/governance';
 import { resolveDirectGraphqlUrl } from '../board/projectBoardDirectGraphql.ts';
 import { HTTP_DEFAULTS } from '../httpDefaults.ts';
 import type { BoardGraphQlContext, DiscoverRepositoriesOptions, RepoDiscoveryReport } from './types.ts';
@@ -21,7 +22,7 @@ export const createBoardGraphQlContext = (options: DiscoverRepositoriesOptions):
     url: resolveDirectGraphqlUrl(options),
     timeoutMs: options.timeoutMs ?? HTTP_DEFAULTS.timeoutMs,
     maxRetries: options.maxRetries ?? 3,
-    baseDelayMs: options.baseDelayMs ?? 250,
+    baseDelayMs: options.baseDelayMs ?? DEFAULT_RETRY_DELAY_MS,
     sleep: options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
   };
 };

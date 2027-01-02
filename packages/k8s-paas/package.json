@@ -40,6 +40,9 @@
     "build": "tsc",
     "test": "node --conditions=@openclient/source --test 'src/**/__tests__/*.test.ts'"
   },
+  "dependencies": {
+    "@build-once-spa/contracts": "^0.6.0"
+  },
   "peerDependencies": {
     "typescript": ">=5.0.0"
   },

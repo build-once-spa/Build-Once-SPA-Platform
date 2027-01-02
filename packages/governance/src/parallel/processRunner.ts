@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process';
+import { DEFAULT_RETRY_DELAY_MS } from '@build-once-spa/contracts/governance';
 import { PARALLEL_TASK_STATUS } from './parallelStatusEnums.ts';
 import type { ParallelRunnerOptions, ParallelTaskResult, ResolvedParallelTask } from './types.ts';
 
@@ -36,7 +37,7 @@ export const terminateChild = (child: ChildProcess): void => {
     } catch (err) {
       void err;
     }
-  }, 250);
+  }, DEFAULT_RETRY_DELAY_MS);
 
   timer.unref();
 };

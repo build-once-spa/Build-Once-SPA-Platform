@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
 import { isBenchmarkSuiteId } from '#agentic/benchmark/constants';
 import { runParityBenchmark } from '#agentic/benchmark/parityRunner';
 import { formatParityScorecardMarkdown } from '#agentic/benchmark/scorecardFormatter';
@@ -103,7 +104,7 @@ export const handleAgenticBenchmark = async (event: AgenticCliEvent): Promise<Ag
       ...(toolCallSamples !== undefined ? { toolCallSamples } : {}),
     });
 
-    const format = event.flags['json'] ? 'json' : (strFlag(event.flags, 'format') ?? 'markdown');
+    const format = event.flags['json'] ? 'json' : (strFlag(event.flags, 'format') ?? CLI_OUTPUT_FORMAT.MARKDOWN);
     const markdown = formatParityScorecardMarkdown(scorecard);
     const outPath = strFlag(event.flags, 'out');
     if (outPath) {

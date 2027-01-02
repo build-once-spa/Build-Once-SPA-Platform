@@ -94,6 +94,8 @@ export interface LintFunctionsConfig {
   readonly allowedFiles?: readonly string[];
 }
 
+import type { EnforcementSeverity } from '@build-once-spa/contracts/governance';
+
 /** Resolved continuous-strictness arrow-first function lint configuration. */
 export interface ResolvedLintFunctionsConfig {
   readonly mode: StrictHygieneMode;
@@ -106,7 +108,7 @@ export interface ResolvedLintFunctionsConfig {
 }
 
 /** Enforcement mode, lifecycle tier, and runtime environment for module placement checks. */
-export type LintPlacementMode = 'off' | 'warn' | 'enforce';
+export type LintPlacementMode = EnforcementSeverity;
 export type PackageLifecycleKind = 'prod-runtime' | 'build-time' | 'dev-test-ci';
 export type PackageEnvironmentKind = 'isomorphic-pure' | 'browser-dom' | 'node-cli' | 'cloud-iac';
 

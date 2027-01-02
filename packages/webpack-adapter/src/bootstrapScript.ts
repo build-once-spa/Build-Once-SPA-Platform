@@ -1,4 +1,5 @@
 import {
+  DEFAULT_META_TAG_NAME,
   DEFAULT_MOUNT_PATTERNS,
   PACKAGED_APP_PROTOCOLS,
   normalizeBasePath,
@@ -49,7 +50,7 @@ export const createWebpackRuntimeBootstrapScript = (
     options.mountPatterns ?? DEFAULT_MOUNT_PATTERNS,
   );
   const defaultBasePath = normalizeBasePath(options.defaultBasePath ?? '/');
-  const metaTagName = options.metaTagName ?? 'app-base-path';
+  const metaTagName = options.metaTagName ?? DEFAULT_META_TAG_NAME;
   const injectBaseTag = options.injectBaseTag !== false;
   const packagedProtocols = options.packagedProtocols ?? PACKAGED_APP_PROTOCOLS;
 

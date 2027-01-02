@@ -30,6 +30,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build create-app package
-        run: npm run build --workspace=@build-once-spa/create-app
+        run: npm run build --workspace=@build-once-spa/contracts && npm run build --workspace=@build-once-spa/create-app
       - name: Verify living templates match @build-once-spa/create-app output (--check-sync)
         run: node packages/create-app/bin/cli.mjs --sync-templates --check-sync templates

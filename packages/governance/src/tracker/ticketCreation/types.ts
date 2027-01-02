@@ -1,8 +1,10 @@
+import type { EnforcementSeverity } from '@build-once-spa/contracts/governance';
+
 /** Enforcement floor for ticket-creation field and project-membership validation. */
 export type TicketCreationFloor = 'all' | 'standard' | 'minimal' | 'off';
 
 /** Enforcement mode for configurable task-size soft-cap checks (`#435`). */
-export type TaskSoftCapMode = 'off' | 'warn' | 'enforce';
+export type TaskSoftCapMode = EnforcementSeverity;
 
 /** Configurable thresholds and mode for task-size soft-cap and calibration checks (`#435`). */
 export interface TaskSoftCapPolicy {

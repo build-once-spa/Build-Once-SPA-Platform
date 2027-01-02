@@ -1,11 +1,7 @@
+import type { AgenticTaskClass } from '@build-once-spa/contracts/governance';
+
 /** Canonical task class union aligned with RFC-007 §2 and §3. */
-export type AgenticTaskClass =
-  | 'read-only-audit'
-  | 'docs-only'
-  | 'code-and-unit-test'
-  | 'ui-surface'
-  | 'cloud-iam-or-ci'
-  | 'release-or-incident';
+export type { AgenticTaskClass };
 
 /** Declarative focused-context profile binding a task class to its minimal L2 modules and budget. */
 export interface ContextProfileSpec {

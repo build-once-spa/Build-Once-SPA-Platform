@@ -1,3 +1,4 @@
+export { DEFAULT_CLI_ERROR_MESSAGE } from '@build-once-spa/contracts/cli';
 export { dispatchCliCommand } from '#create-app/cli';
 export { checkScaffoldSync, writeScaffold } from '#create-app/fsOperations';
 export { planScaffold } from '#create-app/planner';

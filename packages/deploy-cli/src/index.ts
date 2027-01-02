@@ -1,3 +1,4 @@
+export { DEFAULT_CLI_ERROR_MESSAGE } from '@build-once-spa/contracts/cli';
 export { createVersionManifest, stampVersionManifest, validateVersionManifest } from './manifest.ts';
 export type { CreateManifestInput, VersionManifest } from './manifest.ts';
 

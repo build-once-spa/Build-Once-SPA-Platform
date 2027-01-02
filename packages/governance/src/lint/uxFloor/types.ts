@@ -1,5 +1,7 @@
+import type { EnforcementSeverity } from '@build-once-spa/contracts/governance';
+
 /** Rollout mode for `RFC-005-PROD-LAUNCH-UX-FLOOR` static CSS/template checks (`warn` default, `enforce` / `off`). */
-type UxFloorMode = 'off' | 'warn' | 'enforce';
+type UxFloorMode = EnforcementSeverity;
 
 /** Configurable policy for static CSS/template UX Floor checks. */
 export interface LintUxFloorConfig {

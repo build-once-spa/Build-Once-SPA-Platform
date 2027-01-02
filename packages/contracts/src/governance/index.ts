@@ -1,2 +1,25 @@
-export { INVARIANT_RATCHET_MODE, isInvariantRatchetMode, LINT_MODE } from './enums.ts';
-export type { InvariantRatchetMode, LintMode } from './types.ts';
+export {
+  AGENTIC_TASK_CLASS,
+  CANONICAL_TASK_CLASSES,
+  DEFAULT_RETRY_DELAY_MS,
+  DEFAULT_TIMEOUT_SECONDS,
+  ENFORCEMENT_SEVERITY,
+  FALLBACK_SEMVER,
+  FINDING_SEVERITY,
+  INVARIANT_RATCHET_MODE,
+  isAgenticTaskClass,
+  isEnforcementSeverity,
+  isFindingSeverity,
+  isInvariantRatchetMode,
+  isIssueState,
+  ISSUE_STATE,
+  LINT_MODE,
+} from './enums.ts';
+export type {
+  AgenticTaskClass,
+  EnforcementSeverity,
+  FindingSeverity,
+  InvariantRatchetMode,
+  IssueState,
+  LintMode,
+} from './types.ts';

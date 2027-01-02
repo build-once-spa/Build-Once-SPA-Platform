@@ -1,3 +1,4 @@
+export { DEFAULT_META_TAG_NAME } from './constants/basePathConstants.ts';
 export {
   DEFAULT_MOUNT_PATTERNS,
   PACKAGED_APP_PROTOCOLS,
