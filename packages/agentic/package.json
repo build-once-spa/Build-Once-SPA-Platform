@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/agentic",
-  "version": "0.31.2",
+  "version": "0.32.0",
   "description": "Model-agnostic agentic engineering CLI and programmatic API for portable AI context packs, cross-model session handoffs, and cost/freedom-aware routing.",
   "type": "module",
   "sideEffects": false,
@@ -113,7 +113,7 @@
     "test": "node --conditions=@openclient/source --test src/__tests__/*.test.ts src/*/__tests__/*.test.ts src/*/*/__tests__/*.test.ts"
   },
   "dependencies": {
-    "@build-once-spa/governance": "^0.54.1"
+    "@build-once-spa/governance": "^0.55.0"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"

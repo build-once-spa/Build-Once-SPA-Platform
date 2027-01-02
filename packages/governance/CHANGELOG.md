@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.55.0
+
+### Minor Changes
+
+- dfa188e: Add cross-package closed-world enum seam duplicate guard (`checkCrossPackageSeamDuplicates`) wired into `closedWorldEnums` / `runRfcLint` and workspace uniform governance/RFC cohort parity guard (`checkUniformLensParity`) exported via `@build-once-spa/governance/workspace`.
+
 ## 0.54.1
 
 ### Patch Changes
