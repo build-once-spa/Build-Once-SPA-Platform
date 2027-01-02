@@ -1,5 +1,13 @@
 # @build-once-spa/agentic
 
+## 0.31.2
+
+### Patch Changes
+
+- 0545a6d: Lift closed-world `type:*` labels, backlog audit unions, and repeated defaults into frozen enum-objects, `is*` type guards, and centralized `*_DEFAULTS` (`#790`).
+- Updated dependencies [0545a6d]
+  - @build-once-spa/governance@0.54.1
+
 ## 0.31.1
 
 ### Patch Changes
