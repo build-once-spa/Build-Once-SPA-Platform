@@ -1,5 +1,5 @@
 /** Canonical browser history routing modes supported by `@build-once-spa/client-router`. */
-export const HISTORY_MODE = Object.freeze({
+export const HISTORY_MODE = /*#__PURE__*/ Object.freeze({
   HISTORY: 'history',
   HASH: 'hash',
 } as const);

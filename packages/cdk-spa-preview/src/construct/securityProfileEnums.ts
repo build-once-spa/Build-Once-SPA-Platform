@@ -1,12 +1,12 @@
-import type { SecurityDefaultsErrorCode, SecurityProfile } from './types.ts';
-
 /** Supported baseline security profiles for `BuildOnceSpaConstruct`. */
-export const SECURITY_PROFILE: Readonly<Record<'STRICT' | 'BALANCED' | 'RELAXED', SecurityProfile>> =
-  Object.freeze({
-    STRICT: 'strict',
-    BALANCED: 'balanced',
-    RELAXED: 'relaxed',
-  });
+export const SECURITY_PROFILE = /*#__PURE__*/ Object.freeze({
+  STRICT: 'strict',
+  BALANCED: 'balanced',
+  RELAXED: 'relaxed',
+} as const);
+
+/** Baseline security profile identifier. */
+export type SecurityProfile = (typeof SECURITY_PROFILE)[keyof typeof SECURITY_PROFILE];
 
 const SECURITY_PROFILE_SET = new Set<string>(Object.values(SECURITY_PROFILE));
 
@@ -15,17 +15,16 @@ export const isSecurityProfile = (value: unknown): value is SecurityProfile =>
   typeof value === 'string' && SECURITY_PROFILE_SET.has(value);
 
 /** Stable typed error codes for `cdk-security-defaults` validation failures. */
-export const SECURITY_DEFAULTS_ERROR_CODE: Readonly<
-  Record<
-    'INVALID_POLICY_INPUT' | 'UNSAFE_HEADER_VALUE' | 'INVALID_CSP_DIRECTIVE' | 'INVALID_HSTS_MAX_AGE',
-    SecurityDefaultsErrorCode
-  >
-> = Object.freeze({
+export const SECURITY_DEFAULTS_ERROR_CODE = /*#__PURE__*/ Object.freeze({
   INVALID_POLICY_INPUT: 'INVALID_POLICY_INPUT',
   UNSAFE_HEADER_VALUE: 'UNSAFE_HEADER_VALUE',
   INVALID_CSP_DIRECTIVE: 'INVALID_CSP_DIRECTIVE',
   INVALID_HSTS_MAX_AGE: 'INVALID_HSTS_MAX_AGE',
-});
+} as const);
+
+/** Error code union for `CdkSecurityDefaultsError`. */
+export type SecurityDefaultsErrorCode =
+  (typeof SECURITY_DEFAULTS_ERROR_CODE)[keyof typeof SECURITY_DEFAULTS_ERROR_CODE];
 
 const ERROR_CODE_SET = new Set<string>(Object.values(SECURITY_DEFAULTS_ERROR_CODE));
 

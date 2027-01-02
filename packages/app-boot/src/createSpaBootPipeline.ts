@@ -1,3 +1,4 @@
+import { BOOT_PHASE } from './bootPhaseDomains.ts';
 import { createDisposalStack, resolvePageHideTarget } from './disposalStack.ts';
 import { runBootPhase } from './phaseRunner.ts';
 import type {
@@ -89,7 +90,7 @@ export function createSpaBootPipeline(
       }
       : undefined;
 
-    disposePromise = runBootPhase('dispose', disposeFn, undefined, phaseOpts);
+    disposePromise = runBootPhase(BOOT_PHASE.DISPOSE, disposeFn, undefined, phaseOpts);
     return disposePromise;
   };
 
@@ -110,14 +111,14 @@ export function createSpaBootPipeline(
       const { env: envStep, prepare: prepStep, services: svcStep, mount: mountStep } = options;
       const { preloadRoute: preloadStep, start: startStep } = options;
 
-      envVal = await runBootPhase('env', envStep ? () => envStep(helpers) : undefined, undefined, phaseOpts);
+      envVal = await runBootPhase(BOOT_PHASE.ENV, envStep ? () => envStep(helpers) : undefined, undefined, phaseOpts);
       const envCtx = { ...helpers, env: envVal };
-      preparedVal = await runBootPhase('prepare', prepStep ? () => prepStep(envCtx) : undefined, undefined, phaseOpts);
+      preparedVal = await runBootPhase(BOOT_PHASE.PREPARE, prepStep ? () => prepStep(envCtx) : undefined, undefined, phaseOpts);
 
       const prepCtx = { ...envCtx, prepared: preparedVal };
-      servicesVal = await runBootPhase('services', svcStep ? () => svcStep(prepCtx) : undefined, undefined, phaseOpts);
+      servicesVal = await runBootPhase(BOOT_PHASE.SERVICES, svcStep ? () => svcStep(prepCtx) : undefined, undefined, phaseOpts);
       const svcCtx = { ...prepCtx, services: servicesVal };
-      mountedVal = await runBootPhase('mount', mountStep ? () => mountStep(svcCtx) : undefined, undefined, phaseOpts);
+      mountedVal = await runBootPhase(BOOT_PHASE.MOUNT, mountStep ? () => mountStep(svcCtx) : undefined, undefined, phaseOpts);
 
       const fullCtx = {
         ...helpers,
@@ -126,8 +127,8 @@ export function createSpaBootPipeline(
         services: servicesVal,
         mounted: mountedVal,
       };
-      await runBootPhase('preloadRoute', preloadStep ? () => preloadStep(fullCtx) : undefined, undefined, phaseOpts);
-      await runBootPhase('start', startStep ? () => startStep(fullCtx) : undefined, undefined, phaseOpts);
+      await runBootPhase(BOOT_PHASE.PRELOAD_ROUTE, preloadStep ? () => preloadStep(fullCtx) : undefined, undefined, phaseOpts);
+      await runBootPhase(BOOT_PHASE.START, startStep ? () => startStep(fullCtx) : undefined, undefined, phaseOpts);
 
       return {
         env: envVal,

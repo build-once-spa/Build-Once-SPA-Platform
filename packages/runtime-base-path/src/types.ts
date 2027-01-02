@@ -83,8 +83,9 @@ export interface ZeroFlashBootShellOptions {
   accentColor?: string;
 }
 
-/** Supported build-time HTML app-shell injection strategies. */
-export type AppShellMode = 'prerender' | 'delayed' | 'canvas-only';
+import type { AppShellMode } from './constants/appShellConstants.ts';
+
+export type { AppShellMode };
 
 /** Configuration for bundler-agnostic build-time app-shell and pre-paint HTML transformation. */
 export interface AppShellTransformOptions {

@@ -1,7 +1,15 @@
 import { clampBootDelayMs } from './bootShell.ts';
 
 /** Lifecycle phases for `createBootShellTimerController`. */
-export type BootShellPhase = 'idle' | 'pending' | 'visible' | 'dismissed';
+export const BOOT_SHELL_PHASE = /*#__PURE__*/ Object.freeze({
+  IDLE: 'idle',
+  PENDING: 'pending',
+  VISIBLE: 'visible',
+  DISMISSED: 'dismissed',
+} as const);
+
+/** Lifecycle phases for `createBootShellTimerController`. */
+export type BootShellPhase = (typeof BOOT_SHELL_PHASE)[keyof typeof BOOT_SHELL_PHASE];
 
 /** Injectable timer functions compatible with native `setTimeout`/`clearTimeout` and `node:test` mock timers. */
 export interface BootShellTimerAdapter {
@@ -69,7 +77,7 @@ export const createBootShellTimerController = (
   const safeDelayMs = clampBootDelayMs(options?.delayMs);
   const adapter = options?.timers ?? createDefaultTimerAdapter();
 
-  let phase: BootShellPhase = 'idle';
+  let phase: BootShellPhase = BOOT_SHELL_PHASE.IDLE;
   let revealed = false;
   let dismissed = false;
   let hasTimer = false;
@@ -85,31 +93,31 @@ export const createBootShellTimerController = (
   };
 
   const handleReveal = (): void => {
-    if (phase !== 'pending') return;
+    if (phase !== BOOT_SHELL_PHASE.PENDING) return;
     hasTimer = false;
     timerHandle = null;
-    phase = 'visible';
+    phase = BOOT_SHELL_PHASE.VISIBLE;
     revealed = true;
     options?.onReveal?.();
   };
 
   const start = (): BootShellTimerSnapshot => {
-    if (phase !== 'idle') return getSnapshot();
-    phase = 'pending';
+    if (phase !== BOOT_SHELL_PHASE.IDLE) return getSnapshot();
+    phase = BOOT_SHELL_PHASE.PENDING;
     hasTimer = true;
     timerHandle = adapter.setTimeout(handleReveal, safeDelayMs);
     return getSnapshot();
   };
 
   const dismiss = (): BootShellTimerSnapshot => {
-    if (phase === 'dismissed') return getSnapshot();
+    if (phase === BOOT_SHELL_PHASE.DISMISSED) return getSnapshot();
     if (hasTimer) {
       const handle = timerHandle;
       hasTimer = false;
       timerHandle = null;
       adapter.clearTimeout(handle);
     }
-    phase = 'dismissed';
+    phase = BOOT_SHELL_PHASE.DISMISSED;
     dismissed = true;
     options?.onDismiss?.({ wasRevealed: revealed });
     return getSnapshot();

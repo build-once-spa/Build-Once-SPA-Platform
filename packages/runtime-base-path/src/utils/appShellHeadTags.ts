@@ -1,4 +1,5 @@
 import { buildBootShellStyleCss } from '../bootShell.ts';
+import { APP_SHELL_MODE } from '../constants/appShellConstants.ts';
 import type { AppShellTransformOptions } from '../types.ts';
 
 const SAFE_ID_RE = /^[A-Za-z][A-Za-z0-9:._-]*$/;
@@ -47,11 +48,11 @@ const buildStyleBlock = (
 ): string => {
   const chunks: string[] = [];
 
-  if (options.mode === 'delayed' || options.mode === 'canvas-only') {
+  if (options.mode === APP_SHELL_MODE.DELAYED || options.mode === APP_SHELL_MODE.CANVAS_ONLY) {
     chunks.push(THEME_PREPAINT_CSS);
   }
 
-  if (options.mode === 'delayed') {
+  if (options.mode === APP_SHELL_MODE.DELAYED) {
     chunks.push(
       `#${rootId}:not([data-layout-mode]) { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; text-align: center; font-weight: 500; }`,
       buildBootShellStyleCss(options.delayMs),

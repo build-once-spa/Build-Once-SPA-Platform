@@ -1,7 +1,8 @@
 import type { DocumentLike, ResolveBasePathOptions } from '@build-once-spa/runtime-base-path';
+import type { HISTORY_MODE } from './constants.ts';
 
 /** Effective navigation strategy used to read and write browser routes. */
-export type HistoryMode = 'history' | 'hash';
+export type HistoryMode = (typeof HISTORY_MODE)[keyof typeof HISTORY_MODE];
 /** Configured history strategy; `'auto'` selects hash mode on packaged runtimes. */
 export type HistoryModeOption = 'auto' | HistoryMode;
 /** Idempotent cleanup callback returned by subscriptions and router start. */

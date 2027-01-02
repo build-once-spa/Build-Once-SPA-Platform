@@ -1,13 +1,20 @@
+/** Canonical column alignment options for generated GitHub-Flavored Markdown tables. */
+export const TABLE_ALIGNMENT = /*#__PURE__*/ Object.freeze({
+  LEFT: 'left',
+  CENTER: 'center',
+  RIGHT: 'right',
+} as const);
+
 /** Column alignment options for generated GitHub-Flavored Markdown tables. */
-export type TableAlignment = 'left' | 'center' | 'right';
+export type TableAlignment = (typeof TABLE_ALIGNMENT)[keyof typeof TABLE_ALIGNMENT];
 
 /** Formatting options for Markdown table rendering. */
 export interface MarkdownTableOptions { readonly alignments?: readonly TableAlignment[]; readonly emptyCell?: string; }
 
 const ALIGN_TOKEN: Readonly<Record<TableAlignment, string>> = {
-  left: ':---',
-  center: ':---:',
-  right: '---:',
+  [TABLE_ALIGNMENT.LEFT]: ':---',
+  [TABLE_ALIGNMENT.CENTER]: ':---:',
+  [TABLE_ALIGNMENT.RIGHT]: '---:',
 };
 
 const formatCell = (value: unknown, emptyCell: string): string => {
@@ -64,7 +71,7 @@ export const renderMarkdownTable = (headers: readonly string[], rows: readonly (
   if (headers.length === 0) return '';
   const emptyCell = options.emptyCell ?? '';
   const headerLine = `| ${headers.map((h) => formatCell(h, emptyCell)).join(' | ')} |`;
-  const sepLine = `| ${headers.map((_, idx) => ALIGN_TOKEN[options.alignments?.[idx] ?? 'left']).join(' | ')} |`;
+  const sepLine = `| ${headers.map((_, idx) => ALIGN_TOKEN[options.alignments?.[idx] ?? TABLE_ALIGNMENT.LEFT]).join(' | ')} |`;
   const bodyLines = rows.map((cells) => `| ${headers.map((_, idx) => formatCell(cells[idx], emptyCell)).join(' | ')} |`);
   return [headerLine, sepLine, ...bodyLines].join('\n');
 };
