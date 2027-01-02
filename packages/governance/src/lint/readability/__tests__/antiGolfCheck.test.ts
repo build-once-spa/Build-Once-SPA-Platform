@@ -58,4 +58,18 @@ describe('antiGolfCheck', () => {
     const offHits = checkAntiGolf(ts, sf, text, 'src/long.ts', { mode: 'off', maxLineLength: 140 });
     assert.deepEqual(offHits, []);
   });
+
+  it('does not misclassify `/**` inside template or regex literals as inline JSDoc comments', () => {
+    const text = [
+      'export const buildGlob = (sub: string) => ({',
+      '  destination: `/${sub}/**`,',
+      "  ignore: ['firebase.json', '**/.*', '**/node_modules/**'],",
+      '  re: /\\/\\*\\*not-jsdoc\\*\\//,',
+      '});',
+    ].join('\n');
+
+    const sf = ts.createSourceFile('glob.ts', text, ts.ScriptTarget.Latest, true);
+    const hits = checkAntiGolf(ts, sf, text, 'src/glob.ts', { mode: 'error', maxLineLength: 140 });
+    assert.deepEqual(hits, []);
+  });
 });

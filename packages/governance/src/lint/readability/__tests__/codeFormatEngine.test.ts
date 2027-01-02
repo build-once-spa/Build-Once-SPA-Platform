@@ -44,4 +44,43 @@ describe('codeFormatEngine', () => {
     assert.ok(firstPass.includes('alpha: 1,\n'));
     assert.ok(firstPass.includes('1,\n'));
   });
+
+  it('keeps template literals with `/**` and regex literals intact without corrupting strings', () => {
+    const input = [
+      'export const buildConfig = (sub: string) => ({',
+      '  destination: `/${sub}/**`,',
+      "  ignore: ['firebase.json', '**/.*', '**/node_modules/**'],",
+      '  pattern: /\\/\\*\\*inline\\*\\//,',
+      '});',
+    ].join('\n');
+
+    const formatted = formatTypeScriptSource(ts, 'firebaseJsonBuilder.ts', input);
+    assert.equal(formatTypeScriptSource(ts, 'firebaseJsonBuilder.ts', formatted), formatted);
+    assert.ok(formatted.includes('destination: `/${sub}/**`,'));
+    assert.ok(formatted.includes("ignore: ['firebase.json', '**/.*', '**/node_modules/**'],"));
+    assert.ok(formatted.includes('pattern: /\\/\\*\\*inline\\*\\//,'));
+  });
+
+  it('preserves plain tuple type annotations on throwaway splits and skips non-plain tuple types', () => {
+    const input = [
+      'const [out, lines]: [Record<string, unknown>, string[]] = [{}, []];',
+      'const [namedA, namedB]: [first: number, second: number] = [1, 2];',
+    ].join('\n');
+
+    const formatted = formatTypeScriptSource(ts, 'frontmatter.ts', input);
+    assert.ok(formatted.includes('const out: Record<string, unknown> = {};'));
+    assert.ok(formatted.includes('const lines: string[] = [];'));
+    assert.ok(formatted.includes('const [namedA, namedB]: [first: number, second: number] = [1, 2];'));
+  });
+
+  it('splits large throwaway tuples (>= 6 elements) and reaches a fixed point', () => {
+    const input = 'const [a, b, c, d, e, f] = [1, 2, 3, 4, 5, 6];\n';
+    const first = formatTypeScriptSource(ts, 'largeTuple.ts', input);
+    const second = formatTypeScriptSource(ts, 'largeTuple.ts', first);
+    assert.equal(second, first);
+    assert.ok(first.includes('const a = 1;'));
+    assert.ok(first.includes('const f = 6;'));
+    const sf = ts.createSourceFile('largeTuple.ts', first, ts.ScriptTarget.Latest, true);
+    assert.deepEqual(checkAntiGolf(ts, sf, first, 'largeTuple.ts', { mode: 'error', maxLineLength: 140 }), []);
+  });
 });

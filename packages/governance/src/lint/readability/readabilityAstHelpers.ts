@@ -75,3 +75,32 @@ export const isObjectContractStatement = (
 
   return null;
 };
+
+/** Collects deduplicated parser-verified leading and trailing comment ranges from a SourceFile AST. */
+export const collectCommentRanges = (
+  ts: typeof TsModule,
+  sf: TsModule.SourceFile,
+  text: string,
+): TsModule.CommentRange[] => {
+  const seen = new Set<string>();
+  const comments: TsModule.CommentRange[] = [];
+
+  const record = (ranges: readonly TsModule.CommentRange[] | undefined): void => {
+    if (!ranges) return;
+    for (const range of ranges) {
+      const key = `${range.pos}:${range.end}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      comments.push(range);
+    }
+  };
+
+  const visit = (node: TsModule.Node): void => {
+    record(ts.getLeadingCommentRanges(text, node.getFullStart()));
+    record(ts.getTrailingCommentRanges(text, node.getEnd()));
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
+  return comments;
+};
