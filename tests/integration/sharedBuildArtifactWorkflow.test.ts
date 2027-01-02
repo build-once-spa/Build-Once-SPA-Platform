@@ -24,7 +24,7 @@ describe('shared build job artifacts contract & pilot workflow (#219)', () => {
     const deliveryPath = path.join(ROOT_DIR, '.github/workflows/build-once-delivery.yml');
     const yaml = fs.readFileSync(deliveryPath, 'utf8');
 
-    assert.match(yaml, /^name:\s*CI$/m);
+    assert.match(yaml, /^name:\s*CI & Deploy$/m);
     assert.match(yaml, /uses:\s*\.\/\.github\/workflows\/reusable-shared-build\.yml/);
     assert.match(yaml, /artifact-name:\s*platform-demos-dist-\$\{\{\s*github\.sha\s*\}\}/);
     for (const requiredJob of [
