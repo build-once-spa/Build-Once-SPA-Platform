@@ -1,5 +1,24 @@
 # @build-once-spa/deploy-cli
 
+## 0.7.24
+
+### Patch Changes
+
+- 26e14e3: Rewire bypassed SSOT constants and hoist package-local atomic constants across leaf packages (`deploy-cli`, `k8s-paas`, `npm-publisher`, `create-app`, and `client-router`).
+- 5b7596e: Wire `@build-once-spa/contracts` L0 primitives (`HTTP_METHOD`, `CONTENT_TYPE`, `CHECK_STATUS`, `STDIO_MODE`, `PACKAGE_MANIFEST_FILENAME`, `DTS_EXTENSION`) via narrow subpath imports across `deploy-cli`, `k8s-paas`, `npm-publisher`, and `create-app`.
+- 6204577: Convert unbacked union types and implicit branch ladders in create-app, deploy-cli, and npm-publisher to one-way SSOT frozen domain objects (`RFC-001 §6.7.9`).
+- Updated dependencies [815e31c]
+- Updated dependencies [33691e6]
+- Updated dependencies [0bb886f]
+- Updated dependencies [16fa0c5]
+- Updated dependencies [26e14e3]
+- Updated dependencies [9b6c916]
+- Updated dependencies [5b7596e]
+- Updated dependencies [cd68597]
+  - @build-once-spa/governance@0.59.0
+  - @build-once-spa/contracts@0.10.0
+  - @build-once-spa/k8s-paas@0.3.6
+
 ## 0.7.23
 
 ### Patch Changes

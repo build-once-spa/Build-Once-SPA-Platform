@@ -1,5 +1,11 @@
 # @build-once-spa/math
 
+## 0.2.2
+
+### Patch Changes
+
+- 538dc2e: Convert finite string-literal unions in leaf and runtime packages to frozen One-Way SSOT domain objects (`RFC-001 §6.7.9` Pass 2).
+
 ## 0.2.1
 
 ### Patch Changes

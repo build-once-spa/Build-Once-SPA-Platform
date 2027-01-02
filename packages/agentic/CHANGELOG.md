@@ -1,5 +1,22 @@
 # @build-once-spa/agentic
 
+## 0.32.8
+
+### Patch Changes
+
+- 815e31c: Sync bundled `base-context` pack, offline fallback `rfcRef` defaults, and `build-once-spa.config.ts` to the `90`-rule `v2.92` `engineering-rfcs` manifest (`Closes #856`).
+- 0f39cf2: Rewire bypassed SSOT constants and hoist high-frequency agentic-local atomic constants (`POLICY_VERDICT`, `CONFIG_JSON_ERROR`, `CURRENCY_TOKEN`) across `packages/agentic`.
+- 42c7b17: Wire L0 primitives (`HTTP_METHOD`, `CONTENT_TYPE`, `CHECK_STATUS`, `STDIO_MODE`, and `PACKAGE_MANIFEST_FILENAME`) from `@build-once-spa/contracts/*` across `packages/agentic/src`.
+- 2e8ae3b: Convert finite agentic union domains and implicit parser ladders to frozen SSOT domain objects (`RFC-001 §6.7.9` Pass 2).
+- Updated dependencies [815e31c]
+- Updated dependencies [33691e6]
+- Updated dependencies [0bb886f]
+- Updated dependencies [16fa0c5]
+- Updated dependencies [9b6c916]
+- Updated dependencies [cd68597]
+  - @build-once-spa/governance@0.59.0
+  - @build-once-spa/contracts@0.10.0
+
 ## 0.32.7
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/react",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "React Context, hooks, static asset components, and React Router basename helpers for build-once SPAs.",
   "type": "module",
   "sideEffects": false,
@@ -28,7 +28,7 @@
     "build": "tsc"
   },
   "dependencies": {
-    "@build-once-spa/runtime-base-path": "0.3.1"
+    "@build-once-spa/runtime-base-path": "0.3.2"
   },
   "peerDependencies": {
     "react": ">=18.0.0"

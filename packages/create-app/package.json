@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/create-app",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Zero-side-effect scaffolding CLI and template planner for thin React, Vue, and zero-dependency build-once SPAs with living template artifacts.",
   "type": "module",
   "sideEffects": false,
@@ -40,7 +40,7 @@
     "test": "node --test 'src/**/__tests__/*.test.ts'"
   },
   "dependencies": {
-    "@build-once-spa/contracts": "^0.9.0"
+    "@build-once-spa/contracts": "^0.10.0"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"

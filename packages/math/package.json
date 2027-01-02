@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/math",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": false,
   "description": "Zero-dependency Wave-0 math primitives for scalar, geometry, scroll, stats, and quantization.",
   "type": "module",

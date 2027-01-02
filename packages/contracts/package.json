@@ -1,6 +1,6 @@
 {
   "name": "@build-once-spa/contracts",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Zero-runtime-dependency pure TypeScript structural contracts for environment tiers, logging, event buses, reactive state, plugins, and telemetry.",
   "type": "module",
   "sideEffects": false,
