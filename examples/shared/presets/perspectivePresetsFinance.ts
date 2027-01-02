@@ -1,11 +1,11 @@
 import type { RolePerspectiveTab } from '../layout-dogfood/index.ts';
-import { resolveRolePerspectiveLabel } from './presetsCopy.ts';
+import { ROLE_PERSPECTIVE_LABEL_KEY, resolveRolePerspectiveLabel } from './presetsCopy.ts';
 
 /** Domain-tailored 6-role deep-dive perspectives for the Global Financial PnL & Forecast Time-Series Explorer. */
 export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   {
     id: 'designer',
-    label: resolveRolePerspectiveLabel('designer'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.DESIGNER),
     focusTag: 'Trading Ergonomics · 60fps Clarity',
     headline: 'High-Density Institutional Data Without Visual Clutter or Scroll Jank',
     bullets: [
@@ -22,7 +22,7 @@ export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'staff',
-    label: resolveRolePerspectiveLabel('staff'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.STAFF),
     focusTag: 'Columnar TypedArrays · Real Benchmarks',
     headline: 'kdb+/pandas-Style Columnar TypedArrays + Real Measured Browser Benchmarks',
     bullets: [
@@ -39,7 +39,7 @@ export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'em-pm',
-    label: resolveRolePerspectiveLabel('em-pm'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.EM_PM),
     focusTag: 'Quant-to-UI Velocity · Auditability',
     headline: 'Ship Research-Grade Forecast & PnL Dashboards in Days Without Backend Tax',
     bullets: [
@@ -56,7 +56,7 @@ export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'cto',
-    label: resolveRolePerspectiveLabel('cto'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.CTO),
     focusTag: 'Quant FinOps · Platform Leverage',
     headline: 'Institutional Performance, Zero-Rebuild Compliance & Pennies-Per-Month Hosting',
     bullets: [
@@ -73,7 +73,7 @@ export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'founder-ceo',
-    label: resolveRolePerspectiveLabel('founder-ceo'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.FOUNDER_CEO),
     focusTag: 'Institutional Credibility · Zero Grid Tax',
     headline: 'Deliver Bloomberg-Caliber Speed in the Browser Without $100K+ Commercial Grid Licenses',
     bullets: [
@@ -90,7 +90,7 @@ export const FINANCE_PERSPECTIVES: ReadonlyArray<RolePerspectiveTab> = [
   },
   {
     id: 'academic-researcher',
-    label: resolveRolePerspectiveLabel('academic-researcher'),
+    label: resolveRolePerspectiveLabel(ROLE_PERSPECTIVE_LABEL_KEY.ACADEMIC_RESEARCHER),
     focusTag: 'Cache Locality · Proper Scoring Rules',
     headline: 'Empirical SoA vs. AoS Cache-Locality Benchmarks & Proper Probabilistic Scoring',
     bullets: [

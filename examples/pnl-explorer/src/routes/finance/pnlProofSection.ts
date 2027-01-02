@@ -2,7 +2,7 @@ import { actionStatusView, renderActionStatus, type ActionRunStamp } from '#shar
 import { PNL_ICONS } from '#pnl/components/pnlInteractions';
 import type { PnlNetworkProof } from '#pnl/shared/api/pnlNetworkProof';
 import { escapePnlHtml } from './pnlSections.ts';
-import { resolvePnlExplorerLabel } from './pnlCopy.ts';
+import { PNL_EXPLORER_LABEL_KEY, resolvePnlExplorerLabel } from './pnlCopy.ts';
 import type { BenchmarkComparison } from '#pnl/shared/types';
 
 /** Renders the in-place benchmark comparison cards for naive vs. columnar timings. */
@@ -35,9 +35,9 @@ export const renderBenchmarkAndProofSection = (
   const benchmarkStatus = actionStatusView(benchmarkRunStamp);
 
   return `
-    <section class="panel" id="columnar-benchmark" aria-label="${resolvePnlExplorerLabel('pnl.proofSectionAria')}">
+    <section class="panel" id="columnar-benchmark" aria-label="${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.PROOF_SECTION_ARIA)}">
       <div class="subhead-row">
-        <h2>${resolvePnlExplorerLabel('pnl.proofSectionHeading')}</h2>
+        <h2>${resolvePnlExplorerLabel(PNL_EXPLORER_LABEL_KEY.PROOF_SECTION_HEADING)}</h2>
         <button type="button" class="primary" id="btn-run-benchmark">${PNL_ICONS['zap']}<span data-action-label>${rerun ? 'Re-Run Live 50K Benchmark' : 'Run Live 50K Benchmark'}</span></button>
       </div>
       ${renderActionStatus('pnl-benchmark-status', benchmarkStatus)}
