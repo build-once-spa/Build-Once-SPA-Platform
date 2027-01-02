@@ -1,3 +1,4 @@
+export { BOOT_PHASE, BOOT_TRACE_STATUS } from './bootPhaseDomains.ts';
 export { createSpaBootPipeline } from './createSpaBootPipeline.ts';
 export { resolveTargetDocument } from './domHelpers.ts';
 export { BOOT_PHASES } from './phaseRunner.ts';

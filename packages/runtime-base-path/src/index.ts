@@ -1,3 +1,4 @@
+export { APP_SHELL_MODE } from './constants/appShellConstants.ts';
 export { DEFAULT_META_TAG_NAME } from './constants/basePathConstants.ts';
 export {
   DEFAULT_MOUNT_PATTERNS,
@@ -27,7 +28,7 @@ export {
   renderZeroFlashBootShell,
 } from './bootShell.ts';
 
-export { createBootShellTimerController } from './bootShellController.ts';
+export { BOOT_SHELL_PHASE, createBootShellTimerController } from './bootShellController.ts';
 
 export { APP_SHELL_MODES, transformAppShellHtml } from './appShellTransform.ts';
 

@@ -1,14 +1,15 @@
+import { BOOT_PHASE, BOOT_TRACE_STATUS } from './bootPhaseDomains.ts';
 import type { BootPhase, BootTraceEntry } from './types.ts';
 
 /** Canonical 7-phase deterministic order for `createSpaBootPipeline`. */
 export const BOOT_PHASES = [
-  'env',
-  'prepare',
-  'services',
-  'mount',
-  'preloadRoute',
-  'start',
-  'dispose',
+  BOOT_PHASE.ENV,
+  BOOT_PHASE.PREPARE,
+  BOOT_PHASE.SERVICES,
+  BOOT_PHASE.MOUNT,
+  BOOT_PHASE.PRELOAD_ROUTE,
+  BOOT_PHASE.START,
+  BOOT_PHASE.DISPOSE,
 ] as const satisfies readonly BootPhase[];
 
 /** Formats an unknown thrown value into a concise trace detail string. */
@@ -42,7 +43,7 @@ export const runBootPhase = async <T>(
   options: RunBootPhaseOptions,
 ): Promise<T> => {
   if (!fn) {
-    recordEntry(options, { phase, status: 'skipped', durationMs: 0 });
+    recordEntry(options, { phase, status: BOOT_TRACE_STATUS.SKIPPED, durationMs: 0 });
     return fallback;
   }
 
@@ -50,14 +51,14 @@ export const runBootPhase = async <T>(
   try {
     const result = await fn();
     const durationMs = Math.max(0, options.now() - startedAt);
-    recordEntry(options, { phase, status: 'ok', durationMs });
+    recordEntry(options, { phase, status: BOOT_TRACE_STATUS.OK, durationMs });
     return result;
   } catch (err) {
     const durationMs = Math.max(0, options.now() - startedAt);
     const detail = formatErrorDetail(err);
     recordEntry(options, {
       phase,
-      status: 'error',
+      status: BOOT_TRACE_STATUS.ERROR,
       durationMs,
       detail,
     });

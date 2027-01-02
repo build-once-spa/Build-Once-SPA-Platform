@@ -1,4 +1,5 @@
 import { renderZeroFlashBootShell } from './bootShell.ts';
+import { APP_SHELL_MODE } from './constants/appShellConstants.ts';
 import type { AppShellMode, AppShellTransformOptions } from './types.ts';
 import {
   buildAppShellHeadFragments,
@@ -7,7 +8,7 @@ import {
 } from './utils/appShellHeadTags.ts';
 
 /** Supported `transformAppShellHtml` injection modes. */
-export const APP_SHELL_MODES: readonly AppShellMode[] = ['prerender', 'delayed', 'canvas-only'];
+export const APP_SHELL_MODES: readonly AppShellMode[] = Object.values(APP_SHELL_MODE);
 
 const DEFAULT_STYLE_ID = 'build-once-app-shell-css';
 
@@ -52,13 +53,13 @@ export const transformAppShellHtml = (html: string, options: AppShellTransformOp
   const { headStart, headEnd } = buildAppShellHeadFragments(html, options, rootId, styleId);
   const out = injectIntoHead(html, headStart, headEnd);
 
-  if (options.mode === 'prerender') {
+  if (options.mode === APP_SHELL_MODE.PRERENDER) {
     const prerenderHtml = options.prerenderHtml?.trim();
     if (!prerenderHtml) throw new Error('transformAppShellHtml requires non-empty prerenderHtml in "prerender" mode.');
     return injectIntoRoot(out, rootId, prerenderHtml);
   }
 
-  if (options.mode === 'delayed') {
+  if (options.mode === APP_SHELL_MODE.DELAYED) {
     return injectIntoRoot(out, rootId, renderZeroFlashBootShell({
       label: options.label ?? 'Application',
       ...(options.delayMs !== undefined ? { delayMs: options.delayMs } : {}),

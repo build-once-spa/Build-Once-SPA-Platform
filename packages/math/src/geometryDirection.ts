@@ -1,7 +1,15 @@
 import { rectCenter, type Point2D, type Rect2D } from './geometryRect.ts';
 
+/** Cardinal directional navigation axes. */
+export const DIRECTIONAL_AXIS = /*#__PURE__*/ Object.freeze({
+  UP: 'up',
+  DOWN: 'down',
+  LEFT: 'left',
+  RIGHT: 'right',
+} as const);
+
 /** Cardinal directional navigation axis. */
-export type DirectionalAxis = 'up' | 'down' | 'left' | 'right';
+export type DirectionalAxis = (typeof DIRECTIONAL_AXIS)[keyof typeof DIRECTIONAL_AXIS];
 
 /** Configuration for orthogonal-weighted directional distance scoring. */
 export interface DirectionalDistanceOptions {
@@ -12,10 +20,10 @@ export interface DirectionalDistanceOptions {
 const DEFAULT_ORTHOGONAL_PENALTY = 2.5;
 
 const resolveDeltas = (dx: number, dy: number, dir: DirectionalAxis | string, min: number): [number, number] | null => {
-  if (dir === 'right' && dx > min) return [dx, Math.abs(dy)];
-  if (dir === 'left' && dx < -min) return [-dx, Math.abs(dy)];
-  if (dir === 'down' && dy > min) return [dy, Math.abs(dx)];
-  if (dir === 'up' && dy < -min) return [-dy, Math.abs(dx)];
+  if (dir === DIRECTIONAL_AXIS.RIGHT && dx > min) return [dx, Math.abs(dy)];
+  if (dir === DIRECTIONAL_AXIS.LEFT && dx < -min) return [-dx, Math.abs(dy)];
+  if (dir === DIRECTIONAL_AXIS.DOWN && dy > min) return [dy, Math.abs(dx)];
+  if (dir === DIRECTIONAL_AXIS.UP && dy < -min) return [-dy, Math.abs(dx)];
   return null;
 };
 

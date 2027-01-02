@@ -1,5 +1,8 @@
 import type * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import type { RuntimeConfigSigningAlgorithm } from './runtimeConfigEnums.ts';
+import type { SecurityDefaultsErrorCode, SecurityProfile } from './securityProfileEnums.ts';
+
+export type { SecurityDefaultsErrorCode, SecurityProfile };
 
 /** Inputs for building a signed, schema-versioned runtime-config overlay JSON artifact. */
 export interface CreateRuntimeConfigOverlayOptions {
@@ -30,16 +33,6 @@ export interface EmitRuntimeConfigOverlayResult {
   readonly filePath: string;
   readonly artifact: RuntimeConfigOverlayArtifact;
 }
-
-/** Baseline security profile identifier. */
-export type SecurityProfile = 'strict' | 'balanced' | 'relaxed';
-
-/** Error code union for `CdkSecurityDefaultsError`. */
-export type SecurityDefaultsErrorCode =
-  | 'INVALID_POLICY_INPUT'
-  | 'UNSAFE_HEADER_VALUE'
-  | 'INVALID_CSP_DIRECTIVE'
-  | 'INVALID_HSTS_MAX_AGE';
 
 /** Structured Content-Security-Policy directive overrides for SPA distributions. */
 export interface ContentSecurityPolicyDirectives {

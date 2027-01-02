@@ -1,6 +1,6 @@
 export { clamp, snap, inverseLerp, lerp, remap } from './scalar.ts';
 export {
-  rectCenter, rectIntersectionArea, rectsOverlap, directionalDistance, findNearestRectCandidate,
+  DIRECTIONAL_AXIS, rectCenter, rectIntersectionArea, rectsOverlap, directionalDistance, findNearestRectCandidate,
 } from './geometry.ts';
 export type { Point2D, Rect2D, DirectionalAxis, DirectionalDistanceOptions } from './geometry.ts';
 export {

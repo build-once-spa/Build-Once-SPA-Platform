@@ -1,15 +1,6 @@
-/** Deterministic 7-phase lifecycle order for SPA boot pipelines. */
-export type BootPhase =
-  | 'env'
-  | 'prepare'
-  | 'services'
-  | 'mount'
-  | 'preloadRoute'
-  | 'start'
-  | 'dispose';
+import type { BootPhase, BootTraceStatus } from './bootPhaseDomains.ts';
 
-/** Outcome status recorded for each boot phase in the structured trace. */
-export type BootTraceStatus = 'ok' | 'skipped' | 'error';
+export type { BootPhase, BootTraceStatus };
 
 /** Structured timing and outcome entry for a single boot phase. */
 export interface BootTraceEntry {
