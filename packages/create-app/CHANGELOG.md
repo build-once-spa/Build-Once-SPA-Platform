@@ -1,5 +1,12 @@
 # @build-once-spa/create-app
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [55574ce]
+  - @build-once-spa/contracts@0.8.0
+
 ## 0.2.1
 
 ### Patch Changes

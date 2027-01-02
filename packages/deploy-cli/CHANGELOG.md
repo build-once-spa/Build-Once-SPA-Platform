@@ -1,5 +1,18 @@
 # @build-once-spa/deploy-cli
 
+## 0.7.19
+
+### Patch Changes
+
+- 55574ce: Hoist stateless regex/glob escaping helpers (`escapeRegExp`, `escapeGlobLiteral`, `globToRegExp`) into `@build-once-spa/contracts/regex` and couple all 8 non-governance error-code families into frozen `{ code, message, ... }` descriptor registries.
+- Updated dependencies [55574ce]
+- Updated dependencies [fdc61b4]
+- Updated dependencies [2e75e6c]
+- Updated dependencies [602cc05]
+  - @build-once-spa/contracts@0.8.0
+  - @build-once-spa/k8s-paas@0.3.3
+  - @build-once-spa/governance@0.57.0
+
 ## 0.7.18
 
 ### Patch Changes
