@@ -1,3 +1,4 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import type { EfficiencyCounters } from '#agentic/budget/types';
 import type { AgenticCliFlags } from '#agentic/cli/types';
 import { CURRENCY_TOKEN } from '#agentic/constants/atomicTokens';
@@ -55,7 +56,7 @@ export const parseCountersOverride = (flags: AgenticCliFlags): EfficiencyCounter
 
 /** Formats an `AgenticHookReport` for terminal output. */
 export const formatHookReport = (report: AgenticHookReport, compact: boolean): string => {
-  const header = `HOOKS ${report.kind} ${report.ok ? 'PASS' : 'FAIL'} exit=${report.exitCode} dimensions=${report.dimensions.length} findings=${report.findings.length}`;
+  const header = `HOOKS ${report.kind} ${report.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} exit=${report.exitCode} dimensions=${report.dimensions.length} findings=${report.findings.length}`;
   if (compact || report.findings.length === 0) return header;
 
   const lines = report.findings.map((f) => `- [${f.dimension}] ${f.severity.toUpperCase()} ${f.code}: ${f.message}`);

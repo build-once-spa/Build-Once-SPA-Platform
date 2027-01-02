@@ -1,3 +1,4 @@
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { checkHandoffLedger, DEFAULT_MAX_LAG_MINUTES } from '#agentic/handoff/handoffLedgerCheck';
 import { runHandoffCheckpoint } from '#agentic/handoff/handoffCheckpoint';
@@ -31,7 +32,7 @@ const usageErr = (message: string): AgenticCliResponse => ({
 
 const formatCheckText = (report: HandoffCheckReport, compact: boolean): string => {
   const lagText = report.lagMinutes === null ? 'n/a' : `${report.lagMinutes}m`;
-  const header = `HANDOFF CHECK ${report.ok ? 'PASS' : 'FAIL'} exit=${report.exitCode} lag=${lagText} max=${report.maxLagMinutes}m worktrees=${report.worktrees.length} unrecorded=${report.unrecordedWorktrees.length} findings=${report.findings.length}`;
+  const header = `HANDOFF CHECK ${report.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} exit=${report.exitCode} lag=${lagText} max=${report.maxLagMinutes}m worktrees=${report.worktrees.length} unrecorded=${report.unrecordedWorktrees.length} findings=${report.findings.length}`;
   if (compact || report.findings.length === 0) return header;
 
   const lines = report.findings.map((f) => `- ${f.severity.toUpperCase()} ${f.code}: ${f.message}`);
@@ -124,7 +125,7 @@ export const handleHandoffCheckpointAction = (event: AgenticCliEvent): AgenticCl
     ...(now === undefined ? {} : { now }),
   });
 
-  const compactLine = `HANDOFF CHECKPOINT ${result.ok ? 'OK' : 'FAIL'} updated=${result.updatedAt} worktrees=${result.worktreeCount} prs=${result.prCount} pdf=${result.pdfGenerated ? 'yes' : 'no'}${dryRun ? ' dry-run' : ''}`;
+  const compactLine = `HANDOFF CHECKPOINT ${result.ok ? 'OK' : CHECK_STATUS.FAIL} updated=${result.updatedAt} worktrees=${result.worktreeCount} prs=${result.prCount} pdf=${result.pdfGenerated ? 'yes' : 'no'}${dryRun ? ' dry-run' : ''}`;
   const rawText = json ? undefined : (compact ? compactLine : `${compactLine}\n- Ledger: ${result.handoffPath}\n- PDF: ${result.pdfPath}`);
 
   if (!result.ok) {

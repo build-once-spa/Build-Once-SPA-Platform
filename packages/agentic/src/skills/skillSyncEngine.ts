@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import { DEFAULT_SKILL_PACK } from './defaults.ts';
 import { evaluateSkillCompatibility } from './frontmatter.ts';
 import {
@@ -47,8 +48,8 @@ export const bootstrapSkillStore = (options: SkillBootstrapOptions = {}): SkillB
   }
 
   mkdirSync(storeDir, { recursive: true });
-  if (!existsSync(path.join(storeDir, 'package.json'))) {
-    writeFileSync(path.join(storeDir, 'package.json'), '{"name":"build-once-agentic-skill-store","private":true}\n', 'utf8');
+  if (!existsSync(path.join(storeDir, PACKAGE_MANIFEST_FILENAME))) {
+    writeFileSync(path.join(storeDir, PACKAGE_MANIFEST_FILENAME), '{"name":"build-once-agentic-skill-store","private":true}\n', 'utf8');
   }
 
   const res = (options.runCommand ?? defaultSkillCommandRunner)('npm', args, storeDir);

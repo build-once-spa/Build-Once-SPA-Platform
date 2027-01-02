@@ -1,3 +1,4 @@
+import { HTTP_METHOD } from '@build-once-spa/contracts/http';
 import { buildEndpointUrl, resolveModelForSlot, validateLlmEndpoint } from './endpointValidator.ts';
 import { buildLlmHeaders, buildLlmRequestBody } from './payloadBuilder.ts';
 import { parseLlmResponsePayload } from './responseParser.ts';
@@ -63,7 +64,7 @@ export const createLlmAdapter = (
         if (typeof value === 'string') headers[key] = value;
       }
       const response = await fetchImpl(url, {
-        method: 'POST',
+        method: HTTP_METHOD.POST,
         headers,
         body: JSON.stringify(buildLlmRequestBody(config, model, request)),
         signal: controller.signal,

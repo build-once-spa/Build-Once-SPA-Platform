@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import { AGENTIC_CLI_FLAGS } from '#agentic/cli/constants/cliFlags';
 import type { AgenticCliFlags } from '#agentic/cli/types';
 import type {
@@ -127,7 +128,7 @@ export const formatSemanticReviewText = (
   compact: boolean,
 ): string => {
   if ('auditLog' in payload) {
-    const header = `[${payload.ok ? 'PASS' : 'FAIL'}] rubric=${payload.rubricId}@${payload.rubricVersion} packet=${payload.evidencePacket.packetId} findings=${payload.findings.length}`;
+    const header = `[${payload.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL}] rubric=${payload.rubricId}@${payload.rubricVersion} packet=${payload.evidencePacket.packetId} findings=${payload.findings.length}`;
     if (compact || payload.findings.length === 0) return header;
     const lines = payload.findings.map((f) => `- [${f.severity}] ${f.evidenceId} (${f.criterionId}): ${f.summary}`);
     return [header, ...lines].join('\n');

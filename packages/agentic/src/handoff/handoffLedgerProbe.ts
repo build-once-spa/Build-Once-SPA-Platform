@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { STDIO_MODE } from '@build-once-spa/contracts/cli';
 import type { HandoffLedgerProbe, WorktreeEntry } from './types/ledger.ts';
 
 const runGit = (cwd: string, args: readonly string[]): string | null => {
@@ -8,7 +9,7 @@ const runGit = (cwd: string, args: readonly string[]): string | null => {
     return execFileSync('git', [...args], {
       cwd,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: [STDIO_MODE.IGNORE, STDIO_MODE.PIPE, STDIO_MODE.IGNORE],
     }).trim();
   } catch {
     return null;

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { PACKAGE_MANIFEST_FILENAME } from '@build-once-spa/contracts/projectFiles';
 import type { DelegationPolicyConfig, SubagentConfigEntry } from './types/config.ts';
 
 /** Configuration error thrown when subagents or delegation policy validation fails. */
@@ -77,7 +78,7 @@ export const readRawSubagentsConfig = async (
   let rootObj: unknown;
   if (sourcePath.endsWith('.json')) {
     const parsed: unknown = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
-    rootObj = path.basename(sourcePath) === 'package.json' && isPlainRecord(parsed) ? parsed['buildOnceSpa'] : parsed;
+    rootObj = path.basename(sourcePath) === PACKAGE_MANIFEST_FILENAME && isPlainRecord(parsed) ? parsed['buildOnceSpa'] : parsed;
   } else {
     const mod: unknown = await import(pathToFileURL(sourcePath).href);
     rootObj = isPlainRecord(mod) && 'default' in mod ? mod['default'] : mod;

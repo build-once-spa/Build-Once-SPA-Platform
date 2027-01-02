@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { CHECK_STATUS } from '@build-once-spa/contracts/governance';
 import { AGENTIC_DEFAULTS } from '#agentic/config/defaults';
 import { HANDOFF_TOOL_SPECS } from '#agentic/handoff/toolSpecs';
 import type {
@@ -110,21 +111,21 @@ export const formatEvalText = (
 
   if (loadMatrix) {
     const passed = loadMatrix.results.filter((r) => r.ok).length;
-    const summaryLine = `EVAL load-matrix ${loadMatrix.ok ? 'PASS' : 'FAIL'} harnesses=${passed}/${loadMatrix.results.length}`;
+    const summaryLine = `EVAL load-matrix ${loadMatrix.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} harnesses=${passed}/${loadMatrix.results.length}`;
     if (compact) {
       const failed = loadMatrix.results.filter((r) => !r.ok).map((r) => `${r.harness}:${r.issues.join(';')}`);
       lines.push(failed.length > 0 ? `${summaryLine} | ${failed.join(' ; ')}` : summaryLine);
     } else {
       lines.push(summaryLine);
       for (const r of loadMatrix.results) {
-        lines.push(`- ${r.harness} (${r.disposition}): ${r.ok ? 'PASS' : 'FAIL'} ${r.bytesLoaded}/${r.budgetBytes} B${r.issues.length > 0 ? ` — ${r.issues.join('; ')}` : ''}`);
+        lines.push(`- ${r.harness} (${r.disposition}): ${r.ok ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} ${r.bytesLoaded}/${r.budgetBytes} B${r.issues.length > 0 ? ` — ${r.issues.join('; ')}` : ''}`);
       }
     }
   }
 
   if (compliance) {
     const s = compliance.summary;
-    const summaryLine = `EVAL compliance ${s.meetsThreshold ? 'PASS' : 'FAIL'} harness=${s.harness} passRate=${s.passedPrompts}/${s.totalPrompts} (${(s.passRate * 100).toFixed(1)}%) threshold=${(s.threshold * 100).toFixed(1)}%`;
+    const summaryLine = `EVAL compliance ${s.meetsThreshold ? CHECK_STATUS.PASS : CHECK_STATUS.FAIL} harness=${s.harness} passRate=${s.passedPrompts}/${s.totalPrompts} (${(s.passRate * 100).toFixed(1)}%) threshold=${(s.threshold * 100).toFixed(1)}%`;
     lines.push(summaryLine);
     if (!compact) {
       for (const res of compliance.results) {

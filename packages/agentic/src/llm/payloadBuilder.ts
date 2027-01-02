@@ -1,3 +1,4 @@
+import { CONTENT_TYPE } from '@build-once-spa/contracts/http';
 import type {
   AnthropicMessagesRequestBody,
   LlmApiStyle,
@@ -13,12 +14,12 @@ import type {
 /** Builds HTTP headers for `bearer`, `api-key`, or `none` authentication modes. */
 export const buildLlmHeaders = (config: LlmEndpointConfig): LlmRequestHeaders => {
   const headers: {
-    'content-type': 'application/json';
+    'content-type': typeof CONTENT_TYPE.JSON;
     authorization?: string;
     'x-api-key'?: string;
     'anthropic-version'?: string;
   } = {
-    'content-type': 'application/json',
+    'content-type': CONTENT_TYPE.JSON,
   };
 
   if (config.authMode === 'bearer' && config.apiKey) {
