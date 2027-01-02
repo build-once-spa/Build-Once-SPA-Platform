@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type * as TsModule from 'typescript';
 import { RULE_MODE } from '#config/ruleModeEnums.ts';
+import { checkComputedEnumKeys } from './computedEnumKeysCheck.ts';
 import { checkCrossPackageSeamDuplicates } from './crossPackageSeamCheck.ts';
 import { checkDuplicatedEnumArrays } from './duplicatedEnumArrayCheck.ts';
 import { checkDuplicatedProtocolLiterals } from './duplicatedProtocolLiteralsCheck.ts';
@@ -84,6 +85,7 @@ export const checkClosedWorldEnums = (
   }
 
   hits.push(...checkEnumUsage(ts, parsedFiles, allUnions, allFrozen));
+  hits.push(...checkComputedEnumKeys(ts, parsedFiles, allFrozen));
   hits.push(...checkL0LiteralLifting(ts, parsedFiles, allUnions, allFrozen));
   hits.push(...checkCrossPackageSeamDuplicates(ts, rootDir, parsedFiles, allUnions, allFrozen));
 
