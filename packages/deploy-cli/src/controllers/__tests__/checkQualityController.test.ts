@@ -12,7 +12,12 @@ describe('deploy-cli controllers checkQualityController', () => {
         missingSections: [],
       }),
     });
-    const okRes = await checkQualityController({ command: 'check-quality', flags: {}, cwd: process.cwd(), dependencies: baseDeps });
+    const okRes = await checkQualityController({
+      command: 'check-quality',
+      flags: {},
+      cwd: process.cwd(),
+      dependencies: baseDeps,
+    });
     assert.equal(okRes.statusCode, 200);
 
     const failDeps = await createServices({
@@ -22,7 +27,12 @@ describe('deploy-cli controllers checkQualityController', () => {
         missingSections: ['Verification'],
       }),
     });
-    const failRes = await checkQualityController({ command: 'check-quality', flags: {}, cwd: process.cwd(), dependencies: failDeps });
+    const failRes = await checkQualityController({
+      command: 'check-quality',
+      flags: {},
+      cwd: process.cwd(),
+      dependencies: failDeps,
+    });
     assert.equal(failRes.statusCode, 422);
   });
 });

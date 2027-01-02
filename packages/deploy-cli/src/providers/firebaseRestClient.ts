@@ -49,6 +49,11 @@ export const createFirebaseHostingRestClient = (options: FirebaseRestClientOptio
 
   return {
     ...createPreviewChannelOps(apiJson),
-    ...createFirebaseDeployOps({ apiJson, token, timeoutMs, fetchImpl }),
+    ...createFirebaseDeployOps({
+      apiJson,
+      token,
+      timeoutMs,
+      fetchImpl,
+    }),
   };
 };

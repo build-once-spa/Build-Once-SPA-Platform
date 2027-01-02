@@ -13,14 +13,43 @@ describe('deploy-cli controllers verifyController', () => {
       }),
     });
 
-    assert.equal((await verifyController({ command: 'verify', flags: {}, cwd: process.cwd(), dependencies: deps })).statusCode, 400);
-    assert.equal((await verifyController({ command: 'verify', flags: { url: 'https://x.com', platform: 'bad' }, cwd: process.cwd(), dependencies: deps })).statusCode, 400);
-    assert.equal((await verifyController({ command: 'verify', flags: { url: 'https://x.com', 'retry-attempts': '999' }, cwd: process.cwd(), dependencies: deps })).statusCode, 400);
-    assert.equal((await verifyController({ command: 'verify', flags: { url: 'https://x.com', browser: true, 'browser-engine': 'bad' }, cwd: process.cwd(), dependencies: deps })).statusCode, 400);
+    assert.equal((await verifyController({
+      command: 'verify',
+      flags: {},
+      cwd: process.cwd(),
+      dependencies: deps,
+    })).statusCode, 400);
+    assert.equal((await verifyController({
+      command: 'verify',
+      flags: { url: 'https://x.com', platform: 'bad' },
+      cwd: process.cwd(),
+      dependencies: deps,
+    })).statusCode, 400);
+    assert.equal((await verifyController({
+      command: 'verify',
+      flags: { url: 'https://x.com', 'retry-attempts': '999' },
+      cwd: process.cwd(),
+      dependencies: deps,
+    })).statusCode, 400);
+    assert.equal((await verifyController({
+      command: 'verify',
+      flags: {
+        url: 'https://x.com',
+        browser: true,
+        'browser-engine': 'bad',
+      },
+      cwd: process.cwd(),
+      dependencies: deps,
+    })).statusCode, 400);
 
     const ok = await verifyController({
       command: 'verify',
-      flags: { url: 'https://x.com', platform: 'cloudfront', 'retry-attempts': '2', 'retry-delay-ms': '0' },
+      flags: {
+        url: 'https://x.com',
+        platform: 'cloudfront',
+        'retry-attempts': '2',
+        'retry-delay-ms': '0',
+      },
       cwd: process.cwd(),
       dependencies: deps,
     });

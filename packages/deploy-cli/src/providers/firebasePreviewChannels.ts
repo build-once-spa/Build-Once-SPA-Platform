@@ -128,5 +128,10 @@ export const createPreviewChannelOps = (apiJson: FirebaseApiJson) => {
     await apiJson('DELETE', `/v1beta1/sites/${encodeURIComponent(siteId)}/channels/${encodeURIComponent(channelId)}`);
   };
 
-  return { listPreviewChannels, ensurePreviewChannel, upsertPreviewChannel, deletePreviewChannel };
+  return {
+    listPreviewChannels,
+    ensurePreviewChannel,
+    upsertPreviewChannel,
+    deletePreviewChannel,
+  };
 };

@@ -50,14 +50,14 @@ export const planOrDeployController = async (
     const adapter = resolveHostingProviderAdapter('gcp-firebase-hosting');
     const plan = mode === 'preview'
       ? adapter.planPreview({
-          distDir, projectId, siteId, prNumber: Number(prRaw),
-          ...(siteUrl !== undefined ? { siteUrl } : {}),
-          ...(expires !== undefined ? { expires } : {}),
-        })
+        distDir, projectId, siteId, prNumber: Number(prRaw),
+        ...(siteUrl !== undefined ? { siteUrl } : {}),
+        ...(expires !== undefined ? { expires } : {}),
+      })
       : adapter.planRelease({
-          distDir, projectId, siteId, releaseId: releaseId ?? 'latest',
-          ...(siteUrl !== undefined ? { siteUrl } : {}),
-        });
+        distDir, projectId, siteId, releaseId: releaseId ?? 'latest',
+        ...(siteUrl !== undefined ? { siteUrl } : {}),
+      });
 
     if (event.command === 'plan' || event.flags[DEPLOY_CLI_FLAGS.DRY_RUN]) {
       return createSuccessfulResponse('Deploy plan generated', plan, HTTP_STATUS.OK);

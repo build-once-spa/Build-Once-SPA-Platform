@@ -1,7 +1,12 @@
 import { OVERLAY_LAYER_SOURCE } from './overlayEnums.ts';
 import { RELEASE_CHANNEL_ERROR_CODE } from './releaseChannelEnums.ts';
 import { ReleaseChannelConfigError } from './releaseChannelSchema.ts';
-import type { OverlayLayerSource, OverlayRecord, OverlayValue, ReadonlyOverlaySourceMap } from './types.ts';
+import type {
+  OverlayLayerSource,
+  OverlayRecord,
+  OverlayValue,
+  ReadonlyOverlaySourceMap,
+} from './types.ts';
 
 interface ReadonlyPlainObject { readonly [key: string]: unknown; }
 interface MutablePlainObject { [key: string]: unknown; }

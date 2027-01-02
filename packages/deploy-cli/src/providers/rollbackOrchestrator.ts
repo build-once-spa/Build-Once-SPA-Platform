@@ -78,7 +78,11 @@ export const resolveLastLiveVerifiedSha = async (options: ResolveLastVerifiedOpt
 /** Opens an unmerged conflict-free revert PR using the failed commit's parent tree; fail-safe on HTTP 401/403. */
 export const openAutoRevertPullRequest = async (options: OpenAutoRevertPrOptions): Promise<AutoRevertPrResult> => {
   if (isAgenticKillSwitchActive(options.env)) {
-    return { ok: false, haltedByKillSwitch: true, reason: 'AGENTIC_KILL_SWITCH is active; auto-revert PR halted.' };
+    return {
+      ok: false,
+      haltedByKillSwitch: true,
+      reason: 'AGENTIC_KILL_SWITCH is active; auto-revert PR halted.',
+    };
   }
 
   const apiBase = (options.apiBaseUrl ?? DEFAULT_GITHUB_API_BASE_URL).replace(/\/+$/, '');
@@ -119,9 +123,9 @@ export const openAutoRevertPullRequest = async (options: OpenAutoRevertPrOptions
 
   const prRes = await ghRequest(
     fetchImpl, `${apiBase}/repos/${options.repo}/pulls`, 'POST', token, {
-      title: `revert: rollback ${shortSha} after verification failure`, head: branchName, base: baseBranch,
-      body: buildRevertPrBody(options.failedSha, options.reason ?? 'Post-deploy live verification failed', options.issues ?? []),
-    },
+    title: `revert: rollback ${shortSha} after verification failure`, head: branchName, base: baseBranch,
+    body: buildRevertPrBody(options.failedSha, options.reason ?? 'Post-deploy live verification failed', options.issues ?? []),
+  },
   );
   if (!prRes.ok) return failOrPermission(prRes.status, 'open revert PR');
 

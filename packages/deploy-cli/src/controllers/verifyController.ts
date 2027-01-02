@@ -99,11 +99,11 @@ export const verifyController = async (
   const expectText = getOptionalFlag(event.flags, 'expect-text');
   const browserSmoke = event.flags['browser']
     ? {
-        engine: browserEngine ?? 'auto',
-        ...(expectSelector !== undefined ? { expectSelector } : {}),
-        ...(expectText !== undefined ? { expectText } : {}),
-        ...(ignoreUrlPatterns && ignoreUrlPatterns.length > 0 ? { ignoreUrlPatterns } : {}),
-      }
+      engine: browserEngine ?? 'auto',
+      ...(expectSelector !== undefined ? { expectSelector } : {}),
+      ...(expectText !== undefined ? { expectText } : {}),
+      ...(ignoreUrlPatterns && ignoreUrlPatterns.length > 0 ? { ignoreUrlPatterns } : {}),
+    }
     : undefined;
 
   const expectedSha = getOptionalFlag(event.flags, 'expected-sha');

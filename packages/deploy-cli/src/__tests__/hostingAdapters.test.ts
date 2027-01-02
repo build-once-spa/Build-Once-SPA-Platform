@@ -32,21 +32,47 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
     assert.match(badSingle.violations[0] ?? '', /2 GiB/);
 
     const aws = createAwsS3CloudFrontAdapter();
-    assert.equal(aws.planRelease({ distDir: 'dist', bucketName: 'bkt', releaseId: 'v1' }).steps[0]?.command, 'aws');
+    assert.equal(aws.planRelease({
+      distDir: 'dist',
+      bucketName: 'bkt',
+      releaseId: 'v1',
+    }).steps[0]?.command, 'aws');
     assert.match(aws.planPreviewCleanup({ prNumber: 42, bucketName: 'bkt' }).steps[0]?.args.join(' ') ?? '', /pr-42/);
-    assert.match(aws.planRollback({ targetReleaseId: 'v1', bucketName: 'bkt', distributionId: 'E123' }).steps[1]?.args.join(' ') ?? '', /create-invalidation/);
+    assert.match(aws.planRollback({
+      targetReleaseId: 'v1',
+      bucketName: 'bkt',
+      distributionId: 'E123',
+    }).steps[1]?.args.join(' ') ?? '', /create-invalidation/);
 
     const gcp = resolveHostingProviderAdapter('gcp-firebase-hosting');
-    const rel = gcp.planRelease({ distDir: 'dist', projectId: 'my-proj', siteId: 'my-site', releaseId: 'abc1234' });
+    const rel = gcp.planRelease({
+      distDir: 'dist',
+      projectId: 'my-proj',
+      siteId: 'my-site',
+      releaseId: 'abc1234',
+    });
     assert.equal(rel.targetUrl, 'https://my-site.web.app/');
     assert.match(rel.steps[0]?.args.join(' ') ?? '', /hosting:my-site/);
 
-    const prev = gcp.planPreview({ distDir: 'dist', projectId: 'my-proj', siteId: 'my-site', prNumber: 9 });
+    const prev = gcp.planPreview({
+      distDir: 'dist',
+      projectId: 'my-proj',
+      siteId: 'my-site',
+      prNumber: 9,
+    });
     assert.equal(prev.targetUrl, 'https://my-site--pr-9.web.app/');
     assert.match(prev.steps[0]?.args.join(' ') ?? '', /--expires 14d/);
 
-    assert.match(gcp.planPreviewCleanup({ projectId: 'my-proj', siteId: 'my-site', prNumber: 9 }).steps[0]?.args.join(' ') ?? '', /hosting:channel:delete pr-9/);
-    assert.match(gcp.planRollback({ projectId: 'my-proj', siteId: 'my-site', targetReleaseId: 'v0' }).steps[0]?.args.join(' ') ?? '', /hosting:clone my-site:v0 my-site:live/);
+    assert.match(gcp.planPreviewCleanup({
+      projectId: 'my-proj',
+      siteId: 'my-site',
+      prNumber: 9,
+    }).steps[0]?.args.join(' ') ?? '', /hosting:channel:delete pr-9/);
+    assert.match(gcp.planRollback({
+      projectId: 'my-proj',
+      siteId: 'my-site',
+      targetReleaseId: 'v0',
+    }).steps[0]?.args.join(' ') ?? '', /hosting:clone my-site:v0 my-site:live/);
     assert.equal(VERIFY_PLATFORMS.includes('firebase-hosting'), true);
     assert.equal(createGcpFirebaseHostingAdapter().provider, 'gcp-firebase-hosting');
   });
@@ -144,7 +170,11 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
       const entry = (id: string) => {
         const channel = channels.get(id);
         return channel
-          ? [{ name: `sites/demo/channels/${id}`, url: channel.url, createTime: channel.createTime }]
+          ? [{
+            name: `sites/demo/channels/${id}`,
+            url: channel.url,
+            createTime: channel.createTime,
+          }]
           : [];
       };
 
@@ -163,7 +193,11 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
         const id = url.searchParams.get('channelId') ?? '';
         if (channels.size >= 5) {
           send(429, {
-            error: { code: 429, message: "Couldn't create channel: channel quota reached.", status: 'RESOURCE_EXHAUSTED' },
+            error: {
+              code: 429,
+              message: "Couldn't create channel: channel quota reached.",
+              status: 'RESOURCE_EXHAUSTED',
+            },
           });
           return;
         }
@@ -179,7 +213,13 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
     try {
       const client = createFirebaseHostingRestClient({ apiBaseUrl, accessToken: 'wif-oauth-tok' });
       const listed = await client.listPreviewChannels('demo');
-      assert.deepEqual(listed.map((channel) => channel.channelId), ['live', 'pr-12', 'pr-11', 'pr-13', 'pr-10']);
+      assert.deepEqual(listed.map((channel) => channel.channelId), [
+        'live',
+        'pr-12',
+        'pr-11',
+        'pr-13',
+        'pr-10',
+      ]);
 
       const ensured = await client.ensurePreviewChannel('demo', 'pr-20', FIREBASE_SPARK_QUOTAS.defaultPreviewTtlSeconds, {
         openPrNumbers: [12, 13],
@@ -211,9 +251,21 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
       if (req.method === 'GET' && url.pathname === '/v1beta1/sites/demo/channels') {
         send(200, {
           channels: [
-            { name: 'sites/demo/channels/live', url: 'https://demo.web.app', createTime: '2026-01-01T00:00:00Z' },
-            { name: 'sites/demo/channels/pr-12', url: 'https://demo--pr-12.web.app', createTime: '2026-01-02T00:00:00Z' },
-            { name: 'sites/demo/channels/pr-13', url: 'https://demo--pr-13.web.app', createTime: '2026-01-03T00:00:00Z' },
+            {
+              name: 'sites/demo/channels/live',
+              url: 'https://demo.web.app',
+              createTime: '2026-01-01T00:00:00Z',
+            },
+            {
+              name: 'sites/demo/channels/pr-12',
+              url: 'https://demo--pr-12.web.app',
+              createTime: '2026-01-02T00:00:00Z',
+            },
+            {
+              name: 'sites/demo/channels/pr-13',
+              url: 'https://demo--pr-13.web.app',
+              createTime: '2026-01-03T00:00:00Z',
+            },
           ],
         });
       } else if (req.method === 'DELETE' && url.pathname.startsWith('/v1beta1/sites/demo/channels/')) {
@@ -248,21 +300,65 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'fb-stamp-'));
     try {
       await fs.writeFile(path.join(tmpDir, 'index.html'), '<html><head></head><body>Hi</body></html>', 'utf8');
-      const stamped = await stampStaticHost({ distDir: tmpDir, platform: 'firebase-hosting', basePath: '/' });
+      const stamped = await stampStaticHost({
+        distDir: tmpDir,
+        platform: 'firebase-hosting',
+        basePath: '/',
+      });
       assert.deepEqual(stamped.filesWritten, ['index.html', 'firebase.json']);
       const cfg = JSON.parse(await fs.readFile(path.join(tmpDir, 'firebase.json'), 'utf8')) as { hosting: { rewrites: unknown[] } };
       assert.equal(cfg.hosting.rewrites.length, 1);
 
-      const planRes = await dispatchCliCommand(['plan', '--mode', 'preview', '--dist', tmpDir, '--provider', 'gcp-firebase-hosting', '--project', 'p1', '--site', 's1', '--pr', '7']);
+      const planRes = await dispatchCliCommand([
+        'plan',
+        '--mode',
+        'preview',
+        '--dist',
+        tmpDir,
+        '--provider',
+        'gcp-firebase-hosting',
+        '--project',
+        'p1',
+        '--site',
+        's1',
+        '--pr',
+        '7',
+      ]);
       assert.equal(planRes.ok, true);
 
-      const cleanRes = await dispatchCliCommand(['preview-cleanup', '--pr', '7', '--project', 'p1', '--site', 's1', '--dry-run']);
+      const cleanRes = await dispatchCliCommand([
+        'preview-cleanup',
+        '--pr',
+        '7',
+        '--project',
+        'p1',
+        '--site',
+        's1',
+        '--dry-run',
+      ]);
       assert.equal(cleanRes.ok, true);
 
-      const rbRes = await dispatchCliCommand(['rollback', '--target-release', 'v1', '--project', 'p1', '--site', 's1', '--dry-run']);
+      const rbRes = await dispatchCliCommand([
+        'rollback',
+        '--target-release',
+        'v1',
+        '--project',
+        'p1',
+        '--site',
+        's1',
+        '--dry-run',
+      ]);
       assert.equal(rbRes.ok, true);
 
-      const badProv = await dispatchCliCommand(['plan', '--mode', 'release', '--dist', tmpDir, '--provider', 'unknown']);
+      const badProv = await dispatchCliCommand([
+        'plan',
+        '--mode',
+        'release',
+        '--dist',
+        tmpDir,
+        '--provider',
+        'unknown',
+      ]);
       assert.equal(badProv.statusCode, 400);
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
@@ -303,7 +399,11 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
       const existing = await ensureFirebaseHostingSite({
         projectId: 'demo-proj',
         siteId: 'demo-site',
-        fetchImpl: async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ defaultUrl: 'https://demo-site.web.app' }) }),
+        fetchImpl: async () => ({
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({ defaultUrl: 'https://demo-site.web.app' }),
+        }),
       });
       assert.equal(existing.created, false);
       assert.equal(existing.defaultUrl, 'https://demo-site.web.app');
@@ -315,7 +415,11 @@ describe('Provider-Agnostic Hosting/Preview Adapters (AWS & GCP Firebase Spark +
         fetchImpl: async (_url, init) => {
           if (init?.method === 'POST') {
             postCalled = true;
-            return { ok: true, status: 200, text: async () => JSON.stringify({ defaultUrl: 'https://new-site.web.app' }) };
+            return {
+              ok: true,
+              status: 200,
+              text: async () => JSON.stringify({ defaultUrl: 'https://new-site.web.app' }),
+            };
           }
           return { ok: false, status: 404, text: async () => '{}' };
         },

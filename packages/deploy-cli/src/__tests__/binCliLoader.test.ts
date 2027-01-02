@@ -6,7 +6,13 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../../../');
-const CLI_PACKAGES = ['agentic', 'create-app', 'deploy-cli', 'governance', 'npm-publisher'] as const;
+const CLI_PACKAGES = [
+  'agentic',
+  'create-app',
+  'deploy-cli',
+  'governance',
+  'npm-publisher',
+] as const;
 
 describe('bin/cli.mjs dist fallback error preservation', () => {
   it('preserves and surfaces distErr and its code when src/index.ts is absent', () => {

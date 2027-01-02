@@ -11,7 +11,11 @@ import {
 describe('deploy-cli cdpMessageParser', () => {
   it('parses CDP frames and extracts console errors, exceptions, and >=400 network responses', () => {
     assert.equal(parseCdpMessage('[]'), null);
-    const parsed = parseCdpMessage(JSON.stringify({ id: 7, result: { ok: true }, error: { message: 'fail' } }));
+    const parsed = parseCdpMessage(JSON.stringify({
+      id: 7,
+      result: { ok: true },
+      error: { message: 'fail' },
+    }));
     assert.equal(parsed?.id, 7);
     assert.equal(parsed?.errorMessage, 'fail');
 

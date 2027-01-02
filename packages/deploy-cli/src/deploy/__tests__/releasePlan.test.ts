@@ -4,7 +4,12 @@ import { buildReleaseSteps } from '../releasePlan.ts';
 
 describe('deploy-cli deploy releasePlan', () => {
   it('generates immutable release and root promotion steps and rejects empty releaseId', () => {
-    assert.throws(() => buildReleaseSteps({ distDir: 'dist', bucket: 'b', releasePrefix: 'releases', releaseId: ' ' }), /non-empty releaseId/);
+    assert.throws(() => buildReleaseSteps({
+      distDir: 'dist',
+      bucket: 'b',
+      releasePrefix: 'releases',
+      releaseId: ' ',
+    }), /non-empty releaseId/);
     const plan = buildReleaseSteps({
       distDir: 'dist',
       bucket: 'spa-bucket',

@@ -7,12 +7,29 @@ describe('qualifyCdpHelper', () => {
     const parsed = parseQualifySnapshots({
       box: {
         viewport: { width: 1280, height: 800, documentScrollWidth: 1280 },
-        elements: [{ selector: 'button[0]', tagName: 'button', rect: { left: 10, top: 10, right: 50, bottom: 50, width: 40, height: 40 } }],
+        elements: [{
+          selector: 'button[0]',
+          tagName: 'button',
+          rect: {
+            left: 10,
+            top: 10,
+            right: 50,
+            bottom: 50,
+            width: 40,
+            height: 40,
+          },
+        }],
       },
       hydration: {
         cls: 0.02,
         footerTopSamples: [700, 700],
-        overlays: [{ selector: 'dialog[0]', visible: false, hasContent: true, width: 0, height: 0 }],
+        overlays: [{
+          selector: 'dialog[0]',
+          visible: false,
+          hasContent: true,
+          width: 0,
+          height: 0,
+        }],
       },
       ux: {
         hasMainLandmark: true,

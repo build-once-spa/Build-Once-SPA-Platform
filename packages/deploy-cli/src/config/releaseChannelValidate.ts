@@ -17,7 +17,13 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => {
 
 const SAFE_SLUG_RE = /^[a-z][a-z0-9-]{0,63}$/;
 const SAFE_KEY_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,127}$/;
-const TOP_LEVEL_KEYS = new Set(['schemaVersion', 'allowedChannels', 'base', 'channels', 'environments']);
+const TOP_LEVEL_KEYS = new Set([
+  'schemaVersion',
+  'allowedChannels',
+  'base',
+  'channels',
+  'environments',
+]);
 
 const validateOverlayValue = (pathKey: string, value: unknown, allowedKeys?: ReadonlySet<string>): OverlayValue => {
   if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
@@ -125,7 +131,12 @@ export const validateReleaseChannelConfig = (
 
   const rawEnvs = raw['environments'];
   if (rawEnvs === undefined) {
-    return { schemaVersion: RELEASE_CHANNEL_SCHEMA_VERSION, allowedChannels: configuredChannels, base, channels };
+    return {
+      schemaVersion: RELEASE_CHANNEL_SCHEMA_VERSION,
+      allowedChannels: configuredChannels,
+      base,
+      channels,
+    };
   }
   if (!isPlainObject(rawEnvs)) {
     throw new ReleaseChannelConfigError(RELEASE_CHANNEL_ERROR_CODE.INVALID_SCHEMA, '"environments" must be a plain JSON object.');

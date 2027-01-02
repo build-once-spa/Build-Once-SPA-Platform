@@ -38,7 +38,12 @@ describe('scanDistArtifactPurity', () => {
       assert.ok(result.findings.some((f) => f.kind === 'forbidden-package-marker' && f.detail.includes('MockMediaBackend')));
 
       const allowed = await scanDistArtifactPurity(dir, {
-        allowMockPatterns: ['__mocks__', 'mockServiceWorker.js', '@faker-js/faker', 'MockMediaBackend'],
+        allowMockPatterns: [
+          '__mocks__',
+          'mockServiceWorker.js',
+          '@faker-js/faker',
+          'MockMediaBackend',
+        ],
       });
       assert.equal(allowed.ok, true);
       assert.equal(allowed.findings.length, 0);

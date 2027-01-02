@@ -74,7 +74,16 @@ export const createAwsS3CloudFrontAdapter = (): HostingProviderAdapter => {
         provider: 'aws-s3-cloudfront',
         operation: 'preview-cleanup',
         invalidationPaths: [],
-        steps: [{ description: `Delete ephemeral S3 preview prefix s3://${bucket}/${prefix}/`, command: 'aws', args: ['s3', 'rm', `s3://${bucket}/${prefix}/`, '--recursive'] }],
+        steps: [{
+          description: `Delete ephemeral S3 preview prefix s3://${bucket}/${prefix}/`,
+          command: 'aws',
+          args: [
+            's3',
+            'rm',
+            `s3://${bucket}/${prefix}/`,
+            '--recursive',
+          ],
+        }],
       };
     },
 
@@ -84,13 +93,30 @@ export const createAwsS3CloudFrontAdapter = (): HostingProviderAdapter => {
 
       const bucket = requireBucket(spec.bucketName);
       const source = `s3://${bucket}/${cleanSegment(spec.releasePrefix, DEFAULT_RELEASE_PREFIX)}/${targetId}/`;
-      const steps: ProviderCommandStep[] = [{ description: `Restore immutable release ${source} to s3://${bucket}/`, command: 'aws', args: ['s3', 'sync', source, `s3://${bucket}/`] }];
+      const steps: ProviderCommandStep[] = [{
+        description: `Restore immutable release ${source} to s3://${bucket}/`,
+        command: 'aws',
+        args: [
+          's3',
+          'sync',
+          source,
+          `s3://${bucket}/`,
+        ],
+      }];
 
       if (spec.distributionId?.trim()) {
         steps.push({
           description: 'Invalidate CloudFront entrypoints (/index.html, /version.json)',
           command: 'aws',
-          args: ['cloudfront', 'create-invalidation', '--distribution-id', spec.distributionId.trim(), '--paths', '/index.html', '/version.json'],
+          args: [
+            'cloudfront',
+            'create-invalidation',
+            '--distribution-id',
+            spec.distributionId.trim(),
+            '--paths',
+            '/index.html',
+            '/version.json',
+          ],
         });
       }
 

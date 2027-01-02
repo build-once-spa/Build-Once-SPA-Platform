@@ -10,12 +10,21 @@ describe('formatQualifyMarkdown', () => {
       ok: false,
       url: 'https://example.test',
       timestamp: '2026-12-31T00:00:00.000Z',
-      shaCheck: { ok: true, expected: 'abc1234', actual: 'abc1234', detail: 'Manifest SHA matches abc1234' },
+      shaCheck: {
+        ok: true,
+        expected: 'abc1234',
+        actual: 'abc1234',
+        detail: 'Manifest SHA matches abc1234',
+      },
       artifactPurity: {
         ok: false,
         distDir: '/tmp/dist',
         scannedFiles: 3,
-        findings: [{ file: 'mockServiceWorker.js', kind: 'forbidden-file', detail: 'Forbidden mockServiceWorker.js' }],
+        findings: [{
+          file: 'mockServiceWorker.js',
+          kind: 'forbidden-file',
+          detail: 'Forbidden mockServiceWorker.js',
+        }],
       },
       routes: [
         {
@@ -42,7 +51,11 @@ describe('formatQualifyMarkdown', () => {
             httpErrorCount: 0,
             missingStates: [],
           },
-          violations: [{ category: 'usability', code: 'missing-skip-link', detail: 'Missing skip-to-content anchor link.' }],
+          violations: [{
+            category: 'usability',
+            code: 'missing-skip-link',
+            detail: 'Missing skip-to-content anchor link.',
+          }],
         },
       ],
       totalViolations: 2,
