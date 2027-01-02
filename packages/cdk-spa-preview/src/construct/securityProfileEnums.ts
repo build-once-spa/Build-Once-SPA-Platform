@@ -33,3 +33,31 @@ const ERROR_CODE_SET = new Set<string>(Object.values(SECURITY_DEFAULTS_ERROR_COD
 export const isSecurityDefaultsErrorCode = (
   value: unknown,
 ): value is SecurityDefaultsErrorCode => typeof value === 'string' && ERROR_CODE_SET.has(value);
+
+/** Descriptor metadata for a `SecurityDefaultsErrorCode` entry. */
+export interface SecurityDefaultsErrorDescriptor {
+  readonly code: SecurityDefaultsErrorCode;
+  readonly message: string;
+}
+
+/** Exhaustive frozen descriptor registry for `SecurityDefaultsErrorCode`. */
+export const SECURITY_DEFAULTS_ERROR_REGISTRY: Readonly<
+  Record<SecurityDefaultsErrorCode, SecurityDefaultsErrorDescriptor>
+> = Object.freeze({
+  INVALID_POLICY_INPUT: Object.freeze({
+    code: 'INVALID_POLICY_INPUT',
+    message: 'Security defaults policy input is invalid.',
+  }),
+  UNSAFE_HEADER_VALUE: Object.freeze({
+    code: 'UNSAFE_HEADER_VALUE',
+    message: 'Security header value contains unsafe control characters.',
+  }),
+  INVALID_CSP_DIRECTIVE: Object.freeze({
+    code: 'INVALID_CSP_DIRECTIVE',
+    message: 'Content-Security-Policy directive configuration is invalid.',
+  }),
+  INVALID_HSTS_MAX_AGE: Object.freeze({
+    code: 'INVALID_HSTS_MAX_AGE',
+    message: 'HSTS max-age must be a positive integer.',
+  }),
+});

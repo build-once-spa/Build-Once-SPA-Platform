@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '../profiles/constants.ts';
+import { TELEMETRY_VALIDATION_ERROR_REGISTRY } from './telemetryErrorRegistry.ts';
 import type {
   SessionTelemetryInput,
   SessionTelemetryRecord,
@@ -35,8 +36,8 @@ export type TelemetryValidationErrorCode =
 export class TelemetryValidationError extends Error {
   readonly code: TelemetryValidationErrorCode;
 
-  constructor(code: TelemetryValidationErrorCode, message: string) {
-    super(message);
+  constructor(code: TelemetryValidationErrorCode, message?: string) {
+    super(message ?? TELEMETRY_VALIDATION_ERROR_REGISTRY[code].message);
     this.name = 'TelemetryValidationError';
     this.code = code;
   }

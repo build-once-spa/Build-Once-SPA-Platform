@@ -2,7 +2,12 @@ export type {
   ContainerAutoscalingSpec, ContainerComputeSpec, ContainerIngressRouteSpec, ContainerPreviewLifecycleSpec,
   ContainerProbeSpec, ContainerProbesContract, ContainerRolloutSpec, ContainerWorkloadPort,
 } from './ports.ts';
-export { isWorkloadErrorCode, WORKLOAD_ERROR_CODE } from './workloadErrorCode.ts';
+export {
+  isWorkloadErrorCode,
+  WORKLOAD_ERROR_CODE,
+  WORKLOAD_ERROR_REGISTRY,
+  type WorkloadErrorDescriptor,
+} from './workloadErrorCode.ts';
 export {
   isWorkloadApiVersion, isWorkloadServiceProtocol, WORKLOAD_API_VERSION, WORKLOAD_SERVICE_PROTOCOL,
 } from './workloadEnums.ts';

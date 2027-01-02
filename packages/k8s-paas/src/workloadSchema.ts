@@ -1,3 +1,4 @@
+import { WORKLOAD_ERROR_REGISTRY } from './workloadErrorCode.ts';
 import type { WorkloadDiagnostic, WorkloadErrorCode } from './types.ts';
 
 /** Supported `score.dev`-aligned WorkloadSpec API version. */
@@ -10,10 +11,10 @@ export class WorkloadSpecError extends Error {
 
   public constructor(
     code: WorkloadErrorCode,
-    message: string,
+    message?: string,
     diagnostics: readonly WorkloadDiagnostic[] = [],
   ) {
-    super(message);
+    super(message ?? WORKLOAD_ERROR_REGISTRY[code].message);
     this.name = 'WorkloadSpecError';
     this.code = code;
     this.diagnostics = diagnostics;

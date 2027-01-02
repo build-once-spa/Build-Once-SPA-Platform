@@ -14,3 +14,27 @@ export type ApiSurfaceErrorCode =
 /** Runtime type guard validating whether an unknown value is an `ApiSurfaceErrorCode`. */
 export const isApiSurfaceErrorCode: (value: unknown) => value is ApiSurfaceErrorCode =
   createEnumGuard(API_SURFACE_ERROR_CODE);
+
+/** Descriptor metadata for an `ApiSurfaceErrorCode` entry. */
+export interface ApiSurfaceErrorDescriptor {
+  readonly code: ApiSurfaceErrorCode;
+  readonly message: string;
+}
+
+/** Exhaustive frozen descriptor registry for `ApiSurfaceErrorCode`. */
+export const API_SURFACE_ERROR_REGISTRY: Readonly<
+  Record<ApiSurfaceErrorCode, ApiSurfaceErrorDescriptor>
+> = Object.freeze({
+  INVALID_DTS_INPUT: Object.freeze({
+    code: 'INVALID_DTS_INPUT',
+    message: 'TypeScript declaration (.d.ts) input is invalid.',
+  }),
+  INVALID_SEMVER_VERSION: Object.freeze({
+    code: 'INVALID_SEMVER_VERSION',
+    message: 'Semantic version string is invalid.',
+  }),
+  SEMVER_COMPLIANCE_FAILED: Object.freeze({
+    code: 'SEMVER_COMPLIANCE_FAILED',
+    message: 'API surface diff failed SemVer compliance rules.',
+  }),
+});

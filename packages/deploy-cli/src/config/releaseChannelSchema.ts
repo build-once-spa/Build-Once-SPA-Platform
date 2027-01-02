@@ -1,3 +1,4 @@
+import { RELEASE_CHANNEL_ERROR_REGISTRY } from './releaseChannelEnums.ts';
 import type { BuiltInReleaseChannel, ReleaseChannelErrorCode } from './types.ts';
 
 /** Supported schema version for release-channel overlay configs and manifests. */
@@ -15,8 +16,8 @@ export const DEFAULT_RELEASE_CHANNELS: readonly BuiltInReleaseChannel[] = [
 export class ReleaseChannelConfigError extends Error {
   public readonly code: ReleaseChannelErrorCode;
 
-  public constructor(code: ReleaseChannelErrorCode, message: string) {
-    super(message);
+  public constructor(code: ReleaseChannelErrorCode, message?: string) {
+    super(message ?? RELEASE_CHANNEL_ERROR_REGISTRY[code].message);
     this.name = 'ReleaseChannelConfigError';
     this.code = code;
   }
