@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import { DEFAULT_SKILL_PACK } from './defaults.ts';
 import { evaluateSkillCompatibility } from './frontmatter.ts';
 import {
@@ -90,7 +91,7 @@ export const runSkillsDoctor = (options: SkillRegistryOptions & { readonly stric
     const c = evaluateSkillCompatibility(s.compatibility);
     return c.compatible ? [] : [{
       skill: s.name,
-      severity: strict ? 'error' : 'warn',
+      severity: strict ? INVARIANT_RATCHET_MODE.ERROR : INVARIANT_RATCHET_MODE.WARN,
       reasons: c.reasons,
     }];
   });

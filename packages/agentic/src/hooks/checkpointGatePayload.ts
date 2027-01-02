@@ -1,3 +1,4 @@
+import { POLICY_VERDICT } from '#agentic/constants/policyVerdicts';
 import {
   evaluateCheckpointGate,
   type CheckpointGateInput,
@@ -10,7 +11,7 @@ const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
 const failOpenMalformed = (detail: string): CheckpointGateResult => ({
   schemaVersion: '1.0',
   ok: true,
-  decision: 'allow',
+  decision: POLICY_VERDICT.ALLOW,
   code: 'MALFORMED_HOOK_PAYLOAD',
   failOpen: true,
   toolCallCount: 0,

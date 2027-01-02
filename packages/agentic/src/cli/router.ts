@@ -18,6 +18,7 @@ import { handleAgenticObserve } from './observeController.ts';
 import { handleAgenticRoute } from './routeController.ts';
 import { handleAgenticToolFloor } from './toolFloorController.ts';
 import { handleAgenticWatchChecks } from './watchChecksController.ts';
+import { CLI_RESPONSE_TYPES } from './contextControllerHelpers.ts';
 import type {
   AgenticCliEvent,
   AgenticCliFlags,
@@ -93,7 +94,7 @@ const staticRes = (rawText: string, message: string, data: Record<string, string
     rawText,
     body: {
       code: HTTP_STATUS.OK,
-      type: 'OK',
+      type: CLI_RESPONSE_TYPES.OK,
       message,
       data,
     },

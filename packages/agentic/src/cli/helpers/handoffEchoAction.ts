@@ -1,5 +1,6 @@
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { verifyContextEcho } from '#agentic/handoff/multiToolHandoff';
+import { CLI_RESPONSE_TYPES } from '../contextControllerHelpers.ts';
 import type { AgenticCliResponse } from '../types.ts';
 
 export const handleHandoffVerifyEcho = (
@@ -15,7 +16,7 @@ export const handleHandoffVerifyEcho = (
       exitCode: 2,
       body: {
         code: HTTP_STATUS.BAD_REQUEST,
-        type: 'USAGE_ERROR',
+        type: CLI_RESPONSE_TYPES.USAGE_ERROR,
         message: '--verify-echo requires --expected-digest <12-char-hex>.',
       },
     };
@@ -44,7 +45,7 @@ export const handleHandoffVerifyEcho = (
     ...(rawText === undefined ? {} : { rawText }),
     body: {
       code: HTTP_STATUS.OK,
-      type: 'OK',
+      type: CLI_RESPONSE_TYPES.OK,
       message: check.message,
       data: check,
     },

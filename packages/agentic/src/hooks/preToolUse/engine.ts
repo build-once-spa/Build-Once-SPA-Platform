@@ -1,3 +1,4 @@
+import { POLICY_VERDICT } from '#agentic/constants/policyVerdicts';
 import { DEFAULT_PRE_TOOL_USE_RULES } from './guardRules.ts';
 import type { PreToolUseDecision, PreToolUseRequest, PreToolUseRule } from './types.ts';
 
@@ -14,11 +15,11 @@ export const evaluatePreToolUse = (
     const outcome = rule.evaluate(request);
     if (outcome === null) continue;
 
-    if (outcome.decision === 'deny') {
+    if (outcome.decision === POLICY_VERDICT.DENY) {
       return {
         schemaVersion: '1.0',
         ok: false,
-        decision: 'deny',
+        decision: POLICY_VERDICT.DENY,
         code: outcome.code,
         ruleId: outcome.ruleId,
         reason: outcome.reason,
@@ -33,7 +34,7 @@ export const evaluatePreToolUse = (
   return {
     schemaVersion: '1.0',
     ok: true,
-    decision: 'allow',
+    decision: POLICY_VERDICT.ALLOW,
     code: 'ALLOWED',
     reason: `Allowed tool call (${request.event.kind}:${request.event.toolName}) after ${evaluatedRules.length} rule(s).`,
     warnings,

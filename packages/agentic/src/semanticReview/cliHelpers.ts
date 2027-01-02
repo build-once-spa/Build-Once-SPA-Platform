@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { AGENTIC_CLI_FLAGS } from '#agentic/cli/constants/cliFlags';
 import type { AgenticCliFlags } from '#agentic/cli/types';
 import type {
   DeterministicEvidencePacket,
@@ -59,9 +60,9 @@ export const parseSemanticReviewFlags = (flags: AgenticCliFlags): ParsedSemantic
     ...(typeof rubricFlag === 'string' ? { rubricId: rubricFlag } : {}),
     ...(typeof rubricVerFlag === 'string' ? { rubricVersion: rubricVerFlag } : {}),
     ...(typeof outFlag === 'string' ? { outPath: outFlag } : {}),
-    dryRun: flags['dry-run'] === true,
-    json: flags['json'] === true,
-    compact: flags['compact'] === true,
+    dryRun: flags[AGENTIC_CLI_FLAGS.DRY_RUN] === true,
+    json: flags[AGENTIC_CLI_FLAGS.JSON] === true,
+    compact: flags[AGENTIC_CLI_FLAGS.COMPACT] === true,
     selection: {
       ...(maxModules === undefined ? {} : { maxModules }),
       ...(maxDiffChars === undefined ? {} : { maxDiffChars }),

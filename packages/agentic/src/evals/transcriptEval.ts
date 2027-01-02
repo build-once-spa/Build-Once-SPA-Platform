@@ -1,4 +1,5 @@
 import { AGENTIC_DEFAULTS } from '../config/defaults.ts';
+import { HANDOFF_TOOL_SPECS } from '../handoff/toolSpecs.ts';
 import { evaluateComplianceTranscript, summarizeComplianceEvals } from './complianceEval.ts';
 import { DEFAULT_COMPLIANCE_PROMPTS } from './compliancePrompts.ts';
 import type {
@@ -130,7 +131,7 @@ export const evaluateTranscriptJsonl = (
   }
 
   const summary = summarizeComplianceEvals({
-    harness: options.harness ?? 'opencode',
+    harness: options.harness ?? HANDOFF_TOOL_SPECS.opencode.alias,
     modelId: options.modelId ?? AGENTIC_DEFAULTS.unknownValue,
     results,
     ...(options.threshold === undefined ? {} : { threshold: options.threshold }),

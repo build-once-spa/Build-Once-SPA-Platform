@@ -3,6 +3,7 @@ import { AGENTIC_DEFAULTS } from '../config/defaults.ts';
 import type { WatchChecksResult } from '../watch/types.ts';
 import { createGhCommandRunner, watchPullRequestChecks } from '../watch/watchChecks.ts';
 import { AGENTIC_CLI_FLAGS } from './constants/cliFlags.ts';
+import { CLI_RESPONSE_TYPES } from './contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from './types.ts';
 
 const getStringFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -50,7 +51,7 @@ export const handleAgenticWatchChecks = async (event: AgenticCliEvent): Promise<
       exitCode: 2,
       body: {
         code: HTTP_STATUS.BAD_REQUEST,
-        type: 'USAGE_ERROR',
+        type: CLI_RESPONSE_TYPES.USAGE_ERROR,
         message: 'Missing or invalid --repo (expected owner/repo).',
       },
     };
@@ -63,7 +64,7 @@ export const handleAgenticWatchChecks = async (event: AgenticCliEvent): Promise<
       exitCode: 2,
       body: {
         code: HTTP_STATUS.BAD_REQUEST,
-        type: 'USAGE_ERROR',
+        type: CLI_RESPONSE_TYPES.USAGE_ERROR,
         message: 'Missing or invalid --pr (expected positive PR number).',
       },
     };
@@ -107,7 +108,7 @@ export const handleAgenticWatchChecks = async (event: AgenticCliEvent): Promise<
       ...(rawText === undefined ? {} : { rawText }),
       body: {
         code: HTTP_STATUS.OK,
-        type: 'OK',
+        type: CLI_RESPONSE_TYPES.OK,
         message: result.message,
         data: result,
       },

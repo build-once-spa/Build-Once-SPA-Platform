@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import { createDefaultHandoffLedgerProbe } from './handoffLedgerProbe.ts';
 import {
   checkHandoffRequiredSections,
@@ -92,7 +93,7 @@ export const checkHandoffLedger = (input: HandoffCheckInput): HandoffCheckReport
   for (const wt of unrecordedWorktrees) {
     findings.push({
       code: 'HANDOFF_UNRECORDED_WORKTREE',
-      severity: strict ? 'error' : 'warn',
+      severity: strict ? INVARIANT_RATCHET_MODE.ERROR : INVARIANT_RATCHET_MODE.WARN,
       message: `Active worktree "${wt.path}" (${wt.branch ?? 'detached'}) in ${wt.repoName} is not recorded in HANDOFF.md.`,
       path: wt.path,
     });

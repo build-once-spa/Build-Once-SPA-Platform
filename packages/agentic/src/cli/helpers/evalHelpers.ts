@@ -1,16 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { AGENTIC_DEFAULTS } from '#agentic/config/defaults';
+import { HANDOFF_TOOL_SPECS } from '#agentic/handoff/toolSpecs';
 import type {
   ComplianceEvalResult,
   ComplianceEvalSummary,
   EvalHarnessId,
   HarnessLoadMatrixReport,
 } from '#agentic/evals/types';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import type { AgenticCliFlags } from '../types.ts';
 
 const VALID_HARNESSES = new Map<string, EvalHarnessId>([
-  ['opencode', 'opencode'],
+  [HANDOFF_TOOL_SPECS.opencode.alias, HANDOFF_TOOL_SPECS.opencode.alias],
   ['codex', 'codex'],
   ['gemini', 'gemini'],
   ['claude', 'claude'],
@@ -41,15 +43,15 @@ const parseThreshold = (flags: AgenticCliFlags): number | undefined => {
 
 /** Parses and validates `build-once-agentic eval` CLI flags without unsafe casts. */
 export const parseEvalCliFlags = (flags: AgenticCliFlags) => {
-  const rawHarness = getFlag(flags, 'harness');
-  const harness = rawHarness === undefined ? 'opencode' : VALID_HARNESSES.get(rawHarness);
+  const rawHarness = getFlag(flags, AGENTIC_CLI_FLAGS.HARNESS);
+  const harness = rawHarness === undefined ? HANDOFF_TOOL_SPECS.opencode.alias : VALID_HARNESSES.get(rawHarness);
   if (!harness) {
     throw new Error(`Invalid --harness "${rawHarness}". Expected: ${[...VALID_HARNESSES.keys()].join(', ')}.`);
   }
 
   return {
-    homeFlag: getFlag(flags, 'home'),
-    workspaceFlag: getFlag(flags, 'workspace') ?? getFlag(flags, 'root'),
+    homeFlag: getFlag(flags, AGENTIC_CLI_FLAGS.HOME),
+    workspaceFlag: getFlag(flags, 'workspace') ?? getFlag(flags, AGENTIC_CLI_FLAGS.ROOT),
     transcriptFlag: getFlag(flags, 'transcript'),
     modelId: getFlag(flags, 'model') ?? AGENTIC_DEFAULTS.unknownValue,
     harness,
@@ -58,8 +60,8 @@ export const parseEvalCliFlags = (flags: AgenticCliFlags) => {
     threshold: parseThreshold(flags),
     requireCueIndex: Boolean(flags['require-cue-index']),
     requireDedupeInheritedCore: Boolean(flags['require-dedupe-core']),
-    json: Boolean(flags['json']),
-    compact: Boolean(flags['compact']),
+    json: Boolean(flags[AGENTIC_CLI_FLAGS.JSON]),
+    compact: Boolean(flags[AGENTIC_CLI_FLAGS.COMPACT]),
   };
 };
 

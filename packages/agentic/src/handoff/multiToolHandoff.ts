@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { DEFAULT_AGENT_TARGETS } from '../router/defaultTargets.ts';
 import { resolveAgentTarget } from '../router/resolveAgentTarget.ts';
 import { resolveToolFloorProfile } from '../toolFloor/toolFloorPolicy.ts';
@@ -120,7 +121,7 @@ export const buildMultiToolHandoff = (input: MultiToolHandoffInput): MultiToolHa
 
   return {
     ok: true,
-    statusCode: 200,
+    statusCode: HTTP_STATUS.OK,
     tool,
     target,
     modelId: input.modelId ?? null,

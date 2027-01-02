@@ -7,6 +7,7 @@ import {
   type WorkLogValidationResult,
 } from '#agentic/observability/workLogValidator';
 import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
+import { CLI_RESPONSE_TYPES } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -66,7 +67,7 @@ const usageErr = (message: string): AgenticCliResponse => ({
   statusCode: HTTP_STATUS.BAD_REQUEST,
   ok: false,
   exitCode: 2,
-  body: { code: HTTP_STATUS.BAD_REQUEST, type: 'USAGE_ERROR', message },
+  body: { code: HTTP_STATUS.BAD_REQUEST, type: CLI_RESPONSE_TYPES.USAGE_ERROR, message },
 });
 
 /** Handles `build-once-agentic worklog-check [--file <path> | --text <md>] [--mode strict|adaptive] [flags]`. */
@@ -113,7 +114,7 @@ export const handleAgenticWorklogCheck = async (event: AgenticCliEvent): Promise
       ...(rawText === undefined ? {} : { rawText }),
       body: {
         code: statusCode,
-        type: result.ok ? 'OK' : 'WORKLOG_VIOLATION',
+        type: result.ok ? CLI_RESPONSE_TYPES.OK : 'WORKLOG_VIOLATION',
         message: result.ok ? 'Work-log passed' : `Found ${result.violations.length} work-log violation(s)`,
         data: { mode, ...result },
       },

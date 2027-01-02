@@ -7,6 +7,7 @@ import {
   syncSkills,
 } from '#agentic/skills/skillSyncEngine';
 import type { SkillExposeScope } from '#agentic/skills/types';
+import { CLI_RESPONSE_TYPES } from '#agentic/cli/contextControllerHelpers';
 import type { AgenticCliResponse } from '#agentic/cli/types';
 import { buildSkillsReply, formatExposeReport } from './skillsControllerHelpers.ts';
 
@@ -31,7 +32,7 @@ export const runSkillsListOrDoctor = (params: {
       true,
       HTTP_STATUS.OK,
       0,
-      'OK',
+      CLI_RESPONSE_TYPES.OK,
       'Listed discovered skills',
       { skills: found },
       found.map((s) => `${s.name} [${s.sourceKind}]: ${s.description}`).join(params.compact ? ' | ' : '\n'),
@@ -44,7 +45,7 @@ export const runSkillsListOrDoctor = (params: {
     r.ok,
     r.ok ? HTTP_STATUS.OK : HTTP_STATUS.UNPROCESSABLE_ENTITY,
     r.ok ? 0 : 1,
-    r.ok ? 'OK' : 'SKILLS_DOCTOR_FAILED',
+    r.ok ? CLI_RESPONSE_TYPES.OK : 'SKILLS_DOCTOR_FAILED',
     r.ok ? 'Skills doctor passed' : 'Skills doctor reported issues',
     r,
     `skills doctor: ok=${r.ok} discovered=${r.discoveredCount} compatible=${r.compatibleCount} issues=${r.issues.length}`,
@@ -94,7 +95,7 @@ export const runSkillsBootstrapSubcommand = (params: {
     ok,
     ok ? HTTP_STATUS.OK : HTTP_STATUS.UNPROCESSABLE_ENTITY,
     ok ? 0 : 1,
-    ok ? 'OK' : 'SKILLS_BOOTSTRAP_FAILED',
+    ok ? CLI_RESPONSE_TYPES.OK : 'SKILLS_BOOTSTRAP_FAILED',
     ok ? 'Skill store bootstrapped' : 'Skill store bootstrap failed',
     { bootstrap: boot, ...(expose ? { expose } : {}) },
     `skills bootstrap: ok=${ok} store=${boot.storeDir} packages=${boot.packages.join(',')}`,
@@ -124,7 +125,7 @@ export const runSkillsSyncOrExpose = (params: {
       res.ok,
       res.ok ? HTTP_STATUS.OK : HTTP_STATUS.UNPROCESSABLE_ENTITY,
       res.ok ? 0 : 1,
-      res.ok ? 'OK' : 'SKILLS_DRIFT',
+      res.ok ? CLI_RESPONSE_TYPES.OK : 'SKILLS_DRIFT',
       res.ok ? 'Skills synced' : 'Skills sync failed or drifted',
       res,
       formatExposeReport(res.expose, params.compact),
@@ -137,7 +138,7 @@ export const runSkillsSyncOrExpose = (params: {
     report.ok,
     report.ok ? HTTP_STATUS.OK : HTTP_STATUS.UNPROCESSABLE_ENTITY,
     report.ok ? 0 : 1,
-    report.ok ? 'OK' : 'SKILLS_DRIFT',
+    report.ok ? CLI_RESPONSE_TYPES.OK : 'SKILLS_DRIFT',
     params.check ? (report.ok ? 'Skills up to date' : 'Skills drift detected') : 'Skills exposed',
     report,
     formatExposeReport(report, params.compact),

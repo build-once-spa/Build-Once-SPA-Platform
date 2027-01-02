@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { ENFORCEMENT_SEVERITY, INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
 import { checkNearDuplicateSkills, evaluateExemptions } from './exemptionChecks.ts';
 import type {
   AgentToolingAuditConfig,
@@ -99,10 +100,10 @@ export const runInventoryDriftChecks = (
   readonly exemptedFindings: readonly AgentToolingFinding[];
   readonly usage: AgentToolingUsageSummary;
 } => {
-  const severityMode: AgentToolingSeverity = config.severity ?? 'enforce';
-  if (severityMode === 'off') {
+  const severityMode: AgentToolingSeverity = config.severity ?? ENFORCEMENT_SEVERITY.ENFORCE;
+  if (severityMode === ENFORCEMENT_SEVERITY.OFF) {
     return {
-      severity: 'off', findings: [], exemptedFindings: [],
+      severity: ENFORCEMENT_SEVERITY.OFF, findings: [], exemptedFindings: [],
       usage: {
         status: 'unknown',
         sessionCount: 0,
@@ -113,7 +114,8 @@ export const runInventoryDriftChecks = (
     };
   }
 
-  const findingSeverity: 'error' | 'warn' = severityMode === 'enforce' ? 'error' : 'warn';
+  const findingSeverity: 'error' | 'warn' =
+    severityMode === ENFORCEMENT_SEVERITY.ENFORCE ? INVARIANT_RATCHET_MODE.ERROR : INVARIANT_RATCHET_MODE.WARN;
   const { active, findings: exemptionFindings } = evaluateExemptions(config.exemptions ?? [], now(), findingSeverity);
   const rawFindings: AgentToolingFinding[] = [];
 

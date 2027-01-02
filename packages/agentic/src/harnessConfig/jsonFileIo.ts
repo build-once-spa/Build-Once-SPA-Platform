@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { CONFIG_JSON_ERROR } from '#agentic/constants/atomicTokens';
 import { isPlainJsonRecord } from './jsonDotPath.ts';
 import type { JsonConfigObject, ReadonlyJsonConfigObject, VerbosityLevel } from './types.ts';
 
@@ -20,11 +21,11 @@ export const readJsonConfigObject = (
     const raw = fs.readFileSync(configPath, 'utf8');
     const parsed: unknown = JSON.parse(raw);
     if (!isPlainJsonRecord(parsed)) {
-      return { status: 'invalid-json', error: `Expected JSON object at ${configPath}.` };
+      return { status: CONFIG_JSON_ERROR.INVALID_JSON, error: `Expected JSON object at ${configPath}.` };
     }
     return { status: 'ok', data: parsed };
   } catch (err: unknown) {
-    return { status: 'invalid-json', error: err instanceof Error ? err.message : String(err) };
+    return { status: CONFIG_JSON_ERROR.INVALID_JSON, error: err instanceof Error ? err.message : String(err) };
   }
 };
 

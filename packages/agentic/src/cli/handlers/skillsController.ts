@@ -2,6 +2,7 @@ import path from 'node:path';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { ProtectedHarnessSettingsError } from '#agentic/harnessConfig/protectedBoundary';
 import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
+import { CLI_RESPONSE_TYPES } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliResponse } from '../types.ts';
 import {
   getSkillFlag,
@@ -31,7 +32,7 @@ const skillsUsageErr = (message: string): AgenticCliResponse => ({
   exitCode: 2,
   body: {
     code: HTTP_STATUS.BAD_REQUEST,
-    type: 'USAGE_ERROR',
+    type: CLI_RESPONSE_TYPES.USAGE_ERROR,
     message,
   },
 });

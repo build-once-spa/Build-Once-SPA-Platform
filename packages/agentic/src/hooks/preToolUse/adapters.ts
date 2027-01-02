@@ -1,3 +1,4 @@
+import { POLICY_VERDICT } from '#agentic/constants/policyVerdicts';
 import { BUILTIN_HARNESS_DESCRIPTORS } from '#agentic/harnessConfig/adapters';
 import { isProtectedHarnessSettingsPath } from '#agentic/harnessConfig/protectedBoundary';
 import type { HarnessDescriptor } from '#agentic/harnessConfig/types';
@@ -98,11 +99,11 @@ const formatDecisionForProtocol = (
   protocol: PreToolUseHookProtocol,
   decision: PreToolUseDecision,
 ): Readonly<Record<string, unknown>> => {
-  if (decision.decision === 'allow') {
+  if (decision.decision === POLICY_VERDICT.ALLOW) {
     return protocol === 'opencode-plugin' ? { allow: true, warnings: decision.warnings } : {};
   }
   return {
-    decision: 'deny',
+    decision: POLICY_VERDICT.DENY,
     code: decision.code,
     reason: decision.reason,
     ...(decision.ruleId === undefined ? {} : { ruleId: decision.ruleId }),

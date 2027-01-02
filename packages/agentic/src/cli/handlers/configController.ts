@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
+import { CONFIG_JSON_ERROR } from '#agentic/constants/atomicTokens';
 import { DEFAULT_HARNESS_CONFIG_REGISTRY } from '#agentic/harnessConfig/adapters';
 import { ensureHighVerbosity } from '#agentic/harnessConfig/ensureVerbosity';
 import { isVerbosityLevel } from '#agentic/harnessConfig/jsonFileIo';
@@ -82,7 +83,7 @@ const harnessErrorResponse = (
       data: res,
     });
   }
-  if (res.status === 'invalid-json') {
+  if (res.status === CONFIG_JSON_ERROR.INVALID_JSON) {
     return createCliError(CLI_RESPONSE_TYPES.INVALID_JSON, res.error ?? 'Invalid JSON config.', {
       statusCode: HTTP_STATUS.UNPROCESSABLE_ENTITY,
       exitCode: 1,
@@ -124,7 +125,7 @@ export const handleAgenticConfig = async (event: AgenticCliEvent): Promise<Agent
 
       const harnessId = getFlag(event.flags, AGENTIC_CLI_FLAGS.HARNESS) ?? CLI_FILTER_SCOPES.ALL;
       const results = ensureHighVerbosity({ ...opts, harnessId, targetVerbosity: targetRaw });
-      const invalid = results.find((r) => r.status === 'invalid-json');
+      const invalid = results.find((r) => r.status === CONFIG_JSON_ERROR.INVALID_JSON);
 
       if (invalid) {
         return createCliError(CLI_RESPONSE_TYPES.INVALID_JSON, invalid.error ?? 'Invalid JSON config.', {

@@ -1,3 +1,4 @@
+import { CURRENCY_TOKEN } from '#agentic/constants/atomicTokens';
 import type { TranscriptUsageEstimate, TranscriptUsageInput } from './types.ts';
 
 /** Centralized fallback defaults for transcript usage and cost estimation. */
@@ -83,7 +84,7 @@ export const estimateTranscriptUsage = (input: TranscriptUsageInput = {}): Trans
     telemetryTokens !== undefined ? 'telemetry' : 'transcript-bytes';
 
   const usd = input.usd !== undefined
-    ? assertNonNegativeFinite('usd', input.usd)
+    ? assertNonNegativeFinite(CURRENCY_TOKEN.USD, input.usd)
     : Number(((tokens / 1_000_000) * perMillionTokens).toFixed(8));
   const usdSource: TranscriptUsageEstimate['usdSource'] =
     input.usd !== undefined ? 'telemetry' : 'rate-estimated';

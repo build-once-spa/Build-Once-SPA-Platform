@@ -6,6 +6,9 @@ import {
 } from '#agentic/budget/budgetState';
 import { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from '#agentic/budget/circuitBreaker';
 import type { BudgetState, CircuitBreakerResult, EfficiencyCounters } from '#agentic/budget/types';
+import { CURRENCY_TOKEN } from '#agentic/constants/atomicTokens';
+import { POLICY_VERDICT } from '#agentic/constants/policyVerdicts';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import {
   CLI_RESPONSE_TYPES,
   createCliError,
@@ -36,7 +39,7 @@ const parseNonNegFlag = (flags: AgenticCliFlags, ...keys: string[]): number | un
 
 const mergeCounters = (state: BudgetState, flags: AgenticCliFlags): EfficiencyCounters => {
   const tokens = parseNonNegFlag(flags, 'tokens');
-  const usd = parseNonNegFlag(flags, 'usd');
+  const usd = parseNonNegFlag(flags, CURRENCY_TOKEN.USD);
   const transcriptBytes = parseNonNegFlag(flags, 'transcript-bytes');
   const modelTier = getFlag(flags, 'model-tier');
 
@@ -74,8 +77,8 @@ export const handleAgenticBudget = async (event: AgenticCliEvent): Promise<Agent
     return createCliUsageError(`Usage: build-once-agentic budget <${SUBCOMMANDS.join('|')}> [flags]`);
   }
 
-  const json = Boolean(event.flags['json']);
-  const compact = Boolean(event.flags['compact']);
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
+  const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
   const statePath = resolveBudgetStatePath(event.cwd, getFlag(event.flags, 'state'));
   const nowOpt = event.services.now ? { now: event.services.now } : {};
 
@@ -122,7 +125,7 @@ export const handleAgenticBudget = async (event: AgenticCliEvent): Promise<Agent
     }
 
     const rawText = json ? undefined : formatEvaluationText(evaluation, compact);
-    if (evaluation.decision === 'block') {
+    if (evaluation.decision === POLICY_VERDICT.BLOCK) {
       return createCliError(
         CLI_RESPONSE_TYPES.EFFICIENCY_THRESHOLD_EXCEEDED,
         evaluation.stopAndAskPrompt ?? 'Efficiency threshold exceeded.',

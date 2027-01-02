@@ -1,8 +1,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { formatSkillMiningMarkdown, mineConversationSkills } from '#agentic/skills/miner/skillMiner';
 import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
+import { CLI_RESPONSE_TYPES } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -17,7 +19,7 @@ const usageErr = (message: string): AgenticCliResponse => {
     exitCode: 2,
     body: {
       code: HTTP_STATUS.BAD_REQUEST,
-      type: 'USAGE_ERROR',
+      type: CLI_RESPONSE_TYPES.USAGE_ERROR,
       message,
     },
   };
@@ -40,10 +42,10 @@ export const handleSkillsMineSubcommand = (event: AgenticCliEvent): AgenticCliRe
 
   const outArg = getFlag(event.flags, 'out');
   const formatArg = getFlag(event.flags, 'format');
-  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]) || formatArg === 'json';
+  const json = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]) || formatArg === CLI_OUTPUT_FORMAT.JSON;
   const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
 
-  if (formatArg !== undefined && formatArg !== 'json' && formatArg !== 'markdown') {
+  if (formatArg !== undefined && formatArg !== CLI_OUTPUT_FORMAT.JSON && formatArg !== CLI_OUTPUT_FORMAT.MARKDOWN) {
     return usageErr(`Invalid --format "${formatArg}". Expected "json" or "markdown".`);
   }
 
@@ -58,7 +60,7 @@ export const handleSkillsMineSubcommand = (event: AgenticCliEvent): AgenticCliRe
 
     const markdown = formatSkillMiningMarkdown(report);
     const compactText = `skills mine: scanned=${report.scannedEntries} skippedProtected=${report.skippedProtectedFiles} candidates=${report.candidates.length}`;
-    const outputPayload = formatArg === 'json' ? `${JSON.stringify(report, null, 2)}\n` : markdown;
+    const outputPayload = formatArg === CLI_OUTPUT_FORMAT.JSON ? `${JSON.stringify(report, null, 2)}\n` : markdown;
 
     if (outArg !== undefined) {
       const resolvedOut = path.resolve(event.cwd, outArg);
@@ -67,7 +69,7 @@ export const handleSkillsMineSubcommand = (event: AgenticCliEvent): AgenticCliRe
     }
 
     const rawText = json
-      ? (formatArg === 'json' && !Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]) ? outputPayload.trimEnd() : undefined)
+      ? (formatArg === CLI_OUTPUT_FORMAT.JSON && !Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]) ? outputPayload.trimEnd() : undefined)
       : (compact ? compactText : markdown.trimEnd());
 
     return {
@@ -77,7 +79,7 @@ export const handleSkillsMineSubcommand = (event: AgenticCliEvent): AgenticCliRe
       ...(rawText === undefined ? {} : { rawText }),
       body: {
         code: HTTP_STATUS.OK,
-        type: 'OK',
+        type: CLI_RESPONSE_TYPES.OK,
         message: 'Mined conversation skill candidates',
         data: report,
       },

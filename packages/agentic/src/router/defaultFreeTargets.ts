@@ -1,3 +1,4 @@
+import { HANDOFF_TOOL_SPECS } from '../handoff/toolSpecs.ts';
 import { TARGET_LABEL_KEY, resolveTargetLabel } from './targetCopy.ts';
 import type { AgentTargetSpec } from './types.ts';
 
@@ -65,7 +66,7 @@ export const DEFAULT_FREE_AGENT_TARGETS: readonly AgentTargetSpec[] = [
     maxContextBytes: 65_536,
     capabilityScore: 0.70,
     marginalUsdPerMtok: 0,
-    cliHint: 'opencode',
+    cliHint: HANDOFF_TOOL_SPECS.opencode.alias,
   },
   {
     id: TARGET_LABEL_KEY.GITHUB_COPILOT_FREE,

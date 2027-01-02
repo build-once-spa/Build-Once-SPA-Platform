@@ -1,3 +1,5 @@
+import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
+import { ENFORCEMENT_SEVERITY } from '@build-once-spa/contracts/governance';
 import { runInventoryDriftChecks } from './driftChecks.ts';
 import { scanAgentToolingInventory } from './inventoryScanner.ts';
 import type {
@@ -10,7 +12,8 @@ import type {
   InstallTargetMapping,
 } from './types.ts';
 
-const isSeverity = (val: unknown): val is AgentToolingSeverity => val === 'off' || val === 'warn' || val === 'enforce';
+const isSeverity = (val: unknown): val is AgentToolingSeverity =>
+  val === ENFORCEMENT_SEVERITY.OFF || val === ENFORCEMENT_SEVERITY.WARN || val === ENFORCEMENT_SEVERITY.ENFORCE;
 const isStringArray = (val: unknown): val is readonly string[] => Array.isArray(val) && val.every((x) => typeof x === 'string');
 const isStringRecord = (val: unknown): val is Readonly<Record<string, string>> =>
   typeof val === 'object' && val !== null && !Array.isArray(val) && Object.values(val).every((v) => typeof v === 'string');
@@ -100,7 +103,7 @@ export const formatAgentToolingReport = (
   format: 'json' | 'markdown',
   compact = false,
 ): string => {
-  if (format === 'json') return compact ? JSON.stringify(report) : JSON.stringify(report, null, 2);
+  if (format === CLI_OUTPUT_FORMAT.JSON) return compact ? JSON.stringify(report) : JSON.stringify(report, null, 2);
 
   const status = report.ok ? 'PASS' : 'FAIL';
   const summary = `AGENT_TOOLING ${status} severity=${report.severity} records=${report.inventoryCount} findings=${report.findings.length} exempted=${report.exemptedFindings.length} usage=${report.usage.status}`;

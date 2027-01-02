@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { INVARIANT_RATCHET_MODE } from '@build-once-spa/contracts/governance';
+import { POLICY_VERDICT } from '#agentic/constants/policyVerdicts';
 import { loadBudgetState, resolveBudgetStatePath } from '../budget/budgetState.ts';
 import { DEFAULT_EFFICIENCY_BUDGET, evaluateCircuitBreaker } from '../budget/circuitBreaker.ts';
 import type { CircuitBreakerResult, EfficiencyCounters } from '../budget/types.ts';
@@ -131,13 +133,13 @@ export const runCircuitBreakerDimension = (
 
   const findings: HookFinding[] = result.breached.map((b) => ({
     code: b.level === 'hard' ? 'EFFICIENCY_THRESHOLD_EXCEEDED' : 'EFFICIENCY_SOFT_WARN',
-    severity: b.level === 'hard' && result.decision === 'block' ? 'error' : 'warn',
+    severity: b.level === 'hard' && result.decision === POLICY_VERDICT.BLOCK ? INVARIANT_RATCHET_MODE.ERROR : INVARIANT_RATCHET_MODE.WARN,
     message: `${b.dimension}=${b.actual} reached ${b.level} limit (${b.limit}).`,
   }));
 
   const dimension: HookDimensionResult = {
     dimension: 'circuit-breaker',
-    ok: result.decision !== 'block',
+    ok: result.decision !== POLICY_VERDICT.BLOCK,
     exitCode: result.exitCode,
     summary: result.stopAndAskPrompt ?? `Circuit breaker ${result.decision} (${result.code}).`,
     findings,

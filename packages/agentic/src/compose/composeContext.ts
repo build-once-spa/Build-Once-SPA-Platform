@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { loadGovernanceConfig } from '@build-once-spa/governance/config';
 import {
   ContextBundleError,
@@ -148,7 +149,7 @@ export const composeContext = async (input: ComposeContextInput): Promise<Compos
   return {
     ok: true,
     exitCode: 0,
-    statusCode: 200,
+    statusCode: HTTP_STATUS.OK,
     message: verification.summary,
     outputPath: resolved.output,
     manifestPath: resolved.manifest,

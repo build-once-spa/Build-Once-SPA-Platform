@@ -1,7 +1,9 @@
+import { CURRENCY_TOKEN } from '#agentic/constants/atomicTokens';
 import { appendSessionTelemetry } from '#agentic/observability/telemetryLedger';
 import { normalizeTelemetryCostClass } from '#agentic/observability/telemetryValidator';
 import type { TelemetryGateStatus, TelemetryTokenEvidence } from '#agentic/observability/types';
 import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '#agentic/profiles/constants';
+import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
 import {
   CLI_RESPONSE_TYPES,
   createCliError,
@@ -81,7 +83,7 @@ export const handleObserveRecordSubcommand = (
   const toolsRaw = getFlag(event.flags, 'tools');
   const inputTokens = parseOptionalNonNegNumber(event.flags, 'input-tokens');
   const outputTokens = parseOptionalNonNegNumber(event.flags, 'output-tokens');
-  const usd = parseOptionalNonNegNumber(event.flags, 'usd');
+  const usd = parseOptionalNonNegNumber(event.flags, CURRENCY_TOKEN.USD);
   const durationMs = parseOptionalNonNegNumber(event.flags, 'duration-ms');
 
   const result = appendSessionTelemetry(
@@ -106,7 +108,7 @@ export const handleObserveRecordSubcommand = (
     {
       rootDir: event.cwd,
       ledgerPath,
-      dryRun: Boolean(event.flags['dry-run']),
+      dryRun: Boolean(event.flags[AGENTIC_CLI_FLAGS.DRY_RUN]),
       ...(event.services.now ? { now: event.services.now } : {}),
     },
   );

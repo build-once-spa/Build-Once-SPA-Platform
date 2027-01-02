@@ -1,9 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
+import { ENFORCEMENT_SEVERITY } from '@build-once-spa/contracts/governance';
 import { HTTP_STATUS } from '@build-once-spa/contracts/http';
 import { auditAgentTooling, formatAgentToolingReport, parseAgentToolingConfig } from '#agentic/inventory/inventoryReport';
 import type { AgentToolingAuditConfig, AgentToolingSeverity } from '#agentic/inventory/types';
 import { AGENTIC_CLI_FLAGS } from '../constants/cliFlags.ts';
+import { CLI_RESPONSE_TYPES } from '../contextControllerHelpers.ts';
 import type { AgenticCliEvent, AgenticCliFlags, AgenticCliResponse } from '../types.ts';
 
 const getFlag = (flags: AgenticCliFlags, key: string): string | undefined => {
@@ -25,7 +28,7 @@ const errRes = (statusCode: number, exitCode: number, type: string, message: str
 
 const parseSeverityFlag = (raw?: string): AgentToolingSeverity | undefined => {
   if (raw === undefined) return undefined;
-  if (raw === 'off' || raw === 'warn' || raw === 'enforce') return raw;
+  if (raw === ENFORCEMENT_SEVERITY.OFF || raw === ENFORCEMENT_SEVERITY.WARN || raw === ENFORCEMENT_SEVERITY.ENFORCE) return raw;
   throw new Error(`Invalid --severity "${raw}"; expected off, warn, or enforce.`);
 };
 
@@ -77,11 +80,11 @@ export const handleAgenticAuditTooling = async (event: AgenticCliEvent): Promise
   const formatArg = getFlag(event.flags, 'format');
   const jsonFlag = Boolean(event.flags[AGENTIC_CLI_FLAGS.JSON]);
 
-  if (formatArg !== undefined && formatArg !== 'json' && formatArg !== 'markdown') {
-    return errRes(HTTP_STATUS.BAD_REQUEST, 2, 'USAGE_ERROR', `Invalid --format "${formatArg}"; expected json or markdown.`);
+  if (formatArg !== undefined && formatArg !== CLI_OUTPUT_FORMAT.JSON && formatArg !== CLI_OUTPUT_FORMAT.MARKDOWN) {
+    return errRes(HTTP_STATUS.BAD_REQUEST, 2, CLI_RESPONSE_TYPES.USAGE_ERROR, `Invalid --format "${formatArg}"; expected json or markdown.`);
   }
 
-  const format: 'json' | 'markdown' = jsonFlag || formatArg === 'json' ? 'json' : 'markdown';
+  const format: 'json' | 'markdown' = jsonFlag || formatArg === CLI_OUTPUT_FORMAT.JSON ? CLI_OUTPUT_FORMAT.JSON : CLI_OUTPUT_FORMAT.MARKDOWN;
   const compact = Boolean(event.flags[AGENTIC_CLI_FLAGS.COMPACT]);
   const dryRun = event.flags[AGENTIC_CLI_FLAGS.DRY_RUN] === undefined ? true : Boolean(event.flags[AGENTIC_CLI_FLAGS.DRY_RUN]);
 
@@ -125,12 +128,12 @@ export const handleAgenticAuditTooling = async (event: AgenticCliEvent): Promise
       ...(rawText === undefined ? {} : { rawText }),
       body: {
         code: HTTP_STATUS.OK,
-        type: 'OK',
+        type: CLI_RESPONSE_TYPES.OK,
         message: 'Agent tooling audit passed.',
         data: report,
       },
     };
   } catch (err: unknown) {
-    return errRes(HTTP_STATUS.BAD_REQUEST, 2, 'USAGE_ERROR', err instanceof Error ? err.message : String(err));
+    return errRes(HTTP_STATUS.BAD_REQUEST, 2, CLI_RESPONSE_TYPES.USAGE_ERROR, err instanceof Error ? err.message : String(err));
   }
 };
