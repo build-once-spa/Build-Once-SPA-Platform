@@ -1,5 +1,11 @@
 # @build-once-spa/governance
 
+## 0.57.3
+
+### Patch Changes
+
+- 6480eb7: Hoist repeated CLI flag names and CI status context states/conclusions into frozen closed enums and coupled registries.
+
 ## 0.57.2
 
 ### Patch Changes
