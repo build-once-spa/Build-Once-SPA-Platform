@@ -1,3 +1,4 @@
+import { CANONICAL_TASK_CLASSES, isAgenticTaskClass } from '@build-once-spa/contracts/governance';
 import type { AgenticTaskClass, ContextProfileSpec } from './types.ts';
 
 /** Centralized default fallbacks for focused context profile rendering and scoping. */
@@ -5,20 +6,7 @@ export const CONTEXT_PROFILE_DEFAULTS = /*#__PURE__*/ Object.freeze({
   ADAPTER_KIND: 'agents-md',
 } as const);
 
-/** Six canonical RFC-007 §2 task classes governing focused context and least-privilege tool floors. */
-export const CANONICAL_TASK_CLASSES: readonly AgenticTaskClass[] = [
-  'read-only-audit',
-  'docs-only',
-  'code-and-unit-test',
-  'ui-surface',
-  'cloud-iam-or-ci',
-  'release-or-incident',
-] as const;
-
-/** Type guard verifying that an arbitrary string is one of the six canonical task classes. */
-export const isAgenticTaskClass = (value: string): value is AgenticTaskClass => {
-  return CANONICAL_TASK_CLASSES.some((taskClass) => taskClass === value);
-};
+export { CANONICAL_TASK_CLASSES, isAgenticTaskClass };
 
 /** Built-in RFC-007 §2 focused context profiles selecting only task-relevant L2 modules. */
 export const DEFAULT_CONTEXT_PROFILES: Readonly<Record<AgenticTaskClass, ContextProfileSpec>> = {

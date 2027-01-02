@@ -1,3 +1,4 @@
+import { CLI_OUTPUT_FORMAT } from '@build-once-spa/contracts/cli';
 import { renderConditionalBodySectionsMarkdown, resolveConditionalBodySections } from '#pr/conditionalBodySections.ts';
 import { renderOperationalChecklistMarkdown, resolveOperationalChecklist } from '#pr/operationalChecklist.ts';
 import { collectComplianceFiles } from '#rfc/rfcRuleEvaluator.ts';
@@ -35,7 +36,7 @@ export const handleRenderChecklist = async (
   );
 
   const markdown = [conditionalMarkdown, checklistMarkdown].filter(Boolean).join('\n\n');
-  const format = getOptionalFlag(event.flags, 'format') ?? 'markdown';
+  const format = getOptionalFlag(event.flags, 'format') ?? CLI_OUTPUT_FORMAT.MARKDOWN;
   const rawText = format === 'json' ? undefined : markdown;
 
   return createGovSuccess(

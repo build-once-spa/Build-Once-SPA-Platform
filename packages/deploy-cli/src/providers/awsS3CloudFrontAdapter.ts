@@ -1,3 +1,4 @@
+import { DEFAULT_RELEASE_PREFIX } from '@build-once-spa/contracts/env';
 import { buildDeployPlan } from '../deployPlan.ts';
 import type {
   HostingExecutionPlan,
@@ -82,7 +83,7 @@ export const createAwsS3CloudFrontAdapter = (): HostingProviderAdapter => {
       if (!targetId) throw new Error('Rollback requires a non-empty targetReleaseId.');
 
       const bucket = requireBucket(spec.bucketName);
-      const source = `s3://${bucket}/${cleanSegment(spec.releasePrefix, 'releases')}/${targetId}/`;
+      const source = `s3://${bucket}/${cleanSegment(spec.releasePrefix, DEFAULT_RELEASE_PREFIX)}/${targetId}/`;
       const steps: ProviderCommandStep[] = [{ description: `Restore immutable release ${source} to s3://${bucket}/`, command: 'aws', args: ['s3', 'sync', source, `s3://${bucket}/`] }];
 
       if (spec.distributionId?.trim()) {

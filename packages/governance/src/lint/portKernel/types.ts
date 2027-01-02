@@ -1,5 +1,7 @@
+import type { EnforcementSeverity } from '@build-once-spa/contracts/governance';
+
 /** Enforcement mode for `RFC-001-MAXIMAL-UNIVERSAL-PORT-KERNEL` static AST checks. */
-export type PortKernelMode = 'off' | 'warn' | 'enforce';
+export type PortKernelMode = EnforcementSeverity;
 
 /** Optional user override for `lint.portKernel`. */
 export interface LintPortKernelConfig {

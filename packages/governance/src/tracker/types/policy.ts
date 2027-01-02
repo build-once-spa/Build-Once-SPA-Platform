@@ -1,7 +1,8 @@
+import type { EnforcementSeverity } from '@build-once-spa/contracts/governance';
 import type { DeliveryState } from './delivery.ts';
 
 /** Drift enforcement mode for delivery label/state/board parity checks. */
-export type BoardParityMode = 'off' | 'warn' | 'enforce';
+export type BoardParityMode = EnforcementSeverity;
 
 /** Fully resolved board-parity policy with defaults applied. */
 export interface ResolvedBoardSyncPolicy {
@@ -27,7 +28,7 @@ export interface DeliveryParityPlan {
 }
 
 /** Drift enforcement mode for computed Priority Score fields and values. */
-export type PriorityScoreMode = 'off' | 'warn' | 'enforce';
+export type PriorityScoreMode = EnforcementSeverity;
 
 /** Fully resolved computed Priority Score policy with canonical defaults applied. */
 export interface ResolvedPriorityScorePolicy {

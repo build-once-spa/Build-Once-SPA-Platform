@@ -28,6 +28,8 @@ export interface ContextSources {
   readonly extendedRuleRegistries?: readonly ContextRuleRegistrySource[];
 }
 
+import type { FindingSeverity } from '@build-once-spa/contracts/governance';
+
 /** RFC pin resolved from the executable manifest (never hand-typed). */
 export interface RfcPin {
   readonly manifestVersion: string;
@@ -35,7 +37,7 @@ export interface RfcPin {
 }
 
 /** Severity of a `context check` finding; only errors fail the gate. */
-export type ContextFindingSeverity = 'error' | 'warning';
+export type ContextFindingSeverity = FindingSeverity;
 
 /** Stable machine-readable finding codes emitted by `context check`. */
 export type ContextFindingCode =

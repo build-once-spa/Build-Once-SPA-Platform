@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { FALLBACK_SEMVER } from '@build-once-spa/contracts/governance';
 import { parsePackageManifest } from './manifestParser.ts';
 import type { DiscoveredPackage, PackageManifestLike } from './types.ts';
 
@@ -42,7 +43,7 @@ export const discoverPublishablePackages = async (
   return candidates
     .map(({ dir, manifest }) => {
       const name = String(manifest.name);
-      const version = String(manifest.version || '0.0.0');
+      const version = String(manifest.version || FALLBACK_SEMVER);
       const allDeps = {
         ...(manifest.dependencies || {}),
         ...(manifest.peerDependencies || {}),

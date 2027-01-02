@@ -1,20 +1,14 @@
+import { isOverlaySource, OVERLAY_SOURCE, type OverlaySource } from '@build-once-spa/contracts/env';
 import { isPlainRecord } from './validatePrimitives.ts';
 
 /** Frozen closed-world map of `WorkloadSpec` overlay precedence sources. */
-export const WORKLOAD_OVERLAY_SOURCE = Object.freeze({
-  BASE: 'base',
-  CHANNEL: 'channel',
-  ENV: 'env',
-} as const);
-
-const WORKLOAD_OVERLAY_SOURCE_SET: ReadonlySet<string> = new Set(Object.values(WORKLOAD_OVERLAY_SOURCE));
+export const WORKLOAD_OVERLAY_SOURCE = OVERLAY_SOURCE;
 
 /** Precedence layer that supplied a resolved `WorkloadSpec` field. */
-export type WorkloadOverlaySource = (typeof WORKLOAD_OVERLAY_SOURCE)[keyof typeof WORKLOAD_OVERLAY_SOURCE];
+export type WorkloadOverlaySource = OverlaySource;
 
 /** Runtime type guard for `WorkloadOverlaySource`. */
-export const isWorkloadOverlaySource = (value: unknown): value is WorkloadOverlaySource =>
-  typeof value === 'string' && WORKLOAD_OVERLAY_SOURCE_SET.has(value);
+export const isWorkloadOverlaySource = isOverlaySource;
 
 /** Partial recursive overlay record applied on top of a base `WorkloadSpec`. */
 export interface WorkloadOverlayLayer {

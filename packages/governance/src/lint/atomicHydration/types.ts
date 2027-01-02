@@ -1,5 +1,7 @@
+import type { EnforcementSeverity } from '@build-once-spa/contracts/governance';
+
 /** Enforcement mode for `RFC-001-ATOMIC-HYDRATION` static AST and CSS stability checks. */
-export type AtomicHydrationMode = 'off' | 'warn' | 'enforce';
+export type AtomicHydrationMode = EnforcementSeverity;
 
 /** Configuration for `lint.atomicHydrationAndRouteCommit` static enforcement. */
 export interface LintAtomicHydrationConfig {

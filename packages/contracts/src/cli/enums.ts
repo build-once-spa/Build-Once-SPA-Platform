@@ -18,3 +18,6 @@ export const CLI_OUTPUT_FORMAT = /*#__PURE__*/ Object.freeze({
 
 /** Runtime type guard validating whether an unknown value is a canonical `CliOutputFormat`. */
 export const isCliOutputFormat: (value: unknown) => value is CliOutputFormat = createEnumGuard(CLI_OUTPUT_FORMAT);
+
+/** Default fallback error message emitted by CLI entrypoints when an error envelope omits `body.message`. */
+export const DEFAULT_CLI_ERROR_MESSAGE = 'Command failed.';

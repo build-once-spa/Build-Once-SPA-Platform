@@ -1,3 +1,4 @@
+import { DEFAULT_RETRY_DELAY_MS } from '@build-once-spa/contracts/governance';
 import { buildBoxContainmentEvalExpression, evaluateBoxContainment } from '../browser/boxContainmentProbe.ts';
 import type { CdpSession } from '../browser/cdpSession.ts';
 import { buildHydrationStabilityEvalExpression, evaluateHydrationStabilityProbe } from '../browser/hydrationStabilityProbe.ts';
@@ -28,7 +29,7 @@ const qualifyRouteViewport = async (
   options: QualifyOptions,
 ): Promise<RouteQualifyResult> => {
   const timeoutMs = options.timeoutMs ?? 20_000;
-  const settleMs = options.settleMs ?? 250;
+  const settleMs = options.settleMs ?? DEFAULT_RETRY_DELAY_MS;
 
   await session.send('Emulation.setDeviceMetricsOverride', {
     width: vp.width, height: vp.height, deviceScaleFactor: vp.isMobile ? 2 : 1, mobile: vp.isMobile,

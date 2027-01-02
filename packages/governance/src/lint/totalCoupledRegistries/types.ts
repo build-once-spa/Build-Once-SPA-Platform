@@ -1,5 +1,7 @@
+import type { EnforcementSeverity } from '@build-once-spa/contracts/governance';
+
 /** Enforcement mode for `RFC-001-TOTAL-COUPLED-REGISTRIES` static AST checks. */
-export type TotalCoupledRegistriesMode = 'off' | 'warn' | 'enforce';
+export type TotalCoupledRegistriesMode = EnforcementSeverity;
 
 /** Configuration for `lint.totalCoupledRegistries` static enforcement. */
 export interface LintTotalCoupledRegistriesConfig {

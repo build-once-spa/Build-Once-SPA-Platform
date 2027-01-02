@@ -1,15 +1,10 @@
+import { CANONICAL_TASK_CLASSES, type AgenticTaskClass } from '@build-once-spa/contracts/governance';
+
 /** Canonical `RFC-007 §2` task classes accepted by the governance stdio MCP server. */
-export const GOV_MCP_TASK_CLASSES = [
-  'read-only-audit',
-  'docs-only',
-  'code-and-unit-test',
-  'ui-surface',
-  'cloud-iam-or-ci',
-  'release-or-incident',
-] as const;
+export const GOV_MCP_TASK_CLASSES = CANONICAL_TASK_CLASSES;
 
 /** Union of task classes governing MCP tool exposure. */
-export type GovMcpTaskClass = (typeof GOV_MCP_TASK_CLASSES)[number];
+export type GovMcpTaskClass = AgenticTaskClass;
 
 /** Minimal MCP tool descriptor returned by `tools/list` (`RFC-007 §3.4`, total `<= 600` tokens). */
 export interface GovMcpToolSchema {

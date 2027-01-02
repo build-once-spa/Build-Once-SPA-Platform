@@ -33,13 +33,13 @@ export const renderPortalTopbar = (sector: string, dogfoodOpen: boolean, tShell?
           <span>${resolvePortalLabel('portal.brandTitle', tPortal)}</span>
         </a>
         <div class="topnav">
-          <a href="#subpath-proof">Subpath</a>
-          <a href="#abac-proof-results">IAM ABAC</a>
-          <a href="#cost-model">Cost</a>
-          <a href="#role-perspectives">Roles</a>
-          <a href="https://build-once-spa-platform.web.app/defense/">Defense ↗</a>
-          <a href="https://build-once-spa-platform.web.app/finance/">Finance ↗</a>
-          <a href="https://build-once-spa-platform.web.app/bio/">Bio ↗</a>
+          <a href="#subpath-proof">${resolvePortalLabel('portal.navSubpath', tPortal)}</a>
+          <a href="#abac-proof-results">${resolvePortalLabel('portal.navAbac', tPortal)}</a>
+          <a href="#cost-model">${resolvePortalLabel('portal.navCost', tPortal)}</a>
+          <a href="#role-perspectives">${resolvePortalLabel('portal.navRoles', tPortal)}</a>
+          <a href="https://build-once-spa-platform.web.app/defense/">${resolvePortalLabel('portal.navDefense', tPortal)}</a>
+          <a href="https://build-once-spa-platform.web.app/finance/">${resolvePortalLabel('portal.navFinance', tPortal)}</a>
+          <a href="https://build-once-spa-platform.web.app/bio/">${resolvePortalLabel('portal.navBio', tPortal)}</a>
         </div>
         <div class="topbar-actions">
           <span class="pill">${escapePortalHtml(sector)}</span>
@@ -56,13 +56,13 @@ export const renderPortalTopbar = (sector: string, dogfoodOpen: boolean, tShell?
         <button type="button" id="btn-close-drawer" aria-label="${resolveShellNavLabel('shell.closeMenuAria', tShell)}">${PORTAL_ICONS['close']}</button>
       </div>
       <nav class="drawer-nav" aria-label="${resolveShellNavLabel('shell.mobileNavAria', tShell)}">
-        <a href="#subpath-proof">Subpath Proof</a>
-        <a href="#abac-proof-results">IAM ABAC Simulator</a>
-        <a href="#cost-model">Private Cloud Cost Model</a>
-        <a href="#role-perspectives">Role Perspectives</a>
-        <a href="https://build-once-spa-platform.web.app/defense/">Defense FMV Console ↗</a>
-        <a href="https://build-once-spa-platform.web.app/finance/">Finance PnL Explorer ↗</a>
-        <a href="https://build-once-spa-platform.web.app/bio/">Bio-Imaging &amp; DNA Lab ↗</a>
+        <a href="#subpath-proof">${resolvePortalLabel('portal.drawerSubpath', tPortal)}</a>
+        <a href="#abac-proof-results">${resolvePortalLabel('portal.drawerAbac', tPortal)}</a>
+        <a href="#cost-model">${resolvePortalLabel('portal.drawerCost', tPortal)}</a>
+        <a href="#role-perspectives">${resolvePortalLabel('portal.drawerRoles', tPortal)}</a>
+        <a href="https://build-once-spa-platform.web.app/defense/">${resolvePortalLabel('portal.drawerDefense', tPortal)}</a>
+        <a href="https://build-once-spa-platform.web.app/finance/">${resolvePortalLabel('portal.drawerFinance', tPortal)}</a>
+        <a href="https://build-once-spa-platform.web.app/bio/">${resolvePortalLabel('portal.drawerBio', tPortal)}</a>
       </nav>
     </aside>`;
 };
@@ -83,7 +83,7 @@ export const renderSubpathProofSection = (
   return `
       <section class="panel" id="subpath-proof" aria-label="${resolvePortalLabel('portal.subpathSectionAria', tPortal)}">
         <div class="subhead-row">
-          <h2>1. Live Browser Subpath Routing &amp; Real fetch() SHA-256 Proof</h2>
+          <h2>${resolvePortalLabel('portal.subpathHeading', tPortal)}</h2>
           <button type="button" id="btn-run-probe">${PORTAL_ICONS['refresh']}<span data-action-label>${resolvePortalLabel('portal.rerunProbeBtn', tPortal)}</span></button>
         </div>
         ${renderActionStatus('probe-status', probeStatus ?? {})}
@@ -128,7 +128,7 @@ export const renderCostModelSection = (calcTenants: number, calcSeats: number, t
 
   return `
       <section class="panel" id="cost-model" aria-label="${resolvePortalLabel('portal.costSectionAria', tPortal)}">
-        <h2>3. Interactive Private Cloud Edge vs. Enterprise PaaS + HIPAA BAA Cost Calculator</h2>
+        <h2>${resolvePortalLabel('portal.costHeading', tPortal)}</h2>
         <p class="problem-note"><strong>Why this section exists:</strong> Regulated teams often pay $${paasMin.toLocaleString()}–$${paasMax.toLocaleString()}/yr for Enterprise PaaS plans + HIPAA BAA add-ons + per-seat fees just to host static frontend bundles (default 4 enclaves / 10 seats: $${costEstimate.paasAnnual.toLocaleString()}/yr). Slide your team size below to compare against a cloud-agnostic Private Origin Gate + Edge CDN (zero NAT Gateways, zero external SaaS transit).</p>
         <div class="kv-grid">
           <label class="kv-box"><span class="kv-label">Hospitals / Enclaves (1–15): <strong id="p-tenants-val">${calcTenants}</strong></span><input id="p-tenants" type="range" min="1" max="15" step="1" value="${calcTenants}" aria-valuetext="${calcTenants} hospitals or enclaves (range 1 to 15)" style="width:100%;" /></label>
@@ -138,7 +138,7 @@ export const renderCostModelSection = (calcTenants: number, calcSeats: number, t
           <div class="kv-box"><span class="kv-label">Enterprise PaaS + HIPAA BAA</span><span class="kv-val" style="color:#fda4af;" id="p-paas">$${costEstimate.paasAnnual.toLocaleString()}/yr</span></div>
           <div class="kv-box"><span class="kv-label">Private Cloud Edge + Origin Gate</span><span class="kv-val" style="color:#6ee7b7;" id="p-aws">${formatPrivateEdgeCost(costEstimate)}</span></div>
           <div class="kv-box"><span class="kv-label">Estimated Annual Savings</span><span class="kv-val" style="color:#6ee7b7;" id="p-save" aria-live="polite">$${costEstimate.netSavings.toLocaleString()}/yr kept in-account</span></div>
-          <div class="kv-box"><span class="kv-label">Source &amp; Portfolio</span><span class="kv-val"><a href="${DEFAULT_PLATFORM_REPO_URL}" target="_blank" rel="noopener">Build-Once-SPA-Platform ↗</a> · <a href="${DEFAULT_ARCHITECT_SITE_URL}" target="_blank" rel="noopener">Bradley Awodu ↗</a></span></div>
+          <div class="kv-box"><span class="kv-label">Source &amp; Portfolio</span><span class="kv-val"><a href="${DEFAULT_PLATFORM_REPO_URL}" target="_blank" rel="noopener">${resolvePortalLabel('portal.sourceRepoLink', tPortal)}</a> · <a href="${DEFAULT_ARCHITECT_SITE_URL}" target="_blank" rel="noopener">${resolvePortalLabel('portal.architectLink', tPortal)}</a></span></div>
         </div>
       </section>`;
 };

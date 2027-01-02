@@ -1,7 +1,8 @@
+import type { IssueState } from '@build-once-spa/contracts/governance';
 import type { GitHubTokenProvider, TrackerFetchLike } from '../types/tracker.ts';
 
 /** GitHub GraphQL issue state filter accepted by board auto-upsert. */
-export type IssueStateFilter = 'OPEN' | 'CLOSED';
+export type IssueStateFilter = IssueState;
 
 /** Shared GraphQL transport and retry settings for board discovery and upsert. */
 export interface BoardGraphQlContext {

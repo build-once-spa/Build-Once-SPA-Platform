@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FALLBACK_SEMVER } from '@build-once-spa/contracts/governance';
 import { DEFAULT_LINT_CONFIG } from '#config/defaults/lintDefaults.ts';
 import { collectTsFiles } from '#lint/lintPathUtils.ts';
 import { collectRepoBundleSpace, runTimedCommands } from './repoBundleMetrics.ts';
@@ -24,9 +25,9 @@ const resolveToolVersion = (): string => {
       if (typeof version === 'string' && version.trim().length > 0) return version.trim();
     }
   } catch {
-    return '0.0.0';
+    return FALLBACK_SEMVER;
   }
-  return '0.0.0';
+  return FALLBACK_SEMVER;
 };
 
 const resolveGitCommitSha = (rootDir: string): string | null => {

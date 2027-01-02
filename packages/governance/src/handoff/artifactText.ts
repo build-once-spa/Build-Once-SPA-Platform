@@ -1,5 +1,7 @@
+import type { FindingSeverity } from '@build-once-spa/contracts/governance';
+
 /** Shared result types and deterministic text helpers for handoff artifact gates. */
-export type GateSeverity = 'error' | 'warning';
+export type GateSeverity = FindingSeverity;
 
 /** One deterministic finding emitted by a handoff artifact validator. */
 export interface HandoffGateFinding {

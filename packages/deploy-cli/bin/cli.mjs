@@ -18,7 +18,7 @@ try {
   }
 }
 
-const { dispatchCliCommand } = cliModule;
+const { dispatchCliCommand, DEFAULT_CLI_ERROR_MESSAGE } = cliModule;
 
 async function main() {
   const response = await dispatchCliCommand(process.argv.slice(2), {
@@ -34,7 +34,7 @@ async function main() {
       console.log(JSON.stringify(response.body.data, null, 2));
     } else {
       const causeSuffix = response.body?.cause ? ` (cause: ${response.body.cause})` : '';
-      console.error(`${response.body?.message ?? 'Command failed.'}${causeSuffix}`);
+      console.error(`${response.body?.message ?? DEFAULT_CLI_ERROR_MESSAGE}${causeSuffix}`);
     }
   }
 

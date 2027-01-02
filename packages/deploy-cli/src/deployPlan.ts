@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { DEFAULT_RELEASE_PREFIX } from '@build-once-spa/contracts/env';
 import { buildPreviewSteps } from './deploy/previewPlan.ts';
 import { buildReleaseSteps } from './deploy/releasePlan.ts';
 
@@ -55,7 +56,7 @@ export const buildDeployPlan = (options: DeployPlanOptions): DeployPlan => {
   }
 
   const previewPrefix = cleanSegment(options.previewPrefix ?? 'previews', 'previews');
-  const releasePrefix = cleanSegment(options.releasePrefix ?? 'releases', 'releases');
+  const releasePrefix = cleanSegment(options.releasePrefix ?? DEFAULT_RELEASE_PREFIX, DEFAULT_RELEASE_PREFIX);
   const cleanSiteUrl = options.siteUrl
     ? options.siteUrl.trim().replace(/\/+$/, '')
     : undefined;

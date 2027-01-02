@@ -1,3 +1,5 @@
+import type { FindingSeverity } from '@build-once-spa/contracts/governance';
+
 /** Logical architectural tier of a repository within a multi-repo workspace. */
 export type WorkspaceRepoTier = 'core' | 'consumer' | 'infra' | 'docs';
 
@@ -5,7 +7,7 @@ export type WorkspaceRepoTier = 'core' | 'consumer' | 'infra' | 'docs';
 export type WorkspaceGateStage = 'pre-edit' | 'verify' | 'pre-pr' | 'post-deploy';
 
 /** Severity level of a workspace schema or generation validation finding. */
-export type WorkspaceFindingSeverity = 'error' | 'warning';
+export type WorkspaceFindingSeverity = FindingSeverity;
 
 /** Structured repository entry in an `aiContext.workspace` topology declaration. */
 export interface WorkspaceRepoEntry {

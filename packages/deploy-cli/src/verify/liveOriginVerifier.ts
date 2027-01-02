@@ -1,3 +1,4 @@
+import { DEFAULT_TIMEOUT_SECONDS } from '@build-once-spa/contracts/governance';
 import { validateVersionManifest, type VersionManifest } from '../manifest.ts';
 import type { VerificationCheckResult } from '../verifyDeployment.ts';
 
@@ -79,7 +80,7 @@ export const verifyLiveOrigin = async (
   const originUrl = normalizeOriginUrl(options.originUrl);
   const manifestUrl = `${originUrl}version.json`;
   const headers = options.headers ?? {};
-  const maxHtmlAge = options.maxHtmlAgeSeconds ?? 300;
+  const maxHtmlAge = options.maxHtmlAgeSeconds ?? DEFAULT_TIMEOUT_SECONDS;
 
   const manifestOutcome = await probeManifest(fetchImpl, manifestUrl, options.expectedSha, headers);
   const htmlRes = await fetchImpl(originUrl, { headers: { Accept: 'text/html', ...headers } });

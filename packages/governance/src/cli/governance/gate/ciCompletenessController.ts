@@ -1,3 +1,4 @@
+import { DEFAULT_TIMEOUT_SECONDS } from '@build-once-spa/contracts/governance';
 import { getCsvFlag, getOptionalFlag, getOptionalNumberFlag, parseRepoSlug } from '#cli/core/flagUtils.ts';
 import { createGovFailure, createGovSuccess } from '#cli/core/responses.ts';
 import type { GovernanceCliEvent, GovernanceCliResponse } from '#cli/core/types.ts';
@@ -9,7 +10,7 @@ import { PROVIDER_DEFAULTS } from '#tracker/providerDefaults.ts';
 import type { CheckRunConclusion, CheckRunStatus, CiCompletenessReport, ObservedCheckRun } from '#pr/ciCompleteness/types.ts';
 
 const DEFAULT_API_BASE = PROVIDER_DEFAULTS.githubApiBaseUrl;
-const DEFAULT_TIMEOUT_SEC = 300;
+const DEFAULT_TIMEOUT_SEC = DEFAULT_TIMEOUT_SECONDS;
 const POLL_INTERVAL_MS = 5000;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

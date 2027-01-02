@@ -1,3 +1,5 @@
+import type { EnforcementSeverity } from '@build-once-spa/contracts/governance';
+
 /** Kind of normalized artifact tracked by the agent tooling inventory. */
 export type AgentToolingKind = 'skill' | 'tool' | 'task' | 'workflow';
 
@@ -5,7 +7,7 @@ export type AgentToolingKind = 'skill' | 'tool' | 'task' | 'workflow';
 export type AgentToolingStatus = 'active' | 'deprecated' | 'exempt';
 
 /** Configurable enforcement severity for `audit-agent-tooling`. */
-export type AgentToolingSeverity = 'off' | 'warn' | 'enforce';
+export type AgentToolingSeverity = EnforcementSeverity;
 
 /** Declared RFC, manifest, or package version pin extracted from an artifact. */
 export interface AgentToolingPin {
