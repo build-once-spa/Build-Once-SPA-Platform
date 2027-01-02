@@ -1,4 +1,5 @@
 import type * as TsModule from 'typescript';
+import { collectCommentRanges } from './readabilityAstHelpers.ts';
 
 /** Scanner-collected line classifications for anti-golfing checks. */
 interface AntiGolfScannerContext {
@@ -16,43 +17,52 @@ const isExemptLiteralToken = (ts: typeof TsModule, token: TsModule.SyntaxKind): 
   || token === ts.SyntaxKind.TemplateTail
   || token === ts.SyntaxKind.RegularExpressionLiteral;
 
-/** Scans tokens to classify comment, string, template/regex, and inline JSDoc lines. */
+/** Classifies comment, string, template/regex, and inline JSDoc lines via parsed AST traversal. */
 export const collectAntiGolfScannerContext = (
   ts: typeof TsModule,
   sf: TsModule.SourceFile,
   text: string,
 ): AntiGolfScannerContext => {
-  const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, text);
   const codeLines = new Set<number>();
   const jsDocTokens: Array<{ startLine: number; endLine: number }> = [];
   const commentLines = new Set<number>();
   const exemptLiteralLines = new Set<number>();
   const stringLineCounts = new Map<number, number>();
 
-  while (true) {
-    const token = scanner.scan();
-    if (token === ts.SyntaxKind.EndOfFileToken) break;
-    if (token === ts.SyntaxKind.WhitespaceTrivia || token === ts.SyntaxKind.NewLineTrivia) continue;
-
-    const startLine = sf.getLineAndCharacterOfPosition(scanner.getTokenPos()).line;
-    const endLine = sf.getLineAndCharacterOfPosition(Math.max(scanner.getTokenPos(), scanner.getTextPos() - 1)).line;
-
-    if (token === ts.SyntaxKind.SingleLineCommentTrivia || token === ts.SyntaxKind.MultiLineCommentTrivia) {
-      for (let l = startLine; l <= endLine; l += 1) commentLines.add(l);
-      const raw = scanner.getTokenText();
-      if (token === ts.SyntaxKind.MultiLineCommentTrivia && raw.startsWith('/**') && raw !== '/**/') {
-        jsDocTokens.push({ startLine, endLine });
-      }
-      continue;
-    }
-
-    for (let l = startLine; l <= endLine; l += 1) codeLines.add(l);
-    if (isExemptLiteralToken(ts, token)) {
-      for (let l = startLine; l <= endLine; l += 1) exemptLiteralLines.add(l);
-    } else if (token === ts.SyntaxKind.StringLiteral && startLine === endLine) {
-      stringLineCounts.set(startLine, (stringLineCounts.get(startLine) ?? 0) + 1);
+  for (const range of collectCommentRanges(ts, sf, text)) {
+    const startLine = sf.getLineAndCharacterOfPosition(range.pos).line;
+    const endLine = sf.getLineAndCharacterOfPosition(Math.max(range.pos, range.end - 1)).line;
+    for (let l = startLine; l <= endLine; l += 1) commentLines.add(l);
+    const raw = text.slice(range.pos, range.end);
+    if (range.kind === ts.SyntaxKind.MultiLineCommentTrivia && raw.startsWith('/**') && raw !== '/**/') {
+      jsDocTokens.push({ startLine, endLine });
     }
   }
+
+  const visit = (node: TsModule.Node): void => {
+    if (ts.isJSDoc(node)) return;
+
+    const children = node.getChildren(sf);
+    if (children.length > 0) {
+      for (const child of children) visit(child);
+      return;
+    }
+
+    if (node.kind === ts.SyntaxKind.EndOfFileToken) return;
+
+    const start = node.getStart(sf);
+    const startLine = sf.getLineAndCharacterOfPosition(start).line;
+    const endLine = sf.getLineAndCharacterOfPosition(Math.max(start, node.getEnd() - 1)).line;
+    for (let l = startLine; l <= endLine; l += 1) codeLines.add(l);
+
+    if (isExemptLiteralToken(ts, node.kind)) {
+      for (let l = startLine; l <= endLine; l += 1) exemptLiteralLines.add(l);
+    } else if (ts.isStringLiteral(node) && startLine === endLine) {
+      stringLineCounts.set(startLine, (stringLineCounts.get(startLine) ?? 0) + 1);
+    }
+  };
+
+  visit(sf);
 
   const inlineJsDocLines = jsDocTokens
     .filter((t) => codeLines.has(t.startLine) || codeLines.has(t.endLine))

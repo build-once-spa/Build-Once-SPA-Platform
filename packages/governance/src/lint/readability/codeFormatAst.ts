@@ -1,50 +1,8 @@
 import type * as TsModule from 'typescript';
+import { collectCommentRanges } from './readabilityAstHelpers.ts';
+import { type AstTextEdit, collectThrowawayTupleEdit } from './codeFormatTupleEdit.ts';
 
-/** Character-offset replacement edit produced by AST anti-golf expansion. */
-export interface AstTextEdit {
-  readonly start: number;
-  readonly end: number;
-  readonly newText: string;
-}
-
-const collectThrowawayTupleEdit = (
-  ts: typeof TsModule,
-  sf: TsModule.SourceFile,
-  text: string,
-  stmt: TsModule.VariableStatement,
-): AstTextEdit | undefined => {
-  if (stmt.declarationList.declarations.length !== 1) return undefined;
-  const decl = stmt.declarationList.declarations[0];
-  if (!decl || !ts.isArrayBindingPattern(decl.name) || !decl.initializer || !ts.isArrayLiteralExpression(decl.initializer)) {
-    return undefined;
-  }
-
-  const elements = decl.name.elements;
-  const values = decl.initializer.elements;
-  if (elements.length < 2 || elements.length !== values.length) return undefined;
-
-  const pairs: Array<{ name: string; value: string }> = [];
-  for (let idx = 0; idx < elements.length; idx += 1) {
-    const el = elements[idx];
-    const val = values[idx];
-    if (!el || !val || !ts.isBindingElement(el) || el.dotDotDotToken || el.propertyName || !ts.isIdentifier(el.name) || el.initializer) {
-      return undefined;
-    }
-    if (ts.isSpreadElement(val) || ts.isOmittedExpression(val)) return undefined;
-    pairs.push({ name: el.name.text, value: val.getText(sf) });
-  }
-
-  const isExport = Boolean(ts.getModifiers(stmt)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
-  const flags = stmt.declarationList.flags;
-  const kw = (flags & ts.NodeFlags.Const) !== 0 ? 'const' : (flags & ts.NodeFlags.Let) !== 0 ? 'let' : 'var';
-  const prefix = isExport ? `export ${kw}` : kw;
-  const lines = pairs.map((pair) => `${prefix} ${pair.name} = ${pair.value};`);
-
-  const start = stmt.getStart(sf);
-  const lineStart = text.lastIndexOf('\n', start - 1) + 1;
-  const indent = text.slice(lineStart, start).match(/^[ \t]*/)?.[0] ?? '';
-  return { start, end: stmt.getEnd(), newText: lines.join(`\n${indent}`) };
-};
+export type { AstTextEdit };
 
 const pushDelimitedExpansionEdits = (
   sf: TsModule.SourceFile,
@@ -67,18 +25,19 @@ const pushDelimitedExpansionEdits = (
   if (last) edits.push({ start: last.getEnd(), end: node.getEnd() - 1, newText: hasTrailingComma ? '\n' : ',\n' });
 };
 
-const pushInlineJsDocEdits = (ts: typeof TsModule, text: string, edits: AstTextEdit[]): void => {
-  const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, text);
+const pushInlineJsDocEdits = (
+  ts: typeof TsModule,
+  sf: TsModule.SourceFile,
+  text: string,
+  edits: AstTextEdit[],
+): void => {
+  for (const range of collectCommentRanges(ts, sf, text)) {
+    if (range.kind !== ts.SyntaxKind.MultiLineCommentTrivia) continue;
 
-  while (true) {
-    const token = scanner.scan();
-    if (token === ts.SyntaxKind.EndOfFileToken) break;
-    if (token !== ts.SyntaxKind.MultiLineCommentTrivia) continue;
-
-    const raw = scanner.getTokenText();
+    const raw = text.slice(range.pos, range.end);
     if (!raw.startsWith('/**') || raw === '/**/') continue;
 
-    const endPos = scanner.getTextPos();
+    const endPos = range.end;
     const lineEnd = text.indexOf('\n', endPos);
     const restOfLine = text.slice(endPos, lineEnd === -1 ? text.length : lineEnd);
     if (restOfLine.trim().length > 0 && !restOfLine.trim().startsWith('//')) {
@@ -111,7 +70,7 @@ export const collectAstExpansionEdits = (
   const edits: AstTextEdit[] = [];
   const lines = text.split(/\r?\n/);
 
-  pushInlineJsDocEdits(ts, text, edits);
+  pushInlineJsDocEdits(ts, sf, text, edits);
   pushSiblingStatementEdits(sf, sf.statements, edits);
 
   const visit = (node: TsModule.Node): void => {
@@ -125,7 +84,10 @@ export const collectAstExpansionEdits = (
 
     if (ts.isVariableStatement(node)) {
       const tupleEdit = collectThrowawayTupleEdit(ts, sf, text, node);
-      if (tupleEdit) edits.push(tupleEdit);
+      if (tupleEdit) {
+        edits.push(tupleEdit);
+        return;
+      }
     } else if (ts.isTryStatement(node) && startLine === endLine) {
       const blocks = node.catchClause ? [node.tryBlock, node.catchClause.block] : [node.tryBlock];
       for (const blk of blocks) {

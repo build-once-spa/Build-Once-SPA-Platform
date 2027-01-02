@@ -51,13 +51,39 @@ const formatWithLanguageService = (
   );
 };
 
-/** Formats TypeScript source using AST anti-golf expansions plus `ts.LanguageService` formatting. */
+const hasSyntaxErrors = (
+  ts: typeof TsModule,
+  filePath: string,
+  code: string,
+): boolean => {
+  const result = ts.transpileModule(code, {
+    fileName: filePath,
+    reportDiagnostics: true,
+    compilerOptions: {
+      target: ts.ScriptTarget.Latest,
+      module: ts.ModuleKind.ESNext,
+      jsx: ts.JsxEmit.Preserve,
+      allowJs: true,
+    },
+  });
+  return (result.diagnostics?.length ?? 0) > 0;
+};
+
+/** Formats TypeScript source using bounded fixed-point AST expansions plus `ts.LanguageService` formatting. */
 export const formatTypeScriptSource = (
   ts: typeof TsModule,
   filePath: string,
   text: string,
 ): string => {
-  const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
-  const expanded = applyEdits(text, collectAstExpansionEdits(ts, sf, text));
-  return formatWithLanguageService(ts, filePath, expanded);
+  let current = text;
+
+  for (let pass = 0; pass < 3; pass += 1) {
+    const sf = ts.createSourceFile(filePath, current, ts.ScriptTarget.Latest, true);
+    const expanded = applyEdits(current, collectAstExpansionEdits(ts, sf, current));
+    const next = formatWithLanguageService(ts, filePath, expanded);
+    if (next === current) break;
+    current = next;
+  }
+
+  return hasSyntaxErrors(ts, filePath, current) ? text : current;
 };
