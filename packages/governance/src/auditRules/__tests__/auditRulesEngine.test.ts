@@ -111,4 +111,19 @@ describe('runAuditRules', () => {
     assert.equal(report.proposal.examplesRefIntegrityOk, false);
     assert.deepEqual(report.proposal.missingExamplesRefRuleIds, ['R2']);
   });
+
+  it('computes minor-version delta from version vs lastAuditedVersion when updatesSinceLastAudit is absent', async () => {
+    const dir = makeTempDir();
+    writeManifest(
+      dir,
+      [makeRule({ id: 'RFC-001-ALPHA', title: 'Forbid implicit globals', why: 'Avoid hidden state.' })],
+      { version: 'v2.91', lastAuditedVersion: 'v2.75' },
+    );
+
+    const report = await runAuditRules({ rootDir: dir });
+    assert.equal(report.counts.updatesSinceLastAudit, 16);
+    const trigger = report.triggers.find((t) => t.id === 'updates-since-last-audit');
+    assert.equal(trigger?.triggered, true);
+    assert.equal(trigger?.actual, 16);
+  });
 });

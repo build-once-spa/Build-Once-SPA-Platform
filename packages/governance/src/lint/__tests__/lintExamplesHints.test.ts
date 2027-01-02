@@ -22,6 +22,19 @@ describe('collectLintRemediationHints & rfcLint remediationHints', () => {
     assert.equal(hints[2]?.ruleId, 'RFC-001-GRANULAR-COLOCATED-UNIT-TESTS');
   });
 
+  it('maps no-inline-ui-copy and no-repeated-config-defaults to canonical RFC rule IDs', () => {
+    const hints = collectLintRemediationHints([
+      'src/ui.ts:3: [no-inline-ui-copy] Inline UI copy "Save" in button',
+      'src/cfg.ts:7: [no-repeated-config-defaults] Repeated number literal 5000 across 2 files',
+    ]);
+
+    assert.equal(hints.length, 2);
+    assert.equal(hints[0]?.ruleId, 'RFC-005-TYPED-UI-COPY-CATALOGS');
+    assert.equal(hints[0]?.examplesRef, 'examples/rfc-005.md#rfc-005-typed-ui-copy-catalogs');
+    assert.equal(hints[1]?.ruleId, 'RFC-001-CANONICAL-CONFIG-DEFAULTS');
+    assert.equal(hints[1]?.examplesRef, 'examples/rfc-001.md#rfc-001-canonical-config-defaults');
+  });
+
   it('prefers local manifest examplesRef overrides when rules/rfc-manifest.json exists', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-lint-hints-'));
     try {

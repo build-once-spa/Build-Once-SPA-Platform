@@ -49,10 +49,51 @@ describe('literalCensusClassifier', () => {
     assert.equal(sumClassCounts(res.classCounts), res.totalLiterals);
   });
 
-  it('gives LANGUAGE_PRIMITIVE precedence over MAGIC_NUMERIC_CONFIG for 0 and 1', () => {
-    const res = classifySource('const a = 0; const b = 1; const c = 42;');
-    assert.equal(res.classCounts[LITERAL_CENSUS_CLASS.LANGUAGE_PRIMITIVE], 2);
+  it('gives LANGUAGE_PRIMITIVE precedence over MAGIC_NUMERIC_CONFIG for 0, 1, and 2', () => {
+    const res = classifySource('const a = 0; const b = 1; const c = 2; const d = 42;');
+    assert.equal(res.classCounts[LITERAL_CENSUS_CLASS.LANGUAGE_PRIMITIVE], 3);
     assert.equal(res.classCounts[LITERAL_CENSUS_CLASS.MAGIC_NUMERIC_CONFIG], 1);
-    assert.equal(sumClassCounts(res.classCounts), 3);
+    assert.equal(sumClassCounts(res.classCounts), 4);
+  });
+
+  it('classifies §6.10 & §6.7.8 primitives and built-in HTML/DOM tokens under LANGUAGE_PRIMITIVE', () => {
+    const res = classifySource(`
+      const parts = text.split('/');
+      const raw = fs.readFileSync(p, 'utf8');
+      const raw2 = fs.readFileSync(p, 'utf-8');
+      const joined = items.join(', ');
+      el.setAttribute('aria-expanded', 'true');
+      el.setAttribute('aria-hidden', 'false');
+      const el = document.createElement('div');
+      const sp = document.createElement('span');
+      el.setAttribute('hidden', '');
+      el.addEventListener('click', onClick);
+      el.addEventListener('change', onChange);
+    `);
+
+    for (const val of ['/', 'utf8', 'utf-8', ', ', 'true', 'false', 'div', 'span', 'hidden', 'click', 'change']) {
+      const rec = res.records.find((r) => r.value === val);
+      assert.equal(rec?.literalClass, LITERAL_CENSUS_CLASS.LANGUAGE_PRIMITIVE, `Expected ${val} to be LANGUAGE_PRIMITIVE`);
+    }
+    assert.equal(sumClassCounts(res.classCounts), res.totalLiterals);
+  });
+
+  it('classifies numeric HTTP status codes 200..599 in HTTP contexts under PROTOCOL_TRANSPORT', () => {
+    const res = classifySource(`
+      const a = { statusCode: 400 };
+      const b = res.status(404);
+      const c = reply.code(422);
+      const d = new DomainError('bad', 409);
+      const e = response.status >= 503;
+      const f = sendError(res, 500);
+      const g = 206;
+    `);
+
+    const byValue = new Map(res.records.map((r) => [r.value, r.literalClass]));
+    for (const code of ['400', '404', '422', '409', '503', '500']) {
+      assert.equal(byValue.get(code), LITERAL_CENSUS_CLASS.PROTOCOL_TRANSPORT, `Expected ${code} to be PROTOCOL_TRANSPORT`);
+    }
+    assert.equal(byValue.get('206'), LITERAL_CENSUS_CLASS.MAGIC_NUMERIC_CONFIG);
+    assert.equal(sumClassCounts(res.classCounts), res.totalLiterals);
   });
 });
